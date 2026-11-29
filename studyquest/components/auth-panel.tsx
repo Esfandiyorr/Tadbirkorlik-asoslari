@@ -107,9 +107,9 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
       ),
       network: networkMessage(lang),
       exists: L(
-        'Bu ism-familiya bilan hisob bor. «Kirish» orqali kiring.',
-        'An account with this name already exists. Please log in.',
-        'Аккаунт с таким именем уже есть. Войдите.',
+        'Bu ism-familiya bilan hisob bor — ballaringiz o‘sha hisobda. «Kirish» orqali kiring. Parolni unutgan bo‘lsangiz, «Kirishda yordam» orqali yozing: o‘qituvchi parolni 1111 ga tiklab beradi.',
+        'An account with this name already exists — your points are there. Please log in. Forgot the password? Write via “Sign-in help”: the teacher resets it to 1111.',
+        'Аккаунт с таким именем уже есть — ваши баллы там. Войдите. Забыли пароль — напишите через «Помощь со входом»: преподаватель сбросит его на 1111.',
       ),
       changed: L(
         'Siz o‘zingizga yangi parol qo‘ygansiz — 1111 endi ishlamaydi. O‘z parolingiz bilan kiring. Parolni unutgan bo‘lsangiz, «Kirishda yordam» orqali yozing.',

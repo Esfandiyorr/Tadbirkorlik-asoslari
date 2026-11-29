@@ -55,6 +55,17 @@ export function adaptStudentRegistration(source) {
       'function findMe(n,sn,password,cb){',
       busy + '\nfunction findMe(n,sn,password,cb){ SQ_SAFAIL=false;',
     ],
+    /* 👯 Ro'yxatdan o'tishda bir xil ism-familiya (tutuq belgisi va tartibidan qat'i nazar) shu guruhda bo'lsa —
+       yangi hisob ochilmaydi. Avval tekshiruv 1111 bilan kirib ko'rardi: o'z parolini qo'ygan talabaga 1111 rad
+       etilgach, «hisob yo'q» deb ikkinchi, bo'sh (0 ballik) hisob ochilib qolardi. */
+    [
+      'var btn=document.getElementById("rtGo"); btn.disabled=true;\n    findMe(n,sn,password,function(hit){',
+      'var btn=document.getElementById("rtGo"); btn.disabled=true;\n    cloudList(function(all){ var nm2=function(v){return nrm(v).replace(/\'/g,"");},grp=function(v){return String(v||"").toLowerCase().replace(/[^a-z0-9\\u0400-\\u04ff]/g,"");},myG=grp(window.SQ_REG&&window.SQ_REG.group); var twin=(all||[]).filter(function(x){ return ((nm2(x.name)===nm2(n)&&nm2(x.surname)===nm2(sn))||(nm2(x.name)===nm2(sn)&&nm2(x.surname)===nm2(n)))&&(!myG||!grp(x.group)||grp(x.group)===myG); }); if(twin.length){ btn.disabled=false; return err("rtErr",T("Bu ism-familiya bilan hisob allaqachon mavjud — ballaringiz o‘sha hisobda. «Kirish» orqali kiring.","An account with this name already exists — your points are there. Please log in.")); }\n    findMe(n,sn,password,function(hit){',
+    ],
+    [
+      'Could not create the account. Try again.")); });\n    });\n  }\n  function doLog(){',
+      'Could not create the account. Try again.")); });\n    });\n    });\n  }\n  function doLog(){',
+    ],
     [
       'function claimOwn(id,pk,cb){',
       'function claimOwn(id,pk,cb){ if(pk==="shared1111"){ saToken(true,function(token){ if(!token){cb(false);return;} fetch("/api/student-login",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({id:id,session:true})}).then(function(response){SEC=response.ok;cb(response.ok);}).catch(function(){cb(false);}); });return; }',

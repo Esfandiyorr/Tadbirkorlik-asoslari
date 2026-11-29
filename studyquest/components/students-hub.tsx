@@ -904,11 +904,11 @@ function StudentSearch({
   setQuery: (v: string) => void;
 }) {
   const { L, view } = ctx;
-  const q = query.trim().toLocaleLowerCase();
+  // tutuq belgisi (' ‘ ’ ʻ ʼ) qanday yozilgani farq qilmaydi: «Go'zal» qidirilsa «Go‘zal» ham chiqadi
+  const plain = (v: string) => v.toLocaleLowerCase().replace(/['‘’ʻʼ`´]/g, '');
+  const q = plain(query.trim());
   const rows = view.students
-    .filter((s) =>
-      (s.name + ' ' + (s.classId || '') + ' ' + (s.email || '')).toLocaleLowerCase().includes(q),
-    )
+    .filter((s) => plain(s.name + ' ' + (s.classId || '') + ' ' + (s.email || '')).includes(q))
     .slice(0, 40);
   return (
     <div className="hub-block">

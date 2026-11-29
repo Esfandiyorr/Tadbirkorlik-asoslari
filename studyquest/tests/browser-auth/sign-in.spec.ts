@@ -636,3 +636,34 @@ test('when the sign-in server refuses new sessions, the student is told to wait,
   await expect(page.locator('.la-error')).toContainText('Kirish serveri hozir band');
   await expect(page.locator('.la-error')).not.toContainText('noto‘g‘ri');
 });
+
+test('registering again with the same name in the same group does not create a second, empty account', async ({
+  page,
+}) => {
+  await services(page);
+  // o'z parolini qo'ygan talaba: 1111 rad etiladi — avval aynan shu holatda ikkinchi (0 ballik) hisob ochilardi
+  await page.route('**/api/student-login', (route) =>
+    route.fulfill({
+      status: 403,
+      json: { error: 'Siz o‘zingizga yangi parol qo‘ygansiz — 1111 endi ishlamaydi.' },
+    }),
+  );
+  let created = false;
+  await page.route('**/api/platform*', (route) => route.fulfill({ json: publicData }));
+  await page.route('**/students/*.json*', (route) => {
+    if (route.request().method() === 'PUT') created = true;
+    return route.fallback();
+  });
+  await page.goto('/#login');
+  await legacyReady(page);
+  await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
+  // telefon tutuq belgisini boshqacha yozsa ham, tartib teskari bo'lsa ham — o'sha odam
+  await page.getByLabel('Ism', { exact: true }).fill('Valiyev');
+  await page.getByLabel('Familiya').fill('Ali');
+  await page.getByRole('button', { name: 'Davom etish' }).click();
+  await page.getByRole('button', { name: /Ha, talabaman/ }).click();
+  await page.getByLabel('Ro‘yxatdan tanlang').selectOption('AP-223');
+  await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
+  await expect(page.locator('.la-error')).toContainText('ballaringiz o‘sha hisobda');
+  expect(created).toBe(false);
+});
