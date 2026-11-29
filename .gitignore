@@ -18,3 +18,4 @@ studyquest/test-results/
 studyquest/playwright-report/
 studyquest/*-debug.log
 studyquest/.firebase/
+studyquest/public/pdfjs/

@@ -27,8 +27,35 @@ export type LibraryItem = {
   pro?: boolean;
   /** 💎 manba, lekin bu foydalanuvchida obuna yo'q — havola yashirilgan */
   locked?: boolean;
+  /** 📖 saytga yuklangan kitob (PDF) — sayt ichida o'qiladi; v — versiya (bo'laklar manzilida) */
+  file?: BookFile;
+  /** shu kitobni o'qiganlar soni */
+  readers?: number;
   at: number;
 };
+export type BookFile = { size: number; chunks: number; pages?: number; v: string };
+
+/* 📖 Sayt ichida o'qiladigan kitoblar (PDF). Vercel bitta so'rovda 4,5 MB dan ortiq qabul qilmaydi va bermaydi —
+   fayl 2,5 MB lik bo'laklarga bo'linib yuklanadi va o'qishda brauzerda qayta yig'iladi. */
+export const BOOK_CHUNK = 2.5 * 1024 * 1024;
+export const BOOK_MAX = 40 * 1024 * 1024;
+/** Bitta kitob bo'yicha o'qish: p — oxirgi o'qilgan sahifa, n — jami sahifa, t — o'qish vaqti (soniya). */
+export type ReadProgress = { p: number; n: number; t: number; at: number; done?: boolean };
+/** Foydalanuvchining o'qishi: kitoblar bo'yicha va kunlar bo'yicha (Toshkent sanasi → soniya). */
+export type MyReading = { books: Record<string, ReadProgress>; days: Record<string, number> };
+/** Toshkent bo'yicha sana «2026-11-29». */
+export const readingDay = (t: number) => new Date(t + 18000000).toISOString().slice(0, 10);
+/** Ketma-ket o'qilgan kunlar (bugun yoki kecha bilan tugasa). */
+export function readingStreak(days: Record<string, number>, now = Date.now()) {
+  let n = 0;
+  let t = now;
+  if (!(days[readingDay(t)] >= 60)) t -= 86400000;
+  while (days[readingDay(t)] >= 60) {
+    n++;
+    t -= 86400000;
+  }
+  return n;
+}
 export const LIBRARY_KIND: Record<LibraryKind, { icon: string; name: [string, string, string] }> = {
   book: { icon: '📕', name: ['Kitob', 'Book', 'Книга'] },
   guide: { icon: '📘', name: ['Qo‘llanma', 'Guide', 'Пособие'] },

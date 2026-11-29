@@ -8,9 +8,19 @@ import { SitePicture, openSiteImageEditor } from '../site-content';
 import { visualPath } from '@/lib/site-visuals';
 import { tr } from '@/lib/points';
 import { useL } from './common';
-import { LIBRARY_KIND, LIBRARY_KINDS, type LibraryItem, type LibraryKind } from '@/lib/library';
+import {
+  BOOK_MAX,
+  LIBRARY_KIND,
+  LIBRARY_KINDS,
+  type LibraryItem,
+  type LibraryKind,
+} from '@/lib/library';
+import { countPages } from '@/lib/pdf-loader';
+import type { LibraryStatsView } from '@/lib/server/library';
+import { readTime } from '../library';
 
-/* 📚 Sayt boshqaruvi → Kutubxona: manba qo'shish (nom, muallif, izoh, havola, muqova, 💎) va o'chirish. */
+/* 📚 Sayt boshqaruvi → Kutubxona: kitob qo'shish — 📖 PDF fayl (sayt ichida o'qiladi) yoki havola; nom, muallif,
+   izoh, muqova, 💎 — va o'chirish. Pastda — 📊 o'qish statistikasi (kim qancha o'qigan, qaysi kitob ko'p o'qilgan). */
 const EMPTY = { kind: 'book' as LibraryKind, h: '', a: '', t: '', link: '', pro: false };
 
 export function LibraryAdmin() {
@@ -20,7 +30,21 @@ export function LibraryAdmin() {
     [error, setError] = useState(''),
     [f, setF] = useState(EMPTY),
     [cover, setCover] = useState<Blob | null>(null),
-    [busy, setBusy] = useState('');
+    [pdf, setPdf] = useState<{ file: File; pages?: number } | null>(null),
+    [upload, setUpload] = useState(''),
+    [busy, setBusy] = useState(''),
+    [stats, setStats] = useState<LibraryStatsView | null>(null),
+    [pdfKey, setPdfKey] = useState(0);
+  useEffect(() => {
+    let live = true;
+    request('/api/platform?view=libraryStats')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((v) => live && setStats(v))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [request, items?.length]);
   useEffect(() => {
     let live = true;
     request('/api/platform?view=library')
@@ -35,6 +59,35 @@ export function LibraryAdmin() {
     };
   }, [request]);
   const linkOk = /^https:\/\/\S+$/.test(f.link.trim());
+  // PDF bo'lsa — havola shart emas
+  const sourceOk = pdf ? !f.link.trim() || linkOk : linkOk;
+  async function pickPdf(file: File | undefined) {
+    if (!file) return setPdf(null);
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf')
+      return toast(L('Faqat PDF fayl tanlang.', 'Choose a PDF file.', 'Выберите PDF-файл.'));
+    if (file.size > BOOK_MAX)
+      return toast(
+        L(
+          `Fayl ${BOOK_MAX / 1048576} MB dan oshmasin.`,
+          `The file must be under ${BOOK_MAX / 1048576} MB.`,
+          `Файл не больше ${BOOK_MAX / 1048576} МБ.`,
+        ),
+      );
+    setPdf({ file });
+    if (!f.h.trim()) setF((x) => ({ ...x, h: file.name.replace(/\.pdf$/i, '').slice(0, 120) }));
+    // sahifalar soni — kitob kartasida ko'rsatiladi
+    countPages(file)
+      .then((pages) => setPdf((cur) => (cur?.file === file ? { file, pages } : cur)))
+      .catch(() =>
+        toast(
+          L(
+            'PDF ochilmadi — fayl buzilgan bo‘lishi mumkin.',
+            'The PDF could not be opened — it may be damaged.',
+            'PDF не открылся — возможно, файл повреждён.',
+          ),
+        ),
+      );
+  }
   async function add(e: FormEvent) {
     e.preventDefault();
     setBusy('add');
@@ -46,7 +99,10 @@ export function LibraryAdmin() {
           op: 'add',
           kind: f.kind,
           h: f.h.trim(),
-          link: f.link.trim(),
+          ...(f.link.trim() ? { link: f.link.trim() } : {}),
+          ...(pdf
+            ? { upload: { size: pdf.file.size, ...(pdf.pages ? { pages: pdf.pages } : {}) } }
+            : {}),
           ...(f.a.trim() ? { a: f.a.trim() } : {}),
           ...(f.t.trim() ? { t: f.t.trim() } : {}),
           ...(f.pro ? { pro: true } : {}),
@@ -57,13 +113,42 @@ export function LibraryAdmin() {
         v = await r.json();
       if (!r.ok) throw new Error(v.error || v.issues?.[0]?.message || 'Xatolik');
       setItems(v.items || []);
+      if (pdf && v.chunks) {
+        // 📖 PDF bo'laklab yuklanadi (har biri 2,5 MB gacha)
+        for (let n = 0; n < v.chunks; n++) {
+          setUpload(
+            L(
+              `Kitob yuklanmoqda: ${Math.round((n / v.chunks) * 100)}%`,
+              `Uploading the book: ${Math.round((n / v.chunks) * 100)}%`,
+              `Загрузка книги: ${Math.round((n / v.chunks) * 100)}%`,
+            ),
+          );
+          const part = new FormData();
+          part.set('book', v.id);
+          part.set('n', String(n));
+          part.set('chunk', pdf.file.slice(n * v.chunk, (n + 1) * v.chunk), 'part.bin');
+          const c = await request('/api/site/library', { method: 'POST', body: part });
+          if (!c.ok) throw new Error((await c.json().catch(() => ({}))).error || 'Xatolik');
+        }
+        const done = await request('/api/platform', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'library', input: { op: 'finish', id: v.id } }),
+        });
+        const fin = await done.json();
+        if (!done.ok) throw new Error(fin.error || 'Xatolik');
+        setItems(fin.items || []);
+      }
       setF({ ...EMPTY, kind: f.kind });
       setCover(null);
+      setPdf(null);
+      setPdfKey((k) => k + 1);
       toast('📚 ' + L('Manba qo‘shildi', 'Resource added', 'Материал добавлен'));
     } catch (err) {
       toast((err as Error).message);
     } finally {
       setBusy('');
+      setUpload('');
     }
   }
   async function remove(x: LibraryItem) {
@@ -157,11 +242,34 @@ export function LibraryAdmin() {
             )}
           />
         </label>
+        <label className="bo-file">
+          📖 {L('Kitob fayli (PDF)', 'Book file (PDF)', 'Файл книги (PDF)')}
+          <input
+            key={pdfKey}
+            type="file"
+            accept="application/pdf,.pdf"
+            onChange={(e) => void pickPdf(e.target.files?.[0])}
+          />
+          <small className="bo-hint">
+            {pdf
+              ? `${pdf.file.name} · ${(pdf.file.size / 1048576).toFixed(1)} MB` +
+                (pdf.pages
+                  ? ' · ' + L(`${pdf.pages} bet`, `${pdf.pages} pages`, `${pdf.pages} стр.`)
+                  : '')
+              : L(
+                  `Talabalar kitobni sayt ichida o‘qiydi (telefonda ham). ${BOOK_MAX / 1048576} MB gacha.`,
+                  `Students read it right on the site (phones too). Up to ${BOOK_MAX / 1048576} MB.`,
+                  `Студенты читают прямо на сайте (и с телефона). До ${BOOK_MAX / 1048576} МБ.`,
+                )}
+          </small>
+        </label>
         <label>
-          {L('Havola', 'Link', 'Ссылка')}
+          {pdf
+            ? L('Havola (ixtiyoriy)', 'Link (optional)', 'Ссылка (необязательно)')
+            : L('Havola (PDF bo‘lmasa)', 'Link (if no PDF)', 'Ссылка (если нет PDF)')}
           <input
             className="input"
-            required
+            required={!pdf}
             maxLength={500}
             value={f.link}
             onChange={(e) => setF({ ...f, link: e.target.value })}
@@ -204,16 +312,21 @@ export function LibraryAdmin() {
           </span>
         </label>
         <div className="bo-actions">
-          <Button type="submit" disabled={busy === 'add' || f.h.trim().length < 2 || !linkOk}>
+          <Button type="submit" disabled={busy === 'add' || f.h.trim().length < 2 || !sourceOk}>
             <Plus size={15} />{' '}
             {L('Kutubxonaga qo‘shish', 'Add to the library', 'Добавить в библиотеку')}
           </Button>
+          {upload && (
+            <span className="bo-hint" role="status">
+              {upload}
+            </span>
+          )}
         </div>
         <p className="bo-hint">
           {L(
-            'Faylning o‘zi saytga yuklanmaydi — havola beriladi: Google Drive, Telegram kanal posti, lex.uz, YouTube va boshqalar. Shuning uchun kitoblar sayt xotirasini to‘ldirmaydi; faqat muqova rasmi saqlanadi (kichraytirilgan, taxminan 30–40 KB). Faqat tarqatishga ruxsati bor (ochiq yoki o‘zingizniki) materiallarni joylang.',
-            'The file itself is not uploaded — you give a link: Google Drive, a Telegram post, lex.uz, YouTube and so on. So books do not fill the site’s storage; only the cover is kept (shrunk, about 30–40 KB). Post only materials you are allowed to share.',
-            'Сам файл не загружается — указывается ссылка: Google Drive, пост в Telegram, lex.uz, YouTube и т. д. Поэтому книги не занимают память сайта; хранится только обложка (уменьшенная, около 30–40 КБ). Размещайте только материалы, которыми можно делиться.',
+            'PDF kitob saytga yuklanadi va talabalar uni sayt ichida o‘qiydi: qayerda to‘xtagani, o‘qish vaqti va statistikasi saqlanadi. Yoki fayl o‘rniga havola bering (Google Drive, Telegram, lex.uz, YouTube). Faqat tarqatishga ruxsati bor (ochiq yoki o‘zingizniki) materiallarni joylang.',
+            'A PDF book is uploaded and students read it right on the site: their place, reading time and statistics are kept. Or give a link instead (Google Drive, Telegram, lex.uz, YouTube). Post only materials you are allowed to share.',
+            'PDF-книга загружается на сайт, и студенты читают её прямо здесь: сохраняются место, время чтения и статистика. Или укажите ссылку (Google Drive, Telegram, lex.uz, YouTube). Размещайте только материалы, которыми можно делиться.',
           )}
         </p>
       </form>
@@ -238,6 +351,14 @@ export function LibraryAdmin() {
               <small>
                 {tr(lang, ...(LIBRARY_KIND[x.kind] || LIBRARY_KIND.other).name)}
                 {x.a ? ' · ' + x.a : ''}
+                {x.file
+                  ? ' · 📖 PDF' +
+                    (x.file.pages
+                      ? ' · ' +
+                        L(`${x.file.pages} bet`, `${x.file.pages} pages`, `${x.file.pages} стр.`)
+                      : '')
+                  : ''}
+                {x.readers ? ' · 👥 ' + x.readers : ''}
               </small>
               {x.link && <code>{x.link}</code>}
             </div>
@@ -272,6 +393,83 @@ export function LibraryAdmin() {
           </li>
         )}
       </ul>
+      {stats && <LibraryStats stats={stats} />}
     </div>
+  );
+}
+
+/** 📊 O'qish statistikasi: umumiy son, kitoblar bo'yicha va eng ko'p o'qiganlar. */
+function LibraryStats({ stats }: { stats: LibraryStatsView }) {
+  const L = useL();
+  const { lang } = useApp();
+  return (
+    <section className="bo-card lib-admin-stats" aria-labelledby="lib-stats-admin">
+      <h3 id="lib-stats-admin">
+        📊 {L('O‘qish statistikasi', 'Reading statistics', 'Статистика чтения')}
+      </h3>
+      <div className="lib-tiles">
+        <div className="lib-tile">
+          <span>{L('O‘quvchilar', 'Readers', 'Читатели')}</span>
+          <b>{stats.readers}</b>
+        </div>
+        <div className="lib-tile">
+          <span>{L('Jami o‘qish vaqti', 'Total reading time', 'Всего времени')}</span>
+          <b>{readTime(stats.seconds, lang)}</b>
+        </div>
+        <div className="lib-tile">
+          <span>{L('So‘nggi 7 kun', 'Last 7 days', 'Последние 7 дней')}</span>
+          <b>{readTime(stats.weekSeconds, lang)}</b>
+        </div>
+      </div>
+      {stats.books.length ? (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>{L('Kitob', 'Book', 'Книга')}</th>
+                <th>{L('O‘qiganlar', 'Readers', 'Читали')}</th>
+                <th>{L('Tugatganlar', 'Finished', 'Дочитали')}</th>
+                <th>{L('Vaqt', 'Time', 'Время')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stats.books.map((b) => (
+                <tr key={b.id}>
+                  <td>{b.title}</td>
+                  <td>{b.readers}</td>
+                  <td>{b.finished}</td>
+                  <td>{readTime(b.seconds, lang)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="muted">
+          {L(
+            'Hali hech kim kitobni sayt ichida o‘qimagan.',
+            'Nobody has read a book on the site yet.',
+            'Пока никто не читал книги на сайте.',
+          )}
+        </p>
+      )}
+      {!!stats.people.length && (
+        <>
+          <h4>🏅 {L('Eng ko‘p o‘qiganlar', 'Top readers', 'Больше всех читали')}</h4>
+          <ol className="lib-top">
+            {stats.people.slice(0, 10).map((p, i) => (
+              <li key={i}>
+                <b>{p.name}</b>
+                <span>
+                  {readTime(p.seconds, lang)} ·{' '}
+                  {L(`${p.books} kitob`, `${p.books} books`, `книг: ${p.books}`)}
+                  {p.finished ? ' · ✅ ' + p.finished : ''}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </section>
   );
 }

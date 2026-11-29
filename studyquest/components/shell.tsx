@@ -232,7 +232,7 @@ export function StudyQuest() {
     ) : (
       <AuthPanel />
     );
-  else if (mainView === 'library') content = <Library />;
+  else if (mainView === 'library') content = <Library sub={view.split('/').slice(1).join('/')} />;
   // 🎓 yakuniy test sertifikati — QR-kod shu sahifaga olib keladi (hamma uchun ochiq)
   else if (mainView === 'sertifikat') content = <CertificatePage id={id || ''} />;
   // eski #slides (AI taqdimot) havolalari ham shu bo'limga olib keladi
@@ -472,7 +472,8 @@ export function StudyQuest() {
         <main className="app-main">
           <AnimatePresence mode="wait">
             <motion.div
-              key={view}
+              // kutubxona ichida (kitob haqida, o'qish) sahifa qayta yuklanmasin
+              key={mainView === 'library' ? 'library' : view}
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}

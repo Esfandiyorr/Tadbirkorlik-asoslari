@@ -78,7 +78,13 @@ import {
   wantNewsPush,
 } from '@/lib/server/push';
 import { avatarLibrary, manageLibrary } from '@/lib/server/avatar-library';
-import { manageLibraryItems, readLibrary } from '@/lib/server/library';
+import {
+  libraryStats,
+  manageLibraryItems,
+  myReading,
+  readLibrary,
+  saveProgress,
+} from '@/lib/server/library';
 import {
   managePremium,
   premiumAdmin,
@@ -304,6 +310,12 @@ export async function GET(req: NextRequest) {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
+    if (req.nextUrl.searchParams.get('view') === 'libraryStats') {
+      // 📊 Sayt boshqaruvi → Kutubxona: kitoblar bo'yicha o'qish statistikasi
+      return NextResponse.json(await libraryStats(await actor(req, true)), {
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
     if (req.nextUrl.searchParams.get('view') === 'reminderTargets') {
       // 🔔 eslatma kimga: guruhlar va talabalar ro'yxati (administrator)
       const a = await actor(req, true);
@@ -373,12 +385,17 @@ export async function GET(req: NextRequest) {
       const a = await actor(req, true).catch(() => null);
       // 🎚 guruh yoki talabaga kutubxona yopilgan bo'lsa
       if (a) await requireFeature(a, 'library');
-      const p = a ? await premiumView(a) : null;
+      const [p, mine] = await Promise.all([
+        a ? premiumView(a) : null,
+        // 📊 o'z o'qishi: kitoblar bo'yicha oxirgi sahifa va vaqt, kunlar bo'yicha vaqt
+        a ? myReading(a).catch(() => null) : null,
+      ]);
       return NextResponse.json(
         {
           items: await readLibrary(!!p?.state.active),
           premium: p?.state || null,
           info: p?.info || null,
+          mine,
         },
         { headers: { 'Cache-Control': 'private, no-store' } },
       );
@@ -791,6 +808,12 @@ export async function POST(req: NextRequest) {
     }
     if (p.action === 'library') {
       return NextResponse.json(await manageLibraryItems(await actor(req, true), p.input));
+    }
+    if (p.action === 'libraryProgress') {
+      // 📖 kitob o'qilmoqda: oxirgi sahifa va o'qish vaqti (o'quvchi brauzeri har ~20 soniyada yuboradi)
+      const a = await actor(req, true);
+      await requireFeature(a, 'library');
+      return NextResponse.json(await saveProgress(a, p.input));
     }
     if (p.action === 'premiumAdmin') {
       return NextResponse.json(await managePremium(await actor(req, true), p.input));

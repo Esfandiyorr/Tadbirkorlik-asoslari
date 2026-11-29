@@ -224,4 +224,11 @@ const catalog = {
   projectId: config.fbWeb.projectId,
 };
 fs.writeFileSync(path.join(app, 'lib/catalog.generated.json'), JSON.stringify(catalog, null, 2));
+/* 📖 Kutubxona: PDF kitoblarni sayt ichida ko'rsatish uchun pdf.js (eski brauzerlar ham — «legacy» to'plami).
+   Saytga alohida fayl bo'lib qo'yiladi va faqat kitob ochilganda yuklanadi (components/book-reader.tsx). */
+const pdfjs = path.join(app, 'node_modules/pdfjs-dist/legacy/build'),
+  pdfOut = path.join(app, 'public/pdfjs');
+fs.mkdirSync(pdfOut, { recursive: true });
+for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs'])
+  fs.copyFileSync(path.join(pdfjs, f), path.join(pdfOut, f));
 console.log('Copied existing lessons without changing source content or database records.');
