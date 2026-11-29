@@ -357,6 +357,10 @@ function cloudSave(withGroup){   /* status maydoniga tegmaydi — uni faqat o'qi
   if(!cloudOn||!BASE||!S||DEAD) return;   /* o'chirilgan hisob qayta tiklanmasin */
   if(staleTab()){ acctSwitched(); return; }
   var r=rec(); if(withGroup) r.group=S.group;   /* guruh faqat talaba o'zi profilini tahrirlaganda yuboriladi */
+  /* 🔑 parol turi va tuzi (authVersion, pwSalt) bu yerda yuborilmaydi: ularni faqat ro'yxatdan o'tish va server
+     (parol almashtirish/tiklash) yozadi. Aks holda eski nusxa ochiq qolgan sahifa yangi parolni eskisiga qaytarib,
+     talaba hisobiga kira olmay qolardi. */
+  delete r.authVersion; delete r.pwSalt;
   P.ct=r.total;                                  /* shu qurilma bazaga yozgan oxirgi ball (kunlik reyting kun boshi uchun) */
   var pp=progPaths(); for(var k in pp) r[k]=pp[k];
   try{

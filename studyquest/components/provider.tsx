@@ -188,6 +188,14 @@ export function Provider({
     [refresh, request],
   );
   useEffect(() => {
+    // qayta yuklashdan oldin qoldirilgan xabar (masalan, «🔑 Yangi parol saqlandi»)
+    try {
+      const flash = sessionStorage.getItem('sq-flash');
+      if (flash) {
+        sessionStorage.removeItem('sq-flash');
+        toast(flash);
+      }
+    } catch {}
     try {
       setLanguage((localStorage.getItem('sq-lang') as Lang) || 'uz');
       setDarkness(localStorage.getItem('sq-theme') === 'dark');

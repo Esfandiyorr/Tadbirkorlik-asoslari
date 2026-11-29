@@ -52,3 +52,12 @@ export function keepLegacySession(
     return false;
   }
 }
+
+/** Parol almashgach sahifa qayta yuklanadi: ochiq darslar (talaba dvigateli) eski hisob yozuvi bilan ishlamasin.
+    Xabar qayta yuklangandan keyin ko'rsatiladi (components/provider.tsx). */
+export function reloadWithMessage(message: string) {
+  try {
+    sessionStorage.setItem('sq-flash', message);
+  } catch {}
+  location.reload();
+}
