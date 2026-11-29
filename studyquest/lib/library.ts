@@ -10,6 +10,11 @@ export const LIBRARY_KINDS = [
   'other',
 ] as const;
 export type LibraryKind = (typeof LIBRARY_KINDS)[number];
+export const LIBRARY_LANGUAGES = ['uz', 'en', 'ru'] as const;
+export type LibraryLanguage = (typeof LIBRARY_LANGUAGES)[number];
+export const LIBRARY_LANGUAGE_NAME = { uz: 'O‘zbekcha', en: 'English', ru: 'Русский' };
+/** 🔥 tayyor katalog manbasi: Mutolaa'ning «Eng ko‘p o‘qilgan» to'plami */
+export const LIBRARY_POPULAR_SOURCE = 'https://mutolaa.com/uz/book-bucket/17';
 export type LibraryItem = {
   id: string;
   kind: LibraryKind;
@@ -21,6 +26,11 @@ export type LibraryItem = {
   t?: string;
   /** https://… havola (obunasiz foydalanuvchiga 💎 manbada berilmaydi) */
   link?: string;
+  language?: LibraryLanguage;
+  /** 🔥 Mutolaa'ning «Eng ko‘p o‘qilgan» ro'yxatidan (tayyor katalog) */
+  popular?: true;
+  /** havola to'g'ridan-to'g'ri PDF beradi — sayt ichidagi o'quvchida ochishga urinib ko'riladi */
+  pdf?: true;
   /** muqova rasmi (/api/site/img/lb-<id>?v=…) */
   img?: string;
   /** 💎 faqat obunachilar uchun */
@@ -33,6 +43,17 @@ export type LibraryItem = {
   readers?: number;
   at: number;
 };
+/** Havoladagi PDF sayt ichida ochiladimi (https va .pdf yoki katalogda pdf belgisi; 💎 yopiq bo'lmasa). */
+export function pdfLink(item: LibraryItem): string | null {
+  if (item.locked || item.file || !item.link || (item.kind !== 'book' && item.kind !== 'guide'))
+    return null;
+  try {
+    const u = new URL(item.link);
+    return u.protocol === 'https:' && (item.pdf || /\.pdf$/i.test(u.pathname)) ? item.link : null;
+  } catch {
+    return null;
+  }
+}
 export type BookFile = {
   size: number;
   chunks: number;

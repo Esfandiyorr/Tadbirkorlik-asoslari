@@ -9,6 +9,8 @@ import {
   BOOK_MAX_R2,
   DB_BOOKS_LIMIT,
   LIBRARY_KINDS,
+  LIBRARY_LANGUAGES,
+  pdfLink,
   readingDay,
   type BookFile,
   type LibraryItem,
@@ -16,6 +18,7 @@ import {
   type MyReading,
   type ReadProgress,
 } from '../library';
+import { LIBRARY_CATALOG } from '../library-catalog';
 import { administrator, ApiError, check } from './auth';
 import { r2 } from './r2';
 import {
@@ -33,7 +36,9 @@ import {
    · 📖 PDF: site/libfile/<id>/<n> — 2,5 MB lik bo'laklar (base64); file = {size, chunks, pages?, v, ready, got?}.
      Bo'laklar faqat kirgan foydalanuvchiga beriladi; 💎 kitob — obunachiga (havola ham, fayl ham).
    · O'qish: site/libread/<foydalanuvchi> = {name, b: {<kitob>: ReadProgress}, d: {<sana>: soniya}};
-     site/libstat/<kitob> = {r: o'qiganlar, f: tugatganlar}. */
+     site/libstat/<kitob> = {r: o'qiganlar, f: tugatganlar}.
+   · 🔥 Tayyor katalog (lib/library-catalog.ts) bazada saqlanmaydi; administrator o'chirsa —
+     site/library/<katalog id> = {hidden: true}. */
 
 type StoredFile = BookFile & {
   ready?: boolean;
@@ -41,30 +46,56 @@ type StoredFile = BookFile & {
   /** R2 dagi fayl nomi */
   key?: string;
 };
-type Stored = Omit<LibraryItem, 'id' | 'img' | 'locked' | 'file' | 'readers'> & {
+type Stored = Omit<LibraryItem, 'id' | 'img' | 'locked' | 'file' | 'readers' | 'popular'> & {
   img?: string;
   file?: StoredFile;
+  popular?: true;
 };
+/** o'chirilgan katalog kitobi */
+type Hidden = { hidden: true };
 type Stat = { r?: number; f?: number };
 const ID = /^[a-z0-9-]{2,40}$/;
 const MAX = 300;
 const keyOf = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
+const isItem = (v: unknown): v is Stored =>
+  !!v &&
+  typeof v === 'object' &&
+  typeof (v as Stored).h === 'string' &&
+  !!(v as Stored).h &&
+  LIBRARY_KINDS.includes((v as Stored).kind);
+const inCatalog = (id: string) => LIBRARY_CATALOG.find((b) => b.id === id);
+/** Barcha manbalar (administrator qo'shganlari + o'chirilmagan katalog kitoblari). */
+async function allItems(): Promise<Record<string, Stored>> {
+  const raw = (await siteGet<Record<string, Stored | Hidden>>('library')) || {};
+  const out: Record<string, Stored> = {};
+  for (const [id, v] of Object.entries(raw)) if (ID.test(id) && isItem(v)) out[id] = v;
+  for (const { id, ...b } of LIBRARY_CATALOG) if (!Object.hasOwn(raw, id)) out[id] = b;
+  return out;
+}
+/** Bitta manba (katalogdagisi ham); o'chirilgan bo'lsa — null. */
+async function findItem(id: string): Promise<Stored | null> {
+  if (!ID.test(id)) return null;
+  const v = await siteGet<Stored | Hidden>('library/' + id);
+  if (v) return isItem(v) ? v : null;
+  const c = inCatalog(id);
+  if (!c) return null;
+  const { id: _id, ...b } = c;
+  void _id;
+  return b;
+}
 
 export async function readLibrary(premium: boolean): Promise<LibraryItem[]> {
   const [raw, stats] = await Promise.all([
-    siteGet<Record<string, Stored>>('library').then((v) => v || {}),
+    allItems(),
     siteGet<Record<string, Stat>>('libstat').then((v) => v || {}),
   ]);
   return (
     Object.entries(raw)
-      .filter(
-        ([id, v]) =>
-          ID.test(id) && v && typeof v.h === 'string' && v.h && LIBRARY_KINDS.includes(v.kind),
-      )
       // yuklanishi tugamagan kitob (havolasi ham yo'q) ro'yxatda ko'rinmaydi
       .filter(([, v]) => !!v.link || !!v.file?.ready)
+      // yangilari oldin, katalog (at: 0) — oxirida o'z tartibida
       .sort(([, a], [, b]) => (b.at || 0) - (a.at || 0))
-      .slice(0, MAX)
+      .slice(0, MAX + LIBRARY_CATALOG.length)
       .map(([id, v]) => {
         const locked = !!v.pro && !premium;
         const f = v.file?.ready ? v.file : null;
@@ -76,6 +107,9 @@ export async function readLibrary(premium: boolean): Promise<LibraryItem[]> {
           ...(v.a ? { a: v.a } : {}),
           ...(v.t ? { t: v.t } : {}),
           ...(v.link && !locked ? { link: v.link } : {}),
+          ...(v.language && LIBRARY_LANGUAGES.includes(v.language) ? { language: v.language } : {}),
+          ...(v.popular ? { popular: true as const } : {}),
+          ...(v.pdf ? { pdf: true as const } : {}),
           ...(v.img ? { img: imageUrl('lb-' + id, v.img) } : {}),
           ...(v.pro ? { pro: true } : {}),
           ...(locked ? { locked: true } : {}),
@@ -110,6 +144,7 @@ const input = z.discriminatedUnion('op', [
       a: z.string().trim().max(100).optional(),
       t: z.string().trim().max(600).optional(),
       link: link.optional(),
+      language: z.enum(LIBRARY_LANGUAGES).optional(),
       /** 📖 PDF yuklanadi: hajmi (bayt) va sahifalar soni (administrator brauzeri sanaydi) */
       upload: z
         .object({
@@ -149,7 +184,8 @@ export async function manageLibraryItems(
         ?.remove(was.file.key)
         .catch(() => {});
     await siteUpdate({
-      ['library/' + v.id]: null,
+      // katalog kitobi bazada yo'q — «yashirilgan» deb belgilanadi
+      ['library/' + v.id]: inCatalog(v.id) ? { hidden: true } : null,
       ['libfile/' + v.id]: null,
       ['libstat/' + v.id]: null,
       ['blob/lb-' + v.id]: null,
@@ -189,7 +225,11 @@ export async function manageLibraryItems(
     });
     return { id: v.id, items: await readLibrary(true) };
   }
-  const stored = (await siteGet<Record<string, Stored>>('library')) || {};
+  const stored = Object.fromEntries(
+    Object.entries((await siteGet<Record<string, Stored | Hidden>>('library')) || {}).filter(
+      (e): e is [string, Stored] => isItem(e[1]),
+    ),
+  );
   check(Object.keys(stored).length < MAX, 409, 'Kutubxona to‘ldi: avval eskilarini o‘chiring.');
   // yuklanishi chala qolgan eski kitoblar tozalanadi (bir kundan oshgan)
   const stale = Object.entries(stored).filter(
@@ -237,6 +277,7 @@ export async function manageLibraryItems(
     ...(v.link ? { link: v.link } : {}),
     ...(v.a ? { a: v.a } : {}),
     ...(v.t ? { t: v.t } : {}),
+    ...(v.language ? { language: v.language } : {}),
     ...(v.pro ? { pro: true } : {}),
     ...(saved ? { img: saved.v } : {}),
     ...(v.upload
@@ -346,8 +387,12 @@ type StoredReading = {
 export async function saveProgress(a: Actor, raw: unknown, now = Date.now()) {
   const v = progressInput.parse(raw);
   check(v.p <= v.n, 400, 'Sahifa noto‘g‘ri.');
-  const item = await siteGet<Stored>('library/' + v.id);
-  check(item?.file?.ready, 404, 'Kitob topilmadi.');
+  const item = await findItem(v.id);
+  check(
+    item?.file?.ready || (item && pdfLink({ ...item, id: v.id, locked: false })),
+    404,
+    'Kitob topilmadi.',
+  );
   const uk = keyOf(a.id);
   const day = readingDay(now);
   let fresh = false,
@@ -414,10 +459,7 @@ export async function setFavorite(a: Actor, raw: unknown, now = Date.now()) {
     .object({ id: z.string().regex(ID), on: z.boolean() })
     .strict()
     .parse(raw);
-  if (v.on) {
-    const item = await siteGet<Stored>('library/' + v.id);
-    check(item, 404, 'Kitob topilmadi.');
-  }
+  if (v.on) check(await findItem(v.id), 404, 'Kitob topilmadi.');
   await siteUpdate({ ['libread/' + keyOf(a.id) + '/f/' + v.id]: v.on ? now : null });
   return myReading(a, now);
 }
@@ -427,7 +469,7 @@ export async function libraryStats(a: Actor, now = Date.now()) {
   administrator(a);
   const [all, lib] = await Promise.all([
     siteGet<Record<string, StoredReading>>('libread').then((v) => v || {}),
-    siteGet<Record<string, Stored>>('library').then((v) => v || {}),
+    allItems(),
   ]);
   const books: Record<
     string,

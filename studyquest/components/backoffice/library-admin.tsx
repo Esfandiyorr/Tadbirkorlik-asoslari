@@ -13,8 +13,11 @@ import {
   BOOK_MAX_R2,
   LIBRARY_KIND,
   LIBRARY_KINDS,
+  LIBRARY_LANGUAGES,
+  LIBRARY_LANGUAGE_NAME,
   type LibraryItem,
   type LibraryKind,
+  type LibraryLanguage,
 } from '@/lib/library';
 import { countPages } from '@/lib/pdf-loader';
 import type { LibraryStatsView } from '@/lib/server/library';
@@ -22,7 +25,15 @@ import { readTime } from '../library';
 
 /* 📚 Sayt boshqaruvi → Kutubxona: kitob qo'shish — 📖 PDF fayl (sayt ichida o'qiladi) yoki havola; nom, muallif,
    izoh, muqova, 💎 — va o'chirish. Pastda — 📊 o'qish statistikasi (kim qancha o'qigan, qaysi kitob ko'p o'qilgan). */
-const EMPTY = { kind: 'book' as LibraryKind, h: '', a: '', t: '', link: '', pro: false };
+const EMPTY = {
+  kind: 'book' as LibraryKind,
+  h: '',
+  a: '',
+  t: '',
+  link: '',
+  pro: false,
+  language: '' as LibraryLanguage | '',
+};
 
 export function LibraryAdmin() {
   const L = useL();
@@ -112,6 +123,7 @@ export function LibraryAdmin() {
             : {}),
           ...(f.a.trim() ? { a: f.a.trim() } : {}),
           ...(f.t.trim() ? { t: f.t.trim() } : {}),
+          ...(f.language ? { language: f.language } : {}),
           ...(f.pro ? { pro: true } : {}),
         }),
       );
@@ -185,7 +197,7 @@ export function LibraryAdmin() {
         if (!done.ok) throw new Error(fin.error || 'Xatolik');
         setItems(fin.items || []);
       }
-      setF({ ...EMPTY, kind: f.kind });
+      setF({ ...EMPTY, kind: f.kind, language: f.language });
       setCover(null);
       setPdf(null);
       setPdfKey((k) => k + 1);
@@ -234,6 +246,21 @@ export function LibraryAdmin() {
               {LIBRARY_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {LIBRARY_KIND[k].icon} {tr(lang, ...LIBRARY_KIND[k].name)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {L('Tili', 'Language', 'Язык')}
+            <select
+              className="input"
+              value={f.language}
+              onChange={(e) => setF({ ...f, language: e.target.value as LibraryLanguage | '' })}
+            >
+              <option value="">{L('Ko‘rsatilmagan', 'Unspecified', 'Не указан')}</option>
+              {LIBRARY_LANGUAGES.map((l) => (
+                <option key={l} value={l}>
+                  {LIBRARY_LANGUAGE_NAME[l]}
                 </option>
               ))}
             </select>
@@ -409,6 +436,11 @@ export function LibraryAdmin() {
                       ? ' · ' +
                         L(`${x.file.pages} bet`, `${x.file.pages} pages`, `${x.file.pages} стр.`)
                       : '')
+                  : ''}
+                {x.pdf ? ' · 📖 PDF' : ''}
+                {x.language ? ' · ' + LIBRARY_LANGUAGE_NAME[x.language] : ''}
+                {x.popular
+                  ? ' · 🔥 ' + L('tayyor katalog', 'starter catalog', 'готовый каталог')
                   : ''}
                 {x.readers ? ' · 👥 ' + x.readers : ''}
               </small>

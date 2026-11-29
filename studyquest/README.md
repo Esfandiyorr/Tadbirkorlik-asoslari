@@ -39,8 +39,15 @@ For Firebase-backed development, copy `.env.example` to `.env.local`, supply you
   (`lib/server/push.ts`, `app/api/push`, `public/sw-studyquest.js`).
 - **Navigation:** Home, Courses, Arena, **Library**, **Paid services**, Achievements, Chat. The leaderboard lives inside
   the course page (`#course/<id>/ranking`; the old `#ranking` link still opens it).
-- **Library** (`lib/server/library.ts`): the administrator adds books, guides, articles, videos, laws and templates as
-  links with an optional cover; 💎 items hide their link from people without Premium.
+- **Library** (`lib/server/library.ts`, `components/library.tsx`, `components/book-reader.tsx`): shelves (all, 🔥 most
+  read, favourites, reading now, finished), search, type/language filters and personal reading statistics. The starter
+  catalog (`lib/library-catalog.ts`) holds the first 20 books of Mutolaa’s
+  [most-read collection](https://mutolaa.com/uz/book-bucket/17), linked to their Uzbek editions; removing one hides it.
+  In **Site manager → Library**, administrators upload a PDF (read inside the site; stored in Cloudflare R2 when the
+  `R2_*` variables are set, otherwise in the site database up to 40 MB per book / 300 MB in total) or add an HTTPS link,
+  with an optional cover, language and 💎. Direct PDF links (such as _O‘tkan kunlar_) also open in the site reader when
+  the host allows the browser to load the file; otherwise the reader offers the source link. The reader saves the page
+  and reading time on the server, so «Continue reading» and the statistics work on every device.
 - **🏁 Team race** (`/poyga`; `lib/server/race.ts`, `app/api/race`, `components/race-game.tsx`, Arena → «Jamoaviy
   poyga»): an open page — students follow the link without signing in and type a name. **Automatic teams** (default):
   at the start the server shuffles everyone into teams of 2–5 (`teamCount`: fewer than 4 players → one team), one car

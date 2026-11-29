@@ -16,11 +16,13 @@ import {
 import { useApp } from './provider';
 import { tr } from '@/lib/points';
 import { loadPdfJs, type PdfDocument } from '@/lib/pdf-loader';
-import type { LibraryItem, MyReading, ReadProgress } from '@/lib/library';
+import { pdfLink, type LibraryItem, type MyReading, type ReadProgress } from '@/lib/library';
 
 /* 📖 Kitob o'qish muhiti (sayt ichida, telefon ham): PDF bo'laklar bilan yuklanadi va pdf.js bilan chiziladi.
    · Sahifalar ketma-ket (pastga aylantirib) — faqat ko'rinadiganlari chiziladi, katta kitob ham tez ochiladi.
    · Kattalashtirish, 3 xil fon (oq, 📜 sariq qog'oz, 🌙 tungi), to'liq ekran, sahifaga o'tish, ← → tugmalari.
+   · Havoladagi PDF (masalan, katalogdagi «O‘tkan kunlar») ham shu yerda ochiladi — manba sayti brauzerga
+     ruxsat bermasa, kitobni o'sha saytda ochish havolasi ko'rsatiladi.
    · Qayerda to'xtagani va o'qish vaqti saqlanadi (faqat sahifa ochiq va faol bo'lganda sanaladi) —
      keyingi safar o'sha sahifadan davom etadi; kutubxonada statistika bo'lib ko'rinadi. */
 
@@ -36,7 +38,8 @@ export function BookReader({
   onClose,
   onSaved,
 }: {
-  item: LibraryItem & { file: NonNullable<LibraryItem['file']> };
+  /** saytga yuklangan (file) yoki havoladagi PDF kitob */
+  item: LibraryItem;
   progress?: ReadProgress;
   onClose: () => void;
   onSaved: (r: MyReading) => void;
@@ -45,6 +48,7 @@ export function BookReader({
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const [loaded, setLoaded] = useState(0),
     [error, setError] = useState(''),
+    [blocked, setBlocked] = useState(false),
     [doc, setDoc] = useState<PdfDocument | null>(null),
     [ratio, setRatio] = useState(1.414),
     [page, setPage] = useState(1),
@@ -65,7 +69,9 @@ export function BookReader({
     jumped = useRef(false),
     savedRef = useRef(onSaved);
   savedRef.current = onSaved;
-  const pages = doc?.numPages || item.file.pages || 0;
+  const file = item.file;
+  const link = file ? null : pdfLink(item);
+  const pages = doc?.numPages || file?.pages || 0;
   pageRef.current = page;
 
   // mavzu (fon) — shu brauzerda eslab qolinadi
@@ -89,7 +95,18 @@ export function BookReader({
     (async () => {
       try {
         const pdf = await loadPdfJs();
-        if (item.file.store === 'r2') {
+        if (!file) {
+          // 🔗 havoladagi PDF: brauzer to'g'ridan-to'g'ri yuklaydi (manba sayti ruxsat bersa)
+          if (!link) throw new Error(L('Kitob topilmadi.', 'Book not found.', 'Книга не найдена.'));
+          const task = pdf.getDocument({ url: link, rangeChunkSize: 512 * 1024 });
+          task.onProgress = (p: { loaded: number; total: number }) => {
+            if (alive && p.total) setLoaded(Math.min(1, p.loaded / p.total));
+          };
+          opened = await task.promise.catch((e: unknown) => {
+            if (alive) setBlocked(true);
+            throw e;
+          });
+        } else if (file.store === 'r2') {
           // ☁️ R2: imzolangan havola olinadi va pdf.js kitobni qismlab (Range) yuklaydi — katta kitob ham tez ochiladi
           const r = await request(`/api/site/library?book=${encodeURIComponent(item.id)}&url=1`);
           const v = await r.json().catch(() => ({}));
@@ -100,20 +117,20 @@ export function BookReader({
           };
           opened = await task.promise;
         } else {
-          const parts: Uint8Array[] = new Array(item.file.chunks);
+          const parts: Uint8Array[] = new Array(file.chunks);
           let done = 0;
           const get = async (n: number) => {
             const r = await request(
-              `/api/site/library?book=${encodeURIComponent(item.id)}&n=${n}&v=${encodeURIComponent(item.file.v)}`,
+              `/api/site/library?book=${encodeURIComponent(item.id)}&n=${n}&v=${encodeURIComponent(file.v)}`,
             );
             if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Xatolik');
             parts[n] = new Uint8Array(await r.arrayBuffer());
             done++;
-            if (alive) setLoaded(done / item.file.chunks);
+            if (alive) setLoaded(done / file.chunks);
           };
           // ikkitadan parallel
-          for (let n = 0; n < item.file.chunks; n += 2)
-            await Promise.all([get(n), ...(n + 1 < item.file.chunks ? [get(n + 1)] : [])]);
+          for (let n = 0; n < file.chunks; n += 2)
+            await Promise.all([get(n), ...(n + 1 < file.chunks ? [get(n + 1)] : [])]);
           const data = new Uint8Array(parts.reduce((s, p) => s + p.length, 0));
           let at = 0;
           for (const p of parts) {
@@ -140,7 +157,7 @@ export function BookReader({
     };
     // kitob almashganda qayta yuklanadi
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.id, item.file.v]);
+  }, [item.id, file?.v, link]);
 
   // sahifa kengligi: ekran kengligiga moslanadi, kattalashtirish bilan
   useEffect(() => {
@@ -433,7 +450,20 @@ export function BookReader({
       </header>
       {error ? (
         <div className="reader-state" role="alert">
-          <p>{error}</p>
+          <p>
+            {blocked && link
+              ? L(
+                  'Bu kitob boshqa saytda saqlangan va u sayt kitobni bu yerda ochishga ruxsat bermadi. Uni o‘sha saytda o‘qishingiz mumkin.',
+                  'This book is stored on another site, which does not let it open here. You can read it on that site.',
+                  'Книга хранится на другом сайте, и он не разрешает открыть её здесь. Её можно читать на том сайте.',
+                )
+              : error}
+          </p>
+          {blocked && link && (
+            <a className="reader-btn" href={link} target="_blank" rel="noopener noreferrer">
+              {L('Manba saytida ochish', 'Open on the source site', 'Открыть на сайте')} ↗
+            </a>
+          )}
           <button type="button" className="reader-btn" onClick={onClose}>
             {L('Kutubxonaga qaytish', 'Back to the library', 'Назад в библиотеку')}
           </button>

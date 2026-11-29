@@ -29,10 +29,15 @@ import { tr } from '@/lib/points';
 import {
   LIBRARY_KIND,
   LIBRARY_KINDS,
+  LIBRARY_LANGUAGES,
+  LIBRARY_LANGUAGE_NAME,
+  LIBRARY_POPULAR_SOURCE,
+  pdfLink,
   readingDay,
   readingStreak,
   type LibraryItem,
   type LibraryKind,
+  type LibraryLanguage,
   type MyReading,
   type PremiumInfo,
   type PremiumState,
@@ -43,7 +48,9 @@ import type { Lang } from '@/lib/types';
 /* 📚 Kutubxona: kitob, qo'llanma, maqola, video, qonun va namunalar.
    · 📖 Saytga yuklangan kitoblar (PDF) sayt ichida o'qiladi (components/book-reader.tsx) — qayerda to'xtagani,
      o'qish vaqti va kunlar bo'yicha statistika saqlanadi; tepada «Mening o'qishim» va «Davom ettirish».
-   · Havolali manbalar yangi oynada ochiladi. 💎 belgili manbalar — obunachilarga.
+     Havoladagi PDF (.pdf yoki katalogdagi «O‘tkan kunlar») ham sayt ichida ochiladi.
+   · 🔥 Tayyor katalog: Mutolaa'ning «Eng ko‘p o‘qilgan» 20 kitobi (lib/library-catalog.ts).
+   · Boshqa havolali manbalar yangi oynada ochiladi. 💎 belgili manbalar — obunachilarga.
    Manzil: #library, #library/<kitob> — kitob haqida, #library/read/<kitob> — o'qish. */
 type View = {
   items: LibraryItem[];
@@ -57,8 +64,14 @@ const hue = (s: string) => {
   for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return h % 360;
 };
-type Book = LibraryItem & { file: NonNullable<LibraryItem['file']> };
-const isBook = (x: LibraryItem): x is Book => !!x.file;
+/** sayt ichida o'qiladigan kitob: saytga yuklangan yoki havoladagi PDF */
+const isBook = (x: LibraryItem) => !!x.file || !!pdfLink(x);
+/** qidiruv: katta-kichik harf va tutuq belgilari (o‘ / o' / oʻ) farq qilmaydi */
+const searchText = (v: string) =>
+  v
+    .toLowerCase()
+    .normalize('NFKC')
+    .replace(/['’‘ʻʼ`]/g, '');
 /** «2 soat 15 daq», «12 daq», «40 son» */
 export function readTime(sec: number, lang: Lang) {
   const m = Math.round(sec / 60);
@@ -76,7 +89,7 @@ const WEEK: Record<Lang, string[]> = {
   ru: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
 };
 
-type Shelf = 'all' | 'fav' | 'reading' | 'done';
+type Shelf = 'all' | 'popular' | 'fav' | 'reading' | 'done';
 
 export function Library({ sub = '' }: { sub?: string }) {
   const { data, lang, request, toast } = useApp();
@@ -85,6 +98,7 @@ export function Library({ sub = '' }: { sub?: string }) {
     [error, setError] = useState(''),
     [q, setQ] = useState(''),
     [kind, setKind] = useState<LibraryKind | ''>(''),
+    [language, setLanguage] = useState<LibraryLanguage | ''>(''),
     [shelf, setShelf] = useState<Shelf>('all'),
     [sort, setSort] = useState<Sort>('new'),
     [offer, setOffer] = useState(false);
@@ -111,18 +125,21 @@ export function Library({ sub = '' }: { sub?: string }) {
     for (const x of items) c[x.kind] = (c[x.kind] || 0) + 1;
     return c;
   }, [items]);
+  const languages = LIBRARY_LANGUAGES.filter((l) => items.some((x) => x.language === l));
   const onShelf = (x: LibraryItem, s: Shelf) =>
     s === 'all' ||
+    (s === 'popular' && !!x.popular) ||
     (s === 'fav' && !!fav[x.id]) ||
     (s === 'reading' && !!mine?.books[x.id] && !mine.books[x.id].done) ||
     (s === 'done' && !!mine?.books[x.id]?.done);
-  const needle = q.trim().toLowerCase();
+  const needle = searchText(q.trim());
   const list = items
     .filter(
       (x) =>
         onShelf(x, shelf) &&
         (!kind || x.kind === kind) &&
-        (!needle || (x.h + ' ' + (x.a || '') + ' ' + (x.t || '')).toLowerCase().includes(needle)),
+        (!language || x.language === language) &&
+        (!needle || searchText([x.h, x.a, x.t].join(' ')).includes(needle)),
     )
     .sort((a, b) =>
       sort === 'popular'
@@ -138,13 +155,13 @@ export function Library({ sub = '' }: { sub?: string }) {
   const detailId = reading ? '' : sub;
   const opened = items.find((x) => x.id === (reading || detailId));
   const continuing = items
-    .filter((x): x is Book => isBook(x) && !!mine?.books[x.id] && !mine.books[x.id].done)
+    .filter((x) => isBook(x) && !!mine?.books[x.id] && !mine.books[x.id].done)
     .sort((a, b) => (mine!.books[b.id].at || 0) - (mine!.books[a.id].at || 0))
     .slice(0, 6);
   const close = () => navigate('library');
   const read = (x: LibraryItem) => {
     if (x.locked) return setOffer(true);
-    if (!x.file && x.link) return void window.open(x.link, '_blank', 'noopener,noreferrer');
+    if (!isBook(x) && x.link) return void window.open(x.link, '_blank', 'noopener,noreferrer');
     if (!signedIn) return navigate('login');
     navigate('library/read/' + x.id);
   };
@@ -197,6 +214,16 @@ export function Library({ sub = '' }: { sub?: string }) {
       label: L('Barcha kitoblar', 'All books', 'Все книги'),
       n: items.length,
     },
+    ...(items.some((x) => x.popular)
+      ? [
+          {
+            id: 'popular' as const,
+            icon: Flame,
+            label: L('Eng ko‘p o‘qilgan', 'Most read', 'Самые читаемые'),
+            n: items.filter((x) => x.popular).length,
+          },
+        ]
+      : []),
     ...(signedIn
       ? [
           {
@@ -222,7 +249,8 @@ export function Library({ sub = '' }: { sub?: string }) {
   ];
   const title =
     shelves.find((s) => s.id === shelf)?.label +
-    (kind ? ' · ' + tr(lang, ...LIBRARY_KIND[kind].name) : '');
+    (kind ? ' · ' + tr(lang, ...LIBRARY_KIND[kind].name) : '') +
+    (language ? ' · ' + LIBRARY_LANGUAGE_NAME[language] : '');
   return (
     <div className="lib-page lib-app">
       <aside
@@ -357,6 +385,21 @@ export function Library({ sub = '' }: { sub?: string }) {
                 </option>
               ))}
             </select>
+            {languages.length > 1 && (
+              <select
+                className="lib-pill-select"
+                value={language}
+                aria-label={L('Tili', 'Language', 'Язык')}
+                onChange={(e) => setLanguage(e.target.value as LibraryLanguage | '')}
+              >
+                <option value="">{L('Barcha tillar', 'All languages', 'Все языки')}</option>
+                {languages.map((l) => (
+                  <option key={l} value={l}>
+                    {LIBRARY_LANGUAGE_NAME[l]}
+                  </option>
+                ))}
+              </select>
+            )}
             <select
               className="lib-pill-select"
               value={sort}
@@ -454,10 +497,10 @@ export function Library({ sub = '' }: { sub?: string }) {
                     </span>
                     {x.t && <span className="lib-text">{x.t}</span>}
                     <span className="lib-meta">
-                      {x.file ? (
+                      {isBook(x) ? (
                         <>
                           <FileText size={13} aria-hidden="true" />
-                          {x.file.pages
+                          {x.file?.pages
                             ? L(
                                 `${x.file.pages} bet`,
                                 `${x.file.pages} pages`,
@@ -511,7 +554,7 @@ export function Library({ sub = '' }: { sub?: string }) {
                           <>
                             <BookOpen size={14} /> {L('Davom ettirish', 'Continue', 'Продолжить')}
                           </>
-                        ) : x.file ? (
+                        ) : isBook(x) ? (
                           <>
                             <BookOpen size={14} /> {L('O‘qish', 'Read', 'Читать')}
                           </>
@@ -551,7 +594,7 @@ export function Library({ sub = '' }: { sub?: string }) {
           onLocked={() => setOffer(true)}
         />
       )}
-      {reading && opened && isBook(opened) && !opened.locked && signedIn && (
+      {reading && opened && isBook(opened) && signedIn && (
         <BookReader
           key={opened.id}
           item={opened}
@@ -819,6 +862,19 @@ function BookSheet({
                 {L(`${x.readers} kishi o‘qigan`, `${x.readers} readers`, `Читали: ${x.readers}`)}
               </li>
             )}
+            {x.language && <li>🌐 {LIBRARY_LANGUAGE_NAME[x.language]}</li>}
+            {x.popular && (
+              <li>
+                <Flame size={15} />{' '}
+                <a href={LIBRARY_POPULAR_SOURCE} target="_blank" rel="noopener noreferrer">
+                  {L(
+                    'Mutolaa’da eng ko‘p o‘qilgan',
+                    'Most read on Mutolaa',
+                    'Самые читаемые на Mutolaa',
+                  )}
+                </a>
+              </li>
+            )}
           </ul>
           {x.t && <p className="lib-desc">{x.t}</p>}
           {progress && (
@@ -844,7 +900,7 @@ function BookSheet({
                 <Lock size={16} />{' '}
                 {L('Obuna bilan ochiladi', 'Opens with Premium', 'Откроется с подпиской')}
               </Button>
-            ) : x.file ? (
+            ) : isBook(x) ? (
               signedIn ? (
                 <Button onClick={onRead}>
                   <BookOpen size={16} />{' '}
@@ -867,7 +923,11 @@ function BookSheet({
             {x.link && !x.locked && (
               <Button variant="outline" asChild>
                 <a href={x.link} target="_blank" rel="noopener noreferrer">
-                  {L('Havolani ochish', 'Open the link', 'Открыть ссылку')}{' '}
+                  {/^https:\/\/mutolaa\.com\//.test(x.link)
+                    ? L('Mutolaa’da o‘qish', 'Read on Mutolaa', 'Читать на Mutolaa')
+                    : isBook(x)
+                      ? L('Manba saytida ochish', 'Open on the source site', 'Открыть на сайте')
+                      : L('Havolani ochish', 'Open the link', 'Открыть ссылку')}{' '}
                   <ArrowUpRight size={15} />
                 </a>
               </Button>

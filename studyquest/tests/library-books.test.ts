@@ -9,8 +9,9 @@ import {
   readLibrary,
   saveBookChunk,
   saveProgress,
+  setFavorite,
 } from '../lib/server/library';
-import { readingStreak, readingDay } from '../lib/library';
+import { pdfLink, readingStreak, readingDay } from '../lib/library';
 import { resetSiteMemory } from '../lib/server/site-content';
 
 /* 📖 Kutubxona: PDF kitob yuklash (bo'laklab), o'qish uchun bo'laklar, o'qish joyi va statistika. */
@@ -42,7 +43,7 @@ async function upload(pro = false) {
 it('an administrator uploads a PDF in chunks; it appears only after the upload is finished', async () => {
   const id = await upload();
   // yuklanmagan kitob ro'yxatda ko'rinmaydi
-  expect(await readLibrary(true)).toEqual([]);
+  expect((await readLibrary(true)).map((x) => x.id)).not.toContain(id);
   await expect(saveBookChunk(ali, id, 0, PDF)).rejects.toMatchObject({ status: 403 });
   await expect(
     saveBookChunk(admin, id, 0, Buffer.from('not a pdf'.padEnd(PDF.length))),
@@ -115,6 +116,36 @@ it('reading saves the place, time per book and per day; statistics add up', asyn
   // o'chirilsa — fayl va statistika ham
   await manageLibraryItems(admin, { op: 'remove', id });
   await expect(bookChunk(ali, id, 0, premium(true))).rejects.toMatchObject({ status: 404 });
+});
+
+it('the starter catalog: a PDF-link book is read in the site with statistics; removing hides it', async () => {
+  const otkan = 'popular-o-tkan-kunlar';
+  const book = (await readLibrary(false)).find((x) => x.id === otkan)!;
+  expect(book).toMatchObject({ pdf: true, popular: true, language: 'uz' });
+  expect(pdfLink(book)).toBe('https://kutubxona.samduuf.uz/download/4942');
+  // Mutolaa havolasi PDF emas — sayt ichida ochilmaydi
+  expect(pdfLink((await readLibrary(false)).find((x) => x.id === 'popular-garov')!)).toBeNull();
+  const day = Date.UTC(2026, 10, 29, 6, 0);
+  const mine = await saveProgress(ali, { id: otkan, p: 12, n: 400, dt: 90 }, day);
+  expect(mine.books[otkan]).toMatchObject({ p: 12, n: 400, t: 90 });
+  await expect(
+    saveProgress(ali, { id: 'popular-garov', p: 1, n: 3, dt: 5 }, day),
+  ).rejects.toMatchObject({ status: 404 });
+  expect((await setFavorite(ali, { id: otkan, on: true }, day)).fav?.[otkan]).toBe(day);
+  expect((await readLibrary(false)).find((x) => x.id === otkan)!.readers).toBe(1);
+  expect((await libraryStats(admin, day)).books[0]).toMatchObject({
+    id: otkan,
+    title: 'O‘tkan kunlar',
+    readers: 1,
+  });
+  // administrator katalog kitobini o'chiradi — yashiriladi, qolganlari turadi
+  await manageLibraryItems(admin, { op: 'remove', id: otkan });
+  const left = await readLibrary(true);
+  expect(left).toHaveLength(19);
+  expect(left.map((x) => x.id)).not.toContain(otkan);
+  await expect(setFavorite(ali, { id: otkan, on: true }, day)).rejects.toMatchObject({
+    status: 404,
+  });
 });
 
 it('a day streak counts consecutive days with at least a minute of reading', () => {
