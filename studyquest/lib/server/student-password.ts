@@ -80,6 +80,24 @@ async function credentialPatch(id: string, student: any, password: string, keepU
     ['students/' + id + '/updated']: Date.now(),
   };
 }
+/** Talabaning hozirgi paroli to'g'rimi (ro'yxatdagi kalit bilan solishtiriladi; 1111 bu yerda tekshirilmaydi). */
+export async function studentPasswordMatches(
+  id: string,
+  student: any,
+  password: string,
+  read = readDefault,
+) {
+  const expected = (await read('keys/' + id)) || student.pk || '';
+  const supplied =
+    Number(student.authVersion) === 2
+      ? await passwordKey(student, password, String(student.pwSalt || ''))
+      : originalPinKey(student.name, student.surname, password);
+  return (
+    typeof expected === 'string' &&
+    expected.length === supplied.length &&
+    timingSafeEqual(Buffer.from(expected), Buffer.from(supplied))
+  );
+}
 export async function resetStudentPassword(
   actor: Actor,
   input: unknown,

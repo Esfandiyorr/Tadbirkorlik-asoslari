@@ -23,6 +23,21 @@ export function adaptStudentRegistration(source) {
       }
     }else if(choose){choose.parentElement.remove();}
   `;
+  /* 🔗 Google bilan kirish (components/auth-panel.tsx → window.SQ_GLINK = {id, code, token}): ulangan profil id bo'yicha
+     olinadi, server shu brauzerni uning egasi qiladi (lib/server/google-link.ts) va kirish 1111 seansidagidek
+     yakunlanadi (S.pk = "shared1111" belgisi — egalikni server tekshiradi). */
+  const googleLink = `
+      if(typeof window!=="undefined"&&window.SQ_GLINK&&password===window.SQ_GLINK.code){
+        var gl=window.SQ_GLINK;window.SQ_GLINK=null;
+        var gc=a.filter(function(x){return x.id===gl.id;})[0];
+        if(!gc){cb(null);return;}
+        saToken(true,function(token){if(!token){cb(null);sqBusy();return;}
+          fetch("/api/student-login",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({id:gc.id,google:gl.token})})
+          .then(function(response){if(!response.ok){cb(null);return;}SEC=true;cb(gc,"shared1111");})
+          .catch(function(){cb(null);});
+        });return;
+      }
+  `;
   const sharedLogin = `
       if(password==="1111"&&cand.length===1){
         var candidate=cand[0];saToken(true,function(token){if(!token){cb(null);sqBusy();return;}
@@ -70,7 +85,7 @@ export function adaptStudentRegistration(source) {
       'function claimOwn(id,pk,cb){',
       'function claimOwn(id,pk,cb){ if(pk==="shared1111"){ saToken(true,function(token){ if(!token){cb(false);return;} fetch("/api/student-login",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({id:id,session:true})}).then(function(response){SEC=response.ok;cb(response.ok);}).catch(function(){cb(false);}); });return; }',
     ],
-    [names, namesAnyOrder + choice + sharedLogin],
+    [names, namesAnyOrder + googleLink + choice + sharedLogin],
     [
       'var key=modern?passwordKey(n,sn,password,h.pwSalt):Promise.resolve(pkey(n,sn,password));',
       'var key=modern?passwordKey(h.name,h.surname,password,h.pwSalt):Promise.resolve(pkey(h.name,h.surname,password));',

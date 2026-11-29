@@ -9,6 +9,7 @@ import { legacyAccess, lessonAccessStates } from '@/lib/server/legacy-access';
 import { closedFor, manageLimits, requireFeature } from '@/lib/server/student-limits';
 import { r2Configured } from '@/lib/server/r2';
 import { studentsHubView } from '@/lib/server/students-hub';
+import { forgetGoogleLink, unlinkGoogle } from '@/lib/server/google-link';
 import {
   manageReminders,
   publicReminders,
@@ -108,6 +109,7 @@ import {
   siteContentAdmin,
   topicQuiz,
   topicQuizList,
+  siteUpdate,
 } from '@/lib/server/site-content';
 import {
   resetStudentPassword,
@@ -973,11 +975,16 @@ export async function POST(req: NextRequest) {
       const a = await actor(req, true);
       administrator(a);
       check(!demo(), 409, 'Demo muhit jonli hisoblarni o‘zgartirmaydi.');
-      return NextResponse.json(
-        p.action === 'initializeStudentPasswords'
-          ? await initializeStudentPasswords(a)
-          : await deleteStudent(a, p.input),
-      );
+      if (p.action === 'initializeStudentPasswords')
+        return NextResponse.json(await initializeStudentPasswords(a));
+      const removed = await deleteStudent(a, p.input);
+      // 🔗 Google bilan bog'lanish ham olib tashlanadi
+      await siteUpdate(await forgetGoogleLink(removed.id)).catch(() => {});
+      return NextResponse.json(removed);
+    }
+    if (p.action === 'googleUnlink') {
+      const a = await actor(req, true);
+      return NextResponse.json(await unlinkGoogle(a, p.input));
     }
     if (p.action === 'legacyResetPassword') {
       const a = await actor(req, true);

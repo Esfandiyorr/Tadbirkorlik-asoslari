@@ -11,6 +11,7 @@ import { forgetServiceUser } from './services';
 import { forgetExamUser } from './exam';
 import { forgetPremiumMark } from './premium';
 import { pushPreferenceKey } from './push';
+import { forgetGoogleLink } from './google-link';
 
 /* 📱 Play Market (Google Play) talablari uchun server qismi.
    1) Ilova ma'lumotlari — site/app = {operator, email, pkg, sha[]}: administrator «Sayt boshqaruvi → 📱 Ilova»da
@@ -155,6 +156,8 @@ async function eraseAccount(by: Actor, r: DeleteRequest, read: Read, update: Upd
   Object.assign(site, await forgetServiceUser(key));
   // 🎯 yakuniy test: bo'lim huquqi, natijalar, sinovlar va sertifikatlar
   Object.assign(site, await forgetExamUser(key));
+  // 🔗 Google hisobi bilan bog'lanish
+  if (r.uid.startsWith('legacy_')) Object.assign(site, await forgetGoogleLink(r.uid.slice(7)));
   // 💎 obuna bezagi
   site['premiumLook/' + key] = null;
   // 🏅 o'z Premium belgisi (rasmi bilan)

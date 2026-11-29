@@ -44,6 +44,8 @@ type Context = {
   demoLogin: (role: string) => Promise<void>;
   logout: () => Promise<void>;
   useEmailMode: () => void;
+  /** 🔗 Google bilan kirgan talaba eski profilini ulayotganda kirish oynasi Google hisobi bilan yopilib qolmasin */
+  holdLogin: (v: boolean) => void;
 };
 const C = createContext<Context | null>(null);
 export const useApp = () => useContext(C)!;
@@ -64,7 +66,8 @@ export function Provider({
     [legacy, setLegacy] = useState<Legacy | null>(null),
     [login, setLogin] = useState(false),
     [token, setToken] = useState(''),
-    [preferLegacy, setPreferLegacy] = useState(false);
+    [preferLegacy, setPreferLegacy] = useState(false),
+    [hold, setHold] = useState(false);
   const toast = useCallback((s: string) => {
     setMessage(s);
     setTimeout(() => setMessage(''), 4500);
@@ -294,9 +297,11 @@ export function Provider({
     // Keep the form open until the server accepts the account and ownership token.
     if (!data?.user) return;
     if (preferLegacy && (!legacy || data.user.id !== 'legacy_' + legacy.id)) return;
+    // Google hisobi bilan kirildi, lekin talaba hali eski profilini ulash-ulamasligini tanlamadi
+    if (hold && !data.user.id.startsWith('legacy_')) return;
     setLogin(false);
     if (location.hash === '#login') location.hash = 'home';
-  }, [data, preferLegacy, legacy]);
+  }, [data, preferLegacy, legacy, hold]);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.classList.toggle('dark', dark);
@@ -370,6 +375,7 @@ export function Provider({
         legacy,
         login,
         setLogin: showLogin,
+        holdLogin: setHold,
         demoLogin,
         logout,
         useEmailMode,

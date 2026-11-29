@@ -5,6 +5,7 @@ import { readLimits } from './student-limits';
 import { premiumAdmin } from './premium';
 import { courseAccessAdmin } from './course-access';
 import { readAvatars } from './avatars';
+import { googleLinkedIds } from './google-link';
 
 /* 👥 «Talabalar bilan ishlash» — guruh va talaba bo'yicha hamma amal bitta joyda: bo'limlarni ochish/yopish,
    amaliy baho va testga ikkinchi urinish, obuna (kimda bor, berish, muddat, bekor qilish), kursga ruxsat,
@@ -29,6 +30,8 @@ export type StudentsHubView = {
   premiumBlocked?: string[];
   courses?: HubCourse[];
   avatarAllow?: string[];
+  /** 🔗 Google hisobiga ulangan talabalar (asl bazadagi id) */
+  googleLinked?: string[];
   now: number;
 };
 
@@ -46,6 +49,7 @@ export async function studentsHubView(
     );
   if (a.role !== 'admin') return { admin: false, students, limits, now };
   const main = await courseAccessAdmin(a);
+  const linkedP = googleLinkedIds().catch(() => [] as string[]);
   const [prem, avatars, ...views] = await Promise.all([
     premiumAdmin(a, now),
     readAvatars(now).catch(() => ({ allow: {} as Record<string, number> })),
@@ -86,6 +90,7 @@ export async function studentsHubView(
     avatarAllow: Object.keys(avatars.allow || {}).filter(
       (id) => (avatars.allow as Record<string, number>)[id],
     ),
+    googleLinked: await linkedP,
     now,
   };
 }

@@ -4,6 +4,7 @@ import { ApiError, check, sameOrigin } from '@/lib/server/auth';
 import { isOwnerIdentity } from '@/lib/server/admin-access';
 import { sitePolicy } from '@/lib/server/site-policy';
 import { sharedLogin } from '@/lib/server/shared-login';
+import { googleSession } from '@/lib/server/google-link';
 import { failure } from '@/lib/server/http';
 export const runtime = 'nodejs';
 export async function POST(req: NextRequest) {
@@ -25,9 +26,23 @@ export async function POST(req: NextRequest) {
       'Talaba kirish usulidan foydalaning.',
     );
     const text = await req.text();
-    check(text.length < 4096, 413, 'So‘rov juda katta.');
+    check(text.length < 8192, 413, 'So‘rov juda katta.');
+    const body = JSON.parse(text);
+    // 🔗 Google bilan kirish: ulangan profil uchun shu brauzer egasi qilinadi
+    if (body && typeof body.google === 'string') {
+      let g;
+      try {
+        g = await authAdmin().verifyIdToken(body.google, true);
+      } catch {
+        throw new ApiError(401, 'Google seansi tugagan. Qayta kiring.');
+      }
+      check(g.firebase?.sign_in_provider === 'google.com', 403, 'Google orqali kiring.');
+      return NextResponse.json(
+        await googleSession(identity.uid, { uid: g.uid, email: g.email }, String(body.id || '')),
+      );
+    }
     return NextResponse.json(
-      await sharedLogin(identity.uid, JSON.parse(text), (await sitePolicy()).allowInitialCode),
+      await sharedLogin(identity.uid, body, (await sitePolicy()).allowInitialCode),
     );
   } catch (error) {
     return failure(error);

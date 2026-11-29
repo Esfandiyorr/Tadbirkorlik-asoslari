@@ -33,7 +33,12 @@ import { AccountHelpForm } from './account-help';
      va Google orqali kirganlar asosiy kursni ochish uchun ruxsat so‘raydi.
    • Maydonga email yozilsa — avvalgi email hisobiga kiradi (email + parol). */
 
-type Step = 'login' | 'register' | 'student' | 'group' | 'pending' | 'guest' | 'help';
+type Step = 'login' | 'register' | 'student' | 'group' | 'pending' | 'guest' | 'help' | 'glink';
+/** 🔗 Google hisobiga ulangan eski talaba profili (app/api/google-link) */
+type LinkedStudent = { id: string; name: string; surname: string; group: string };
+const GLINK_NO = 'sq-glink-no:';
+/** Profil sahifasidan «Eski profilni ulash» bosilganda kirish oynasi shu qadamdan ochiladi */
+export const GLINK_OPEN = 'sq-glink-open';
 type Choice = { value: string; label: string };
 type Outcome =
   | { ok: true; status: string; learnerType: string; group: string }
@@ -43,6 +48,7 @@ type LegacyStudent = { status?: string; learnerType?: string; group?: string };
 type LegacyWindow = Window & {
   RT?: { auth: (mode: string) => void; student: () => LegacyStudent | null };
   SQ_REG?: { learnerType: string; group: string };
+  SQ_GLINK?: { id: string; code: string; token: string } | null;
 };
 
 const LEGACY_LOGIN = '/legacy/index.html?studyquest=login&sqEmbed=login';
@@ -60,6 +66,7 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
     demoLogin,
     toast,
     useEmailMode,
+    holdLogin,
     error: appError,
     errorSeq,
     retrySession,
@@ -78,7 +85,10 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
     [choice, setChoice] = useState(''),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(''),
-    [pending, setPending] = useState<{ name: string; group: string; fresh: boolean } | null>(null);
+    [pending, setPending] = useState<{ name: string; group: string; fresh: boolean } | null>(null),
+    [gUser, setGUser] = useState<{ uid: string; email: string } | null>(null),
+    [gChoices, setGChoices] = useState<Choice[] | null>(null),
+    [gChoice, setGChoice] = useState('');
   const entering = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** kirish boshlangandagi xato hisoblagichi: undan keyin server rad etsa — sababi darhol ko'rsatiladi */
   const enterSeq = useRef<number | null>(null);
@@ -89,9 +99,25 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
   useEffect(
     () => () => {
       if (entering.current) clearTimeout(entering.current);
+      holdLogin(false);
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+  // 🔗 Profil sahifasidan kelindi: Google bilan kirgan talaba eski profilini ulaydi
+  useEffect(() => {
+    let open = false;
+    try {
+      open = sessionStorage.getItem(GLINK_OPEN) === '1';
+      sessionStorage.removeItem(GLINK_OPEN);
+    } catch {}
+    const u = open ? firebaseAuth()?.currentUser : null;
+    if (!u) return;
+    holdLogin(true);
+    setGUser({ uid: u.uid, email: u.email || '' });
+    go('glink');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const close = () => (onClose ? onClose() : (location.hash = 'courses'));
   const problem = (kind: Exclude<Outcome, { ok: true } | { choose: Choice[] }>['error']) =>
     ({
@@ -253,12 +279,31 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
     setBusy(L('Google oynasi ochilmoqda…', 'Opening Google…', 'Открываем Google…'));
     try {
       useEmailMode();
+      // talaba eski profilini ulash-ulamasligini tanlaguncha oyna Google hisobi bilan yopilmasin
+      holdLogin(true);
       // Oyna tugma bosilgan zahoti ochilishi kerak (brauzer pop-up'ni bloklamasin).
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      await signInWithPopup(a, provider);
+      const { user: u } = await signInWithPopup(a, provider);
       await refresh();
+      // 🔗 shu Google eski talaba profiliga ulanganmi?
+      const token = await u.getIdToken();
+      const st = await fetch('/api/google-link', {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+      if (st?.linked) return void (await enterLinked(st.linked as LinkedStudent, token));
+      let skipped = false;
+      try {
+        skipped = localStorage.getItem(GLINK_NO + u.uid) === '1';
+      } catch {}
+      if (!st || st.eligible === false || skipped) return holdLogin(false);
+      setGUser({ uid: u.uid, email: u.email || '' });
+      go('glink');
     } catch (e) {
+      holdLogin(false);
       const code = (e as { code?: string }).code;
       if (code !== 'auth/popup-closed-by-user')
         setError(
@@ -287,6 +332,99 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
     } finally {
       setBusy('');
     }
+  }
+  /** 🔗 Ulangan profilga kirish: talaba tizimi (yashirin oyna) server tasdig'i bilan profilni ochadi. */
+  async function enterLinked(st: LinkedStudent, token: string) {
+    setBusy(L('Profilingiz ochilmoqda…', 'Opening your profile…', 'Открываем ваш профиль…'));
+    try {
+      const r = await legacy.linked(st, token);
+      setBusy('');
+      settle(r, st.name + ' ' + st.surname, false);
+      if ('error' in r) {
+        holdLogin(false);
+        setError(
+          L(
+            'Profil ochilmadi. Ism-familiya va parolingiz bilan kiring yoki birozdan so‘ng qayta urining.',
+            'The profile did not open. Log in with your name and password or try again later.',
+            'Профиль не открылся. Войдите с именем и паролем или повторите позже.',
+          ),
+        );
+      }
+    } catch {
+      setBusy('');
+      holdLogin(false);
+      setError(problem('service'));
+    }
+  }
+  async function linkGoogle(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setError('');
+    const u = firebaseAuth()?.currentUser;
+    if (!u) {
+      holdLogin(false);
+      return setError(problem('service'));
+    }
+    const name = full.trim().replace(/\s+/g, ' ');
+    if (name.split(' ').length < 2)
+      return setError(
+        L(
+          'Ism va familiyangizni to‘liq yozing.',
+          'Enter your first name and surname.',
+          'Введите имя и фамилию полностью.',
+        ),
+      );
+    if (!password)
+      return setError(L('Parolni kiriting.', 'Enter your password.', 'Введите пароль.'));
+    if (gChoices && !gChoice)
+      return setError(L('Guruhingizni tanlang.', 'Choose your group.', 'Выберите группу.'));
+    setBusy(L('Tekshirilmoqda…', 'Checking…', 'Проверяем…'));
+    try {
+      const token = await u.getIdToken();
+      const r = await fetch('/api/google-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ name, password, ...(gChoices && gChoice ? { id: gChoice } : {}) }),
+      });
+      const v = await r.json().catch(() => ({}));
+      setBusy('');
+      if (!r.ok) return setError(v.error || problem('wrong'));
+      if (v.choose) {
+        setGChoices(
+          (v.choose as { id: string; label: string }[]).map((c) => ({
+            value: c.id,
+            label: c.label,
+          })),
+        );
+        setGChoice('');
+        return setError(
+          L(
+            'Bir xil ism-familiyali talabalar bor. Guruhingizni tanlab, yana bosing.',
+            'There are students with the same name. Choose your group and press again.',
+            'Есть студенты с таким же именем. Выберите группу и нажмите снова.',
+          ),
+        );
+      }
+      setPassword('');
+      toast(
+        L(
+          '🔗 Profilingiz Google hisobingizga ulandi. Endi Google orqali kirsangiz, shu profil ochiladi.',
+          '🔗 Your profile is linked to your Google account. Signing in with Google now opens it.',
+          '🔗 Профиль привязан к Google. Теперь вход через Google открывает его.',
+        ),
+      );
+      await enterLinked(v.linked as LinkedStudent, token);
+    } catch {
+      setBusy('');
+      setError(problem('service'));
+    }
+  }
+  function skipGoogleLink() {
+    try {
+      if (gUser) localStorage.setItem(GLINK_NO + gUser.uid, '1');
+    } catch {}
+    holdLogin(false);
+    void refresh();
   }
   async function register(learnerType: 'university' | 'independent', group: string) {
     if (busy) return;
@@ -602,6 +740,83 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
             {busy || L('Ro‘yxatdan o‘tish', 'Sign up', 'Зарегистрироваться')}
           </button>
         </form>
+      </section>
+    );
+  else if (step === 'glink')
+    body = (
+      <section className="la-card" aria-labelledby="la-h">
+        <h2 id="la-h">{L('Talabamisiz?', 'Are you a student?', 'Вы студент?')}</h2>
+        <p className="la-muted">
+          {gUser?.email && <b>{gUser.email}</b>}
+          {gUser?.email && <br />}
+          {L(
+            'Avval saytga ism-familiya va parol bilan kirgan bo‘lsangiz, eski profilingizni shu Google hisobiga ulang — ballaringiz, guruhingiz va natijalaringiz o‘sha profilda. Keyin Google orqali kirganingizda doim o‘z profilingiz ochiladi.',
+            'If you used to sign in with your name and password, link that profile to this Google account — your points, group and results are there. After that, signing in with Google always opens your profile.',
+            'Если вы входили по имени и паролю, привяжите тот профиль к этому Google-аккаунту — там ваши баллы, группа и результаты. После этого вход через Google всегда открывает ваш профиль.',
+          )}
+        </p>
+        <form className="la-form" onSubmit={linkGoogle} noValidate>
+          <div className="la-fields">
+            <label className="la-sr" htmlFor="la-gname">
+              {L('Ism familiya', 'Full name', 'Имя фамилия')}
+            </label>
+            <input
+              id="la-gname"
+              className="la-input"
+              autoComplete="name"
+              autoCapitalize="words"
+              placeholder={L('Ism familiya', 'Full name', 'Имя фамилия')}
+              value={full}
+              onChange={(e) => {
+                setFull(e.target.value);
+                setGChoices(null);
+              }}
+            />
+            <label className="la-sr" htmlFor="la-gpass">
+              {L('Saytdagi parolingiz', 'Your site password', 'Ваш пароль на сайте')}
+            </label>
+            <input
+              id="la-gpass"
+              className="la-input"
+              type="password"
+              autoComplete="current-password"
+              placeholder={L(
+                'Saytdagi parolingiz (yoki 1111)',
+                'Your site password (or 1111)',
+                'Пароль на сайте (или 1111)',
+              )}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          {gChoices && (
+            <>
+              <label className="la-sr" htmlFor="la-gchoice">
+                {L('Guruhingiz', 'Your group', 'Ваша группа')}
+              </label>
+              <select
+                id="la-gchoice"
+                className="la-input la-select"
+                value={gChoice}
+                onChange={(e) => setGChoice(e.target.value)}
+              >
+                <option value="">{L('— guruhingiz —', '— your group —', '— ваша группа —')}</option>
+                {gChoices.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+          {alert}
+          <button type="submit" className="la-submit" disabled={!!busy}>
+            {busy || L('Profilimni ulash', 'Link my profile', 'Привязать профиль')}
+          </button>
+        </form>
+        <button type="button" className="la-link" disabled={!!busy} onClick={skipGoogleLink}>
+          {L('Yo‘q, men yangi o‘quvchiman', 'No, I am a new learner', 'Нет, я новый ученик')}
+        </button>
       </section>
     );
   else if (step === 'pending' && pending)
@@ -1003,9 +1218,25 @@ function useLegacyAuth() {
     if (r === 'done') return done(w);
     return classify('text' in r ? r.text : '');
   }
+  /** 🔗 Google bilan: ulangan profil id bo'yicha ochiladi (scripts/legacy-credentials.mjs → googleLink). */
+  async function linked(st: LinkedStudent, token: string): Promise<Outcome> {
+    const w = await open('log', 'lgGo');
+    const code =
+      'g-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + '-link';
+    w.SQ_GLINK = { id: st.id, code, token };
+    fill(w, 'lgN', st.name.padEnd(2, '.'));
+    fill(w, 'lgS', st.surname.padEnd(2, '.'));
+    fill(w, 'lgB', code);
+    const r = await press(w, 'lgGo', 'lgErr');
+    w.SQ_GLINK = null;
+    if (r === 'done') return done(w);
+    if ('choose' in r) return { error: 'wrong' };
+    return classify(r.text);
+  }
   return {
     login,
     register,
+    linked,
     frame: (
       <iframe
         id="student-login"

@@ -8,6 +8,8 @@ const normalize = (value: string) => value.toLowerCase().replace(/[^a-z\u0400-\u
     telefon klaviaturalari uni har xil qo'yadi (G'ulomov = G‘ulomov = Gʻulomov = Gulomov). */
 const same = (a: string, b: string) =>
   normalize(a).replace(/'/g, '') === normalize(b).replace(/'/g, '');
+/** To'liq ism (bo'shliqlar ham, tutuq belgisi ham farq qilmaydi) — Google profilini ulashda ishlatiladi. */
+export const sameStudentName = same;
 export const sharedSessionKey = 'shared1111';
 export async function sharedLogin(
   uid: string,
@@ -37,8 +39,9 @@ export async function sharedLogin(
   );
   if (p.session) {
     const owner = await read('owners/' + p.id + '/' + uid);
+    // server ochgan seans: 1111 bilan yoki 🔗 ulangan Google hisobi bilan (lib/server/google-link.ts)
     check(
-      typeof owner === 'string' && owner.startsWith('shared1111:'),
+      typeof owner === 'string' && (owner.startsWith('shared1111:') || owner.startsWith('google:')),
       403,
       'Seans tugagan. Qayta kiring.',
     );

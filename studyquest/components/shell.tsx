@@ -49,6 +49,7 @@ import { AccountDelete } from './account-delete';
 import { PushToggle } from './push-toggle';
 import { NotificationPreferences } from './notification-preferences';
 import { ConnectionNotice } from './connection-notice';
+import { GoogleLinkCard } from './google-link-card';
 import { Button } from './ui/button';
 import { t, roleLabel, type Key } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
@@ -678,6 +679,7 @@ function Profile() {
           </section>
           {u && <PremiumCard name={shown} {...subscription} />}
           <ChangePassword />
+          <GoogleLinkCard />
           <section className="panel profile-card">
             <PushToggle />
             <NotificationPreferences />

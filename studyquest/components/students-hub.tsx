@@ -1012,6 +1012,37 @@ function StudentCard({
             </Button>
           </div>
         )}
+        {view.admin && legacy && view.googleLinked?.includes(s.legacyId!) && (
+          <div className="hub-row hub-glink">
+            <span>
+              🔗{' '}
+              {L(
+                'Google hisobiga ulangan — Google bilan kirsa shu profil ochiladi.',
+                'Linked to a Google account — Google sign-in opens this profile.',
+                'Привязан к Google — вход через Google открывает этот профиль.',
+              )}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy === 'gu' + s.id}
+              onClick={() =>
+                void run(
+                  'googleUnlink',
+                  { id: s.legacyId },
+                  'gu' + s.id,
+                  L(
+                    'Google bilan bog‘lanish uzildi',
+                    'Google link removed',
+                    'Связь с Google удалена',
+                  ),
+                )
+              }
+            >
+              {L('Uzish', 'Unlink', 'Отвязать')}
+            </Button>
+          </div>
+        )}
       </section>
       <section className="hub-card">
         <h4>🎚 {L('Bo‘limlar', 'Sections', 'Разделы')}</h4>

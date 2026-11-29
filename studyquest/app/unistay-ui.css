@@ -10,17 +10,13 @@
   --border: #6d4fc21c;
   --line-strong: #6d4fc230;
   --soft-violet: #efe9ff;
-  --shadow:
-    0 1px 2px #2e10650a,
-    0 12px 30px -22px #2e106552;
+  --shadow: 0 1px 2px #2e10650a, 0 12px 30px -22px #2e106552;
 }
 .dark {
   --page: #14121f;
   --border: #ffffff14;
   --line-strong: #ffffff24;
-  --shadow:
-    0 1px 2px #0000004d,
-    0 12px 30px -22px #000000b3;
+  --shadow: 0 1px 2px #0000004d, 0 12px 30px -22px #000000b3;
 }
 /* yozish maydonlari biroz aniqroq — qayerga yozish ko'rinib tursin */
 .input,
