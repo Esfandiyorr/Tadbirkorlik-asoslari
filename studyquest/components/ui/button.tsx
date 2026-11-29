@@ -13,8 +13,8 @@ const variants = cva(
         secondary:
           'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950 dark:text-violet-200',
         outline:
-          'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200',
-        ghost: 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800',
+          'border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] shadow-[0_1px_2px_#2e10650a] hover:border-[var(--line-strong)] hover:bg-[var(--surface-soft)] hover:text-[var(--text)]',
+        ghost: 'text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--text)]',
       },
       size: {
         default: 'min-h-11',

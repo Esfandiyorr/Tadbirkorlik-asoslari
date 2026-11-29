@@ -2,15 +2,32 @@
    sahifa bannerida, bir xil uslubdagi chiziqli ikonkalar. Sahifalar tuzilishi o'zgarmaydi — bu fayl faqat ko'rinishni
    yangilaydi (layout.tsx da eng oxirida ulanadi). */
 
+/* 🫧 Panel va kartalar chegarasi — fon rangiga moslashadigan yarim shaffof binafsha chiziq va ikki qavatli yumshoq
+   soya: kartalar atrofga «bilinar-bilinmas» ulanib turadi, lekin bir-biridan aniq ajraladi (kutubxona uslubi). */
 :root:not(.dark) {
   --page: #f3f0fd;
   --surface-soft: #f8f6ff;
-  --border: #e9e4f8;
+  --border: #6d4fc21c;
+  --line-strong: #6d4fc230;
   --soft-violet: #efe9ff;
-  --shadow: 0 10px 28px -18px #4c1d9540;
+  --shadow:
+    0 1px 2px #2e10650a,
+    0 12px 30px -22px #2e106552;
 }
 .dark {
   --page: #14121f;
+  --border: #ffffff14;
+  --line-strong: #ffffff24;
+  --shadow:
+    0 1px 2px #0000004d,
+    0 12px 30px -22px #000000b3;
+}
+/* yozish maydonlari biroz aniqroq — qayerga yozish ko'rinib tursin */
+.input,
+input.input,
+select.input,
+textarea.input {
+  border-color: var(--line-strong);
 }
 
 /* ---------- 💻 kompyuter: chapda ixcham menyu (suzuvchi oq panel), tepada qidiruv va profil ---------- */
