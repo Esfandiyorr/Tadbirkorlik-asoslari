@@ -14772,40 +14772,6 @@ html {
 .reader.is-dark {
   --lib-bar: #9b7af0;
 }
-.lib-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 26px 26px 24px;
-  border-radius: 24px;
-  color: #fff;
-  background:
-    radial-gradient(circle at 92% 12%, #ffffff2e 0 90px, transparent 91px),
-    linear-gradient(135deg, #4c1d95, #7c3aed 55%, #a855f7);
-  box-shadow: 0 22px 44px -28px #4c1d95;
-}
-.lib-hero .eyebrow {
-  color: #ddd6fe;
-}
-.lib-hero h1 {
-  margin: 4px 0 6px;
-  color: #fff;
-  font-size: clamp(26px, 4vw, 34px);
-}
-.lib-hero p {
-  max-width: 640px;
-  margin: 0;
-  color: #ede9fe;
-  line-height: 1.55;
-}
-.lib-hero .page-heading-side .button,
-.lib-hero .page-heading-side button {
-  background: #ffffff1f;
-  border-color: #ffffff55;
-  color: #fff;
-}
 /* 📊 Mening o'qishim */
 .lib-stats {
   display: grid;
@@ -15232,9 +15198,6 @@ html {
   margin-top: 6px;
 }
 @media (max-width: 720px) {
-  .lib-hero {
-    padding: 20px 18px;
-  }
   .lib-stats {
     grid-template-columns: 1fr;
   }
@@ -15563,4 +15526,408 @@ html {
   display: block;
   color: var(--muted);
   font-size: 13px;
+}
+
+/* 📚 Kutubxona — «Books» dizayni: chapda menyu va turlar, o'ngda qidiruv va ikki ustunli kitob kartalari */
+.lib-app {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px -40px #2e106566;
+  overflow: hidden;
+}
+.lib-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 24px 14px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+.lib-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 8px 14px;
+  font-size: 22px;
+  letter-spacing: -0.3px;
+}
+.lib-side-h {
+  margin: 14px 10px 4px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 750;
+}
+.lib-side-list {
+  display: grid;
+  gap: 2px;
+}
+.lib-side .lib-side-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.lib-side .lib-side-list button span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lib-side .lib-side-list button em {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 650;
+}
+.lib-side .lib-side-list button:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+.lib-side .lib-side-list button.is-on {
+  position: relative;
+  background: var(--soft-violet);
+  color: var(--violet);
+  font-weight: 700;
+}
+.lib-side .lib-side-list button.is-on::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--violet);
+}
+.lib-side .lib-side-list button.is-on em {
+  color: var(--violet);
+}
+.lib-side-add {
+  margin-top: 18px;
+}
+.lib-main {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+  padding: 18px 22px 26px;
+  background: var(--surface-soft);
+}
+.lib-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lib-topbar .lib-search {
+  flex: 1;
+  max-width: none;
+  min-height: 44px;
+  border-radius: 12px;
+}
+.lib-app .lib-stats {
+  box-shadow: none;
+}
+.lib-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lib-list-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.lib-list-tools {
+  display: flex;
+  gap: 8px;
+}
+.lib-pill-select {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #ddd6fe;
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--violet);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.dark .lib-pill-select {
+  border-color: var(--border);
+}
+.lib-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lib-rows > li {
+  display: flex;
+  animation: fx-rise 0.4s both ease-out;
+}
+.lib-app .lib-card {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 10px 26px -22px #2e1065aa;
+  cursor: pointer;
+  overflow: visible;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.lib-app .lib-card:hover {
+  transform: translateY(-2px);
+  border-color: #ddd6fe;
+  box-shadow: 0 18px 34px -24px #4c1d95aa;
+}
+.lib-app .lib-card:hover .lib-cover {
+  transform: none;
+}
+.lib-cover.is-row {
+  flex: none;
+  width: 104px;
+  aspect-ratio: 3 / 4;
+  align-self: flex-start;
+  border-radius: 4px 10px 10px 4px;
+  box-shadow: 0 12px 20px -14px #2e1065cc;
+}
+.lib-cover.is-row::before {
+  width: 9px;
+}
+.lib-cover.is-row .lib-cover-title {
+  gap: 6px;
+  padding: 10px 8px 10px 14px;
+}
+.lib-cover.is-row .lib-cover-title b {
+  font-size: 12px;
+  -webkit-line-clamp: 4;
+}
+.lib-cover.is-row .lib-cover-title small {
+  display: none;
+}
+.lib-cover.is-row .lib-cover-icon {
+  font-size: 24px;
+}
+.lib-cover.is-row .lib-pro {
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+}
+.lib-app .lib-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 2px 0 0;
+}
+.lib-row-title {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lib-row-title:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.lib-app .lib-text {
+  -webkit-line-clamp: 3;
+  font-size: 13px;
+}
+.lib-app .lib-meta .lib-mine {
+  display: inline-grid;
+  grid-template-columns: 54px auto;
+  margin: 0 0 0 6px;
+}
+.lib-row-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.lib-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--soft-violet);
+  color: var(--violet);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.lib-read:hover {
+  filter: brightness(0.96);
+}
+.dark .lib-read {
+  color: #c4b5fd;
+}
+.lib-read.is-locked {
+  background: #fef3c7;
+  color: #92400e;
+}
+.lib-read.is-done {
+  background: #d1fae5;
+  color: #047857;
+}
+.lib-row-icons {
+  display: flex;
+  gap: 2px;
+}
+/* ❤️ kartaning yuqori o'ng burchagida — uzun tugma bilan bir qatorga sig'masa ham joyida turadi */
+.lib-app .lib-card {
+  position: relative;
+}
+.lib-app .lib-card .lib-fav {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.lib-app .lib-card .lib-row-title {
+  padding-right: 30px;
+}
+.lib-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.lib-icon:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+.lib-icon.is-liked {
+  color: #e11d48;
+}
+.lib-read:focus-visible,
+.lib-icon:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .lib-app {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 20px;
+  }
+  .lib-side {
+    padding: 16px 14px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lib-brand {
+    margin: 0 4px 10px;
+    font-size: 20px;
+  }
+  .lib-side-h {
+    display: none;
+  }
+  .lib-side-list,
+  .lib-side .lib-kinds {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .lib-side .lib-kinds {
+    margin-top: 6px;
+  }
+  .lib-side .lib-side-list button {
+    flex: none;
+    width: auto;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 13px;
+  }
+  .lib-side .lib-side-list button span {
+    overflow: visible;
+  }
+  .lib-side .lib-side-list button.is-on {
+    border-color: var(--violet);
+  }
+  .lib-side .lib-side-list button.is-on::before {
+    display: none;
+  }
+  .lib-side-add {
+    margin-top: 10px;
+    align-self: flex-start;
+  }
+  .lib-main {
+    padding: 14px 12px 20px;
+  }
+  .lib-rows {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .lib-cover.is-row {
+    width: 86px;
+  }
+  .lib-app .lib-card {
+    gap: 12px;
+    padding: 12px;
+  }
+  .lib-list-tools {
+    width: 100%;
+  }
+  .lib-pill-select {
+    flex: 1;
+  }
 }

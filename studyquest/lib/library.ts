@@ -42,7 +42,12 @@ export const BOOK_MAX = 40 * 1024 * 1024;
 /** Bitta kitob bo'yicha o'qish: p — oxirgi o'qilgan sahifa, n — jami sahifa, t — o'qish vaqti (soniya). */
 export type ReadProgress = { p: number; n: number; t: number; at: number; done?: boolean };
 /** Foydalanuvchining o'qishi: kitoblar bo'yicha va kunlar bo'yicha (Toshkent sanasi → soniya). */
-export type MyReading = { books: Record<string, ReadProgress>; days: Record<string, number> };
+export type MyReading = {
+  books: Record<string, ReadProgress>;
+  days: Record<string, number>;
+  /** ❤️ sevimli kitoblar (kitob → qo'shilgan vaqt) */
+  fav?: Record<string, number>;
+};
 /** Toshkent bo'yicha sana «2026-11-29». */
 export const readingDay = (t: number) => new Date(t + 18000000).toISOString().slice(0, 10);
 /** Ketma-ket o'qilgan kunlar (bugun yoki kecha bilan tugasa). */

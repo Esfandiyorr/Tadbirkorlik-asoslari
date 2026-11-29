@@ -84,6 +84,7 @@ import {
   myReading,
   readLibrary,
   saveProgress,
+  setFavorite,
 } from '@/lib/server/library';
 import {
   managePremium,
@@ -808,6 +809,12 @@ export async function POST(req: NextRequest) {
     }
     if (p.action === 'library') {
       return NextResponse.json(await manageLibraryItems(await actor(req, true), p.input));
+    }
+    if (p.action === 'libraryFavorite') {
+      // ❤️ sevimli kitoblar
+      const a = await actor(req, true);
+      await requireFeature(a, 'library');
+      return NextResponse.json(await setFavorite(a, p.input));
     }
     if (p.action === 'libraryProgress') {
       // 📖 kitob o'qilmoqda: oxirgi sahifa va o'qish vaqti (o'quvchi brauzeri har ~20 soniyada yuboradi)

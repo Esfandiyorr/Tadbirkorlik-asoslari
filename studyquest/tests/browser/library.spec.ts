@@ -249,6 +249,28 @@ test('a PDF book is uploaded, read inside the site and the reading shows up in t
   await expect(reader.locator('.reader-resume')).toContainText('2-betdan davom etyapsiz');
   await expect(reader.locator('.reader-count')).toHaveText('2 / 3');
   await reader.getByRole('button', { name: 'Kutubxonaga qaytish' }).click();
+  await expect(sheet).toBeVisible();
+  await student.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  // ❤️ sevimlilar: chap menyudagi «Sevimlilar» — saqlanadi
+  await card.getByRole('button', { name: /Sevimlilarga qo‘shish: Sinov kitobi/ }).click();
+  await expect(card.getByRole('button', { name: /Sevimlilardan olish/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await student.reload({ waitUntil: 'domcontentloaded' });
+  await student
+    .locator('.lib-side')
+    .getByRole('button', { name: /Sevimlilar/ })
+    .click();
+  await expect(student.locator('.lib-list-head h2')).toHaveText('Sevimlilar');
+  await expect(student.locator('.lib-card')).toHaveCount(1);
+  await expect(student.locator('.lib-card')).toContainText('Sinov kitobi');
+  await student
+    .locator('.lib-side')
+    .getByRole('button', { name: /O‘qib chiqilganlar/ })
+    .click();
+  await expect(student.locator('.lib-card')).toHaveCount(0);
   await student.context().close();
 
   // administrator statistikada ko'radi

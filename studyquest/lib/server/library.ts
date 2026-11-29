@@ -256,6 +256,8 @@ type StoredReading = {
   name?: string;
   b?: Record<string, ReadProgress & { first?: number }>;
   d?: Record<string, number>;
+  /** ❤️ sevimlilar */
+  f?: Record<string, number>;
 };
 
 /** O'qishni saqlash: kitob bo'yicha (oxirgi sahifa, vaqt, tugatdimi) va kun bo'yicha vaqt. */
@@ -318,7 +320,24 @@ export async function myReading(a: Actor, now = Date.now()): Promise<MyReading> 
         at: Number(b.at) || 0,
         ...(b.done ? { done: true } : {}),
       };
-  return { books, days: r?.d || {} };
+  const fav: Record<string, number> = {};
+  for (const [id, at] of Object.entries(r?.f || {}))
+    if (ID.test(id) && Number(at) > 0) fav[id] = Number(at);
+  return { books, days: r?.d || {}, fav };
+}
+
+/** ❤️ Kitobni sevimlilarga qo'shish yoki olib tashlash. */
+export async function setFavorite(a: Actor, raw: unknown, now = Date.now()) {
+  const v = z
+    .object({ id: z.string().regex(ID), on: z.boolean() })
+    .strict()
+    .parse(raw);
+  if (v.on) {
+    const item = await siteGet<Stored>('library/' + v.id);
+    check(item, 404, 'Kitob topilmadi.');
+  }
+  await siteUpdate({ ['libread/' + keyOf(a.id) + '/f/' + v.id]: v.on ? now : null });
+  return myReading(a, now);
 }
 
 /** Administrator: kitoblar bo'yicha o'qish statistikasi va eng ko'p o'qiganlar. */

@@ -8,9 +8,12 @@ import {
   Clock3,
   FileText,
   Flame,
+  Heart,
+  Library as Library2,
   Lock,
   Plus,
   Search,
+  Share2,
   Users,
   X,
 } from 'lucide-react';
@@ -73,13 +76,16 @@ const WEEK: Record<Lang, string[]> = {
   ru: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
 };
 
+type Shelf = 'all' | 'fav' | 'reading' | 'done';
+
 export function Library({ sub = '' }: { sub?: string }) {
-  const { data, lang, request } = useApp();
+  const { data, lang, request, toast } = useApp();
   const L = useCallback((uz: string, en: string, ru: string) => tr(lang, uz, en, ru), [lang]);
   const [view, setView] = useState<View | null>(null),
     [error, setError] = useState(''),
     [q, setQ] = useState(''),
     [kind, setKind] = useState<LibraryKind | ''>(''),
+    [shelf, setShelf] = useState<Shelf>('all'),
     [sort, setSort] = useState<Sort>('new'),
     [offer, setOffer] = useState(false);
   const uid = data?.user?.id;
@@ -99,15 +105,22 @@ export function Library({ sub = '' }: { sub?: string }) {
   const onSaved = useCallback((mine: MyReading) => setView((v) => (v ? { ...v, mine } : v)), []);
   const items = useMemo(() => view?.items || [], [view]);
   const mine = view?.mine || null;
+  const fav = mine?.fav || {};
   const counts = useMemo(() => {
     const c: Partial<Record<LibraryKind, number>> = {};
     for (const x of items) c[x.kind] = (c[x.kind] || 0) + 1;
     return c;
   }, [items]);
+  const onShelf = (x: LibraryItem, s: Shelf) =>
+    s === 'all' ||
+    (s === 'fav' && !!fav[x.id]) ||
+    (s === 'reading' && !!mine?.books[x.id] && !mine.books[x.id].done) ||
+    (s === 'done' && !!mine?.books[x.id]?.done);
   const needle = q.trim().toLowerCase();
   const list = items
     .filter(
       (x) =>
+        onShelf(x, shelf) &&
         (!kind || x.kind === kind) &&
         (!needle || (x.h + ' ' + (x.a || '') + ' ' + (x.t || '')).toLowerCase().includes(needle)),
     )
@@ -131,219 +144,402 @@ export function Library({ sub = '' }: { sub?: string }) {
   const close = () => navigate('library');
   const read = (x: LibraryItem) => {
     if (x.locked) return setOffer(true);
+    if (!x.file && x.link) return void window.open(x.link, '_blank', 'noopener,noreferrer');
     if (!signedIn) return navigate('login');
     navigate('library/read/' + x.id);
   };
+  const toggleFav = async (x: LibraryItem) => {
+    if (!signedIn) return navigate('login');
+    const on = !fav[x.id];
+    // darhol ko'rinadi, server javobi bilan tasdiqlanadi
+    setView((v) =>
+      v
+        ? {
+            ...v,
+            mine: {
+              books: v.mine?.books || {},
+              days: v.mine?.days || {},
+              fav: { ...(v.mine?.fav || {}), ...(on ? { [x.id]: Date.now() } : {}) },
+            },
+          }
+        : v,
+    );
+    if (!on)
+      setView((v) => {
+        if (!v?.mine?.fav) return v;
+        const next = { ...v.mine.fav };
+        delete next[x.id];
+        return { ...v, mine: { ...v.mine, fav: next } };
+      });
+    try {
+      const r = await request('/api/platform', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'libraryFavorite', input: { id: x.id, on } }),
+      });
+      if (r.ok) onSaved(await r.json());
+    } catch {}
+  };
+  const share = async (x: LibraryItem) => {
+    const url = location.origin + '/#library/' + x.id;
+    try {
+      if (navigator.share) await navigator.share({ title: x.h, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        toast(L('🔗 Havola nusxalandi', '🔗 Link copied', '🔗 Ссылка скопирована'));
+      }
+    } catch {}
+  };
+  const shelves: { id: Shelf; icon: typeof BookOpen; label: string; n: number }[] = [
+    {
+      id: 'all',
+      icon: Library2,
+      label: L('Barcha kitoblar', 'All books', 'Все книги'),
+      n: items.length,
+    },
+    ...(signedIn
+      ? [
+          {
+            id: 'fav' as const,
+            icon: Heart,
+            label: L('Sevimlilar', 'Favourites', 'Избранное'),
+            n: items.filter((x) => fav[x.id]).length,
+          },
+          {
+            id: 'reading' as const,
+            icon: BookOpen,
+            label: L('O‘qiyotganlarim', 'Reading now', 'Читаю'),
+            n: items.filter((x) => onShelf(x, 'reading')).length,
+          },
+          {
+            id: 'done' as const,
+            icon: CheckCircle2,
+            label: L('O‘qib chiqilganlar', 'Finished', 'Прочитано'),
+            n: items.filter((x) => onShelf(x, 'done')).length,
+          },
+        ]
+      : []),
+  ];
+  const title =
+    shelves.find((s) => s.id === shelf)?.label +
+    (kind ? ' · ' + tr(lang, ...LIBRARY_KIND[kind].name) : '');
   return (
-    <div className="lib-page">
-      <section className="lib-hero">
-        <div>
-          <span className="eyebrow">
-            {L('KITOB O‘QISH MUHITI', 'YOUR READING ROOM', 'ЧИТАЛЬНЫЙ ЗАЛ')}
-          </span>
-          <h1>📚 {L('Kutubxona', 'Library', 'Библиотека')}</h1>
-          <p>
-            {L(
-              'Kitoblarni sayt ichida o‘qing — qayerda to‘xtaganingiz va o‘qish vaqtingiz saqlanadi. Qo‘llanmalar, maqolalar, qonunlar va namunalar ham shu yerda.',
-              'Read books right on the site — your place and reading time are saved. Guides, articles, laws and templates are here too.',
-              'Читайте книги прямо на сайте — место остановки и время чтения сохраняются. Пособия, статьи, законы и шаблоны — тоже здесь.',
-            )}
-          </p>
-        </div>
-        <div className="page-heading-side">
-          <PremiumBadge state={view?.premium} />
-          {admin && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                openBackOffice('library');
-                navigate('admin');
-              }}
+    <div className="lib-page lib-app">
+      <aside
+        className="lib-side"
+        aria-label={L('Kutubxona menyusi', 'Library menu', 'Меню библиотеки')}
+      >
+        <h1 className="lib-brand">
+          📚 <span>{L('Kutubxona', 'Library', 'Библиотека')}</span>
+        </h1>
+        <p className="lib-side-h">{L('Menyu', 'Menu', 'Меню')}</p>
+        <nav className="lib-side-list">
+          {shelves.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={shelf === s.id ? 'is-on' : ''}
+              aria-pressed={shelf === s.id}
+              onClick={() => setShelf(s.id)}
             >
-              <Plus size={16} /> {L('Kitob qo‘shish', 'Add a book', 'Добавить книгу')}
-            </Button>
-          )}
-        </div>
-      </section>
-
-      {signedIn && view && <ReadingStats mine={mine} items={items} lang={lang} />}
-
-      {!!continuing.length && (
-        <section className="lib-shelf" aria-labelledby="lib-cont">
-          <h2 id="lib-cont">
-            <BookOpen size={19} aria-hidden="true" />{' '}
-            {L('Davom ettirish', 'Continue reading', 'Продолжить чтение')}
-          </h2>
-          <ul>
-            {continuing.map((x) => {
-              const p = mine!.books[x.id];
-              const pct = Math.round((p.p / p.n) * 100);
-              return (
-                <li key={x.id}>
-                  <button type="button" className="lib-cont" onClick={() => read(x)}>
-                    <Cover x={x} lang={lang} small />
-                    <span className="lib-cont-body">
-                      <b>{x.h}</b>
-                      <small>
-                        {L(`${p.p}-bet / ${p.n}`, `Page ${p.p} of ${p.n}`, `Стр. ${p.p} из ${p.n}`)}{' '}
-                        · {readTime(p.t, lang)}
-                      </small>
-                      <span className="lib-bar" aria-hidden="true">
-                        <i style={{ width: pct + '%' }} />
-                      </span>
-                      <em>
-                        {pct}% · {L('Davom ettirish', 'Continue', 'Продолжить')} →
-                      </em>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      <div className="lib-tools">
-        <label className="lib-search">
-          <Search size={17} aria-hidden="true" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={L(
-              'Nomi yoki muallifi bo‘yicha qidirish',
-              'Search by title or author',
-              'Поиск по названию или автору',
-            )}
-            aria-label={L('Kutubxonadan qidirish', 'Search the library', 'Поиск в библиотеке')}
-          />
-        </label>
-        <select
-          className="input lib-sort"
-          value={sort}
-          aria-label={L('Tartib', 'Sort', 'Сортировка')}
-          onChange={(e) => setSort(e.target.value as Sort)}
-        >
-          <option value="new">{L('Yangilari', 'Newest', 'Новые')}</option>
-          <option value="popular">{L('Ko‘p o‘qilgan', 'Most read', 'Популярные')}</option>
-          <option value="az">{L('A–Z', 'A–Z', 'А–Я')}</option>
-        </select>
-        <div className="lib-kinds" role="group" aria-label={L('Manba turi', 'Kind', 'Тип')}>
-          <button className={!kind ? 'on' : ''} onClick={() => setKind('')}>
-            {L('Hammasi', 'All', 'Все')} <em>{items.length}</em>
-          </button>
-          {LIBRARY_KINDS.filter((k) => counts[k]).map((k) => (
-            <button key={k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>
-              {LIBRARY_KIND[k].icon} {tr(lang, ...LIBRARY_KIND[k].name)} <em>{counts[k]}</em>
+              <s.icon size={17} aria-hidden="true" />
+              <span>{s.label}</span>
+              <em>{s.n}</em>
             </button>
           ))}
+        </nav>
+        {!!items.length && (
+          <>
+            <p className="lib-side-h">{L('Turlari', 'Types', 'Типы')}</p>
+            <nav className="lib-side-list lib-kinds" aria-label={L('Manba turi', 'Kind', 'Тип')}>
+              <button className={!kind ? 'is-on on' : ''} onClick={() => setKind('')}>
+                <span>{L('Hammasi', 'All', 'Все')}</span> <em>{items.length}</em>
+              </button>
+              {LIBRARY_KINDS.filter((k) => counts[k]).map((k) => (
+                <button key={k} className={kind === k ? 'is-on on' : ''} onClick={() => setKind(k)}>
+                  <span>
+                    {LIBRARY_KIND[k].icon} {tr(lang, ...LIBRARY_KIND[k].name)}
+                  </span>{' '}
+                  <em>{counts[k]}</em>
+                </button>
+              ))}
+            </nav>
+          </>
+        )}
+        {admin && (
+          <Button
+            variant="outline"
+            className="lib-side-add"
+            onClick={() => {
+              openBackOffice('library');
+              navigate('admin');
+            }}
+          >
+            <Plus size={16} /> {L('Kitob qo‘shish', 'Add a book', 'Добавить книгу')}
+          </Button>
+        )}
+      </aside>
+
+      <div className="lib-main">
+        <div className="lib-topbar">
+          <label className="lib-search">
+            <Search size={17} aria-hidden="true" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={L(
+                'Kitob, muallif yoki mavzu bo‘yicha qidirish',
+                'Search books, authors or topics',
+                'Поиск книг, авторов или тем',
+              )}
+              aria-label={L('Kutubxonadan qidirish', 'Search the library', 'Поиск в библиотеке')}
+            />
+          </label>
+          <PremiumBadge state={view?.premium} />
         </div>
-      </div>
-      {error && <p className="error-state">{error}</p>}
-      {!view && !error && <div className="skeleton h-64" />}
-      {view && !items.length && (
-        <div className="soft-empty panel">
-          <span>📚</span>
-          <p>
-            {admin
-              ? L(
-                  'Kutubxona hozircha bo‘sh. «Kitob qo‘shish» orqali birinchi PDF kitob yoki qo‘llanmani joylang.',
-                  'The library is empty. Use “Add a book” to post the first PDF book or guide.',
-                  'Библиотека пока пуста. Добавьте первую книгу в PDF или пособие.',
-                )
-              : L(
-                  'Kutubxona to‘ldirilmoqda — tez orada kitob va qo‘llanmalar shu yerda chiqadi.',
-                  'The library is being filled — books and guides will appear here soon.',
-                  'Библиотека наполняется — скоро здесь появятся книги и пособия.',
-                )}
-          </p>
-        </div>
-      )}
-      {view && !!items.length && !list.length && (
-        <div className="soft-empty panel">
-          <span>🔎</span>
-          <p>{L('Hech narsa topilmadi.', 'Nothing found.', 'Ничего не найдено.')}</p>
-        </div>
-      )}
-      <ul className="lib-grid">
-        {list.map((x, i) => {
-          const k = LIBRARY_KIND[x.kind] || LIBRARY_KIND.other;
-          const p = mine?.books[x.id];
-          const pct = p ? Math.round((p.p / p.n) * 100) : 0;
-          return (
-            <li key={x.id} style={{ animationDelay: Math.min(i, 12) * 35 + 'ms' }}>
-              <button
-                type="button"
-                className="lib-card"
-                onClick={() => navigate('library/' + x.id)}
-                aria-label={x.h}
-              >
-                <Cover x={x} lang={lang} />
-                <span className="lib-body">
-                  <small>
-                    {k.icon} {tr(lang, ...k.name)}
-                  </small>
-                  <b>{x.h}</b>
-                  {x.a && <span className="lib-author">{x.a}</span>}
-                  <span className="lib-meta">
-                    {x.file ? (
-                      <>
-                        <FileText size={13} aria-hidden="true" />
-                        {x.file.pages
-                          ? L(
-                              `${x.file.pages} bet`,
-                              `${x.file.pages} pages`,
-                              `${x.file.pages} стр.`,
-                            )
-                          : 'PDF'}
-                      </>
-                    ) : (
-                      <>
-                        <ArrowUpRight size={13} aria-hidden="true" />
-                        {L('Havola', 'Link', 'Ссылка')}
-                      </>
-                    )}
-                    {!!x.readers && (
-                      <>
-                        {' · '}
-                        <Users size={13} aria-hidden="true" />
-                        {x.readers}
-                      </>
-                    )}
-                  </span>
-                  {p?.done ? (
-                    <span className="lib-done">
-                      <CheckCircle2 size={14} /> {L('O‘qib chiqilgan', 'Finished', 'Прочитано')}
-                    </span>
-                  ) : p ? (
-                    <span className="lib-mine">
-                      <span className="lib-bar" aria-hidden="true">
-                        <i style={{ width: pct + '%' }} />
+
+        {signedIn && view && shelf === 'all' && !kind && !needle && (
+          <ReadingStats mine={mine} items={items} lang={lang} />
+        )}
+
+        {shelf === 'all' && !kind && !needle && !!continuing.length && (
+          <section className="lib-shelf" aria-labelledby="lib-cont">
+            <h2 id="lib-cont">
+              <BookOpen size={19} aria-hidden="true" />{' '}
+              {L('Davom ettirish', 'Continue reading', 'Продолжить чтение')}
+            </h2>
+            <ul>
+              {continuing.map((x) => {
+                const p = mine!.books[x.id];
+                const pct = Math.round((p.p / p.n) * 100);
+                return (
+                  <li key={x.id}>
+                    <button type="button" className="lib-cont" onClick={() => read(x)}>
+                      <Cover x={x} lang={lang} small />
+                      <span className="lib-cont-body">
+                        <b>{x.h}</b>
+                        <small>
+                          {L(
+                            `${p.p}-bet / ${p.n}`,
+                            `Page ${p.p} of ${p.n}`,
+                            `Стр. ${p.p} из ${p.n}`,
+                          )}{' '}
+                          · {readTime(p.t, lang)}
+                        </small>
+                        <span className="lib-bar" aria-hidden="true">
+                          <i style={{ width: pct + '%' }} />
+                        </span>
+                        <em>
+                          {pct}% · {L('Davom ettirish', 'Continue', 'Продолжить')} →
+                        </em>
                       </span>
-                      {pct}%
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        <div className="lib-list-head">
+          <h2>{title}</h2>
+          <div className="lib-list-tools">
+            <select
+              className="lib-pill-select"
+              value={kind}
+              aria-label={L('Turi', 'Type', 'Тип')}
+              onChange={(e) => setKind(e.target.value as LibraryKind | '')}
+            >
+              <option value="">{L('Barcha turlar', 'All categories', 'Все категории')}</option>
+              {LIBRARY_KINDS.filter((k) => counts[k]).map((k) => (
+                <option key={k} value={k}>
+                  {tr(lang, ...LIBRARY_KIND[k].name)}
+                </option>
+              ))}
+            </select>
+            <select
+              className="lib-pill-select"
+              value={sort}
+              aria-label={L('Tartib', 'Sort', 'Сортировка')}
+              onChange={(e) => setSort(e.target.value as Sort)}
+            >
+              <option value="new">{L('Yangilari', 'Newest', 'Новые')}</option>
+              <option value="popular">{L('Ko‘p o‘qilgan', 'Most read', 'Популярные')}</option>
+              <option value="az">{L('A–Z', 'A–Z', 'А–Я')}</option>
+            </select>
+          </div>
+        </div>
+        {error && <p className="error-state">{error}</p>}
+        {!view && !error && <div className="skeleton h-64" />}
+        {view && !items.length && (
+          <div className="soft-empty panel">
+            <span>📚</span>
+            <p>
+              {admin
+                ? L(
+                    'Kutubxona hozircha bo‘sh. «Kitob qo‘shish» orqali birinchi PDF kitob yoki qo‘llanmani joylang.',
+                    'The library is empty. Use “Add a book” to post the first PDF book or guide.',
+                    'Библиотека пока пуста. Добавьте первую книгу в PDF или пособие.',
+                  )
+                : L(
+                    'Kutubxona to‘ldirilmoqda — tez orada kitob va qo‘llanmalar shu yerda chiqadi.',
+                    'The library is being filled — books and guides will appear here soon.',
+                    'Библиотека наполняется — скоро здесь появятся книги и пособия.',
+                  )}
+            </p>
+          </div>
+        )}
+        {view && !!items.length && !list.length && (
+          <div className="soft-empty panel">
+            <span>{shelf === 'fav' ? '🤍' : '🔎'}</span>
+            <p>
+              {shelf === 'fav'
+                ? L(
+                    'Sevimli kitob yo‘q. Kitob kartasidagi ♡ ni bosib qo‘shing.',
+                    'No favourites yet. Tap ♡ on a book to add it.',
+                    'Избранного пока нет. Нажмите ♡ на книге.',
+                  )
+                : L('Hech narsa topilmadi.', 'Nothing found.', 'Ничего не найдено.')}
+            </p>
+          </div>
+        )}
+        <ul className="lib-rows">
+          {list.map((x, i) => {
+            const k = LIBRARY_KIND[x.kind] || LIBRARY_KIND.other;
+            const p = mine?.books[x.id];
+            const pct = p ? Math.round((p.p / p.n) * 100) : 0;
+            const liked = !!fav[x.id];
+            return (
+              <li key={x.id} style={{ animationDelay: Math.min(i, 12) * 35 + 'ms' }}>
+                <article className="lib-card" onClick={() => navigate('library/' + x.id)}>
+                  <button
+                    type="button"
+                    className={'lib-icon lib-fav' + (liked ? ' is-liked' : '')}
+                    aria-pressed={liked}
+                    aria-label={
+                      liked
+                        ? L(
+                            'Sevimlilardan olish',
+                            'Remove from favourites',
+                            'Убрать из избранного',
+                          ) +
+                          ': ' +
+                          x.h
+                        : L('Sevimlilarga qo‘shish', 'Add to favourites', 'В избранное') +
+                          ': ' +
+                          x.h
+                    }
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void toggleFav(x);
+                    }}
+                  >
+                    <Heart size={17} fill={liked ? 'currentColor' : 'none'} />
+                  </button>
+                  <Cover x={x} lang={lang} row />
+                  <div className="lib-body">
+                    <button
+                      type="button"
+                      className="lib-row-title"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate('library/' + x.id);
+                      }}
+                    >
+                      {x.h}
+                    </button>
+                    <span className="lib-meta">
+                      {k.icon} {tr(lang, ...k.name)}
+                      {x.a && ' · ' + x.a}
                     </span>
-                  ) : (
-                    <span className={'lib-open' + (x.locked ? ' is-locked' : '')}>
-                      {x.locked ? (
+                    {x.t && <span className="lib-text">{x.t}</span>}
+                    <span className="lib-meta">
+                      {x.file ? (
                         <>
-                          <Lock size={14} /> {L('Obuna bilan', 'With Premium', 'С подпиской')}
-                        </>
-                      ) : x.file ? (
-                        <>
-                          <BookOpen size={14} /> {L('O‘qish', 'Read', 'Читать')}
+                          <FileText size={13} aria-hidden="true" />
+                          {x.file.pages
+                            ? L(
+                                `${x.file.pages} bet`,
+                                `${x.file.pages} pages`,
+                                `${x.file.pages} стр.`,
+                              )
+                            : 'PDF'}
                         </>
                       ) : (
                         <>
-                          {L('Ochish', 'Open', 'Открыть')} <ArrowUpRight size={15} />
+                          <ArrowUpRight size={13} aria-hidden="true" />
+                          {L('Havola', 'Link', 'Ссылка')}
                         </>
                       )}
+                      {!!x.readers && (
+                        <>
+                          {' · '}
+                          <Users size={13} aria-hidden="true" />
+                          {x.readers}
+                        </>
+                      )}
+                      {p && !p.done && (
+                        <span className="lib-mine">
+                          <span className="lib-bar" aria-hidden="true">
+                            <i style={{ width: pct + '%' }} />
+                          </span>
+                          {pct}%
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+                    <span className="lib-row-foot">
+                      <button
+                        type="button"
+                        className={
+                          'lib-read' + (x.locked ? ' is-locked' : p?.done ? ' is-done' : '')
+                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          read(x);
+                        }}
+                      >
+                        {x.locked ? (
+                          <>
+                            <Lock size={14} /> {L('Obuna bilan', 'With Premium', 'С подпиской')}
+                          </>
+                        ) : p?.done ? (
+                          <>
+                            <CheckCircle2 size={14} />{' '}
+                            {L('O‘qib chiqilgan', 'Finished', 'Прочитано')}
+                          </>
+                        ) : p ? (
+                          <>
+                            <BookOpen size={14} /> {L('Davom ettirish', 'Continue', 'Продолжить')}
+                          </>
+                        ) : x.file ? (
+                          <>
+                            <BookOpen size={14} /> {L('O‘qish', 'Read', 'Читать')}
+                          </>
+                        ) : (
+                          <>
+                            {L('Ochish', 'Open', 'Открыть')} <ArrowUpRight size={14} />
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className="lib-icon"
+                        aria-label={L('Ulashish', 'Share', 'Поделиться') + ': ' + x.h}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void share(x);
+                        }}
+                      >
+                        <Share2 size={16} />
+                      </button>
+                    </span>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
       {detailId && opened && (
         <BookSheet
           x={opened}
@@ -370,12 +566,28 @@ export function Library({ sub = '' }: { sub?: string }) {
 }
 
 /** Muqova: yuklangan rasm yoki nomi yozilgan chiroyli rangli muqova (kitob ko'rinishida). */
-function Cover({ x, lang, small }: { x: LibraryItem; lang: Lang; small?: boolean }) {
+function Cover({
+  x,
+  lang,
+  small,
+  row,
+}: {
+  x: LibraryItem;
+  lang: Lang;
+  small?: boolean;
+  /** ro'yxatdagi karta chap tomonidagi muqova */
+  row?: boolean;
+}) {
   const k = LIBRARY_KIND[x.kind] || LIBRARY_KIND.other;
   const h = hue(x.id);
   return (
     <span
-      className={'lib-cover' + (small ? ' is-small' : '') + (x.img ? ' has-img' : '')}
+      className={
+        'lib-cover' +
+        (small ? ' is-small' : '') +
+        (row ? ' is-row' : '') +
+        (x.img ? ' has-img' : '')
+      }
       style={
         x.img
           ? undefined
