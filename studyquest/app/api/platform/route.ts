@@ -7,6 +7,7 @@ import { actor, ApiError, check, sameOrigin, staff, administrator } from '@/lib/
 import { repository, demo, configured, legacyDb } from '@/lib/server/repository';
 import { legacyAccess, lessonAccessStates } from '@/lib/server/legacy-access';
 import { closedFor, manageLimits, requireFeature } from '@/lib/server/student-limits';
+import { r2Configured } from '@/lib/server/r2';
 import { studentsHubView } from '@/lib/server/students-hub';
 import {
   manageReminders,
@@ -397,6 +398,8 @@ export async function GET(req: NextRequest) {
           premium: p?.state || null,
           info: p?.info || null,
           mine,
+          // ☁️ kitob fayllari qayerda saqlanadi (administrator yuklash formasi uchun)
+          storage: r2Configured() ? 'r2' : 'db',
         },
         { headers: { 'Cache-Control': 'private, no-store' } },
       );

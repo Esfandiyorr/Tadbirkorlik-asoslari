@@ -10,6 +10,7 @@ import { tr } from '@/lib/points';
 import { useL } from './common';
 import {
   BOOK_MAX,
+  BOOK_MAX_R2,
   LIBRARY_KIND,
   LIBRARY_KINDS,
   type LibraryItem,
@@ -27,6 +28,8 @@ export function LibraryAdmin() {
   const L = useL();
   const { lang, request, toast } = useApp();
   const [items, setItems] = useState<LibraryItem[] | null>(null),
+    // ☁️ kitob fayllari qayerda: Cloudflare R2 yoki sayt bazasi
+    [storage, setStorage] = useState<'r2' | 'db'>('db'),
     [error, setError] = useState(''),
     [f, setF] = useState(EMPTY),
     [cover, setCover] = useState<Blob | null>(null),
@@ -51,7 +54,10 @@ export function LibraryAdmin() {
       .then(async (r) => {
         const v = await r.json();
         if (!r.ok) throw new Error(v.error);
-        if (live) setItems(v.items || []);
+        if (live) {
+          setItems(v.items || []);
+          setStorage(v.storage === 'r2' ? 'r2' : 'db');
+        }
       })
       .catch((e) => live && setError((e as Error).message));
     return () => {
@@ -65,12 +71,13 @@ export function LibraryAdmin() {
     if (!file) return setPdf(null);
     if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf')
       return toast(L('Faqat PDF fayl tanlang.', 'Choose a PDF file.', 'Выберите PDF-файл.'));
-    if (file.size > BOOK_MAX)
+    const max = storage === 'r2' ? BOOK_MAX_R2 : BOOK_MAX;
+    if (file.size > max)
       return toast(
         L(
-          `Fayl ${BOOK_MAX / 1048576} MB dan oshmasin.`,
-          `The file must be under ${BOOK_MAX / 1048576} MB.`,
-          `Файл не больше ${BOOK_MAX / 1048576} МБ.`,
+          `Fayl ${max / 1048576} MB dan oshmasin.`,
+          `The file must be under ${max / 1048576} MB.`,
+          `Файл не больше ${max / 1048576} МБ.`,
         ),
       );
     setPdf({ file });
@@ -113,7 +120,46 @@ export function LibraryAdmin() {
         v = await r.json();
       if (!r.ok) throw new Error(v.error || v.issues?.[0]?.message || 'Xatolik');
       setItems(v.items || []);
-      if (pdf && v.chunks) {
+      if (pdf && v.put) {
+        // ☁️ R2: fayl brauzerdan to'g'ridan-to'g'ri R2 ga yuklanadi (Vercel orqali o'tmaydi)
+        await new Promise<void>((resolve, reject) => {
+          const x = new XMLHttpRequest();
+          x.open('PUT', v.put);
+          x.setRequestHeader('Content-Type', 'application/pdf');
+          x.upload.onprogress = (e) =>
+            e.lengthComputable &&
+            setUpload(
+              L(
+                `Kitob yuklanmoqda: ${Math.round((e.loaded / e.total) * 100)}%`,
+                `Uploading the book: ${Math.round((e.loaded / e.total) * 100)}%`,
+                `Загрузка книги: ${Math.round((e.loaded / e.total) * 100)}%`,
+              ),
+            );
+          x.onload = () =>
+            x.status >= 200 && x.status < 300
+              ? resolve()
+              : reject(new Error('R2: ' + x.status + ' — bucket CORS sozlamasini tekshiring.'));
+          x.onerror = () =>
+            reject(
+              new Error(
+                L(
+                  'Fayl R2 ga yuklanmadi — internetni va bucket CORS sozlamasini tekshiring.',
+                  'Upload to R2 failed — check the connection and the bucket CORS settings.',
+                  'Не удалось загрузить в R2 — проверьте интернет и настройки CORS бакета.',
+                ),
+              ),
+            );
+          x.send(pdf.file);
+        });
+        const done = await request('/api/platform', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'library', input: { op: 'finish', id: v.id } }),
+        });
+        const fin = await done.json();
+        if (!done.ok) throw new Error(fin.error || 'Xatolik');
+        setItems(fin.items || []);
+      } else if (pdf && v.chunks) {
         // 📖 PDF bo'laklab yuklanadi (har biri 2,5 MB gacha)
         for (let n = 0; n < v.chunks; n++) {
           setUpload(
@@ -257,9 +303,15 @@ export function LibraryAdmin() {
                   ? ' · ' + L(`${pdf.pages} bet`, `${pdf.pages} pages`, `${pdf.pages} стр.`)
                   : '')
               : L(
-                  `Talabalar kitobni sayt ichida o‘qiydi (telefonda ham). ${BOOK_MAX / 1048576} MB gacha.`,
-                  `Students read it right on the site (phones too). Up to ${BOOK_MAX / 1048576} MB.`,
-                  `Студенты читают прямо на сайте (и с телефона). До ${BOOK_MAX / 1048576} МБ.`,
+                  storage === 'r2'
+                    ? `Talabalar kitobni sayt ichida o‘qiydi (telefonda ham). ☁️ Cloudflare R2 da saqlanadi, ${BOOK_MAX_R2 / 1048576} MB gacha.`
+                    : `Talabalar kitobni sayt ichida o‘qiydi (telefonda ham). ${BOOK_MAX / 1048576} MB gacha; R2 ulanmagani uchun sayt bazasida — hammasi 300 MB gacha.`,
+                  storage === 'r2'
+                    ? `Students read it right on the site (phones too). ☁️ Stored in Cloudflare R2, up to ${BOOK_MAX_R2 / 1048576} MB.`
+                    : `Students read it right on the site (phones too). Up to ${BOOK_MAX / 1048576} MB; without R2 books are kept in the site database — 300 MB in total.`,
+                  storage === 'r2'
+                    ? `Студенты читают прямо на сайте (и с телефона). ☁️ Хранится в Cloudflare R2, до ${BOOK_MAX_R2 / 1048576} МБ.`
+                    : `Студенты читают прямо на сайте (и с телефона). До ${BOOK_MAX / 1048576} МБ; без R2 книги хранятся в базе сайта — всего до 300 МБ.`,
                 )}
           </small>
         </label>

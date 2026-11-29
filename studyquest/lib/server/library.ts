@@ -6,6 +6,8 @@ import type { Actor } from '../types';
 import {
   BOOK_CHUNK,
   BOOK_MAX,
+  BOOK_MAX_R2,
+  DB_BOOKS_LIMIT,
   LIBRARY_KINDS,
   readingDay,
   type BookFile,
@@ -15,6 +17,7 @@ import {
   type ReadProgress,
 } from '../library';
 import { administrator, ApiError, check } from './auth';
+import { r2 } from './r2';
 import {
   imageUrl,
   siteGet,
@@ -32,7 +35,12 @@ import {
    · O'qish: site/libread/<foydalanuvchi> = {name, b: {<kitob>: ReadProgress}, d: {<sana>: soniya}};
      site/libstat/<kitob> = {r: o'qiganlar, f: tugatganlar}. */
 
-type StoredFile = BookFile & { ready?: boolean; got?: Record<string, number> };
+type StoredFile = BookFile & {
+  ready?: boolean;
+  got?: Record<string, number>;
+  /** R2 dagi fayl nomi */
+  key?: string;
+};
 type Stored = Omit<LibraryItem, 'id' | 'img' | 'locked' | 'file' | 'readers'> & {
   img?: string;
   file?: StoredFile;
@@ -78,6 +86,7 @@ export async function readLibrary(premium: boolean): Promise<LibraryItem[]> {
                   chunks: f.chunks,
                   v: f.v,
                   ...(f.pages ? { pages: f.pages } : {}),
+                  ...(f.store === 'r2' ? { store: 'r2' as const } : {}),
                 },
               }
             : {}),
@@ -104,7 +113,7 @@ const input = z.discriminatedUnion('op', [
       /** 📖 PDF yuklanadi: hajmi (bayt) va sahifalar soni (administrator brauzeri sanaydi) */
       upload: z
         .object({
-          size: z.number().int().min(100).max(BOOK_MAX),
+          size: z.number().int().min(100).max(BOOK_MAX_R2),
           pages: z.number().int().min(1).max(5000).optional(),
         })
         .strict()
@@ -124,10 +133,21 @@ export async function manageLibraryItems(
   raw: unknown,
   cover?: Buffer,
   now = Date.now(),
-): Promise<{ id?: string; items: LibraryItem[]; chunk?: number; chunks?: number }> {
+): Promise<{
+  id?: string;
+  items: LibraryItem[];
+  chunk?: number;
+  chunks?: number;
+  put?: string;
+}> {
   administrator(a);
   const v = input.parse(raw);
   if (v.op === 'remove') {
+    const was = await siteGet<Stored>('library/' + v.id);
+    if (was?.file?.store === 'r2' && was.file.key)
+      await r2()
+        ?.remove(was.file.key)
+        .catch(() => {});
     await siteUpdate({
       ['library/' + v.id]: null,
       ['libfile/' + v.id]: null,
@@ -140,6 +160,24 @@ export async function manageLibraryItems(
   if (v.op === 'finish') {
     const item = await siteGet<Stored>('library/' + v.id);
     check(item?.file, 404, 'Kitob topilmadi.');
+    if (item!.file!.store === 'r2') {
+      // ☁️ fayl brauzerdan R2 ga yuklandi — hajmi va turi tekshiriladi
+      const store = r2();
+      check(store && item!.file!.key, 503, 'Fayl ombori (R2) sozlanmagan.');
+      const key = item!.file!.key!;
+      const head = await store!.head(key);
+      check(head, 400, 'Fayl R2 ga yuklanmadi — qaytadan urinib ko‘ring.');
+      const magic = await store!.firstBytes(key, 5);
+      if (head!.size !== item!.file!.size || magic?.toString('latin1') !== '%PDF-') {
+        await store!.remove(key).catch(() => {});
+        throw new ApiError(400, 'Faqat PDF fayl yuklang (fayl buzilgan yoki turi boshqa).');
+      }
+      await siteUpdate({
+        ['library/' + v.id + '/file/ready']: true,
+        ['library/' + v.id + '/file/v']: now.toString(36),
+      });
+      return { id: v.id, items: await readLibrary(true) };
+    }
     const missing = Array.from({ length: item!.file!.chunks }, (_, n) => n).filter(
       (n) => !item!.file!.got?.[n],
     );
@@ -157,6 +195,11 @@ export async function manageLibraryItems(
   const stale = Object.entries(stored).filter(
     ([, x]) => x?.file && !x.file.ready && !x.link && now - (x.at || 0) > 86400000,
   );
+  for (const [, x] of stale)
+    if (x.file?.store === 'r2' && x.file.key)
+      await r2()
+        ?.remove(x.file.key)
+        .catch(() => {});
   if (stale.length)
     await siteUpdate(
       Object.fromEntries(
@@ -166,6 +209,24 @@ export async function manageLibraryItems(
         ]),
       ),
     );
+  const store = v.upload ? r2() : null;
+  if (v.upload && !store) {
+    // ☁️ R2 ulanmagan: kitob sayt bazasiga yoziladi — bitta kitob 40 MB, hammasi 300 MB gacha
+    check(
+      v.upload.size <= BOOK_MAX,
+      413,
+      `Kitob ${BOOK_MAX / 1048576} MB dan oshmasin (kattaroq kitoblar uchun Cloudflare R2 ni ulang).`,
+    );
+    const used = Object.values(stored).reduce(
+      (n, x) => n + (x?.file && x.file.store !== 'r2' ? Number(x.file.size) || 0 : 0),
+      0,
+    );
+    check(
+      used + v.upload.size <= DB_BOOKS_LIMIT,
+      413,
+      `Sayt bazasida kitoblar uchun joy tugadi (${DB_BOOKS_LIMIT / 1048576} MB). Ko‘p kitob uchun Cloudflare R2 ni ulang.`,
+    );
+  }
   const id = now.toString(36) + '-' + randomUUID().slice(0, 8);
   // muqova avval saqlanadi — yaroqsiz rasm bo'lsa manba ham yozilmaydi
   const saved = cover ? await storeBlob('lb-' + id, cover, now) : null;
@@ -182,10 +243,11 @@ export async function manageLibraryItems(
       ? {
           file: {
             size: v.upload.size,
-            chunks: Math.ceil(v.upload.size / BOOK_CHUNK),
+            chunks: store ? 0 : Math.ceil(v.upload.size / BOOK_CHUNK),
             v: '',
             ready: false,
             ...(v.upload.pages ? { pages: v.upload.pages } : {}),
+            ...(store ? { store: 'r2' as const, key: 'books/' + id + '.pdf' } : {}),
           },
         }
       : {}),
@@ -194,7 +256,9 @@ export async function manageLibraryItems(
   return {
     id,
     items: await readLibrary(true),
-    ...(item.file ? { chunk: BOOK_CHUNK, chunks: item.file.chunks } : {}),
+    // ☁️ R2: brauzer faylni shu imzolangan havolaga to'g'ridan-to'g'ri yuklaydi (1 soat amal qiladi)
+    ...(item.file && store ? { put: await store.presign('PUT', item.file.key!, now) } : {}),
+    ...(item.file && !store ? { chunk: BOOK_CHUNK, chunks: item.file.chunks } : {}),
   };
 }
 
@@ -222,6 +286,24 @@ export async function saveBookChunk(a: Actor, id: string, n: number, bytes: Buff
   return { ok: true };
 }
 
+/** ☁️ R2 dagi kitob: o'qish uchun imzolangan havola (2 soat). Ruxsat — bookChunk dagidek. */
+export async function bookUrl(
+  a: Actor,
+  id: string,
+  premium: (a: Actor) => Promise<boolean>,
+  now = Date.now(),
+) {
+  check(ID.test(id), 404, 'Kitob topilmadi.');
+  const item = await siteGet<Stored>('library/' + id);
+  const f = item?.file;
+  check(f?.ready && f.store === 'r2' && f.key, 404, 'Kitob topilmadi.');
+  if (item!.pro && a.role === 'student' && !(await premium(a)))
+    throw new ApiError(403, 'Bu kitob obunachilar uchun. 💎 Obuna bo‘lib o‘qing.');
+  const store = r2();
+  check(store, 503, 'Fayl ombori (R2) sozlanmagan.');
+  return { url: await store!.presign('GET', f!.key!, now), size: f!.size };
+}
+
 /** Kitobning bir bo'lagi (o'qish uchun): kirgan foydalanuvchiga; 💎 kitob — obunachiga va xodimlarga. */
 export async function bookChunk(
   a: Actor,
@@ -232,7 +314,7 @@ export async function bookChunk(
   check(ID.test(id) && Number.isInteger(n) && n >= 0 && n < 64, 404, 'Kitob topilmadi.');
   const item = await siteGet<Stored>('library/' + id);
   const f = item?.file;
-  check(f?.ready && n < f.chunks, 404, 'Kitob topilmadi.');
+  check(f?.ready && f.store !== 'r2' && n < f.chunks, 404, 'Kitob topilmadi.');
   if (item!.pro && a.role === 'student' && !(await premium(a)))
     throw new ApiError(403, 'Bu kitob obunachilar uchun. 💎 Obuna bo‘lib o‘qing.');
   const data = await siteGet<string>('libfile/' + id + '/' + n);

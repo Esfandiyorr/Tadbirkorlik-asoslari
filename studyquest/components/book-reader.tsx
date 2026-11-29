@@ -89,27 +89,39 @@ export function BookReader({
     (async () => {
       try {
         const pdf = await loadPdfJs();
-        const parts: Uint8Array[] = new Array(item.file.chunks);
-        let done = 0;
-        const get = async (n: number) => {
-          const r = await request(
-            `/api/site/library?book=${encodeURIComponent(item.id)}&n=${n}&v=${encodeURIComponent(item.file.v)}`,
-          );
-          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Xatolik');
-          parts[n] = new Uint8Array(await r.arrayBuffer());
-          done++;
-          if (alive) setLoaded(done / item.file.chunks);
-        };
-        // ikkitadan parallel
-        for (let n = 0; n < item.file.chunks; n += 2)
-          await Promise.all([get(n), ...(n + 1 < item.file.chunks ? [get(n + 1)] : [])]);
-        const data = new Uint8Array(parts.reduce((s, p) => s + p.length, 0));
-        let at = 0;
-        for (const p of parts) {
-          data.set(p, at);
-          at += p.length;
+        if (item.file.store === 'r2') {
+          // ☁️ R2: imzolangan havola olinadi va pdf.js kitobni qismlab (Range) yuklaydi — katta kitob ham tez ochiladi
+          const r = await request(`/api/site/library?book=${encodeURIComponent(item.id)}&url=1`);
+          const v = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(v.error || 'Xatolik');
+          const task = pdf.getDocument({ url: v.url, rangeChunkSize: 512 * 1024 });
+          task.onProgress = (p: { loaded: number; total: number }) => {
+            if (alive && p.total) setLoaded(Math.min(1, p.loaded / p.total));
+          };
+          opened = await task.promise;
+        } else {
+          const parts: Uint8Array[] = new Array(item.file.chunks);
+          let done = 0;
+          const get = async (n: number) => {
+            const r = await request(
+              `/api/site/library?book=${encodeURIComponent(item.id)}&n=${n}&v=${encodeURIComponent(item.file.v)}`,
+            );
+            if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Xatolik');
+            parts[n] = new Uint8Array(await r.arrayBuffer());
+            done++;
+            if (alive) setLoaded(done / item.file.chunks);
+          };
+          // ikkitadan parallel
+          for (let n = 0; n < item.file.chunks; n += 2)
+            await Promise.all([get(n), ...(n + 1 < item.file.chunks ? [get(n + 1)] : [])]);
+          const data = new Uint8Array(parts.reduce((s, p) => s + p.length, 0));
+          let at = 0;
+          for (const p of parts) {
+            data.set(p, at);
+            at += p.length;
+          }
+          opened = await pdf.getDocument({ data }).promise;
         }
-        opened = await pdf.getDocument({ data }).promise;
         const first = await opened.getPage(1);
         const vp = first.getViewport({ scale: 1 });
         if (!alive) return void opened.destroy();

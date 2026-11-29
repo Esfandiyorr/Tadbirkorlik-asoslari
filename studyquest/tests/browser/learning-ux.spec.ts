@@ -63,6 +63,15 @@ test('the home banner shows the date, the name and the reminders the administrat
   browser,
 }) => {
   test.setTimeout(90_000);
+  // administrator (oldinroq): avtomatik «bugungi mavzular» eslatmasi o'chiriladi — aks holda yakshanba kuni
+  // (demo talabaning ochiq mavzusi muddati bugun tugaydi) bo'sh holat ko'rinmaydi
+  const admin = await (
+    await browser.newContext({ baseURL: test.info().project.use.baseURL })
+  ).newPage();
+  await admin.request.post('/api/auth/demo', { data: { id: 'demo-admin' } });
+  const remind = (input: Record<string, unknown>) =>
+    admin.request.post('/api/platform', { data: { action: 'reminders', input } });
+  await remind({ op: 'auto', topics: false, live: true });
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   await page.route('**/api/platform?view=news', (route) => route.continue());
   await page.goto('/#home');
@@ -89,12 +98,6 @@ test('the home banner shows the date, the name and the reminders the administrat
   ]);
 
   // administrator: Sayt boshqaruvi → 📢 E'lonlar → 🔔 eslatmalar (guruhga, havola bilan)
-  const admin = await (
-    await browser.newContext({ baseURL: test.info().project.use.baseURL })
-  ).newPage();
-  await admin.request.post('/api/auth/demo', { data: { id: 'demo-admin' } });
-  const remind = (input: Record<string, unknown>) =>
-    admin.request.post('/api/platform', { data: { action: 'reminders', input } });
   try {
     await admin.goto('/#admin', { waitUntil: 'domcontentloaded' });
     await admin.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).first().click();

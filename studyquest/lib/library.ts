@@ -33,12 +33,23 @@ export type LibraryItem = {
   readers?: number;
   at: number;
 };
-export type BookFile = { size: number; chunks: number; pages?: number; v: string };
+export type BookFile = {
+  size: number;
+  chunks: number;
+  pages?: number;
+  v: string;
+  /** ☁️ Cloudflare R2 da saqlanadi (aks holda — sayt bazasida bo'laklar) */
+  store?: 'r2';
+};
 
 /* 📖 Sayt ichida o'qiladigan kitoblar (PDF). Vercel bitta so'rovda 4,5 MB dan ortiq qabul qilmaydi va bermaydi —
    fayl 2,5 MB lik bo'laklarga bo'linib yuklanadi va o'qishda brauzerda qayta yig'iladi. */
 export const BOOK_CHUNK = 2.5 * 1024 * 1024;
 export const BOOK_MAX = 40 * 1024 * 1024;
+/** ☁️ R2 ulangan bo'lsa — bitta kitob 200 MB gacha (fayl brauzerdan to'g'ridan-to'g'ri R2 ga yuklanadi) */
+export const BOOK_MAX_R2 = 200 * 1024 * 1024;
+/** R2 ulanmagan bo'lsa — sayt bazasidagi barcha kitoblar jami shu hajmdan oshmaydi (baza to'lib qolmasin) */
+export const DB_BOOKS_LIMIT = 300 * 1024 * 1024;
 /** Bitta kitob bo'yicha o'qish: p — oxirgi o'qilgan sahifa, n — jami sahifa, t — o'qish vaqti (soniya). */
 export type ReadProgress = { p: number; n: number; t: number; at: number; done?: boolean };
 /** Foydalanuvchining o'qishi: kitoblar bo'yicha va kunlar bo'yicha (Toshkent sanasi → soniya). */
