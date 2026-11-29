@@ -3,27 +3,36 @@ import { randomUUID } from 'node:crypto';
 import { visualPath } from '../site-visuals';
 import { z } from 'zod';
 import type { Actor } from '../types';
-import { LIBRARY_KINDS, type LibraryItem, type LibraryKind } from '../library';
+import { LIBRARY_CATALOG } from '../library-catalog';
+import { LIBRARY_KINDS, LIBRARY_LANGUAGES, type LibraryItem } from '../library';
 import { administrator, check } from './auth';
 import { imageUrl, siteImageRemoval, siteGet, siteUpdate, storeBlob } from './site-content';
 
-/* 📚 Kutubxona: foydali manbalar ro'yxati — kitob, qo'llanma, maqola, video, qonun va namunalar. Administrator
-   «Sayt boshqaruvi → 📚 Kutubxona»da qo'shadi: nom, muallif, izoh, havola (https), muqova rasmi va 💎 belgisi.
-   Fayllarning o'zi bazada saqlanmaydi — havola beriladi (Google Drive, Telegram, lex.uz, YouTube …).
-   💎 manbaning havolasi obunasiz foydalanuvchiga yuborilmaydi (locked: true).
-   site/library/<id> = {kind, h, a?, t?, link, pro?, img?, at}; muqova baytlari — site/blob/lb-<id>. */
+/* Administrator qo‘shgan manbalar site/library/<id> da, muqovalar site/blob/lb-<id> da saqlanadi.
+   Tayyor katalog manbasi o‘chirilsa, shu ID ga { hidden: true } yoziladi. */
 
-type Stored = Omit<LibraryItem, 'id' | 'img' | 'locked'> & { img?: string };
+type Stored = Omit<LibraryItem, 'id' | 'img' | 'locked' | 'pdf' | 'textEdition' | 'popular'> & {
+  img?: string;
+};
+type CatalogEntry = Stored | { hidden: true };
 const ID = /^[a-z0-9-]{2,40}$/;
 const MAX = 300;
 
 export async function readLibrary(premium: boolean): Promise<LibraryItem[]> {
-  const raw = (await siteGet<Record<string, Stored>>('library')) || {};
-  return Object.entries(raw)
-    .filter(
-      ([id, v]) =>
-        ID.test(id) && v && typeof v.h === 'string' && v.h && LIBRARY_KINDS.includes(v.kind),
-    )
+  const raw = (await siteGet<Record<string, CatalogEntry>>('library')) || {};
+  const custom = Object.entries(raw)
+    .filter((entry): entry is [string, Stored] => {
+      const [id, v] = entry;
+      return !!(
+        ID.test(id) &&
+        v &&
+        typeof v === 'object' &&
+        'h' in v &&
+        typeof v.h === 'string' &&
+        v.h &&
+        LIBRARY_KINDS.includes(v.kind)
+      );
+    })
     .sort(([, a], [, b]) => (b.at || 0) - (a.at || 0))
     .slice(0, MAX)
     .map(([id, v]) => {
@@ -35,12 +44,15 @@ export async function readLibrary(premium: boolean): Promise<LibraryItem[]> {
         at: v.at,
         ...(v.a ? { a: v.a } : {}),
         ...(v.t ? { t: v.t } : {}),
+        ...(v.language && LIBRARY_LANGUAGES.includes(v.language) ? { language: v.language } : {}),
         ...(v.link && !locked ? { link: v.link } : {}),
         ...(v.img ? { img: imageUrl('lb-' + id, v.img) } : {}),
         ...(v.pro ? { pro: true } : {}),
         ...(locked ? { locked: true } : {}),
       };
     });
+  const catalog = LIBRARY_CATALOG.filter((book) => !Object.hasOwn(raw, book.id));
+  return [...custom, ...catalog];
 }
 
 const link = z
@@ -57,6 +69,7 @@ const input = z.discriminatedUnion('op', [
       a: z.string().trim().max(100).optional(),
       t: z.string().trim().max(600).optional(),
       link,
+      language: z.enum(LIBRARY_LANGUAGES).optional(),
       pro: z.boolean().optional(),
     })
     .strict(),
@@ -69,24 +82,30 @@ export async function manageLibraryItems(a: Actor, raw: unknown, cover?: Buffer,
   const v = input.parse(raw);
   if (v.op === 'remove') {
     await siteUpdate({
-      ['library/' + v.id]: null,
+      ['library/' + v.id]: LIBRARY_CATALOG.some((book) => book.id === v.id)
+        ? { hidden: true }
+        : null,
       ['blob/lb-' + v.id]: null,
       ...siteImageRemoval(visualPath('library-items', v.id)),
     });
     return { items: await readLibrary(true) };
   }
-  const stored = (await siteGet<Record<string, Stored>>('library')) || {};
-  check(Object.keys(stored).length < MAX, 409, 'Kutubxona to‘ldi: avval eskilarini o‘chiring.');
+  const stored = (await siteGet<Record<string, CatalogEntry>>('library')) || {};
+  const customCount = Object.values(stored).filter(
+    (entry) => entry && typeof entry === 'object' && 'h' in entry,
+  ).length;
+  check(customCount < MAX, 409, 'Kutubxona to‘ldi: avval eskilarini o‘chiring.');
   const id = now.toString(36) + '-' + randomUUID().slice(0, 8);
   // muqova avval saqlanadi — yaroqsiz rasm bo'lsa manba ham yozilmaydi
   const saved = cover ? await storeBlob('lb-' + id, cover, now) : null;
   const item: Stored = {
-    kind: v.kind as LibraryKind,
+    kind: v.kind,
     h: v.h,
     link: v.link,
     at: now,
     ...(v.a ? { a: v.a } : {}),
     ...(v.t ? { t: v.t } : {}),
+    ...(v.language ? { language: v.language } : {}),
     ...(v.pro ? { pro: true } : {}),
     ...(saved ? { img: saved.v } : {}),
   };

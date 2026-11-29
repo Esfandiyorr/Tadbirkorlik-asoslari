@@ -5,6 +5,7 @@ import './platform.css';
 import './learning-ux.css';
 import './unistay-ui.css';
 import './auth-login.css';
+import './book-reader.css';
 export const metadata: Metadata = {
   title: 'Unistay',
   description:

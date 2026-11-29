@@ -8,10 +8,26 @@ import { SitePicture, openSiteImageEditor } from '../site-content';
 import { visualPath } from '@/lib/site-visuals';
 import { tr } from '@/lib/points';
 import { useL } from './common';
-import { LIBRARY_KIND, LIBRARY_KINDS, type LibraryItem, type LibraryKind } from '@/lib/library';
+import {
+  LIBRARY_KIND,
+  LIBRARY_KINDS,
+  LIBRARY_LANGUAGES,
+  LIBRARY_LANGUAGE_NAME,
+  type LibraryItem,
+  type LibraryKind,
+  type LibraryLanguage,
+} from '@/lib/library';
 
 /* 📚 Sayt boshqaruvi → Kutubxona: manba qo'shish (nom, muallif, izoh, havola, muqova, 💎) va o'chirish. */
-const EMPTY = { kind: 'book' as LibraryKind, h: '', a: '', t: '', link: '', pro: false };
+const EMPTY = {
+  kind: 'book' as LibraryKind,
+  h: '',
+  a: '',
+  t: '',
+  link: '',
+  pro: false,
+  language: '' as LibraryLanguage | '',
+};
 
 export function LibraryAdmin() {
   const L = useL();
@@ -47,6 +63,7 @@ export function LibraryAdmin() {
           kind: f.kind,
           h: f.h.trim(),
           link: f.link.trim(),
+          ...(f.language ? { language: f.language } : {}),
           ...(f.a.trim() ? { a: f.a.trim() } : {}),
           ...(f.t.trim() ? { t: f.t.trim() } : {}),
           ...(f.pro ? { pro: true } : {}),
@@ -122,6 +139,21 @@ export function LibraryAdmin() {
             />
           </label>
         </div>
+        <label>
+          {L('Manba tili', 'Resource language', 'Язык материала')}
+          <select
+            className="input"
+            value={f.language}
+            onChange={(e) => setF({ ...f, language: e.target.value as LibraryLanguage | '' })}
+          >
+            <option value="">{L('Ko‘rsatilmagan', 'Unspecified', 'Не указан')}</option>
+            {LIBRARY_LANGUAGES.map((language) => (
+              <option key={language} value={language}>
+                {LIBRARY_LANGUAGE_NAME[language]}
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           {L('Nomi', 'Title', 'Название')}
           <input

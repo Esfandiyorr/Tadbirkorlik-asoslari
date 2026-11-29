@@ -39,8 +39,12 @@ For Firebase-backed development, copy `.env.example` to `.env.local`, supply you
   (`lib/server/push.ts`, `app/api/push`, `public/sw-studyquest.js`).
 - **Navigation:** Home, Courses, Arena, **Library**, **Paid services**, Achievements, Chat. The leaderboard lives inside
   the course page (`#course/<id>/ranking`; the old `#ranking` link still opens it).
-- **Library** (`lib/server/library.ts`): the administrator adds books, guides, articles, videos, laws and templates as
-  links with an optional cover; 💎 items hide their link from people without Premium.
+- **Library** (`lib/server/library.ts`): the starter catalog includes 20 books from Mutolaa’s
+  [most-read collection](https://mutolaa.com/uz/book-bucket/17). Entries link to their Uzbek editions, with a PDF reader
+  for *O‘tkan kunlar*. In **Site manager → Library**, administrators add resources using an HTTPS link, an optional cover
+  and the resource language. Premium links are available to subscribers. The text reader supports chapter navigation,
+  adjustable text and three reading backgrounds. Direct PDF links open with page navigation and zoom when the host
+  allows the browser to load the file. The reader links to the original PDF and saves reading position in the browser.
 - **🏁 Team race** (`/poyga`; `lib/server/race.ts`, `app/api/race`, `components/race-game.tsx`, Arena → «Jamoaviy
   poyga»): an open page — students follow the link without signing in and type a name. **Automatic teams** (default):
   at the start the server shuffles everyone into teams of 2–5 (`teamCount`: fewer than 4 players → one team), one car

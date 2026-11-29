@@ -50,7 +50,13 @@ test('the administrator fills the library; premium resources open only with Prem
 }) => {
   await as(page, 'demo-admin');
   await page.goto('/#library', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.soft-empty')).toContainText('Kutubxona hozircha bo‘sh');
+  await expect(page.locator('.lib-card').filter({ hasText: 'Odam bo‘lish qiyin' })).toHaveAttribute(
+    'href',
+    'https://mutolaa.com/uz/book/odam-bo-lish-qiyin',
+  );
+  await expect(
+    page.getByRole('link', { name: 'Mutolaa’da eng ko‘p o‘qilgan kitoblar' }),
+  ).toHaveAttribute('href', 'https://mutolaa.com/uz/book-bucket/17');
   await page.getByRole('button', { name: 'Manba qo‘shish' }).click();
   await expect.poll(() => new URL(page.url()).hash).toBe('#admin');
   const form = page.locator('.bo-section .bo-form');
@@ -69,7 +75,7 @@ test('the administrator fills the library; premium resources open only with Prem
   await form.getByLabel('Havola').fill('https://example.uz/model');
   await form.getByLabel(/Faqat obunachilar uchun/).check();
   await form.getByRole('button', { name: /Kutubxonaga qo‘shish/ }).click();
-  await expect(page.locator('.bo-lib-list li')).toHaveCount(2);
+  await expect(page.locator('.bo-lib-list')).toContainText('Moliyaviy model namunasi');
 
   // talaba: ochiq manba havola bo'lib ochiladi, 💎 manba — «obuna» oynasini chiqaradi
   const student = await (
@@ -78,7 +84,6 @@ test('the administrator fills the library; premium resources open only with Prem
   await as(student, 'demo-student');
   await student.goto('/#library', { waitUntil: 'domcontentloaded' });
   const cards = student.locator('.lib-card');
-  await expect(cards).toHaveCount(2);
   const open = cards.filter({ hasText: 'Biznes-reja tuzish qo‘llanmasi' });
   await expect(open).toHaveAttribute('href', 'https://example.uz/reja');
   await expect(open.locator('.lib-cover img')).toHaveAttribute('src', /^\/api\/site\/img\/lb-/);
@@ -90,14 +95,16 @@ test('the administrator fills the library; premium resources open only with Prem
   await expect(offer).toBeVisible();
   await offer.locator('.premium-offer-actions').getByRole('button', { name: 'Yopish' }).click();
   // qidiruv va tur bo'yicha saralash
-  await student.getByLabel('Kutubxonadan qidirish').fill('moliyaviy');
+  await student.getByLabel('Kutubxonadan qidirish').fill('moliyaviy model namunasi');
   await expect(cards).toHaveCount(1);
+  await expect(locked).toBeVisible();
   await student.getByLabel('Kutubxonadan qidirish').fill('');
   await student
     .locator('.lib-kinds')
     .getByRole('button', { name: /Qo‘llanma/ })
     .click();
-  await expect(cards).toHaveCount(1);
+  await expect(open).toBeVisible();
+  await expect(locked).toHaveCount(0);
 
   // administrator obuna beradi — 💎 manba ochiladi
   const me = (await (await student.request.get('/api/platform')).json()).user;
@@ -113,15 +120,106 @@ test('the administrator fills the library; premium resources open only with Prem
 
   // tozalash
   await act(page, 'premiumAdmin', { op: 'revoke', uid: me.id });
-  for (let i = 0; i < 2; i++) {
+  for (const title of ['Biznes-reja tuzish qo‘llanmasi', 'Moliyaviy model namunasi']) {
+    const row = page.locator('.bo-lib-list li').filter({ hasText: title });
     page.once('dialog', (d) => void d.accept());
-    await page
-      .locator('.bo-lib-list')
-      .getByRole('button', { name: /O‘chirish/ })
-      .first()
-      .click();
-    await expect(page.locator('.bo-lib-list li:not(.muted)')).toHaveCount(1 - i);
+    await row.getByRole('button', { name: /O‘chirish/ }).click();
+    await expect(row).toHaveCount(0);
   }
+});
+
+test('a guest reads a book on mobile and resumes the same chapter and position', async ({
+  page,
+}) => {
+  const id = 'reader-test-book';
+  const chapters = ['Birinchi bob', 'Ikkinchi bob', 'Uchinchi bob'];
+  await page.route('**/api/platform?view=library', async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    await route.fulfill({
+      response,
+      json: {
+        ...view,
+        items: [
+          ...view.items,
+          { id, kind: 'book', h: 'Sinov kitobi', language: 'en', textEdition: true, at: 0 },
+        ],
+      },
+    });
+  });
+  await page.route(`**/library-books/${id}/contents.json`, (route) =>
+    route.fulfill({ json: { chapters } }),
+  );
+  await page.route(`**/library-books/${id}/chapter-*.json`, (route) =>
+    route.fulfill({
+      json: '<p>Bu matn kitob o‘quvchisini sinash uchun yozilgan.</p>'.repeat(20),
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto('/#library', { waitUntil: 'domcontentloaded' });
+  const book = page.locator('.lib-card').filter({ hasText: 'Sinov kitobi' });
+  await page.getByLabel('Kitob tili').selectOption('uz');
+  await expect(book).toHaveCount(0);
+  await expect(page.locator('.lib-card').filter({ hasText: 'O‘tkan kunlar' })).toBeVisible();
+  await page.getByLabel('Kitob tili').selectOption('en');
+  await book.click();
+  await expect(page.getByRole('heading', { name: chapters[0] })).toBeVisible();
+  await page.getByLabel('Mundarija').selectOption('2');
+  await expect(page.getByRole('heading', { name: chapters[2] })).toBeVisible();
+  await page.getByRole('button', { name: 'Matnni kattalashtirish' }).click();
+  await expect(page.locator('.book-article')).toHaveCSS('font-size', '20px');
+  await page.getByLabel('O‘qish foni').selectOption('paper');
+  await page.locator('.book-scroll').evaluate((el) => {
+    el.scrollTop = 160;
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key) || '{}').offset,
+        'sq-reading:' + id,
+      ),
+    )
+    .toBeGreaterThan(0);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { name: chapters[2] })).toBeVisible();
+  await expect(page.locator('.book-article')).toHaveCSS('font-size', '20px');
+  await expect(page.getByLabel('O‘qish foni')).toHaveValue('paper');
+  expect(await page.locator('.book-scroll').evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.getByRole('link', { name: 'Kutubxona', exact: true }).click();
+  await page.getByRole('link', { name: /O‘qishni davom ettirish/ }).click();
+  await expect(page.getByRole('heading', { name: chapters[2] })).toBeVisible();
+});
+
+test('a catalog PDF opens in the reader and remembers its page', async ({ page }) => {
+  const url = 'https://kutubxona.samduuf.uz/download/4942';
+  const id = 'popular-o-tkan-kunlar';
+  await page.context().route(url, (route) =>
+    route.fulfill({
+      path: '../fayllar/M1-mavzu.pdf',
+      contentType: 'application/pdf',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    }),
+  );
+  await page.goto('/#library', { waitUntil: 'domcontentloaded' });
+  await page.locator('.lib-card').filter({ hasText: 'O‘tkan kunlar' }).click();
+  await expect(page.locator('.book-pdf-sheet canvas')).toBeVisible();
+  await page.getByRole('button', { name: 'Keyingi' }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key) || '{}').part,
+        'sq-reading:' + id,
+      ),
+    )
+    .toBe(1);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.book-pdf-sheet canvas')).toBeVisible();
+  await expect(page.locator('input[name="page"]')).toHaveValue('2');
+  await page.context().unroute(url);
+  await page.context().route(url, (route) => route.abort());
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('link', { name: 'Asl PDFni ochish' })).toHaveAttribute('href', url);
 });
 
 test('inside the Play Market app the offer shows no price or payment instructions', async ({

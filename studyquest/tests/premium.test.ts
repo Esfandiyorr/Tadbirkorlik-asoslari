@@ -100,6 +100,14 @@ it('the administrator gives, extends and removes Premium; staff always have it',
 });
 
 it('the library hides the link of a premium resource from people without Premium', async () => {
+  const starter = await readLibrary(false);
+  expect(starter).toHaveLength(20);
+  expect(starter[0]).toMatchObject({
+    id: 'popular-odam-bo-lish-qiyin',
+    kind: 'book',
+    popular: true,
+    link: 'https://mutolaa.com/uz/book/odam-bo-lish-qiyin',
+  });
   await expect(
     manageLibraryItems(ali, { op: 'add', kind: 'book', h: 'Kitob', link: 'https://example.uz/a' }),
   ).rejects.toMatchObject({ status: 403 });
@@ -114,7 +122,7 @@ it('the library hides the link of a premium resource from people without Premium
       Buffer.from('<svg/>'),
     ),
   ).rejects.toMatchObject({ status: 400 });
-  expect(await readLibrary(true)).toEqual([]);
+  expect(await readLibrary(true)).toEqual(starter);
   const free = await manageLibraryItems(
     admin,
     {
@@ -140,10 +148,11 @@ it('the library hides the link of a premium resource from people without Premium
     2000,
   );
   const guest = await readLibrary(false);
-  expect(guest.map((x) => [x.h, x.link, x.locked, x.pro])).toEqual([
+  expect(guest.slice(0, 2).map((x) => [x.h, x.link, x.locked, x.pro])).toEqual([
     ['Moliyaviy model', undefined, true, true],
     ['Biznes-reja qo‘llanmasi', 'https://example.uz/reja', undefined, undefined],
   ]);
+  expect(guest.slice(2)).toEqual(starter);
   expect(guest[1].img).toMatch(/^\/api\/site\/img\/lb-/);
   const sub = await readLibrary(true);
   expect(sub[0]).toMatchObject({ link: 'https://example.uz/model', pro: true });
@@ -153,7 +162,9 @@ it('the library hides the link of a premium resource from people without Premium
   expect(await readImage(key)).not.toBeNull();
   await manageLibraryItems(admin, { op: 'remove', id: free.id! });
   expect(await readImage(key)).toBeNull();
-  expect((await readLibrary(true)).map((x) => x.id)).toEqual([pro.id]);
+  expect((await readLibrary(true)).map((x) => x.id)).toEqual([pro.id, ...starter.map((x) => x.id)]);
+  await manageLibraryItems(admin, { op: 'remove', id: starter[0].id });
+  expect(await readLibrary(false)).toEqual([guest[0], ...starter.slice(1)]);
 });
 
 it('a subscriber picks one of 5 profile looks; the leaderboard shows it only while Premium is active', async () => {

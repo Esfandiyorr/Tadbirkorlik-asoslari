@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Lock, Plus, Search } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Lock, Plus, Search } from 'lucide-react';
 import { useApp } from './provider';
 import { SitePicture, SiteVisual } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
@@ -9,18 +9,22 @@ import { navigate } from './dashboard';
 import { openBackOffice } from './backoffice';
 import { PremiumBadge, PremiumOffer } from './premium';
 import { tr } from '@/lib/points';
+import { lastBookId } from '@/lib/book-position';
+import { BookReader, LibraryBack } from './book-reader';
 import {
   LIBRARY_KIND,
   LIBRARY_KINDS,
+  LIBRARY_LANGUAGES,
+  LIBRARY_LANGUAGE_NAME,
+  LIBRARY_POPULAR_SOURCE,
+  libraryReadingMode,
   type LibraryItem,
   type LibraryKind,
+  type LibraryLanguage,
   type PremiumInfo,
   type PremiumState,
 } from '@/lib/library';
 
-/* 📚 Kutubxona: administrator qo'shgan foydali manbalar — kitob, qo'llanma, maqola, video, qonun va namunalar.
-   Qidiruv va tur bo'yicha saralash; manba bosilsa havolasi yangi oynada ochiladi. 💎 belgili manbalar — obunachilarga
-   (boshqalarga «Obuna bo'lish» oynasi chiqadi). */
 type View = { items: LibraryItem[]; premium: PremiumState | null; info: PremiumInfo | null };
 const hue = (s: string) => {
   let h = 0;
@@ -28,22 +32,33 @@ const hue = (s: string) => {
   return h % 360;
 };
 
-export function Library() {
+const searchText = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize('NFKC')
+    .replace(/['’‘ʻʼ`]/g, '');
+
+export function Library({ bookId }: { bookId?: string }) {
   const { data, lang, request } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const [view, setView] = useState<View | null>(null),
+  const [snapshot, setSnapshot] = useState<{ uid: string | undefined; view: View } | null>(null),
     [error, setError] = useState(''),
     [q, setQ] = useState(''),
     [kind, setKind] = useState<LibraryKind | ''>(''),
+    [language, setLanguage] = useState<LibraryLanguage | ''>(''),
+    [lastId, setLastId] = useState<string | null>(null),
     [offer, setOffer] = useState(false);
   const uid = data?.user?.id;
+  const view = snapshot?.uid === uid ? snapshot?.view : null;
+  useEffect(() => setLastId(lastBookId()), []);
   useEffect(() => {
     let live = true;
+    setError('');
     request('/api/platform?view=library')
       .then(async (r) => {
         const v = await r.json();
         if (!r.ok) throw new Error(v.error);
-        if (live) setView(v);
+        if (live) setSnapshot({ uid, view: v });
       })
       .catch((e) => live && setError((e as Error).message));
     return () => {
@@ -56,13 +71,46 @@ export function Library() {
     for (const x of items) c[x.kind] = (c[x.kind] || 0) + 1;
     return c;
   }, [items]);
-  const needle = q.trim().toLowerCase();
+  const languages = LIBRARY_LANGUAGES.filter((value) =>
+    items.some((item) => item.language === value),
+  );
+  const last = items.find((item) => item.id === lastId && libraryReadingMode(item) !== 'source');
+  const needle = searchText(q.trim());
   const list = items.filter(
     (x) =>
       (!kind || x.kind === kind) &&
-      (!needle || (x.h + ' ' + (x.a || '') + ' ' + (x.t || '')).toLowerCase().includes(needle)),
+      (!language || x.language === language) &&
+      (!needle || searchText([x.h, x.a, x.t].join(' ')).includes(needle)),
   );
   const admin = data?.user?.role === 'admin';
+
+  if (bookId) {
+    const book = items.find((item) => item.id === bookId);
+    if (book && !book.locked) return <BookReader key={book.id} item={book} />;
+    return (
+      <div className="book-reader">
+        <header className="book-topbar">
+          <LibraryBack />
+        </header>
+        <div className="book-message" role={error ? 'alert' : 'status'}>
+          {error ? (
+            error
+          ) : book?.locked ? (
+            <button className="book-control" type="button" onClick={() => setOffer(true)}>
+              <Lock size={17} aria-hidden="true" />
+              {L('Obuna bilan ochiladi', 'Opens with Premium', 'Откроется с подпиской')}
+            </button>
+          ) : view ? (
+            L('Kitob topilmadi.', 'Book not found.', 'Книга не найдена.')
+          ) : (
+            L('Yuklanmoqda…', 'Loading…', 'Загрузка…')
+          )}
+        </div>
+        {offer && <PremiumOffer info={view?.info} onClose={() => setOffer(false)} />}
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="page-heading">
@@ -72,10 +120,26 @@ export function Library() {
           </span>
           <h1>📚 {L('Kutubxona', 'Library', 'Библиотека')}</h1>
           <p>
-            {L(
-              'Kitoblar, qo‘llanmalar, maqolalar, videolar, qonunlar va tayyor namunalar — bir joyda.',
-              'Books, guides, articles, videos, laws and ready templates — in one place.',
-              'Книги, пособия, статьи, видео, законы и готовые шаблоны — в одном месте.',
+            {items.some((item) => item.popular) ? (
+              <a
+                className="lib-catalog-source"
+                href={LIBRARY_POPULAR_SOURCE}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {L(
+                  'Mutolaa’da eng ko‘p o‘qilgan kitoblar',
+                  'Most-read books on Mutolaa',
+                  'Самые читаемые книги на Mutolaa',
+                )}
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            ) : (
+              L(
+                'Kitoblar, qo‘llanmalar, maqolalar, videolar, qonunlar va tayyor namunalar — bir joyda.',
+                'Books, guides, articles, videos, laws and ready templates — in one place.',
+                'Книги, пособия, статьи, видео, законы и готовые шаблоны — в одном месте.',
+              )
             )}
           </p>
         </div>
@@ -94,26 +158,58 @@ export function Library() {
           )}
         </div>
       </div>
+      {last && (
+        <a className="lib-resume" href={'#library/' + last.id}>
+          <BookOpen size={21} aria-hidden="true" />
+          <span>
+            <small>{L('O‘qishni davom ettirish', 'Continue reading', 'Продолжить чтение')}</small>
+            <b>{last.h}</b>
+          </span>
+          <ArrowRight size={19} aria-hidden="true" />
+        </a>
+      )}
       <div className="lib-tools">
-        <label className="lib-search">
-          <Search size={17} aria-hidden="true" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={L(
-              'Nomi yoki muallifi bo‘yicha qidirish',
-              'Search by title or author',
-              'Поиск по названию или автору',
-            )}
-            aria-label={L('Kutubxonadan qidirish', 'Search the library', 'Поиск в библиотеке')}
-          />
-        </label>
+        <div className="lib-search-row">
+          <label className="lib-search">
+            <Search size={17} aria-hidden="true" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={L(
+                'Nomi yoki muallifi bo‘yicha qidirish',
+                'Search by title or author',
+                'Поиск по названию или автору',
+              )}
+              aria-label={L('Kutubxonadan qidirish', 'Search the library', 'Поиск в библиотеке')}
+            />
+          </label>
+          {languages.length > 0 && (
+            <select
+              className="lib-language"
+              value={language}
+              aria-label={L('Kitob tili', 'Book language', 'Язык книги')}
+              onChange={(e) => setLanguage(e.target.value as LibraryLanguage | '')}
+            >
+              <option value="">{L('Barcha tillar', 'All languages', 'Все языки')}</option>
+              {languages.map((value) => (
+                <option key={value} value={value}>
+                  {LIBRARY_LANGUAGE_NAME[value]}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
         <div className="lib-kinds" role="group" aria-label={L('Manba turi', 'Kind', 'Тип')}>
-          <button className={!kind ? 'on' : ''} onClick={() => setKind('')}>
+          <button className={!kind ? 'on' : ''} aria-pressed={!kind} onClick={() => setKind('')}>
             {L('Hammasi', 'All', 'Все')} <em>{items.length}</em>
           </button>
           {LIBRARY_KINDS.filter((k) => counts[k]).map((k) => (
-            <button key={k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>
+            <button
+              key={k}
+              className={kind === k ? 'on' : ''}
+              aria-pressed={kind === k}
+              onClick={() => setKind(k)}
+            >
               {LIBRARY_KIND[k].icon} {tr(lang, ...LIBRARY_KIND[k].name)} <em>{counts[k]}</em>
             </button>
           ))}
@@ -148,15 +244,19 @@ export function Library() {
       <ul className="lib-grid">
         {list.map((x, i) => {
           const k = LIBRARY_KIND[x.kind] || LIBRARY_KIND.other;
+          const mode = libraryReadingMode(x);
+          const reading = mode !== 'source';
           const body = (
             <>
               <span
-                className="lib-cover"
+                className={
+                  'lib-cover' + (x.kind === 'book' || x.kind === 'guide' ? ' lib-book-cover' : '')
+                }
                 style={
                   x.img
                     ? undefined
                     : {
-                        background: `linear-gradient(145deg, hsl(${hue(x.id)} 70% 52%), hsl(${(hue(x.id) + 50) % 360} 72% 36%))`,
+                        background: `linear-gradient(145deg, hsl(${hue(x.id)} 48% 47%), hsl(${(hue(x.id) + 26) % 360} 58% 27%))`,
                       }
                 }
               >
@@ -176,6 +276,7 @@ export function Library() {
               <span className="lib-body">
                 <small>
                   {k.icon} {tr(lang, ...k.name)}
+                  {x.language && <> · {LIBRARY_LANGUAGE_NAME[x.language]}</>}
                 </small>
                 <b>{x.h}</b>
                 {x.a && <span className="lib-author">{x.a}</span>}
@@ -186,9 +287,21 @@ export function Library() {
                       <Lock size={14} />{' '}
                       {L('Obuna bilan ochiladi', 'Opens with Premium', 'Откроется с подпиской')}
                     </>
+                  ) : reading ? (
+                    <>
+                      {mode === 'pdf'
+                        ? L('PDFni o‘qish', 'Read PDF', 'Читать PDF')
+                        : L('Saytda o‘qish', 'Read here', 'Читать здесь')}
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </>
                   ) : (
                     <>
-                      {L('Ochish', 'Open', 'Открыть')} <ArrowUpRight size={15} />
+                      {x.popular
+                        ? L('Mutolaa’da ochish', 'Open on Mutolaa', 'Открыть на Mutolaa')
+                        : x.kind === 'book' || x.kind === 'guide'
+                          ? L('Manbada o‘qish', 'Read at source', 'Читать в источнике')
+                          : L('Ochish', 'Open', 'Открыть')}{' '}
+                      <ArrowUpRight size={15} aria-hidden="true" />
                     </>
                   )}
                 </span>
@@ -197,10 +310,14 @@ export function Library() {
           );
           return (
             <li key={x.id} style={{ animationDelay: Math.min(i, 12) * 35 + 'ms' }}>
-              {x.locked || !x.link ? (
+              {x.locked || (!x.link && !reading) ? (
                 <button type="button" className="lib-card" onClick={() => setOffer(true)}>
                   {body}
                 </button>
+              ) : reading ? (
+                <a className="lib-card" href={'#library/' + x.id}>
+                  {body}
+                </a>
               ) : (
                 <a className="lib-card" href={x.link} target="_blank" rel="noopener noreferrer">
                   {body}
