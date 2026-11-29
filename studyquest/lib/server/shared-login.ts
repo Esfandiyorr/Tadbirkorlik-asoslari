@@ -4,6 +4,10 @@ import { z } from 'zod';
 import { check } from './auth';
 import { legacyDb } from './repository';
 const normalize = (value: string) => value.toLowerCase().replace(/[^a-z\u0400-\u04ff']/g, '');
+/** Ismni solishtirish: tutuq belgisi qanday yozilgani (' ‘ ’ ʻ ʼ) yoki yozilmagani farq qilmaydi —
+    telefon klaviaturalari uni har xil qo'yadi (G'ulomov = G‘ulomov = Gʻulomov = Gulomov). */
+const same = (a: string, b: string) =>
+  normalize(a).replace(/'/g, '') === normalize(b).replace(/'/g, '');
 export const sharedSessionKey = 'shared1111';
 export async function sharedLogin(
   uid: string,
@@ -45,10 +49,8 @@ export async function sharedLogin(
         p.name &&
         p.surname &&
         // «Ism Familiya» yoki «Familiya Ism» — tartib farq qilmaydi.
-        ((normalize(p.name) === normalize(student.name) &&
-          normalize(p.surname) === normalize(student.surname)) ||
-          (normalize(p.name) === normalize(student.surname) &&
-            normalize(p.surname) === normalize(student.name))),
+        ((same(p.name, student.name) && same(p.surname, student.surname)) ||
+          (same(p.name, student.surname) && same(p.surname, student.name))),
       403,
       'Ism, familiya yoki kod noto‘g‘ri.',
     );

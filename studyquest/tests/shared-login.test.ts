@@ -35,6 +35,33 @@ it('1111 creates a server-owned session without returning or changing personal c
   );
   expect(JSON.stringify(write.mock.calls)).not.toMatch(/old-salt|375.5|p2:/);
 });
+it('1111: an apostrophe typed differently by a phone keyboard still matches the name', async () => {
+  const uzbek = { ...record, name: 'G‘ulomjon', surname: "Qo'chqorov" };
+  for (const [name, surname] of [
+    ["G'ulomjon", 'Qo‘chqorov'],
+    ['Gʻulomjon', 'Qo’chqorov'],
+    ['Gulomjon', 'Qochqorov'],
+    ['QOʼCHQOROV', 'gulomjon'],
+  ])
+    expect(
+      await sharedLogin(
+        'uid',
+        { id: 'alice', name, surname, password: '1111' },
+        true,
+        async () => uzbek,
+        vi.fn(),
+      ),
+    ).toEqual({ ok: true });
+  await expect(
+    sharedLogin(
+      'uid',
+      { id: 'alice', name: 'Gulom', surname: 'Qochqorov', password: '1111' },
+      true,
+      async () => uzbek,
+      vi.fn(),
+    ),
+  ).rejects.toMatchObject({ status: 403 });
+});
 it('1111 accepts «Familiya Ism» order too, but not a half-matching name', async () => {
   const write = vi.fn();
   expect(
@@ -124,7 +151,7 @@ it('a verified shared-login student can choose a personal password using current
           : path.startsWith('keys/')
             ? 'p2:existing-key'
             : null;
-  await changeStudentPassword(
+  const result = await changeStudentPassword(
     { ...demoUsers[0], id: 'legacy_alice', uid: 'uid' },
     { currentPassword: '1111', newPassword: 'Personal-Password-123' },
     read,
@@ -132,7 +159,12 @@ it('a verified shared-login student can choose a personal password using current
   );
   const patch = write.mock.calls[0][0];
   expect(patch['keys/alice']).toMatch(/^p2:/);
-  expect(patch['owners/alice']).toBeNull();
+  // shu brauzer tizimda qoladi (yangi kalit bilan), boshqa qurilmalar chiqariladi — qayta kirish shart emas
+  expect(patch['owners/alice']).toEqual({ uid: patch['keys/alice'] });
+  expect(result).toEqual({
+    ok: true,
+    session: { pk: patch['keys/alice'], authVersion: 2, pwSalt: patch['students/alice/pwSalt'] },
+  });
   expect(Object.keys(patch)).not.toContain('students/alice/total');
   // 🔑 o'z paroli qo'yildi — shundan keyin 1111 ishlamaydi
   expect(patch['students/alice/ownPassword']).toBeGreaterThan(0);

@@ -5,12 +5,13 @@ import { KeyRound } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { tr } from '@/lib/points';
+import { keepLegacySession } from '@/lib/legacy-session';
 
 /* 🔑 1111 bilan kirgan talaba (yoki paroli hali 1111) — majburiy «Parolni almashtiring» oynasi. Yopib bo'lmaydi:
    yangi parol qo'yadi yoki hisobdan chiqadi. Yangi paroldan keyin 1111 bilan kirib bo'lmaydi (server
    lib/server/shared-login.ts tekshiradi); administrator «1111 ga tiklash» qilsa — yana shu oyna chiqadi. */
 export function ForcePasswordChange() {
-  const { data, request, toast, logout, lang } = useApp();
+  const { data, request, toast, logout, refresh, lang } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const [next, setNext] = useState(''),
     [confirm, setConfirm] = useState(''),
@@ -70,6 +71,18 @@ export function ForcePasswordChange() {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Xatolik');
+      // ✅ talaba tizimda qoladi — qayta kirishi shart emas
+      if (keepLegacySession(result.session)) {
+        await refresh();
+        toast(
+          L(
+            '🔑 Yangi parol saqlandi. Keyingi safar ism-familiyangiz va shu parol bilan kirasiz — 1111 endi ishlamaydi.',
+            '🔑 New password saved. Next time log in with your name and this password — 1111 no longer works.',
+            '🔑 Новый пароль сохранён. В следующий раз входите с именем и этим паролем — 1111 больше не работает.',
+          ),
+        );
+        return;
+      }
       await logout();
       location.hash = 'login';
       toast(

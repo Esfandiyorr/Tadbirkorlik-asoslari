@@ -34,3 +34,21 @@ export async function legacySessionToken(
   );
   return result.id_token as string;
 }
+
+export type NewCredentials = { pk: string; authVersion: number; pwSalt: string };
+/** 🔑 Talaba o'z parolini almashtirgach brauzerdagi hisob yozuvi yangi kalit bilan yangilanadi — u tizimdan
+    chiqmaydi va qayta kirishi shart emas (server shu brauzerni yangi kalit bilan tasdiqlab qo'ygan). */
+export function keepLegacySession(
+  session: NewCredentials | undefined,
+  storage: SessionStorage = localStorage,
+) {
+  if (!session?.pk) return false;
+  try {
+    const student = JSON.parse(storage.getItem('terdu_student') || 'null');
+    if (!student?.id) return false;
+    storage.setItem('terdu_student', JSON.stringify({ ...student, ...session }));
+    return true;
+  } catch {
+    return false;
+  }
+}

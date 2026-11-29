@@ -372,18 +372,37 @@ test('a 1111 session must set a new password at once in a dialog that cannot be 
   page,
 }) => {
   await services(page);
-  let authenticated = true,
+  // talaba 1111 bilan kirgan: brauzerda hisob yozuvi «shared1111» belgisi bilan
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem(
+      'terdu_student',
+      JSON.stringify({
+        id: 'alice',
+        name: 'Ali',
+        surname: 'Valiyev',
+        pk: 'shared1111',
+        authVersion: 1,
+      }),
+    );
+    localStorage.setItem(
+      'terdu_sa',
+      JSON.stringify({ uid: 'test-owner', tok: 'test-token', ref: 'r', exp: Date.now() + 3600000 }),
+    );
+  });
+  let mustChange = true,
     changed: unknown;
   await page.route('**/api/platform*', (route) => {
     if (route.request().method() === 'POST') {
       changed = route.request().postDataJSON();
-      authenticated = false;
-      return route.fulfill({ json: { ok: true, reauthenticate: true } });
+      mustChange = false;
+      return route.fulfill({
+        json: { ok: true, session: { pk: 'p2:new-key', authVersion: 2, pwSalt: 'new-salt' } },
+      });
     }
     return route.fulfill({
-      json: authenticated
-        ? { ...userData, user: { ...userData.user, mustChangePassword: true } }
-        : publicData,
+      json: { ...userData, user: { ...userData.user, mustChangePassword: mustChange } },
     });
   });
   await page.goto('/#home');
@@ -404,8 +423,14 @@ test('a 1111 session must set a new password at once in a dialog that cannot be 
     .getByLabel('Yangi parolni takrorlang', { exact: true })
     .fill('Personal-Password-123');
   await dialog.getByRole('button', { name: 'Yangi parolni saqlash' }).click();
-  await expect(page).toHaveURL(/#login$/);
+  // ✅ qayta kirish shart emas: oyna yopiladi, talaba saytda qoladi, brauzerdagi kalit yangilandi
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('.toast')).toContainText('Yangi parol saqlandi');
   await expect(page.locator('.toast')).toContainText('1111 endi ishlamaydi');
+  expect(new URL(page.url()).hash).not.toBe('#login');
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('terdu_student') || '{}')),
+  ).toMatchObject({ id: 'alice', pk: 'p2:new-key', authVersion: 2, pwSalt: 'new-salt' });
   expect(changed).toEqual({
     action: 'legacyChangePassword',
     input: { currentPassword: '1111', newPassword: 'Personal-Password-123' },
@@ -569,4 +594,45 @@ test('an existing personal code continues to use the original credential verific
     /375[.,]5/,
   );
   expect(sharedRequests).toBe(0);
+});
+
+test('1111: an apostrophe typed differently by the phone keyboard still finds the student', async ({
+  page,
+}) => {
+  await services(page);
+  const uzbek = { ...student, name: 'G‘ulomjon', surname: "Qo'chqorov" };
+  let sent: any;
+  await page.route('**/students.json*', (route) =>
+    route.fulfill({ json: { [student.id]: uzbek } }),
+  );
+  await page.route('**/api/student-login', (route) => {
+    sent = route.request().postDataJSON();
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.route('**/api/platform*', (route) =>
+    route.fulfill({
+      json: route.request().headers()['x-legacy-student'] === student.id ? userData : publicData,
+    }),
+  );
+  await page.goto('/#login');
+  await legacyReady(page);
+  // iPhone: ’ , Android: ʻ — bazada esa ‘ va '
+  await signIn(page, 'Gʻulomjon Qo’chqorov', '1111');
+  await expect(page.locator('.stat-card').filter({ hasText: 'Umumiy ball' })).toBeVisible();
+  expect(sent).toMatchObject({ id: student.id, password: '1111' });
+});
+
+test('when the sign-in server refuses new sessions, the student is told to wait, not that the password is wrong', async ({
+  page,
+}) => {
+  await services(page);
+  await page.route('**/identitytoolkit.googleapis.com/**', (route) =>
+    route.fulfill({ status: 400, json: { error: { message: 'TOO_MANY_ATTEMPTS_TRY_LATER' } } }),
+  );
+  await page.route('**/api/platform*', (route) => route.fulfill({ json: publicData }));
+  await page.goto('/#login');
+  await legacyReady(page);
+  await signIn(page, student.name + ' ' + student.surname, '1111');
+  await expect(page.locator('.la-error')).toContainText('Kirish serveri hozir band');
+  await expect(page.locator('.la-error')).not.toContainText('noto‘g‘ri');
 });

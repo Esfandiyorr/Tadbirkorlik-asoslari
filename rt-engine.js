@@ -4887,7 +4887,7 @@ function jget(u){ return fetch(u).then(function(r){ return r.ok?r.json():null; }
    boshlanishi; eski yozuvlarda — at o'yin tugagandan keyin) ishlatiladi; aks holda u avvalgi o'yinniki: uning sovrinlari
    ham hisoblanadi, hozirgi o'yin esa xom ma'lumotdan alohida hisoblanadi (oldin u umuman hisobga olinmay qolardi).
    res.r = {sid: [o'rin, ochko, ishtirokchilar]} — talaba o'z natijasini ko'rishi uchun. */
-var KH_P={}, KH_AT=0, KH_W=null, KH_G=[], KH_OK=false;   /* KH_OK — sovrinlar bazadan muvaffaqiyatli o'qildi */
+var KH_P={}, KH_AT=0, KH_W=null, KH_G=[], KH_OK=false, KH_FULL=false;   /* KH_OK — sovrinlar bazadan muvaffaqiyatli o'qildi */
 function khResOk(e,r){ return !!(r&&e&&(r.st!=null?+r.st===+e.start:+r.at>=+e.end-60000)); }
 function khRows(sc){ var o={}; (sc.rows||[]).forEach(function(x){ o[x.sid]=[x.rank,Math.round(+x.s||0),sc.n]; }); return o; }
 function khTotals(cb){
@@ -4919,11 +4919,15 @@ function khTotals(cb){
          dvigatel o'zi hisoblaydi (aks holda sovrin ikki marta qo'shilib qolishi mumkin edi) */
       if(+e.end<now-600000) need.push(d);
     });
-    need.sort().reverse(); need=need.slice(0,20);
+    /* KH_FULL — hamma o'yin hisoblandi. Bir martada ko'pi bilan 40 tasi (qolgani keyingi safar); biror o'yin fayli
+       yuklanmasa ham to'liq emas — shunda talabaning sovrin bali kamaytirilmaydi (aks holda kamaygan umumiy ball
+       bazaga yozilib, reytingda «ball tushib ketdi» bo'lardi) */
+    need.sort().reverse(); KH_FULL=need.length<=40; need=need.slice(0,40);
     (function next(i){
       if(i>=need.length){ lset("terdu_kh2",cache); KH_P=tot; KH_G=G; KH_OK=true; fin(); return; }
       var d=need[i], e=idx[d];
       jget(BASE+"/kahoot/games/"+d+".json").then(function(g){
+        if(!g) KH_FULL=false;
         if(g&&g.meta&&+g.meta.start===+e.start){
           var sc=gScore(g), ck=d+"@"+e.start;
           cache[ck]={p:sc.prizes,r:khRows(sc),n:sc.n,v:sc.valid};
@@ -4940,6 +4944,7 @@ function khMine(){
   khTotals(function(){
     if(!KH_OK) return;
     var v=+KH_P[S.id]||0, L=[];
+    if(!KH_FULL&&v<(+P.kh||0)) v=+P.kh||0;   /* ma'lumot chala — avvalgi sovrin bali saqlanadi */
     KH_G.forEach(function(x){
       var me=x.r&&x.r[S.id], pz=+(x.pz||{})[S.id]||0;
       if(!me){ (x.top||[]).forEach(function(t,i){ if(t.sid===S.id) me=[i+1,t.s,x.n]; }); }

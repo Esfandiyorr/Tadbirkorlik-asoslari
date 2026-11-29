@@ -2,8 +2,9 @@
 import { useState } from 'react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
+import { keepLegacySession } from '@/lib/legacy-session';
 export function ChangePassword() {
-  const { data, request, toast, logout, lang } = useApp();
+  const { data, request, toast, logout, refresh, lang } = useApp();
   const L = (uz: string, en: string, ru: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const [currentPassword, setCurrent] = useState(''),
     [newPassword, setNew] = useState(''),
@@ -43,6 +44,18 @@ export function ChangePassword() {
           setCurrent('');
           setNew('');
           setConfirm('');
+          // ✅ shu qurilmada tizimda qoladi; boshqa qurilmalar chiqariladi
+          if (keepLegacySession(result.session)) {
+            await refresh();
+            toast(
+              L(
+                '🔑 Parol o‘zgartirildi. Boshqa qurilmalarda yangi parol bilan kirasiz.',
+                'Password changed. On other devices, log in with the new password.',
+                'Пароль изменён. На других устройствах входите с новым паролем.',
+              ),
+            );
+            return;
+          }
           await logout();
           location.hash = 'login';
           toast(

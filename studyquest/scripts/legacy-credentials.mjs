@@ -4,10 +4,12 @@ export function adaptStudentRegistration(source) {
     'var cand=a.filter(function(x){ return nrm(x.name)===nrm(n)&&nrm(x.surname)===nrm(sn); });';
   // «Ism Familiya» ham, «Familiya Ism» ham bir xil hisobni topadi. Parol kaliti bazadagi tartib bilan
   // (h.name, h.surname) hisoblanadi — teskari yozilganda ham avvalgi kalit bilan mos keladi.
+  // Tutuq belgisi (' ‘ ’ ʻ ʼ) telefon klaviaturasiga qarab har xil yoziladi — solishtirishda e'tiborga olinmaydi
+  // (G'ulomov = G‘ulomov = Gulomov). Parol kaliti esa avvalgidek bazadagi yozuvdan (nrm bilan) hisoblanadi.
   const namesAnyOrder =
-    'var cand=a.filter(function(x){ return (nrm(x.name)===nrm(n)&&nrm(x.surname)===nrm(sn))||(nrm(x.name)===nrm(sn)&&nrm(x.surname)===nrm(n)); });';
+    'var nm=function(v){return nrm(v).replace(/\'/g,"");};var cand=a.filter(function(x){ return (nm(x.name)===nm(n)&&nm(x.surname)===nm(sn))||(nm(x.name)===nm(sn)&&nm(x.surname)===nm(n)); });';
   const choice = `
-    var choose=document.getElementById("sqNameChoice"),loginButton=document.getElementById("lgGo"),signature=nrm(n)+"|"+nrm(sn);
+    var choose=document.getElementById("sqNameChoice"),loginButton=document.getElementById("lgGo"),signature=nm(n)+"|"+nm(sn);
     if(password==="1111"&&cand.length>1&&loginButton){
       if(choose&&choose.dataset.signature===signature&&choose.value){cand=cand.filter(function(x){return x.id===choose.value;});}
       else{
@@ -23,7 +25,7 @@ export function adaptStudentRegistration(source) {
   `;
   const sharedLogin = `
       if(password==="1111"&&cand.length===1){
-        var candidate=cand[0];saToken(true,function(token){if(!token){cb(null);return;}
+        var candidate=cand[0];saToken(true,function(token){if(!token){cb(null);sqBusy();return;}
           fetch("/api/student-login",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({id:candidate.id,name:n,surname:sn,password:"1111"})})
           .then(function(response){
             if(!response.ok)return response.json().catch(function(){return {};}).then(function(v){
@@ -36,7 +38,23 @@ export function adaptStudentRegistration(source) {
         });return;
       }
   `;
+  /* 🚦 Firebase bitta tarmoqdan (masalan, universitet Wi-Fi) soatiga ochiladigan anonim seanslar sonini cheklaydi.
+     Cheklovga yetganda talabaga «parol noto'g'ri» emas, aniq sabab ko'rsatiladi. */
+  const busy =
+    'var SQ_SAFAIL=false;function sqBusy(){setTimeout(function(){var e=document.getElementById("lgErr");if(e){e.style.display="block";e.textContent=T("Kirish serveri hozir band — 1–2 daqiqadan so‘ng qayta urinib ko‘ring yoki mobil internet orqali kiring.","The sign-in server is busy — try again in 1–2 minutes or use mobile data.");}},0);}';
   const patches = [
+    [
+      'function fin(t){ var w=saWait; saWait=null; w.forEach(function(f){ f(t); }); }',
+      'function fin(t){ SQ_SAFAIL=!t; var w=saWait; saWait=null; w.forEach(function(f){ f(t); }); }',
+    ],
+    [
+      'if(!hit) return err("lgErr",T("Ism, familiya yoki parol noto‘g‘ri.",',
+      'if(!hit&&SQ_SAFAIL){ sqBusy(); return; } if(!hit) return err("lgErr",T("Ism, familiya yoki parol noto‘g‘ri.",',
+    ],
+    [
+      'function findMe(n,sn,password,cb){',
+      busy + '\nfunction findMe(n,sn,password,cb){ SQ_SAFAIL=false;',
+    ],
     [
       'function claimOwn(id,pk,cb){',
       'function claimOwn(id,pk,cb){ if(pk==="shared1111"){ saToken(true,function(token){ if(!token){cb(false);return;} fetch("/api/student-login",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({id:id,session:true})}).then(function(response){SEC=response.ok;cb(response.ok);}).catch(function(){cb(false);}); });return; }',

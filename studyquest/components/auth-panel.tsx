@@ -38,7 +38,7 @@ type Choice = { value: string; label: string };
 type Outcome =
   | { ok: true; status: string; learnerType: string; group: string }
   | { choose: Choice[]; split: number }
-  | { error: 'wrong' | 'blocked' | 'network' | 'exists' | 'service' | 'changed' };
+  | { error: 'wrong' | 'blocked' | 'network' | 'exists' | 'service' | 'changed' | 'busy' };
 type LegacyStudent = { status?: string; learnerType?: string; group?: string };
 type LegacyWindow = Window & {
   RT?: { auth: (mode: string) => void; student: () => LegacyStudent | null };
@@ -115,6 +115,11 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
         'Siz o‘zingizga yangi parol qo‘ygansiz — 1111 endi ishlamaydi. O‘z parolingiz bilan kiring. Parolni unutgan bo‘lsangiz, «Kirishda yordam» orqali yozing.',
         'You have set your own password — 1111 no longer works. Log in with your password. Forgot it? Write via “Sign-in help”.',
         'Вы задали свой пароль — 1111 больше не работает. Войдите со своим паролем. Забыли — напишите через «Помощь со входом».',
+      ),
+      busy: L(
+        'Kirish serveri hozir band: bitta Wi-Fi tarmog‘idan juda ko‘p talaba bir vaqtda kirmoqda. 1–2 daqiqadan so‘ng qayta urinib ko‘ring yoki mobil internetga o‘tib kiring.',
+        'The sign-in server is busy: too many students are signing in from one Wi-Fi network. Try again in 1–2 minutes or switch to mobile data.',
+        'Сервер входа занят: слишком много студентов входят из одной сети Wi-Fi. Повторите через 1–2 минуты или переключитесь на мобильный интернет.',
       ),
       service: L(
         'Kirish xizmati yuklanmadi. Internetni tekshirib, qayta urining.',
@@ -906,13 +911,15 @@ function useLegacyAuth() {
   const classify = (text: string): Outcome => ({
     error: /1111 endi ishlamaydi/i.test(text)
       ? 'changed'
-      : /blok|block/i.test(text)
-        ? 'blocked'
-        : /mavjud|exists/i.test(text)
-          ? 'exists'
-          : /server|internet|ulan|connect/i.test(text)
-            ? 'network'
-            : 'wrong',
+      : /server.{0,12}band|server is busy/i.test(text)
+        ? 'busy'
+        : /blok|block/i.test(text)
+          ? 'blocked'
+          : /mavjud|exists/i.test(text)
+            ? 'exists'
+            : /server|internet|ulan|connect/i.test(text)
+              ? 'network'
+              : 'wrong',
   });
   const done = (w: LegacyWindow): Outcome => {
     const s = w.RT?.student() || {};

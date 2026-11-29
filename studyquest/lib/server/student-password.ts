@@ -58,7 +58,9 @@ function validStudent(student: any) {
     'Talaba topilmadi.',
   );
 }
-async function credentialPatch(id: string, student: any, password: string) {
+/** Yangi parol yozuvi. keepUid — o'zi parolini almashtirgan talabaning shu brauzeri tizimda qoladi (qayta kirish
+    shart emas); boshqa barcha qurilmalar chiqariladi. */
+async function credentialPatch(id: string, student: any, password: string, keepUid?: string) {
   const initial = password === '1111',
     salt = initial ? null : randomBytes(16).toString('hex');
   const key = initial
@@ -66,7 +68,7 @@ async function credentialPatch(id: string, student: any, password: string) {
     : await passwordKey(student, password, salt!);
   return {
     ['keys/' + id]: key,
-    ['owners/' + id]: null,
+    ['owners/' + id]: keepUid ? { [keepUid]: key } : null,
     ['students/' + id + '/pk']: null,
     ['students/' + id + '/authVersion']: initial ? 1 : 2,
     ['students/' + id + '/pwSalt']: salt,
@@ -165,8 +167,9 @@ export async function changeStudentPassword(
     403,
     'Joriy parol noto‘g‘ri.',
   );
+  const patch = await credentialPatch(id, student, newPassword, actor.uid);
   await update({
-    ...(await credentialPatch(id, student, newPassword)),
+    ...patch,
     ['adminAudit/' + randomUUID()]: {
       action: 'changeOwnPassword',
       studentId: id,
@@ -174,7 +177,15 @@ export async function changeStudentPassword(
       at: Date.now(),
     },
   });
-  return { ok: true, reauthenticate: true };
+  // talaba tizimda qoladi: brauzerdagi hisob yozuvi yangi kalit bilan yangilanadi (keyingi sahifalar uchun)
+  return {
+    ok: true,
+    session: {
+      pk: patch['keys/' + id] as string,
+      authVersion: 2,
+      pwSalt: patch['students/' + id + '/pwSalt'] as string,
+    },
+  };
 }
 /** 🔑 Talaba shu seansda 1111 bilan kirganmi (yoki paroli hali 1111mi) — unda «Parolni almashtiring» oynasi
     majburiy chiqadi. 1111 bilan kirish seansi: owners/<id>/<uid> = 'shared1111:…'; ro'yxatdan o'tgandagi
