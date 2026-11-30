@@ -182,6 +182,17 @@ test('the administrator adds the ready 15-question pack for topic 9 in one click
   const bank = v.bank as { tp: string; o: string[] }[];
   expect(bank).toHaveLength(15);
   expect(bank.every((x) => x.tp === 'm9' && x.o.length === 4)).toBe(true);
+  // 11-mavzu: 10 ta savol (7 tasi masala) — «11-mavzu» bo'limiga
+  const m11 = page.locator('.bo-packs').getByRole('button', { name: /11-mavzu/ });
+  await expect(m11).toContainText('10 ta savol');
+  page.once('dialog', (d) => void d.accept());
+  await m11.click();
+  await expect(page.locator('.toast')).toContainText('Qo‘shildi: 10');
+  await expect(page.getByRole('tab', { name: /Savollar banki \(25\)/ })).toBeVisible();
+  const after = (await (await page.request.get('/api/platform?view=liveAdmin')).json()).bank as {
+    tp: string;
+  }[];
+  expect(after.filter((x) => x.tp === 'm11')).toHaveLength(10);
 });
 
 test('the administrator edits a topic test and the presentation uses the new questions', async ({

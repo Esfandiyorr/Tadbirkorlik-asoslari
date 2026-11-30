@@ -37,3 +37,30 @@ it('topic 9 has 15 questions with the correct answers spread over all four place
   const calc = m9.questions.find((q) => q.t.includes('Zararsiz miqdor'))!;
   expect(calc.o[calc.c]).toBe('200 dona');
 });
+
+it('topic 11 has 10 questions, 7 of them calculations, with checked answers', () => {
+  const m11 = LIVE_PACKS.find((p) => p.id === 'm11')!;
+  expect(m11.tp).toBe('m11');
+  expect(m11.questions).toHaveLength(10);
+  expect(m11.questions.filter((q) => q.t.startsWith('Masala:'))).toHaveLength(7);
+  const at = [0, 1, 2, 3].map((i) => m11.questions.filter((q) => q.c === i).length);
+  expect(Math.min(...at)).toBeGreaterThanOrEqual(2);
+  const answer = (part: string) => {
+    const q = m11.questions.find((x) => x.t.includes(part))!;
+    return q.o[q.c];
+  };
+  // 1 200 000 ÷ 400 = 3 000 → 10 000 + 3 000
+  expect(answer('To‘liq tannarx qancha')).toBe('13 000 so‘m');
+  // foyda 10 000: 10 000 ÷ 20 000 = 50%, 10 000 ÷ 30 000 ≈ 33%
+  expect(answer('Ustama va marja')).toBe('Ustama 50%, marja ≈33%');
+  // 2 000 000 ÷ (25 000 − 15 000) = 200
+  expect(answer('Zararsiz nuqta')).toBe('200 dona');
+  // 6 000 chegirma 12 000 hissadan: 50%
+  expect(answer('25% chegirma')).toBe('50% ga');
+  // 10 ÷ (40 − 10) ≈ 33%
+  expect(answer('marja (hissa bo‘yicha) 40%')).toBe('≈33% ga');
+  // 30 000 − 4 500 − 12 000
+  expect(answer('marketpleysda')).toBe('13 500 so‘m');
+  // 360 × 12 000 − 400 × 10 000 = 320 000
+  expect(answer('jami hissa qanday')).toBe('320 000 so‘mga oshadi');
+});
