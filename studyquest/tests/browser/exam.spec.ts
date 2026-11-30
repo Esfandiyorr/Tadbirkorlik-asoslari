@@ -236,18 +236,22 @@ test('Premium: a student submits payment, the administrator approves it, and the
   await expect(plans).toContainText('Narx ixtiyoriy');
   await expect(plans.getByRole('radio', { name: '1 oy' })).toHaveAttribute('aria-checked', 'true');
   await plans.getByRole('radio', { name: '1 yil' }).click();
-  // 2) «To'lov qildim» → qancha to'lagani + to'lov vaqti (hozirgi vaqt yozilgan) yoki chek → «Yuborish»
+  // 2) «To'lov qildim» → avval chek (katta maydon), keyin summa → «So'rov yuborish»
   await plans.getByRole('button', { name: /To‘lov qildim/ }).click();
   await expect(plans.locator('.ps-chosen')).toContainText('1 yil');
-  await expect(plans.getByLabel(/To‘lov qilingan vaqt/)).not.toHaveValue('');
-  const send = plans.getByRole('button', { name: /Yuborish/ });
-  await expect(send).toBeDisabled(); // summa yozilmagan
+  await expect(plans.getByLabel(/To‘lov qilingan vaqt/)).toHaveCount(0);
+  const send = plans.getByRole('button', { name: /So‘rov yuborish/ });
+  await expect(send).toBeDisabled();
   await plans.getByLabel(/Qancha to‘ladingiz/).fill('20000');
   await expect(plans.getByLabel(/Qancha to‘ladingiz/)).toHaveValue('20 000');
-  await plans.getByLabel(/To‘lov qilingan vaqt/).fill('');
-  await expect(send).toBeDisabled(); // na vaqt, na chek
-  await plans.getByRole('button', { name: /Orqaga/ }).click();
-  await plans.getByRole('button', { name: /To‘lov qildim/ }).click();
+  await expect(send).toBeDisabled(); // chek yuklanmagan
+  await expect(plans).toContainText('Avval chekni yuklang');
+  await plans
+    .locator('.receipt-drop input[type="file"]')
+    .setInputFiles({ name: 'chek.png', mimeType: 'image/png', buffer: RECEIPT });
+  await expect(plans.locator('.receipt-drop img')).toBeVisible();
+  await expect(plans.locator('.receipt-drop-bar')).toContainText('Chek yuklandi');
+  await expect(plans).not.toContainText('Avval chekni yuklang');
   await send.click();
   // 3) to‘lov tekshiruvga yuboriladi
   await expect(student.getByText('💎 To‘lov tekshiruvga yuborildi.')).toBeVisible();
@@ -261,7 +265,7 @@ test('Premium: a student submits payment, the administrator approves it, and the
     .filter({ hasText: 'Obuna' });
   await expect(fresh).toHaveCount(1);
   await expect(fresh).toContainText('20 000');
-  await expect(fresh).toContainText('To‘langan vaqti');
+  await expect(fresh.getByRole('button', { name: /Chekni ko‘rish/ })).toBeVisible();
   await fresh.getByRole('button', { name: /Tasdiqlash/ }).click();
   await expect(fresh).toHaveCount(0);
   // 💎 Obuna sozlamalari: faqat karta va umumiy son (cheklar va obunachilar boshqa joyda)
@@ -370,12 +374,11 @@ test('Premium: a student submits payment, the administrator approves it, and the
     .click();
   const again = student.getByRole('dialog').locator('.premium-plans');
   await again.getByRole('button', { name: /To‘lov qildim/ }).click();
-  await again.getByLabel(/Qancha to‘ladingiz/).fill('5000');
-  await again.getByLabel(/To‘lov qilingan vaqt/).fill('');
   await again
     .locator('.receipt-pick input[type="file"]')
     .setInputFiles({ name: 'chek.png', mimeType: 'image/png', buffer: RECEIPT });
-  await again.getByRole('button', { name: /Yuborish/ }).click();
+  await again.getByLabel(/Qancha to‘ladingiz/).fill('5000');
+  await again.getByRole('button', { name: /So‘rov yuborish/ }).click();
   await expect(student.getByText('💎 To‘lov tekshiruvga yuborildi.')).toBeVisible();
   await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
   await expect(

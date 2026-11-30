@@ -17,11 +17,6 @@ type View = {
   claim?: MyClaim;
   blocked?: true;
 };
-/** datetime-local qiymati (brauzer vaqti): «2026-11-25T14:05» */
-const localValue = (t: number) => {
-  const d = new Date(t - new Date(t).getTimezoneOffset() * 60000);
-  return d.toISOString().slice(0, 16);
-};
 const toBase64 = (b: Blob) =>
   new Promise<string>((resolve, reject) => {
     const r = new FileReader();
@@ -37,7 +32,6 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
   const [step, setStep] = useState<'pay' | 'confirm'>('pay');
   const [plan, setPlan] = useState<PlanId>('oy');
   const [amount, setAmount] = useState('');
-  const [time, setTime] = useState('');
   const [receipt, setReceipt] = useState<Blob | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -94,15 +88,14 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
 
   const info = view.info;
   const sum = Number(amount.replace(/\D/g, '')) || 0;
-  const paidAt = time ? new Date(time).getTime() : 0;
-  const ready = sum >= PAY_MIN && sum <= BUDGET_MAX && (!!receipt || paidAt > 0);
+  // avval chek, keyin so'rov: chek yuklanmaguncha yuborib bo'lmaydi
+  const ready = !!receipt && sum >= PAY_MIN && sum <= BUDGET_MAX;
 
   async function send() {
     setBusy(true);
     setErr('');
     try {
       const body: Record<string, unknown> = { op: 'subscribe', plan, amount: sum };
-      if (paidAt > 0) body.paidAt = paidAt;
       if (receipt) body.receipt = await toBase64(receipt);
       const r = await request('/api/premium', {
         method: 'POST',
@@ -226,7 +219,6 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
             onClick={() => {
               setStep('confirm');
               setErr('');
-              setTime(localValue(Date.now()));
             }}
           >
             ✅ {L('To‘lov qildim', 'I have paid', 'Я оплатил')}
@@ -238,6 +230,14 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
             💎 {L('Obuna', 'Premium', 'Подписка')}:{' '}
             <b>{tr(lang, ...PLANS.find((p) => p.id === plan)!.name)}</b>
           </p>
+          <h4 className="ps-step">
+            <span>1</span>{' '}
+            {L('To‘lov chekini yuklang', 'Upload the payment receipt', 'Загрузите чек об оплате')}
+          </h4>
+          <ReceiptPick big value={receipt} onChange={setReceipt} />
+          <h4 className="ps-step">
+            <span>2</span> {L('Summani yozing', 'Enter the amount', 'Укажите сумму')}
+          </h4>
           <label className="ps-field">
             <span>
               💳{' '}
@@ -263,25 +263,15 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
               }
             />
           </label>
-          <p className="ps-lead">
-            {L(
-              'To‘lov qilingan aniq vaqtni yozing yoki chek rasmini yuklang — ikkalasidan bittasi yetarli.',
-              'Enter the exact time of the payment or upload the receipt — one of them is enough.',
-              'Укажите точное время оплаты или загрузите чек — достаточно одного.',
-            )}
-          </p>
-          <label className="ps-field">
-            <span>🕒 {L('To‘lov qilingan vaqt', 'Payment time', 'Время оплаты')}</span>
-            <input
-              className="input"
-              type="datetime-local"
-              value={time}
-              max={localValue(Date.now() + 600000)}
-              onChange={(e) => setTime(e.target.value)}
-            />
-          </label>
-          <div className="ps-or">{L('yoki', 'or', 'или')}</div>
-          <ReceiptPick value={receipt} onChange={setReceipt} />
+          {!receipt && (
+            <p className="ps-note is-info">
+              {L(
+                'Avval chekni yuklang — shundan keyin so‘rov yuborish tugmasi yonadi.',
+                'Upload the receipt first — then the request button turns on.',
+                'Сначала загрузите чек — затем кнопка отправки станет активной.',
+              )}
+            </p>
+          )}
           {err && (
             <p className="ps-note is-bad" role="alert">
               {err}
@@ -295,7 +285,7 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
               📤{' '}
               {busy
                 ? L('Yuborilmoqda…', 'Sending…', 'Отправка…')
-                : L('Yuborish', 'Send', 'Отправить')}
+                : L('So‘rov yuborish', 'Send the request', 'Отправить запрос')}
             </Button>
           </div>
           <small className="muted">

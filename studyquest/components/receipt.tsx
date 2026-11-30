@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { Download, ReceiptText, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CheckCircle2, Download, ReceiptText, X } from 'lucide-react';
 import { useApp } from './provider';
 import { ImagePick } from './image-pick';
+import { shrink } from './site-content';
 import { loadOrderFile, saveOrderFile, sendOrderFile } from './service-files';
 import { Button } from './ui/button';
 import { tr } from '@/lib/points';
@@ -27,18 +28,22 @@ export async function uploadReceipt(request: Req, o: string, id: string, blob: B
   await sendOrderFile(request, 'me', o, { id }, file, undefined, { side: 'pay' });
 }
 
-/** Chek rasmini tanlash (kichik ko'rinishi bilan). */
+/** Chek rasmini tanlash (kichik ko'rinishi bilan). big — katta maydon: butun maydon bosiladi yoki rasm sudrab
+    tashlanadi, tanlangan chek katta ko'rinadi (obuna sotib olishda — avval chek, keyin so'rov). */
 export function ReceiptPick({
   value,
   onChange,
   accept,
+  big,
 }: {
   value: Blob | null;
   onChange: (b: Blob | null) => void;
   accept?: string;
+  big?: boolean;
 }) {
   const { lang } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  if (big) return <ReceiptDrop value={value} onChange={onChange} accept={accept} />;
   return (
     <div className="receipt-pick">
       <ImagePick
@@ -53,6 +58,93 @@ export function ReceiptPick({
           'Скриншот или фото чека из Click, Payme или банковского приложения — сумма и дата должны быть видны.',
         )}
       />
+    </div>
+  );
+}
+
+function ReceiptDrop({
+  value,
+  onChange,
+  accept = 'image/png,image/jpeg,image/webp',
+}: {
+  value: Blob | null;
+  onChange: (b: Blob | null) => void;
+  accept?: string;
+}) {
+  const { lang, toast } = useApp();
+  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const [over, setOver] = useState(false);
+  const url = useMemo(() => (value ? URL.createObjectURL(value) : ''), [value]);
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+  const take = async (f: File | undefined) => {
+    if (!f) return;
+    if (!/^image\//.test(f.type))
+      return toast(
+        L('Chek rasmini tanlang.', 'Choose a receipt picture.', 'Выберите картинку чека.'),
+      );
+    try {
+      onChange(await shrink(f, 1600));
+    } catch (err) {
+      toast((err as Error).message);
+    }
+  };
+  return (
+    <div
+      className={'receipt-pick receipt-drop' + (url ? ' has-file' : '') + (over ? ' is-over' : '')}
+    >
+      <label
+        className="receipt-drop-zone"
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          void take(e.dataTransfer.files?.[0]);
+        }}
+      >
+        {url ? (
+          <img src={url} alt={L('Tanlangan chek', 'Chosen receipt', 'Выбранный чек')} />
+        ) : (
+          <>
+            <ReceiptText size={44} aria-hidden="true" />
+            <b>{L('📷 Chek rasmini yuklang', '📷 Upload the receipt', '📷 Загрузите чек')}</b>
+            <small>
+              {L(
+                'Click, Payme yoki bank ilovasidagi chekning skrinshoti yoki surati — summa va sana ko‘rinsin.',
+                'A screenshot or photo of the receipt from Click, Payme or your bank app — the amount and date must be visible.',
+                'Скриншот или фото чека из Click, Payme или банковского приложения — сумма и дата должны быть видны.',
+              )}
+            </small>
+            <span className="receipt-drop-btn">
+              {L('Rasm tanlash', 'Choose a picture', 'Выбрать картинку')}
+            </span>
+          </>
+        )}
+        <input
+          type="file"
+          accept={accept}
+          aria-label={L('Chek rasmi', 'Receipt picture', 'Картинка чека')}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            void take(f);
+          }}
+        />
+      </label>
+      {url && (
+        <div className="receipt-drop-bar">
+          <span>
+            <CheckCircle2 size={17} aria-hidden="true" />{' '}
+            {L('Chek yuklandi', 'Receipt attached', 'Чек прикреплён')}
+          </span>
+          <button type="button" onClick={() => onChange(null)}>
+            <X size={15} aria-hidden="true" /> {L('Olib tashlash', 'Remove', 'Убрать')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
