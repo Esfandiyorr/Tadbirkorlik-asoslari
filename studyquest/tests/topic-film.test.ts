@@ -19,3 +19,13 @@ it('topic 10 has its animated film with subtitles and a cover', () => {
   // videosi yo'q mavzularda tugma eski holicha (faqat boshqaruvdagi YouTube havolalari)
   expect(lessons.find((l) => l.id === 'm11')!.legacyVideo).toBeUndefined();
 });
+
+it('topic 11 has its 18-slide PDF copy for the «📥 PDF» button', () => {
+  const m11 = lessons.find((l) => l.id === 'm11')!;
+  expect(m11.slideCount).toBe(18);
+  expect(m11.legacyPdf).toBe('fayllar/M11-mavzu.pdf');
+  const pdf = fs.readFileSync(path.resolve(__dirname, '../../fayllar/M11-mavzu.pdf'));
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+  // 18 bet — har slayd bitta betda
+  expect((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length).toBe(18);
+});
