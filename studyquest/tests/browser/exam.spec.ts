@@ -30,7 +30,7 @@ async function payForm(box: Locator, amount: string, note = '') {
   await box
     .locator('.receipt-pick input[type="file"]')
     .setInputFiles({ name: 'chek.png', mimeType: 'image/png', buffer: RECEIPT });
-  await expect(box.locator('.receipt-pick .image-pick-thumb img')).toBeVisible();
+  await expect(box.locator('.receipt-drop img')).toBeVisible();
   if (note) await box.getByLabel('Izoh').fill(note);
   await send.click();
 }

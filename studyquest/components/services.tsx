@@ -15,6 +15,7 @@ import {
   CreditCard,
   Download,
   ExternalLink,
+  Eye,
   FileCheck2,
   Gem,
   Globe,
@@ -1470,29 +1471,43 @@ function OrderCard({
                     'Спросите номер карты в переписке ниже.',
                   )}
               </p>
+              {/* avval chek (katta maydon), keyin summa — keyin «Chekni yuborish» */}
+              <h4 className="ps-step">
+                <span>1</span>{' '}
+                {L(
+                  'To‘lov chekini yuklang',
+                  'Upload the payment receipt',
+                  'Загрузите чек об оплате',
+                )}
+              </h4>
+              <ReceiptPick big value={receipt} onChange={setReceipt} />
               {!o.trial && (
-                <label>
-                  {L(
-                    'Qancha to‘ladingiz? (so‘m)',
-                    'How much did you pay? (so‘m)',
-                    'Сколько вы оплатили? (сум)',
-                  )}
-                  <input
-                    className="input"
-                    inputMode="numeric"
-                    value={amount}
-                    onChange={(e) =>
-                      setAmount(
-                        groupDigits(
-                          e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9),
-                        ),
-                      )
-                    }
-                    placeholder="50 000"
-                  />
-                </label>
+                <>
+                  <h4 className="ps-step">
+                    <span>2</span> {L('Summani yozing', 'Enter the amount', 'Укажите сумму')}
+                  </h4>
+                  <label>
+                    {L(
+                      'Qancha to‘ladingiz? (so‘m)',
+                      'How much did you pay? (so‘m)',
+                      'Сколько вы оплатили? (сум)',
+                    )}
+                    <input
+                      className="input"
+                      inputMode="numeric"
+                      value={amount}
+                      onChange={(e) =>
+                        setAmount(
+                          groupDigits(
+                            e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9),
+                          ),
+                        )
+                      }
+                      placeholder="50 000"
+                    />
+                  </label>
+                </>
               )}
-              <ReceiptPick value={receipt} onChange={setReceipt} />
               <input
                 className="input"
                 maxLength={200}
@@ -1505,8 +1520,17 @@ function OrderCard({
                 )}
                 aria-label={L('Izoh', 'Note', 'Комментарий')}
               />
+              {!receipt && (
+                <p className="ps-note is-info">
+                  {L(
+                    'Avval chekni yuklang — shundan keyin «Chekni yuborish» tugmasi yonadi.',
+                    'Upload the receipt first — then the “Send the receipt” button turns on.',
+                    'Сначала загрузите чек — затем кнопка «Отправить чек» станет активной.',
+                  )}
+                </p>
+              )}
               <Button
-                size="sm"
+                className="svc-big-btn"
                 disabled={!!busy || !receipt || pay < PAY_MIN || pay > BUDGET_MAX}
                 onClick={async () => {
                   if (!receipt) return;
@@ -1546,16 +1570,24 @@ function OrderCard({
 
       {(outs.length > 0 || o.link) && (
         <div className={'svc-result' + (o.dl ? '' : ' is-locked')}>
-          <b>📥 {L('Natija', 'Result', 'Результат')}</b>
+          <b className="svc-result-title">📥 {L('Natija', 'Result', 'Результат')}</b>
           {o.link && (
-            <a className="svc-link" href={o.link} target="_blank" rel="noopener noreferrer">
-              <ExternalLink size={15} />{' '}
-              {o.dl
-                ? L('Havolani ochish', 'Open the link', 'Открыть ссылку')
-                : L('👁 Ishni ko‘rish', '👁 View the work', '👁 Посмотреть работу')}
+            <a
+              className={'svc-link svc-view-btn' + (o.dl ? ' is-secondary' : '')}
+              href={o.link}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Eye size={22} aria-hidden="true" />
+              <span>
+                {o.dl
+                  ? L('Havolani ochish', 'Open the link', 'Открыть ссылку')
+                  : L('Ishni ko‘rish', 'View the work', 'Посмотреть работу')}
+              </span>
+              <ExternalLink size={16} aria-hidden="true" />
             </a>
           )}
-          {!!outs.length && <FileList files={outs} o={o.uk + '/' + o.id} locked={!o.dl} />}
+          {!!outs.length && <FileList big files={outs} o={o.uk + '/' + o.id} locked={!o.dl} />}
           {!o.dl && (
             <small className="svc-lock-note">
               🔒{' '}
@@ -1664,11 +1696,11 @@ function OrderCard({
               </div>
             </form>
           ) : (
-            <div className="svc-row">
-              <Button size="sm" onClick={() => setMode('accept')}>
+            <div className="svc-row svc-review-btns">
+              <Button className="svc-big-btn" onClick={() => setMode('accept')}>
                 ✅ {L('Qabul qilish', 'Accept', 'Принять')}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => setMode('fix')}>
+              <Button className="svc-big-btn" variant="outline" onClick={() => setMode('fix')}>
                 🔁 {L('Tuzatish kerak', 'Needs changes', 'Нужны правки')}
               </Button>
             </div>
@@ -1796,12 +1828,15 @@ export function FileList({
   o,
   remove,
   locked = false,
+  big = false,
 }: {
   files: OrderFile[];
   o: string;
   remove?: (f: OrderFile) => Promise<void>;
   /** 🔒 to'lovgacha: fayl nomi ko'rinadi, yuklab olish yopiq */
   locked?: boolean;
+  /** buyurtmachiga tayyor ish: katta qator va katta «Yuklab olish» tugmasi */
+  big?: boolean;
 }) {
   const { lang, request, toast } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
@@ -1832,7 +1867,7 @@ export function FileList({
     }
   }
   return (
-    <ul className="svc-files">
+    <ul className={'svc-files' + (big ? ' is-big' : '')}>
       {files.map((f) => (
         <li key={f.id}>
           <span className="svc-file-name">
@@ -1845,12 +1880,14 @@ export function FileList({
             </span>
           ) : (
             <Button
-              size="sm"
-              variant="outline"
+              size={big ? undefined : 'sm'}
+              variant={big ? undefined : 'outline'}
+              className={big ? 'svc-dl-btn' : undefined}
               disabled={!!state[f.id]}
               onClick={() => void get(f)}
             >
-              <Download size={14} /> {state[f.id] || L('Yuklab olish', 'Download', 'Скачать')}
+              <Download size={big ? 18 : 14} />{' '}
+              {state[f.id] || L('Yuklab olish', 'Download', 'Скачать')}
             </Button>
           )}
           {remove && (

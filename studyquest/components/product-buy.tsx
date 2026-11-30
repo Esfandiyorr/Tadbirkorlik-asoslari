@@ -193,7 +193,7 @@ export function ProductBuy({ product }: { product: ProductId }) {
               'Загрузите скриншот чека',
             )}
           </b>
-          <ReceiptPick value={receipt} onChange={setReceipt} />
+          <ReceiptPick big value={receipt} onChange={setReceipt} />
           <input
             className="input"
             maxLength={200}

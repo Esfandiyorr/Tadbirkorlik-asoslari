@@ -127,6 +127,7 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
       }}
     >
       <ReceiptPick
+        big
         value={receipt}
         accept="image/png,image/jpeg,image/webp"
         onChange={(value) => {

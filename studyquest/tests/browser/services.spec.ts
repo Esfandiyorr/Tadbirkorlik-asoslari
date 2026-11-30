@@ -145,11 +145,14 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   await pay.getByLabel(/Qancha to‘ladingiz/).fill('120000');
   await expect(pay.getByLabel(/Qancha to‘ladingiz/)).toHaveValue('120 000');
   await expect(sendPay).toBeDisabled();
-  // 🧾 chek rasmini yuklaydi (tanlanadi, kichik ko'rinishi chiqadi)
+  await expect(pay).toContainText('Avval chekni yuklang');
+  // 🧾 chek rasmini katta maydonga yuklaydi — katta ko'rinishi chiqadi
   await pay
-    .locator('.receipt-pick input[type="file"]')
+    .locator('.receipt-drop input[type="file"]')
     .setInputFiles({ name: 'chek.png', mimeType: 'image/png', buffer: RECEIPT });
-  await expect(pay.locator('.receipt-pick .image-pick-thumb img')).toBeVisible();
+  await expect(pay.locator('.receipt-drop img')).toBeVisible();
+  await expect(pay.locator('.receipt-drop-bar')).toContainText('Chek yuklandi');
+  await expect(pay).not.toContainText('Avval chekni yuklang');
   await pay.getByLabel('Izoh').fill('chek 777');
   await sendPay.click();
   await expect(pay).toContainText('Chekingiz yuborildi: 120 000 so‘m');

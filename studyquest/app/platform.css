@@ -15931,3 +15931,89 @@ html {
     flex: 1;
   }
 }
+
+/* 🧾 Pullik xizmat buyurtmasi (buyurtmachi): muhim amallar katta — chek yuklash (katta maydon), «Chekni yuborish»,
+   «Ishni ko'rish», «Yuklab olish», «Qabul qilish / Tuzatish kerak» */
+.svc-pay > b,
+.svc-result-title,
+.mk-review-box > b {
+  font-size: 1.05rem;
+}
+.svc-pay .svc-pay-how {
+  padding: 10px 12px;
+  border: 1px dashed #fcd34d;
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.svc-big-btn {
+  min-height: 50px;
+  font-size: 1rem;
+}
+.svc-pay .svc-big-btn {
+  width: 100%;
+}
+.svc-review-btns .svc-big-btn {
+  flex: 1 1 200px;
+}
+.svc-link.svc-view-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--violet);
+  color: #fff;
+  font-size: 1.08rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 20px -12px #6d28d9;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.svc-link.svc-view-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -12px #6d28d9;
+}
+.svc-link.svc-view-btn.is-secondary {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--violet);
+  box-shadow: none;
+}
+.svc-files.is-big {
+  gap: 10px;
+}
+.svc-files.is-big li {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.svc-files.is-big .svc-file-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.svc-files.is-big .svc-file-lock {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 14px;
+}
+.dark .svc-files.is-big .svc-file-lock {
+  background: #78350f;
+  color: #fef3c7;
+}
+.svc-dl-btn {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 1rem;
+}
+.svc-result .svc-lock-note {
+  font-size: 14px;
+}
