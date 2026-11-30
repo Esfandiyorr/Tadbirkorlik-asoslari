@@ -102,22 +102,22 @@ slide("Narxning 3 chegarasi", "The 3 limits of a price",
  stat("16 000", "to'liq tannarx — pastki chegara", "full cost — the floor", "o") +
  stat("20–28 ming", "hunarmand raqobatchilar narxi", "handmade competitors' prices", "v") +
  stat("18–28 ming", "mijozlar «arzimaydi» deydigan oraliq", "the range customers call “worth it”") + '</div>' +
- E("div", "📌 <b>Misol («Toza tong» qo'lda yasalgan sovun, 100 gramm):</b> narx 16 000 dan yuqori, 28 000 dan past bo'lishi kerak. Keyingi slaydlarda shu oraliqdan aniq narxni topamiz.",
-   "📌 <b>Example (“Toza tong” handmade soap, 100 grams):</b> the price must be above 16,000 and below 28,000. In the next slides we find an exact price within this range.", 'class="quote" style="margin-top:12px"') +
+ E("div", "📌 <b>Misol («Toza tong» qo'lda tikilgan bloknot, 96 varaq):</b> narx 16 000 dan yuqori, 28 000 dan past bo'lishi kerak. Keyingi slaydlarda shu oraliqdan aniq narxni topamiz.",
+   "📌 <b>Example (“Toza tong” hand-bound notebook, 96 pages):</b> the price must be above 16,000 and below 28,000. In the next slides we find an exact price within this range.", 'class="quote" style="margin-top:12px"') +
  E("small", "«Toza tong» — o'quv uchun to'qib chiqarilgan shartli misol; raqamlar haqiqiy bozor narxlari emas.", "“Toza tong” is a made-up teaching example; the figures are not real market prices.", 'class="note"'))
 
 # ============================ 5. TANNARX ============================
 slide("Tannarx: xarajatlarni yig'ish", "Unit cost: adding up costs",
  E("span", "1.2 · Tannarx", "1.2 · Unit cost", 'class="kicker"') +
- E("h2", "Bitta sovun <span class=\"grad\">aslida qanchaga tushadi?</span>", "What does one bar of soap <span class=\"grad\">really cost?</span>") +
+ E("h2", "Bitta bloknot <span class=\"grad\">aslida qanchaga tushadi?</span>", "What does one notebook <span class=\"grad\">really cost?</span>") +
  E("div", "<b>O'zgaruvchan xarajat</b> har bir dona bilan birga oshadi (xomashyo, qadoq). <b>Doimiy xarajat</b> sotuv bo'lmasa ham to'lanadi (ijara, kommunal). To'liq tannarx ikkalasini ham qoplashi kerak.",
    "<b>Variable costs</b> grow with every unit (raw material, packaging). <b>Fixed costs</b> are paid even with no sales (rent, utilities). The full cost must cover both.", 'class="def"') +
  '<div class="grid g3" style="margin-top:14px">' +
  '<div class="card" style="--c:var(--blue)">' + E("h3", "1. O'zgaruvchan (1 dona)", "1. Variable (1 unit)") +
  table(None, [
-  [TD("Yog' va moylar", "Fats and oils"), TD("6 000", "6,000")],
-  [TD("Ishqor va qo'shimchalar", "Lye and additives"), TD("1 500", "1,500")],
-  [TD("Efir moyi (hid)", "Essential oil (scent)"), TD("2 500", "2,500")],
+  [TD("Qog'oz (96 varaq)", "Paper (96 pages)"), TD("6 000", "6,000")],
+  [TD("Ip, yelim va tikish", "Thread, glue and binding"), TD("1 500", "1,500")],
+  [TD("Muqova (karton va mato)", "Cover (board and cloth)"), TD("2 500", "2,500")],
   [TD("Qadoq va yorliq", "Packaging and label"), TD("2 000", "2,000")],
   [TD("<b>Jami</b>", "<b>Total</b>"), TD("<b>12 000 so'm</b>", "<b>12,000 so'm</b>", "r")]]) + '</div>' +
  '<div class="card" style="--c:var(--violet)">' + E("h3", "2. Doimiy (oyiga)", "2. Fixed (per month)") +
@@ -162,13 +162,13 @@ slide("Raqobatchilar narxi", "Competitors' prices",
  E("h2", "Siz qaysi <span class=\"grad\">«narx tokchasida»</span> turasiz?", "Which <span class=\"grad\">“price shelf”</span> do you stand on?") +
  E("div", "Mijoz narxni bo'shliqda emas, <b>bozordagi o'xshash mahsulotlar</b> qatorida ko'radi. Raqobatchilarni kamida 5 ta nuqtadan (do'kon, bozor, Instagram, marketpleys) o'rganing va jadvalga yozing.",
    "A customer sees your price not in a vacuum but next to <b>similar products on the market</b>. Study competitors at no fewer than 5 points (shops, the bazaar, Instagram, marketplaces) and record them in a table.", 'class="def"') +
- table([("Segment", "Segment"), ("Narx (100 g)", "Price (100 g)"), ("Kim oladi", "Who buys"), ("Kuchli tomoni", "Strength"), ("Zaif tomoni", "Weakness")], [
-  [TD("<b>Zavod sovuni</b> (bozor, do'kon)", "<b>Factory soap</b> (bazaar, shop)"), TD("6–8 ming", "6–8 thousand"), TD("Har kuni ishlatuvchi har kim", "Anyone for everyday use"), TD("Arzon, hamma joyda", "Cheap, everywhere", "g"), TD("Tarkibi oddiy, farqi yo'q", "Plain ingredients, no difference")],
-  [TD("<b>Hunarmand sovuni</b> (Instagram)", "<b>Handmade soap</b> (Instagram)"), TD("20–28 ming", "20–28 thousand"), TD("Sovg'a izlovchi, tabiiyni xohlovchi", "Gift seekers, lovers of natural goods"), TD("Tabiiy, chiroyli qadoq", "Natural, pretty packaging", "g"), TD("Sifat har xil, ishonch past", "Uneven quality, low trust", "r")],
-  [TD("<b>Import «organik» sovun</b> (do'kon)", "<b>Imported “organic” soap</b> (shop)"), TD("35–45 ming", "35–45 thousand"), TD("Daromadi yuqori xaridor", "High-income buyers"), TD("Brend, sertifikat", "Brand, certificates", "g"), TD("Qimmat, mahalliy emas", "Expensive, not local", "r")]]) +
+ table([("Segment", "Segment"), ("Narx (1 dona)", "Price (1 unit)"), ("Kim oladi", "Who buys"), ("Kuchli tomoni", "Strength"), ("Zaif tomoni", "Weakness")], [
+  [TD("<b>Zavod bloknoti</b> (bozor, do'kon)", "<b>Factory notebook</b> (bazaar, shop)"), TD("6–8 ming", "6–8 thousand"), TD("Har kuni yozadigan har kim", "Anyone who writes every day"), TD("Arzon, hamma joyda", "Cheap, everywhere", "g"), TD("Qog'ozi yupqa, farqi yo'q", "Thin paper, no difference")],
+  [TD("<b>Hunarmand bloknoti</b> (Instagram)", "<b>Handmade notebook</b> (Instagram)"), TD("20–28 ming", "20–28 thousand"), TD("Sovg'a izlovchi, o'ziga xoslikni xohlovchi", "Gift seekers, lovers of unique things"), TD("Qo'lda tikilgan, chiroyli muqova", "Hand-bound, beautiful cover", "g"), TD("Sifat har xil, ishonch past", "Uneven quality, low trust", "r")],
+  [TD("<b>Import brend bloknot</b> (do'kon)", "<b>Imported brand notebook</b> (shop)"), TD("35–45 ming", "35–45 thousand"), TD("Daromadi yuqori xaridor", "High-income buyers"), TD("Taniqli brend, sifatli qog'oz", "Known brand, quality paper", "g"), TD("Qimmat, mahalliy emas", "Expensive, not local", "r")]]) +
  '<div class="grid g2" style="margin-top:14px">' +
- card("green", "🎯", "«Toza tong» qaror", "“Toza tong” decision", "Hunarmand segmentida turamiz: <b>24 000 so'm</b>. Farqimiz — tarkib yorliqda to'liq yozilgan, sinov uchun mini-sovun (30 g) bor, Termizda bir kunda yetkaziladi.",
-      "We stand in the handmade segment: <b>24,000 so'm</b>. Our difference: full ingredients on the label, a 30 g trial mini-soap and same-day delivery in Termez.") +
+ card("green", "🎯", "«Toza tong» qaror", "“Toza tong” decision", "Hunarmand segmentida turamiz: <b>24 000 so'm</b>. Farqimiz — qog'ozi qalin (siyoh orqasiga o'tmaydi), muqovaga ism yozib beriladi, sinov uchun mini-bloknot (32 varaq) bor, Termizda bir kunda yetkaziladi.",
+      "We stand in the handmade segment: <b>24,000 so'm</b>. Our difference: thick paper (ink does not bleed through), a name printed on the cover, a 32-page trial mini-notebook and same-day delivery in Termez.") +
  card("orange", "⚠️", "Raqobatchidan arzon bo'lish — strategiya emas", "Being cheaper is not a strategy", "Faqat narx bilan raqobat qilsangiz, kuchliroq (arzonroq ishlab chiqaradigan) raqib doim yutadi. <b>Farq yarating</b>, keyin narxni farqqa qarab qo'ying.",
       "If you compete on price alone, a stronger rival who produces more cheaply always wins. <b>Create a difference</b>, then price according to it.") + '</div>' +
  E("small", "Jadvaldagi narxlar o'quv uchun shartli. O'z mahsulotingiz uchun bozorni o'zingiz kuzating va sanasini yozib qo'ying — narxlar tez o'zgaradi.",
@@ -189,12 +189,12 @@ slide("Mijoz qiymati", "Customer value",
   [TD("«Qaysi narxda umuman olmaysiz?»", "“At what price would you not buy at all?”"), TD("35 000", "35,000", "r")]]) +
  E("p", "Natija: mijozlar uchun qabul qilinadigan oraliq — <b>18 000–28 000</b>. 24 000 shu oraliqda.", "Result: the acceptable range for customers is <b>18,000–28,000</b>. 24,000 sits within it.", 'style="margin-top:8px"') + '</div>' +
  '<div>' + card_ul("green", "⬆️", "Qiymatni qanday oshirish mumkin?", "How can value be raised?", [
-  ("<b>Natija:</b> «teri qurimaydi» — bu «tarkibida zaytun moyi bor»dan kuchliroq.", "<b>Result:</b> “your skin does not dry out” beats “contains olive oil”."),
-  ("<b>Ishonch:</b> tarkib, sertifikat yoki sinov, mijoz sharhlari.", "<b>Trust:</b> ingredients, a certificate or test, customer reviews."),
+  ("<b>Natija:</b> «siyoh orqasiga o'tmaydi, yozish yoqimli» — bu «qog'ozi 100 g/m²»dan kuchliroq.", "<b>Result:</b> “ink does not bleed through, writing feels good” beats “100 g/m² paper”."),
+  ("<b>Ishonch:</b> qog'oz namunasi, sinov varag'i, mijoz sharhlari.", "<b>Trust:</b> a paper sample, a trial page, customer reviews."),
   ("<b>Qulaylik:</b> uyga yetkazish, sovg'a qadog'i, tez javob.", "<b>Convenience:</b> home delivery, gift wrapping, quick replies."),
   ("<b>Hissiyot:</b> chiroyli qadoq, hikoya, mahalliy brend.", "<b>Emotion:</b> beautiful packaging, a story, a local brand.")], "tick") +
- E("div", "Bir xil sovun oddiy qog'ozda 20 000 ga, sovg'a qutisida va kartochka bilan <b>35 000</b> ga sotilishi mumkin — mijoz endi sovun emas, <b>sovg'a</b> sotib oladi.",
-   "The same soap may sell for 20,000 in plain paper and for <b>35,000</b> in a gift box with a card — the customer is now buying <b>a gift</b>, not soap.", 'class="quote" style="margin-top:12px"') + '</div></div>')
+ E("div", "Bir xil bloknot oddiy o'ramda 20 000 ga, sovg'a qutisida va kartochka bilan <b>35 000</b> ga sotilishi mumkin — mijoz endi bloknot emas, <b>sovg'a</b> sotib oladi.",
+   "The same notebook may sell for 20,000 in plain wrapping and for <b>35,000</b> in a gift box with a card — the customer is now buying <b>a gift</b>, not a notebook.", 'class="quote" style="margin-top:12px"') + '</div></div>')
 
 # ============================ 9. STRATEGIYALAR ============================
 slide("Narx strategiyalari", "Pricing strategies",
@@ -207,8 +207,8 @@ slide("Narx strategiyalari", "Pricing strategies",
   [TD("<b>⚖️ Raqobat asosida</b>", "<b>⚖️ Competition-based</b>"), TD("Narx raqobatchilar darajasida qo'yiladi", "The price is set at competitors' level"), TD("Mahsulotlar o'xshash, bozor shakllangan", "Similar products, an established market"), TD("Foyda past, farq sezilmaydi", "Low profit, no visible difference", "r")],
   [TD("<b>🧾 Xarajat + ustama</b>", "<b>🧾 Cost-plus</b>"), TD("Tannarxga belgilangan foiz qo'shiladi", "A fixed percentage is added to the cost"), TD("Buyurtma asosida ish, ulgurji savdo", "Made-to-order work, wholesale"), TD("Mijoz qiymati va raqobat e'tiborsiz qoladi", "Ignores customer value and competition", "r")],
   [TD("<b>👑 Premium</b>", "<b>👑 Premium</b>"), TD("Ataylab yuqori narx — sifat va maqom belgisi", "A deliberately high price — a sign of quality and status"), TD("Kuchli brend, a'lo sifat va xizmat", "A strong brand, top quality and service"), TD("Bitta xato obro'ga qattiq ta'sir qiladi", "One mistake hits the reputation hard", "r")]]) +
- E("div", "📌 <b>«Toza tong» tanlovi:</b> <b>qiymatga asoslangan</b> narx (24 000) + sinov uchun mini-sovun (8 000). Mini-sovun «kirish» vazifasini bajaradi: mijoz kam pul bilan sinab ko'radi, asosiy mahsulot narxi tushmaydi.",
-   "📌 <b>“Toza tong” choice:</b> a <b>value-based</b> price (24,000) + a trial mini-soap (8,000). The mini-soap acts as the “entry”: customers try it cheaply and the main product's price stays intact.", 'class="quote" style="margin-top:12px"'))
+ E("div", "📌 <b>«Toza tong» tanlovi:</b> <b>qiymatga asoslangan</b> narx (24 000) + sinov uchun mini-bloknot (8 000). Mini-bloknot «kirish» vazifasini bajaradi: mijoz kam pul bilan sinab ko'radi, asosiy mahsulot narxi tushmaydi.",
+   "📌 <b>“Toza tong” choice:</b> a <b>value-based</b> price (24,000) + a trial mini-notebook (8,000). The mini-notebook acts as the “entry”: customers try it cheaply and the main product's price stays intact.", 'class="quote" style="margin-top:12px"'))
 
 # ============================ 10. PSIXOLOGIK NARX ============================
 slide("Psixologik narx", "Psychological pricing",
@@ -217,14 +217,14 @@ slide("Psixologik narx", "Psychological pricing",
  '<div class="grid g4">' +
  card("blue", "9️⃣", "Yumaloq bo'lmagan narx", "A non-round price", "24 900 ko'pincha 25 000 dan «ancha arzon» ko'rinadi — chunki ko'z birinchi raqamga qaraydi.", "24,900 often looks “much cheaper” than 25,000 because the eye reads the first digit.") +
  card("violet", "⚓", "Langar narx", "An anchor price", "Yonida qimmatroq variant (sovg'a qutisi 35 000) tursa, 24 000 «o'rtacha va oqilona» ko'rinadi.", "Next to a dearer option (a 35,000 gift box), 24,000 looks “reasonable and fair”.") +
- card("green", "📦", "To'plam narxi", "A bundle price", "«3 dona — 66 000» (har biri 22 000): o'rtacha chek oshadi, mijoz tejaganini his qiladi.", "“3 bars — 66,000” (22,000 each): the average order grows and the customer feels a saving.") +
- card("orange", "🧩", "Narxni bo'lish", "Splitting the price", "«Kuniga atigi 800 so'm» (bir oyga yetadigan sovun) — katta summani kichik qilib ko'rsatadi.", "“Only 800 so'm a day” (a bar lasting a month) — makes a big sum feel small.") + '</div>' +
+ card("green", "📦", "To'plam narxi", "A bundle price", "«3 dona — 66 000» (har biri 22 000): o'rtacha chek oshadi, mijoz tejaganini his qiladi.", "“3 notebooks — 66,000” (22,000 each): the average order grows and the customer feels a saving.") +
+ card("orange", "🧩", "Narxni bo'lish", "Splitting the price", "«Kuniga atigi 800 so'm» (bir oyga yetadigan bloknot) — katta summani kichik qilib ko'rsatadi.", "“Only 800 so'm a day” (a notebook lasting a month) — makes a big sum feel small.") + '</div>' +
  E("h3", "«Toza tong» narx varag'i (namuna)", "“Toza tong” price list (sample)", 'style="margin-top:14px"') +
  table([("Mahsulot", "Product"), ("Narx", "Price"), ("Kimga", "For whom")], [
-  [TD("Mini-sovun, 30 g (sinov)", "Mini-soap, 30 g (trial)"), TD("8 000", "8,000"), TD("Birinchi marta oluvchi", "First-time buyers")],
-  [TD("<b>Sovun, 100 g</b>", "<b>Soap, 100 g</b>"), TD("<b>24 000</b>", "<b>24,000</b>", "g"), TD("Asosiy mahsulot", "The main product")],
-  [TD("3 ta sovun to'plami", "A set of 3 soaps"), TD("66 000", "66,000"), TD("Oila uchun, doimiy mijoz", "Families, regular customers")],
-  [TD("Sovg'a qutisi (2 sovun + kartochka)", "Gift box (2 soaps + a card)"), TD("55 000", "55,000"), TD("Bayram va sovg'a uchun", "Holidays and gifts")]]) +
+  [TD("Mini-bloknot, 32 varaq (sinov)", "Mini-notebook, 32 pages (trial)"), TD("8 000", "8,000"), TD("Birinchi marta oluvchi", "First-time buyers")],
+  [TD("<b>Bloknot, 96 varaq</b>", "<b>Notebook, 96 pages</b>"), TD("<b>24 000</b>", "<b>24,000</b>", "g"), TD("Asosiy mahsulot", "The main product")],
+  [TD("3 ta bloknot to'plami", "A set of 3 notebooks"), TD("66 000", "66,000"), TD("O'qish va ish uchun, doimiy mijoz", "Study and work, regular customers")],
+  [TD("Sovg'a qutisi (2 bloknot + kartochka)", "Gift box (2 notebooks + a card)"), TD("55 000", "55,000"), TD("Bayram va sovg'a uchun", "Holidays and gifts")]]) +
  E("small", "Psixologik usullar faqat <b>halol</b> bo'lsa ishlaydi: yashirin to'lov, «avval 48 000 edi» degan soxta eski narx, oxirida qo'shiladigan kutilmagan xarajat mijozni aldaydi va iste'molchilar huquqlarini buzadi.",
    "Psychological methods work only when they are <b>honest</b>: hidden fees, a fake “it used to be 48,000”, or surprise costs added at the end deceive the customer and breach consumer rights.", 'class="note"'))
 
@@ -262,7 +262,7 @@ slide("Chegirma tuzog'i", "The discount trap",
  E("p", "Bu yerda marja hissa bo'yicha: 12 000 ÷ 24 000 = 50%.<br>20 ÷ (50 − 20) ≈ <b>67%</b>", "Here the margin is on contribution: 12,000 ÷ 24,000 = 50%.<br>20 ÷ (50 − 20) ≈ <b>67%</b>", 'style="margin-top:8px"') + '</div></div>' +
  '<div class="grid g2" style="margin-top:14px">' +
  card_ul("green", "✅", "Chegirma o'rniga nima qilish mumkin?", "What can you do instead of a discount?", [
-  ("Narxni saqlab, <b>sovg'a qo'shish</b> (mini-sovun — tannarxi 4 000 atrofida).", "Keep the price and <b>add a gift</b> (a mini-soap costing about 4,000)."),
+  ("Narxni saqlab, <b>sovg'a qo'shish</b> (mini-bloknot — tannarxi 4 000 atrofida).", "Keep the price and <b>add a gift</b> (a mini-notebook costing about 4,000)."),
   ("<b>To'plam</b> narxi: 3 tasi 66 000 — chek kattalashadi.", "<b>A bundle</b> price: 3 for 66,000 — the order gets bigger."),
   ("Chegirmani faqat <b>doimiy mijozga</b> yoki qisqa muddatga berish.", "Give discounts only to <b>regular customers</b> or for a short time.")], "tick") +
  card("red", "⚠️", "Doimiy chegirma xavfi", "The danger of constant discounts", "Har hafta chegirma bo'lsa, mijoz <b>to'liq narxda olmay qo'yadi</b> va aksiyani kutadi. Natijada chegirma narxi asosiy narxga aylanadi.",
@@ -284,7 +284,7 @@ slide("Narxni oshirish", "Raising the price",
  '<div class="grid g3" style="margin-top:12px">' +
  card("green", "📣", "Oldindan ogohlantiring", "Warn in advance", "«1-sanadan narx 26 400 bo'ladi; shu kungacha eski narxda buyurtma bering.» Mijoz hurmat qilinganini his qiladi.",
       "“From the 1st the price will be 26,400; order at the old price until then.” The customer feels respected.") +
- card("blue", "🎁", "Qiymat qo'shing", "Add value", "Yangi qadoq, yangi hid yoki tezroq yetkazish — narx oshishi asosli ko'rinadi.", "New packaging, a new scent or faster delivery — the rise looks justified.") +
+ card("blue", "🎁", "Qiymat qo'shing", "Add value", "Yangi qadoq, yangi muqova dizayni yoki tezroq yetkazish — narx oshishi asosli ko'rinadi.", "New packaging, a new cover design or faster delivery — the rise looks justified.") +
  card("violet", "🪜", "Bosqichma-bosqich", "Step by step", "Bir martada 30% emas, bir necha oyda 5–10% dan. Avval yangi mijozlar uchun, keyin hammaga.", "Not 30% at once but 5–10% at a time over months. First for new customers, then for all.") + '</div>' +
  E("small", "Xomashyo narxi va inflyatsiya oshganda narxni ko'rib chiqmaslik ham xavfli: foyda sezdirmay yo'qoladi. Tannarxni kamida har chorakda qayta hisoblang.",
    "Not reviewing prices when raw-material costs and inflation rise is also risky: profit quietly disappears. Recalculate unit cost at least every quarter.", 'class="note"'))
@@ -416,18 +416,18 @@ Q = [
          "The average price of similar products on the market"],
       ee="The lower limit is the full cost (variable cost + share of fixed costs). Below it, every sale makes a loss."),
  # 2 — doimiy xarajat (to'g'ri: A)
- dict(q="Sovun ishlab chiqaruvchi uchun quyidagilardan qaysi biri doimiy xarajat hisoblanadi?",
+ dict(q="Bloknot ishlab chiqaruvchi uchun quyidagilardan qaysi biri doimiy xarajat hisoblanadi?",
       a=["Ustaxonaning har oy to'lanadigan ijara haqi",
-         "Har bir sovunga ketadigan yog' va moylar narxi",
-         "Har bir sovun uchun olinadigan qadoq va yorliq",
+         "Har bir bloknotga ketadigan qog'oz va ip narxi",
+         "Har bloknot uchun olinadigan qadoq va yorliq",
          "Har bir buyurtmani mijozga yetkazish xarajati"], c=0,
-      e="Ijara sotuv soniga bog'liq emas — bitta ham sovun sotilmasa ham to'lanadi. Yog', qadoq va yetkazish esa har bir dona bilan oshadi, ya'ni o'zgaruvchan.",
-      qe="For a soap maker, which of the following is a fixed cost?",
+      e="Ijara sotuv soniga bog'liq emas — bitta ham bloknot sotilmasa ham to'lanadi. Qog'oz, ip, qadoq va yetkazish esa har bir dona bilan oshadi, ya'ni o'zgaruvchan.",
+      qe="For a notebook maker, which of the following is a fixed cost?",
       ae=["The workshop rent, which is paid every month",
-         "The price of fats and oils used in each soap",
-         "The packaging and label bought for each soap",
+         "The price of the paper used in each notebook",
+         "The packaging and label bought per notebook",
          "The cost of delivering each order to a buyer"],
-      ee="Rent does not depend on the number of sales — it is paid even if no soap is sold. Fats, packaging and delivery grow with every unit, so they are variable."),
+      ee="Rent does not depend on the number of sales — it is paid even if no notebook is sold. Paper, thread, packaging and delivery grow with every unit, so they are variable."),
  # 3 — to'liq tannarx (to'g'ri: C)
  dict(q="O'zgaruvchan xarajat 1 donaga 9 000 so'm, doimiy xarajat oyiga 1 500 000 so'm, reja — 300 dona. To'liq tannarx qancha?",
       a=["9 000 so'm", "12 000 so'm", "14 000 so'm", "15 000 so'm"], c=2,
