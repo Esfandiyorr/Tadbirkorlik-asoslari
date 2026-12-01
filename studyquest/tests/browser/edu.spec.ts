@@ -293,5 +293,7 @@ test('the arena fits a phone screen without sideways scrolling', async ({ page }
     ).toBe(true);
   }
   await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.edu-hero')).toBeVisible();
+  await page.waitForTimeout(500);
   await page.screenshot({ path: 'tests/artifacts/edu-arena-mobile.png', fullPage: true });
 });

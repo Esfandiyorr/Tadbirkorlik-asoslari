@@ -3591,3 +3591,14 @@
     min-height: 48px;
   }
 }
+@media (max-width: 560px) {
+  .edu-filters {
+    width: 100%;
+  }
+  .edu-filters .edu-search {
+    flex: 1 1 100%;
+  }
+  .edu-filters select {
+    flex: 1 1 auto;
+  }
+}
