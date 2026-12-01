@@ -247,7 +247,7 @@ test('students cannot change the catalog', async ({ page }) => {
   expect(r.status()).toBe(403);
 });
 
-test('solo tools work without an account: matching, word search, wheel and the calculators', async ({
+test('solo tools work without an account: matching, word search, calculators and Latin–Cyrillic', async ({
   page,
 }) => {
   await page.addInitScript(() =>
