@@ -46,6 +46,8 @@ type Context = {
   useEmailMode: () => void;
   /** 🔗 Google bilan kirgan talaba eski profilini ulayotganda kirish oynasi Google hisobi bilan yopilib qolmasin */
   holdLogin: (v: boolean) => void;
+  /** demo/sinov muhiti (jonli bazalarga yozilmaydi) — mehmon uchun ham */
+  demo: boolean;
 };
 const C = createContext<Context | null>(null);
 export const useApp = () => useContext(C)!;
@@ -358,6 +360,7 @@ export function Provider({
   return (
     <C.Provider
       value={{
+        demo: demoMode,
         data,
         lang,
         setLang,

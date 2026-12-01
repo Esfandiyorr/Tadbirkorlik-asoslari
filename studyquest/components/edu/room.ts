@@ -35,8 +35,8 @@ export const PIN_RE = /^\d{6}$/;
 
 /** Arena bazasi manzili (demo rejimida — faqat sinov bazasi, jonli bazaga yozilmaydi). */
 export function useBase() {
-  const { data } = useApp();
-  const demo = data?.mode === 'demo';
+  const { data, demo: demoSite } = useApp();
+  const demo = data?.mode === 'demo' || demoSite;
   const [base, setBase] = useState('');
   useEffect(() => setBase(arenaBase(demo)), [demo]);
   return base;

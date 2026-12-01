@@ -84,27 +84,21 @@ test('students see who is online in the arena and invite one of them to a duel',
     .getByRole('button', { name: /Taklif/ })
     .click();
   const pick = rows.nth(0).getByRole('group', { name: 'O‘yinni tanlang' });
-  await expect(pick.getByRole('button')).toHaveText([
-    /Biznes/,
-    /Shashka/,
-    /Shaxmat/,
-    /To‘rttalik/,
-    /Puzzle duel/,
-    '',
-  ]);
-  await pick.getByRole('button', { name: /Shashka/ }).click();
+  // 2026-11 dan arenada faqat Biznes va Puzzle dueli qoldi (shashka, shaxmat, to'rttalik olib tashlangan)
+  await expect(pick.getByRole('button')).toHaveText([/Biznes/, /Puzzle duel/, '']);
+  await pick.getByRole('button', { name: /Puzzle duel/ }).click();
   await expect.poll(() => new URL(page.url()).hash).toMatch(/^#arena\/room\/[A-HJ-NP-Z2-9]{4}$/);
   const code = new URL(page.url()).hash.slice('#arena/room/'.length);
   expect(db.arena.rooms[code].meta).toMatchObject({
     host: 'demo-student',
-    games: ['dama'],
+    games: ['pzl'],
     max: 2,
     pub: false,
     duel: { to: 's1', toName: 'Ali Valiyev' },
     status: 'lobby',
   });
   expect(db.arena.rooms[code].players['demo-student'].ready).toBe(1);
-  expect(db.arena.inv.s1['demo-student']).toMatchObject({ g: 'dama', code, n: 'Madina' });
+  expect(db.arena.inv.s1['demo-student']).toMatchObject({ g: 'pzl', code, n: 'Madina' });
   expect(typeof db.arena.inv.s1['demo-student'].at).toBe('number');
   // Eski arena shu xonani ochadi; sahifadan chiqqanda «onlayn» yozuvi o'chiriladi.
   await expect(page.locator('.arena-bar h1')).toContainText('Juftlik o‘yini');
@@ -124,12 +118,12 @@ test('an invite pops up with accept and decline, and stale invites are dropped',
   await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.arena-online-empty')).toContainText('boshqa hech kim');
   db.arena.inv['demo-student'] = {
-    s1: { g: 'chess', code: 'ABCD', n: 'Ali', s: 'Valiyev', gr: 'AP-223', at: Date.now() },
+    s1: { g: 'pzl', code: 'ABCD', n: 'Ali', s: 'Valiyev', gr: 'AP-223', at: Date.now() },
     s9: { g: 'dama', code: 'ZZZZ', n: 'Kech', s: 'Qolgan', gr: '', at: Date.now() - 120000 },
   };
   const dialog = page.getByRole('alertdialog');
   await expect(dialog).toContainText('Ali Valiyev');
-  await expect(dialog).toContainText('Shaxmat');
+  await expect(dialog).toContainText('Puzzle duel');
   await expect(dialog.getByRole('button', { name: /Qabul qilish/ })).toBeFocused();
   await expect.poll(() => db.arena.inv['demo-student'].s9).toBeUndefined();
   await dialog.getByRole('button', { name: /Rad etish/ }).click();
@@ -138,15 +132,43 @@ test('an invite pops up with accept and decline, and stale invites are dropped',
   expect(db.arena.inv['demo-student'].s1).toBeUndefined();
 
   db.arena.inv['demo-student'].s2 = {
-    g: 'c4',
+    g: 'pzl',
     code: 'EFGH',
     n: 'Olim',
     s: 'Karimov',
     gr: 'AP-224',
     at: Date.now(),
   };
-  await expect(dialog).toContainText('To‘rttalik');
+  await expect(dialog).toContainText('Olim Karimov');
   await dialog.getByRole('button', { name: /Qabul qilish/ }).click();
   await expect.poll(() => new URL(page.url()).hash).toBe('#arena/room/EFGH');
   expect(db.arena.inv['demo-student'].s2).toBeUndefined();
+});
+
+test('an invite to a live room (quiz, poll…) opens the join page with its PIN', async ({
+  page,
+}) => {
+  const db = await fakeArena(page);
+  db.arena = { on: {}, einv: {} };
+  await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
+  await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.arena-online-empty')).toBeVisible();
+  db.arena.einv['demo-student'] = {
+    s1: {
+      g: 'edu',
+      k: 'quiz',
+      code: '123456',
+      t: 'Narx bo‘yicha test',
+      n: 'Ali',
+      s: 'Valiyev',
+      gr: 'AP-223',
+      at: Date.now(),
+    },
+  };
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('Ali Valiyev');
+  await expect(dialog).toContainText('⚡ Narx bo‘yicha test');
+  await dialog.getByRole('button', { name: /Qabul qilish/ }).click();
+  await expect.poll(() => new URL(page.url()).hash).toBe('#arena/j/123456');
+  expect(db.arena.einv['demo-student'].s1).toBeUndefined();
 });

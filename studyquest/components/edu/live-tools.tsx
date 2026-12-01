@@ -312,20 +312,21 @@ export function PollSetup({ me }: { me: ArenaMe | null }) {
         </label>
         <Button
           disabled={!ok || busy}
-          onClick={() =>
+          onClick={() => {
+            const clean = items.map((x) => ({
+              ...x,
+              q: x.q.trim(),
+              o: needsOptions(x.ty) ? x.o.map((o) => o.trim()).filter(Boolean) : [],
+            }));
+            // birinchi savol xona ochilishi bilan telefonlarga chiqadi
             void open(
               'poll',
               title.trim() || L('So‘rovnoma', 'Poll', 'Опрос'),
-              {
-                items: items.map((x) => ({
-                  ...x,
-                  o: needsOptions(x.ty) ? x.o.map((o) => o.trim()).filter(Boolean) : [],
-                })),
-              },
+              { items: clean },
               { anon },
-              { i: 0, open: true, show: false },
-            )
-          }
+              { i: 0, open: true, show: false, it: clean[0] },
+            );
+          }}
         >
           <Play size={16} /> {L('Xona ochish', 'Open a room', 'Открыть комнату')}
         </Button>

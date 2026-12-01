@@ -99,7 +99,8 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
     const c = cats.find((k) => k.id === id);
     return c ? T3(lang, c.title) : '';
   };
-  const firstCats = allCats ? cats : cats.slice(0, 5);
+  const SHOWN = 4;
+  const firstCats = allCats ? cats : cats.slice(0, SHOWN);
   const join = (e: React.FormEvent) => {
     e.preventDefault();
     const p = pin.replace(/\D/g, '');
@@ -205,7 +206,7 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
             <SiteVisual className="edu-cat-art" imageKey={EDU_IMAGE('cat-' + c.id)} icon={c.icon} />
           </button>
         ))}
-        {cats.length > 5 && (
+        {cats.length > SHOWN && (
           <button
             type="button"
             className="edu-cat edu-cat-more"
@@ -217,7 +218,7 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
                   ? L('Kamroq', 'Show less', 'Свернуть')
                   : L('Barcha bo‘limlar', 'All categories', 'Все разделы')}
               </b>
-              {!allCats && <small>+{cats.length - 5}</small>}
+              {!allCats && <small>+{cats.length - SHOWN}</small>}
             </span>
             <span className="edu-cat-plus">{allCats ? '−' : '+'}</span>
           </button>
@@ -371,7 +372,7 @@ export function EduCard({ x, catName }: { x: EduItem; catName: string }) {
   const L = (uz: string, en: string, ru: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const ext = isExternal(x.to);
   const tags = x.tags.filter((t) => t !== 'popular' && t !== 'new' && t !== 'link').slice(0, 2);
-  const badge = x.tags.includes('new') ? 'new' : x.tags.includes('popular') ? 'popular' : '';
+  const badge = x.tags.includes('new') ? 'new' : '';
   return (
     <button
       type="button"

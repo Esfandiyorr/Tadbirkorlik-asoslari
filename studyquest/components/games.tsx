@@ -86,12 +86,16 @@ export function Games({ sub = '' }: { sub?: string }) {
     url.searchParams.delete('arena');
     history.replaceState(history.state, '', url.href);
     const room = oldLink.match(/^#\/room\/([A-Z0-9]{4})$/i)?.[1]?.toUpperCase();
+    // arenada qolgan eski o'yin havolasi (#/puzzle, #/yozuv, #/kross, #/create/pzl…) — o'sha o'yinga
+    const kept = oldLink.replace(/^#\//, '');
     navigate(
       /^#\/live\/?$/.test(oldLink)
         ? 'arena/play/live'
         : room && ROOM_CODE.test(room)
           ? 'arena/room/' + room
-          : 'arena',
+          : LEGACY.test(kept)
+            ? 'arena/play/' + kept
+            : 'arena',
     );
   }, [sub, oldLink]);
   // Onlayn ro'yxat va takliflar uchun o'yinchi (eski arena kabi: talaba hisobi yoki o'qituvchi o'yinchisi).

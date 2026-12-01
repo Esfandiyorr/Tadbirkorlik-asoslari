@@ -20,23 +20,23 @@ barcha mavzular kartochkalarda (🟢 ball beriladi · 📖 o'qish rejimi · 🔒
 «⏳ Bu hafta ball beradigan mavzu …, yakshanba 23:59 gacha» eslatmasi, ballari va reyting; «← Barcha fanlar» portalga qaytaradi.
 **Ro'yxatdan o'tish shart emas** — pastdagi «👀 Mehmon rejimi» ga qarang.
 
-| Fayl | Mavzu | Hajmi | Holati |
-|---|---|---|---|
-| [`mavzu-1.html`](mavzu-1.html) | **M1** — Tadbirkorlik tafakkuri va biznes imkoniyatlar | 18 slayd · 15 test | 📖 o'qish rejimi |
-| [`mavzu-2.html`](mavzu-2.html) | **M2** — Mijoz muammosi asosida biznes g'oya | 24 slayd · 15 test | 📖 o'qish rejimi |
-| [`mavzu-3.html`](mavzu-3.html) | **M3** — Mahsulotni kam xarajat bilan sinash (moliya va kredit) | 15 slayd · 15 test | 📖 o'qish rejimi |
-| [`mavzu-4.html`](mavzu-4.html) | **M4** — Biznesni qonuniy rasmiylashtirish | 18 slayd · 🧩 krossvord | 📖 o'qish rejimi |
-| [`mavzu-5.html`](mavzu-5.html) | **M5** — Soliqlar va hujjatlar | 18 slayd · 🧮 3 masala | 📖 o'qish rejimi |
-| [`mavzu-6.html`](mavzu-6.html) | **M6** — Biznes-model qanday ishlaydi | 24 slayd · 20 test (6 tasi ochiq) | 📖 o'qish rejimi |
-| [`mavzu-7.html`](mavzu-7.html) | **M7** — CRM nima? | 24 slayd · 20 test (6 tasi ochiq) | 🟢 hammaga ochiq (ball bilan) |
-| [`mavzu-8.html`](mavzu-8.html) | **M8** — Mahsulotni reklama qilish va mijozga yetkazish | 18 slayd · 15 test | 🔒 yopiq |
-| [`mavzu-9.html`](mavzu-9.html) | **M9** — Biznes g'oyani taqdim etish va tadbirkorlik yo'lini boshlash | 18 slayd · 15 test | 🔒 yopiq |
-| [`mavzu-10.html`](mavzu-10.html) | **M10** — Savdo jarayonini tashkil etish va mijozlar bilan ishlash | 18 slayd · 15 test | 🔒 yopiq |
-| [`mavzu-11.html`](mavzu-11.html) | **M11** — Mahsulot narxini shakllantirish | 18 slayd · 15 test | 🔒 yopiq |
-| [`mavzu-12.html`](mavzu-12.html) | **M12** — Biznesda pul oqimini rejalashtirish: kirim, chiqim va mablag' jalb qilish | 18 slayd · 15 test | 🔒 yopiq |
-| [`mavzu-13.html`](mavzu-13.html) | **M13** — Biznesda foyda va zarar tahlili | 18 slayd · 15 test | 🔒 yopiq |
-| [`mavzu-14.html`](mavzu-14.html) | **M14** — Biznes-reja tuzish va mahsulotni tashqi bozorga olib chiqish | 18 slayd · 15 test | 🔒 yopiq |
-| [`mavzu-15.html`](mavzu-15.html) | **M15** — Jamoani shakllantirish, xodimlarni boshqarish va xavflarni aniqlash | 18 slayd · 15 test | 🔒 yopiq |
+| Fayl                             | Mavzu                                                                               | Hajmi                             | Holati                        |
+| -------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------- | ----------------------------- |
+| [`mavzu-1.html`](mavzu-1.html)   | **M1** — Tadbirkorlik tafakkuri va biznes imkoniyatlar                              | 18 slayd · 15 test                | 📖 o'qish rejimi              |
+| [`mavzu-2.html`](mavzu-2.html)   | **M2** — Mijoz muammosi asosida biznes g'oya                                        | 24 slayd · 15 test                | 📖 o'qish rejimi              |
+| [`mavzu-3.html`](mavzu-3.html)   | **M3** — Mahsulotni kam xarajat bilan sinash (moliya va kredit)                     | 15 slayd · 15 test                | 📖 o'qish rejimi              |
+| [`mavzu-4.html`](mavzu-4.html)   | **M4** — Biznesni qonuniy rasmiylashtirish                                          | 18 slayd · 🧩 krossvord           | 📖 o'qish rejimi              |
+| [`mavzu-5.html`](mavzu-5.html)   | **M5** — Soliqlar va hujjatlar                                                      | 18 slayd · 🧮 3 masala            | 📖 o'qish rejimi              |
+| [`mavzu-6.html`](mavzu-6.html)   | **M6** — Biznes-model qanday ishlaydi                                               | 24 slayd · 20 test (6 tasi ochiq) | 📖 o'qish rejimi              |
+| [`mavzu-7.html`](mavzu-7.html)   | **M7** — CRM nima?                                                                  | 24 slayd · 20 test (6 tasi ochiq) | 🟢 hammaga ochiq (ball bilan) |
+| [`mavzu-8.html`](mavzu-8.html)   | **M8** — Mahsulotni reklama qilish va mijozga yetkazish                             | 18 slayd · 15 test                | 🔒 yopiq                      |
+| [`mavzu-9.html`](mavzu-9.html)   | **M9** — Biznes g'oyani taqdim etish va tadbirkorlik yo'lini boshlash               | 18 slayd · 15 test                | 🔒 yopiq                      |
+| [`mavzu-10.html`](mavzu-10.html) | **M10** — Savdo jarayonini tashkil etish va mijozlar bilan ishlash                  | 18 slayd · 15 test                | 🔒 yopiq                      |
+| [`mavzu-11.html`](mavzu-11.html) | **M11** — Mahsulot narxini shakllantirish                                           | 18 slayd · 15 test                | 🔒 yopiq                      |
+| [`mavzu-12.html`](mavzu-12.html) | **M12** — Biznesda pul oqimini rejalashtirish: kirim, chiqim va mablag' jalb qilish | 18 slayd · 15 test                | 🔒 yopiq                      |
+| [`mavzu-13.html`](mavzu-13.html) | **M13** — Biznesda foyda va zarar tahlili                                           | 18 slayd · 15 test                | 🔒 yopiq                      |
+| [`mavzu-14.html`](mavzu-14.html) | **M14** — Biznes-reja tuzish va mahsulotni tashqi bozorga olib chiqish              | 18 slayd · 15 test                | 🔒 yopiq                      |
+| [`mavzu-15.html`](mavzu-15.html) | **M15** — Jamoani shakllantirish, xodimlarni boshqarish va xavflarni aniqlash       | 18 slayd · 15 test                | 🔒 yopiq                      |
 
 «Holati» — `config.json` dagi boshlang'ich holat; har bir guruh uchun haqiqiy holatni o'qituvchi panelda belgilaydi
 (pastda «🏆 Reyting tizimi va mavzularni ochish»).
@@ -136,6 +136,7 @@ xulosa, mustaqil ish va foydali havolalar · 🎬 **tadbirkorlik haqidagi eng ma
 🧩 **interaktiv krossvord** (18 ta so'z, 16×17 panjara).
 
 ### Krossvord haqida
+
 Kataklarga to'g'ridan-to'g'ri yozish, so'z yo'nalishini bosib almashtirish, `Tekshirish` (to'g'ri/xato kataklarni bo'yaydi)
 va `Tozalash` tugmalari bor. Javoblar sahifa kodida kodlangan holda turadi, ularni ko'rsatadigan tugma yo'q.
 **2 ta urinish**, har biriga 25 daqiqa (`⏹ Yakunlash` bilan oldinroq tugatish mumkin); 2-urinish toza kataklar bilan
@@ -175,7 +176,6 @@ ko'rsatiladi. Holat akkauntda (`students/<id>/ms/m5 = {s, e, f, set, r}`) — bo
 masalalar va o'sha vaqt davom etadi. O'qituvchining 🔓 tugmasi yangi masalalar bilan yana bitta urinish beradi.
 Ball: 3 ta masala = testning 50 bali (har biri ≈ 16,7).
 
-
 ## 🏆 Reyting tizimi va mavzularni ochish
 
 **Talaba uchun:** o'qish uchun hisob shart emas (mehmon rejimi); ball to'plash va test uchun ism, familiya, guruh va 4 raqamli PIN bilan ro'yxatdan o'tadi (yoki kiradi); o'qituvchi
@@ -184,13 +184,13 @@ va **o'qituvchi bo'limi**.
 
 **Ball (har mavzu — 100 ball):**
 
-| Qism | Ball |
-|---|---|
-| Ko'rilgan slaydlar ulushi | 30 |
-| Faol o'qish vaqti (1 soat va undan ko'p — to'liq) | 20 |
-| Test / krossvord / masalalardagi to'g'ri javoblar ulushi | 50 |
-| Amaliy dars bahosi (o'qituvchi qo'yadi) | baho × 2 (qo'shimcha) |
-| ⚡ Jonli test va ⌨️ Yozuv Marafoni sovrinlari | qo'shimcha |
+| Qism                                                     | Ball                  |
+| -------------------------------------------------------- | --------------------- |
+| Ko'rilgan slaydlar ulushi                                | 30                    |
+| Faol o'qish vaqti (1 soat va undan ko'p — to'liq)        | 20                    |
+| Test / krossvord / masalalardagi to'g'ri javoblar ulushi | 50                    |
+| Amaliy dars bahosi (o'qituvchi qo'yadi)                  | baho × 2 (qo'shimcha) |
+| ⚡ Jonli test va ⌨️ Yozuv Marafoni sovrinlari            | qo'shimcha            |
 
 Har bir slayd va savol faqat **bir marta** sanaladi (qaysi qurilmadan kirilmasin). Mavzu bahosi (1–5) shu
 100 balldan chiqadi: 90+ → 5, 75+ → 4, 60+ → 3, 40+ → 2.
@@ -224,6 +224,7 @@ solishtiradi (o'rin guruh ichida, yonida umumiy o'rni). O'qituvchi istalgan guru
 tasdig'i bilan) va 1–10-o'rindagilar uchun qator foni bor; o'qituvchi istalgan talabaga fon qo'ya oladi.
 
 **O'qituvchi paneli** (🏆 → 🔑 O'qituvchi, Google hisobi bilan kirish):
+
 - 👥 **Talabalar** — tasdiqlash, guruhlar, nik so'rovlari, mavzularni ochish; ro'yxatlar alifbo tartibida
   (ism yoki familiya bo'yicha — tanlov tugmasi);
 - 📊 **Baholash va reyting** — mavzular bo'yicha baholar (ism ustuni qotirilgan, mavzu tanlansa amaliy baho
@@ -241,10 +242,22 @@ urinish. Muddat tugagach odatdagi hisob qaytadi. Bitta talabaga alohida — Baho
 **Baza:** Firebase Realtime Database (`_reyting-manba/config.json` dagi `firebase` va `fbWeb`). O'qituvchi Google
 orqali kiradi (Gmail izi `teacherH`), talabalar anonim kalit bilan — har kim faqat o'z yozuviga yoza oladi.
 
+## 🎮 O‘yin maydoni (EduMetod)
+
+Platformadagi «O‘yin maydoni» namunadagi do‘kon dizaynida: katta banner (PIN bilan kirish va «Jonli test tuzish»),
+rangli bo‘lim plitkalari, tablar, qidiruv va kartochkalar to‘ri. Arenada 7 ta o‘yin qoldi: Jamoaviy poyga, Biznes,
+Brendni top, Puzzle (yakka, duel, jamoaviy), Jonli test, Yozuv marafoni va Krossvord yasash. Katalogda EduMetod
+qo‘llanmasidagi 50 ta vosita (o‘yinlar, pedagogik metodlar qo‘llanmasi bilan, jonli auditoriya, qo‘shimcha vositalar),
+talaba xizmatlari (titul varaq, adabiyotlar ro‘yxati, biznes kalkulyatorlar, lotin ↔ kirill, so‘z sanagich, QR-kod,
+topshiriqlar rejasi) va foydali saytlar bor. Talaba o‘zi test tuzadi (qo‘lda, matndan, HEMIS formatidan, Word fayldan
+yoki kurs savollaridan), 6 xonali PIN, havola va QR bilan xona ochadi, kursdoshlarini onlayn ro‘yxatdan taklif qiladi;
+qatnashish uchun hisob shart emas. Administrator **Sayt boshqaruvi → 🎮 O‘yin maydoni katalogi**da yangi bo‘lim,
+o‘yin yoki sayt havolasini matn va rasm bilan qo‘shadi, nomini o‘zgartiradi, yashiradi va tartiblaydi.
+
 ## 🔐 Firebase qoidalari (xavfsiz rejim)
 
 O'qituvchi paneli → 👥 Talabalar → pastdagi **📋 Firebase qoidalari** tugmasi Gmail manzilingiz qo'yilgan tayyor
-qoidalarni beradi: nusxa olib, *console.firebase.google.com → Realtime Database → Rules* ga qo'yiladi va **Publish**.
+qoidalarni beradi: nusxa olib, _console.firebase.google.com → Realtime Database → Rules_ ga qo'yiladi va **Publish**.
 
 - **💬 Chat va 🖼 rasmlar:** talaba faqat **yangi** xabar qo'sha oladi — o'z nomidan, tasdiqlangan hisobdan,
   server vaqti bilan (400 belgigacha). Xabarni o'zgartirish yoki o'chirish — **faqat o'qituvchi**. Istisno —
@@ -356,8 +369,8 @@ O'qituvchi e'lon yuborganda, bildirishnomani yoqqan talabalar telefoniga xabar k
      maxfiy kalit faqat tayyor kod ichida chiqadi (bazaga yozilmaydi);
   2. Cloudflare'da bepul **Worker** ochib, shu kodni qo'yish (`fayllar/push-worker.js` — shablon);
   3. Worker manzilini panelga qo'yish → tekshiriladi va `meta/push/url` ga yoziladi.
-  Shundan keyin har bir e'lon bilan birga bildirishnoma ketadi («E'lon yuborilganda telefonlarga ham yuborilsin»
-  belgisi bilan o'chirish mumkin), «🧪 Sinov» faqat o'qituvchining o'z qurilmasiga yuboradi.
+     Shundan keyin har bir e'lon bilan birga bildirishnoma ketadi («E'lon yuborilganda telefonlarga ham yuborilsin»
+     belgisi bilan o'chirish mumkin), «🧪 Sinov» faqat o'qituvchining o'z qurilmasiga yuboradi.
 - **Qanday ishlaydi:** obuna `students/<id>/push/<k> = {e, p, a, t}` ga yoziladi; Worker o'qituvchi tokenini Google
   orqali tekshiradi (Gmail izi `teacherH` ga teng bo'lishi kerak), obunalarni o'qiydi va VAPID + aes128gcm
   (RFC 8291/8292) bilan yuboradi, eskirgan obunalarni (404/410) o'chiradi. Bildirishnomani `sw.js` ko'rsatadi;
@@ -372,7 +385,7 @@ O'qituvchi e'lon yuborganda, bildirishnomani yoqqan talabalar telefoniga xabar k
   bajarmagan talabalarga «⏳ Ertaga 23:59 da ball muddati tugaydi — 6-mavzu: 40 / 100 ball» eslatmasi boradi.
   Buning uchun Worker bir marta yangilanadi (v2): panel → 📢 E'lon yuborish → 🔔 → **🔄 Worker kodini yangilash** —
   Cloudflare'dagi eski kodni joylaysiz, panel kalitlaringizni saqlab yangi kodni beradi; uni Cloudflare'ga qo'yib
-  **Deploy**, so'ng *Settings → Triggers → Cron Triggers* ga `0 15 * * 6` (shanba 20:00, Toshkent) qo'shiladi.
+  **Deploy**, so'ng _Settings → Triggers → Cron Triggers_ ga `0 15 * * 6` (shanba 20:00, Toshkent) qo'shiladi.
   «⏰ Eslatmani hozir yuborish» — qo'lda yuborish.
 
 ## 🧪 Avtomatik sinovlar (GitHub Actions)

@@ -66,11 +66,12 @@ export function TitlePage() {
   useEffect(() => {
     const s = load<Title | null>('sq-edu-title', null);
     if (s) setT(s);
-    else {
-      const who = data?.user?.name || [legacy?.surname, legacy?.name].filter(Boolean).join(' ');
-      if (who) setT((x) => ({ ...x, who, group: legacy?.group || x.group }));
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
+  // hisob yuklangach — ism va guruh (agar hali yozilmagan bo'lsa)
+  const who = data?.user?.name || [legacy?.surname, legacy?.name].filter(Boolean).join(' ');
+  useEffect(() => {
+    if (who) setT((x) => (x.who ? x : { ...x, who, group: x.group || legacy?.group || '' }));
+  }, [who, legacy?.group]);
   useEffect(() => save('sq-edu-title', t), [t]);
   const html =
     '<div style="text-align:center;font-family:\'Times New Roman\';font-size:14pt;line-height:1.5;min-height:25cm;display:flex;flex-direction:column">' +

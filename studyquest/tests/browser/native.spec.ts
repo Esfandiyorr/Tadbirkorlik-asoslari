@@ -107,9 +107,9 @@ test('answering a question lower in the quiz keeps the page where it was', async
   );
 });
 
-test('class arena is rendered in the new native design', async ({ page }) => {
+test('the kept arena games are rendered in the new native design', async ({ page }) => {
   await student(page);
-  await page.goto('/#arena/live');
+  await page.goto('/#arena/play/create/pzt');
   await expect(page.locator('.native-arena .native-document #app')).toBeVisible();
   expect((await page.locator('.native-arena .native-document').innerText()).length).toBeGreaterThan(
     100,

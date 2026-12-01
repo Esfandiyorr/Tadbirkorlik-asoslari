@@ -78,12 +78,13 @@ test('a student makes a business plan and plays 12 months of Biznes against the 
   test.setTimeout(150000);
   await login(page, 'demo-student');
   await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
-  const banner = page.locator('.arena-feature-biz');
-  await expect(banner).toContainText('biznes-reja');
-  await banner.getByText('O‘ynash').click();
+  const card = page.getByRole('button', { name: 'Biznes', exact: true });
+  await expect(card).toContainText('12 oylik tadbirkorlik bellashuvi');
+  await card.click();
   await expect.poll(() => hash(page)).toBe('#arena/biznes');
   await page.getByRole('button', { name: 'Barcha o‘yinlar' }).click();
-  await page.getByRole('button', { name: /^Biznes 12 oylik tadbirkorlik bellashuvi/ }).click();
+  await expect(page.locator('.edu-hero')).toBeVisible();
+  await page.getByRole('button', { name: 'Biznes', exact: true }).click();
   await expect.poll(() => hash(page)).toBe('#arena/biznes');
   await expect(page.locator('.bz-hero h2')).toContainText('100 mln so‘m');
   const shop = page.getByRole('radio', { name: /Gadjet do‘koni/ });

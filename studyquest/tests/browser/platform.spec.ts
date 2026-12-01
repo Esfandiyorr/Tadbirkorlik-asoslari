@@ -304,12 +304,12 @@ test('the original arena stays inside the game page and the new app can be insta
   page,
 }) => {
   await login(page.request, 'student');
-  await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('link', { name: 'Guruh musobaqalari', exact: true }).click();
+  await page.goto('/#arena/puzzle', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: /Yolg‘iz puzzle/ }).click();
   await expect(page.locator('.native-arena .native-document')).toBeVisible();
   await expect(page.locator('.native-arena .native-document').locator('.topbar')).toBeHidden();
   await expect(page.locator('.sidebar')).toBeVisible();
-  expect(new URL(page.url()).hash).toBe('#arena/live');
+  expect(new URL(page.url()).hash).toBe('#arena/play/puzzle');
   await page.evaluate(() => {
     const event = new Event('beforeinstallprompt');
     Object.assign(event, {
@@ -612,8 +612,8 @@ test('standalone copied lesson and game links return to the new application', as
   await expect.poll(() => new URL(page.url()).hash).toBe('#lesson/m7');
   await expect(page.locator('.focus-reader')).toBeVisible();
   await page.goto('/legacy/arena.html#/room/ABCD', { waitUntil: 'domcontentloaded' });
-  await expect.poll(() => new URL(page.url()).hash).toBe('#arena/live');
-  expect(new URL(page.url()).searchParams.get('arena')).toBe('#/room/ABCD');
+  await expect.poll(() => new URL(page.url()).hash).toBe('#arena/room/ABCD');
+  expect(new URL(page.url()).searchParams.get('arena')).toBeNull();
   await expect(page.locator('.native-arena .native-document')).toBeVisible();
 });
 

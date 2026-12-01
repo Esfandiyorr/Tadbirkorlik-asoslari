@@ -37,7 +37,9 @@ test('a guest joins through the real server API and keeps the same place after r
     await mutate({ op: 'create', date: day, time: khHM(start), qsec: 15, note: marker, ids });
     created = true;
     await page.goto('/#arena');
-    await page.locator('.arena-card').filter({ hasText: 'Jonli test' }).click();
+    await page.getByRole('button', { name: 'Jonli test', exact: true }).click();
+    await expect(page).toHaveURL(/#arena\/jonli$/);
+    await page.locator('a.edu-daily').click();
     await expect(page).toHaveURL(/#arena\/play\/live$/);
     const stage = page.frameLocator('.arena-live-frame');
     await expect(stage.getByLabel('Ismingiz', { exact: true })).toBeVisible({ timeout: 35000 });
@@ -242,17 +244,14 @@ test('independent learners and every old live link reach the same styled page an
   });
   await stageFixture(page);
   await page.goto('/#arena');
-  const card = page.locator('.arena-card').filter({ hasText: 'Jonli test' });
+  const card = page.getByRole('button', { name: 'Jonli test', exact: true });
   await expect(card).toBeEnabled();
   await card.click();
+  await page.locator('a.edu-daily').click();
   await expect(page.frameLocator('.arena-live-frame').locator('.lv')).toBeVisible();
-  // The old class-arena entrance used to trap groupless learners on «Mustaqil ta’lim».
+  // Eski «guruh arenasi» kirishi endi yo'q — o'yin maydoniga qaytadi (guruhsizlar «Mustaqil ta’lim»da qolmaydi).
   await page.goto('/#arena/live');
-  await page
-    .locator('.native-arena')
-    .getByRole('link', { name: 'Jonli testga o‘tish', exact: true })
-    .click();
-  await expect(page).toHaveURL(/#arena\/play\/live$/);
+  await expect(page).toHaveURL(/#arena$/);
   for (const url of [
     '/arena.html#/live',
     '/legacy/arena.html#/live',

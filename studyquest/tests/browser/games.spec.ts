@@ -1,38 +1,49 @@
 import { test, expect } from '@playwright/test';
 
-test('the game page shows every original arena game as its own card', async ({ page }) => {
+test('the game arena keeps seven games and shows the EduMetod catalog', async ({ page }) => {
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
-  const cards = page.locator('.arena-card');
-  await expect(cards.first()).toBeVisible();
-  const names = (await page.locator('.arena-card-body b').allTextContents()).join(' | ');
-  for (const name of [
+  await expect(page.locator('.edu-hero h1')).toContainText('Ta’limni interaktiv qiling');
+  // «O'yinlar» bo'limida faqat qolgan 7 ta o'yin
+  await page.locator('.edu-cat').filter({ hasText: 'O‘yinlar' }).first().click();
+  const titles = page.locator('.edu-grid .edu-card-body b');
+  await expect(titles).toHaveText([
+    'Jamoaviy poyga',
     'Biznes',
+    'Brendni top',
+    'Puzzle',
+    'Jonli test',
+    'Yozuv marafoni',
+    'Krossvord yasash',
+  ]);
+  // olib tashlangan o'yinlar hech qayerda yo'q
+  await page.getByRole('button', { name: 'Tozalash' }).click();
+  for (let i = 0; i < 6 && (await page.locator('.edu-more button').count()); i++)
+    await page.locator('.edu-more button').click();
+  const all = (await page.locator('.edu-grid .edu-card-body b').allTextContents()).join(' | ');
+  for (const gone of [
     'Shashka',
     'Shaxmat',
     'To‘rttalik',
     'Sudoku',
-    'Puzzle',
-    'Jamoaviy puzzle',
-    'So‘z topish',
     'Xotira kartalari',
-    'Yozuv Marafoni',
-    'Jonli test',
-    'Krossvord yasash',
+    'Atama va ta’rif',
+    'Foyda hisobi',
   ])
-    expect(names).toContain(name);
-  await expect(page.locator('.arena-feature-biz')).toContainText('Biznes');
-  // 🏁 jamoaviy poyga — Arenadan ochiladi (/poyga)
-  const race = page.locator('a.arena-feature-race');
-  await expect(race).toContainText('Jamoaviy poyga');
-  await expect(race).toHaveAttribute('href', '/poyga');
-  await expect(page.locator('.arena-feature-brand')).toContainText('Brendni top');
-  // Each card opens its own game inside the page.
-  await cards.filter({ hasText: 'Krossvord yasash' }).click();
+    expect(all).not.toContain(gone);
+  for (const n of ['SWOT tahlil', 'So‘zlar buluti', 'Imtihon biletlari', 'Lex.uz', 'Titul varaq'])
+    expect(all).toContain(n);
+  // 🏁 jamoaviy poyga — alohida sahifa; Krossvord — eski arena ichida
+  await page.getByRole('button', { name: 'Jamoaviy poyga', exact: true }).click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/poyga');
+  await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Krossvord yasash', exact: true }).click();
   await expect.poll(() => new URL(page.url()).hash).toBe('#arena/play/kross');
   await expect(page.locator('.native-arena .native-document')).toBeVisible();
-  await page.getByRole('button', { name: 'Barcha o‘yinlar' }).click();
-  await expect(page.locator('.arena-feature-brand')).toBeVisible();
+  // olib tashlangan o'yin havolasi o'yin maydoniga qaytadi
+  await page.goto('/#arena/play/create/dama', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.edu-hero')).toBeVisible();
+  await expect(page.locator('.native-arena')).toHaveCount(0);
 });
 
 test('teachers and administrators enter the arena with their own player account', async ({

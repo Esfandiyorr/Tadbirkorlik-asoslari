@@ -3528,3 +3528,66 @@
     display: none;
   }
 }
+
+/* qator ichidagi maydonlar: tanlov — o'z kengligida, matn — qolgan joyni egallaydi */
+.edu-row > select.input,
+.edu-row > label > select.input {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 120px;
+  max-width: 100%;
+}
+.edu-row > input.input {
+  flex: 1 1 220px;
+  width: auto;
+}
+.edu-steps ol,
+.edu-whys,
+.edu-history,
+.edu-refs {
+  list-style: decimal;
+}
+.edu-whys {
+  list-style: none;
+}
+.edu-steps ol {
+  padding-left: 22px;
+}
+.edu-teams-edit > .edu-addopt {
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.edu-map-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2.2fr);
+  gap: 14px;
+}
+@media (max-width: 860px) {
+  .edu-map-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.edu-jeop-col {
+  min-width: 0;
+}
+.edu-jeop-col h3 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .edu-jeop {
+    gap: 4px;
+  }
+  .edu-jeop-col h3 {
+    font-size: 10px;
+    min-height: 48px;
+    padding: 4px;
+  }
+  .edu-jeop-col button {
+    font-size: 15px;
+    min-height: 48px;
+  }
+}

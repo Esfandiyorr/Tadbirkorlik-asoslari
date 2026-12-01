@@ -297,6 +297,11 @@ function outlineToTree(text: string, root: string): Node {
   });
   return top;
 }
+function depth(n: Node, folded: Set<string>): number {
+  return !n.kids.length || folded.has(n.id)
+    ? 0
+    : 1 + Math.max(...n.kids.map((k) => depth(k, folded)));
+}
 function count(n: Node): number {
   return 1 + n.kids.reduce((a, k) => a + count(k), 0);
 }
@@ -354,7 +359,7 @@ export function MindMap({ kind }: { kind: 'cluster' | 'mindmap' }) {
     const place = (n: Node, d: number, c: number, px?: number, py?: number) => {
       const lv = leaves(n, folded);
       const y = 30 + ((acc + lv / 2) / total) * (H - 60);
-      const x = 90 + d * 230;
+      const x = 100 + d * ((W - 220) / Math.max(1, depth(tree, folded)));
       items.push({ x, y, t: n.t, d, c, id: n.id, px, py, hasKids: n.kids.length > 0 });
       if (!n.kids.length || folded.has(n.id)) acc += 1;
       else n.kids.forEach((k, i) => place(k, d + 1, d === 0 ? i : c, x, y));
@@ -364,7 +369,7 @@ export function MindMap({ kind }: { kind: 'cluster' | 'mindmap' }) {
   const hit = q.trim().toLowerCase();
   return (
     <div className="edu-method">
-      <div className="edu-two">
+      <div className="edu-map-grid">
         <div className="edu-form">
           <label className="edu-field">
             {L('Markaziy mavzu', 'Central topic', 'Центральная тема')}
@@ -451,8 +456,8 @@ export function MindMap({ kind }: { kind: 'cluster' | 'mindmap' }) {
               ) : null,
             )}
             {items.map((n) => {
-              const w = Math.min(150, Math.max(70, n.t.length * (n.d ? 7.5 : 9) + 20)),
-                h = n.d === 0 ? 46 : 32;
+              const w = Math.min(190, Math.max(80, n.t.length * (n.d ? 8.5 : 10.5) + 24)),
+                h = n.d === 0 ? 52 : 38;
               const col = n.d === 0 ? '#4c1d95' : NODE_COLORS[n.c % NODE_COLORS.length];
               const isHit = hit && n.t.toLowerCase().includes(hit);
               return (
@@ -485,7 +490,7 @@ export function MindMap({ kind }: { kind: 'cluster' | 'mindmap' }) {
                     y={n.y}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontSize={n.d === 0 ? 16 : 12}
+                    fontSize={n.d === 0 ? 19 : n.d === 1 ? 15 : 14}
                     fontWeight={n.d <= 1 ? 700 : 500}
                     fill={n.d <= 1 ? '#fff' : '#1f2937'}
                   >
