@@ -5207,7 +5207,7 @@ function cleanup(){
 
 /* ---------- yaratish ---------- */
 function vCreate(pre){
-  var sel=(pre&&GAMES[pre]&&GLIST.indexOf(pre)>=0)?[pre]:["word","memory"];
+  var sel=(pre&&GAMES[pre]&&GLIST.indexOf(pre)>=0)?[pre]:(SQ_IN?[GLIST[0]]:["word","memory"]);
   APP.innerHTML='<h2>➕ '+L("Xona ochish","Open a room")+'</h2>'+
    '<div class="card" style="margin-top:12px">'+
      '<h3>🎯 '+L("Qaysi o\'yinlar?","Which games?")+'</h3><p class="note" id="cc"></p>'+
@@ -6646,6 +6646,9 @@ function homeYz(){
 var SQP=new URLSearchParams(location.search), SQ_IN=window.parent!==window&&SQP.get("sqEmbed")==="arena",
     SQ_NATIVE=SQ_IN&&SQP.get("sqNative")==="1", SQ_DIRECT=SQ_IN&&!SQ_NATIVE;
 if(SQ_DIRECT) document.documentElement.classList.add("sq-direct");
+/* 🧹 Platforma ichida (2026-11) arenadan faqat puzzle o'yinlari qoldi: xona ochishda va takliflarda faqat ular;
+   arena bosh sahifasi va yolg'iz o'yinlar o'rniga platformaning «O'yin maydoni» ochiladi. */
+if(SQ_IN){ GLIST=["pzt","pzl"]; DUELG=["pzl"]; MULTIG=["pzt"]; }
 /* sq-direct: sahifa havolalari (masalan, «Kursga qaytish») iframe ichida emas, butun oynada ochilsin */
 if(SQ_DIRECT) document.addEventListener("click",function(e){
   var a=e.target&&e.target.closest?e.target.closest("a[href]"):null; if(!a||a.target==="_blank") return;
@@ -6664,6 +6667,7 @@ function route(){
   clearInterval(PZT); GP=null;
   var h=location.hash||"#/";
   if(h==="#/live"&&SQ_NATIVE&&sqParent("#arena/play/live")) return;
+  if(SQ_IN&&(h==="#/"||h==="#"||h.indexOf("#/solo/")===0)&&sqParent("#arena")) return;
   if(SQ_DIRECT&&h!=="#/live"&&sqParent("#arena")) return;
   if(!ME) return need();
   if(ME.learnerType==="independent"){

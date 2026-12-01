@@ -20,6 +20,7 @@ import { CourseAccessAdmin } from './course-access-admin';
 import { ServicesAdmin } from './services-admin';
 import { ExamAdmin } from './exam-admin';
 import { RemindersAdmin } from './reminders-admin';
+import { EduAdmin } from './edu-admin';
 import { startEditMode } from '../site-content';
 
 /* 🛠 Sayt boshqaruvi (administrator): saytdagi matn, rasm, avatar, test va jonli testni dasturchiga yozmasdan
@@ -40,7 +41,8 @@ export type BoSection =
   | 'payments'
   | 'courseAccess'
   | 'services'
-  | 'exam';
+  | 'exam'
+  | 'edu';
 const KEY = 'sq-bo-section';
 
 export function BackOffice({
@@ -115,6 +117,16 @@ export function BackOffice({
         'Mavzuga YouTube havolasini qo‘ying — talabalar videoni sayt ichidagi pleyerda ko‘radi (8-mavzuda alohida slaydda ham).',
         'Add a YouTube link to a topic — students watch it in the player on the site (in topic 8 also on its own slide).',
         'Добавьте ссылку YouTube к теме — студенты смотрят видео в плеере на сайте (в теме 8 — и на отдельном слайде).',
+      ),
+    },
+    {
+      id: 'edu',
+      icon: '🎮',
+      title: L('O‘yin maydoni katalogi', 'Game arena catalog', 'Каталог игровой арены'),
+      text: L(
+        'O‘yin maydonidagi bo‘limlar va kartochkalar: yangi bo‘lim, o‘yin yoki foydali sayt havolasini rasm va matn bilan qo‘shish, nomini o‘zgartirish, yashirish, tartiblash.',
+        'Arena categories and cards: add a category, game or useful site link with a picture and text; rename, hide or reorder.',
+        'Разделы и карточки арены: добавляйте раздел, игру или полезный сайт с картинкой и текстом; переименовывайте, скрывайте, сортируйте.',
       ),
     },
     {
@@ -297,6 +309,7 @@ export function BackOffice({
     else if (section === 'exam') body = <ExamAdmin />;
     else if (section === 'promo') body = <PromoAdmin />;
     else if (section === 'video') body = <VideoAdmin />;
+    else if (section === 'edu') body = <EduAdmin />;
     return (
       <section className="bo-section" aria-labelledby="bo-title" data-se-ui>
         <div className="bo-head">
@@ -329,7 +342,7 @@ export function BackOffice({
         {
           id: 'education',
           title: L('Ta’lim', 'Education', 'Обучение'),
-          ids: ['quiz', 'exam', 'video', 'live', 'library', 'access', 'legacy'],
+          ids: ['edu', 'quiz', 'exam', 'video', 'live', 'library', 'access', 'legacy'],
         },
         {
           id: 'students',

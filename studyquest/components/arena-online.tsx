@@ -20,8 +20,10 @@ type Invite = {
   from: string;
   g: string;
   code: string;
-  /** 'biz' — «Biznes» o'yini (arena/binv), aks holda eski arena juftlik o'yini */
-  kind?: 'biz';
+  /** 'biz' — «Biznes» o'yini (arena/binv), 'edu' — jonli xona (arena/einv, PIN), aks holda eski arena juftlik o'yini */
+  kind?: 'biz' | 'edu';
+  /** jonli xona nomi */
+  t?: string;
   n?: string;
   s?: string;
   gr?: string;
@@ -29,11 +31,8 @@ type Invite = {
 };
 type Tri = readonly [string, string, string];
 
-/** Ikki kishilik o'yinlar (arena.html DUELG). */
+/** Ikki kishilik o'yinlar (arena.html DUELG). 2026-11 dan o'yin maydonida faqat puzzle dueli qoldi. */
 export const DUEL_GAMES: readonly { id: string; ic: string; nm: Tri }[] = [
-  { id: 'dama', ic: '🔴', nm: ['Shashka', 'Draughts', 'Шашки'] },
-  { id: 'chess', ic: '♟', nm: ['Shaxmat', 'Chess', 'Шахматы'] },
-  { id: 'c4', ic: '🟡', nm: ['To‘rttalik', 'Connect Four', 'Четыре в ряд'] },
   { id: 'pzl', ic: '🧩', nm: ['Puzzle duel', 'Puzzle duel', 'Пазл-дуэль'] },
 ];
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -191,25 +190,35 @@ export function ArenaOnline({ me }: { me: ArenaMe }) {
     });
     loop(3000, async () => {
       // eski arena takliflari (inv) va «Biznes» takliflari (binv — eski arena ularni ko'rmaydi)
-      const [v, w] = await Promise.all([
+      const [v, w, e] = await Promise.all([
         rt<Record<string, Omit<Invite, 'from'>>>(base, 'GET', seg('inv', me.id)),
         rt<Record<string, Omit<Invite, 'from'>>>(base, 'GET', seg('binv', me.id)).catch(() => null),
+        rt<Record<string, Omit<Invite, 'from'>>>(base, 'GET', seg('einv', me.id)).catch(() => null),
       ]);
       if (!live) return;
       const now = serverNow();
       for (const [sec, list] of [
         ['inv', v],
         ['binv', w],
+        ['einv', e],
       ] as const)
         for (const [from, x] of Object.entries(list || {})) {
-          if (!x?.code || !ROOM_CODE.test(x.code)) continue;
+          if (!x?.code || !(sec === 'einv' ? /^\d{6}$/ : ROOM_CODE).test(x.code)) continue;
           if (typeof x.at === 'number' && now - x.at > INVITE_MS) {
             void rt(base, 'DELETE', seg(sec, me.id, from)).catch(() => {});
             continue;
           }
           if (shown.current.has(x.code)) continue;
           shown.current.add(x.code);
-          queue.current.push({ ...x, from, ...(sec === 'binv' ? { kind: 'biz' as const } : {}) });
+          queue.current.push({
+            ...x,
+            from,
+            ...(sec === 'binv'
+              ? { kind: 'biz' as const }
+              : sec === 'einv'
+                ? { kind: 'edu' as const }
+                : {}),
+          });
         }
       if (!showing.current && queue.current.length) show(queue.current.shift()!);
     });
@@ -311,6 +320,11 @@ export function ArenaOnline({ me }: { me: ArenaMe }) {
   const nextInvite = () => show(queue.current.shift() || null);
   async function answer(x: Invite, yes: boolean) {
     nextInvite();
+    if (x.kind === 'edu') {
+      await rt(base, 'DELETE', seg('einv', me.id, x.from)).catch(() => {});
+      if (yes) navigate('arena/j/' + x.code);
+      return;
+    }
     const biz = x.kind === 'biz';
     await rt(base, 'DELETE', seg(biz ? 'binv' : 'inv', me.id, x.from)).catch(() => {});
     if (yes) navigate((biz ? 'arena/biznes/' : 'arena/room/') + x.code);
@@ -435,6 +449,8 @@ export function ArenaOnline({ me }: { me: ArenaMe }) {
           key={invite.code}
           x={invite}
           gameName={(id) => {
+            if (invite.kind === 'edu')
+              return '⚡ ' + (invite.t || L('Jonli xona', 'Live room', 'Живая комната'));
             if (id === 'biz') return '💼 ' + L('Biznes', 'Business', 'Бизнес');
             const g = DUEL_GAMES.find((d) => d.id === id);
             return g ? g.ic + ' ' + T3(g.nm) : '🎮 ' + L('O‘yin', 'Game', 'Игра');
