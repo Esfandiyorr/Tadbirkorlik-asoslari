@@ -1020,8 +1020,11 @@ export async function POST(req: NextRequest) {
             .string()
             .regex(/^m(?:[1-9]|1[0-5])$/)
             .optional(),
+          // 🎓 mustaqil o'quvchini guruhga o'tkazish
+          toUniversity: z.literal(true).optional(),
         })
         .parse(p.input);
+      check(!update.toUniversity || !!update.group, 400, 'Guruhni tanlang.');
       check(
         update.status !== undefined ||
           update.group !== undefined ||

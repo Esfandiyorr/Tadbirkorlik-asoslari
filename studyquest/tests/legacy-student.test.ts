@@ -49,3 +49,36 @@ it('status, group and the practical mark still work as before', () => {
   expect(m.total).toBe(48);
   expect(applyLegacyUpdate(m, { topic: 'm2', mark: 0 }, now, 2).total).toBe(40);
 });
+
+it('moves a learner who opened an independent account by mistake into a group', () => {
+  const indep = {
+    ...student(),
+    group: '',
+    learnerType: 'independent',
+    status: 'pending',
+    total: 0,
+  };
+  const v = applyLegacyUpdate({ ...indep }, { group: 'AP-224', toUniversity: true }, now, 2);
+  expect(v).toMatchObject({
+    learnerType: 'university',
+    group: 'AP-224',
+    status: 'ok',
+    updated: now,
+  });
+  // hisob va yozuv saqlanadi
+  expect(v.name).toBe('Ali');
+  expect(v.prog.m3).toEqual({ qa: 2, sl: { slide0: 1 } });
+  // bloklangani bloklangan qoladi
+  expect(
+    applyLegacyUpdate(
+      { ...indep, status: 'blocked' },
+      { group: 'AP-224', toUniversity: true },
+      now,
+      2,
+    ).status,
+  ).toBe('blocked');
+  // guruhsiz o'tkazilmaydi
+  expect(applyLegacyUpdate({ ...indep }, { toUniversity: true }, now, 2)).toBeUndefined();
+  // o'tkazishsiz mustaqil o'quvchiga guruh yozilmaydi
+  expect(applyLegacyUpdate({ ...indep }, { group: 'AP-224' }, now, 2).group).toBe('');
+});

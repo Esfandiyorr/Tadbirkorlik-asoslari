@@ -11,6 +11,8 @@ export type LegacyStudentUpdate = {
   topic?: string;
   mark?: number;
   reopen?: string;
+  /** 🎓 adashib «mustaqil o'quvchi» bo'lib kirgan talabani guruhga o'tkazish (group bilan birga keladi) */
+  toUniversity?: boolean;
 };
 export const REOPEN_WINDOW = 3 * 86400000;
 
@@ -40,6 +42,13 @@ export function applyLegacyUpdate(
 ) {
   if (!value?.name || !value?.status) return undefined;
   let touched = false;
+  // mustaqil hisob → universitet talabasi: guruh beriladi; tasdiq kutayotgan bo'lsa — tasdiqlanadi (bloklangani qoladi)
+  if (u.toUniversity && value.learnerType === 'independent') {
+    if (!u.group) return undefined;
+    value.learnerType = 'university';
+    if (value.status === 'pending') value.status = 'ok';
+    touched = true;
+  }
   if (u.status) {
     value.status = u.status;
     touched = true;

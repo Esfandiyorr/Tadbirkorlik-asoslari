@@ -75,6 +75,8 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
   const demo = data?.mode === 'demo';
   const legacy = useLegacyAuth();
   const [step, go] = useState<Step>('login'),
+    /** «Yo'q, talaba emasman» — adashib bosilmasin: avval tasdiqlash so'raladi */
+    [indepAsk, setIndepAsk] = useState(false),
     [full, setFull] = useState(''),
     [password, setPassword] = useState(''),
     [first, setFirst] = useState(''),
@@ -470,7 +472,14 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
     </p>
   ) : null;
   const back = (to: Step, label = L('Orqaga', 'Back', 'Назад')) => (
-    <button type="button" className="la-back" onClick={() => go(to)}>
+    <button
+      type="button"
+      className="la-back"
+      onClick={() => {
+        setIndepAsk(false);
+        go(to);
+      }}
+    >
       <ArrowLeft size={16} aria-hidden="true" /> {label}
     </button>
   );
@@ -649,36 +658,86 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
         <p className="la-muted">
           {first.trim()} {last.trim()}
         </p>
-        <div className="la-answers">
-          <button type="button" className="la-answer" onClick={() => go('group')}>
-            <span aria-hidden="true">🎓</span>
-            <b>{L('Ha, talabaman', 'Yes, I am a student', 'Да, я студент')}</b>
-            <small>
+        {indepAsk ? (
+          <div className="la-confirm" role="alertdialog" aria-labelledby="la-indep-h">
+            <b id="la-indep-h">
+              ⚠️{' '}
               {L(
-                'Guruhingizni ko‘rsatasiz. Hisob tasdiqlangach, kursga kirasiz.',
-                'Enter your group. You can access the course once your account is approved.',
-                'Укажите группу. Курс откроется после подтверждения аккаунта.',
+                'Universitet talabasi emasmisiz?',
+                'Are you sure you are not a university student?',
+                'Вы точно не студент университета?',
               )}
-            </small>
-          </button>
-          <button
-            type="button"
-            className="la-answer"
-            disabled={!!busy}
-            onClick={() => register('independent', '')}
-          >
-            <span aria-hidden="true">🌍</span>
-            <b>{L('Yo‘q, talaba emasman', 'No, I am not a student', 'Нет, я не студент')}</b>
-            <small>
-              {busy ||
-                L(
-                  'Mustaqil hisob ochasiz. Kursga kirish uchun administratordan ruxsat so‘raysiz.',
-                  'Create an independent account and ask the administrator for course access.',
-                  'Создайте самостоятельный аккаунт и запросите доступ у администратора.',
+            </b>
+            <p>
+              {L(
+                'Universitet yoki kollejda o‘qisangiz, «Ha, talabaman»ni tanlab guruhingizni yozing. Mustaqil hisobda guruhingiz ko‘rinmaydi va ballaringiz guruh reytingiga yozilmaydi.',
+                'If you study at a university or college, choose “Yes, I am a student” and enter your group. An independent account has no group, and its points do not count in the group ranking.',
+                'Если вы учитесь в вузе или колледже, выберите «Да, я студент» и укажите группу. В самостоятельном аккаунте нет группы, и баллы не идут в рейтинг группы.',
+              )}
+            </p>
+            <div className="la-confirm-actions">
+              <button
+                type="button"
+                className="la-submit"
+                onClick={() => {
+                  setIndepAsk(false);
+                  go('group');
+                }}
+              >
+                🎓{' '}
+                {L(
+                  'Men talabaman — guruhni tanlash',
+                  'I am a student — choose my group',
+                  'Я студент — выбрать группу',
                 )}
-            </small>
-          </button>
-        </div>
+              </button>
+              <button
+                type="button"
+                className="la-link"
+                disabled={!!busy}
+                onClick={() => register('independent', '')}
+              >
+                {busy ||
+                  L(
+                    'Yo‘q, talaba emasman — mustaqil hisob ochish',
+                    'No, I am not a student — create an independent account',
+                    'Нет, я не студент — создать самостоятельный аккаунт',
+                  )}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="la-answers">
+            <button type="button" className="la-answer" onClick={() => go('group')}>
+              <span aria-hidden="true">🎓</span>
+              <b>{L('Ha, talabaman', 'Yes, I am a student', 'Да, я студент')}</b>
+              <small>
+                {L(
+                  'Guruhingizni ko‘rsatasiz. Hisob tasdiqlangach, kursga kirasiz.',
+                  'Enter your group. You can access the course once your account is approved.',
+                  'Укажите группу. Курс откроется после подтверждения аккаунта.',
+                )}
+              </small>
+            </button>
+            <button
+              type="button"
+              className="la-answer"
+              disabled={!!busy}
+              onClick={() => setIndepAsk(true)}
+            >
+              <span aria-hidden="true">🌍</span>
+              <b>{L('Yo‘q, talaba emasman', 'No, I am not a student', 'Нет, я не студент')}</b>
+              <small>
+                {busy ||
+                  L(
+                    'Mustaqil hisob ochasiz. Kursga kirish uchun administratordan ruxsat so‘raysiz.',
+                    'Create an independent account and ask the administrator for course access.',
+                    'Создайте самостоятельный аккаунт и запросите доступ у администратора.',
+                  )}
+              </small>
+            </button>
+          </div>
+        )}
         {alert}
       </section>
     );

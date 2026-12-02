@@ -509,6 +509,15 @@ test('a non-student signs up independently and can sign in to request access', a
     'administratordan ruxsat so‘raysiz.',
   );
   await page.getByRole('button', { name: /Yo‘q, talaba emasman/ }).click();
+  // adashib bosilmasin: avval ogohlantirish — «Men talabaman» guruh tanlashga qaytaradi
+  const ask = page.getByRole('alertdialog', { name: /Universitet talabasi emasmisiz/ });
+  await expect(ask).toContainText('guruh reytingiga yozilmaydi');
+  await ask.getByRole('button', { name: /Men talabaman/ }).click();
+  await expect(page.getByRole('heading', { name: 'Guruhingiz' })).toBeVisible();
+  await page.locator('.la-back').click();
+  await page.getByRole('button', { name: /Yo‘q, talaba emasman/ }).click();
+  expect(created).toHaveLength(0);
+  await page.getByRole('button', { name: /mustaqil hisob ochish/ }).click();
   await expect(page.getByRole('button', { name: 'Kirilmoqda…' })).toBeVisible({ timeout: 30000 });
   await expect(page.locator('.la-pending')).toHaveCount(0);
   expect(created.at(-1)).toMatchObject({

@@ -15,6 +15,10 @@ import {
 } from '@/lib/student-limits';
 import type { HubStudent, StudentsHubView } from '@/lib/server/students-hub';
 import { RemindersAdmin } from './backoffice/reminders-admin';
+import catalog from '@/lib/catalog.generated.json';
+
+/** ro'yxatdan o'tish sahifasidagi guruhlar — «Guruhga o'tkazish» tanlovida ham */
+const SIGNUP_GROUPS: string[] = (catalog as { groups?: string[] }).groups || [];
 
 /* 👥 «Talabalar bilan ishlash» — guruh yoki bitta talaba bilan ishlashning yagona joyi:
    🎚 bo'limlarni ochish/yopish · 📝 amaliy baho (1–5 → reytingga ×2, ya'ni 10 ballgacha) va 🔁 testga ikkinchi urinish ·
@@ -104,7 +108,15 @@ export function StudentsHub() {
     group === INDEPENDENT
       ? students.filter((s) => !s.other && s.learnerType === 'independent')
       : students.filter((s) => !s.other && s.classId === group);
-  const ctx: Ctx = { view, L, lang, busy, run, open };
+  const ctx: Ctx = {
+    view,
+    L,
+    lang,
+    busy,
+    run,
+    open,
+    groups: [...new Set([...groups.map(([g]) => g), ...SIGNUP_GROUPS])].sort(),
+  };
   return (
     <section className="panel editor students-hub" aria-labelledby="hub-title">
       <div className="section-heading">
@@ -169,6 +181,16 @@ export function StudentsHub() {
             </p>
           ) : (
             <>
+              {group === INDEPENDENT && (
+                <p className="hub-hint">
+                  🎓{' '}
+                  {L(
+                    'Talaba adashib mustaqil hisob ochgan bo‘lsa — uni «Talabalar»dan oching va «Guruhga o‘tkazish»ni bosing. Paroli va ballari saqlanadi, o‘chirish shart emas.',
+                    'If a student opened an independent account by mistake, open them under “Students” and press “Move to a group”. The password and points are kept — no need to delete.',
+                    'Если студент по ошибке открыл самостоятельный аккаунт — откройте его в «Студенты» и нажмите «Перевести в группу». Пароль и баллы сохранятся, удалять не нужно.',
+                  )}
+                </p>
+              )}
               <div className="hub-tabs" role="tablist">
                 {(
                   [
@@ -263,6 +285,8 @@ type Ctx = {
   busy: string;
   run: (action: string, input: unknown, key: string, done?: string) => Promise<boolean>;
   open: (s: HubStudent) => void;
+  /** mavjud guruhlar — «Guruhga o'tkazish» uchun tanlov */
+  groups: string[];
 };
 
 const featureName = (f: Feature, lang: Ctx['lang']) =>
@@ -936,6 +960,61 @@ function StudentSearch({
   );
 }
 
+/* 🎓 Adashib «mustaqil o'quvchi» bo'lib kirgan talabani guruhga o'tkazish — hisob, parol va ballar saqlanadi */
+function ToUniversity({ ctx, s }: { ctx: Ctx; s: HubStudent }) {
+  const { L, run, busy, groups } = ctx;
+  const [group, setGroup] = useState('');
+  const key = 'tu' + s.id;
+  const value = group.trim();
+  return (
+    <div className="hub-move">
+      <p>
+        🎓{' '}
+        {L(
+          'Bu talaba guruhda o‘qisa, guruhini tanlang — hisobi, paroli va ballari saqlangan holda guruh talabasiga aylanadi.',
+          'If this learner studies in a group, pick it — they become a group student and keep the account, password and points.',
+          'Если этот слушатель учится в группе, выберите её — он станет студентом группы, аккаунт, пароль и баллы сохранятся.',
+        )}
+      </p>
+      <div className="hub-row">
+        <label>
+          {L('Guruh', 'Group', 'Группа')}
+          <input
+            className="input"
+            list={'tu-groups-' + s.id}
+            maxLength={60}
+            placeholder={groups[0] || 'AP-223'}
+            aria-label={
+              L('O‘tkaziladigan guruh', 'Group to move to', 'Группа для перевода') + ' ' + s.name
+            }
+            value={group}
+            onChange={(e) => setGroup(e.target.value)}
+          />
+          <datalist id={'tu-groups-' + s.id}>
+            {groups.map((g) => (
+              <option key={g} value={g} />
+            ))}
+          </datalist>
+        </label>
+        <Button
+          size="sm"
+          disabled={!value || busy === key}
+          onClick={() =>
+            void run(
+              'legacyStudent',
+              { id: s.legacyId, group: value, toUniversity: true },
+              key,
+              L('Guruhga o‘tkazildi: ', 'Moved to group ', 'Переведён в группу ') + value,
+            )
+          }
+        >
+          🎓 {L('Guruhga o‘tkazish', 'Move to a group', 'Перевести в группу')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- 👤 Bitta talaba ---------- */
 function StudentCard({
   ctx,
@@ -981,14 +1060,14 @@ function StudentCard({
             {L('Holat', 'Status', 'Статус')}
             <StatusSelect ctx={ctx} s={s} />
           </label>
-          {legacy && (
+          {legacy && s.learnerType !== 'independent' && (
             <label>
               {L('Guruh', 'Group', 'Группа')}
               <input
                 className="input"
                 aria-label={L('Guruh', 'Group', 'Группа') + ' ' + s.name}
                 defaultValue={s.classId}
-                disabled={s.learnerType === 'independent' || busy === 'gr' + s.id}
+                disabled={busy === 'gr' + s.id}
                 onBlur={(e) => {
                   if (e.target.value.trim() !== (s.classId || ''))
                     void run(
@@ -1002,6 +1081,7 @@ function StudentCard({
             </label>
           )}
         </div>
+        {legacy && s.learnerType === 'independent' && <ToUniversity ctx={ctx} s={s} />}
         {view.admin && legacy && (
           <div className="hub-row">
             <Button variant="outline" size="sm" onClick={resetPassword}>

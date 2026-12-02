@@ -502,3 +502,49 @@
     transform: translateY(8px);
   }
 }
+/* «Talaba emasman» tasdig'i: adashib mustaqil hisob ochilmasin */
+.la-confirm {
+  display: grid;
+  gap: 10px;
+  border-radius: 14px;
+  padding: 16px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #431407;
+}
+.la-confirm p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.la-confirm-actions {
+  display: grid;
+  gap: 8px;
+}
+.la-confirm-actions .la-submit {
+  height: auto;
+  min-height: 48px;
+  padding: 10px 14px;
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+.la-confirm-actions .la-link {
+  justify-self: center;
+  margin-top: 2px;
+  color: #9a3412;
+  font-size: 14px;
+}
+.la-confirm-actions .la-link:hover {
+  color: #7c2d12;
+}
+.la-confirm-actions .la-link:focus-visible {
+  outline-color: #fb923c;
+}
+.dark .la-confirm-actions .la-link {
+  color: #fed7aa;
+}
+.dark .la-confirm {
+  background: #431407;
+  border-color: #9a3412;
+  color: #ffedd5;
+}

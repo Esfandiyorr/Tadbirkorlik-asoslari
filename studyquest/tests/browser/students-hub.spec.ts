@@ -218,3 +218,53 @@ test('a personal reminder from the student card reaches only that student, never
     for (const r of view.items || []) await remind({ op: 'remove', id: r.id });
   }
 });
+
+test('a student who opened an independent account by mistake is moved into a group, no deletion', async ({
+  page,
+}) => {
+  await as(page, 'demo-admin');
+  const sent: unknown[] = [];
+  let moved = '';
+  const nodir = () => ({
+    id: 'legacy_nodir',
+    legacyId: 'nodir',
+    uid: 'legacy_nodir',
+    role: 'student',
+    name: 'Nodir Rasulov',
+    classId: moved,
+    learnerType: moved ? 'university' : 'independent',
+    legacyStatus: 'ok',
+    academicPoints: 0,
+    readingHistory: {},
+  });
+  await page.route('**/api/platform?view=studentsHub', async (route) => {
+    const real = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...real, students: [...real.students, nodir()] } });
+  });
+  await page.route('**/api/platform', async (route) => {
+    const body = route.request().postDataJSON();
+    if (route.request().method() !== 'POST' || body?.action !== 'legacyStudent')
+      return route.continue();
+    sent.push(body.input);
+    moved = body.input.group;
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: '👥 Talabalar bilan ishlash', exact: true }).click();
+  const hub = page.locator('.students-hub');
+  await hub.locator('select').first().selectOption({ label: 'Mustaqil o‘quvchilar' });
+  await expect(hub.locator('.hub-hint')).toContainText('«Guruhga o‘tkazish»ni bosing');
+  await hub.getByRole('tab', { name: /Talabalar/ }).click();
+  await hub.getByRole('button', { name: 'Nodir Rasulov' }).click();
+  const move = hub.locator('.hub-move');
+  const button = move.getByRole('button', { name: /Guruhga o‘tkazish/ });
+  await expect(button).toBeDisabled();
+  await move.getByLabel('O‘tkaziladigan guruh Nodir Rasulov').fill('AP-223');
+  await button.click();
+  await expect(page.getByText('Guruhga o‘tkazildi: AP-223')).toBeVisible();
+  expect(sent).toEqual([{ id: 'nodir', group: 'AP-223', toUniversity: true }]);
+  // endi oddiy guruh talabasi: guruh maydoni AP-223, o'tkazish bloki yo'q
+  await expect(hub.getByLabel('Guruh Nodir Rasulov')).toHaveValue('AP-223');
+  await expect(move).toHaveCount(0);
+  await expect(hub.locator('.hub-student-head')).toContainText('AP-223');
+});
