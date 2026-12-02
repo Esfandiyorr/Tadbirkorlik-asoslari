@@ -208,6 +208,18 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
     .click();
   await thread.click();
   await expect(chat).toContainText('⭐ 5/5 — Zo‘r ish, rahmat!');
+  // 🔄 yakunlangandan (to'lovdan) keyin ham fayl yuklash joyi bor: eskisini o'chirib, yangisini yuklaydi
+  const deliver = chat.locator('.svc-deliver');
+  await expect(deliver).toContainText('Faylni almashtirish');
+  page.once('dialog', (d) => void d.accept());
+  await deliver.getByRole('button', { name: 'O‘chirish: natija.pdf' }).click();
+  await expect(deliver.locator('.svc-files')).toHaveCount(0);
+  await deliver
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'natija-v2.pdf', mimeType: 'application/pdf', buffer: PDF });
+  await expect(deliver.locator('.svc-files')).toContainText('natija-v2.pdf');
+  await expect(deliver.getByText('Qo‘shimcha fayl yuklash')).toBeVisible();
+  await expect(chat.locator('.svc-msgs')).toContainText('📎 Yangi fayl qo‘shildi: natija-v2.pdf');
 
   // eski havolalar (ijrochilar bo'limi) buyurtma sahifasini ochadi
   await student.goto('/#services/board', { waitUntil: 'domcontentloaded' });

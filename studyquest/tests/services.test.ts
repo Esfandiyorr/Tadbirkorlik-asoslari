@@ -270,10 +270,23 @@ it('the whole path: order (no price) → «prepared with AI» → chat → resul
     text: '🔁 Tuzatish: 3-slaydni o‘zgartiring',
   });
   expect(await servicesView(null, NOW)).toMatchObject({ done: 1, people: 1 });
+  // 🔄 yakunlangandan keyin ham administrator faylni almashtiradi: eskisini o'chiradi, yangisini yuklaydi
+  await adminServices(admin, { op: 'unfile', uk, id, fid: out });
+  const fixed = Buffer.concat([PDF, Buffer.from('tuzatilgan')]);
+  const out2 = await upload(admin, 'admin', uk, id, fixed);
+  mine = (await servicesView(ali, NOW)).orders!;
+  expect(mine[0].files.filter((f) => f.side === 'out').map((f) => f.id)).toEqual([out2]);
+  // mijoz chatda ko'radi va (to'lov qabul qilingan) yangi faylni darhol yuklab oladi
+  expect(mine[0].msgs.at(-1)).toMatchObject({
+    from: 'team',
+    text: '📎 Yangi fayl qo‘shildi: natija.pdf',
+  });
+  expect((await serviceChunk(ali, uk + '/' + id, out2, 0)).bytes.equals(fixed)).toBe(true);
+  await expect(serviceChunk(ali, uk + '/' + id, out, 0)).rejects.toThrow('topilmadi');
   // yakunlanganini buyurtmachi ro'yxatdan o'chira oladi
   await manageServices(ali, { op: 'remove', id }, NOW + 9000);
   expect((await servicesView(ali, NOW)).orders).toEqual([]);
-  expect(await siteGet('serviceFiles/' + uk + '/' + out)).toBeNull();
+  expect(await siteGet('serviceFiles/' + uk + '/' + out2)).toBeNull();
 });
 
 it('old records (worker marketplace era) open as «being prepared»; account deletion clears an old worker profile', async () => {

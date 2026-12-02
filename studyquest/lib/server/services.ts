@@ -1150,6 +1150,14 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     await removeOrder(v.uk, v.id, true);
   } else {
     const r = await fileOp(a, 'admin', v.uk, v.id, s, v, now);
+    // 📎 natija yuborilgandan keyin qo'shilgan/almashtirilgan fayl — mijoz bilsin
+    const added = v.op === 'finish' ? s.files?.[v.fid] : undefined;
+    if (added?.side === 'out' && (s.deliveredAt || statusOf(s) !== 'work')) {
+      const patch: Record<string, unknown> = { [path + '/upd']: now };
+      addMsg(patch, v.uk, v.id, s, 'team', '📎 Yangi fayl qo‘shildi: ' + added.name, now);
+      await siteUpdate(patch);
+      await notify([s.uid], '📎 Yangi fayl qo‘shildi', s.title + ': ' + added.name);
+    }
     return 'fid' in r ? r : done();
   }
   return done();

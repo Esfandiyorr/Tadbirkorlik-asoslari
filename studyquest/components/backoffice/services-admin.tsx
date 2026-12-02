@@ -844,10 +844,14 @@ function AdminChat({
               {L('Hali fayl yuklanmagan.', 'No files yet.', 'Файлов пока нет.')}
             </p>
           )}
-          {o.status !== 'done' && outs.length < FILES_PER_ORDER.out && (
+          {/* 📎 doim ochiq: natija yuborilgach yoki to'lovdan keyin ham fayl qo'shish/almashtirish mumkin */}
+          {outs.length < FILES_PER_ORDER.out ? (
             <label className="svc-attach-btn is-small">
               <Upload size={15} />
-              {progress || L('Fayl yuklash', 'Upload a file', 'Загрузить файл')}
+              {progress ||
+                (outs.length
+                  ? L('Qo‘shimcha fayl yuklash', 'Upload another file', 'Загрузить ещё файл')
+                  : L('Fayl yuklash', 'Upload a file', 'Загрузить файл'))}
               <input
                 type="file"
                 multiple
@@ -859,6 +863,25 @@ function AdminChat({
                 }}
               />
             </label>
+          ) : (
+            <small className="muted">
+              📎{' '}
+              {L(
+                `${FILES_PER_ORDER.out} ta fayl — yangisini yuklash uchun keraksizini o‘chiring (🗑).`,
+                `${FILES_PER_ORDER.out} files — remove one (🗑) to upload a new one.`,
+                `${FILES_PER_ORDER.out} файлов — удалите ненужный (🗑), чтобы загрузить новый.`,
+              )}
+            </small>
+          )}
+          {(o.status === 'done' || !!o.deliveredAt) && (
+            <small className="muted">
+              🔄{' '}
+              {L(
+                'Faylni almashtirish: eskisini 🗑 bilan o‘chiring va yangisini yuklang — mijozga «Yangi fayl qo‘shildi» bildirishnomasi boradi.',
+                'To replace a file, remove the old one (🗑) and upload the new one — the client gets a “New file added” notification.',
+                'Чтобы заменить файл, удалите старый (🗑) и загрузите новый — заказчик получит уведомление «Добавлен новый файл».',
+              )}
+            </small>
           )}
           <form
             className="svc-msg-form"
