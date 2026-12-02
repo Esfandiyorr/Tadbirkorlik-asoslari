@@ -1,4 +1,4 @@
-import { test, expect, type APIRequestContext } from '@playwright/test';
+import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
 async function login(api: APIRequestContext, role: string) {
   const r = await api.post('/api/auth/demo', { data: { id: 'demo-' + role } });
   expect(r.status()).toBe(200);
@@ -409,6 +409,18 @@ test('a student logs in with «Familiya Ism» and the old password through the o
   await page.screenshot({ path: 'tests/artifacts/student-code-login.png', fullPage: true });
 });
 
+/** Ism-familiyani yozib, haqiqatan saqlanganini tekshiradi: og'ir yuklamada sahifa yangilanib, yozilgan ism
+    yo'qolib qolsa — qayta yozadi (to'liq sinovlar to'plamida bir marta shunday bo'lgan). */
+async function fillName(page: Page, first: string, last: string) {
+  await expect(async () => {
+    await page.getByLabel('Ism', { exact: true }).fill(first);
+    await page.getByLabel('Familiya').fill(last);
+    await page.waitForTimeout(150);
+    await expect(page.getByLabel('Ism', { exact: true })).toHaveValue(first, { timeout: 500 });
+    await expect(page.getByLabel('Familiya')).toHaveValue(last, { timeout: 500 });
+  }).toPass({ timeout: 15_000 });
+}
+
 test('sign-up asks «Are you a student?» and saves the chosen group in the original student system', async ({
   page,
 }) => {
@@ -448,8 +460,7 @@ test('sign-up asks «Are you a student?» and saves the chosen group in the orig
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto('/#login', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
-  await page.getByLabel('Ism', { exact: true }).fill('Aziz');
-  await page.getByLabel('Familiya').fill('Karimov');
+  await fillName(page, 'Aziz', 'Karimov');
   await page.getByRole('button', { name: 'Davom etish' }).click();
   await page.getByRole('button', { name: /Ha, talabaman/ }).click();
   await page.getByLabel('yoki o‘zingiz yozing').fill('YES-123');
@@ -502,8 +513,7 @@ test('a non-student signs up independently and can sign in to request access', a
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto('/#login', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
-  await page.getByLabel('Ism', { exact: true }).fill('Aziz');
-  await page.getByLabel('Familiya').fill('Karimov');
+  await fillName(page, 'Aziz', 'Karimov');
   await page.getByRole('button', { name: 'Davom etish' }).click();
   await expect(page.getByRole('button', { name: /Yo‘q, talaba emasman/ })).toContainText(
     'administratordan ruxsat so‘raysiz.',
