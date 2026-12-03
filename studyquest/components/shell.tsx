@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { Provider, useApp } from './provider';
 import { LiveGate, NewsBox, NewsInbox, NewsPopup } from './announcements';
+import { ServicesReadyPopup } from './services-ready';
 import { PromoBox } from './promo';
 import { Dashboard, CourseList, Badges, achievementsOf, navigate } from './dashboard';
 import { courseTotals, durationText, num, tr } from '@/lib/points';
@@ -279,6 +280,7 @@ export function StudyQuest() {
       <>
         <LiveGate />
         <NewsPopup />
+        <ServicesReadyPopup />
       </>
     );
   if (mainView === 'lesson' && user)

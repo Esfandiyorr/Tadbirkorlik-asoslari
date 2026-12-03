@@ -16043,3 +16043,58 @@ html {
   background: #1e1b4b;
   color: #e0e7ff;
 }
+/* 🎉 «Xizmatingiz tayyor bo'ldi» — natija yuborilgan buyurtma bor ekan, saytga har kirganda */
+.modal-backdrop.svc-ready-backdrop {
+  z-index: 262;
+}
+.news-pop.svc-ready-pop {
+  width: min(560px, 100%);
+  background:
+    radial-gradient(circle at 100% 0%, #fde68a70, transparent 45%) padding-box,
+    linear-gradient(155deg, #064e3b, #059669 55%, #0d9488) padding-box,
+    linear-gradient(115deg, #fbbf24, #fb7185, #c084fc, #38bdf8, #fbbf24) border-box;
+}
+.svc-ready-pop h2,
+.svc-ready-pop .news-pop-text,
+.svc-ready-pop .news-pop-hint {
+  text-align: center;
+}
+.svc-ready-pop .news-pop-text {
+  font-size: 15.5px;
+}
+.svc-ready-pop .news-pop-actions {
+  justify-content: center;
+}
+.svc-ready-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.svc-ready-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #ffffff40;
+  border-radius: 14px;
+  background: #ffffff1f;
+  font-size: 15.5px;
+}
+.svc-ready-list b {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.svc-ready-list small {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff2e;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.svc-ready-pop .news-pop-ok {
+  color: #047857;
+}

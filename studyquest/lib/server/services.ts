@@ -26,6 +26,7 @@ import {
   type FileExt,
   type OrderFile,
   type OrderMsg,
+  type ReadyOrder,
   type ServiceCard,
   type ServiceOrder,
   type ServiceBan,
@@ -320,6 +321,29 @@ function sweep(all: All, now: number) {
     }
   }
   return patch;
+}
+
+/** 🎉 Shu foydalanuvchining tayyor ishlari: natija yuborilgan («Tayyor — tekshiring»), hali yakunlanmagan va
+    o'chirilmagan buyurtmalar. Asosiy sahifa ma'lumoti bilan keladi — faqat o'z buyurtmalari o'qiladi. */
+export async function servicesReady(a: Actor): Promise<ReadyOrder[]> {
+  const mine = (await siteGet<Record<string, Stored>>('serviceOrders/' + keyOf(a.id))) || {};
+  return Object.entries(mine)
+    .filter(
+      ([id, s]) =>
+        ID.test(id) &&
+        !!s?.kind &&
+        s.uid === a.id &&
+        !isProduct(s.kind) &&
+        statusOf(s) === 'review',
+    )
+    .map(([id, s]) => ({
+      id,
+      title: String(s.title || '').slice(0, 160),
+      kind: s.kind,
+      at: s.deliveredAt || s.upd || s.at,
+      ...(s.payOk ? { paid: true as const } : {}),
+    }))
+    .sort((x, y) => y.at - x.at);
 }
 
 /** Foydalanuvchi (yoki mehmon): katalog, ko'rsatkichlar va o'z buyurtmalari. */

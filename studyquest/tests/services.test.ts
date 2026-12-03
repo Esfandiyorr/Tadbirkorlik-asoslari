@@ -9,6 +9,7 @@ import {
   saveServiceChunk,
   serviceChunk,
   servicesAdmin,
+  servicesReady,
   servicesShown,
   servicesView,
 } from '../lib/server/services';
@@ -475,4 +476,33 @@ it('charges a trial order once at delivery and requires confirmed payment before
   await adminServices(admin, { op: 'confirm', uk: keys.uk, id: second }, NOW + 13);
   await order(ali, NOW + 14);
   expect(await servicesView(ali, NOW + 14)).toMatchObject({ balance: 0, trial: false });
+});
+
+it('a delivered order is «ready» on every visit until the client accepts it or the administrator removes it', async () => {
+  const uk = keyOf(ali.id);
+  const id = await order(ali);
+  // hali tayyorlanmoqda — oyna chiqmaydi
+  expect(await servicesReady(ali)).toEqual([]);
+  await upload(admin, 'admin', uk, id);
+  await adminServices(admin, { op: 'status', uk, id, status: 'review' }, NOW + 1000);
+  expect(await servicesReady(ali)).toEqual([
+    { id, title: 'Marketing asoslari', kind: 'taqdimot', at: NOW + 1000 },
+  ]);
+  // boshqa foydalanuvchiga — yo'q
+  expect(await servicesReady(vali)).toEqual([]);
+  // tuzatish so'ralsa — yana tayyorlanmoqda, qayta yuborilgach yana chiqadi
+  await manageServices(ali, { op: 'revise', id, text: 'Rangini o‘zgartiring' }, NOW + 2000);
+  expect(await servicesReady(ali)).toEqual([]);
+  await adminServices(admin, { op: 'status', uk, id, status: 'review' }, NOW + 3000);
+  expect((await servicesReady(ali)).map((r) => r.id)).toEqual([id]);
+  // qabul qilindi — yakunlandi, oyna endi chiqmaydi
+  await manageServices(ali, { op: 'accept', id, rating: 5 }, NOW + 4000);
+  expect(await servicesReady(ali)).toEqual([]);
+  // administrator o'chirgan buyurtma ham chiqmaydi
+  const second = await order(ali, NOW + 5000);
+  await upload(admin, 'admin', uk, second);
+  await adminServices(admin, { op: 'status', uk, id: second, status: 'review' }, NOW + 6000);
+  expect((await servicesReady(ali)).map((r) => r.id)).toEqual([second]);
+  await adminServices(admin, { op: 'remove', uk, id: second });
+  expect(await servicesReady(ali)).toEqual([]);
 });

@@ -125,6 +125,33 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   await expect(chat.locator('.svc-status')).toHaveText(/Tayyor — tekshiring/);
   await expect(chat.locator('.svc-pay')).toContainText('chek yuklaydi');
 
+  // 🎉 natija yuborildi: buyurtmachi saytga har kirganda «Xizmatingiz tayyor bo'ldi» oynasi chiqadi
+  // (yangi oyna — yangi kirish; bitta kirishda bir marta)
+  const visit = async () => {
+    const tab = await student.context().newPage();
+    await tab.goto('/#home', { waitUntil: 'domcontentloaded' });
+    await expect(tab.locator('.sidebar')).toBeVisible();
+    return tab;
+  };
+  const readyPop = (tab: Page) => tab.getByRole('dialog', { name: /xizmatingiz tayyor bo‘ldi/ });
+  let tab = await visit();
+  await expect(readyPop(tab)).toContainText('Kichik biznesda marketing');
+  await expect(readyPop(tab)).toContainText('«Qabul qilish»');
+  await readyPop(tab).getByRole('button', { name: 'Keyinroq' }).click();
+  await expect(readyPop(tab)).toHaveCount(0);
+  await tab.reload({ waitUntil: 'domcontentloaded' });
+  await expect(tab.locator('.sidebar')).toBeVisible();
+  await tab.waitForTimeout(800);
+  await expect(readyPop(tab)).toHaveCount(0);
+  await tab.close();
+  tab = await visit();
+  await readyPop(tab)
+    .getByRole('button', { name: /Ishni ko‘rish/ })
+    .click();
+  await expect.poll(() => new URL(tab.url()).hash).toBe('#services/mine');
+  await expect(readyPop(tab)).toHaveCount(0);
+  await tab.close();
+
   // buyurtmachi: natija keldi → istalgan summani kartaga to'lab, chek skrinshotini yuklaydi
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(order.locator('.svc-status')).toHaveText(/Tayyor — tekshiring/);
@@ -201,6 +228,11 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   await order.getByRole('button', { name: /Qabul qilaman/ }).click();
   await expect(order.locator('.svc-status')).toHaveText(/Yakunlandi/);
   await expect(order.locator('.mk-paid')).toContainText('Zo‘r ish, rahmat!');
+  // yakunlandi — endi kirganda oyna chiqmaydi
+  tab = await visit();
+  await tab.waitForTimeout(800);
+  await expect(readyPop(tab)).toHaveCount(0);
+  await tab.close();
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page
     .locator('.svc-admin-tools')

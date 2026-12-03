@@ -534,6 +534,9 @@ export type ServiceBan = {
   account?: boolean;
   title?: string;
 };
+/** 🎉 Natijasi yuborilgan, hali yakunlanmagan buyurtma: saytga har kirganda «Xizmatingiz tayyor» oynasi chiqadi
+    (mijoz qabul qilguncha yoki administrator buyurtmani o'chirguncha). */
+export type ReadyOrder = { id: string; title: string; kind: string; at: number; paid?: true };
 export type ServicesView = {
   trial: boolean;
   balance?: number;

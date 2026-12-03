@@ -95,7 +95,7 @@ import {
   setPremiumLook,
   setPremiumMark,
 } from '@/lib/server/premium';
-import { servicesShown } from '@/lib/server/services';
+import { servicesReady, servicesShown } from '@/lib/server/services';
 import {
   appAdmin,
   cancelDeletion,
@@ -684,6 +684,9 @@ export async function GET(req: NextRequest) {
     (state as { paid?: unknown }).paid = await paidView(a).catch(() => ({}));
     // 💼 pullik xizmatlar vaqtincha yopiq bo'lsa — menyuda ko'rinmaydi
     (state as { servicesShown?: boolean }).servicesShown = await servicesShown().catch(() => false);
+    // 🎉 tayyor ishlar (natija yuborilgan, yakunlanmagan) — saytga har kirganda oyna chiqadi
+    const ready = await servicesReady(a).catch(() => []);
+    if (ready.length) (state as { servicesReady?: unknown }).servicesReady = ready;
     return NextResponse.json({
       ...state,
       mode,
