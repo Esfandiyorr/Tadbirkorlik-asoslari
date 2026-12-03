@@ -121,9 +121,9 @@ function Plan({ data, busy, act, reload }: Props & { reload: () => Promise<void>
     if (
       !window.confirm(
         L(
-          `${khHM(g.start)} dagi jonli test bekor qilinib, o‘rniga jamoaviy poyga qo‘yilsinmi?\n\nPoyga o‘sha vaqtda o‘zi boshlanadi; kirganlar 2–5 kishilik jamoalarga avtomatik bo‘linadi.`,
-          `Cancel the ${khHM(g.start)} live quiz and put a team race instead?\n\nThe race starts by itself at that time; players are split into teams of 2–5.`,
-          `Отменить живой тест в ${khHM(g.start)} и поставить командную гонку?\n\nГонка начнётся сама; игроки делятся на команды по 2–5.`,
+          `${khHM(g.start)} dagi jonli test bekor qilinib, o‘rniga jamoaviy poyga qo‘yilsinmi?\n\nPoyga o‘sha vaqtda o‘zi boshlanadi; kirganlar 2–5 kishilik jamoalarga avtomatik bo‘linadi. Boshlanguncha /poyga sahifasida «🙋 Ixtiyoriy»ni tanlasangiz — talabalar jamoani o‘zi tanlaydi yoki «Aralash»ni bosadi.`,
+          `Cancel the ${khHM(g.start)} live quiz and put a team race instead?\n\nThe race starts by itself at that time; players are split into teams of 2–5. Before it starts you can pick “🙋 Optional” on the /poyga page — students then choose a team or “Mixed”.`,
+          `Отменить живой тест в ${khHM(g.start)} и поставить командную гонку?\n\nГонка начнётся сама; игроки делятся на команды по 2–5. До старта на странице /poyga можно выбрать «🙋 По желанию» — студенты сами выберут команду или «Вперемешку».`,
         ),
       )
     )

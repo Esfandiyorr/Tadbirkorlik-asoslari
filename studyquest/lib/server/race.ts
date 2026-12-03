@@ -10,7 +10,9 @@ import { siteGet, siteTransaction, siteUpdate } from './site-content';
    • avtomatik jamoalar (odatiy): talaba ismini yozib qo'shiladi; poyga boshlanganda server hammani tasodifiy
      jamoalarga bo'ladi — har jamoada kamida 2, ko'pi bilan 5 kishi, jamoalar soni odam soniga qarab (4 kishidan
      kam bo'lsa — bitta jamoa). Kech qolgan eng kichik jamoaga qo'shiladi (hamma jamoa 5 kishilik bo'lsa — yangi jamoa).
-   • o'zlari tanlaydi: ikki jamoa (Yashil va Binafsha), talaba kirganda o'zi tanlaydi.
+   • ixtiyoriy: o'qituvchi 2–6 ta jamoa belgilaydi; talaba kirganda jamoani o'zi tanlaydi yoki «🎲 Aralash»ni
+     bosadi — aralashni tanlaganlar boshlanishda eng kichik jamoalarga teng taqsimlanadi (kech kelgani ham).
+     Kutish xonasida o'qituvchi rejimni almashtira oladi (rejalashtirilgan poygada ham).
    O'qituvchi «Boshlash»ni bosadi yoki o'yin rejalashtirilgan bo'lsa (jonli test o'rniga — «Poyga bilan almashtirish»)
    belgilangan vaqtda o'zi boshlanadi. Hamma bir xil savollarga javob beradi (1–10-mavzulardan aralash, har o'yinda
    yangi tanlov, variantlar ham aralashtiriladi). Javobni server tekshiradi: to'g'ri va tez javob ko'proq ball beradi.
@@ -35,6 +37,9 @@ export const RACE = {
   lobbyMs: 10 * 60000,
   teamMin: 2,
   teamMax: 5,
+  /** ixtiyoriy o'yinda jamoalar soni chegarasi (odatiy — 2) */
+  pickMin: 2,
+  pickMax: 6,
 };
 const PALETTE: [string, string][] = [
   ['Yashil jamoa', '#16a34a'],
@@ -68,6 +73,31 @@ export function teamInfo(key: string) {
 export function teamCount(n: number) {
   return n >= RACE.teamMin * 2 ? Math.max(2, Math.ceil(n / RACE.teamMax)) : 1;
 }
+/** Ixtiyoriy o'yin: «aralash» o'yinchilarni tasodifiy tartibda eng kichik jamoalarga qo'shadi (o'zi tanlaganlar
+    o'z jamoasida qoladi). counts — jamoalardagi hozirgi a'zolar soni. */
+export function fillTeams(
+  keys: string[],
+  counts: Record<string, number>,
+  ids: string[],
+  rnd: () => number = Math.random,
+) {
+  const size: Record<string, number> = Object.fromEntries(keys.map((k) => [k, counts[k] || 0]));
+  const order = [...ids];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const assign: Record<string, string> = {};
+  for (const id of order) {
+    // eng kichik jamoa; tenglarda — tasodifiy (har safar birinchi jamoa to'lib ketmasin)
+    const min = Math.min(...keys.map((k) => size[k]));
+    const low = keys.filter((k) => size[k] === min);
+    const key = low[Math.floor(rnd() * low.length)];
+    assign[id] = key;
+    size[key]++;
+  }
+  return assign;
+}
 /** O'yinchilarni tasodifiy tartibda jamoalarga navbat bilan bo'ladi (jamoalar hajmi 1 tadan ko'p farq qilmaydi). */
 export function splitTeams(ids: string[], rnd: () => number = Math.random) {
   const k = teamCount(ids.length);
@@ -98,13 +128,15 @@ type Meta = {
   winner?: string;
   doneAt?: number;
   qs: GameQ[];
-  /** avtomatik jamoalar (yo'q bo'lsa — o'zlari tanlaydi: a, b) */
+  /** avtomatik jamoalar (yo'q bo'lsa — ixtiyoriy: o'zi tanlaydi yoki «aralash») */
   auto?: boolean;
+  /** ixtiyoriy o'yinda jamoalar soni (yo'q — 2) */
+  n?: number;
   /** rejalashtirilgan boshlanish (o'zi boshlanadi) */
   plan?: number;
   /** jamoalar tartibi */
   teams?: string[];
-  /** avtomatik bo'linish: o'yinchi → jamoa */
+  /** avtomatik bo'linish: o'yinchi → jamoa (ixtiyoriy o'yinda — «aralash» tanlaganlar) */
   assign?: Record<string, string>;
   /** hech kim qo'shilmagan holda tugagan */
   empty?: boolean;
@@ -132,9 +164,17 @@ function pickQuestions(): GameQ[] {
 }
 
 const base = (id: string) => 'race/g/' + id;
+const pickCount = (g: Pick<Meta, 'n'>) =>
+  Math.min(RACE.pickMax, Math.max(RACE.pickMin, Math.round(g.n || RACE.pickMin)));
+const teamKeys = (g: Meta) =>
+  g.auto ? g.teams || [] : Array.from({ length: pickCount(g) }, (_, i) => teamKey(i));
+/** Ixtiyoriy o'yinda o'yinchining o'zi tanlagan jamoasi ('' — «aralash» yoki endi yo'q jamoa). */
+const chosen = (g: Meta & { players: Record<string, Player> }, pid: string) => {
+  const t = g.players[pid]?.t || '';
+  return !g.auto && t && teamKeys(g).includes(t) ? t : '';
+};
 const teamOf = (g: Meta & { players: Record<string, Player> }, pid: string) =>
-  (g.auto ? g.assign?.[pid] : g.players[pid]?.t) || '';
-const teamKeys = (g: Meta) => (g.auto ? g.teams || [] : ['a', 'b']);
+  (g.auto ? g.assign?.[pid] : chosen(g, pid) || g.assign?.[pid]) || '';
 
 async function load(): Promise<Game | null> {
   const id = await siteGet<string>('race/current');
@@ -152,7 +192,11 @@ async function current(now: number): Promise<Game | null> {
   if (g && g.status === 'lobby' && g.plan && now >= g.plan) return startGame(g, now, true);
   return g;
 }
-async function createGame(by: string, now: number, opts: { auto?: boolean; plan?: number } = {}) {
+async function createGame(
+  by: string,
+  now: number,
+  opts: { auto?: boolean; plan?: number; n?: number } = {},
+) {
   const old = await siteGet<string>('race/current');
   const meta: Meta = {
     id: newId(6),
@@ -160,7 +204,7 @@ async function createGame(by: string, now: number, opts: { auto?: boolean; plan?
     at: now,
     by,
     qs: pickQuestions(),
-    ...(opts.auto ? { auto: true } : {}),
+    ...(opts.auto ? { auto: true } : { n: pickCount({ n: opts.n }) }),
     ...(opts.plan ? { plan: opts.plan } : {}),
   };
   await siteUpdate({
@@ -180,21 +224,45 @@ async function startGame(g: Game, now: number, scheduled: boolean): Promise<Game
     if (!cur || cur.status !== 'lobby') return cur;
     if (!ids.length) return { ...cur, status: 'done', doneAt: now, empty: true };
     const split = cur.auto ? splitTeams(ids) : null;
+    // ixtiyoriy o'yin: «aralash» tanlaganlar eng kichik jamoalarga
+    const game = { ...cur, players: g.players };
+    const keys = teamKeys(cur);
+    const counts: Record<string, number> = {};
+    const mixed: string[] = [];
+    if (!cur.auto)
+      for (const id of ids) {
+        const t = chosen(game, id);
+        if (t) counts[t] = (counts[t] || 0) + 1;
+        else mixed.push(id);
+      }
     return {
       ...cur,
       status: 'run',
       start,
       ends: start + RACE.ms,
       ...(split ? { assign: split.assign, teams: split.teams } : {}),
+      ...(!cur.auto && mixed.length ? { assign: fillTeams(keys, counts, mixed) } : {}),
     };
   });
   return { ...g, ...(saved || {}) };
 }
-/** Avtomatik o'yin ketayotganda kelgan (yoki boshlanish paytida qolib ketgan) o'yinchi — eng kichik jamoaga;
-    hamma jamoa to'la bo'lsa — yangi jamoa. */
+/** O'yin ketayotganda kelgan (yoki boshlanish paytida qolib ketgan) jamoasiz o'yinchi — eng kichik jamoaga.
+    Avtomatik o'yinda hamma jamoa to'la bo'lsa — yangi jamoa; ixtiyoriy o'yinda jamoalar soni o'zgarmaydi. */
 async function assignLate(g: Game, pid: string): Promise<Game> {
   const saved = await siteTransaction<Meta>(base(g.id) + '/meta', (cur) => {
-    if (!cur || !cur.auto || cur.status !== 'run' || cur.assign?.[pid]) return cur;
+    if (!cur || cur.status !== 'run' || cur.assign?.[pid]) return cur;
+    if (!cur.auto) {
+      const game = { ...cur, players: g.players };
+      if (chosen(game, pid)) return cur;
+      const counts: Record<string, number> = {};
+      for (const id of Object.keys(g.players))
+        if (id !== pid && teamOf(game, id))
+          counts[teamOf(game, id)] = (counts[teamOf(game, id)] || 0) + 1;
+      return {
+        ...cur,
+        assign: { ...(cur.assign || {}), ...fillTeams(teamKeys(cur), counts, [pid]) },
+      };
+    }
     const teams = [...(cur.teams || [])];
     const size = (t: string) => Object.values(cur.assign || {}).filter((x) => x === t).length;
     let key = teams.length ? teams.reduce((m, t) => (size(t) < size(m) ? t : m), teams[0]) : '';
@@ -279,9 +347,10 @@ export async function raceView(pid: string | null, now = Date.now()) {
       auto: true,
       teams: [] as TeamStat[],
       joined: [] as { n: string; me?: true }[],
+      mixed: [] as { n: string; me?: true }[],
     };
   const player = pid ? g.players[pid] : undefined;
-  if (player && g.auto && g.status === 'run' && !g.assign?.[pid!]) g = await assignLate(g, pid!);
+  if (player && g.status === 'run' && !teamOf(g, pid!)) g = await assignLate(g, pid!);
   const mine = (pid && g.score[pid]) || { p: 0, r: 0, c: 0 };
   let question: { qi: number; q: string; a: string[]; t: number } | undefined;
   if (player && g.status === 'run' && mine.c < g.qs.length) {
@@ -304,6 +373,7 @@ export async function raceView(pid: string | null, now = Date.now()) {
     target: RACE.target,
     winner: g.winner,
     auto: !!g.auto,
+    ...(!g.auto ? { n: pickCount(g) } : {}),
     ...(g.plan ? { plan: g.plan } : {}),
     ...(g.empty ? { empty: true } : {}),
     teams: teamStats(g, pid || undefined),
@@ -311,6 +381,13 @@ export async function raceView(pid: string | null, now = Date.now()) {
     joined: Object.entries(g.players)
       .sort((x, y) => x[1].at - y[1].at)
       .map(([id, p]) => ({ n: p.n, ...(id === pid ? { me: true as const } : {}) })),
+    // ixtiyoriy o'yinda «🎲 Aralash»ni tanlab, hali jamoaga tushmaganlar
+    mixed: g.auto
+      ? []
+      : Object.entries(g.players)
+          .filter(([id]) => !teamOf(g!, id))
+          .sort((x, y) => x[1].at - y[1].at)
+          .map(([id, p]) => ({ n: p.n, ...(id === pid ? { me: true as const } : {}) })),
     me: player
       ? {
           n: player.n,
@@ -330,6 +407,7 @@ export async function raceLive(now = Date.now()) {
   if (!id) return null;
   const m = await siteGet<Meta>(base(id) + '/meta');
   if (!m?.plan || m.status === 'done') return null;
+  const n = pickCount(m);
   const start = m.status === 'run' && m.start ? m.start : m.plan;
   const end = m.status === 'run' && m.ends ? m.ends : m.plan + RACE.ms;
   if (end <= now) return null;
@@ -339,7 +417,9 @@ export async function raceLive(now = Date.now()) {
     start,
     end,
     type: 'race' as const,
-    note: 'Kirganlar avtomatik jamoalarga bo‘linadi (2–5 kishidan).',
+    note: m.auto
+      ? 'Kirganlar avtomatik jamoalarga bo‘linadi (2–5 kishidan).'
+      : `${n} ta jamoa: jamoangizni o‘zingiz tanlaysiz yoki «Aralash»ni bosasiz.`,
   };
 }
 
@@ -365,13 +445,27 @@ const input = z.discriminatedUnion('op', [
       k: z.number().int().min(0).max(9),
     })
     .strict(),
-  z.object({ op: z.literal('new'), auto: z.boolean().optional() }).strict(),
+  z
+    .object({
+      op: z.literal('new'),
+      auto: z.boolean().optional(),
+      teams: z.number().int().min(RACE.pickMin).max(RACE.pickMax).optional(),
+    })
+    .strict(),
+  // kutish xonasidagi o'yinning jamoa tuzish usuli (rejalashtirilgan poygada ham)
+  z
+    .object({
+      op: z.literal('mode'),
+      auto: z.boolean(),
+      teams: z.number().int().min(RACE.pickMin).max(RACE.pickMax).optional(),
+    })
+    .strict(),
   z.object({ op: z.literal('schedule'), start: z.number().int().positive() }).strict(),
   z.object({ op: z.literal('replaceLive'), d: z.string().regex(/^[0-9a-z-]{10,20}$/) }).strict(),
   z.object({ op: z.literal('start') }).strict(),
   z.object({ op: z.literal('stop') }).strict(),
 ]);
-export const HOST_OPS = ['new', 'schedule', 'replaceLive', 'start', 'stop'];
+export const HOST_OPS = ['new', 'mode', 'schedule', 'replaceLive', 'start', 'stop'];
 export const isHost = (a: Actor | null) => a?.role === 'teacher' || a?.role === 'admin';
 
 /** Amallar: join / answer — har kim (havola bilan); new / schedule / start / stop — o'qituvchi yoki administrator;
@@ -380,6 +474,7 @@ export async function raceAct(a: Actor | null, raw: unknown, now = Date.now()) {
   const v = input.parse(raw);
   if (
     v.op === 'new' ||
+    v.op === 'mode' ||
     v.op === 'schedule' ||
     v.op === 'replaceLive' ||
     v.op === 'start' ||
@@ -387,8 +482,23 @@ export async function raceAct(a: Actor | null, raw: unknown, now = Date.now()) {
   ) {
     check(isHost(a), 403, 'Poygani o‘qituvchi boshqaradi.');
     const by = (a!.name || a!.id).slice(0, 60);
-    if (v.op === 'new') await createGame(by, now, { auto: v.auto !== false });
-    else if (v.op === 'schedule') {
+    if (v.op === 'new') await createGame(by, now, { auto: v.auto !== false, n: v.teams });
+    else if (v.op === 'mode') {
+      const g = await current(now);
+      check(
+        g && g.status === 'lobby',
+        409,
+        'Jamoa tuzish usulini o‘yin boshlanguncha o‘zgartirish mumkin.',
+      );
+      const saved = await siteTransaction<Meta>(base(g!.id) + '/meta', (cur) => {
+        if (!cur || cur.status !== 'lobby') return cur;
+        const next = { ...cur };
+        delete next.auto;
+        delete next.n;
+        return v.auto ? { ...next, auto: true } : { ...next, n: pickCount({ n: v.teams }) };
+      });
+      check(saved?.status === 'lobby', 409, 'O‘yin boshlanib bo‘ldi.');
+    } else if (v.op === 'schedule') {
       check(v.start > now, 400, 'Boshlanish vaqti o‘tib ketgan.');
       await createGame(by, now, { auto: true, plan: v.start });
     } else if (v.op === 'replaceLive') {
@@ -428,13 +538,16 @@ export async function raceAct(a: Actor | null, raw: unknown, now = Date.now()) {
     const existing = g.players[pid];
     let t = '';
     if (!g.auto) {
-      check(v.team === 'a' || v.team === 'b', 400, 'Jamoangizni tanlang.');
+      // jamoa tanlanmasa — «🎲 Aralash»: boshlanishda (kech kelsa — darhol) eng kichik jamoaga tushadi
+      t = v.team || '';
+      check(!t || teamKeys(g).includes(t), 400, 'Bunday jamoa yo‘q — boshqasini tanlang.');
       check(
-        !existing || existing.t === v.team || g.status === 'lobby',
+        !existing || g.status === 'lobby' || (teamOf(g, pid) || '') === (t || teamOf(g, pid)),
         409,
         'O‘yin boshlangan — jamoani almashtirib bo‘lmaydi.',
       );
-      t = v.team!;
+      // o'yin ketayotganda jamoasi bor o'yinchi qayta kirsa — jamoasi saqlanadi
+      if (existing && g.status !== 'lobby') t = existing.t || '';
     }
     check(
       existing || Object.keys(g.players).length < RACE.maxPlayers,

@@ -38,7 +38,9 @@ test('auto teams: students only type a name, the start splits them into teams of
   // oldingi poyga hali ketayotgan bo'lsa «Yangi o'yin» va «To'xtatish» tasdiq so'raydi
   teacher.on('dialog', (d) => d.accept());
   await expect(teacher.getByRole('heading', { name: 'O‘qituvchi boshqaruvi' })).toBeVisible();
-  await expect(teacher.getByLabel(/Jamoalarga avtomatik bo‘lish/)).toBeChecked();
+  // 🎲 Aralash — odatiy usul (oldingi sinov kutish xonasini boshqa usulda qoldirgan bo'lsa ham)
+  await teacher.getByRole('radio', { name: /🎲 Aralash/ }).check();
+  await expect(teacher.getByRole('radio', { name: /🎲 Aralash/ })).toBeChecked();
   await teacher.getByRole('button', { name: 'Yangi o‘yin' }).click();
   await expect(teacher.locator('.race-track.is-empty')).toContainText('avtomatik tuziladi');
 
@@ -95,22 +97,75 @@ test('auto teams: students only type a name, the start splits them into teams of
   await expect(teacher.locator('.race-lane.is-winner')).toHaveCount(1);
 });
 
-test('pick mode: the teacher turns automatic teams off and students choose one of two teams', async ({
+test('optional teams: the teacher picks «Optional» with 3 teams; students choose a team or «Mixed»', async ({
   browser,
 }) => {
   const teacher = await open(browser, 'demo-teacher');
   teacher.on('dialog', (d) => d.accept());
-  await teacher.getByLabel(/Jamoalarga avtomatik bo‘lish/).uncheck();
+  await teacher.getByRole('radio', { name: /Ixtiyoriy/ }).check();
+  await teacher.getByLabel('Jamoalar soni').selectOption('3');
   await teacher.getByRole('button', { name: 'Yangi o‘yin' }).click();
-  await expect(teacher.locator('.race-lane')).toHaveCount(2);
+  await expect(teacher.locator('.race-lane')).toHaveCount(3);
+  // biri jamoani tanlaydi, ikkitasi — «🎲 Aralash»
+  const ali = await open(browser);
+  await ali.getByLabel('Ismingiz').fill('Ali');
+  await expect(ali.locator('.race-team-btn')).toHaveCount(4);
+  await ali.getByRole('button', { name: /Yashil jamoa/ }).click();
+  await expect(ali.locator('.race-lobby h2')).toContainText('Yashil jamoa');
+  const mixed: Page[] = [];
+  for (const [i, n] of ['Bek', 'Gul'].entries()) {
+    const p = await open(browser, undefined, i === 0);
+    await p.getByLabel('Ismingiz').fill(n);
+    await p.getByRole('button', { name: /Aralash/ }).click();
+    await expect(p.locator('.race-lobby h2')).toContainText('Aralash');
+    mixed.push(p);
+  }
+  expect(await mixed[0].evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    390,
+  );
+  // kutish xonasida jamoaga o'tish va qaytib aralashga
+  await mixed[1].getByRole('button', { name: 'Ko‘k jamoaga o‘tish' }).click();
+  await expect(mixed[1].locator('.race-lobby h2')).toContainText('Ko‘k jamoa');
+  await mixed[1].getByRole('button', { name: /Aralashga o‘tish/ }).click();
+  await expect(mixed[1].locator('.race-lobby h2')).toContainText('Aralash');
+  await expect(teacher.locator('.race-team-list.is-mix li')).toHaveCount(2);
+  await expect(teacher.locator('.race-host > .race-note')).toContainText('«Aralash»dagilar (2)');
+  // boshlanadi — aralashdagilar bo'sh jamoalarga: har jamoada 1 kishi
+  await teacher.getByRole('button', { name: 'Boshlash' }).click();
+  await expect(teacher.locator('.race-team-list')).toHaveCount(3);
+  for (const list of await teacher.locator('.race-team-list ol').all())
+    await expect(list.locator('li')).toHaveCount(1);
+  await expect(mixed[0].locator('.race-myteam')).toContainText(/Binafsha|Ko‘k/);
+  await expect(ali.locator('.race-myteam')).toContainText('Yashil jamoa');
+  // tozalash: keyingi sinovlar uchun aralash o'yin
+  await teacher.getByRole('radio', { name: /🎲 Aralash/ }).check();
+  await teacher.getByRole('button', { name: 'Yangi o‘yin' }).click();
+  await expect(teacher.locator('.race-track.is-empty')).toBeVisible();
+});
+
+test('the teacher switches a waiting race between «Mixed» and «Optional»; students see it at once', async ({
+  browser,
+}) => {
+  const teacher = await open(browser, 'demo-teacher');
+  teacher.on('dialog', (d) => d.accept());
+  await teacher.getByRole('radio', { name: /🎲 Aralash/ }).check();
+  await teacher.getByRole('button', { name: 'Yangi o‘yin' }).click();
   const s = await open(browser);
   await s.getByLabel('Ismingiz').fill('Ali');
-  await s.getByRole('button', { name: /Yashil jamoa/ }).click();
-  await expect(s.locator('.race-lobby h2')).toContainText('Yashil jamoa');
-  await s.getByRole('button', { name: 'Binafsha jamoaga o‘tish' }).click();
-  await expect(s.locator('.race-lobby h2')).toContainText('Binafsha jamoa');
-  // tozalash: keyingi sinovlar uchun avtomatik o'yin
-  await teacher.getByLabel(/Jamoalarga avtomatik bo‘lish/).check();
+  await s.getByRole('button', { name: /Poygaga qo‘shilish/ }).click();
+  await expect(s.locator('.race-lobby h2')).toContainText('Siz ro‘yxatdasiz');
+  // kutish xonasidagi o'yin «Ixtiyoriy» bo'ladi — talaba jamoa tanlay oladi
+  await teacher.getByRole('radio', { name: /Ixtiyoriy/ }).check();
+  await expect(teacher.locator('.race-mode small')).toContainText('darhol qo‘llanadi');
+  await expect(teacher.locator('.race-lane')).toHaveCount(2);
+  await teacher.getByLabel('Jamoalar soni').selectOption('4');
+  await expect(teacher.locator('.race-lane')).toHaveCount(4);
+  await expect(s.locator('.race-lobby h2')).toContainText('Aralash');
+  await s.getByRole('button', { name: 'To‘q sariq jamoaga o‘tish' }).click();
+  await expect(s.locator('.race-lobby h2')).toContainText('To‘q sariq jamoa');
+  // qaytadan «Aralash» — talaba yana faqat ro'yxatda
+  await teacher.getByRole('radio', { name: /🎲 Aralash/ }).check();
+  await expect(s.locator('.race-lobby h2')).toContainText('Siz ro‘yxatdasiz');
   await teacher.getByRole('button', { name: 'Yangi o‘yin' }).click();
 });
 

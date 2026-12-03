@@ -3,6 +3,7 @@ import type { Actor } from '../lib/types';
 import BANK from '../lib/race-questions.json';
 import {
   RACE,
+  fillTeams,
   pointsFor,
   raceAct,
   raceLive,
@@ -63,6 +64,17 @@ it('gives more points for faster right answers and none for wrong ones', () => {
   expect(pointsFor(true, 9000)).toBe(8);
   expect(pointsFor(true, 60000)).toBe(4);
   expect(pointsFor(false, 500)).toBe(0);
+});
+
+it('puts «mixed» players into the smallest teams and keeps the chosen ones', () => {
+  const assign = fillTeams(['a', 'b', 'c'], { a: 3, b: 1 }, ['x', 'y', 'z', 'w']);
+  const size = { a: 3, b: 1, c: 0 } as Record<string, number>;
+  for (const k of Object.values(assign)) size[k]++;
+  expect(Object.keys(assign).sort()).toEqual(['w', 'x', 'y', 'z']);
+  expect(Object.values(assign)).not.toContain('a');
+  // b va c teng to'ladi (qaysi biri 3 bo'lishi — tasodifiy)
+  expect(size.a).toBe(3);
+  expect([size.b, size.c].sort()).toEqual([2, 3]);
 });
 
 it('splits players into teams of 2 to 5 depending on how many joined', () => {
@@ -146,7 +158,8 @@ describe('race game', () => {
   it('pick mode: two teams chosen by the students, switching only in the lobby', async () => {
     const t0 = 1_800_000_000_000;
     await raceAct(teacher, { op: 'new', auto: false }, t0);
-    await expect(raceAct(null, { op: 'join', name: 'Ali' }, t0)).rejects.toMatchObject({
+    // odatiy — 2 ta jamoa: uchinchisi yo'q
+    await expect(raceAct(null, { op: 'join', name: 'Ali', team: 'c' }, t0)).rejects.toMatchObject({
       status: 400,
     });
     const ali = await raceAct(null, { op: 'join', name: 'Ali', team: 'a' }, t0);
@@ -201,6 +214,81 @@ describe('race game', () => {
     ).rejects.toMatchObject({ status: 409 });
     await raceAct(teacher, { op: 'new' }, t0 + 9100);
     expect(await siteGet(`race/g/${gid}`)).toBeNull();
+  });
+
+  it('optional teams: students pick one of N teams or «mixed»; mixed ones fill the smallest teams', async () => {
+    const t0 = 1_800_000_000_000;
+    await raceAct(teacher, { op: 'new', auto: false, teams: 3 }, t0);
+    const pick = async (name: string, team?: string) =>
+      (await raceAct(null, { op: 'join', name, ...(team ? { team } : {}) }, t0)).pid!;
+    const ali = await pick('Ali', 'a');
+    await pick('Vali', 'a');
+    await pick('Gul', 'b');
+    const mixed = [await pick('Bek'), await pick('Dil'), await pick('Eli')];
+    const lobby = await raceView(mixed[0], t0 + 10);
+    expect(lobby).toMatchObject({ status: 'lobby', auto: false, n: 3 });
+    expect(lobby.teams.map((t) => [t.key, t.members.length])).toEqual([
+      ['a', 2],
+      ['b', 1],
+      ['c', 0],
+    ]);
+    expect(lobby.mixed).toEqual([{ n: 'Bek', me: true }, { n: 'Dil' }, { n: 'Eli' }]);
+    expect(me(lobby)!.t).toBe('');
+    // kutish xonasida aralashdan jamoaga va qaytib o'tish mumkin
+    await raceAct(null, { op: 'join', name: 'Bek', team: 'c', pid: mixed[0] }, t0 + 20);
+    await raceAct(null, { op: 'join', name: 'Bek', pid: mixed[0] }, t0 + 30);
+    expect((await raceView(null, t0 + 40)).mixed).toHaveLength(3);
+    // boshlanadi: aralashdagilar eng kichik jamoalarga — hammasi 2 kishidan
+    const started = await raceAct(teacher, { op: 'start' }, t0 + 1000);
+    expect(started.view.teams.map((t) => t.members.length)).toEqual([2, 2, 2]);
+    expect(started.view.mixed).toEqual([]);
+    expect(me(await raceView(ali, t0 + 1100))!.t).toBe('a');
+    const bek = me(await raceView(mixed[0], t0 + 1100))!;
+    expect(bek.t).toMatch(/^[bc]$/);
+    expect(bek.question).toBeTruthy();
+    // o'yin ketayotganda jamoani almashtirib bo'lmaydi, qayta kirsa — jamoasi saqlanadi
+    const other = bek.t === 'b' ? 'c' : 'b';
+    await expect(
+      raceAct(null, { op: 'join', name: 'Bek', team: other, pid: mixed[0] }, t0 + 1200),
+    ).rejects.toMatchObject({ status: 409 });
+    const back = await raceAct(null, { op: 'join', name: 'Bek', pid: mixed[0] }, t0 + 1300);
+    expect(me(back.view)!.t).toBe(bek.t);
+    // kech kelgan: tanlagani — o'sha jamoaga, aralash — eng kichik jamoaga (jamoalar soni o'zgarmaydi)
+    const late = await raceAct(null, { op: 'join', name: 'Kech', team: 'a' }, t0 + 2000);
+    expect(me(late.view)!.t).toBe('a');
+    const late2 = await raceAct(null, { op: 'join', name: 'Kech 2' }, t0 + 2100);
+    expect(me(late2.view)!.t).toMatch(/^[bc]$/);
+    expect(late2.view.teams).toHaveLength(3);
+  });
+
+  it('the teacher changes how teams are made while the race waits (also a scheduled one)', async () => {
+    const t0 = 1_800_000_000_000;
+    const start = t0 + 30 * 60000;
+    await raceAct(teacher, { op: 'schedule', start }, t0);
+    expect(await raceLive(t0)).toMatchObject({ note: expect.stringContaining('avtomatik') });
+    await raceAct(null, { op: 'join', name: 'Ali' }, t0 + 1);
+    // faqat o'qituvchi
+    await expect(raceAct(student, { op: 'mode', auto: false, teams: 4 }, t0)).rejects.toMatchObject(
+      { status: 403 },
+    );
+    const changed = await raceAct(teacher, { op: 'mode', auto: false, teams: 4 }, t0 + 2);
+    expect(changed.view).toMatchObject({ status: 'lobby', auto: false, n: 4, plan: start });
+    expect(changed.view.teams).toHaveLength(4);
+    // avval kirganlar — «aralash»da
+    expect(changed.view.mixed).toEqual([{ n: 'Ali' }]);
+    expect(await raceLive(t0)).toMatchObject({
+      note: '4 ta jamoa: jamoangizni o‘zingiz tanlaysiz yoki «Aralash»ni bosasiz.',
+    });
+    // qaytadan avtomatikka
+    expect((await raceAct(teacher, { op: 'mode', auto: true }, t0 + 3)).view).toMatchObject({
+      auto: true,
+      teams: [],
+    });
+    // boshlangach — o'zgartirib bo'lmaydi
+    await raceAct(teacher, { op: 'start' }, t0 + 4);
+    await expect(raceAct(teacher, { op: 'mode', auto: false }, t0 + 5)).rejects.toMatchObject({
+      status: 409,
+    });
   });
 
   it('a scheduled race starts by itself at its time and ends on time; with nobody it closes', async () => {

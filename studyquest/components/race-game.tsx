@@ -4,8 +4,10 @@ import { useApp } from './provider';
 import type { RaceView, TeamStat } from '@/lib/server/race';
 
 /* 🏁 Jamoaviy poyga sahifasi (/poyga). Tepada har jamoaning mashinasi: faol a'zolarining o'rtacha bali bilan marraga
-   qarab yuradi. Avtomatik o'yinda talaba faqat ismini yozadi — poyga boshlanganda server hammani 2–5 kishilik
-   jamoalarga bo'ladi; «o'zlari tanlaydi» o'yinida ikki jamoadan birini tanlaydi. O'qituvchi «Boshlash»ni bosadi yoki
+   qarab yuradi. «🎲 Aralash» o'yinida talaba faqat ismini yozadi — poyga boshlanganda server hammani 2–5 kishilik
+   jamoalarga bo'ladi; «🙋 Ixtiyoriy» o'yinda (2–6 jamoa) jamoani o'zi tanlaydi yoki «Aralash»ni bosadi — ular
+   boshlanishda eng kichik jamoalarga teng taqsimlanadi. Jamoa tuzish usulini o'qituvchi kutish xonasida ham
+   almashtira oladi (rejalashtirilgan poygada ham). O'qituvchi «Boshlash»ni bosadi yoki
    rejalashtirilgan poyga (jonli test o'rnida) vaqti kelganda o'zi boshlanadi. Savollar chiqadi: to'g'ri va tez
    javob — ko'proq ball. O'qituvchi/administrator boshqaruv tugmalarini ko'radi. O'yinchi kaliti (pid) brauzerda
    saqlanadi: sahifa yangilansa ham o'yin davom etadi. */
@@ -51,11 +53,8 @@ const hm = (t: number) =>
     minute: '2-digit',
   }).format(t);
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
-/** «o'zlari tanlaydi» o'yinining ikki jamoasi (server: teamInfo('a'|'b')) */
-const PICK = [
-  { key: 'a', name: 'Yashil jamoa', color: '#16a34a' },
-  { key: 'b', name: 'Binafsha jamoa', color: '#7c3aed' },
-];
+/** ixtiyoriy o'yinda jamoalar soni tanlovi (server: RACE.pickMin…pickMax) */
+const TEAM_COUNTS = [2, 3, 4, 5, 6];
 const meOf = (v: RaceView | null) => (v && 'me' in v ? v.me : undefined);
 
 function Car({ color, moving }: { color: string; moving: boolean }) {
@@ -86,11 +85,7 @@ function Track({ view, myTeam }: { view: RaceView; myTeam?: string }) {
   const running = view.status === 'run';
   const winner = 'winner' in view ? view.winner : undefined;
   // avtomatik o'yinda jamoalar boshlanganda tuziladi — ungacha bo'sh yo'l
-  const lanes: TeamStat[] = view.teams.length
-    ? view.teams
-    : view.auto
-      ? []
-      : PICK.map((p) => ({ ...p, members: [], active: 0, avg: 0, progress: 0 }));
+  const lanes: TeamStat[] = view.teams;
   if (!lanes.length)
     return (
       <section className="race-track is-empty" aria-label="Poyga yo‘li">
@@ -148,6 +143,8 @@ export function RaceGame() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [autoTeams, setAutoTeams] = useState(true);
+  /** ixtiyoriy o'yinda jamoalar soni */
+  const [teamsN, setTeamsN] = useState(2);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   /** javobdan keyin bir lahza eski savol (rangli) ko'rinib turadi */
   const [held, setHeld] = useState<Shown | null>(null);
@@ -216,6 +213,14 @@ export function RaceGame() {
     return () => clearInterval(t);
   }, [status, plan]);
   useEffect(() => () => void (holdTimer.current && clearTimeout(holdTimer.current)), []);
+  // o'qituvchi tanlovi kutish xonasidagi o'yinga mos turadi
+  const lobbyAuto = view?.status === 'lobby' ? view.auto : undefined;
+  const lobbyN = view?.status === 'lobby' && 'n' in view ? view.n : undefined;
+  useEffect(() => {
+    if (lobbyAuto === undefined) return;
+    setAutoTeams(lobbyAuto);
+    if (lobbyN) setTeamsN(lobbyN);
+  }, [lobbyAuto, lobbyN]);
 
   const post = async (body: object, asHost = false) => {
     const init = {
@@ -282,6 +287,22 @@ export function RaceGame() {
     }
   };
 
+  /** Jamoa tuzish usuli: kutish xonasidagi o'yinga darhol qo'llanadi, aks holda — keyingi «Yangi o'yin» uchun. */
+  const changeMode = async (auto: boolean, n: number) => {
+    setAutoTeams(auto);
+    setTeamsN(n);
+    if (view?.status !== 'lobby') return;
+    setBusy(true);
+    setErr('');
+    try {
+      const v = await post({ op: 'mode', auto, ...(auto ? {} : { teams: n }) }, true);
+      accept(v.view);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Xatolik');
+    } finally {
+      setBusy(false);
+    }
+  };
   const hostOp = async (op: 'new' | 'start' | 'stop') => {
     if (
       op === 'new' &&
@@ -294,7 +315,10 @@ export function RaceGame() {
     setBusy(true);
     setErr('');
     try {
-      const v = await post(op === 'new' ? { op, auto: autoTeams } : { op }, true);
+      const v = await post(
+        op === 'new' ? { op, auto: autoTeams, ...(autoTeams ? {} : { teams: teamsN }) } : { op },
+        true,
+      );
       accept(v.view);
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Xatolik');
@@ -308,6 +332,8 @@ export function RaceGame() {
   const teams = view?.teams || [];
   const auto = view?.auto ?? true;
   const joined = view?.joined || [];
+  const mixed = view?.mixed || [];
+  const viewN = view && 'n' in view ? view.n : undefined;
   const left = view?.status === 'run' && 'ends' in view && view.ends ? view.ends - now : 0;
   const toStart = view?.status === 'lobby' && plan ? plan - now : 0;
   const q = held || me?.question;
@@ -333,17 +359,51 @@ export function RaceGame() {
             Havolani nusxalash
           </button>
         </div>
-        <label className="race-auto">
-          <input
-            type="checkbox"
-            checked={autoTeams}
-            onChange={(e) => setAutoTeams(e.target.checked)}
-          />
-          <span>
-            Jamoalarga avtomatik bo‘lish (har jamoada 2–5 kishi; o‘chirilsa — talabalar 2 jamoadan
-            birini o‘zi tanlaydi)
-          </span>
-        </label>
+        <fieldset className="race-mode" disabled={busy}>
+          <legend>Jamoa tuzish</legend>
+          <div className="race-mode-opts">
+            <label className={autoTeams ? 'is-on' : ''}>
+              <input
+                type="radio"
+                name="race-mode"
+                checked={autoTeams}
+                onChange={() => void changeMode(true, teamsN)}
+              />
+              <b>🎲 Aralash</b>
+              <span>Hamma avtomatik 2–5 kishilik jamoalarga bo‘linadi</span>
+            </label>
+            <label className={!autoTeams ? 'is-on' : ''}>
+              <input
+                type="radio"
+                name="race-mode"
+                checked={!autoTeams}
+                onChange={() => void changeMode(false, teamsN)}
+              />
+              <b>🙋 Ixtiyoriy</b>
+              <span>Talaba jamoani o‘zi tanlaydi yoki «Aralash»ni bosadi</span>
+            </label>
+          </div>
+          {!autoTeams && (
+            <label className="race-count">
+              Jamoalar soni
+              <select
+                value={teamsN}
+                onChange={(e) => void changeMode(false, Number(e.target.value))}
+              >
+                {TEAM_COUNTS.map((n) => (
+                  <option key={n} value={n}>
+                    {n} ta
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <small>
+            {view.status === 'lobby'
+              ? 'Kutish xonasidagi o‘yinga darhol qo‘llanadi.'
+              : '«Yangi o‘yin» shu usulda ochiladi.'}
+          </small>
+        </fieldset>
         <div className="race-host-actions">
           <button className="race-btn" disabled={busy} onClick={() => hostOp('new')}>
             Yangi o‘yin
@@ -371,7 +431,9 @@ export function RaceGame() {
                 (plan
                   ? `Poyga ${hm(plan)} da o‘zi boshlanadi (jonli test o‘rnida).`
                   : 'Hamma kirgach «Boshlash»ni bosing.') +
-                (auto ? ' Boshlanganda jamoalarga avtomatik bo‘linadi.' : '')
+                (auto
+                  ? ' Boshlanganda jamoalarga avtomatik bo‘linadi.'
+                  : ` ${viewN} ta jamoa: talabalar o‘zi tanlaydi, «Aralash»dagilar (${mixed.length}) boshlanishda teng taqsimlanadi.`)
               : view.status === 'run'
                 ? `Poyga ketyapti · ${teams.length} ta jamoa · ${view.total} ta savol · marra — o‘rtacha ${view.target} ball.`
                 : 'empty' in view && view.empty
@@ -406,7 +468,7 @@ export function RaceGame() {
         <p>
           {auto
             ? 'Ismingizni yozib qo‘shiling. Poyga boshlanganda hamma 2–5 kishilik jamoalarga avtomatik bo‘linadi. Eng tez va to‘g‘ri javob bergan jamoa yutadi!'
-            : 'Ismingizni yozing va jamoangizni tanlang. Eng tez va to‘g‘ri javob bergan jamoa yutadi!'}
+            : 'Ismingizni yozing va jamoangizni tanlang — yoki «🎲 Aralash»ni bosing, o‘zimiz jamoaga qo‘shamiz. Eng tez va to‘g‘ri javob bergan jamoa yutadi!'}
         </p>
         {plan && view.status === 'lobby' && (
           <p className="race-plan">
@@ -429,7 +491,7 @@ export function RaceGame() {
           </button>
         ) : (
           <div className="race-team-pick">
-            {PICK.map((t) => (
+            {teams.map((t) => (
               <button
                 key={t.key}
                 className="race-team-btn"
@@ -439,9 +501,16 @@ export function RaceGame() {
               >
                 <Car color={t.color} moving={false} />
                 <b>{t.name}</b>
-                <span>{teams.find((x) => x.key === t.key)?.members.length || 0} kishi</span>
+                <span>{t.members.length} kishi</span>
               </button>
             ))}
+            <button className="race-team-btn is-mix" disabled={busy} onClick={() => join()}>
+              <i className="race-dice" aria-hidden>
+                🎲
+              </i>
+              <b>Aralash</b>
+              <span>istalgan jamoaga · {mixed.length} kishi</span>
+            </button>
           </div>
         )}
         {view.status === 'run' && (
@@ -469,25 +538,43 @@ export function RaceGame() {
       </div>
     ) : (
       <div className="race-card race-lobby">
-        <h2>
-          Siz <span style={{ color: me.team?.color }}>{me.team?.name}</span>dasiz
-        </h2>
-        <p>O‘qituvchi poygani boshlashini kuting. Savollar shu yerda o‘zi chiqadi.</p>
+        {me.t ? (
+          <h2>
+            Siz <span style={{ color: me.team?.color }}>{me.team?.name}</span>dasiz
+          </h2>
+        ) : (
+          <h2>Siz «🎲 Aralash»dasiz</h2>
+        )}
+        <p>
+          {me.t
+            ? 'O‘qituvchi poygani boshlashini kuting. Savollar shu yerda o‘zi chiqadi.'
+            : 'Poyga boshlanganda eng kichik jamoaga qo‘shilasiz. Xohlasangiz, hozir jamoa tanlang.'}
+        </p>
         <ul className="race-rules">
           <li>Savollar 1–10-mavzulardan, aralash tartibda.</li>
           <li>To‘g‘ri javob — 4 dan 10 gacha ball: qancha tez bo‘lsa, shuncha ko‘p.</li>
           <li>Jamoa mashinasi a’zolarining o‘rtacha bali bilan yuradi.</li>
         </ul>
-        {PICK.filter((t) => t.key !== me.t).map((t) => (
-          <button
-            key={t.key}
-            className="race-btn ghost"
-            disabled={busy}
-            onClick={() => join(t.key)}
-          >
-            {t.name}ga o‘tish
-          </button>
-        ))}
+        <div className="race-switch">
+          {teams
+            .filter((t) => t.key !== me.t)
+            .map((t) => (
+              <button
+                key={t.key}
+                className="race-btn ghost"
+                style={{ ['--team' as string]: t.color }}
+                disabled={busy}
+                onClick={() => join(t.key)}
+              >
+                {t.name}ga o‘tish
+              </button>
+            ))}
+          {me.t && (
+            <button className="race-btn ghost" disabled={busy} onClick={() => join()}>
+              🎲 Aralashga o‘tish
+            </button>
+          )}
+        </div>
         <Teams view={view} />
       </div>
     );
@@ -605,11 +692,8 @@ function Joined({ list }: { list: { n: string; me?: true }[] }) {
 }
 
 function Teams({ view }: { view: RaceView }) {
-  const teams = view.teams.length
-    ? view.teams
-    : view.auto
-      ? []
-      : PICK.map((p) => ({ ...p, members: [], active: 0, avg: 0, progress: 0 }));
+  const teams = view.teams;
+  const mixed = view.status === 'lobby' ? view.mixed || [] : [];
   if (!teams.length) return null;
   return (
     <div className="race-teams">
@@ -632,6 +716,24 @@ function Teams({ view }: { view: RaceView }) {
           )}
         </div>
       ))}
+      {!view.auto && view.status === 'lobby' && (
+        <div className="race-team-list is-mix">
+          <h3>
+            🎲 Aralash <span>{mixed.length}</span>
+          </h3>
+          {mixed.length ? (
+            <ol>
+              {mixed.slice(0, 40).map((m, i) => (
+                <li key={i} className={m.me ? 'is-me' : ''}>
+                  <span>{m.n}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="race-note race-empty">Hali hech kim yo‘q</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

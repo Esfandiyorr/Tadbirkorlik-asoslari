@@ -223,11 +223,12 @@
 }
 .race-team-pick {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 12px;
 }
 .race-team-btn {
   display: grid;
+  align-content: start;
   justify-items: center;
   gap: 4px;
   padding: 14px 10px;
@@ -386,7 +387,7 @@
 /* jamoalar ro'yxati */
 .race-teams {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
   margin-top: 16px;
 }
@@ -554,19 +555,102 @@
   text-align: center;
   padding: 0 28px 0 12px;
 }
-.race-auto {
-  display: flex;
+/* o'qituvchi: jamoa tuzish usuli — 🎲 Aralash yoki 🙋 Ixtiyoriy (2–6 jamoa) */
+.race-mode {
+  display: grid;
   gap: 10px;
-  align-items: flex-start;
   margin: 12px 0 0;
-  font-size: 0.9rem;
-  font-weight: 600;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
-.race-auto input {
-  margin-top: 3px;
+.race-mode legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 800;
+}
+.race-mode-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.race-mode-opts label {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px 12px 40px;
+  border: 2px solid var(--race-line);
+  border-radius: 14px;
+  background: var(--race-bg);
+  cursor: pointer;
+}
+.race-mode-opts label.is-on {
+  border-color: #7c3aed;
+  background: color-mix(in srgb, #7c3aed 9%, var(--race-card));
+}
+.race-mode-opts input {
+  position: absolute;
+  top: 14px;
+  left: 13px;
   width: 18px;
   height: 18px;
-  accent-color: #16a34a;
+  margin: 0;
+  accent-color: #7c3aed;
+}
+.race-mode-opts b {
+  font-size: 1rem;
+}
+.race-mode-opts span,
+.race-mode small {
+  color: var(--race-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.race-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.race-count select {
+  padding: 8px 12px;
+  border: 2px solid var(--race-line);
+  border-radius: 12px;
+  background: var(--race-bg);
+  color: inherit;
+  font: inherit;
+}
+.race-mode:disabled {
+  opacity: 0.7;
+}
+/* talaba: «🎲 Aralash» — istalgan jamoaga */
+.race-team-btn.is-mix {
+  --team: #64748b;
+  border-style: dashed;
+}
+.race-dice {
+  font-size: 34px;
+  font-style: normal;
+  line-height: 44px;
+}
+.race-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+.race-switch .race-btn.ghost[style] {
+  color: var(--team);
+  border-color: color-mix(in srgb, var(--team) 45%, transparent);
+}
+.race-team-list.is-mix {
+  --team: #64748b;
+  border-top-style: dashed;
+}
+@media (max-width: 560px) {
+  .race-mode-opts {
+    grid-template-columns: 1fr;
+  }
 }
 .race-join-btn {
   width: 100%;
