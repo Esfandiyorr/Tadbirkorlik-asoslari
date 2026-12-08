@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, KeyRound, Search, X } from 'lucide-react';
 import { useApp } from '../provider';
-import { navigate } from '../dashboard';
+import { adminChatPath, navigate } from '../dashboard';
 import { SiteVisual } from '../site-content';
 import { ArenaOnline, type ArenaMe } from '../arena-online';
 import {
@@ -359,7 +359,7 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
             )}
           </p>
         </div>
-        <a className="edu-pill dark" href={app?.user ? '#chat' : '#login'}>
+        <a className="edu-pill dark" href={app?.user ? '#' + adminChatPath(app) : '#login'}>
           {L('Taklif yozish', 'Send a suggestion', 'Написать')} <ArrowRight size={16} />
         </a>
       </section>

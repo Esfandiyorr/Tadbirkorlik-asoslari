@@ -14,7 +14,8 @@ import {
   Clock3,
   Target,
   Gamepad2,
-  MessageSquare,
+  Inbox,
+  Send,
   Award,
   BookOpenCheck,
   BriefcaseBusiness,
@@ -38,6 +39,7 @@ import { Leaderboard } from './leaderboard';
 import { CourseGate, PaidCourseGate } from './course-gate';
 import { CourseLessons } from './course-lessons';
 import { ExamPrep } from './exam';
+import { SupportChat, SupportInbox } from './support-chat';
 import { PointsRing, PointsBreakdown } from './points-ui';
 import { t } from '@/lib/i18n';
 import { isPlayApp } from '@/lib/play-app';
@@ -48,6 +50,12 @@ import type { Feature } from '@/lib/student-limits';
 export const navigate = (view: string) => {
   location.hash = view;
 };
+/** ✉️ «Adminga xabar» — asosiy fan ichidagi bo'lim (#course/<id>/xabar). Eski #chat havolalari ham shu yerga keladi. */
+export const ADMIN_TAB = 'xabar';
+export function adminChatPath(d: Pick<Data, 'courses'> | null | undefined) {
+  const c = d?.courses.find((x) => !x.extra) || d?.courses[0];
+  return c ? 'course/' + c.id + '/' + ADMIN_TAB : 'courses';
+}
 export function ProgressBar({ value }: { value: number }) {
   return (
     <div
@@ -113,9 +121,9 @@ export function Dashboard() {
   return <LearnerHome key={data?.user?.id || legacy?.id} />;
 }
 
-/** Bosh sahifadagi bo'lim kartalari: Kurslar, O'yinlar, Kitoblar, Pullik xizmatlar, Chat — nomi, bitta ikonka va
+/** Bosh sahifadagi bo'lim kartalari: Kurslar, O'yinlar, Kitoblar, Pullik xizmatlar — nomi, bitta ikonka va
     amal. Administrator «Sayt rasmlari»da ikonka o'rniga rasm qo'yishi mumkin (SiteVisual). */
-function QuickLinks({ chat }: { chat: boolean }) {
+function QuickLinks() {
   const { lang, data } = useApp();
   // 💼 Play Market ilovasida pullik xizmatlar ko'rsatilmaydi (lib/play-app.ts)
   const [play, setPlay] = useState(false);
@@ -188,19 +196,6 @@ function QuickLinks({ chat }: { chat: boolean }) {
           },
         ]
       : []),
-    ...(chat
-      ? [
-          {
-            id: 'chat',
-            icon: MessageSquare,
-            emoji: '💬',
-            name: L('Chat', 'Chat', 'Чат'),
-            hint: L('Guruhdoshlar bilan', 'With classmates', 'С одногруппниками'),
-            go: L('Yozish', 'Write', 'Написать'),
-            extra: true,
-          },
-        ]
-      : []),
   ];
   // 🎚 guruh yoki talabaga yopilgan bo'limlar bosh sahifada ham ko'rinmaydi
   const shut = data?.user?.closed || [];
@@ -209,7 +204,6 @@ function QuickLinks({ chat }: { chat: boolean }) {
     arena: 'arena',
     library: 'library',
     services: 'services',
-    chat: 'chat',
   };
   return (
     <nav className="quick-links home-sections" aria-label={L('Bo‘limlar', 'Sections', 'Разделы')}>
@@ -257,7 +251,6 @@ function LearnerHome() {
       : hour < 18
         ? tr(lang, 'Xayrli kun', 'Good afternoon', 'Добрый день')
         : tr(lang, 'Xayrli kech', 'Good evening', 'Добрый вечер');
-  const chat = staff || university;
   return (
     <>
       <HomeBanner
@@ -270,7 +263,7 @@ function LearnerHome() {
       />
       <div className="dashboard-grid">
         <div className="dashboard-main">
-          <QuickLinks chat={chat} />
+          <QuickLinks />
           {/* 💎 telefonda obuna taklifi shu yerda (kompyuterda — chap menyuda) */}
           <PremiumSideCard className="is-home" />
           <PushInvite />
@@ -488,10 +481,12 @@ function LearnerHome() {
                   {t(lang, 'badges')}
                 </button>
               )}
-              {(staff || university) && !u?.closed?.includes('chat') && (
-                <button onClick={() => navigate('chat')}>
-                  <MessageSquare size={18} />
-                  {tr(lang, 'Chat', 'Chat', 'Чат')}
+              {!u?.closed?.includes('chat') && (
+                <button onClick={() => navigate(adminChatPath(d))}>
+                  {staff ? <Inbox size={18} /> : <Send size={18} />}
+                  {staff
+                    ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие')
+                    : tr(lang, 'Adminga xabar', 'Message the admin', 'Написать админу')}
                 </button>
               )}
             </div>
@@ -715,7 +710,8 @@ export function CourseList({
 }: {
   search?: string;
   courseId?: string;
-  /** kurs ichidagi bo'lim: (bo'sh) — mavzular, 'ranking' — reyting, 'exam' — yakuniy testga tayyorgarlik */
+  /** kurs ichidagi bo'lim: (bo'sh) — mavzular, 'ranking' — reyting, 'exam' — yakuniy testga tayyorgarlik,
+      'xabar' — «Adminga xabar» (xodimlarga — «Kelgan xabarlar») */
   sub?: string;
 }) {
   const { data, lang } = useApp(),
@@ -730,8 +726,12 @@ export function CourseList({
     totals = courseTotals(d, courseId),
     hasAcademic = !!u?.readingHistory,
     university = u?.learnerType !== 'independent',
+    staff = u?.role === 'teacher' || u?.role === 'admin',
+    // ✉️ «Adminga xabar» — kirgan foydalanuvchiga (administrator bu bo'limni yopmagan bo'lsa)
+    canWrite = !!u && !u.closed?.includes('chat'),
     ranking = sub === 'ranking',
-    exam = sub === 'exam' && !course?.extra;
+    exam = sub === 'exam' && !course?.extra,
+    message = sub === ADMIN_TAB;
   if (!courseId) {
     return (
       <>
@@ -899,8 +899,8 @@ export function CourseList({
       <div className="course-tabs" role="tablist" aria-label={course.title}>
         <button
           role="tab"
-          aria-selected={!ranking && !exam}
-          className={!ranking && !exam ? 'on' : ''}
+          aria-selected={!ranking && !exam && !message}
+          className={!ranking && !exam && !message ? 'on' : ''}
           onClick={() => navigate('course/' + course.id)}
         >
           <BookOpen size={17} />
@@ -930,8 +930,42 @@ export function CourseList({
             {tr(lang, 'Yakuniy test', 'Final exam', 'Итоговый тест')}
           </button>
         )}
+        {(canWrite || message) && (
+          <button
+            role="tab"
+            aria-selected={message}
+            className={message ? 'on' : ''}
+            onClick={() => navigate('course/' + course.id + '/' + ADMIN_TAB)}
+          >
+            {staff ? <Inbox size={17} /> : <Send size={17} />}
+            {staff
+              ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие')
+              : tr(lang, 'Adminga xabar', 'Message the admin', 'Написать админу')}
+          </button>
+        )}
       </div>
-      {exam ? (
+      {message ? (
+        u ? (
+          staff ? (
+            <SupportInbox />
+          ) : (
+            <SupportChat />
+          )
+        ) : (
+          <div className="soft-empty panel">
+            <span>✉️</span>
+            <p>
+              {tr(
+                lang,
+                'Administratorga yozish uchun hisobingizga kiring.',
+                'Sign in to write to the administrator.',
+                'Войдите, чтобы написать администратору.',
+              )}
+            </p>
+            <Button onClick={() => navigate('login')}>{t(lang, 'login')}</Button>
+          </div>
+        )
+      ) : exam ? (
         <ExamPrep courseId={course.id} />
       ) : ranking ? (
         u ? (

@@ -1074,11 +1074,11 @@ function GuestInfo({
     ],
     [
       MessageSquare,
-      L('Talabalar chati', 'Class chat', 'Чат студентов'),
+      L('Adminga xabar', 'Message the admin', 'Написать админу'),
       L(
-        'Kursdoshlar va o‘qituvchi bilan yozishma (hisob bilan).',
-        'Messages with classmates and the teacher (with an account).',
-        'Переписка с однокурсниками и преподавателем (с аккаунтом).',
+        'Savolingizni kurs ichidan administratorga yozing (hisob bilan).',
+        'Write your question to the administrator from the course (with an account).',
+        'Напишите вопрос администратору прямо из курса (с аккаунтом).',
       ),
     ],
   ] as const;

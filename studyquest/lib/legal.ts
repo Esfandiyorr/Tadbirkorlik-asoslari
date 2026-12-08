@@ -16,10 +16,10 @@ type Who = { operator: string; email: string };
 const contact = (w: Who, l: LegalLang) => {
   const chat =
     l === 'uz'
-      ? 'ilova ichidagi «Talabalar chati → Adminga xabar» bo‘limi'
+      ? 'ilova ichidagi «Kurs → Adminga xabar» bo‘limi'
       : l === 'ru'
-        ? 'раздел «Чат студентов → Написать админу» в приложении'
-        : 'the “Class chat → Message the admin” section inside the app';
+        ? 'раздел «Курс → Написать админу» в приложении'
+        : 'the “Course → Message the admin” section inside the app';
   return w.email ? w.email + (l === 'uz' ? ' yoki ' : l === 'ru' ? ' или ' : ' or ') + chat : chat;
 };
 const operator = (w: Who, l: LegalLang) =>
@@ -51,7 +51,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
           ul: [
             'Данные аккаунта: имя и фамилия, учебная группа (для студентов университета), адрес электронной почты (если вы регистрируетесь по email) и пароль — пароль хранится только в зашифрованном (хешированном) виде.',
             'Учебные данные: какие темы и слайды вы прочитали, время чтения, ответы на тесты и задания, баллы, оценки, достижения и место в рейтинге.',
-            'Содержимое, которое вы создаёте: сообщения в чате группы и в переписке с администратором, загруженные работы, выбранный аватар.',
+            'Содержимое, которое вы создаёте: сообщения в переписке с администратором, загруженные работы, выбранный аватар.',
             'Личные заметки и закладки: сохраняются в вашем аккаунте; локальные черновики и настройки чтения — в браузере. Категории уведомлений сохраняются для аккаунта. Запрос помощи со входом содержит указанные вами имя, группу, контакт и сообщение; их видят преподаватели и администратор.',
             'Игры и живой тест: участие, ответы и результаты.',
             'Платные услуги и подписка: текст заказа, желаемый срок, телефон или Telegram (если указали), приложенные файлы и готовый результат, переписка по заказу, оплаченная сумма, ваш комментарий и скриншот чека (если чек поддельный — запись о блокировке с именем и датой), ваша оценка и отзыв, а также срок действия подписки. Заказ, файлы и переписку видит только администратор; при подготовке результата текст заказа и ваши файлы могут обрабатываться инструментами искусственного интеллекта. Файлы удаляются через 90 дней после сдачи работы или сразу при отмене; заказ можно удалить самому.',
@@ -71,7 +71,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             'чтобы вы могли входить в аккаунт и продолжать обучение с того же места;',
             'чтобы преподаватель видел успеваемость и выставлял оценки;',
             'чтобы показывать рейтинг (имя, группа и баллы видны другим пользователям; показ в рейтинге платформы можно отключить в профиле);',
-            'чтобы работали чат, игры и живой тест;',
+            'чтобы работали переписка с администратором, игры и живой тест;',
             'чтобы присылать уведомления, которые вы включили;',
             'чтобы защищать платформу от злоупотреблений.',
           ],
@@ -92,7 +92,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
           h: '5. Защита и срок хранения',
           p: [
             'Данные передаются по защищённому соединению (HTTPS). Доступ к ним имеют только администратор и преподаватели платформы.',
-            'Данные хранятся, пока существует ваш аккаунт. Сообщения чата удаляются автоматически через 7 дней, видео в чате — через 1 день. После удаления аккаунта личные данные удаляются в течение 30 дней. Итоговые оценки студентов университета могут сохраняться у преподавателя как учебная документация.',
+            'Данные хранятся, пока существует ваш аккаунт. Сообщения администратору удаляются автоматически через 7 дней. После удаления аккаунта личные данные удаляются в течение 30 дней. Итоговые оценки студентов университета могут сохраняться у преподавателя как учебная документация.',
           ],
         },
         {
@@ -130,7 +130,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
           ul: [
             'Account data: first and last name, study group (for university students), email address (if you register by email) and password — the password is stored only in hashed form.',
             'Learning data: topics and slides you read, reading time, answers to tests and assignments, points, grades, achievements and leaderboard position.',
-            'Content you create: messages in the group chat and in the conversation with the administrator, uploaded work, your chosen avatar.',
+            'Content you create: messages in the conversation with the administrator, uploaded work, your chosen avatar.',
             'Private notes and bookmarks are saved to your account; local drafts and reading preferences stay in your browser. Notification category choices are stored for your account. Sign-in help requests include the name, group, contact and message you submit; teachers and administrators can see these requests.',
             'Games and the live quiz: participation, answers and results.',
             'Paid services and Premium: the order text, the wanted date, a phone number or Telegram (if you add one), files you attach and the delivered result, the order conversation, the amount you paid, your note and the receipt screenshot (if the receipt is fake — a block record with your name and date), your rating and review, and the period of your Premium. Only the administrator sees the order, its files and the conversation; to prepare the result, the order text and your files may be processed with artificial intelligence tools. Files are deleted 90 days after delivery or at once if the order is cancelled; you can delete an order yourself.',
@@ -150,7 +150,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             'to let you sign in and continue learning where you left off;',
             'to let the teacher see progress and give grades;',
             'to show leaderboards (name, group and points are visible to other users; you can hide yourself from the platform leaderboard in your profile);',
-            'to run the chat, games and the live quiz;',
+            'to run messages to the administrator, games and the live quiz;',
             'to send the notifications you turned on;',
             'to protect the platform from abuse.',
           ],
@@ -171,7 +171,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
           h: '5. Security and retention',
           p: [
             'Data is transferred over an encrypted connection (HTTPS). Only the platform administrator and teachers have access to it.',
-            'Data is kept while your account exists. Chat messages are deleted automatically after 7 days and chat videos after 1 day. After account deletion, personal data is removed within 30 days. Final grades of university students may be kept by the teacher as academic records.',
+            'Data is kept while your account exists. Messages to the administrator are deleted automatically after 7 days. After account deletion, personal data is removed within 30 days. Final grades of university students may be kept by the teacher as academic records.',
           ],
         },
         {
@@ -208,7 +208,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
         ul: [
           'Hisob ma’lumotlari: ism va familiya, o‘quv guruhi (universitet talabalari uchun), email manzil (email orqali ro‘yxatdan o‘tsangiz) va parol — parol faqat shifrlangan (xeshlangan) ko‘rinishda saqlanadi.',
           'O‘qish ma’lumotlari: qaysi mavzu va slaydlarni o‘qiganingiz, o‘qish vaqti, test va topshiriq javoblari, ballar, baholar, yutuqlar va reytingdagi o‘rningiz.',
-          'Siz yaratgan kontent: guruh chatidagi va administrator bilan yozishmadagi xabarlar, yuklagan ishlaringiz, tanlagan avataringiz.',
+          'Siz yaratgan kontent: administrator bilan yozishmadagi xabarlar, yuklagan ishlaringiz, tanlagan avataringiz.',
           'Shaxsiy qaydlar va belgilangan slaydlar hisobingizga saqlanadi; mahalliy qoralama va o‘qish sozlamalari brauzerda qoladi. Bildirishnoma bo‘yicha tanlovlar hisobga saqlanadi. Kirish bo‘yicha yordam so‘rovida siz yozgan ism, guruh, aloqa va xabar bo‘ladi; ularni o‘qituvchi va administrator ko‘radi.',
           'O‘yinlar va jonli test: ishtirok, javoblar va natijalar.',
           'Pullik xizmatlar va obuna: buyurtma matni, kerakli sana, telefon yoki Telegram (yozsangiz), siz biriktirgan fayllar va tayyor natija, buyurtma bo‘yicha yozishma, to‘lagan summangiz, izohingiz va chek skrinshoti (chek soxta bo‘lsa — blok haqida yozuv: ism va sana), bahoyingiz va fikringiz hamda obunangiz muddati. Buyurtma, fayllar va yozishmani faqat administrator ko‘radi; natijani tayyorlashda buyurtma matni va fayllaringiz sun’iy intellekt vositalarida qayta ishlanishi mumkin. Fayllar ish topshirilgandan 90 kun keyin yoki bekor qilinganda darhol o‘chiriladi; buyurtmani o‘zingiz ham o‘chira olasiz.',
@@ -228,7 +228,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
           'hisobingizga kirishingiz va o‘qishni qolgan joyidan davom ettirishingiz uchun;',
           'o‘qituvchi o‘zlashtirishni ko‘rishi va baho qo‘yishi uchun;',
           'reytingni ko‘rsatish uchun (ism, guruh va ball boshqa foydalanuvchilarga ko‘rinadi; platforma reytingida ko‘rinishni profilda o‘chirib qo‘yish mumkin);',
-          'chat, o‘yinlar va jonli test ishlashi uchun;',
+          '«Adminga xabar», o‘yinlar va jonli test ishlashi uchun;',
           'o‘zingiz yoqqan bildirishnomalarni yuborish uchun;',
           'platformani suiiste’moldan himoya qilish uchun.',
         ],
@@ -249,7 +249,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
         h: '5. Himoya va saqlash muddati',
         p: [
           'Ma’lumotlar himoyalangan aloqa (HTTPS) orqali uzatiladi. Ularni faqat platforma administratori va o‘qituvchilari ko‘ra oladi.',
-          'Ma’lumotlar hisobingiz mavjud bo‘lgan davrda saqlanadi. Chat xabarlari 7 kundan keyin, chatdagi videolar 1 kundan keyin avtomatik o‘chadi. Hisob o‘chirilgach, shaxsiy ma’lumotlar 30 kun ichida o‘chiriladi. Universitet talabalarining yakuniy baholari o‘quv hujjati sifatida o‘qituvchida saqlanishi mumkin.',
+          'Ma’lumotlar hisobingiz mavjud bo‘lgan davrda saqlanadi. Administratorga yozilgan xabarlar 7 kundan keyin avtomatik o‘chadi. Hisob o‘chirilgach, shaxsiy ma’lumotlar 30 kun ichida o‘chiriladi. Universitet talabalarining yakuniy baholari o‘quv hujjati sifatida o‘qituvchida saqlanishi mumkin.',
         ],
       },
       {
@@ -306,7 +306,6 @@ export function deleteDoc(l: LegalLang, w: Who): LegalDoc {
         {
           h: 'Что может сохраниться',
           ul: [
-            'сообщения в чате группы — удаляются автоматически через 7 дней после отправки;',
             'итоговые оценки студентов университета — могут храниться у преподавателя как учебная документация;',
             'запись в журнале безопасности о том, что аккаунт был удалён (без личных данных).',
           ],
@@ -346,7 +345,6 @@ export function deleteDoc(l: LegalLang, w: Who): LegalDoc {
         {
           h: 'What may be kept',
           ul: [
-            'messages in the group chat — deleted automatically 7 days after they were sent;',
             'final grades of university students — may be kept by the teacher as academic records;',
             'a security log entry saying that the account was deleted (no personal data).',
           ],
@@ -385,7 +383,6 @@ export function deleteDoc(l: LegalLang, w: Who): LegalDoc {
       {
         h: 'Nima saqlanib qolishi mumkin',
         ul: [
-          'guruh chatidagi xabarlar — yuborilganidan 7 kun o‘tib avtomatik o‘chadi;',
           'universitet talabalarining yakuniy baholari — o‘quv hujjati sifatida o‘qituvchida saqlanishi mumkin;',
           'xavfsizlik jurnalidagi «hisob o‘chirildi» degan yozuv (shaxsiy ma’lumotsiz).',
         ],

@@ -504,9 +504,9 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
             <small className="av-sent">
               ✅{' '}
               {L(
-                'Yuborildi. Javobni «Talabalar chati → Adminga xabar» bo‘limida ko‘rasiz.',
-                'Sent. You will see the reply in “Chat → Message the admin”.',
-                'Отправлено. Ответ появится в «Чат → Сообщение администратору».',
+                'Yuborildi. Javobni «Kurs → Adminga xabar» bo‘limida ko‘rasiz.',
+                'Sent. You will see the reply in “Course → Message the admin”.',
+                'Отправлено. Ответ появится в «Курс → Написать админу».',
               )}
             </small>
           )}
@@ -665,9 +665,9 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
           <p>
             {shop?.how ||
               L(
-                'To‘lov usulini bilish uchun «Talabalar chati → Adminga xabar» orqali administratorga yozing. To‘lagach, shu yerdan so‘rov yuboring.',
-                'Write to the administrator in “Chat → Message the admin” to learn how to pay. After paying, send the request here.',
-                'Напишите администратору в «Чат → Сообщение администратору», чтобы узнать способ оплаты. После оплаты отправьте запрос здесь.',
+                'To‘lov usulini bilish uchun «Kurs → Adminga xabar» orqali administratorga yozing. To‘lagach, shu yerdan so‘rov yuboring.',
+                'Write to the administrator in “Course → Message the admin” to learn how to pay. After paying, send the request here.',
+                'Напишите администратору в «Курс → Написать админу», чтобы узнать способ оплаты. После оплаты отправьте запрос здесь.',
               )}
           </p>
           <label>

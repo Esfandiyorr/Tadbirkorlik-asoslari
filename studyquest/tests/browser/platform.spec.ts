@@ -605,26 +605,6 @@ test('existing academic points remain visible on the dashboard, profile and acad
   await expect(page.locator('.academic-topic-card')).toHaveCount(0);
 });
 
-test('class chat remains in the new navigation and opens the existing chat interface', async ({
-  page,
-}) => {
-  await login(page.request, 'student');
-  await page.route('**/legacy/index.html*', async (route) => {
-    const response = await route.fetch();
-    let body = await response.text();
-    body = body.replace(
-      '<script src="embed.js"></script>',
-      '<script>if(new URLSearchParams(location.search).get("sqEmbed")==="chat"){var s=JSON.parse(localStorage.getItem("terdu_student"));s.learnerType="university";s.status="ok";s.group="AP-223";localStorage.setItem("terdu_student",JSON.stringify(s));}</script><script src="embed.js"></script>',
-    );
-    await route.fulfill({ response, body });
-  });
-  await page.goto('/#chat', { waitUntil: 'domcontentloaded' });
-  const frame = page.locator('.native-workspace .native-document');
-  await expect(frame.locator('#chPanel')).toBeVisible();
-  await expect(frame.locator('.topbar')).toBeHidden();
-  await expect(page.locator('.sidebar')).toBeVisible();
-});
-
 test('standalone copied lesson and game links return to the new application', async ({ page }) => {
   await login(page.request, 'student');
   await page.goto('/legacy/mavzu-7.html', { waitUntil: 'domcontentloaded' });

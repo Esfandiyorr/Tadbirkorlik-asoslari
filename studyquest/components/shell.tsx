@@ -13,7 +13,6 @@ import {
   Search,
   Bell,
   Menu,
-  MessageSquare,
   X,
   ArrowUpRight,
   Sun,
@@ -29,7 +28,7 @@ import { Provider, useApp } from './provider';
 import { LiveGate, NewsBox, NewsInbox, NewsPopup } from './announcements';
 import { ServicesReadyPopup } from './services-ready';
 import { PromoBox } from './promo';
-import { Dashboard, CourseList, Badges, achievementsOf, navigate } from './dashboard';
+import { Dashboard, CourseList, Badges, achievementsOf, navigate, ADMIN_TAB } from './dashboard';
 import { courseTotals, durationText, num, tr } from '@/lib/points';
 import { LessonView, QuizView } from './lesson';
 import { AuthPanel } from './auth-panel';
@@ -38,7 +37,6 @@ import { Games } from './games';
 import { Staff } from './staff';
 import { InstallApp } from './install-app';
 import { NativeSurface } from './native-surface';
-import { ChatPage } from './chat-page';
 import { ChangePassword } from './change-password';
 import { ForcePasswordChange } from './force-password';
 import { Library } from './library';
@@ -64,7 +62,6 @@ const NAV_FEATURE: Record<string, Feature> = {
   library: 'library',
   services: 'services',
   badges: 'badges',
-  chat: 'chat',
 };
 function viewFeature(view: string): Feature | null {
   const parts = view.split('/'),
@@ -72,11 +69,12 @@ function viewFeature(view: string): Feature | null {
     sub = parts.slice(1).join('/');
   if (main === 'lesson' || main === 'quiz' || main === 'topshiriq') return 'lessons';
   if (view === 'ranking' || (main === 'course' && parts[2] === 'ranking')) return 'ranking';
+  // ✉️ «Adminga xabar» kurs ichida; eski #chat havolalari ham shu bo'limga keladi
+  if (main === 'chat' || (main === 'course' && parts[2] === ADMIN_TAB)) return 'chat';
   if (main === 'arena') return /^(live|play\/(live|yozuv))$/.test(sub) ? 'live' : 'arena';
   if (main === 'library') return 'library';
   if (main === 'services' || main === 'slides') return 'services';
   if (main === 'badges') return 'badges';
-  if (main === 'chat') return 'chat';
   return null;
 }
 function FeatureClosed({ f, lang }: { f: Feature; lang: Lang }) {
@@ -197,10 +195,10 @@ export function StudyQuest() {
       { id: 'library', key: 'library', icon: LibraryBig },
       ...(services ? [{ id: 'services', key: 'services' as Key, icon: BriefcaseBusiness }] : []),
       { id: 'badges', key: 'badges', icon: Medal },
-      ...(user ? [{ id: 'chat', key: 'chat' as Key, icon: MessageSquare }] : []),
     ] as { id: string; key: Key; icon: typeof BookOpen }[]
   ).filter((n) => open(n.id));
   const signedIn = !!user || !!legacy;
+  const adminCourse = data.courses.find((c) => !c.extra) || data.courses[0];
   const shut = viewFeature(view);
   let content;
   if (view === 'login') content = <AuthPanel />;
@@ -220,7 +218,14 @@ export function StudyQuest() {
         sub={mainView === 'course' ? view.split('/')[2] : undefined}
       />
     );
-  else if (mainView === 'chat') content = user ? <ChatPage sub={id || ''} /> : <AuthPanel />;
+  // 💬 guruh chati olib tashlangan: eski #chat va #chat/admin havolalari kurs ichidagi «Adminga xabar»ni ochadi
+  else if (mainView === 'chat')
+    content =
+      user && adminCourse ? (
+        <CourseList courseId={adminCourse.id} sub={ADMIN_TAB} />
+      ) : (
+        <AuthPanel />
+      );
   // 🎨 logotip topshirig'i yakunlangan: eski havolalar 8-mavzuni ochadi
   else if (mainView === 'topshiriq')
     content = signedIn ? <LessonView key="m8" id="m8" /> : <AuthPanel />;

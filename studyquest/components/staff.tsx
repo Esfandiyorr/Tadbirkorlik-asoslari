@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
+import { adminChatPath } from './dashboard';
 import { StudentsHub } from './students-hub';
 import { PlatformSettings } from './platform-settings';
 import { NativeSurface } from './native-surface';
@@ -258,7 +259,7 @@ export function Staff({
         </div>
         <div className="row-actions">
           <Button variant="outline" asChild>
-            <a href="#chat/admin">
+            <a href={'#' + adminChatPath(data)}>
               <Inbox size={16} />
               {L('Kelgan xabarlar', 'Inbox', 'Входящие')}
             </a>

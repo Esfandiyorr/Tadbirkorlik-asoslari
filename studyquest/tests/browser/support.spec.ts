@@ -6,8 +6,12 @@ test('a student and the administrator chat like in Telegram, with history and re
   const ctx = () => browser.newContext({ baseURL: test.info().project.use.baseURL });
   const student = await (await ctx()).newPage();
   await student.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
-  await student.goto('/#chat/admin', { waitUntil: 'domcontentloaded' });
-  await expect(student.getByRole('tab', { name: 'Guruh chati' })).toBeVisible();
+  // ✉️ «Adminga xabar» — kurs ichidagi bo'lim
+  await student.goto('/#course/tad-asoslari/xabar', { waitUntil: 'domcontentloaded' });
+  await expect(student.getByRole('tab', { name: 'Adminga xabar' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   const chat = student.locator('.tg-chat');
   await expect(chat).toContainText('Xabarlar 7 kundan keyin avtomatik o‘chadi');
   const box = student.getByLabel('Xabar', { exact: true });
@@ -31,7 +35,12 @@ test('a student and the administrator chat like in Telegram, with history and re
   // Administrator: chapda suhbatlar, o'qilmagan xabarlar soni; suhbat ochilsa — o'qildi.
   const admin = await (await ctx()).newPage();
   await admin.request.post('/api/auth/demo', { data: { id: 'demo-admin' } });
+  // eski havola ham kurs ichidagi «Kelgan xabarlar»ni ochadi
   await admin.goto('/#chat/admin', { waitUntil: 'domcontentloaded' });
+  await expect(admin.getByRole('tab', { name: 'Kelgan xabarlar' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   const row = admin.locator('.tg-thread-btn').filter({ hasText: 'Madina' });
   await expect(row.locator('.tg-unread')).toHaveText(/\d+/);
   await row.click();
@@ -75,12 +84,22 @@ test('a student and the administrator chat like in Telegram, with history and re
   await admin.context().close();
 });
 
-test('the chat page explains itself instead of showing an empty grey block', async ({ page }) => {
+test('the class chat is gone: «Message the admin» lives inside the course', async ({ page }) => {
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
+  await page.goto('/#course/tad-asoslari', { waitUntil: 'domcontentloaded' });
+  const tab = page.getByRole('tab', { name: 'Adminga xabar' });
+  await tab.click();
+  await expect.poll(() => new URL(page.url()).hash).toBe('#course/tad-asoslari/xabar');
+  await expect(page.locator('.tg-chat')).toBeVisible();
+  // menyuda «Talabalar chati» yo'q, guruh chati oynasi hech qayerda ochilmaydi
+  await expect(page.locator('.sidebar')).not.toContainText('Talabalar chati');
+  await expect(page.getByRole('tab', { name: 'Guruh chati' })).toHaveCount(0);
+  // eski #chat havolasi ham shu bo'limni ochadi
   await page.goto('/#chat', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('h1')).toContainText('Talabalar chati');
-  await expect(page.locator('.chat-rules')).toBeVisible();
-  // The demo reader is not an approved group member, so the page says why the chat is closed.
-  await expect(page.locator('.chat-stuck')).toContainText('Chat ochilmadi', { timeout: 20000 });
-  await expect(page.locator('.chat-card .native-loading')).toBeHidden();
+  await expect(page.getByRole('tab', { name: 'Adminga xabar' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.locator('.tg-chat')).toBeVisible();
+  await expect(page.locator('iframe[src*="sqEmbed=chat"]')).toHaveCount(0);
 });

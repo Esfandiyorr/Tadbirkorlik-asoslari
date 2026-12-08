@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { CreditCard, GraduationCap, Hand, Lock, ReceiptText } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
-import { navigate } from './dashboard';
+import { adminChatPath, navigate } from './dashboard';
 import { ReceiptPick } from './receipt';
 import { dueText, tr } from '@/lib/points';
 import { isPlayApp } from '@/lib/play-app';
@@ -479,7 +479,7 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
               {L('Qatnashish uchun so‘rov', 'Request to join', 'Запрос на участие')}
             </Button>
             {showPayments && (
-              <Button variant="outline" onClick={() => navigate('chat/admin')}>
+              <Button variant="outline" onClick={() => navigate(adminChatPath(data))}>
                 {L(
                   'Administratorga yozish',
                   'Write to the administrator',

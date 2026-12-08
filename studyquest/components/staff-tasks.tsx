@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useApp } from './provider';
+import { adminChatPath } from './dashboard';
 import { Button } from './ui/button';
 import { tr, dueText } from '@/lib/points';
 import type { StaffSummary } from '@/lib/server/staff-summary';
 import { StaffActivity } from './staff-activity';
 export function StaffTasks({ admin, open }: { admin: boolean; open: (tab: string) => void }) {
-  const { request, lang } = useApp(),
+  const { request, lang, data } = useApp(),
     L = (a: string, b: string, c: string) => tr(lang, a, b, c);
   const [value, setValue] = useState<StaffSummary | null>(null),
     [error, setError] = useState(''),
@@ -42,7 +43,7 @@ export function StaffTasks({ admin, open }: { admin: boolean; open: (tab: string
           <b>{count(value?.help)}</b>
           {L('Kirish bo‘yicha so‘rovlar', 'Sign-in help', 'Помощь со входом')}
         </button>
-        <a href="#chat/admin">
+        <a href={'#' + adminChatPath(data)}>
           <b>{count(value?.messages)}</b>
           {L(
             'Javob kutilayotgan suhbatlar',

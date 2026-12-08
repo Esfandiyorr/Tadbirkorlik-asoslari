@@ -110,23 +110,3 @@ test('a student asks to delete the account from the profile and the administrato
   await expect(page.locator('.profile-hero')).toContainText('Administrator');
   await expect(page.locator('.account-delete')).toHaveCount(0);
 });
-
-test('a student reports a chat message and the administrator sees it in the inbox', async ({
-  page,
-}) => {
-  await as(page, 'demo-student');
-  await page.goto('/#chat', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /Shikoyat qilish/ }).click();
-  const form = page.locator('.chat-report');
-  await form.getByLabel('Kimning xabari?').fill('Sardor Aliyev');
-  await form.getByLabel('Sabab').selectOption('spam');
-  await form.getByLabel('Izoh (ixtiyoriy)').fill('Chatga reklama havolasi tashladi');
-  await form.getByRole('button', { name: 'Yuborish' }).click();
-  await expect(page.getByText(/Shikoyat yuborildi/)).toBeVisible();
-  await as(page, 'demo-admin');
-  // hisob almashgach sahifa kerakli bo'limda qaytadan yuklanadi (faqat # o'zgarsa, sekin kompyuterda eski holat
-  // bilan bosh sahifa qolib ketishi mumkin edi)
-  await page.goto('/#chat/admin', { waitUntil: 'domcontentloaded' });
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('main').first()).toContainText('SHIKOYAT');
-});

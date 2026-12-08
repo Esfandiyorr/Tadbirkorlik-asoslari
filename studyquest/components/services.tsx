@@ -418,9 +418,9 @@ export function Services({ sub = '' }: { sub?: string }) {
         <p className="svc-soon svc-banned" role="alert">
           ⛔{' '}
           {L(
-            'Sizga pullik xizmatlar yopilgan: «To‘lov qildim» degan to‘lovingiz topilmadi. Savol bo‘lsa, «Talabalar chati → Adminga xabar» orqali yozing.',
-            'Paid services are closed for you: the payment you reported was not found. If you have questions, write via “Chat → Message the admin”.',
-            'Платные услуги для вас закрыты: заявленная оплата не найдена. Вопросы — «Чат → Написать админу».',
+            'Sizga pullik xizmatlar yopilgan: «To‘lov qildim» degan to‘lovingiz topilmadi. Savol bo‘lsa, «Kurs → Adminga xabar» orqali yozing.',
+            'Paid services are closed for you: the payment you reported was not found. If you have questions, write via “Course → Message the admin”.',
+            'Платные услуги для вас закрыты: заявленная оплата не найдена. Вопросы — «Курс → Написать админу».',
           )}
         </p>
       )}
