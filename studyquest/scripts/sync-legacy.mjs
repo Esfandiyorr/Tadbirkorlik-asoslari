@@ -11,6 +11,21 @@ const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'),
 fs.mkdirSync(out, { recursive: true });
 const config = JSON.parse(fs.readFileSync(path.join(root, '_reyting-manba/config.json'), 'utf8'));
 
+/* 🔐 O'qituvchi panelidagi «Firebase qoidalari» (Chat tekshiruvi) endi studyquest/database.rules.json ni
+   ko'rsatadi: arena faqat platforma kaliti bilan, chat va media yopiq. Eski «hammaga ochiq» matn taklif qilinmaydi. */
+const dbRules = fs.readFileSync(path.join(app, 'database.rules.json'), 'utf8');
+function secureRulesText(src) {
+  for (const name of ['rulesTxt', 'rulesSecureTxt']) {
+    const head = 'function ' + name + '(){';
+    if (!src.includes(head)) throw new Error('rt-engine.js: ' + name + ' topilmadi');
+    src = src.replace(
+      head,
+      head + 'return ' + JSON.stringify(dbRules) + ';}\nfunction ' + name + 'Old(){',
+    );
+  }
+  return src;
+}
+
 /* 📝 Mavzu testlari (Sayt boshqaruvi → Mavzu testlari): asl savollar public/legacy/quiz/<mavzu>.json ga
    chiqariladi (muharrir shundan boshlaydi), taqdimot nusxasi esa administrator saqlagan savollarni oladi —
    <head> dagi /api/site/quiz skripti window.SQ_Q ni o'rnatadi, bo'lmasa asl savollar qoladi. */
@@ -81,7 +96,7 @@ for (const entry of fs.readdirSync(root))
               String(
                 process.env.STUDYQUEST_DEMO === 'true' && !process.argv.includes('--production'),
               ) +
-              '</script><script src="demo-guard.js"></script><script src="embed.js"></script>',
+              '</script><script src="demo-guard.js"></script><script src="embed.js"></script><script src="rt-auth.js"></script>',
           )
           .replace('</head>', '<link rel="stylesheet" href="embed.css"></head>')
           .replace(
@@ -114,6 +129,7 @@ for (const entry of fs.readdirSync(root))
           ),
       );
     if (entry === 'rt-engine.js') data = Buffer.from(adaptStudentRegistration(data.toString()));
+    if (entry === 'rt-engine.js') data = Buffer.from(secureRulesText(data.toString()));
     fs.writeFileSync(path.join(out, entry), data);
   }
 fs.cpSync(path.join(root, 'fayllar'), path.join(out, 'fayllar'), { recursive: true });
@@ -122,6 +138,7 @@ fs.copyFileSync(path.join(app, 'scripts/live-player.js'), path.join(out, 'live-p
 fs.copyFileSync(path.join(app, 'scripts/native-engine.js'), path.join(out, 'native-engine.js'));
 fs.copyFileSync(path.join(app, 'scripts/legacy-demo.js'), path.join(out, 'demo-guard.js'));
 fs.copyFileSync(path.join(app, 'scripts/legacy-embed.js'), path.join(out, 'embed.js'));
+fs.copyFileSync(path.join(app, 'scripts/legacy-rt-auth.js'), path.join(out, 'rt-auth.js'));
 fs.copyFileSync(path.join(app, 'scripts/legacy-embed.css'), path.join(out, 'embed.css'));
 // Existing installed legacy workers cache versioned engine files indefinitely.
 // Version the adapted copy by its actual content, rather than the source engine's hash.

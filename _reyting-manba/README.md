@@ -8,17 +8,12 @@
 
 ## Firebase qoidalari (Rules)
 
-Realtime Database → **Rules** bo'limiga faqat shuni qo'ying (eskisini butunlay o'chirib):
-
-```json
-{"rules":{"students":{".read":true,".write":true},"chat":{".read":true,".write":true},"media":{".read":true,".write":true},"meta":{".read":true,".write":true},"arena":{".read":true,".write":true}}}
-```
-
-Beshala bo'lim ham kerak: `chat` — xabarlar, `media` — rasm va videolar,
-`meta` — tozalash vaqti, `arena` — o'yin musobaqalari. `media` bo'lmasa rasm yuborishda "Fayl yuborilmadi" chiqadi.
-
-**Tekshirish:** 🏆 → 🔑 O'qituvchi → **🔎 Chat tekshiruvi** tugmasi to'rttala bo'limga
-sinov yozuvi yozib ko'radi va qaysi biri yopiqligini ko'rsatadi.
+⚠️ Avvalgi «hammaga ochiq» qoidalarni (`".read": true, ".write": true`) **ishlatmang**: bunday bazaga internetdagi
+istalgan odam hisobsiz ma'lumot yozib, uni o'z maqsadida ishlatishi mumkin — Google bunday bazani to'xtatib qo'yadi.
+Realtime Database → **Rules** bo'limiga [`studyquest/database.rules.json`](../studyquest/database.rules.json) faylini
+qo'ying (`SIZNING_GMAIL@gmail.com` o'rniga o'qituvchi kiradigan Gmail manzilini yozib) va **Publish** bosing.
+Unda hech bir bo'limga hisobsiz yozib bo'lmaydi, `arena` faqat platforma kaliti bilan ochiladi, `chat` va `media`
+yopiq (guruh chati olib tashlangan). Batafsil: [studyquest/docs/DEPLOYMENT.md](../studyquest/docs/DEPLOYMENT.md).
 
 ## Yangi talabani tasdiqlash
 
@@ -87,7 +82,6 @@ shablondan o'zgarishsiz o'tadi.
    `inject.py` dagi `DECKS` ga ham qo'shing, so'ng `python3 _reyting-manba/inject.py`.
 5. Yangi mavzu **yopiq** holda `yopiq-mavzular` shoxchasiga, `config.json` va
    qayta o'rnatilgan `index.html` asosiy shoxchaga commit qilinadi.
-
 
 ## Ikkinchi fan: «Restoran xodimlari malakasini oshirish» (RS 24)
 
@@ -214,7 +208,6 @@ qabul qilinadi, natija raund oynasidan tashqarida hisobga olinmaydi va
 hammasi o'qituvchiga ko'rinadigan bazada saqlanadi. Bu oddiy aldashni
 to'xtatadi, lekin brauzer konsolini biladigan talabani to'xtata olmaydi.
 
-
 ## ⌨️ Yozuv Marafoni (`arena.html#/yozuv`)
 
 Tez yozish poygasi: matnni qancha tez va to'g'ri yozsang, yuguruvching shuncha
@@ -222,11 +215,11 @@ tez yuguradi. Yuguruvchining yo'lakdagi o'rni = matnning to'g'ri yozilgan qismi.
 
 **Fayllar** (`inject.py` ularni `arena.html` ga alohida `<script>` bloklari qilib qo'yadi):
 
-| Fayl | Nima |
-|---|---|
-| `yozuv.js` | O'yinning o'zi (`YZ` moduli): stadion grafikasi (Canvas), 48 xil yuguruvchi, yozish mexanikasi, mashq, jonli poyga, natija ekrani, ovozlar |
+| Fayl                 | Nima                                                                                                                                                                                                                             |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yozuv.js`           | O'yinning o'zi (`YZ` moduli): stadion grafikasi (Canvas), 48 xil yuguruvchi, yozish mexanikasi, mashq, jonli poyga, natija ekrani, ovozlar                                                                                       |
 | `yozuv_matnlar.json` | Matnlar: faqat tadbirkorlik va iqtisod mavzusida, lotin alifbosida — o'zbekcha va inglizcha × 3 daraja (oson, o'rta, qiyin), har birida 15 ta. `fayllar/yozuv-matnlar.json` ga ham nusxa ko'chiriladi (o'qituvchi formasi uchun) |
-| `yozuv_ball.js` | Rasmiy natija hisobi `yzScore()` — arenaga va taqdimot dvigateliga (`/*@YZBALL@*/` o'rniga) **aynan bir xil** qo'yiladi |
+| `yozuv_ball.js`      | Rasmiy natija hisobi `yzScore()` — arenaga va taqdimot dvigateliga (`/*@YZBALL@*/` o'rniga) **aynan bir xil** qo'yiladi                                                                                                          |
 
 **Mashq poygasi** — server shart emas: 0–5 ta bot (tezligi talabaning so'nggi
 natijalariga moslashadi) va shaxsiy rekord "sharpasi". Rekordlar

@@ -109,11 +109,15 @@ test('answering a question lower in the quiz keeps the page where it was', async
 
 test('the kept arena games are rendered in the new native design', async ({ page }) => {
   await student(page);
+  // Arena universitet talabalari uchun (mustaqil o'quvchiga «Mustaqil ta'lim» ekrani chiqadi) — demo talaba universitetdan.
+  await scoredDemo(page);
   await page.goto('/#arena/play/create/pzt');
   await expect(page.locator('.native-arena .native-document #app')).toBeVisible();
-  expect((await page.locator('.native-arena .native-document').innerText()).length).toBeGreaterThan(
-    100,
-  );
+  // Sahifa yuklanishi asinxron (o'yinchi, baza ulanishi) — matn barqarorlashguncha kutiladi.
+  await expect
+    .poll(async () => (await page.locator('.native-arena .native-document').innerText()).length)
+    .toBeGreaterThan(100);
+  await expect(page.locator('.native-arena .native-document')).not.toContainText('Mustaqil ta’lim');
   expect(await page.locator('.native-arena .native-document .topbar').count()).toBe(0);
 });
 

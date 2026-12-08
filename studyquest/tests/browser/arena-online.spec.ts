@@ -172,3 +172,25 @@ test('an invite to a live room (quiz, poll…) opens the join page with its PIN'
   await expect.poll(() => new URL(page.url()).hash).toBe('#arena/j/123456');
   expect(db.arena.einv['demo-student'].s1).toBeUndefined();
 });
+
+test('arena requests carry the platform database key from /api/rt-token', async ({ page }) => {
+  await fakeArena(page);
+  const issued: string[] = [];
+  await page.route('**/api/rt-token', async (route) => {
+    issued.push(String(route.request().postData()));
+    await route.fulfill({ json: { token: 'tok-123', exp: Date.now() + 3600000, kind: 'u' } });
+  });
+  const urls: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().startsWith('https://arena.test/')) urls.push(r.url());
+  });
+  await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
+  await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.arena-online h2')).toContainText('Hozir arenada onlayn');
+  await expect.poll(() => urls.length).toBeGreaterThan(0);
+  // har bir arena so'rovida kalit bor; kalit bir marta olinadi va qayta ishlatiladi
+  expect(urls.every((u) => new URL(u).searchParams.get('auth') === 'tok-123')).toBe(true);
+  expect(issued.length).toBe(1);
+  // kirgan foydalanuvchi mehmon kalitini so'ramaydi
+  expect(JSON.parse(issued[0])).toEqual({});
+});

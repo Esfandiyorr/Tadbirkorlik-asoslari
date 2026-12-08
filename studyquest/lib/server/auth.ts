@@ -75,6 +75,8 @@ export async function actor(
   } catch {
     throw new ApiError(401, 'Seans tugagan. Qayta kiring.');
   }
+  // 🔐 arena bazasi kaliti (lib/server/rt-token.ts) platforma hisobi emas — API uni qabul qilmaydi
+  check(!decoded.sq, 401, 'Hisobingizga kiring');
   check(
     !(await sitePolicy()).maintenance || isOwnerIdentity(decoded),
     403,

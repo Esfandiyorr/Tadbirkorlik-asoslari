@@ -4682,9 +4682,11 @@ function pending(){
 }
 function offline(msg){
   APP.innerHTML=card('<div class="center"><div style="font-size:44px">🔌</div><h2>'+L("Server ulanmagan","Not connected")+'</h2>'+
-   '<p class="note">'+esc(msg||L("Firebase bazasiga ulanib bo'lmadi. O'qituvchi qoidalarga arena bo'limini qo'shishi kerak.",
-     "Could not reach the Firebase database. The teacher must add the arena section to the rules."))+'</p>'+
-   '<code style="display:block;margin-top:10px;font-size:11px;word-break:break-all;background:var(--chip);padding:10px;border-radius:10px">"arena": {".read": true, ".write": true}</code></div>');
+   '<p class="note">'+esc(msg||L("Firebase bazasiga ulanib bo'lmadi. Sahifani yangilang; takrorlansa — o'qituvchiga ayting.",
+     "Could not reach the Firebase database. Reload the page; if it repeats, tell the teacher."))+'</p>'+
+   /* 🔐 Arena endi platforma kaliti bilan ochiladi — «hammaga ochiq» qoida (".write": true) taklif qilinmaydi. */
+   '<p class="note" style="font-size:12px">'+L("O'qituvchi: qoidalar — studyquest/database.rules.json (arena faqat platforma kaliti bilan ochiladi).",
+     "Teacher: the rules are in studyquest/database.rules.json (the arena opens only with the platform key).")+'</p></div>');
 }
 
 function closed(){
@@ -5263,10 +5265,8 @@ function vCreate(pre){
           APP.insertBefore(el('<div class="card" style="--c:var(--red);margin-bottom:14px">'+
             '<h3 style="color:var(--red)">⚠️ '+L("Xona yaratilmadi","The room was not created")+'</h3>'+
             '<p class="note">'+esc(whyFail(status,txt))+'</p>'+
-            '<p class="note">'+L("O'qituvchi: Firebase → Realtime Database → Rules ga quyidagini qo'shsin:",
-              "Teacher: add this to Firebase → Realtime Database → Rules:")+
-            '<code style="display:block;margin-top:6px;font-size:11px;word-break:break-all;background:var(--chip);padding:8px;border-radius:9px">'+
-            '"arena": {".read": true, ".write": true}</code></p></div>'),APP.firstChild);
+            '<p class="note">'+L("Sahifani yangilab qayta urining. O'qituvchi: qoidalar — studyquest/database.rules.json (arena faqat platforma kaliti bilan ochiladi).",
+              "Reload and try again. Teacher: the rules are in studyquest/database.rules.json (the arena opens only with the platform key).")+'</p></div>'),APP.firstChild);
           c0fx();
           return;
         }

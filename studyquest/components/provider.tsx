@@ -12,6 +12,7 @@ import {
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { firebaseAuth, freshIdToken } from '@/lib/firebase-client';
 import { legacySessionToken } from '@/lib/legacy-session';
+import { setRtSession } from '@/lib/rt-auth';
 import type { Data, Lang, Actor } from '@/lib/types';
 type Legacy = {
   id: string;
@@ -192,6 +193,10 @@ export function Provider({
     },
     [refresh, request],
   );
+  // 🔐 arena bazasi kaliti shu foydalanuvchiga beriladi (lib/rt-auth.ts); hisob almashsa — yangisi olinadi
+  // (render paytida: bolalar komponentlarining effektlari provider effektidan oldin ishlaydi — arena birinchi
+  // so'rovdayoq to'g'ri hisob bilan kalit so'rashi kerak; funksiya faqat modul ichidagi qiymatni almashtiradi)
+  setRtSession(data?.user?.id || legacy?.id || 'guest', request);
   useEffect(() => {
     // qayta yuklashdan oldin qoldirilgan xabar (masalan, «🔑 Yangi parol saqlandi»)
     try {

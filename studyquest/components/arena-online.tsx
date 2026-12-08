@@ -7,6 +7,7 @@ import { useApp } from './provider';
 import { Button } from './ui/button';
 import { navigate } from './dashboard';
 import { Avatar } from './leaderboard';
+import { withRtAuth } from '@/lib/rt-auth';
 
 /* 👥 «Hozir arenada onlayn» — eski arena (arena.html: onBeat, socialHome, inviteSend, invModal) bilan bir xil yozuvlar,
    shuning uchun yangi sahifadagi va eski arenadagi talabalar bir-birini ko'radi va taklif qila oladi:
@@ -73,7 +74,8 @@ export function arenaBase(demo: boolean) {
 }
 export const seg = (...parts: string[]) => parts.map(encodeURIComponent).join('/');
 export async function rt<T = unknown>(base: string, method: string, path: string, body?: unknown) {
-  const r = await fetch(base + '/arena/' + path + '.json', {
+  // 🔐 baza faqat server imzolagan kalit bilan ochiladi (lib/rt-auth.ts)
+  const r = await fetch(await withRtAuth(base + '/arena/' + path + '.json'), {
     method,
     cache: 'no-store',
     ...(body === undefined
@@ -131,10 +133,9 @@ export function ArenaOnline({ me }: { me: ArenaMe }) {
     };
     const bye = () => {
       try {
-        void fetch(base + '/arena/' + seg('on', me.id) + '.json', {
-          method: 'DELETE',
-          keepalive: true,
-        }).catch(() => {});
+        void withRtAuth(base + '/arena/' + seg('on', me.id) + '.json')
+          .then((url) => fetch(url, { method: 'DELETE', keepalive: true }))
+          .catch(() => {});
       } catch {}
     };
     const visible = () => {

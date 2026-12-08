@@ -18,6 +18,17 @@ npx firebase-tools deploy --project YOUR_PROJECT_ID --only firestore:rules,fires
 
 This command changes live rules. It is a documented deployment step, not part of local tests or an action already performed.
 
+## 1a. Realtime Database rules (required)
+
+The original Realtime Database must never accept unauthenticated writes. Earlier guides suggested `".read": true, ".write": true` rules and an `arena/$sec/$id` path writable by anyone; open paths like these can be abused to store third-party data, and Google may suspend the database for it. Use [`database.rules.json`](../database.rules.json) instead:
+
+- No path accepts writes without an account. `meta` is read-only for everyone (platform settings); only the teacher writes it.
+- `arena/*` (online list, invites, games, live rooms) opens only with a platform key: the server (`/api/rt-token`, `lib/server/rt-token.ts`) creates a Firebase custom token with the claim `sq` (`u` for signed-in users, `g` for guests joining by PIN or duel link, at most 300 guest keys an hour per address) and exchanges it for a one-hour ID token. The app (`lib/rt-auth.ts`) and the original arena page inside the app (`scripts/legacy-rt-auth.js`) add it to every arena request as `?auth=`. Only the known arena sections are writable; deleting a whole section is teacher-only. Platform API routes reject these keys.
+- The group chat was removed: `chat` and `media` are teacher-only.
+- `students`, `owners`, `keys`, `priv` and `kahoot` keep the ownership rules of the original platform. The student list stays readable because the original sign-in looks students up by name in the browser; moving that lookup to the server is the next step before closing it.
+
+Before publishing, replace `SIZNING_GMAIL@gmail.com` with the verified Gmail address the teacher signs in with (the original teacher panel shows the rules with this address filled in). Publish in Firebase Console → Realtime Database → Rules, or with `npx firebase-tools deploy --project YOUR_PROJECT_ID --only database`. The rules are tested against the local database emulator: `LIVE_RTDB_EMULATOR=1 npx vitest run tests/database-rules.test.ts`.
+
 ## 2. Initial administrator
 
 Sign in through Google with the verified owner email `isfandiyor2198@gmail.com`. The server assigns this identity the administrator role and displays Isfandiyor Sayfiddinov. Entering this name or email into a student form grants no privileges. `STUDYQUEST_ADMIN_UIDS` remains an optional server-side UID allowlist for additional owner accounts; multiple UIDs may be comma-separated.

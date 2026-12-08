@@ -1,0 +1,169 @@
+{
+  "rules": {
+    "students": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+      "$sid": {
+        ".write": "auth != null && root.child('owners').child($sid).child(auth.uid).exists() && (!data.exists() || (!newData.exists() && data.child('status').val() === 'pending'))",
+        "status": {
+          ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+          ".validate": "(auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true) || (newData.val() === 'pending' && !data.exists())"
+        },
+        "media": {
+          ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+          ".validate": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+        },
+        "manual": {
+          ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+          ".validate": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+        },
+        "pk": {
+          ".validate": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+        },
+        "email": {
+          ".validate": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+        },
+        "prog": {
+          "$t": {
+            "qx": {
+              ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+              ".validate": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+            },
+            "fx": {
+              ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+              ".validate": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+            },
+            "$f": {
+              ".write": "auth != null && root.child('owners').child($sid).child(auth.uid).exists() && root.child('students').child($sid).child('status').exists()"
+            }
+          }
+        },
+        "$other": {
+          ".write": "auth != null && root.child('owners').child($sid).child(auth.uid).exists() && root.child('students').child($sid).child('status').exists()"
+        }
+      }
+    },
+    "owners": {
+      ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+      "$sid": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.isString() && (newData.val() === root.child('keys').child($sid).val() || (!root.child('keys').child($sid).exists() && ((!root.child('students').child($sid).exists() && newData.val() === newData.parent().parent().parent().child('keys').child($sid).val()) || (root.child('students').child($sid).child('pk').exists() && newData.val() === root.child('students').child($sid).child('pk').val()))))"
+        }
+      }
+    },
+    "keys": {
+      ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+      "$sid": {
+        ".write": "auth != null && !data.exists() && !root.child('students').child($sid).exists() && newData.isString() && newData.val() === newData.parent().parent().child('owners').child($sid).child(auth.uid).val()"
+      }
+    },
+    "priv": {
+      ".read": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+      "$sid": {
+        ".read": "auth != null && root.child('owners').child($sid).child(auth.uid).exists()",
+        ".write": "auth != null && root.child('owners').child($sid).child(auth.uid).exists()"
+      }
+    },
+    "meta": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+    },
+    "kahoot": {
+      "cfg": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+      },
+      "idx": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+      },
+      "res": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+      },
+      "bank": {
+        ".read": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+        ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+      },
+      "clock": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === now"
+        }
+      },
+      "games": {
+        ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+        "$d": {
+          ".read": "data.child('meta').child('end').val() <= now",
+          "meta": {
+            ".read": true
+          },
+          "q": {
+            "$i": {
+              ".read": "data.child('at').val() <= now"
+            }
+          },
+          "k": {
+            "$i": {
+              ".read": "data.child('cl').val() + 1500 <= now"
+            }
+          },
+          "p": {
+            ".read": true,
+            "$sid": {
+              ".write": "auth != null && root.child('owners').child($sid).child(auth.uid).exists() && root.child('students').child($sid).child('status').val() === 'ok' && !data.exists() && newData.exists() && now >= root.child('kahoot').child('games').child($d).child('meta').child('open').val() && now < root.child('kahoot').child('games').child($d).child('meta').child('start').val()",
+              ".validate": "newData.hasChildren(['n','at']) && newData.child('at').val() === now && newData.child('n').isString() && newData.child('n').val().length <= 60",
+              "n": {
+                ".validate": true
+              },
+              "g": {
+                ".validate": "newData.isString() && newData.val().length <= 30"
+              },
+              "at": {
+                ".validate": true
+              },
+              "$x": {
+                ".validate": false
+              }
+            }
+          },
+          "a": {
+            "$i": {
+              ".read": "root.child('kahoot').child('games').child($d).child('k').child($i).child('cl').val() + 1500 <= now",
+              "$sid": {
+                ".write": "auth != null && root.child('owners').child($sid).child(auth.uid).exists() && root.child('kahoot').child('games').child($d).child('p').child($sid).exists() && !data.exists() && newData.exists() && root.child('kahoot').child('games').child($d).child('q').child($i).child('at').val() <= now && now <= root.child('kahoot').child('games').child($d).child('k').child($i).child('cl').val()",
+                ".validate": "newData.hasChildren(['c','t']) && newData.child('t').val() === now && newData.child('c').isNumber() && newData.child('c').val() >= 0 && newData.child('c').val() <= 3",
+                "c": {
+                  ".validate": true
+                },
+                "t": {
+                  ".validate": true
+                },
+                "$x": {
+                  ".validate": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chat": {
+      ".read": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+    },
+    "media": {
+      ".read": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true"
+    },
+    "arena": {
+      ".read": "(auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true) || (auth != null && auth.token.sq != null)",
+      ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
+      "$sec": {
+        "$id": {
+          ".write": "auth != null && auth.token.sq != null && $sec.matches(/^(on|inv|binv|einv|rooms|public|yz|yzr|yzrec|biz|bizidx|edu|eduidx|meta)$/) && $id.length <= 64"
+        }
+      }
+    }
+  }
+}

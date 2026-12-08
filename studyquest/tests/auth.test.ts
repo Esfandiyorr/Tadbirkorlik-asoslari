@@ -120,3 +120,9 @@ it('recognizes the supplied administrator only by a verified email, never by nam
   });
   expect(await actor(request(), true)).toMatchObject({ role: 'student' });
 });
+
+it('an arena database token (sq claim) is not a platform account', async () => {
+  mocks.verify.mockResolvedValue({ uid: 'sq-abc', sq: 'u' });
+  await expect(actor(request())).rejects.toMatchObject({ status: 401 });
+  expect(mocks.get).not.toHaveBeenCalled();
+});
