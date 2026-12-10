@@ -21,6 +21,7 @@ test('the admin secures the database from the site: rules, cleanup, unknown sect
   page,
 }) => {
   await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.locator('.bo-hub').getByText('Texnik sozlamalar').click(); // yig'ilgan guruh
   await page.locator('.bo-card-btn').filter({ hasText: 'Baza xavfsizligi' }).click();
   const box = page.locator('.bo-dbsec');
   await expect(box.getByText('Demo: haqiqiy baza emas')).toBeVisible();

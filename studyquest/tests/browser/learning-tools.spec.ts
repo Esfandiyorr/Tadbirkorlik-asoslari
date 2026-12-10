@@ -164,7 +164,7 @@ test('staff overview links to real tasks and administrator cards are grouped', a
   await page.request.post('/api/auth/demo', { data: { id: 'demo-admin' } });
   await page.goto('/#admin');
   await expect(page.locator('.staff-tasks')).toContainText('Bugungi ishlar');
-  await expect(page.locator('.bo-category')).toHaveCount(3);
+  await expect(page.locator('.bo-category')).toHaveCount(4);
   await page
     .locator('.staff-tasks')
     .getByRole('button', { name: /Kirish bo‘yicha so‘rovlar/ })

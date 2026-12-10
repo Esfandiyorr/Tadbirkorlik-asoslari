@@ -57,6 +57,16 @@ export function StaffTasks({ admin, open }: { admin: boolean; open: (tab: string
             {L('Kursga kirish so‘rovlari', 'Course access requests', 'Запросы доступа к курсам')}
           </button>
         )}
+        {admin && !!value?.deletions && (
+          <button onClick={() => open('deletions')}>
+            <b>{value.deletions}</b>
+            {L(
+              'Hisobni o‘chirish so‘rovlari',
+              'Account deletion requests',
+              'Запросы на удаление аккаунта',
+            )}
+          </button>
+        )}
       </div>
       {busy && (
         <p role="status">{L('Vazifalar yuklanmoqda…', 'Loading tasks…', 'Загрузка задач…')}</p>
@@ -64,7 +74,7 @@ export function StaffTasks({ admin, open }: { admin: boolean; open: (tab: string
       {error && <p role="alert">{error}</p>}
       {value &&
         Object.entries(value).some(
-          ([k, v]) => v === null && !(k === 'courseRequests' && !admin),
+          ([k, v]) => v === null && !(!admin && (k === 'courseRequests' || k === 'deletions')),
         ) && (
           <p>
             {L(

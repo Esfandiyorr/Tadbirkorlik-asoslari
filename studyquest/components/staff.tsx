@@ -340,9 +340,10 @@ export function Staff({
       <StaffTasks
         admin={admin}
         open={(id) => {
-          if (id === 'courseRequests') {
-            openBackOffice('courseAccess');
-            setBoStart('courseAccess');
+          if (id === 'courseRequests' || id === 'deletions') {
+            const to: BoSection = id === 'deletions' ? 'app' : 'courseAccess';
+            openBackOffice(to);
+            setBoStart(to);
             setBoRevision((n) => n + 1);
             setTab('site');
           } else setTab(id);

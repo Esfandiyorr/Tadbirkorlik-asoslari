@@ -9,6 +9,7 @@ import { courseAccessAdmin } from './course-access';
 import { topicAccessList } from './topic-access';
 import { supportList } from './support';
 import { extraCourses } from '../seed';
+import { appAdmin } from './app-store';
 
 /** 🎨 8-mavzu logotip topshirig'i yakunlangan: uning yozuvlari (biznes, ta'rif, baho) va rasmlari bir marta
     o'chiriladi. Berilgan ballar talabaning asl yozuvida (students/<id>/task/m8) qoladi — reyting o'zgarmaydi. */
@@ -44,6 +45,8 @@ export async function staffSummary(a: Actor) {
         .slice(0, 3)
         .map(({ id, title, due }) => ({ id, title, due })),
     ),
+    // Hisobni o'chirish so'rovlari «Texnik sozlamalar» ichida yig'ilgan — shu yerda ko'rinib turadi.
+    a.role === 'admin' ? appAdmin(a).then((v) => v.requests.length) : Promise.resolve(null),
   ]);
   const get = <T>(i: number): T | null =>
     results[i].status === 'fulfilled' ? (results[i].value as T) : null;
@@ -52,6 +55,7 @@ export async function staffSummary(a: Actor) {
     messages: get<number>(2),
     courseRequests: get<number>(3),
     deadlines: get<{ id: string; title: string; due: number }[]>(4),
+    deletions: get<number>(5),
     at: Date.now(),
   };
 }
