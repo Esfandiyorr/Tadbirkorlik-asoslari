@@ -369,7 +369,7 @@ export function Staff({
                   } catch {}
                   setBoStart(undefined);
                   setBoRevision((n) => n + 1);
-                } else if (!on) setTab(g.tabs[0][0]);
+                } else if (tab !== g.tabs[0][0]) setTab(g.tabs[0][0]);
               }}
             >
               <g.Icon size={15} aria-hidden="true" />

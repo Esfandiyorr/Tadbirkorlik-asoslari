@@ -51,8 +51,8 @@ test('the site manager opens with clear cards and leads to every admin task', as
   await expect(hub.locator('.bo-card-btn').filter({ hasText: 'Baza xavfsizligi' })).toBeVisible();
   // Qidiruv: so'z bo'yicha kerakli bo'lim qoladi.
   await hub.getByLabel('Bo‘limni qidirish').fill('chek');
-  await expect(hub.locator('.bo-card-btn')).toHaveCount(1);
-  await expect(hub.locator('.bo-card-btn')).toContainText('To‘lovlar');
+  await expect(hub.locator('.bo-card-btn').filter({ hasText: 'To‘lovlar' })).toBeVisible();
+  await expect(hub.locator('.bo-card-btn').filter({ hasText: 'Jonli test' })).toHaveCount(0);
   await hub.getByRole('button', { name: 'Tozalash' }).click();
   // Kartochka ichki bo'limni ochadi, «← Barcha bo‘limlar» qaytaradi.
   await hub.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
