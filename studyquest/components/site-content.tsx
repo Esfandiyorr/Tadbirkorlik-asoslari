@@ -6,6 +6,7 @@ import { useApp } from './provider';
 import { Button } from './ui/button';
 import { tr } from '@/lib/points';
 import { editableSiteText } from '@/lib/site-visuals';
+import { emojiArt } from '@/lib/emoji-art';
 
 /* ✏️ Saytdagi matn va rasmlarni administrator o'zgartiradi (Sayt boshqaruvi → Matnlar va rasmlar).
    O'zgarishlar /api/site/content dan keladi va sahifaga qo'llanadi: ko'rinib turgan yozuv (bo'shliqlari bitta qilib)
@@ -280,6 +281,8 @@ export function SiteVisual({
   const content = useSiteContent();
   const src = content.images[imageKey];
   const fallback = content.texts[icon] || icon;
+  // yuklangan rasm bo'lmasa — emoji o'rniga sayt uchun chizilgan rasm (lib/emoji-art.ts); ichki belgi (children) bo'lsa — o'sha
+  const art = !src && children === undefined ? emojiArt(fallback, imageKey) : undefined;
   return (
     <span
       className={className}
@@ -289,6 +292,8 @@ export function SiteVisual({
     >
       {src ? (
         <img className="se-visual-image" src={src} alt="" loading="lazy" />
+      ) : art ? (
+        <img className="se-art" src={art} alt="" loading="lazy" decoding="async" />
       ) : (
         (children ?? fallback)
       )}

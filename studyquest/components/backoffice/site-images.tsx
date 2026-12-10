@@ -11,6 +11,7 @@ import { openSiteImageEditor, useSiteContent } from '../site-content';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { useL } from './common';
+import { emojiArt } from '@/lib/emoji-art';
 
 type Visual = { key: string; label: string; icon?: string };
 
@@ -156,7 +157,10 @@ export function SiteImages({ openSection }: { openSection: (section: ImageSectio
     },
   ];
   const current = groups.flatMap((group) => group.items).find((item) => item.key === selected);
-  const src = current && (content.images[current.key] || (!current.icon ? current.key : ''));
+  const src =
+    current &&
+    (content.images[current.key] ||
+      (!current.icon ? current.key : emojiArt(current.icon, current.key) || ''));
   const sections: [ImageSection, string][] = [
     ['avatars', L('Avatar rasmlari', 'Avatar pictures', 'Изображения аватаров')],
     ['news', L('E’lon rasmlari', 'Announcement pictures', 'Изображения объявлений')],

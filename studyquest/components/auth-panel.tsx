@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import catalog from '@/lib/catalog.generated.json';
+import { artSrc } from '@/lib/emoji-art';
 import { firebaseAuth, isNetworkError, networkMessage } from '@/lib/firebase-client';
 import { roleLabel } from '@/lib/i18n';
 import { tr } from '@/lib/points';
@@ -959,9 +960,9 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
     <main className={'la-page la-step-' + step}>
       {/* ✨ orqa fondagi yumshoq nurlar va suzib yuruvchi belgilar (faqat bezak) */}
       <div className="la-floaters" aria-hidden="true">
-        {['🚀', '💡', '📈', '🎓', '💼', '⭐'].map((e, i) => (
-          <span key={e} className={'la-floater f' + (i + 1)}>
-            {e}
+        {['rocket', 'bulb', 'chart-up', 'gradcap', 'briefcase', 'star'].map((name, i) => (
+          <span key={name} className={'la-floater f' + (i + 1)}>
+            <img src={artSrc(name)} alt="" decoding="async" />
           </span>
         ))}
       </div>

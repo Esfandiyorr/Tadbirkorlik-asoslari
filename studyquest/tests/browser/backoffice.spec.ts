@@ -496,10 +496,12 @@ test('catalog pictures and home stickers can be changed in the shared image edit
     await row.getByRole('button', { name: 'Rasmni almashtirish' }).click();
     await editor.getByRole('button', { name: 'Asl holiga qaytarish' }).click();
     await expect(editor).toBeHidden();
-    await expect(row.locator('img')).toHaveCount(0);
+    // asl holi — emoji o'rniga sayt uchun chizilgan rasm (lib/emoji-art.ts)
+    await expect(row.locator('img')).toHaveAttribute('src', '/art/barchart.svg');
     await student.route('**/api/site/content', (route) => route.continue());
     await student.reload({ waitUntil: 'domcontentloaded' });
-    await expect(artwork).toHaveText('📊');
+    await expect(artwork.locator('img')).toHaveAttribute('src', '/art/barchart.svg');
+    await expect(artwork).toHaveAttribute('data-se-fallback', '📊');
   } finally {
     await context.close();
     await call({ op: 'launch', open: false });
