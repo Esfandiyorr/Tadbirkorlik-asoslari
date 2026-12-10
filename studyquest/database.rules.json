@@ -1,10 +1,11 @@
 {
   "rules": {
     "students": {
-      ".read": true,
+      ".read": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
       ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
       "$sid": {
         ".write": "auth != null && root.child('owners').child($sid).child(auth.uid).exists() && (!data.exists() || (!newData.exists() && data.child('status').val() === 'pending'))",
+        ".validate": "$sid.length <= 64 && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 80 && newData.child('surname').isString() && newData.child('surname').val().length <= 80 && (!newData.child('group').exists() || (newData.child('group').isString() && newData.child('group').val().length <= 60)) && (!newData.child('learnerType').exists() || (newData.child('learnerType').isString() && newData.child('learnerType').val().length <= 30)) && (!newData.child('pwSalt').exists() || (newData.child('pwSalt').isString() && newData.child('pwSalt').val().length <= 128))",
         "status": {
           ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
           ".validate": "(auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true) || (newData.val() === 'pending' && !data.exists())"
@@ -47,14 +48,14 @@
       ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
       "$sid": {
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid && newData.isString() && (newData.val() === root.child('keys').child($sid).val() || (!root.child('keys').child($sid).exists() && ((!root.child('students').child($sid).exists() && newData.val() === newData.parent().parent().parent().child('keys').child($sid).val()) || (root.child('students').child($sid).child('pk').exists() && newData.val() === root.child('students').child($sid).child('pk').val()))))"
+          ".write": "auth != null && auth.uid === $uid && newData.isString() && newData.val().length <= 200 && (newData.val() === root.child('keys').child($sid).val() || (!root.child('keys').child($sid).exists() && ((!root.child('students').child($sid).exists() && newData.val() === newData.parent().parent().parent().child('keys').child($sid).val()) || (root.child('students').child($sid).child('pk').exists() && newData.val() === root.child('students').child($sid).child('pk').val()))))"
         }
       }
     },
     "keys": {
       ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
       "$sid": {
-        ".write": "auth != null && !data.exists() && !root.child('students').child($sid).exists() && newData.isString() && newData.val() === newData.parent().parent().child('owners').child($sid).child(auth.uid).val()"
+        ".write": "auth != null && !data.exists() && !root.child('students').child($sid).exists() && newData.isString() && newData.val().length <= 200 && newData.val() === newData.parent().parent().child('owners').child($sid).child(auth.uid).val()"
       }
     },
     "priv": {
@@ -62,7 +63,13 @@
       ".write": "auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true",
       "$sid": {
         ".read": "auth != null && root.child('owners').child($sid).child(auth.uid).exists()",
-        ".write": "auth != null && root.child('owners').child($sid).child(auth.uid).exists()"
+        ".write": "auth != null && root.child('owners').child($sid).child(auth.uid).exists()",
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "meta": {

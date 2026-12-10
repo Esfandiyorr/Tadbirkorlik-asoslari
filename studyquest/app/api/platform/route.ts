@@ -96,6 +96,7 @@ import {
   setPremiumMark,
 } from '@/lib/server/premium';
 import { servicesReady, servicesShown } from '@/lib/server/services';
+import { dbSecurityView, manageDbSecurity } from '@/lib/server/db-security';
 import {
   appAdmin,
   cancelDeletion,
@@ -429,6 +430,12 @@ export async function GET(req: NextRequest) {
     }
     if (req.nextUrl.searchParams.get('view') === 'paymentReview') {
       return NextResponse.json(await paymentReview(await actor(req)), {
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
+    if (req.nextUrl.searchParams.get('view') === 'dbSecurity') {
+      // 🔐 Sayt boshqaruvi → Baza xavfsizligi (lib/server/db-security.ts)
+      return NextResponse.json(await dbSecurityView(await actor(req, true)), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
@@ -883,6 +890,9 @@ export async function POST(req: NextRequest) {
               ...(typeof v.group === 'string' && v.group.trim() ? { group: v.group } : {}),
             }),
       );
+    }
+    if (p.action === 'dbSecurity') {
+      return NextResponse.json(await manageDbSecurity(await actor(req, true), p.input));
     }
     if (p.action === 'appAdmin') {
       return NextResponse.json(await manageApp(await actor(req, true), p.input));

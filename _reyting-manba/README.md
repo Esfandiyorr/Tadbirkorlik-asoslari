@@ -10,10 +10,14 @@
 
 ⚠️ Avvalgi «hammaga ochiq» qoidalarni (`".read": true, ".write": true`) **ishlatmang**: bunday bazaga internetdagi
 istalgan odam hisobsiz ma'lumot yozib, uni o'z maqsadida ishlatishi mumkin — Google bunday bazani to'xtatib qo'yadi.
-Realtime Database → **Rules** bo'limiga [`studyquest/database.rules.json`](../studyquest/database.rules.json) faylini
-qo'ying (`SIZNING_GMAIL@gmail.com` o'rniga o'qituvchi kiradigan Gmail manzilini yozib) va **Publish** bosing.
-Unda hech bir bo'limga hisobsiz yozib bo'lmaydi, `arena` faqat platforma kaliti bilan ochiladi, `chat` va `media`
-yopiq (guruh chati olib tashlangan). Batafsil: [studyquest/docs/DEPLOYMENT.md](../studyquest/docs/DEPLOYMENT.md).
+Eng osoni: saytda **Sayt boshqaruvi → 🔐 Baza xavfsizligi → «Qoidalarni o'rnatish»** tugmasi
+[`studyquest/database.rules.json`](../studyquest/database.rules.json) qoidalarini sayt egasining Gmail manzili bilan
+o'zi o'rnatadi; o'sha sahifada bazani tozalash va noma'lum bo'limlarni o'chirish ham bor. Qo'lda qilsangiz:
+Realtime Database → **Rules** bo'limiga shu faylni qo'ying (`SIZNING_GMAIL@gmail.com` o'rniga o'qituvchi kiradigan
+Gmail manzilini yozib) va **Publish** bosing.
+Unda hech bir bo'limga hisobsiz yozib bo'lmaydi, talabalar ro'yxati faqat sayt serveri orqali o'qiladi (email va
+PIN izi ko'rsatilmaydi), `arena` faqat platforma kaliti bilan ochiladi, `chat` va `media` yopiq (guruh chati olib
+tashlangan). Batafsil: [studyquest/docs/DEPLOYMENT.md](../studyquest/docs/DEPLOYMENT.md).
 
 ## Yangi talabani tasdiqlash
 

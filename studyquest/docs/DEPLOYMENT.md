@@ -25,9 +25,16 @@ The original Realtime Database must never accept unauthenticated writes. Earlier
 - No path accepts writes without an account. `meta` is read-only for everyone (platform settings); only the teacher writes it.
 - `arena/*` (online list, invites, games, live rooms) opens only with a platform key: the server (`/api/rt-token`, `lib/server/rt-token.ts`) creates a Firebase custom token with the claim `sq` (`u` for signed-in users, `g` for guests joining by PIN or duel link, at most 300 guest keys an hour per address) and exchanges it for a one-hour ID token. The app (`lib/rt-auth.ts`) and the original arena page inside the app (`scripts/legacy-rt-auth.js`) add it to every arena request as `?auth=`. Only the known arena sections are writable; deleting a whole section is teacher-only. Platform API routes reject these keys.
 - The group chat was removed: `chat` and `media` are teacher-only.
-- `students`, `owners`, `keys`, `priv` and `kahoot` keep the ownership rules of the original platform. The student list stays readable because the original sign-in looks students up by name in the browser; moving that lookup to the server is the next step before closing it.
+- `students` is no longer readable from the browser. The original pages inside the app read the student list through the site server (`/api/legacy-db`, `lib/server/legacy-students.ts`): `scripts/legacy-rt-auth.js` redirects their `students…json` reads there, and the server returns only the public fields (no email, PIN hash or push subscriptions; the list is cached for 15 seconds). Student records are validated on write (name and surname required, short text fields, at most 64-character ids); `keys`/`owners` values are at most 200 characters and `priv` holds only an email.
+- `owners`, `keys`, `priv` and `kahoot` keep the ownership rules of the original platform.
 
-Before publishing, replace `SIZNING_GMAIL@gmail.com` with the verified Gmail address the teacher signs in with (the original teacher panel shows the rules with this address filled in). Publish in Firebase Console → Realtime Database → Rules, or with `npx firebase-tools deploy --project YOUR_PROJECT_ID --only database`. The rules are tested against the local database emulator: `LIVE_RTDB_EMULATOR=1 npx vitest run tests/database-rules.test.ts`.
+**Publishing from the site (recommended).** Site manager → 🔐 «Baza xavfsizligi» (`lib/server/db-security.ts`, administrator only) publishes these rules with the admin SDK, filling the teacher address from `ownerEmail` in `lib/server/admin-access.ts`, so nothing is edited by hand. The same page shows whether the published rules match, cleans the database (removes `chat`, `media`, unknown `arena` sections and `meta/pollvotes`; moves `email`/`pk` found inside student records to `priv`/`keys` and removes `push`), and lists unknown top-level sections with a sample so the administrator can delete them after typing the section name. Sections the site uses cannot be deleted there.
+
+**Manual publishing.** Replace `SIZNING_GMAIL@gmail.com` with the verified Gmail address the teacher signs in with, then publish in Firebase Console → Realtime Database → Rules, or with `npx firebase-tools deploy --project YOUR_PROJECT_ID --only database`.
+
+Side effects of the closed rules: the original lesson polls no longer accept votes (`meta` is teacher-only) and the original push-device counters show 0.
+
+Tests: `LIVE_RTDB_EMULATOR=1 npx vitest run tests/database-rules.test.ts` (rules) and `LIVE_RTDB_EMULATOR=1 npx playwright test tests/browser/legacy-db-emulator.spec.ts` (the original registration, sign-in and progress saving under these rules, in the real legacy pages against the local emulator).
 
 ## 2. Initial administrator
 

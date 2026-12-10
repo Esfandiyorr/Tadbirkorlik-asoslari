@@ -21,6 +21,7 @@ import { ServicesAdmin } from './services-admin';
 import { ExamAdmin } from './exam-admin';
 import { RemindersAdmin } from './reminders-admin';
 import { EduAdmin } from './edu-admin';
+import { DbSecurityAdmin } from './db-security-admin';
 import { startEditMode } from '../site-content';
 
 /* 🛠 Sayt boshqaruvi (administrator): saytdagi matn, rasm, avatar, test va jonli testni dasturchiga yozmasdan
@@ -42,7 +43,8 @@ export type BoSection =
   | 'courseAccess'
   | 'services'
   | 'exam'
-  | 'edu';
+  | 'edu'
+  | 'dbSecurity';
 const KEY = 'sq-bo-section';
 
 export function BackOffice({
@@ -262,6 +264,16 @@ export function BackOffice({
       tab: 'academic',
     },
     {
+      id: 'dbSecurity',
+      icon: '🔐',
+      title: L('Baza xavfsizligi', 'Database security', 'Безопасность базы'),
+      text: L(
+        'Firebase qoidalarini bir tugma bilan o‘rnatish, bazadan keraksiz va begona ma’lumotni tozalash.',
+        'Publish the Firebase rules with one button, clean unneeded and foreign data from the database.',
+        'Установить правила Firebase одной кнопкой, очистить базу от лишних и чужих данных.',
+      ),
+    },
+    {
       id: 'platform',
       icon: '⚙️',
       title: L('Platforma sozlamalari', 'Platform settings', 'Настройки платформы'),
@@ -310,6 +322,7 @@ export function BackOffice({
     else if (section === 'promo') body = <PromoAdmin />;
     else if (section === 'video') body = <VideoAdmin />;
     else if (section === 'edu') body = <EduAdmin />;
+    else if (section === 'dbSecurity') body = <DbSecurityAdmin />;
     return (
       <section className="bo-section" aria-labelledby="bo-title" data-se-ui>
         <div className="bo-head">
@@ -352,7 +365,17 @@ export function BackOffice({
         {
           id: 'site',
           title: L('Sayt va xizmatlar', 'Site and services', 'Сайт и услуги'),
-          ids: ['payments', 'content', 'news', 'push', 'promo', 'app', 'services', 'platform'],
+          ids: [
+            'payments',
+            'content',
+            'news',
+            'push',
+            'promo',
+            'app',
+            'services',
+            'platform',
+            'dbSecurity',
+          ],
         },
       ].map((group) => (
         <section className="bo-category" key={group.id} aria-labelledby={'bo-' + group.id}>

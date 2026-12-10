@@ -15952,3 +15952,68 @@ html {
 .svc-ready-pop .news-pop-ok {
   color: #047857;
 }
+
+/* 🔐 Sayt boshqaruvi → Baza xavfsizligi */
+.bo-dbsec .bo-form {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.bo-dbsec-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.bo-dbsec-nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.bo-dbsec-nodes > li {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  min-width: 0;
+}
+.bo-dbsec-node-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.bo-dbsec-node-head span {
+  color: var(--muted);
+  font-size: 13px;
+  margin-right: auto;
+}
+.bo-dbsec-sample {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.bo-dbsec-confirm {
+  align-items: end;
+}
+.bo-dbsec-keep {
+  font-size: 14px;
+  width: 100%;
+}
+.bo-dbsec-keep ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 2px;
+}

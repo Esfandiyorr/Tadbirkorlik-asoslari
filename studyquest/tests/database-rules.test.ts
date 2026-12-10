@@ -141,3 +141,69 @@ run('the teacher keeps full control of the arena, chat and media', async () => {
   await assertSucceeds(db.ref('media').remove());
   await assertSucceeds(db.ref('meta/pollvotes').remove());
 });
+
+run(
+  'the student list is closed to everyone but the teacher (the site server reads it)',
+  async () => {
+    await assertFails(nobody().ref('students').get());
+    await assertFails(nobody().ref('students/s1').get());
+    await assertFails(anon().ref('students').get());
+    await assertFails(user().ref('students').get());
+    await assertSucceeds(teacher().ref('students').get());
+    await assertFails(nobody().ref('priv').get());
+    await assertFails(nobody().ref('keys').get());
+  },
+);
+
+run('an anonymous account can register only a real-looking student record', async () => {
+  const ctx = (uid: string) =>
+    env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).database();
+  const claim = (uid: string, sid: string, key: string) =>
+    ctx(uid)
+      .ref()
+      .update({ ['keys/' + sid]: key, ['owners/' + sid + '/' + uid]: key });
+  // kalit juda uzun bo'lsa — rad
+  await assertFails(claim('a0', 'sx0', 'k'.repeat(201)));
+  await assertSucceeds(claim('a1', 'sx1', 'key-1'));
+  const ok = { name: 'Ali', surname: 'Valiyev', status: 'pending', at: 1, total: 0 };
+  // ismsiz, juda uzun ism yoki guruh — rad
+  await assertFails(
+    ctx('a1').ref('students/sx1').set({ login: 'victim@example.com', password: 'p' }),
+  );
+  await assertFails(
+    ctx('a1')
+      .ref('students/sx1')
+      .set({ ...ok, name: 'x'.repeat(81) }),
+  );
+  await assertFails(
+    ctx('a1')
+      .ref('students/sx1')
+      .set({ ...ok, group: 'g'.repeat(61) }),
+  );
+  await assertSucceeds(ctx('a1').ref('students/sx1').set(ok));
+  // o'z yozuvini yangilaydi; boshqa birovning yozuviga — yo'q
+  await assertSucceeds(ctx('a1').ref('students/sx1/total').set(5));
+  // eski sahifa ballni ism-familiya bilan birga yuboradi (PATCH) — qabul qilinadi
+  await assertSucceeds(
+    ctx('a1')
+      .ref('students/sx1')
+      .update({
+        name: 'Ali',
+        surname: 'Valiyev',
+        total: 6,
+        'prog/m1/sl/1': 1,
+        topics: { m1: { p: 1 } },
+      }),
+  );
+  await assertFails(ctx('a1').ref('students/sx1/name').set(''));
+  await assertFails(
+    ctx('a1')
+      .ref('students/sx1')
+      .update({ group: 'g'.repeat(61) }),
+  );
+  await assertFails(ctx('a2').ref('students/sx1/total').set(9));
+  // yopiq bo'limda faqat email
+  await assertSucceeds(ctx('a1').ref('priv/sx1/email').set('ali@example.com'));
+  await assertFails(ctx('a1').ref('priv/sx1/card').set('4111 1111 1111 1111'));
+  await assertFails(ctx('a1').ref('priv/sx1/email').set('e'.repeat(121)));
+});
