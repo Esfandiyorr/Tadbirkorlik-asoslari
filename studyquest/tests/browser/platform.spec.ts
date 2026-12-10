@@ -231,6 +231,7 @@ test('teacher editing, upload validation and administrator controls are real ser
   await login(page.request, 'teacher');
   await page.goto('/#teacher', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('h1')).toHaveText('O‘qituvchi paneli');
+  await page.getByRole('button', { name: 'Kurs muharriri', exact: true }).click();
   await page.getByRole('button', { name: 'Testlar', exact: true }).click();
   await expect(page.locator('.question-editor')).toBeVisible();
   const student = await page.context().browser()!.newContext();
@@ -685,7 +686,7 @@ test('class reports load only on request or for CSV and are reused between tabs'
   });
   await page.goto('/#admin');
   await expect(
-    page.getByRole('button', { name: '👥 Talabalar bilan ishlash', exact: true }),
+    page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }),
   ).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(reports).toBe(0);

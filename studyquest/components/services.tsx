@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { artSrc } from '@/lib/emoji-art';
 import {
   BarChart3,
   Bot,
@@ -85,6 +86,14 @@ const IDEA_KEY = 'sq-svc-idea';
 type Tab = 'order' | 'mine';
 const TABS: Tab[] = ['order', 'mine'];
 
+/** Katalog guruhlari: tartib va chizilgan rasm (public/art). */
+const GROUP_ORDER: ServiceGroup[] = ['study', 'create', 'tech', 'business'];
+const GROUP_ART: Record<ServiceGroup, string> = {
+  study: 'gradcap',
+  create: 'palette',
+  tech: 'web',
+  business: 'briefcase',
+};
 const STEPS: [LucideIcon, Tri, Tri][] = [
   [
     PencilLine,
@@ -224,11 +233,17 @@ export function Services({ sub = '' }: { sub?: string }) {
     view?.catalog.some((k) => k.group === g),
   );
   const needle = q.trim().toLowerCase();
-  const list = (view?.catalog || []).filter(
-    (k) =>
-      (!group || k.group === group) &&
-      (!needle || (tr(lang, ...k.name) + ' ' + tr(lang, ...k.text)).toLowerCase().includes(needle)),
-  );
+  const list = (view?.catalog || [])
+    .filter(
+      (k) =>
+        (!group || k.group === group) &&
+        (!needle ||
+          (tr(lang, ...k.name) + ' ' + tr(lang, ...k.text)).toLowerCase().includes(needle)),
+    )
+    // guruhlar tartibida (sarlavhalar ostida), guruh ichida — katalogdagi tartib
+    .map((k, i) => ({ k, i }))
+    .sort((a, b) => GROUP_ORDER.indexOf(a.k.group) - GROUP_ORDER.indexOf(b.k.group) || a.i - b.i)
+    .map(({ k }) => k);
   const tabs: [Tab, LucideIcon, string, number][] = [
     ['order', ShoppingCart, L('Buyurtma berish', 'Order', 'Заказать'), 0],
     ['mine', Package, L('Buyurtmalarim', 'My orders', 'Мои заказы'), openOrders],
@@ -287,20 +302,54 @@ export function Services({ sub = '' }: { sub?: string }) {
           </div>
         </div>
         <div className="svc-hero-art" aria-hidden="true">
-          <span>
-            <BarChart3 size={34} />
-          </span>
-          <span>
-            <Palette size={34} />
-          </span>
-          <span>
-            <Globe size={34} />
-          </span>
-          <span>
-            <Bot size={34} />
-          </span>
+          {['slides', 'palette', 'web', 'briefcase'].map((name) => (
+            <span key={name}>
+              <img src={artSrc(name)} alt="" />
+            </span>
+          ))}
         </div>
       </header>
+      <ul className="svc-trust" aria-label={L('Kafolatlar', 'Our promises', 'Гарантии')}>
+        {(
+          [
+            [
+              'shield',
+              L('Maxfiy', 'Private', 'Конфиденциально'),
+              L(
+                'Buyurtma va fayllarni faqat administrator ko‘radi',
+                'Only the administrator sees your order and files',
+                'Заказ и файлы видит только администратор',
+              ),
+            ],
+            [
+              'card',
+              L('To‘lov — keyin', 'Pay afterwards', 'Оплата — потом'),
+              L(
+                'Avval natijani ko‘rasiz, keyin to‘laysiz',
+                'See the result first, then pay',
+                'Сначала результат, потом оплата',
+              ),
+            ],
+            [
+              'repeat',
+              L('Tuzatish mumkin', 'Changes welcome', 'Можно доработать'),
+              L(
+                'Yoqmasa — tuzatishni so‘raysiz',
+                'Not right? Ask for changes',
+                'Не подошло — попросите правки',
+              ),
+            ],
+          ] as const
+        ).map(([art, title, text]) => (
+          <li key={art}>
+            <img src={artSrc(art)} alt="" />
+            <span>
+              <b>{title}</b>
+              <small>{text}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
 
       {trial && (
         <section className="svc-soon" aria-label={L('Sinov rejimi', 'Trial mode', 'Пробный режим')}>
@@ -488,6 +537,7 @@ export function Services({ sub = '' }: { sub?: string }) {
               </button>
               {groups.map((g) => (
                 <button key={g} className={group === g ? 'on' : ''} onClick={() => setGroup(g)}>
+                  <img className="svc-group-art" src={artSrc(GROUP_ART[g])} alt="" />
                   {tr(lang, ...SERVICE_GROUPS[g])}{' '}
                   <em>{view.catalog.filter((k) => k.group === g).length}</em>
                 </button>
@@ -499,6 +549,15 @@ export function Services({ sub = '' }: { sub?: string }) {
               </p>
             )}
             <ul className="svc-grid">
+              {!group && !needle && list.some((k) => k.group === 'study') && (
+                <li className="svc-grid-head" role="presentation">
+                  <h3>
+                    <img src={artSrc(GROUP_ART.study)} alt="" />
+                    {tr(lang, ...SERVICE_GROUPS.study)}
+                    <small>{list.filter((x) => x.group === 'study').length + 1}</small>
+                  </h3>
+                </li>
+              )}
               {(!group || group === 'study') && !needle && (
                 // 🎯 tayyor mahsulot: yakuniy testga tayyorgarlik (narxi belgilangan, kurs ichida ochiladi)
                 <li>
@@ -521,6 +580,13 @@ export function Services({ sub = '' }: { sub?: string }) {
                       <span className="svc-card-tag">{L('Tayyor', 'Ready-made', 'Готово')}</span>
                     </span>
                     <b className="svc-card-name">{tr(lang, ...PRODUCTS['yakuniy-test'].name)}</b>
+                    <span className="svc-card-text">
+                      {L(
+                        '15 mavzu bo‘yicha savollar bilan yakuniy testga tayyorlaning',
+                        'Prepare for the final test with questions on all 15 topics',
+                        'Подготовка к итоговому тесту по вопросам всех 15 тем',
+                      )}
+                    </span>
                     <span className="svc-card-meta">
                       <em>💰 {L('Istalgan summa', 'Any amount', 'Любая сумма')}</em>
                     </span>
@@ -528,7 +594,16 @@ export function Services({ sub = '' }: { sub?: string }) {
                   </a>
                 </li>
               )}
-              {list.map((k, i) => (
+              {list.map((k, i) => [
+                !group && !needle && list[i - 1]?.group !== k.group && k.group !== 'study' && (
+                  <li key={'h-' + k.group} className="svc-grid-head" role="presentation">
+                    <h3>
+                      <img src={artSrc(GROUP_ART[k.group])} alt="" />
+                      {tr(lang, ...SERVICE_GROUPS[k.group])}
+                      <small>{list.filter((x) => x.group === k.group).length}</small>
+                    </h3>
+                  </li>
+                ),
                 <li key={k.id} style={{ animationDelay: Math.min(i, 12) * 45 + 'ms' }}>
                   <button
                     type="button"
@@ -550,17 +625,18 @@ export function Services({ sub = '' }: { sub?: string }) {
                           ? L('Yordam', 'Assistance', 'Помощь')
                           : tr(lang, ...SERVICE_GROUPS[k.group])}
                       </span>
+                      {k.days && <span className="svc-card-time">⏱ {k.days}</span>}
                     </span>
                     <b className="svc-card-name">{tr(lang, ...k.name)}</b>
+                    <span className="svc-card-text">{tr(lang, ...k.text)}</span>
                     {waiting && (
                       <span className="svc-card-users">
                         <UserCount card={k} soon />
                       </span>
                     )}
-                    {(trial || k.days) && (
+                    {trial && (
                       <span className="svc-card-meta">
-                        {trial && <em>{formatSum(TRIAL_PRICE)}</em>}
-                        {k.days && <em>⏱ {k.days}</em>}
+                        <em>{formatSum(TRIAL_PRICE)}</em>
                       </span>
                     )}
                     <span className="svc-card-go">
@@ -569,8 +645,8 @@ export function Services({ sub = '' }: { sub?: string }) {
                         : L('Buyurtma berish', 'Order', 'Заказать') + ' →'}
                     </span>
                   </button>
-                </li>
-              ))}
+                </li>,
+              ])}
             </ul>
             {!view.signedIn && !waiting && (
               <p className="svc-signin muted">

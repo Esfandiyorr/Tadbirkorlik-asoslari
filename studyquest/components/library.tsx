@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowUpRight,
@@ -9,11 +9,14 @@ import {
   FileText,
   Flame,
   Heart,
+  LayoutGrid,
   Library as Library2,
   Lock,
   Plus,
+  Rows3,
   Search,
   Share2,
+  Shuffle,
   Users,
   X,
 } from 'lucide-react';
@@ -90,6 +93,8 @@ const WEEK: Record<Lang, string[]> = {
 };
 
 type Shelf = 'all' | 'popular' | 'fav' | 'reading' | 'done';
+const LAYOUT_KEY = 'sq-lib-view';
+const GOAL_KEY = 'sq-lib-goal';
 
 export function Library({ sub = '' }: { sub?: string }) {
   const { data, lang, request, toast } = useApp();
@@ -101,7 +106,20 @@ export function Library({ sub = '' }: { sub?: string }) {
     [language, setLanguage] = useState<LibraryLanguage | ''>(''),
     [shelf, setShelf] = useState<Shelf>('all'),
     [sort, setSort] = useState<Sort>('new'),
-    [offer, setOffer] = useState(false);
+    [offer, setOffer] = useState(false),
+    // 📚 javon (muqovalar to'ri) yoki ro'yxat — tanlov shu brauzerda eslab qolinadi
+    [layout, setLayout] = useState<'shelf' | 'rows'>('shelf');
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(LAYOUT_KEY) === 'rows') setLayout('rows');
+    } catch {}
+  }, []);
+  const pickLayout = (v: 'shelf' | 'rows') => {
+    setLayout(v);
+    try {
+      localStorage.setItem(LAYOUT_KEY, v);
+    } catch {}
+  };
   const uid = data?.user?.id;
   useEffect(() => {
     let live = true;
@@ -326,6 +344,16 @@ export function Library({ sub = '' }: { sub?: string }) {
           <PremiumBadge state={view?.premium} />
         </div>
 
+        {view && !!items.length && shelf === 'all' && !kind && !language && !needle && (
+          <Spotlight
+            items={items}
+            mine={mine}
+            lang={lang}
+            onRead={read}
+            onOpen={(x) => navigate('library/' + x.id)}
+          />
+        )}
+
         {signedIn && view && shelf === 'all' && !kind && !needle && (
           <ReadingStats mine={mine} items={items} lang={lang} />
         )}
@@ -410,6 +438,26 @@ export function Library({ sub = '' }: { sub?: string }) {
               <option value="popular">{L('Ko‘p o‘qilgan', 'Most read', 'Популярные')}</option>
               <option value="az">{L('A–Z', 'A–Z', 'А–Я')}</option>
             </select>
+            <span className="lib-layout" role="group" aria-label={L('Ko‘rinish', 'View', 'Вид')}>
+              <button
+                type="button"
+                aria-pressed={layout === 'shelf'}
+                aria-label={L('Javon ko‘rinishi', 'Shelf view', 'Полка')}
+                title={L('Javon', 'Shelf', 'Полка')}
+                onClick={() => pickLayout('shelf')}
+              >
+                <LayoutGrid size={16} />
+              </button>
+              <button
+                type="button"
+                aria-pressed={layout === 'rows'}
+                aria-label={L('Ro‘yxat ko‘rinishi', 'List view', 'Список')}
+                title={L('Ro‘yxat', 'List', 'Список')}
+                onClick={() => pickLayout('rows')}
+              >
+                <Rows3 size={16} />
+              </button>
+            </span>
           </div>
         </div>
         {error && <p className="error-state">{error}</p>}
@@ -446,7 +494,7 @@ export function Library({ sub = '' }: { sub?: string }) {
             </p>
           </div>
         )}
-        <ul className="lib-rows">
+        <ul className={'lib-rows' + (layout === 'shelf' ? ' is-shelf' : '')}>
           {list.map((x, i) => {
             const k = LIBRARY_KIND[x.kind] || LIBRARY_KIND.other;
             const p = mine?.books[x.id];
@@ -479,7 +527,12 @@ export function Library({ sub = '' }: { sub?: string }) {
                   >
                     <Heart size={17} fill={liked ? 'currentColor' : 'none'} />
                   </button>
-                  <Cover x={x} lang={lang} row />
+                  <Cover x={x} lang={lang} row={layout === 'rows'} shelf={layout === 'shelf'} />
+                  {layout === 'shelf' && p && (
+                    <span className={'lib-ribbon' + (p.done ? ' is-done' : '')} aria-hidden="true">
+                      {p.done ? '✓' : pct + '%'}
+                    </span>
+                  )}
                   <div className="lib-body">
                     <button
                       type="button"
@@ -614,12 +667,15 @@ function Cover({
   lang,
   small,
   row,
+  shelf,
 }: {
   x: LibraryItem;
   lang: Lang;
   small?: boolean;
   /** ro'yxatdagi karta chap tomonidagi muqova */
   row?: boolean;
+  /** javondagi katta muqova */
+  shelf?: boolean;
 }) {
   const k = LIBRARY_KIND[x.kind] || LIBRARY_KIND.other;
   const h = hue(x.id);
@@ -629,6 +685,7 @@ function Cover({
         'lib-cover' +
         (small ? ' is-small' : '') +
         (row ? ' is-row' : '') +
+        (shelf ? ' is-shelf' : '') +
         (x.img ? ' has-img' : '')
       }
       style={
@@ -656,6 +713,139 @@ function Cover({
       />
       {x.pro && <em className="lib-pro">💎 {tr(lang, 'Obuna', 'Premium', 'Подписка')}</em>}
     </span>
+  );
+}
+
+/** 📅 Kun kitobi: har kuni boshqa kitob (o'qib chiqilmaganlardan) va «🎲 Tasodifiy kitob» — muqovalar aylanib, bittasida
+    to'xtaydi. Harakatni kamaytirish yoqilgan bo'lsa — aylanishsiz darhol tanlanadi. */
+function Spotlight({
+  items,
+  mine,
+  lang,
+  onRead,
+  onOpen,
+}: {
+  items: LibraryItem[];
+  mine: MyReading | null;
+  lang: Lang;
+  onRead: (x: LibraryItem) => void;
+  onOpen: (x: LibraryItem) => void;
+}) {
+  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const fresh = items.filter((x) => !mine?.books[x.id]?.done);
+  const pool = fresh.length ? fresh : items;
+  const daily = pool[hue(readingDay(Date.now())) % pool.length];
+  const [picked, setPicked] = useState<string | null>(null);
+  const [rolling, setRolling] = useState<LibraryItem | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+    },
+    [],
+  );
+  const chosen = pool.find((x) => x.id === picked);
+  const x = rolling || chosen || daily;
+  if (!x) return null;
+  const p = mine?.books[x.id];
+  const k = LIBRARY_KIND[x.kind] || LIBRARY_KIND.other;
+  const random = () => {
+    const others = pool.filter((y) => y.id !== x.id);
+    return (others.length ? others : pool)[
+      Math.floor(Math.random() * (others.length || pool.length))
+    ];
+  };
+  const surprise = () => {
+    if (timer.current) return;
+    const final = random();
+    let still = false;
+    try {
+      still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {}
+    if (still || pool.length < 3) return setPicked(final.id);
+    let n = 0;
+    timer.current = setInterval(() => {
+      n++;
+      if (n < 12) return setRolling(random());
+      clearInterval(timer.current!);
+      timer.current = null;
+      setRolling(null);
+      setPicked(final.id);
+    }, 90);
+  };
+  const pct = p ? Math.round((p.p / p.n) * 100) : 0;
+  return (
+    <section
+      className={'lib-spot' + (rolling ? ' is-rolling' : '')}
+      aria-labelledby="lib-spot-h"
+      style={{ '--h': hue(x.id) } as CSSProperties}
+    >
+      <button
+        type="button"
+        className="lib-spot-cover"
+        onClick={() => onOpen(x)}
+        aria-label={L('Kitob haqida', 'About the book', 'О книге') + ': ' + x.h}
+        tabIndex={-1}
+      >
+        <Cover x={x} lang={lang} shelf />
+      </button>
+      <div className="lib-spot-body" aria-live="polite">
+        <span className="lib-spot-eyebrow">
+          {chosen
+            ? '🎲 ' + L('Siz uchun tanlandi', 'Picked for you', 'Выбрано для вас')
+            : '📅 ' + L('Kun kitobi', 'Book of the day', 'Книга дня')}
+        </span>
+        <h2 id="lib-spot-h">{x.h}</h2>
+        <p className="lib-spot-meta">
+          {k.icon} {tr(lang, ...k.name)}
+          {x.a && ' · ' + x.a}
+          {!!x.readers &&
+            ' · ' + L(`${x.readers} kishi o‘qigan`, `${x.readers} readers`, `читали: ${x.readers}`)}
+        </p>
+        {x.t && <p className="lib-spot-text">{x.t}</p>}
+        {p && !p.done && (
+          <span className="lib-spot-progress">
+            <span className="lib-bar" aria-hidden="true">
+              <i style={{ width: pct + '%' }} />
+            </span>
+            {L(`${pct}% o‘qilgan`, `${pct}% read`, `прочитано ${pct}%`)}
+          </span>
+        )}
+        <div className="lib-spot-actions">
+          <Button onClick={() => (x.locked ? onOpen(x) : onRead(x))} disabled={!!rolling}>
+            {x.locked ? (
+              <>
+                <Lock size={16} /> {L('Obuna bilan', 'With Premium', 'С подпиской')}
+              </>
+            ) : isBook(x) ? (
+              <>
+                <BookOpen size={16} />{' '}
+                {p && !p.done
+                  ? L('Davom ettirish', 'Continue', 'Продолжить')
+                  : L('O‘qish', 'Read', 'Читать')}
+              </>
+            ) : (
+              <>
+                {L('Ochish', 'Open', 'Открыть')} <ArrowUpRight size={16} />
+              </>
+            )}
+          </Button>
+          <Button variant="outline" onClick={() => onOpen(x)} disabled={!!rolling}>
+            {L('Batafsil', 'Details', 'Подробнее')}
+          </Button>
+          {pool.length > 1 && (
+            <Button
+              variant="ghost"
+              className="lib-spot-dice"
+              onClick={surprise}
+              disabled={!!rolling}
+            >
+              <Shuffle size={16} /> {L('Tasodifiy kitob', 'Surprise me', 'Случайная книга')}
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -690,6 +880,22 @@ function ReadingStats({
   const streak = readingStreak(days, now);
   const max = Math.max(...week.map((x) => x.sec), 60);
   const [tip, setTip] = useState<number | null>(null);
+  // 🎯 kunlik maqsad (daqiqa) — shu brauzerda eslab qolinadi
+  const [goal, setGoal] = useState(15);
+  useEffect(() => {
+    try {
+      const v = Number(localStorage.getItem(GOAL_KEY));
+      if ([10, 15, 30].includes(v)) setGoal(v);
+    } catch {}
+  }, []);
+  const pickGoal = (v: number) => {
+    setGoal(v);
+    try {
+      localStorage.setItem(GOAL_KEY, String(v));
+    } catch {}
+  };
+  const todaySec = week[6].sec;
+  const share = Math.min(1, todaySec / (goal * 60));
   if (!books.length)
     return (
       <section className="lib-stats is-empty">
@@ -726,8 +932,46 @@ function ReadingStats({
     },
   ];
   return (
-    <section className="lib-stats" aria-labelledby="lib-stats-h">
+    <section className="lib-stats has-goal" aria-labelledby="lib-stats-h">
       <h2 id="lib-stats-h">📊 {L('Mening o‘qishim', 'My reading', 'Моё чтение')}</h2>
+      <figure className={'lib-goal' + (share >= 1 ? ' is-done' : '')}>
+        <svg viewBox="0 0 84 84" aria-hidden="true">
+          <circle cx="42" cy="42" r="34" className="lib-goal-track" />
+          <circle
+            cx="42"
+            cy="42"
+            r="34"
+            className="lib-goal-fill"
+            strokeDasharray={213.6}
+            strokeDashoffset={213.6 * (1 - share)}
+          />
+        </svg>
+        <span className="lib-goal-value">
+          <b>{Math.floor(todaySec / 60)}</b>
+          <small>
+            / {goal} {L('daq', 'min', 'мин')}
+          </small>
+        </span>
+        <figcaption>
+          <b>
+            {share >= 1
+              ? '🎉 ' +
+                L('Bugungi maqsad bajarildi', 'Today’s goal reached', 'Цель на сегодня выполнена')
+              : L('Kunlik maqsad', 'Daily goal', 'Цель на день')}
+          </b>
+          <span
+            className="lib-goal-pick"
+            role="group"
+            aria-label={L('Kunlik maqsad', 'Daily goal', 'Цель на день')}
+          >
+            {[10, 15, 30].map((v) => (
+              <button key={v} type="button" aria-pressed={goal === v} onClick={() => pickGoal(v)}>
+                {v} {L('daq', 'min', 'мин')}
+              </button>
+            ))}
+          </span>
+        </figcaption>
+      </figure>
       <div className="lib-tiles">
         {tiles.map((t) => (
           <div className="lib-tile" key={t.label}>

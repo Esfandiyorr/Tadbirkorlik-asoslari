@@ -349,7 +349,7 @@ test('Premium: a student submits payment, the administrator approves it, and the
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
   // ✖ noqonuniy obuna: administrator chiqarib tashlaydi — obuna yopiladi, o'zi qayta obuna bo'la olmaydi
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: '👥 Talabalar bilan ishlash', exact: true }).click();
+  await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
   await page.getByRole('button', { name: /Talaba bilan/ }).click();
   await page.getByLabel('Talabani qidirish').fill('Madina');
   await page.locator('.hub-table').getByRole('button', { name: 'Madina Ergasheva' }).click();
@@ -381,9 +381,10 @@ test('Premium: a student submits payment, the administrator approves it, and the
   await again.getByRole('button', { name: /So‘rov yuborish/ }).click();
   await expect(student.getByText('💎 To‘lov tekshiruvga yuborildi.')).toBeVisible();
   await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
-  await expect(
-    page.getByRole('button', { name: '🛠 Sayt boshqaruvi', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Sayt boshqaruvi', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await page.goto('/#admin/payments', { waitUntil: 'domcontentloaded' });
   await expect(fresh).toHaveCount(1);
   await expect(fresh).toContainText('5 000');

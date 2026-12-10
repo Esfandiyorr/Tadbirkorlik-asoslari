@@ -170,7 +170,7 @@ test('the administrator sends a notification from its own section and controls a
   await expect(page.getByText('💾 Saqlandi').first()).toBeVisible();
   await news.uncheck();
   await expect(news).not.toBeChecked();
-  await page.locator('.bo-head').getByRole('button', { name: 'Sayt boshqaruvi' }).click();
+  await page.locator('.bo-head').getByRole('button', { name: 'Barcha bo‘limlar' }).click();
   await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
   await expect(page.getByLabel(/Telefonlarga ham yuborilsin/)).not.toBeChecked();
   // asl holiga qaytariladi (boshqa sinovlar uchun)

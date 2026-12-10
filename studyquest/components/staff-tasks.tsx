@@ -94,14 +94,6 @@ export function StaffTasks({ admin, open }: { admin: boolean; open: (tab: string
           )}
         </div>
       )}
-      <div className="row-actions">
-        <Button variant="outline" onClick={() => open('access')}>
-          {L('Mavzuni ochish', 'Open a topic', 'Открыть тему')}
-        </Button>
-        <Button variant="outline" onClick={() => open('academic')}>
-          {L('Talabani topish', 'Find a student', 'Найти студента')}
-        </Button>
-      </div>
       <StaffActivity />
     </section>
   );

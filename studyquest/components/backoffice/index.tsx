@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Search, X } from 'lucide-react';
 import { Button } from '../ui/button';
 import { AvatarAdmin } from '../avatar-admin';
 import { NewsAdmin } from '../announcements';
@@ -23,6 +23,7 @@ import { RemindersAdmin } from './reminders-admin';
 import { EduAdmin } from './edu-admin';
 import { DbSecurityAdmin } from './db-security-admin';
 import { startEditMode } from '../site-content';
+import { artSrc } from '@/lib/emoji-art';
 
 /* 🛠 Sayt boshqaruvi (administrator): saytdagi matn, rasm, avatar, test va jonli testni dasturchiga yozmasdan
    o'zgartirish uchun yagona joy. Har bir ish — alohida kartochka; ichida qisqa izoh va oddiy shakllar. */
@@ -55,6 +56,7 @@ export function BackOffice({
   initialSection?: BoSection;
 }) {
   const L = useL();
+  const [q, setQ] = useState('');
   const [section, setSection] = useState<BoSection | null>(() => {
     if (initialSection) return initialSection;
     if (typeof window === 'undefined') return null;
@@ -242,28 +244,6 @@ export function BackOffice({
       ),
     },
     {
-      id: 'access',
-      icon: '🔓',
-      title: L('Mavzular holati', 'Topic access', 'Доступ к темам'),
-      text: L(
-        'Qaysi mavzu ochiq, qaysi biri yopiq yoki faqat ko‘rish uchun.',
-        'Which topics are open, closed or view-only.',
-        'Какие темы открыты, закрыты или только для просмотра.',
-      ),
-      tab: 'access',
-    },
-    {
-      id: 'academic',
-      icon: '👥',
-      title: L('Talabalar bilan ishlash', 'Working with students', 'Работа со студентами'),
-      text: L(
-        'Guruh yoki bitta talaba: bo‘limlarni ochish va yopish, kunlik mavzuga baho (reytingga 10 ballgacha), obuna kimda bor va bekor qilish, kurslarga kirish, avatar, holat, parol.',
-        'A group or one student: open and close sections, daily topic grades (up to 10 points), who has Premium and cancelling it, course access, avatar, status, password.',
-        'Группа или один студент: открытие и закрытие разделов, оценки за тему дня (до 10 баллов), у кого подписка и её отмена, доступ к курсу, аватар, статус, пароль.',
-      ),
-      tab: 'academic',
-    },
-    {
       id: 'dbSecurity',
       icon: '🔐',
       title: L('Baza xavfsizligi', 'Database security', 'Безопасность базы'),
@@ -273,29 +253,142 @@ export function BackOffice({
         'Установить правила Firebase одной кнопкой, очистить базу от лишних и чужих данных.',
       ),
     },
-    {
-      id: 'platform',
-      icon: '⚙️',
-      title: L('Platforma sozlamalari', 'Platform settings', 'Настройки платформы'),
-      text: L(
-        'Texnik ishlar rejimi, ochiq reyting va kirish qoidalari.',
-        'Maintenance mode, the public leaderboard and sign-in rules.',
-        'Режим обслуживания, открытый рейтинг и правила входа.',
-      ),
-      tab: 'platform',
-    },
-    {
-      id: 'legacy',
-      icon: '🧰',
-      title: L('Qo‘shimcha (eski panel)', 'More (classic panel)', 'Ещё (классическая панель)'),
-      text: L(
-        'Yozuv poygasi, dizayn kutubxonasi va boshqa eski sozlamalar.',
-        'Typing races, the design library and other classic settings.',
-        'Гонки набора, библиотека дизайна и другие классические настройки.',
-      ),
-      tab: 'legacy',
-    },
   ];
+  // Kartochkadagi rasm va bir qatorli izoh (to'liq izoh bo'lim ochilganda tepada chiqadi).
+  const meta: Record<string, { art: string; short: string }> = {
+    payments: {
+      art: 'receipt',
+      short: L(
+        'Kelgan cheklarni tasdiqlash yoki rad etish',
+        'Approve or reject receipts',
+        'Подтверждение чеков',
+      ),
+    },
+    services: {
+      art: 'briefcase',
+      short: L(
+        'Buyurtmalar, javob va tayyor natija',
+        'Orders, replies and results',
+        'Заказы, ответы и результат',
+      ),
+    },
+    premium: {
+      art: 'gem',
+      short: L(
+        'Obuna narxi, karta va obunachilar',
+        'Price, card and subscribers',
+        'Цена, карта и подписчики',
+      ),
+    },
+    courseAccess: {
+      art: 'gradcap',
+      short: L(
+        'Kursga kirish so‘rovlari va ruxsatlar',
+        'Access requests and grants',
+        'Запросы и доступы',
+      ),
+    },
+    quiz: {
+      art: 'memo',
+      short: L(
+        'Mavzu oxiridagi test savollari',
+        'Questions at the end of topics',
+        'Вопросы в конце тем',
+      ),
+    },
+    video: {
+      art: 'clapper',
+      short: L('Mavzularga video qo‘shish', 'Add videos to topics', 'Видео к темам'),
+    },
+    exam: {
+      art: 'target',
+      short: L(
+        'Yakuniy test uchun savollar banki',
+        'Final exam question bank',
+        'Банк вопросов итогового теста',
+      ),
+    },
+    library: {
+      art: 'books',
+      short: L(
+        'Kitob, qo‘llanma va havolalar',
+        'Books, guides and links',
+        'Книги, пособия и ссылки',
+      ),
+    },
+    edu: {
+      art: 'gamepad',
+      short: L(
+        'O‘yin maydonidagi bo‘lim va o‘yinlar',
+        'Arena sections and games',
+        'Разделы и игры арены',
+      ),
+    },
+    live: {
+      art: 'trophy',
+      short: L(
+        'Kunlik jonli test va savollar banki',
+        'Daily live quiz and question bank',
+        'Ежедневный тест и банк вопросов',
+      ),
+    },
+    content: {
+      art: 'palette',
+      short: L(
+        'Saytdagi matn, logotip va rasmlar',
+        'Site text, logo and pictures',
+        'Тексты, логотип и картинки',
+      ),
+    },
+    news: {
+      art: 'megaphone',
+      short: L(
+        'Yon menyudagi e’lonlar va eslatmalar',
+        'Sidebar news and reminders',
+        'Объявления и напоминания',
+      ),
+    },
+    push: {
+      art: 'chat',
+      short: L(
+        'Telefon va saytga xabar yuborish',
+        'Send phone and site notifications',
+        'Уведомления на телефон и сайт',
+      ),
+    },
+    avatars: {
+      art: 'people',
+      short: L(
+        'Avatar rasmlari, narxi va so‘rovlar',
+        'Avatar pictures, prices and requests',
+        'Аватары, цены и запросы',
+      ),
+    },
+    promo: {
+      art: 'tag',
+      short: L(
+        'Yon menyudagi reklama oynasi',
+        'The offers box in the sidebar',
+        'Окно предложений в меню',
+      ),
+    },
+    app: {
+      art: 'web',
+      short: L(
+        'Play Market uchun ilova sozlamalari',
+        'Play Market app settings',
+        'Настройки приложения',
+      ),
+    },
+    dbSecurity: {
+      art: 'shield',
+      short: L(
+        'Baza qoidalari va tozalash',
+        'Database rules and clean-up',
+        'Правила базы и очистка',
+      ),
+    },
+  };
   const current = cards.find((c) => c.id === section);
   if (section && current) {
     let body: ReactNode = null;
@@ -328,10 +421,15 @@ export function BackOffice({
         <div className="bo-head">
           <Button variant="outline" size="sm" onClick={() => setSection(null)}>
             <ArrowLeft size={15} />
-            {L('Sayt boshqaruvi', 'Site manager', 'Управление сайтом')}
+            {L('Barcha bo‘limlar', 'All sections', 'Все разделы')}
           </Button>
           <h2 id="bo-title">
-            {current.icon} {current.title}
+            {meta[current.id] ? (
+              <img className="bo-title-art" src={artSrc(meta[current.id].art)} alt="" />
+            ) : (
+              current.icon
+            )}{' '}
+            {current.title}
           </h2>
         </div>
         <p className="bo-lead">{current.text}</p>
@@ -339,78 +437,169 @@ export function BackOffice({
       </section>
     );
   }
+  const groups: { id: string; title: string; text: string; ids: string[]; folded?: boolean }[] = [
+    {
+      id: 'money',
+      title: L('To‘lovlar va ruxsatlar', 'Payments and access', 'Платежи и доступ'),
+      text: L(
+        'Har kuni ko‘rib turiladigan ishlar',
+        'Things to check every day',
+        'То, что проверяется каждый день',
+      ),
+      ids: ['payments', 'services', 'courseAccess', 'premium'],
+    },
+    {
+      id: 'learning',
+      title: L('O‘quv materiallari', 'Learning materials', 'Учебные материалы'),
+      text: L(
+        'Test, video, kitob va o‘yinlar',
+        'Tests, videos, books and games',
+        'Тесты, видео, книги и игры',
+      ),
+      ids: ['quiz', 'video', 'exam', 'library', 'edu', 'live'],
+    },
+    {
+      id: 'site',
+      title: L('Sayt ko‘rinishi va xabarlar', 'Look and messages', 'Вид сайта и сообщения'),
+      text: L(
+        'Matn, rasm, e’lon va bildirishnomalar',
+        'Text, pictures, news and notifications',
+        'Тексты, картинки, объявления и уведомления',
+      ),
+      ids: ['content', 'news', 'push', 'avatars'],
+    },
+    {
+      id: 'tech',
+      title: L('Texnik sozlamalar', 'Technical settings', 'Технические настройки'),
+      text: L('Kamdan-kam kerak bo‘ladi', 'Rarely needed', 'Нужны редко'),
+      ids: ['app', 'dbSecurity'],
+      folded: true,
+    },
+  ];
+  const norm = (v: string) =>
+    v
+      .toLowerCase()
+      .normalize('NFKC')
+      .replace(/['’‘ʻʼ`]/g, '');
+  const needle = norm(q.trim());
+  const found = needle
+    ? cards.filter((c) =>
+        norm([c.title, c.text, meta[c.id]?.short || ''].join(' ')).includes(needle),
+      )
+    : [];
+  const card = (c: (typeof cards)[number]) => (
+    <li key={c.id} className={'bo-tile bo-tile-' + c.id}>
+      <button
+        type="button"
+        className="bo-card-btn"
+        onClick={() => (c.tab ? openTab(c.tab) : setSection(c.id as BoSection))}
+      >
+        <span className="bo-card-icon" aria-hidden="true">
+          {meta[c.id] ? <img src={artSrc(meta[c.id].art)} alt="" /> : c.icon}
+        </span>
+        <span className="bo-card-words">
+          <b>{c.title}</b>
+          <small>{meta[c.id]?.short || c.text}</small>
+        </span>
+        <span className="bo-card-arrow" aria-hidden="true">
+          →
+        </span>
+      </button>
+      {c.action && (
+        <Button size="sm" variant="secondary" className="bo-card-action" onClick={c.action}>
+          {c.actionLabel}
+        </Button>
+      )}
+      {c.id === 'news' && (
+        <Button
+          size="sm"
+          variant="secondary"
+          className="bo-card-action"
+          onClick={() => setSection('promo')}
+        >
+          🛍 {L('Reklama oynasi', 'Offers box', 'Окно рекламы')}
+        </Button>
+      )}
+    </li>
+  );
   return (
     <section className="bo-hub" aria-labelledby="bo-hub-title" data-se-ui>
       <div className="bo-hub-head">
-        <h2 id="bo-hub-title">🛠 {L('Sayt boshqaruvi', 'Site manager', 'Управление сайтом')}</h2>
-        <p>
-          {L(
-            'Saytdagi hamma narsani shu yerdan o‘zingiz o‘zgartirasiz. Kerakli kartochkani tanlang — har birida qisqa izoh bor. O‘zgarishlar talabalarga bir daqiqa ichida ko‘rinadi.',
-            'Change everything on the site yourself from here. Pick a card — each has a short explanation. Students see changes within a minute.',
-            'Здесь вы сами меняете всё на сайте. Выберите карточку — в каждой есть подсказка. Студенты увидят изменения в течение минуты.',
+        <div>
+          <h2 id="bo-hub-title">{L('Sayt boshqaruvi', 'Site manager', 'Управление сайтом')}</h2>
+          <p>
+            {L(
+              'Kerakli ishni tanlang yoki qidiring. O‘zgarishlar bir daqiqa ichida hammaga ko‘rinadi.',
+              'Pick or search for a task. Changes reach everyone within a minute.',
+              'Выберите или найдите задачу. Изменения видны всем в течение минуты.',
+            )}
+          </p>
+        </div>
+        <label className="bo-hub-search">
+          <Search size={17} aria-hidden="true" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={L(
+              'Masalan: to‘lov, test, rasm…',
+              'E.g. payment, test, picture…',
+              'Например: оплата, тест, картинка…',
+            )}
+            aria-label={L('Bo‘limni qidirish', 'Search sections', 'Поиск раздела')}
+          />
+          {q && (
+            <button
+              type="button"
+              aria-label={L('Tozalash', 'Clear', 'Очистить')}
+              onClick={() => setQ('')}
+            >
+              <X size={15} />
+            </button>
           )}
-        </p>
+        </label>
       </div>
-      {[
-        {
-          id: 'education',
-          title: L('Ta’lim', 'Education', 'Обучение'),
-          ids: ['edu', 'quiz', 'exam', 'video', 'live', 'library', 'access', 'legacy'],
-        },
-        {
-          id: 'students',
-          title: L('Talabalar', 'Students', 'Студенты'),
-          ids: ['academic', 'courseAccess', 'premium', 'avatars'],
-        },
-        {
-          id: 'site',
-          title: L('Sayt va xizmatlar', 'Site and services', 'Сайт и услуги'),
-          ids: [
-            'payments',
-            'content',
-            'news',
-            'push',
-            'promo',
-            'app',
-            'services',
-            'platform',
-            'dbSecurity',
-          ],
-        },
-      ].map((group) => (
-        <section className="bo-category" key={group.id} aria-labelledby={'bo-' + group.id}>
-          <h3 id={'bo-' + group.id}>{group.title}</h3>
-          <ul className="bo-cards">
-            {cards
-              .filter((c) => group.ids.includes(c.id))
-              .map((c) => (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    className="bo-card-btn"
-                    onClick={() => (c.tab ? openTab(c.tab) : setSection(c.id as BoSection))}
-                  >
-                    <span className="bo-card-icon" aria-hidden="true">
-                      {c.icon}
-                    </span>
-                    <b>{c.title}</b>
-                    <small>{c.text}</small>
-                  </button>
-                  {c.action && (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="bo-card-action"
-                      onClick={c.action}
-                    >
-                      {c.actionLabel}
-                    </Button>
-                  )}
-                </li>
-              ))}
-          </ul>
+      {needle ? (
+        <section className="bo-category" aria-labelledby="bo-found">
+          <h3 id="bo-found">
+            {L('Topildi', 'Found', 'Найдено')}: {found.length}
+          </h3>
+          {found.length ? (
+            <ul className="bo-cards">{found.map(card)}</ul>
+          ) : (
+            <p className="muted">
+              {L(
+                'Bunday bo‘lim yo‘q. Boshqa so‘z bilan qidiring.',
+                'No such section. Try another word.',
+                'Такого раздела нет. Попробуйте другое слово.',
+              )}
+            </p>
+          )}
         </section>
-      ))}
+      ) : (
+        groups.map((group) => {
+          const list = cards.filter((c) => group.ids.includes(c.id));
+          const head = (
+            <>
+              <span className="bo-cat-title">{group.title}</span>
+              <small>{group.text}</small>
+            </>
+          );
+          return group.folded ? (
+            <details className="bo-category is-folded" key={group.id}>
+              <summary>
+                <h3>{head}</h3>
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <ul className="bo-cards">{list.map(card)}</ul>
+            </details>
+          ) : (
+            <section className="bo-category" key={group.id} aria-labelledby={'bo-' + group.id}>
+              <h3 id={'bo-' + group.id}>{head}</h3>
+              <ul className="bo-cards">{list.map(card)}</ul>
+            </section>
+          );
+        })
+      )}
     </section>
   );
 }

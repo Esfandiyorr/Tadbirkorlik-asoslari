@@ -40,24 +40,46 @@ test('the site manager opens with clear cards and leads to every admin task', as
   await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
   const hub = page.locator('.bo-hub');
   await expect(hub.getByRole('heading', { name: /Sayt boshqaruvi/ })).toBeVisible();
-  for (const name of [
-    'Jonli test',
-    'Avatarlar',
-    'E’lonlar',
-    'Mavzular holati',
-    'Talabalar bilan ishlash',
-  ])
+  for (const name of ['To‘lovlar', 'Jonli test', 'Avatarlar', 'E’lonlar', 'Matnlar va rasmlar'])
     await expect(hub.locator('.bo-card-btn').filter({ hasText: name })).toBeVisible();
-  // Kartochka ichki bo'limni ochadi, «← Sayt boshqaruvi» qaytaradi.
+  // Tablarda bor bo'limlar (Mavzular holati, Talabalar, Platforma, eski panel) kartochka sifatida takrorlanmaydi.
+  for (const name of ['Mavzular holati', 'Talabalar bilan ishlash', 'eski panel', 'Platforma'])
+    await expect(hub.locator('.bo-card-btn').filter({ hasText: name })).toHaveCount(0);
+  // Texnik bo'limlar yig'ilgan: ochilganda ko'rinadi.
+  await expect(hub.locator('.bo-card-btn').filter({ hasText: 'Baza xavfsizligi' })).toBeHidden();
+  await hub.getByText('Texnik sozlamalar').click();
+  await expect(hub.locator('.bo-card-btn').filter({ hasText: 'Baza xavfsizligi' })).toBeVisible();
+  // Qidiruv: so'z bo'yicha kerakli bo'lim qoladi.
+  await hub.getByLabel('Bo‘limni qidirish').fill('chek');
+  await expect(hub.locator('.bo-card-btn')).toHaveCount(1);
+  await expect(hub.locator('.bo-card-btn')).toContainText('To‘lovlar');
+  await hub.getByRole('button', { name: 'Tozalash' }).click();
+  // Kartochka ichki bo'limni ochadi, «← Barcha bo‘limlar» qaytaradi.
   await hub.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
   await expect(page.locator('.news-manage')).toBeVisible();
+  await page.getByRole('button', { name: 'Barcha bo‘limlar', exact: true }).click();
+  // «Reklama oynasi» — E'lonlar kartochkasidagi qo'shimcha tugma.
+  await hub.getByRole('button', { name: /Reklama oynasi/ }).click();
+  await expect(page.locator('.promo-manage')).toBeVisible();
+  // Faol «Sayt boshqaruvi» tabini bosish ham barcha bo'limlarga qaytaradi.
   await page.getByRole('button', { name: 'Sayt boshqaruvi', exact: true }).click();
-  // Boshqa tabga olib boradigan kartochka.
-  await page.locator('.bo-card-btn').filter({ hasText: 'Mavzular holati' }).click();
+  await expect(hub.locator('.bo-card-btn').first()).toBeVisible();
+  // Yuqoridagi tablar: o'xshash ishlar bitta tugma ostida (ichida kichik tugmalar).
+  await page.getByRole('button', { name: 'Mavzular holati', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Mavzular holati', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
+  await page.getByRole('button', { name: 'Kurs muharriri', exact: true }).click();
+  const sub = page.locator('.staff-subtabs');
+  await expect(sub.getByRole('button')).toHaveText([
+    'Kurslar',
+    'Darslar',
+    'Testlar',
+    'Kursni boshqarish',
+  ]);
+  await sub.getByRole('button', { name: 'Testlar' }).click();
+  await expect(page.locator('.question-editor')).toBeVisible();
 });
 
 test('the administrator fills the question bank, schedules daily games and creates a game', async ({
@@ -486,7 +508,8 @@ test('catalog pictures and home stickers can be changed in the shared image edit
     const art = (await artwork.boundingBox())!;
     expect(art.width / art.height).toBeCloseTo(1.6, 1);
     const card = artwork.locator('..').locator('..');
-    expect((await card.boundingBox())!.height).toBeLessThan(260);
+    // kartada qisqa izoh ham bor (nima olasiz) — baribir ixcham
+    expect((await card.boundingBox())!.height).toBeLessThan(300);
     await expect(card.locator('.svc-card-go')).toBeVisible();
 
     await page.goto('/#admin/services', { waitUntil: 'domcontentloaded' });

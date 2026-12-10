@@ -13,6 +13,13 @@ import {
   Trash2,
   ArrowRight,
   Inbox,
+  LayoutGrid,
+  LockOpen,
+  BarChart3,
+  PencilRuler,
+  KeyRound,
+  Settings,
+  type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
@@ -85,6 +92,8 @@ export function Staff({
   }, [data, request]);
   const tabRow = useRef<HTMLDivElement>(null);
   const [boRevision, setBoRevision] = useState(0);
+  // Sayt boshqaruvida qaysi bo'lim ochilsin (#admin/payments kabi manzil yoki «Bugungi ishlar»dagi tugma).
+  const [boStart, setBoStart] = useState<BoSection | undefined>(initialSection);
   // Standart tab: administratorga — «🛠 Sayt boshqaruvi», o'qituvchiga — «Talabalar va baholar»
   // (ikkalasi ham asl bazadan, Firestore kvotasini sarflamaydi).
   const [tab, setTab] = useState(() => {
@@ -234,6 +243,68 @@ export function Staff({
     if (row && on && row.scrollWidth > row.clientWidth)
       row.scrollTo({ left: on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2 });
   }, [tab]);
+  // Yuqoridagi bo'limlar: kam va tushunarli. Bir-biriga yaqin ishlar bitta tugma ostida (ichida kichik tugmalar).
+  const tabGroups: { id: string; label: string; Icon: LucideIcon; tabs: [string, string][] }[] = [
+    ...(admin
+      ? [
+          {
+            id: 'site',
+            label: L('Sayt boshqaruvi', 'Site manager', 'Управление сайтом'),
+            Icon: LayoutGrid,
+            tabs: [['site', '']] as [string, string][],
+          },
+        ]
+      : []),
+    {
+      id: 'academic',
+      label: L('Talabalar bilan ishlash', 'Students', 'Работа со студентами'),
+      Icon: Users,
+      tabs: [['academic', '']],
+    },
+    {
+      id: 'access',
+      label: L('Mavzular holati', 'Topic access', 'Доступ к темам'),
+      Icon: LockOpen,
+      tabs: [['access', '']],
+    },
+    {
+      id: 'report',
+      label: L('Tahlil', 'Analytics', 'Аналитика'),
+      Icon: BarChart3,
+      tabs: [
+        ['overview', L('Umumiy ko‘rinish', 'Overview', 'Обзор')],
+        ['students', L('O‘quvchilar', 'Learners', 'Ученики')],
+      ],
+    },
+    {
+      id: 'editor',
+      label: L('Kurs muharriri', 'Course editor', 'Редактор курса'),
+      Icon: PencilRuler,
+      tabs: [
+        ['courses', t(lang, 'courses')],
+        ['lessons', L('Darslar', 'Lessons', 'Уроки')],
+        ['quiz', L('Testlar', 'Quizzes', 'Тесты')],
+        ['legacy', L('Kursni boshqarish', 'Course controls', 'Управление предметом')],
+      ],
+    },
+    {
+      id: 'accountHelp',
+      label: L('Kirish yordami', 'Sign-in help', 'Помощь со входом'),
+      Icon: KeyRound,
+      tabs: [['accountHelp', '']],
+    },
+    ...(admin
+      ? [
+          {
+            id: 'platform',
+            label: L('Platforma', 'Platform', 'Платформа'),
+            Icon: Settings,
+            tabs: [['platform', '']] as [string, string][],
+          },
+        ]
+      : []),
+  ];
+  const currentGroup = tabGroups.find((g) => g.tabs.some(([id]) => id === tab));
   const updateQuestion = (i: number, patch: Partial<Question>) =>
     setQuiz({
       ...quiz,
@@ -264,10 +335,6 @@ export function Staff({
               {L('Kelgan xabarlar', 'Inbox', 'Входящие')}
             </a>
           </Button>
-          <Button variant="outline" disabled={busy} onClick={exportReport}>
-            <Download size={16} />
-            CSV
-          </Button>
         </div>
       </div>
       <StaffTasks
@@ -275,38 +342,69 @@ export function Staff({
         open={(id) => {
           if (id === 'courseRequests') {
             openBackOffice('courseAccess');
+            setBoStart('courseAccess');
             setBoRevision((n) => n + 1);
             setTab('site');
           } else setTab(id);
         }}
       />
-      <div className="filter-row" ref={tabRow}>
-        {[
-          ...(admin
-            ? [['site', L('🛠 Sayt boshqaruvi', '🛠 Site manager', '🛠 Управление сайтом')]]
-            : []),
-          ['overview', L('Tahlil', 'Analytics', 'Аналитика')],
-          ['access', L('Mavzular holati', 'Topic access', 'Доступ к темам')],
-          ['courses', t(lang, 'courses')],
-          ['lessons', L('Darslar', 'Lessons', 'Уроки')],
-          ['quiz', L('Testlar', 'Quizzes', 'Тесты')],
-          ['students', L('O‘quvchilar', 'Learners', 'Ученики')],
-          ['academic', L('👥 Talabalar bilan ishlash', '👥 Students', '👥 Работа со студентами')],
-          ['accountHelp', L('Kirish yordami', 'Sign-in help', 'Помощь со входом')],
-          ['legacy', L('Kursni boshqarish', 'Course controls', 'Управление предметом')],
-          ...(admin ? [['platform', L('Platforma', 'Platform', 'Платформа')]] : []),
-        ].map(([id, label]) => (
-          <Button
-            key={id}
-            size="sm"
-            variant={tab === id ? 'default' : 'outline'}
-            aria-pressed={tab === id}
-            onClick={() => setTab(id)}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <nav
+        className="filter-row staff-tabs"
+        ref={tabRow}
+        aria-label={L('Panel bo‘limlari', 'Panel sections', 'Разделы панели')}
+      >
+        {tabGroups.map((g) => {
+          const on = g.tabs.some(([id]) => id === tab);
+          return (
+            <Button
+              key={g.id}
+              size="sm"
+              variant={on ? 'default' : 'outline'}
+              aria-pressed={on}
+              onClick={() => {
+                if (g.id === 'site' && tab === 'site') {
+                  // Faol «Sayt boshqaruvi»ni qayta bosish — barcha bo'limlar ro'yxatiga qaytaradi.
+                  try {
+                    sessionStorage.removeItem('sq-bo-section');
+                  } catch {}
+                  setBoStart(undefined);
+                  setBoRevision((n) => n + 1);
+                } else if (!on) setTab(g.tabs[0][0]);
+              }}
+            >
+              <g.Icon size={15} aria-hidden="true" />
+              {g.label}
+            </Button>
+          );
+        })}
+      </nav>
+      {currentGroup && currentGroup.tabs.length > 1 && (
+        <div className="staff-subtabs" role="group" aria-label={currentGroup.label}>
+          {currentGroup.tabs.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={tab === id ? 'is-on' : ''}
+              aria-pressed={tab === id}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+          {currentGroup.id === 'report' && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="staff-subtabs-end"
+              disabled={busy}
+              onClick={exportReport}
+            >
+              <Download size={15} />
+              CSV
+            </Button>
+          )}
+        </div>
+      )}
       {['overview', 'students'].includes(tab) && (
         <div className={'panel report-gate' + (reportReady ? ' is-loaded' : '')}>
           {reportError && <p role="alert">{reportError}</p>}
@@ -351,7 +449,7 @@ export function Staff({
       {tab === 'accountHelp' && <AccountHelpAdmin />}
       {admin && tab === 'platform' && <PlatformSettings />}
       {admin && tab === 'site' && (
-        <BackOffice initialSection={initialSection} key={boRevision} openTab={setTab} />
+        <BackOffice initialSection={boStart} key={boRevision} openTab={setTab} />
       )}
       {tab === 'legacy' && (
         <section className="panel">
