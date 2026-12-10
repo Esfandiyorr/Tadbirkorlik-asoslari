@@ -20,10 +20,7 @@
     return;
   }
   var mode = new URLSearchParams(location.search).get('sqEmbed');
-  if (
-    parent === window ||
-    !['lesson', 'arena', 'login', 'account', 'teacher', 'chat'].includes(mode)
-  )
+  if (parent === window || !['lesson', 'arena', 'login', 'account', 'teacher'].includes(mode))
     return;
   document.documentElement.classList.add('sq-embed', 'sq-' + mode);
   var fit = innerWidth >= 768,

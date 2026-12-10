@@ -113,7 +113,7 @@ for (const entry of fs.readdirSync(root))
           .toString()
           .replace(
             'function announceGate(next){',
-            'function announceGate(next){ if(document.documentElement.classList.contains("sq-lesson")||document.documentElement.classList.contains("sq-chat")){next();return;}',
+            'function announceGate(next){ if(document.documentElement.classList.contains("sq-lesson")){next();return;}',
           )
           .replace(
             'if(u&&!ok) a.signOut();',

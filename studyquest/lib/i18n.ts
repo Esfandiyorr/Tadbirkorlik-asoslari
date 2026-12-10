@@ -46,7 +46,6 @@ const words = {
   navHome: ['Asosiy', 'Home', 'Главная'],
   navArena: ['O‘yinlar', 'Games', 'Игры'],
   navBadges: ['Yutuqlar', 'Awards', 'Награды'],
-  navChat: ['Chat', 'Chat', 'Чат'],
   library: ['Kutubxona', 'Library', 'Библиотека'],
   navLibrary: ['Kitoblar', 'Library', 'Книги'],
   navServices: ['Xizmatlar', 'Services', 'Услуги'],

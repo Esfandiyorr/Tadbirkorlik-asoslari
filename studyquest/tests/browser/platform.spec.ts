@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
+import { studentPath, studentsAnswer } from '../../lib/legacy-students';
 async function login(api: APIRequestContext, role: string) {
   const r = await api.post('/api/auth/demo', { data: { id: 'demo-' + role } });
   expect(r.status()).toBe(200);
@@ -326,6 +327,21 @@ test('the original arena stays inside the game page and the new app can be insta
   expect(manifest.shortcuts.some((s: any) => s.url === '/#arena')).toBe(true);
 });
 
+/* Eski sahifalar talabalar ro'yxatini bazadan emas, sayt serveridan (/api/legacy-db) o'qiydi. Server o'rnida shu
+   soxta ro'yxat — server kabi faqat ochiq maydonlar bilan (email va PIN izisiz). */
+async function legacyList(page: Page, students: Record<string, unknown>) {
+  await page.route('**/api/legacy-db?**', (route) => {
+    const q = new URL(route.request().url()).searchParams,
+      rest = studentPath(q.get('p') || '');
+    if (!rest) return route.fulfill({ status: 400, json: { error: 'Invalid path' } });
+    const value = rest.reduce<unknown>(
+      (v, k) => (v && typeof v === 'object' ? ((v as Record<string, unknown>)[k] ?? null) : null),
+      students,
+    );
+    return route.fulfill({ json: studentsAnswer(rest, value, q.get('shallow') === '1') });
+  });
+}
+
 /* Avvalgi talaba tizimidagi parol kaliti (rt-engine.js pkey) — soxta bazadagi hisob uchun. */
 function legacyKey(name: string, surname: string, pin: string) {
   const nrm = (x: string) => x.toLowerCase().replace(/[^a-zЀ-ӿ']/g, '');
@@ -373,10 +389,14 @@ test('a student logs in with «Familiya Ism» and the old password through the o
     pk: legacyKey('Ali', 'Valiyev', '4321'),
   };
   const claims: string[] = [];
+  await legacyList(page, { ali1: student });
   await page.route(/firebasedatabase\.app/, async (route) => {
-    const url = route.request().url();
-    if (url.includes('/students.json')) return route.fulfill({ json: { ali1: student } });
-    if (route.request().method() === 'PUT' && url.includes('/owners/ali1/')) {
+    const req = route.request(),
+      url = req.url();
+    // qurilmani bog'lash: baza qoidalari kalitni keys/<id> bilan solishtiradi — noto'g'ri parol rad etiladi
+    if (req.method() === 'PUT' && url.includes('/owners/ali1/')) {
+      if (req.postDataJSON() !== student.pk)
+        return route.fulfill({ status: 401, json: { error: 'Permission denied' } });
       claims.push(url);
       return route.fulfill({ json: student.pk });
     }
@@ -443,13 +463,13 @@ test('sign-up asks «Are you a student?» and saves the chosen group in the orig
     await route.fulfill({ response, body });
   });
   const created: Record<string, unknown>[] = [];
+  await legacyList(page, {});
   await page.route(/firebasedatabase\.app/, async (route) => {
     const req = route.request();
     if (req.method() === 'PUT' && /\/students\/[^/]+\.json/.test(req.url())) {
       created.push(req.postDataJSON());
       return route.fulfill({ json: req.postDataJSON() });
     }
-    if (req.url().includes('/students.json')) return route.fulfill({ json: {} });
     return route.fulfill({ json: null });
   });
   await page.route(/identitytoolkit\.googleapis\.com/, (route) =>
@@ -496,13 +516,13 @@ test('a non-student signs up independently and can sign in to request access', a
     await route.fulfill({ response, body });
   });
   const created: Record<string, unknown>[] = [];
+  await legacyList(page, {});
   await page.route(/firebasedatabase\.app/, async (route) => {
     const req = route.request();
     if (req.method() === 'PUT' && /\/students\/[^/]+\.json/.test(req.url())) {
       created.push(req.postDataJSON());
       return route.fulfill({ json: req.postDataJSON() });
     }
-    if (req.url().includes('/students.json')) return route.fulfill({ json: {} });
     return route.fulfill({ json: null });
   });
   await page.route(/identitytoolkit\.googleapis\.com/, (route) =>

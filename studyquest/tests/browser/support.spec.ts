@@ -25,7 +25,7 @@ test('a student and the administrator chat like in Telegram, with history and re
   await box.press('Shift+Enter');
   await box.pressSequentially('Rahmat!');
   await box.press('Enter');
-  const q2 = chat.locator('.tg-msg.mine').filter({ hasText: 'Rahmat!' });
+  const q2 = chat.locator('.tg-msg.mine').filter({ hasText: 'Guruhim AP-223' }).last();
   await expect(q2.locator('.tg-text')).toHaveText('Guruhim AP-223\nRahmat!');
   await expect(q2.locator('.tg-ticks')).toHaveAttribute('aria-label', 'Yuborildi');
 

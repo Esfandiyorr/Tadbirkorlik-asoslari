@@ -89,12 +89,11 @@ test('the home banner shows the date, the name and the reminders the administrat
   await expect(page.locator('.dashboard-main .course-gate')).toHaveCount(0);
   // avatar tanlanmagan — banner o'ng tomonida «Avatar qo'yish»
   await expect(banner.getByRole('button', { name: 'Avatar qo‘yish' })).toBeVisible();
-  // bitta «Kurslar» kartasi (ikkinchisi — takror edi)
+  // bitta «Kurslar» kartasi (ikkinchisi — takror edi); guruh chati olib tashlangan
   await expect(page.locator('.home-sections .quick-link')).toHaveText([
     /Kurslar/,
     /O‘yinlar/,
     /Kitoblar/,
-    /Chat/,
   ]);
 
   // administrator: Sayt boshqaruvi → 📢 E'lonlar → 🔔 eslatmalar (guruhga, havola bilan)
@@ -210,5 +209,6 @@ test('on a phone the app shows the essentials: topics, courses and paid services
   // ☰ menyuda qolganlari ham bor
   await page.getByRole('button', { name: 'Menyu' }).click();
   await expect(page.locator('.sidebar nav')).toContainText('Kutubxona');
-  await expect(page.locator('.sidebar nav')).toContainText('Talabalar chati');
+  // guruh chati yo'q — administratorga kurs ichidagi «Adminga xabar» orqali yoziladi
+  await expect(page.locator('.sidebar nav')).not.toContainText(/chat/i);
 });

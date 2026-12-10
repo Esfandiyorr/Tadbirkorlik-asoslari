@@ -89,7 +89,6 @@
     if (gate && visible(gate.parentElement)) return gate;
     if (mode === 'login') return document.querySelector('#rtGate .rt-auth-content');
     if (mode === 'lesson') return document.querySelector('.slide.active .inner');
-    if (mode === 'chat') return document.getElementById('chPanel');
     if (mode === 'arena') {
       var modals = Array.from(document.querySelectorAll('.pzs-big,.pzs-ov,.gp-ov,#gpick')).filter(
         visible,

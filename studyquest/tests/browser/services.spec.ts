@@ -523,7 +523,15 @@ test('trial orders show their fixed charge and block new full-mode requests unti
     await student.goto('/#services', { waitUntil: 'domcontentloaded' });
     await expect(presentation).toBeEnabled();
   } finally {
+    // keyingi sinovlarda talabaga «Xizmatingiz tayyor» oynasi chiqmasin: natijasi yuborilgan sinov buyurtmasini
+    // talaba qabul qiladi (ochiq sinov buyurtmasini bekor qilib ham, o'chirib ham bo'lmaydi), keyin o'chiriladi
+    const state = await (await context.request.get('/api/platform')).json();
+    for (const r of (state.servicesReady || []) as { id: string }[])
+      await context.request.post('/api/services', {
+        data: { scope: 'me', input: { op: 'accept', id: r.id, rating: 5 } },
+      });
     await context.close();
+    await clearOrders(page);
     await svc(page, 'admin', { op: 'launch', open: false });
     await show(page, false);
   }

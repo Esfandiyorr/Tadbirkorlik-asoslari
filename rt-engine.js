@@ -1490,8 +1490,8 @@ function waitScreen(){
     '<div style="font-size:44px">⏳</div>'+
     '<h2 style="margin:6px 0 4px">'+(independent(S)?T("Hisobingiz bloklangan","Your account is blocked"):T("O\'qituvchi tasdig\'ini kuting","Waiting for the teacher\'s approval"))+'</h2>'+
     '<p style="color:var(--muted);margin-top:0">'+(independent(S)?T("Hisobga ruxsatni tiklash uchun administratorga murojaat qiling.","Contact the administrator to restore account access."):T(
-      "So\'rovingiz yuborildi. O\'qituvchi ro\'yxatdan tasdiqlagach, taqdimot va chat ochiladi.",
-      "Your request has been sent. Once the teacher approves you, the presentation and the chat will open."))+'</p>'+
+      "So\'rovingiz yuborildi. O\'qituvchi ro\'yxatdan tasdiqlagach, taqdimot va testlar ochiladi.",
+      "Your request has been sent. Once the teacher approves you, the slides and the tests will open."))+'</p>'+
     '<div class="rt-card" style="text-align:left;margin:14px 0"><span>'+T("Yuborilgan ma\'lumot","Submitted data")+'</span>'+
       '<b style="font-size:17px">'+esc(S.name)+" "+esc(S.surname)+'</b>'+
       '<p class="rt-note" style="margin:2px 0 0">'+(independent(S)?learnerLabel(S):T("Guruh","Group")+": "+esc(S.group||T("Tanlanmagan","Not selected")))+
@@ -2829,8 +2829,8 @@ function tcDraw(){
      '<button class="btn" id="rtTcOut2">🚪 '+T("Chiqish","Log out")+'</button></div>'+
      '<div id="rtTcDiag"></div>'+
      '<p class="rt-note">'+T("Jami talaba","Total students")+": "+tcList.length+" · "+T("guruhlar","groups")+": "+groupsOf(okl).length+(cloudOn?"":" · "+T("(faqat shu qurilma)","(this device only)"))+'</p>'+
-     '<p class="rt-note">'+T("Talaba faqat siz tasdiqlagandan keyin taqdimot va chatga kira oladi.",
-       "A student can enter the presentation and the chat only after you approve them.")+'</p>';
+     '<p class="rt-note">'+T("Talaba faqat siz tasdiqlagandan keyin taqdimot va testlarga kira oladi.",
+       "A student can open the slides and the tests only after you approve them.")+'</p>';
   h+='</div>';
   var mw=document.getElementById("mkWrap"), msc=mw?[mw.scrollTop,mw.scrollLeft]:null;
   h+='<div class="rt-tcpane" data-p="design"><div id="rtDesignLibrary"></div></div>';
@@ -3131,13 +3131,13 @@ function okMailText(x){
     s:T("Tadbirkorlik asoslari — hisobingiz tasdiqlandi","Fundamentals of Entrepreneurship — your account is approved"),
     b:T(
       "Assalomu alaykum, "+nm+"!\n\n"+
-      "\"Tadbirkorlik asoslari\" fani platformasida hisobingiz tasdiqlandi. Endi taqdimotlar, testlar va talabalar chati siz uchun ochiq.\n\n"+
+      "\"Tadbirkorlik asoslari\" fani platformasida hisobingiz tasdiqlandi. Endi taqdimotlar va testlar siz uchun ochiq.\n\n"+
       "Kirish havolasi: "+siteUrl()+"\n"+
       "Kirish uchun: ism, familiya va o'zingiz tanlagan parol.\n\n"+
       "Har bir mavzu uchun baho avtomatik qo'yiladi: slaydlarni o'qish, sarflangan vaqt va test natijasi hisobga olinadi.\n\n"+
       "Omad tilayman,\nTermiz davlat universiteti · Tadbirkorlik asoslari",
       "Hello "+nm+"!\n\n"+
-      "Your account on the \"Fundamentals of Entrepreneurship\" platform has been approved. The slides, the tests and the student chat are now open to you.\n\n"+
+      "Your account on the \"Fundamentals of Entrepreneurship\" platform has been approved. The slides and the tests are now open to you.\n\n"+
       "Link: "+siteUrl()+"\n"+
       "Log in with your first name, surname and your password.\n\n"+
       "Best regards,\nTermez State University")
@@ -5991,6 +5991,9 @@ try{
 /* ================== TerDU CHAT ================== */
 var CH=(function(){
 "use strict";
+/* 💬 Guruh chati olib tashlangan: modul ishga tushmaydi (oyna chiqmaydi, bazaga so'rov ketmaydi). Talaba
+   administratorga platformadagi Kurs → «Adminga xabar» orqali yozadi. */
+return {open:function(){}, refresh:function(){}, sync:function(){}};
 var CFG=window.RT_CFG||{};
 var shown=false, msgs=[], keys=[], last=0, seen=0, timer=null, busy=false;
 var MED={}, pend={}, att=null, canMedia=false, DAY=24*3600*1000, WEEK=7*DAY;
