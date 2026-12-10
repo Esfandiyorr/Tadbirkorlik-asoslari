@@ -6,6 +6,7 @@ import './learning-ux.css';
 import './unistay-ui.css';
 import './auth-login.css';
 import './edu.css';
+import './motion.css';
 export const metadata: Metadata = {
   title: 'Unistay',
   description:

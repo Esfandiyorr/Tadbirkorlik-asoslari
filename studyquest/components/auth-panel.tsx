@@ -957,6 +957,14 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
 
   return (
     <main className={'la-page la-step-' + step}>
+      {/* ✨ orqa fondagi yumshoq nurlar va suzib yuruvchi belgilar (faqat bezak) */}
+      <div className="la-floaters" aria-hidden="true">
+        {['🚀', '💡', '📈', '🎓', '💼', '⭐'].map((e, i) => (
+          <span key={e} className={'la-floater f' + (i + 1)}>
+            {e}
+          </span>
+        ))}
+      </div>
       <header className="la-top">
         {onClose ? (
           <button
