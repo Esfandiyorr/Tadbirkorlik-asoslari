@@ -1,6 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
 import {
+  PlayCircle,
   ArrowUpRight,
   ArrowLeft,
   BookOpen,
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from './provider';
+import { readLastLesson, type LastLesson } from '@/lib/last-lesson';
 import { Button } from './ui/button';
 import { TopicArt, CourseArt } from './topic-art';
 import { PushInvite } from './push-toggle';
@@ -113,6 +115,73 @@ const sortedLessons = (d: Data, courseId = d.courses?.find((c) => !c.extra)?.id)
   d.lessons
     .filter((l) => !courseId || l.courseId === courseId)
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id, undefined, { numeric: true }));
+
+/** ▶️ «Davom ettirish»: oxirgi ochilgan (yoki boshlangan, tugatilmagan) mavzuga bir bosishda qaytish. */
+function ContinueCard({ lessons, open }: { lessons: Lesson[]; open: (l: Lesson) => void }) {
+  const { data, lang, legacy } = useApp(),
+    d = data!,
+    who = d.user?.id || legacy?.id || '',
+    [last, setLast] = useState<LastLesson | null>(null),
+    [ready, setReady] = useState(false);
+  useEffect(() => {
+    setLast(who ? readLastLesson(who) : null);
+    setReady(true);
+  }, [who]);
+  if (!ready) return null;
+  const hist = d.user?.readingHistory || {},
+    usable = (l?: Lesson) => !!l && !l.draft && accessOf(d, l.id)?.state !== 'locked',
+    remembered = d.lessons.find((l) => l.id === last?.id),
+    lesson = usable(remembered)
+      ? remembered!
+      : lessons.find((l) => hist[l.id]?.status === 'started' && usable(l));
+  if (!lesson) return null;
+  const h = hist[lesson.id],
+    total = h?.totalSlides || 0,
+    seen = Math.min(total, h?.seenSlides || 0),
+    pct = total ? Math.round((seen / total) * 100) : 0,
+    finished = h?.status === 'read',
+    course = d.courses.find((c) => c.id === lesson.courseId),
+    prefix = course?.extra ? '' : lesson.order + 1 + '. ';
+  return (
+    <section
+      className="resume-card panel"
+      aria-label={tr(lang, 'Davom ettirish', 'Continue', 'Продолжить')}
+    >
+      <TopicArt id={lesson.id} compact />
+      <div className="resume-body">
+        <small>
+          <PlayCircle size={14} aria-hidden="true" />
+          {finished
+            ? tr(lang, 'Oxirgi ochilgan mavzu', 'Last opened topic', 'Последняя открытая тема')
+            : tr(
+                lang,
+                'Qolgan joyidan davom eting',
+                'Pick up where you left off',
+                'Продолжите с того места',
+              )}
+        </small>
+        <b>
+          {prefix}
+          {lesson.title}
+        </b>
+        {total > 0 && (
+          <span className="resume-progress">
+            <ProgressBar value={pct} />
+            <em>
+              {seen}/{total} {tr(lang, 'slayd', 'slides', 'слайдов')}
+            </em>
+          </span>
+        )}
+      </div>
+      <Button className="resume-go" onClick={() => open(lesson)}>
+        {finished
+          ? tr(lang, 'Qayta ochish', 'Open again', 'Открыть снова')
+          : tr(lang, 'Davom ettirish', 'Continue', 'Продолжить')}
+        <ChevronRight size={16} aria-hidden="true" />
+      </Button>
+    </section>
+  );
+}
 
 /* ============================== BOSH SAHIFA ============================== */
 export function Dashboard() {
@@ -263,6 +332,7 @@ function LearnerHome() {
       />
       <div className="dashboard-grid">
         <div className="dashboard-main">
+          <ContinueCard lessons={lessons} open={open} />
           <QuickLinks />
           {/* 💎 telefonda obuna taklifi shu yerda (kompyuterda — chap menyuda) */}
           <PremiumSideCard className="is-home" />

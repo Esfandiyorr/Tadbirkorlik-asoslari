@@ -16017,3 +16017,132 @@ html {
   display: grid;
   gap: 2px;
 }
+
+/* ---------- ▶️ Bosh sahifa: «Davom ettirish» ---------- */
+.resume-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  border: 1px solid #ddd0ff;
+  background: radial-gradient(120% 140% at 0% 0%, #f3edff 0%, transparent 60%), var(--surface);
+}
+.resume-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.resume-body small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #6d3fd6;
+}
+.resume-body b {
+  font-size: 16px;
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.resume-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.resume-progress .progress-track {
+  flex: 1;
+  max-width: 260px;
+}
+.resume-progress em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.resume-go {
+  flex-shrink: 0;
+  gap: 4px;
+}
+.dark .resume-card {
+  border-color: #3b2d63;
+  background: radial-gradient(120% 140% at 0% 0%, #2a1f47 0%, transparent 60%), var(--surface);
+}
+.dark .resume-body small {
+  color: #c4b1ff;
+}
+@media (max-width: 560px) {
+  .resume-card {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .resume-body {
+    flex-basis: calc(100% - 76px);
+  }
+  .resume-go {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ---------- ⬆️ Yuqoriga qaytish tugmasi ---------- */
+.back-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid #ddd0ff;
+  background: var(--surface);
+  color: #6d3fd6;
+  box-shadow: 0 10px 28px -10px rgb(76 29 149 / 0.45);
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s,
+    background 0.2s;
+}
+.back-to-top.is-on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.back-to-top:hover {
+  background: #f3edff;
+}
+.back-to-top:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 2px;
+}
+.dark .back-to-top {
+  border-color: #3b2d63;
+  color: #c4b1ff;
+}
+.dark .back-to-top:hover {
+  background: #2a1f47;
+}
+@media (max-width: 900px) {
+  .back-to-top {
+    right: 14px;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    width: 42px;
+    height: 42px;
+  }
+}
+@media print {
+  .back-to-top {
+    display: none;
+  }
+}

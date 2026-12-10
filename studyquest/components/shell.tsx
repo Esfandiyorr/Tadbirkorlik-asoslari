@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -15,6 +15,7 @@ import {
   Menu,
   X,
   ArrowUpRight,
+  ArrowUp,
   Sun,
   Moon,
   LogOut,
@@ -535,7 +536,46 @@ export function StudyQuest() {
           })}
       </nav>
       {view === 'home' && <NewsInbox />}
+      {!/^(lesson|quiz|login)/.test(mainView) && <BackToTop lang={lang} />}
     </div>
+  );
+}
+
+/** ⬆️ Uzun sahifalarda (kutubxona, o'yin maydoni, reyting…) tepaga bir bosishda qaytish. */
+function BackToTop({ lang }: { lang: Lang }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setShow(window.scrollY > window.innerHeight * 1.2));
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', check);
+    };
+  }, []);
+  const label = tr(lang, 'Yuqoriga', 'Back to top', 'Наверх');
+  return (
+    <button
+      type="button"
+      className={'back-to-top' + (show ? ' is-on' : '')}
+      aria-label={label}
+      title={label}
+      tabIndex={show ? 0 : -1}
+      aria-hidden={!show}
+      onClick={() => {
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+        (document.querySelector('.app-main') as HTMLElement | null)?.focus?.({
+          preventScroll: true,
+        });
+      }}
+    >
+      <ArrowUp size={20} aria-hidden="true" />
+    </button>
   );
 }
 /** 🔒 «Pullik xizmatlar» vaqtincha yopiq: eski havola yoki bildirishnoma orqali kelgan talabaga xabar. */
@@ -734,11 +774,78 @@ function Profile() {
 
 /* Qidiruv: natijalar shu yerning o'zida, ochiladigan ro'yxatda (sahifa almashmaydi).
    ↑/↓ bilan tanlash, Enter — ochish, Esc — yopish. Mavzu raqami bilan ham topiladi («6» yoki «6-mavzu»). */
+/* 🔎 Qidiruvda bo'limlar ham chiqadi: «kitob» → Kutubxona, «reyting» → Reyting va h.k. */
+const SEARCH_SECTIONS: {
+  id: string;
+  href: string;
+  names: [string, string, string];
+  words: string;
+}[] = [
+  {
+    id: 'home',
+    href: 'home',
+    names: ['Bosh sahifa', 'Home', 'Главная'],
+    words: 'bosh asosiy home главная',
+  },
+  {
+    id: 'courses',
+    href: 'courses',
+    names: ['Kurslar', 'Courses', 'Курсы'],
+    words: 'kurs fan mavzu course курс тема',
+  },
+  {
+    id: 'arena',
+    href: 'arena',
+    names: ['O‘yin maydoni', 'Arena', 'Арена'],
+    words: "o'yin oyin arena game vosita jonli test игра",
+  },
+  {
+    id: 'library',
+    href: 'library',
+    names: ['Kutubxona', 'Library', 'Библиотека'],
+    words: 'kutubxona kitob library book библиотека книга',
+  },
+  {
+    id: 'badges',
+    href: 'badges',
+    names: ['Yutuqlar', 'Achievements', 'Достижения'],
+    words: 'yutuq nishon badge achievement достижение',
+  },
+  {
+    id: 'ranking',
+    href: 'ranking',
+    names: ['Reyting', 'Leaderboard', 'Рейтинг'],
+    words: 'reyting ball top leaderboard рейтинг',
+  },
+  {
+    id: 'profile',
+    href: 'profile',
+    names: ['Profil', 'Profile', 'Профиль'],
+    words: 'profil parol sozlama profile password профиль пароль',
+  },
+];
+
 function SearchBox() {
   const { data, lang, call, toast, setLogin } = useApp(),
     [q, setQ] = useState(''),
     [open, setOpen] = useState(false),
-    [active, setActive] = useState(0);
+    [active, setActive] = useState(0),
+    input = useRef<HTMLInputElement>(null);
+  // ⌨️ «/» yoki Ctrl+K (Mac: ⌘K) — qidiruvga o'tish (matn yozilayotgan joyda «/» ishlamaydi)
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const el = e.target as HTMLElement | null,
+        typing = !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+        if (!input.current || input.current.offsetParent === null) return;
+        e.preventDefault();
+        input.current.focus();
+        input.current.select();
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const norm = (v: string) =>
     v
       .toLocaleLowerCase()
@@ -750,6 +857,16 @@ function SearchBox() {
     !query || !data
       ? []
       : [
+          ...SEARCH_SECTIONS.filter(
+            (x) =>
+              x.names.some((n) => norm(n).includes(query)) ||
+              (query.length > 1 && x.words.split(' ').some((w) => w.startsWith(query))),
+          ).map((x) => ({
+            kind: 'section' as const,
+            id: x.href,
+            title: tr(lang, ...x.names),
+            sub: tr(lang, 'Bo‘lim', 'Section', 'Раздел'),
+          })),
           ...data.courses
             .filter((c) => norm(c.title).includes(query))
             .map((c) => ({
@@ -788,6 +905,8 @@ function SearchBox() {
     if (!r || !data) return;
     setQ('');
     setOpen(false);
+    input.current?.blur();
+    if (r.kind === 'section') return navigate(r.id);
     if (r.kind === 'course') return navigate('course/' + r.id);
     const l = data.lessons.find((x) => x.id === r.id)!;
     // ⏳ tayyorlanayotgan dars yoki katalogdagi qo'shimcha fan — «enroll» shart emas
@@ -811,6 +930,7 @@ function SearchBox() {
       <label className="search-box">
         <Search size={18} />
         <input
+          ref={input}
           value={q}
           type="search"
           role="combobox"
@@ -838,6 +958,7 @@ function SearchBox() {
             } else if (e.key === 'Escape') {
               setQ('');
               setOpen(false);
+              input.current?.blur();
             }
           }}
         />
@@ -851,6 +972,11 @@ function SearchBox() {
           >
             <X size={16} />
           </button>
+        )}
+        {!q && (
+          <kbd className="search-kbd" aria-hidden="true" title="Ctrl+K">
+            /
+          </kbd>
         )}
       </label>
       {open && !!query && (
@@ -867,7 +993,13 @@ function SearchBox() {
                 onClick={() => void go(r)}
               >
                 <span className={'search-result-icon ' + r.kind}>
-                  {r.kind === 'course' ? <GraduationCap size={17} /> : <BookOpen size={17} />}
+                  {r.kind === 'section' ? (
+                    <LayoutDashboard size={17} />
+                  ) : r.kind === 'course' ? (
+                    <GraduationCap size={17} />
+                  ) : (
+                    <BookOpen size={17} />
+                  )}
                 </span>
                 <span>
                   <b>{r.title}</b>

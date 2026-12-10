@@ -414,6 +414,41 @@ a:focus-visible {
   background: #e3f6ef;
   color: #17775f;
 }
+.search-result-icon.section {
+  background: #fff1dc;
+  color: #b45309;
+}
+.dark .search-result-icon.section {
+  background: #3d2a12;
+  color: #fbbf72;
+}
+/* ⌨️ «/» — qidiruvga tez o'tish belgisi (sensorli ekranda ko'rinmaydi) */
+.search-kbd {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  margin: -3px -4px -3px 0;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font:
+    600 11px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.search-box:focus-within .search-kbd {
+  display: none;
+}
+@media (hover: none), (max-width: 900px) {
+  .search-kbd {
+    display: none;
+  }
+}
 .dark .search-result-icon {
   background: #30234c;
   color: #c4b1ff;

@@ -212,3 +212,35 @@ test('on a phone the app shows the essentials: topics, courses and paid services
   // guruh chati yo'q — administratorga kurs ichidagi «Adminga xabar» orqali yoziladi
   await expect(page.locator('.sidebar nav')).not.toContainText(/chat/i);
 });
+
+test('home «Continue» returns to the last opened topic; search finds sections; back to top', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
+  await page.goto('/#lesson/m3');
+  await expect(page.locator('.focus-reader, .reader-toolbar').first()).toBeVisible();
+  await page.goto('/#home');
+  const resume = page.locator('.resume-card');
+  await expect(resume).toContainText('3. Mahsulotni kam xarajat');
+  await resume.getByRole('button').click();
+  await expect(page).toHaveURL(/#lesson\/m3$/);
+
+  // ⌨️ «/» qidiruvni ochadi, «kitob» → Kutubxona bo'limi
+  await page.goto('/#home');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('/');
+  await expect(page.locator('.search-box input')).toBeFocused();
+  await page.keyboard.type('kitob');
+  await expect(page.locator('#search-results')).toContainText('Kutubxona');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#library$/);
+
+  // ⬆️ uzun sahifada pastga tushganda «Yuqoriga» chiqadi
+  const top = page.locator('.back-to-top');
+  await expect(top).not.toHaveClass(/is-on/);
+  await page.mouse.wheel(0, 4000);
+  await expect(top).toHaveClass(/is-on/);
+  await top.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});

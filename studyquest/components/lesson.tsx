@@ -13,6 +13,7 @@ import {
   ChartNoAxesColumn,
 } from 'lucide-react';
 import { useApp } from './provider';
+import { rememberLesson } from '@/lib/last-lesson';
 import { Button } from './ui/button';
 import { ProgressBar, navigate } from './dashboard';
 import { t } from '@/lib/i18n';
@@ -37,8 +38,13 @@ import { CourseGate, PaidCourseGate, useCourseLocked, usePaidLocked } from './co
 /** Taqdimotning PDF nusxasi: to'liq havola yoki asl fayllar (public/legacy/fayllar). */
 const pdfHref = (pdf: string) => (pdf.startsWith('https://') ? pdf : '/legacy/' + pdf);
 export function LessonView({ id }: { id: string }) {
-  const { data } = useApp(),
-    meta = data?.lessons.find((x) => x.id === id);
+  const { data, legacy } = useApp(),
+    meta = data?.lessons.find((x) => x.id === id),
+    who = data?.user?.id || legacy?.id;
+  // ▶️ bosh sahifadagi «Davom ettirish» uchun
+  useEffect(() => {
+    if (who && meta && !meta.draft) rememberLesson(who, id);
+  }, [who, id, meta]);
   // ⏳ hali tayyorlanayotgan dars (taqdimoti yo'q) — o'quv dasturidagi rejasi ko'rsatiladi
   if (meta?.draft) return <LessonPlanView lesson={meta} />;
   return <OriginalLessonView key={id} id={id} />;
