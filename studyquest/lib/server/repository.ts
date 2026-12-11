@@ -7,6 +7,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { getDatabase, ServerValue } from 'firebase-admin/database';
 import { getStorage } from 'firebase-admin/storage';
 import { QuotaGate } from './quota';
+import { guardDb } from './db-health';
 import { course, modules, lessons, quiz, settings, badges, demoUsers, catalog } from '../seed';
 export type Row = Record<string, any>; // Repository boundary; service schemas validate every external input.
 export interface Tx {
@@ -56,7 +57,8 @@ export function adminApp() {
   );
 }
 export const authAdmin = () => getAuth(adminApp());
-export const legacyDb = () => getDatabase(adminApp());
+/** Asl baza — himoyalangan: baza to'xtatilgan bo'lsa so'rovlar kutib qolmaydi (lib/server/db-health.ts). */
+export const legacyDb = () => guardDb(getDatabase(adminApp()), legacyDatabaseUrl());
 export const bucket = () => getStorage(adminApp()).bucket();
 type State = Record<string, Record<string, Row>>;
 export function initialState(): State {

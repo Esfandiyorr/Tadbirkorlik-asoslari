@@ -2,10 +2,16 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { ApiError } from './auth';
 import { quotaExceeded, quotaMessage } from './quota';
+import { dbUnavailable, dbUnavailableMessage } from './db-health';
 export function failure(e: unknown) {
   if (quotaExceeded(e))
     return NextResponse.json(
       { error: quotaMessage, code: 'QUOTA_EXCEEDED' },
+      { status: 503, headers: { 'Retry-After': '60' } },
+    );
+  if (dbUnavailable(e))
+    return NextResponse.json(
+      { error: dbUnavailableMessage, code: 'DB_UNAVAILABLE' },
       { status: 503, headers: { 'Retry-After': '60' } },
     );
   if (e instanceof SyntaxError)
