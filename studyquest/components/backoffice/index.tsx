@@ -22,6 +22,7 @@ import { ExamAdmin } from './exam-admin';
 import { RemindersAdmin } from './reminders-admin';
 import { EduAdmin } from './edu-admin';
 import { DbSecurityAdmin } from './db-security-admin';
+import { BackupAdmin } from './backup-admin';
 import { startEditMode } from '../site-content';
 import { artSrc } from '@/lib/emoji-art';
 
@@ -45,7 +46,8 @@ export type BoSection =
   | 'services'
   | 'exam'
   | 'edu'
-  | 'dbSecurity';
+  | 'dbSecurity'
+  | 'backup';
 const KEY = 'sq-bo-section';
 
 export function BackOffice({
@@ -253,6 +255,16 @@ export function BackOffice({
         'Установить правила Firebase одной кнопкой, очистить базу от лишних и чужих данных.',
       ),
     },
+    {
+      id: 'backup',
+      icon: '💾',
+      title: L('Zaxira nusxalar', 'Backups', 'Резервные копии'),
+      text: L(
+        'Butun bazani bir tugma bilan yuklab olish va har kuni Google’dan tashqarida shifrlangan nusxa saqlash.',
+        'Download the whole database with one button and keep a daily encrypted copy outside Google.',
+        'Скачать всю базу одной кнопкой и хранить ежедневную зашифрованную копию вне Google.',
+      ),
+    },
   ];
   // Kartochkadagi rasm va bir qatorli izoh (to'liq izoh bo'lim ochilganda tepada chiqadi).
   const meta: Record<string, { art: string; short: string }> = {
@@ -380,6 +392,14 @@ export function BackOffice({
         'Настройки приложения',
       ),
     },
+    backup: {
+      art: 'folders',
+      short: L(
+        'Bazani yuklab olish va kunlik nusxa',
+        'Download the database, daily copy',
+        'Скачать базу, ежедневная копия',
+      ),
+    },
     dbSecurity: {
       art: 'shield',
       short: L(
@@ -416,6 +436,7 @@ export function BackOffice({
     else if (section === 'video') body = <VideoAdmin />;
     else if (section === 'edu') body = <EduAdmin />;
     else if (section === 'dbSecurity') body = <DbSecurityAdmin />;
+    else if (section === 'backup') body = <BackupAdmin />;
     return (
       <section className="bo-section" aria-labelledby="bo-title" data-se-ui>
         <div className="bo-head">
@@ -472,7 +493,7 @@ export function BackOffice({
       id: 'tech',
       title: L('Texnik sozlamalar', 'Technical settings', 'Технические настройки'),
       text: L('Kamdan-kam kerak bo‘ladi', 'Rarely needed', 'Нужны редко'),
-      ids: ['app', 'dbSecurity'],
+      ids: ['backup', 'app', 'dbSecurity'],
       folded: true,
     },
   ];

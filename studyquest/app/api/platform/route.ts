@@ -97,6 +97,7 @@ import {
 } from '@/lib/server/premium';
 import { servicesReady, servicesShown } from '@/lib/server/services';
 import { dbSecurityView, manageDbSecurity } from '@/lib/server/db-security';
+import { backupView, manageBackup } from '@/lib/server/backup';
 import {
   appAdmin,
   cancelDeletion,
@@ -430,6 +431,12 @@ export async function GET(req: NextRequest) {
     }
     if (req.nextUrl.searchParams.get('view') === 'paymentReview') {
       return NextResponse.json(await paymentReview(await actor(req)), {
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
+    if (req.nextUrl.searchParams.get('view') === 'backup') {
+      // 💾 Sayt boshqaruvi → Zaxira nusxalar (lib/server/backup.ts)
+      return NextResponse.json(await backupView(await actor(req, true)), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
@@ -890,6 +897,9 @@ export async function POST(req: NextRequest) {
               ...(typeof v.group === 'string' && v.group.trim() ? { group: v.group } : {}),
             }),
       );
+    }
+    if (p.action === 'backup') {
+      return NextResponse.json(await manageBackup(await actor(req, true), p.input));
     }
     if (p.action === 'dbSecurity') {
       return NextResponse.json(await manageDbSecurity(await actor(req, true), p.input));

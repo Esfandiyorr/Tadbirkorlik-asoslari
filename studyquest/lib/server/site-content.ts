@@ -11,6 +11,8 @@ import { catalog } from '../seed';
    (CDN keshida) beriladi. Firestore kvotasi sarflanmaydi. Demo va sinovlarda — xotiradagi nusxa. */
 
 const memory = ((globalThis as { __sqSite?: Record<string, unknown> }).__sqSite ??= {});
+/** Demo va sinovlar: xotiradagi site/* nusxasi (zaxira uchun). */
+export const siteSnapshot = () => structuredClone(memory);
 export function resetSiteMemory() {
   for (const k of Object.keys(memory)) delete memory[k];
 }

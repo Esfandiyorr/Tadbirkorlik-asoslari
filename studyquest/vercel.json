@@ -3,5 +3,11 @@
   "regions": ["sin1"],
   "buildCommand": "npm run build",
   "installCommand": "npm ci",
-  "outputDirectory": null
+  "outputDirectory": null,
+  "crons": [
+    {
+      "path": "/api/backup",
+      "schedule": "40 21 * * *"
+    }
+  ]
 }
