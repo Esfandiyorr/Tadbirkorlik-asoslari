@@ -6,14 +6,15 @@ import { PRODUCTS, SERVICE_KINDS, type Tri } from '@/lib/services';
 import { LIBRARY_KIND } from '@/lib/library';
 import { tr } from '@/lib/points';
 import { arenaVisuals } from '../games';
-import { topicThemes } from '../topic-art';
+import { topicCover, topicCoverKey, topicThemes } from '../topic-art';
 import { openSiteImageEditor, useSiteContent } from '../site-content';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { useL } from './common';
 import { emojiArt } from '@/lib/emoji-art';
 
-type Visual = { key: string; label: string; icon?: string };
+/** shown — yuklangan rasm bo'lmaganda ko'rinadigan asl rasm (masalan, chizilgan mavzu muqovasi). */
+type Visual = { key: string; label: string; icon?: string; shown?: string };
 
 export type ImageSection = 'avatars' | 'news' | 'promo' | 'library' | 'push' | 'video';
 
@@ -123,6 +124,11 @@ export function SiteImages({ openSection }: { openSection: (section: ImageSectio
             (data?.lessons.find((lesson) => lesson.id === id)?.title || id);
           return [
             {
+              key: topicCoverKey(id),
+              label: title + ' · ' + L('Muqova rasmi', 'Cover picture', 'Обложка'),
+              shown: topicCover(id),
+            },
+            {
               key: visualPath('topics', id + '-icon'),
               label: title + ' · ' + L('Asosiy belgi', 'Main icon', 'Главный значок'),
               icon: theme.emoji[0],
@@ -160,6 +166,7 @@ export function SiteImages({ openSection }: { openSection: (section: ImageSectio
   const src =
     current &&
     (content.images[current.key] ||
+      current.shown ||
       (!current.icon ? current.key : emojiArt(current.icon, current.key) || ''));
   const sections: [ImageSection, string][] = [
     ['avatars', L('Avatar rasmlari', 'Avatar pictures', 'Изображения аватаров')],
@@ -218,7 +225,7 @@ export function SiteImages({ openSection }: { openSection: (section: ImageSectio
           onClick={() =>
             current &&
             openSiteImageEditor(current.key, {
-              shown: current.icon ? undefined : current.key,
+              shown: current.shown ?? (current.icon ? undefined : current.key),
               icon: current.icon,
               label: current.label,
             })

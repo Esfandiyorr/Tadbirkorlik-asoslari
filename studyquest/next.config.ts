@@ -22,12 +22,16 @@ const config: NextConfig = {
       },
       // ⚡ Statik fayllar: Vercel odatda «max-age=0» beradi — telefon har tashrifda har bir rasmni qayta so'raydi.
       // Rasm, video, PDF: 1 kun keshdan, keyingi 7 kun fonda yangilanadi. ?v=… versiyali skriptlar — 1 yil.
-      ...['/art/:path*', '/avatars/:path*', '/brands/:path*', '/legacy/fayllar/:path*'].map(
-        (source) => ({
-          source,
-          headers: [{ key: 'Cache-Control', value: STATIC }],
-        }),
-      ),
+      ...[
+        '/art/:path*',
+        '/covers/:path*',
+        '/avatars/:path*',
+        '/brands/:path*',
+        '/legacy/fayllar/:path*',
+      ].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: STATIC }],
+      })),
       {
         source:
           '/:name(unistay-logo|unistay-wordmark|unistay-wordmark-dark|icon|icon-192|icon-512|maskable-512|apple-touch-icon|terdu-logo|premium-belgi).:ext(svg|png|webp)',

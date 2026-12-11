@@ -29,7 +29,7 @@ import {
   GraduationCap,
   Trophy,
 } from 'lucide-react';
-import { SiteVisual } from './site-content';
+import { SiteVisual, useSiteContent } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
 
 /* Har mavzuning o'z rangi, belgisi va ikkita «jonli» emojisi — kartochka va dars sarlavhasida ishlatiladi. */
@@ -74,6 +74,10 @@ export const themeOf = (id: string) =>
     emoji: ['📘', '✨'] as [string, string],
   };
 
+/** Mavzuga mos chizilgan muqova sahnasi (public/covers, scripts/topic-covers.mjs); admin o'rniga foto yuklashi mumkin. */
+export const topicCover = (id: string) => (id in topicThemes ? `/covers/${id}.svg` : '');
+export const topicCoverKey = (id: string) => visualPath('topics', id + '-cover');
+
 export function TopicArt({
   id,
   number,
@@ -84,30 +88,56 @@ export function TopicArt({
   compact?: boolean;
 }) {
   const t = themeOf(id),
-    Icon = t.icon;
+    Icon = t.icon,
+    images = useSiteContent().images,
+    coverKey = topicCoverKey(id),
+    photo = images[coverKey],
+    scene = compact ? '' : topicCover(id);
   return (
     <div
-      className={'topic-art' + (compact ? ' compact' : '')}
+      className={
+        'topic-art' +
+        (compact ? ' compact' : '') +
+        (photo ? ' has-photo' : scene ? ' has-scene' : '')
+      }
       style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})` }}
       aria-hidden="true"
     >
-      <span className="topic-art-orb one" />
-      <span className="topic-art-orb two" />
-      <SiteVisual
-        className="topic-art-icon"
-        imageKey={visualPath('topics', id + '-icon')}
-        icon={t.emoji[0]}
-      >
-        <Icon size={compact ? 26 : 38} strokeWidth={1.9} />
-      </SiteVisual>
-      {t.emoji.map((icon, index) => (
-        <SiteVisual
-          key={index}
-          className={'topic-art-emoji ' + (index ? 'b' : 'a')}
-          imageKey={visualPath('topics', id + '-' + (index + 1))}
-          icon={icon}
-        />
-      ))}
+      {photo ? (
+        // admin yuklagan haqiqiy rasm butun muqovani egallaydi
+        <span className="topic-art-photo" data-se-visual={coverKey} data-se-original={photo}>
+          <img src={photo} alt="" loading="lazy" decoding="async" />
+        </span>
+      ) : (
+        <>
+          <span className="topic-art-orb one" />
+          <span className="topic-art-orb two" />
+          {scene && (
+            <span className="topic-art-scene" data-se-visual={coverKey} data-se-original={scene}>
+              <img src={scene} alt="" loading="lazy" decoding="async" />
+            </span>
+          )}
+          <SiteVisual
+            className="topic-art-icon"
+            imageKey={visualPath('topics', id + '-icon')}
+            icon={t.emoji[0]}
+          >
+            <Icon size={compact ? 26 : 38} strokeWidth={1.9} />
+          </SiteVisual>
+          {/* chizilgan sahna bo'lsa, kichik stikerlar faqat admin o'z rasmini yuklagan bo'lsa chiqadi */}
+          {t.emoji.map((icon, index) => {
+            const key = visualPath('topics', id + '-' + (index + 1));
+            return scene && !images[key] ? null : (
+              <SiteVisual
+                key={index}
+                className={'topic-art-emoji ' + (index ? 'b' : 'a')}
+                imageKey={key}
+                icon={icon}
+              />
+            );
+          })}
+        </>
+      )}
       {number !== undefined && (
         <span className="topic-art-number">{String(number).padStart(2, '0')}</span>
       )}
