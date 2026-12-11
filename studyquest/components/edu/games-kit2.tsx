@@ -1642,7 +1642,7 @@ export function LabelDiagram() {
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img} alt="" />
+            <img loading="lazy" decoding="async" src={img} alt="" />
             {spots.map((s, i) => (
               <button
                 key={i}

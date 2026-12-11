@@ -291,7 +291,7 @@ export function SiteVisual({
       aria-hidden="true"
     >
       {src ? (
-        <img className="se-visual-image" src={src} alt="" loading="lazy" />
+        <img decoding="async" className="se-visual-image" src={src} alt="" loading="lazy" />
       ) : art ? (
         <img className="se-art" src={art} alt="" loading="lazy" decoding="async" />
       ) : (
@@ -315,6 +315,7 @@ export function SitePicture({
   const src = useSiteContent().images[imageKey] || original;
   return src ? (
     <img
+      decoding="async"
       className={className}
       src={src}
       alt=""
@@ -676,7 +677,12 @@ function Editor({
             <div className="se-images">
               <figure>
                 {file?.url || changed || target.shown ? (
-                  <img src={file?.url || changed || target.shown} alt="" />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={file?.url || changed || target.shown}
+                    alt=""
+                  />
                 ) : (
                   <span className="se-visual-preview" aria-hidden="true">
                     {target.icon || '🖼️'}

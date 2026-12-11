@@ -239,6 +239,8 @@ export function QR({ text, size = 180, label }: { text: string; size?: number; l
   if (!src) return null;
   return (
     <img
+      loading="lazy"
+      decoding="async"
       className="edu-qr"
       src={src}
       width={size}

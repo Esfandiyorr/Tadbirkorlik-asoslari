@@ -122,7 +122,15 @@ export function SubscriberMark({ editable = true }: { editable?: boolean }) {
   const [open, setOpen] = useState(false);
   const img = (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={mark || MARK_DEFAULT} alt={label} width={256} height={256} draggable={false} />
+    <img
+      loading="lazy"
+      decoding="async"
+      src={mark || MARK_DEFAULT}
+      alt={label}
+      width={256}
+      height={256}
+      draggable={false}
+    />
   );
   if (!editable)
     return (
@@ -219,7 +227,7 @@ function MarkEditor({ current, onClose }: { current: string | null; onClose: () 
         </p>
         <div className="mark-editor-now">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={current || MARK_DEFAULT} alt="" />
+          <img loading="lazy" decoding="async" src={current || MARK_DEFAULT} alt="" />
           <small>
             {current
               ? L('Sizning belgingiz', 'Your badge', 'Ваш значок')
@@ -278,7 +286,14 @@ export function PremiumSideCard({ className = '' }: { className?: string }) {
         >
           <div className="premium-side-head">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/premium-belgi.webp" alt="" width={48} height={48} />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/premium-belgi.webp"
+              alt=""
+              width={48}
+              height={48}
+            />
             <div>
               <b>{L('Premium faol', 'Premium is on', 'Premium активен')}</b>
               {until > 0 && (
@@ -326,7 +341,14 @@ export function PremiumSideCard({ className = '' }: { className?: string }) {
       >
         <div className="premium-side-head">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/premium-belgi.webp" alt="" width={56} height={56} />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/premium-belgi.webp"
+            alt=""
+            width={56}
+            height={56}
+          />
           <div>
             <b>{L('Obuna bo‘ling', 'Get Premium', 'Оформите подписку')}</b>
             <small>
@@ -583,6 +605,8 @@ function PremiumMine({
         </button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          loading="lazy"
+          decoding="async"
           className="premium-mine-badge"
           src="/premium-belgi.webp"
           alt=""

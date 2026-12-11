@@ -1,4 +1,6 @@
 import type { NextConfig } from 'next';
+const STATIC = 'public, max-age=86400, stale-while-revalidate=604800',
+  WEEK = 'public, max-age=604800, stale-while-revalidate=2592000';
 const config: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
@@ -17,6 +19,32 @@ const config: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
+      },
+      // ⚡ Statik fayllar: Vercel odatda «max-age=0» beradi — telefon har tashrifda har bir rasmni qayta so'raydi.
+      // Rasm, video, PDF: 1 kun keshdan, keyingi 7 kun fonda yangilanadi. ?v=… versiyali skriptlar — 1 yil.
+      ...['/art/:path*', '/avatars/:path*', '/brands/:path*', '/legacy/fayllar/:path*'].map(
+        (source) => ({
+          source,
+          headers: [{ key: 'Cache-Control', value: STATIC }],
+        }),
+      ),
+      {
+        source:
+          '/:name(unistay-logo|unistay-wordmark|unistay-wordmark-dark|icon|icon-192|icon-512|maskable-512|apple-touch-icon|terdu-logo|premium-belgi).:ext(svg|png|webp)',
+        headers: [{ key: 'Cache-Control', value: STATIC }],
+      },
+      { source: '/pdfjs/:path*', headers: [{ key: 'Cache-Control', value: WEEK }] },
+      {
+        source:
+          '/legacy/:name(demo-guard|embed|rt-auth|bridge|native-engine|live-player|pwa).:ext(js|css)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=600, stale-while-revalidate=86400' },
+        ],
+      },
+      {
+        source: '/legacy/:file*',
+        has: [{ type: 'query', key: 'v' }],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       // API javoblari odatda shaxsiy — keshlanmaydi. Istisno: ochiq va o'zi qisqa kesh belgilaydiganlar
       // (Sayt boshqaruvi: /api/site/*; e'lonlar oynasi va kirish dizayni: /api/platform?view=news|loginDesign).

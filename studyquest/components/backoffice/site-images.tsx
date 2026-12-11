@@ -178,7 +178,11 @@ export function SiteImages({ openSection }: { openSection: (section: ImageSectio
       <div className="bo-visual-picker">
         {current && (
           <span className="bo-visual-preview">
-            {src ? <img src={src} alt="" /> : <span aria-hidden="true">{current.icon}</span>}
+            {src ? (
+              <img loading="lazy" decoding="async" src={src} alt="" />
+            ) : (
+              <span aria-hidden="true">{current.icon}</span>
+            )}
           </span>
         )}
         <select

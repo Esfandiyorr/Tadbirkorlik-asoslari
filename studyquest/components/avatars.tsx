@@ -111,7 +111,14 @@ export function AvatarFigure({ id, className = '' }: { id?: string | null; class
   if (item)
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img className={'av-figure ' + className} src={item.src} alt="" draggable={false} />
+      <img
+        loading="lazy"
+        decoding="async"
+        className={'av-figure ' + className}
+        src={item.src}
+        alt=""
+        draggable={false}
+      />
     );
   return (
     <svg className={'av-figure av-empty ' + className} viewBox="0 0 64 80" aria-hidden="true">

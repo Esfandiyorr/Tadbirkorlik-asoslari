@@ -27,7 +27,14 @@ export function LegalPage({
     <main className="legal" lang={lang}>
       <header className="legal-top">
         <a className="legal-brand" href="/">
-          <img src="/unistay-logo.svg" alt="" width={40} height={40} />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/unistay-logo.svg"
+            alt=""
+            width={40}
+            height={40}
+          />
           <b>{APP_NAME}</b>
         </a>
         <nav className="legal-langs" aria-label="Til / Язык / Language">

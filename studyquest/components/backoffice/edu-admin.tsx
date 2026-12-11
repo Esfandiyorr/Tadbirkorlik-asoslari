@@ -511,7 +511,11 @@ export function EduAdmin() {
             {list.map((x, i) => (
               <li key={x.id} className={'tone-' + x.tone + (x.hidden ? ' is-hidden' : '')}>
                 <span className="edu-admin-thumb">
-                  {image(x.id) ? <img src={image(x.id)} alt="" /> : x.icon}
+                  {image(x.id) ? (
+                    <img loading="lazy" decoding="async" src={image(x.id)} alt="" />
+                  ) : (
+                    x.icon
+                  )}
                 </span>
                 <span className="edu-admin-info">
                   <b>

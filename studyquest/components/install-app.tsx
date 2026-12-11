@@ -57,7 +57,14 @@ export function InstallApp({
   }
   return (
     <section className="install-page panel">
-      <img src="/icon-192.png" width={88} height={88} alt="Unistay" />
+      <img
+        loading="lazy"
+        decoding="async"
+        src="/icon-192.png"
+        width={88}
+        height={88}
+        alt="Unistay"
+      />
       <span className="eyebrow">TERDU</span>
       <h1>
         {lang === 'uz' ? 'Unistay ilovasi' : lang === 'en' ? 'Unistay app' : 'Приложение Unistay'}

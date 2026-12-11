@@ -299,10 +299,10 @@ export function ContentAdmin({ openSection }: { openSection: (section: ImageSect
                       {x.o.startsWith('/visuals/') ? (
                         <span aria-hidden="true">🖼️</span>
                       ) : (
-                        <img src={x.o} alt="" data-se-ui />
+                        <img loading="lazy" decoding="async" src={x.o} alt="" data-se-ui />
                       )}
                       <span aria-hidden="true">→</span>
-                      <img src={x.url} alt="" data-se-ui />
+                      <img loading="lazy" decoding="async" src={x.url} alt="" data-se-ui />
                     </span>
                     <span>
                       <b>{x.o}</b>

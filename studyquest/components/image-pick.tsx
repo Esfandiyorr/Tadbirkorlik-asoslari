@@ -33,7 +33,12 @@ export function ImagePick({
     <div className="image-pick">
       {url ? (
         <div className="image-pick-thumb">
-          <img src={url} alt={L('Tanlangan rasm', 'Chosen picture', 'Выбранная картинка')} />
+          <img
+            loading="lazy"
+            decoding="async"
+            src={url}
+            alt={L('Tanlangan rasm', 'Chosen picture', 'Выбранная картинка')}
+          />
           <button
             type="button"
             className="image-pick-x"

@@ -190,7 +190,7 @@ function Logo({ brand, silhouette }: { brand: Brand; silhouette: boolean }) {
     >
       {brand.img ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={brand.img} alt="" draggable={false} />
+        <img loading="lazy" decoding="async" src={brand.img} alt="" draggable={false} />
       ) : (
         <svg viewBox={brand.vb || '0 0 24 24'} role="img">
           {brand.body ? (

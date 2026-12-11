@@ -106,7 +106,12 @@ function ReceiptDrop({
         }}
       >
         {url ? (
-          <img src={url} alt={L('Tanlangan chek', 'Chosen receipt', 'Выбранный чек')} />
+          <img
+            loading="lazy"
+            decoding="async"
+            src={url}
+            alt={L('Tanlangan chek', 'Chosen receipt', 'Выбранный чек')}
+          />
         ) : (
           <>
             <ReceiptText size={44} aria-hidden="true" />
@@ -224,7 +229,7 @@ export function ReceiptPreviewButton(source: { src: string } | { order: string; 
           >
             <X size={20} />
           </button>
-          <img src={url} alt={title} />
+          <img loading="lazy" decoding="async" src={url} alt={title} />
         </dialog>
       )}
     </>
@@ -284,7 +289,12 @@ function ReceiptItem({ o, f }: { o: string; f: OrderFile }) {
     );
   return url ? (
     <a href={url} target="_blank" rel="noopener noreferrer" className="receipt-thumb">
-      <img src={url} alt={tr(lang, 'To‘lov cheki', 'Payment receipt', 'Чек об оплате')} />
+      <img
+        loading="lazy"
+        decoding="async"
+        src={url}
+        alt={tr(lang, 'To‘lov cheki', 'Payment receipt', 'Чек об оплате')}
+      />
     </a>
   ) : (
     <span className="receipt-thumb is-loading" aria-hidden="true" />

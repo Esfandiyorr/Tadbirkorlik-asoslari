@@ -537,7 +537,13 @@ export function Services({ sub = '' }: { sub?: string }) {
               </button>
               {groups.map((g) => (
                 <button key={g} className={group === g ? 'on' : ''} onClick={() => setGroup(g)}>
-                  <img className="svc-group-art" src={artSrc(GROUP_ART[g])} alt="" />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    className="svc-group-art"
+                    src={artSrc(GROUP_ART[g])}
+                    alt=""
+                  />
                   {tr(lang, ...SERVICE_GROUPS[g])}{' '}
                   <em>{view.catalog.filter((k) => k.group === g).length}</em>
                 </button>
@@ -552,7 +558,7 @@ export function Services({ sub = '' }: { sub?: string }) {
               {!group && !needle && list.some((k) => k.group === 'study') && (
                 <li className="svc-grid-head" role="presentation">
                   <h3>
-                    <img src={artSrc(GROUP_ART.study)} alt="" />
+                    <img loading="lazy" decoding="async" src={artSrc(GROUP_ART.study)} alt="" />
                     {tr(lang, ...SERVICE_GROUPS.study)}
                     <small>{list.filter((x) => x.group === 'study').length + 1}</small>
                   </h3>
@@ -598,7 +604,12 @@ export function Services({ sub = '' }: { sub?: string }) {
                 !group && !needle && list[i - 1]?.group !== k.group && k.group !== 'study' && (
                   <li key={'h-' + k.group} className="svc-grid-head" role="presentation">
                     <h3>
-                      <img src={artSrc(GROUP_ART[k.group])} alt="" />
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        src={artSrc(GROUP_ART[k.group])}
+                        alt=""
+                      />
                       {tr(lang, ...SERVICE_GROUPS[k.group])}
                       <small>{list.filter((x) => x.group === k.group).length}</small>
                     </h3>

@@ -446,7 +446,13 @@ export function BackOffice({
           </Button>
           <h2 id="bo-title">
             {meta[current.id] ? (
-              <img className="bo-title-art" src={artSrc(meta[current.id].art)} alt="" />
+              <img
+                loading="lazy"
+                decoding="async"
+                className="bo-title-art"
+                src={artSrc(meta[current.id].art)}
+                alt=""
+              />
             ) : (
               current.icon
             )}{' '}
@@ -516,7 +522,11 @@ export function BackOffice({
         onClick={() => (c.tab ? openTab(c.tab) : setSection(c.id as BoSection))}
       >
         <span className="bo-card-icon" aria-hidden="true">
-          {meta[c.id] ? <img src={artSrc(meta[c.id].art)} alt="" /> : c.icon}
+          {meta[c.id] ? (
+            <img loading="lazy" decoding="async" src={artSrc(meta[c.id].art)} alt="" />
+          ) : (
+            c.icon
+          )}
         </span>
         <span className="bo-card-words">
           <b>{c.title}</b>

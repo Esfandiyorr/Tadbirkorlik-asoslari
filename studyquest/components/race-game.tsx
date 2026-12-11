@@ -639,7 +639,14 @@ export function RaceGame() {
       <header className="race-top">
         <a href="/" className="race-brand" aria-label="Unistay bosh sahifasi">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/unistay-logo.svg" alt="" width={28} height={28} />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/unistay-logo.svg"
+            alt=""
+            width={28}
+            height={28}
+          />
           <span>Unistay</span>
         </a>
         <h1>Jamoaviy poyga</h1>

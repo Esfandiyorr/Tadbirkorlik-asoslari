@@ -284,13 +284,21 @@ function SendForm({ data, busy, act }: { data: PushAdminView; busy: string; act:
         )}
       />
       <div className="bo-push-preview" aria-label={L('Ko‘rinishi', 'Preview', 'Предпросмотр')}>
-        <img src="/icon-192.png" alt="" width={36} height={36} />
+        <img loading="lazy" decoding="async" src="/icon-192.png" alt="" width={36} height={36} />
         <div>
           <b>{f.t.trim() || L('Sarlavha', 'Title', 'Заголовок')}</b>
           <span>
             {f.b.trim() || L('Matn shu yerda chiqadi', 'Text appears here', 'Здесь текст')}
           </span>
-          {preview && <img className="bo-push-preview-img" src={preview} alt="" />}
+          {preview && (
+            <img
+              loading="lazy"
+              decoding="async"
+              className="bo-push-preview-img"
+              src={preview}
+              alt=""
+            />
+          )}
         </div>
       </div>
       <div className="bo-actions">
@@ -541,7 +549,9 @@ function History({ data }: { data: PushAdminView }) {
             </small>
             <b>{x.t}</b>
             {x.b && <span>{x.b}</span>}
-            {x.i && <img className="bo-push-log-img" src={x.i} alt="" loading="lazy" />}
+            {x.i && (
+              <img decoding="async" className="bo-push-log-img" src={x.i} alt="" loading="lazy" />
+            )}
           </div>
           <span
             className={'bo-pill ' + (x.s ? 'on' : 'off')}

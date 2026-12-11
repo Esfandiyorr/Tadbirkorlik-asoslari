@@ -182,7 +182,7 @@ export function AvatarLibraryAdmin({ onChange }: { onChange?: () => void }) {
           <label className="bo-avatar-drop">
             {file ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={file.url} alt="" />
+              <img loading="lazy" decoding="async" src={file.url} alt="" />
             ) : (
               <span>
                 <ImageUp size={22} />
@@ -294,7 +294,7 @@ export function AvatarLibraryAdmin({ onChange }: { onChange?: () => void }) {
             <li key={a.id} className={a.off ? 'is-off' : ''}>
               <span className="av-stage">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={a.src} alt="" />
+                <img loading="lazy" decoding="async" src={a.src} alt="" />
               </span>
               {edit?.id === a.id ? (
                 <form
