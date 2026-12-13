@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { BookOpen, ChevronRight, Lock } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
-import { TopicArt } from './topic-art';
-import { AccessChip, PointsBreakdown, PointsRing } from './points-ui';
+import { TopicMark } from './topic-art';
+import { AccessChip } from './points-ui';
 import { usePaidLocked } from './course-gate';
 import { accessOf, dueText, num, topicPoints, tr } from '@/lib/points';
 import type { Course, Data, Lesson, Module } from '@/lib/types';
@@ -26,7 +26,6 @@ export function CourseLessons({
   const { lang } = useApp(),
     paidLock = usePaidLocked(course.id),
     [moduleId, setModule] = useState(''),
-    [status, setStatus] = useState<Status>('all'),
     [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const history = data.user?.readingHistory || {};
   const state = (l: Lesson): Status => {
@@ -56,15 +55,7 @@ export function CourseLessons({
     screen.addEventListener('change', reset);
     return () => screen.removeEventListener('change', reset);
   }, [course.id, modules.map((m) => m.id).join('|'), current?.moduleId]);
-  const options: [Status, string, string, string][] = [
-    ['all', 'Barcha holatlar', 'All statuses', 'Все статусы'],
-    ['started', 'Davom etmoqda', 'In progress', 'В процессе'],
-    ['read', 'Tugallangan', 'Completed', 'Завершено'],
-    ['locked', 'Ochilish kutilmoqda', 'Awaiting access', 'Ожидает открытия'],
-  ];
-  const selected = lessons.filter(
-    (l) => (!moduleId || l.moduleId === moduleId) && (status === 'all' || state(l) === status),
-  );
+  const selected = lessons.filter((l) => !moduleId || l.moduleId === moduleId);
   // Asosiy fan (Tadbirkorlik asoslari) mavzulari bo'limlarga bo'linmaydi — avvalgidek bitta katta ro'yxat.
   // Bo'limlar (yig'iladigan bloklar) faqat qo'shimcha fanlarda (masalan, restoran kursining 4 bloki).
   // Kartochka esa hamma fanda bir xil: katta muqova, mavzu raqami va nomi rasmning o'zida.
@@ -78,9 +69,9 @@ export function CourseLessons({
     out.at(-1)!.rows.push(l);
     return out;
   }, []);
-  const moduleTitle = (l: Lesson) => modules.find((m) => m.id === l.moduleId)?.title || '';
-  /** Mavzu kartochkasi: katta muqova (mavzu raqami va nomi bilan), bo'lim nomi, holat, ball va tugma. */
-  const card = (l: Lesson, sectionTitle: string) => {
+  /** Mavzu kartochkasi: belgi, raqam va nom, holat, ball va bitta amal. Batafsil ball (slayd, vaqt, test) —
+      dars sahifasida. */
+  const card = (l: Lesson) => {
     const h = history[l.id],
       pts = topicPoints(h),
       access = accessOf(data, l.id),
@@ -93,7 +84,7 @@ export function CourseLessons({
       <article className="lesson-item" key={l.id}>
         <button
           className={
-            'lesson-card panel' +
+            'lesson-card' +
             (l.draft ? ' is-draft' : '') +
             (l.exam ? ' is-exam' : '') +
             (locked ? ' is-locked' : '') +
@@ -102,57 +93,45 @@ export function CourseLessons({
           onClick={() => open(l)}
           aria-disabled={locked && !paidLock && !l.draft}
         >
-          <div className="mini-cover is-titled">
-            <TopicArt id={l.id} number={number} />
-            {/* mavzu raqami va nomi rasmning o'zida (kattaroq muqova) */}
-            <div className="mini-cover-caption">
-              <span className="mini-cover-kicker">
-                {l.exam
-                  ? tr(lang, 'Yakuniy imtihon', 'Final exam', 'Итоговый экзамен')
-                  : tr(lang, `${number}-mavzu`, `Topic ${number}`, `Тема ${number}`)}
+          <span className="ds-lesson-mark">
+            {locked ? (
+              <span className="ds-topic-mark is-locked" aria-hidden="true">
+                <Lock size={17} />
               </span>
-              <h3>{l.title}</h3>
-            </div>
-            {locked && (
-              <span className="lock-veil">
-                <Lock size={24} />
-              </span>
+            ) : (
+              <TopicMark id={l.id} />
             )}
-          </div>
-          <div className="lesson-card-top">
-            <span className="course-level">
-              {l.exam
-                ? tr(lang, 'Yakuniy imtihon', 'Final exam', 'Итоговый экзамен')
-                : sectionTitle}
-            </span>
-            <AccessChip access={access} lang={lang} />
-          </div>
-          {academic ? (
-            <>
-              {grouped && (
-                <span className="lesson-compact-score">
-                  {num(pts.total)} / 100 {tr(lang, 'ball', 'pts', 'баллов')}
+          </span>
+          <span className="ds-lesson-body">
+            <span className="ds-lesson-kicker">
+              {l.exam ? (
+                tr(lang, 'Yakuniy imtihon', 'Final exam', 'Итоговый экзамен')
+              ) : (
+                <span className="ds-lesson-num">
+                  {tr(lang, `${number}-mavzu`, `Topic ${number}`, `Тема ${number}`)}
                 </span>
               )}
-              <div className={'lesson-points' + (grouped ? '' : ' is-compact')}>
-                <PointsRing value={pts.total} size={grouped ? 58 : 46} />
-                <PointsBreakdown history={h} lang={lang} compact={!grouped} />
-              </div>
-            </>
-          ) : (
-            <p className="lesson-reading-count">
-              {l.plan?.hours || `${seen}/${l.slideCount} ${tr(lang, 'slayd', 'slides', 'слайдов')}`}
-            </p>
-          )}
+            </span>
+            <h3>{l.title}</h3>
+            <span className="ds-lesson-meta">
+              <AccessChip access={access} lang={lang} showCountdown={false} />
+              <span className="ds-lesson-score">
+                {academic
+                  ? `${num(pts.total)} / 100 ${tr(lang, 'ball', 'pts', 'баллов')}`
+                  : l.plan?.hours ||
+                    `${seen}/${l.slideCount} ${tr(lang, 'slayd', 'slides', 'слайдов')}`}
+              </span>
+            </span>
+          </span>
           <span className="lesson-link">
             {l.draft
               ? tr(lang, 'Tayyorlanmoqda', 'In preparation', 'Готовится')
               : paidLock
-                ? '💳 ' + tr(lang, 'Pullik kurs', 'Paid course', 'Платный курс')
+                ? tr(lang, 'Pullik kurs', 'Paid course', 'Платный курс')
                 : locked
-                  ? tr(lang, 'Hali ochilmagan', 'Not open yet', 'Пока закрыто')
+                  ? tr(lang, 'Yopiq', 'Closed', 'Закрыто')
                   : access?.state === 'score' && access.due
-                    ? '⏳ ' + dueText(access.due, lang).date
+                    ? dueText(access.due, lang).date
                     : state(l) === 'started'
                       ? tr(lang, 'Davom etish', 'Continue', 'Продолжить')
                       : tr(lang, 'Boshlash', 'Start', 'Начать')}
@@ -179,59 +158,42 @@ export function CourseLessons({
   };
   return (
     <div className="course-learning-list">
-      <div
-        className="filter-row"
-        aria-label={tr(lang, 'Kurs bo‘limlari', 'Course modules', 'Разделы курса')}
-      >
-        <Button size="sm" variant={!moduleId ? 'default' : 'outline'} onClick={() => setModule('')}>
-          {tr(lang, 'Hammasi', 'All', 'Все')}
-        </Button>
-        {modules.map((m) => (
+      {grouped && modules.length > 1 && (
+        <div
+          className="filter-row"
+          aria-label={tr(lang, 'Kurs bo‘limlari', 'Course modules', 'Разделы курса')}
+        >
           <Button
-            key={m.id}
             size="sm"
-            variant={moduleId === m.id ? 'default' : 'outline'}
-            onClick={() => {
-              setModule(m.id);
-              setExpanded((v) => ({ ...v, [m.id]: true }));
-            }}
+            variant={!moduleId ? 'default' : 'outline'}
+            onClick={() => setModule('')}
           >
-            {m.title}
+            {tr(lang, 'Hammasi', 'All', 'Все')}
           </Button>
-        ))}
-      </div>
-      <div
-        className="lesson-status-filter"
-        role="group"
-        aria-label={tr(lang, 'Dars holati', 'Lesson status', 'Статус урока')}
-      >
-        {options.map(([value, uz, en, ru]) => (
-          <button
-            key={value}
-            aria-pressed={status === value}
-            onClick={() => {
-              setStatus(value);
-              setExpanded(Object.fromEntries(groups.map((m) => [m.id, true])));
-            }}
-          >
-            {tr(lang, uz, en, ru)}
-          </button>
-        ))}
-      </div>
+          {modules.map((m) => (
+            <Button
+              key={m.id}
+              size="sm"
+              variant={moduleId === m.id ? 'default' : 'outline'}
+              onClick={() => {
+                setModule(m.id);
+                setExpanded((v) => ({ ...v, [m.id]: true }));
+              }}
+            >
+              {m.title}
+            </Button>
+          ))}
+        </div>
+      )}
       {!selected.length && (
         <p className="soft-empty panel">
-          {tr(
-            lang,
-            'Bu holatdagi darslar yo‘q. Boshqa filtrni tanlang.',
-            'No lessons match. Choose another filter.',
-            'Подходящих уроков нет. Выберите другой фильтр.',
-          )}
+          {tr(lang, 'Bu bo‘limda darslar yo‘q.', 'No lessons here.', 'Уроков нет.')}
         </p>
       )}
       {!grouped
         ? // asosiy fan: bo'limlarsiz bitta katta ro'yxat, mavzu raqami bilan
           !!selected.length && (
-            <div className="lesson-grid">{selected.map((l) => card(l, moduleTitle(l)))}</div>
+            <div className="lesson-grid ds-lesson-grid">{selected.map((l) => card(l))}</div>
           )
         : groups.map((m) => {
             const rows = m.rows;
@@ -253,7 +215,7 @@ export function CourseLessons({
                     {rows.length} {tr(lang, 'dars', 'lessons', 'уроков')}
                   </small>
                 </summary>
-                <div className="lesson-grid">{rows.map((l) => card(l, m.title))}</div>
+                <div className="lesson-grid ds-lesson-grid">{rows.map((l) => card(l))}</div>
               </details>
             );
           })}

@@ -35,7 +35,6 @@ export const REMINDER_TEXT_MAX = 160;
 export const REMINDER_GROUPS_MAX = 30;
 export const REMINDER_USERS_MAX = 100;
 /** Eslatmalar shuncha vaqtda almashadi. */
-export const REMINDER_ROTATE_MS = 6000;
 export const DEFAULT_REMINDERS: Reminders = { items: [], auto: { topics: true, live: true } };
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('the game arena keeps seven games and shows the EduMetod catalog', async ({ page }) => {
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.edu-hero h1')).toContainText('Ta’limni interaktiv qiling');
+  await expect(page.locator('.edu-head h1')).toContainText('Arena');
   // «O'yinlar» bo'limida faqat qolgan 7 ta o'yin
   await page.locator('.edu-cat').filter({ hasText: 'O‘yinlar' }).first().click();
   const titles = page.locator('.edu-grid .edu-card-body b');
@@ -42,7 +42,7 @@ test('the game arena keeps seven games and shows the EduMetod catalog', async ({
   await expect(page.locator('.native-arena .native-document')).toBeVisible();
   // olib tashlangan o'yin havolasi o'yin maydoniga qaytadi
   await page.goto('/#arena/play/create/dama', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.edu-hero')).toBeVisible();
+  await expect(page.locator('.edu-head')).toBeVisible();
   await expect(page.locator('.native-arena')).toHaveCount(0);
 });
 

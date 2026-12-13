@@ -5,6 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { adaptArenaLiveJoin, adaptStudentRegistration } from './legacy-credentials.mjs';
 import { adaptPlatformLive } from './arena-live.mjs';
+
+/** 💬 O'yin xonasidagi talabalararo chat platformada o'chirilgan (umumiy talaba chati olib tashlandi).
+    Tugma, oyna va xabar yuborish ishlamaydi; eski rooms/<kod>/chat yozuvlariga tegilmaydi. */
+function disableRoomChat(source) {
+  const head = 'function rcMount(code){';
+  if (!source.includes(head) || source.indexOf(head) !== source.lastIndexOf(head))
+    throw Error('Xona chati moslamasi yangilanishi kerak');
+  return source.replace(head, head + " return; /* xona chati o'chirilgan */");
+}
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'),
   root = path.resolve(app, '..'),
   out = path.join(app, 'public/legacy');
@@ -106,7 +115,7 @@ for (const entry of fs.readdirSync(root))
       );
     if (entry.endsWith('.html')) data = Buffer.from(topicQuiz(entry, data.toString()));
     if (entry === 'arena.html')
-      data = Buffer.from(adaptPlatformLive(adaptArenaLiveJoin(data.toString())));
+      data = Buffer.from(disableRoomChat(adaptPlatformLive(adaptArenaLiveJoin(data.toString()))));
     if (entry === 'rt-engine.js')
       data = Buffer.from(
         data

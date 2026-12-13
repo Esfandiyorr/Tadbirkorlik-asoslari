@@ -43,7 +43,7 @@
 .race-timer {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  background: #7c3aed;
+  background: var(--acc-600);
   color: #fff;
   border-radius: 999px;
   padding: 6px 12px;
@@ -76,7 +76,7 @@
   padding: 10px 12px;
   display: grid;
   gap: 8px;
-  box-shadow: 0 10px 30px rgba(76, 29, 149, 0.15);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--acc-900) 15%, transparent);
 }
 .race-lane-label {
   display: flex;
@@ -175,7 +175,7 @@
   border: 1px solid var(--race-line);
   border-radius: 20px;
   padding: 20px;
-  box-shadow: 0 8px 24px rgba(76, 29, 149, 0.08);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--acc-900) 8%, transparent);
 }
 .race-card h2 {
   margin: 0 0 6px;
@@ -219,7 +219,7 @@
 }
 .race-field input:focus {
   outline: none;
-  border-color: #7c3aed;
+  border-color: var(--acc-600);
 }
 .race-team-pick {
   display: grid;
@@ -257,7 +257,7 @@
   border: 0;
   border-radius: 14px;
   padding: 11px 18px;
-  background: #7c3aed;
+  background: var(--acc-600);
   color: #fff;
   cursor: pointer;
 }
@@ -273,8 +273,8 @@
 }
 .race-btn.ghost {
   background: transparent;
-  color: #7c3aed;
-  border: 2px solid #c4b5fd;
+  color: var(--acc-600);
+  border: 2px solid var(--acc-300);
 }
 .race-rules {
   list-style: disc;
@@ -294,18 +294,18 @@
   margin-bottom: 10px;
 }
 .race-chip {
-  background: #ede9fe;
-  color: #6d28d9;
+  background: var(--acc-100);
+  color: var(--acc-700);
   border-radius: 999px;
   padding: 3px 10px;
 }
 .dark .race-chip {
-  background: #2e1065;
-  color: #ddd6fe;
+  background: var(--acc-950);
+  color: var(--acc-200);
 }
 .race-mine {
   margin-left: auto;
-  color: #7c3aed;
+  color: var(--acc-600);
 }
 .race-options {
   display: grid;
@@ -332,7 +332,7 @@
     border-color 0.12s;
 }
 .race-opt:hover:not(:disabled) {
-  border-color: #a78bfa;
+  border-color: var(--acc-400);
   transform: translateY(-1px);
 }
 .race-opt i {
@@ -342,7 +342,7 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #7c3aed;
+  background: var(--acc-600);
   color: #fff;
   font-style: normal;
   font-weight: 800;
@@ -444,7 +444,7 @@
   gap: 12px;
 }
 .race-link {
-  color: #7c3aed;
+  color: var(--acc-600);
   word-break: break-all;
 }
 .race-host-actions {
@@ -585,8 +585,8 @@
   cursor: pointer;
 }
 .race-mode-opts label.is-on {
-  border-color: #7c3aed;
-  background: color-mix(in srgb, #7c3aed 9%, var(--race-card));
+  border-color: var(--acc-600);
+  background: color-mix(in srgb, var(--acc-600) 9%, var(--race-card));
 }
 .race-mode-opts input {
   position: absolute;
@@ -595,7 +595,7 @@
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: #7c3aed;
+  accent-color: var(--acc-600);
 }
 .race-mode-opts b {
   font-size: 1rem;

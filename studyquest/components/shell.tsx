@@ -1,35 +1,47 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import {
-  LayoutDashboard,
+  House,
   BookOpen,
+  LibraryBig,
+  BriefcaseBusiness,
   Gamepad2,
-  Trophy,
-  Medal,
-  User,
   GraduationCap,
+  Store,
+  BadgePercent,
+  Award,
+  User,
   Shield,
   Search,
   Bell,
   Menu,
   X,
-  ArrowUpRight,
   Sun,
   Moon,
   LogOut,
-  Download,
-  ChevronRight,
   LogIn,
-  LibraryBig,
-  BriefcaseBusiness,
+  ChevronRight,
+  Trophy,
+  Package,
+  Send,
+  Inbox,
+  Smartphone,
+  type LucideIcon,
 } from 'lucide-react';
-import { Provider, useApp } from './provider';
-import { LiveGate, NewsBox, NewsInbox, NewsPopup } from './announcements';
+import { useApp } from './provider';
+import { LiveGate, NewsInbox, NewsPopup, useUnreadNews } from './announcements';
 import { ServicesReadyPopup } from './services-ready';
-import { PromoBox } from './promo';
-import { Dashboard, CourseList, Badges, achievementsOf, navigate, ADMIN_TAB } from './dashboard';
-import { courseTotals, durationText, num, tr } from '@/lib/points';
+import {
+  CourseList,
+  Badges,
+  achievementsOf,
+  navigate,
+  adminChatPath,
+  ADMIN_TAB,
+} from './dashboard';
+import { Dashboard } from './home';
+import { BrandMark } from './brand-mark';
+import { courseTotals, num, tr } from '@/lib/points';
 import { LessonView, QuizView } from './lesson';
 import { AuthPanel } from './auth-panel';
 import { Leaderboard } from './leaderboard';
@@ -41,28 +53,35 @@ import { ChangePassword } from './change-password';
 import { ForcePasswordChange } from './force-password';
 import { Library } from './library';
 import { CertificatePage } from './exam';
-import { PremiumCard, PremiumSideCard, SubscriberMark, usePremium } from './premium';
+import { PremiumCard, SubscriberMark, usePremium } from './premium';
 import { Services } from './services';
 import { isPlayApp } from '@/lib/play-app';
 import { AccountDelete } from './account-delete';
+import { ProfileAvatar } from './avatars';
 import { PushToggle } from './push-toggle';
 import { NotificationPreferences } from './notification-preferences';
 import { ConnectionNotice } from './connection-notice';
 import { GoogleLinkCard } from './google-link-card';
 import { Button } from './ui/button';
-import { t, roleLabel, type Key } from '@/lib/i18n';
+import { t, roleLabel } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
 import { CLOSED_TEXT, FEATURE_INFO, type Feature } from '@/lib/student-limits';
+import { availableModules, mobileModules, moduleOf, type ModuleId } from '@/lib/modules';
 
-/* 🎚 «Talabalar bilan ishlash» → «Bo'limlar»: menyu bandi va sahifa qaysi bo'limga tegishli. Yopilgani menyuda
-   ko'rinmaydi, havola bilan ochilsa — «Bu bo'lim siz uchun yopilgan». */
-const NAV_FEATURE: Record<string, Feature> = {
-  courses: 'lessons',
-  arena: 'arena',
-  library: 'library',
-  services: 'services',
-  badges: 'badges',
+const ICONS: Record<ModuleId, LucideIcon> = {
+  home: House,
+  courses: BookOpen,
+  library: LibraryBig,
+  grants: GraduationCap,
+  services: BriefcaseBusiness,
+  store: Store,
+  discounts: BadgePercent,
+  arena: Gamepad2,
+  profile: User,
 };
+
+/* 🎚 «Talabalar bilan ishlash» → «Bo'limlar»: sahifa qaysi bo'limga tegishli. Yopilgani menyuda
+   ko'rinmaydi, havola bilan ochilsa — «Bu bo'lim siz uchun yopilgan». */
 function viewFeature(view: string): Feature | null {
   const parts = view.split('/'),
     main = parts[0],
@@ -80,11 +99,8 @@ function viewFeature(view: string): Feature | null {
 function FeatureClosed({ f, lang }: { f: Feature; lang: Lang }) {
   const i = FEATURE_INFO[f];
   return (
-    <section className="panel feature-closed" role="status">
-      <span aria-hidden="true">🔒</span>
-      <h1>
-        {i.icon} {tr(lang, i.uz, i.en, i.ru)}
-      </h1>
+    <section className="ds-empty" role="status">
+      <h1>{tr(lang, i.uz, i.en, i.ru)}</h1>
       <p>{tr(lang, CLOSED_TEXT.uz, CLOSED_TEXT.en, CLOSED_TEXT.ru)}</p>
       <Button asChild>
         <a href="#home">{tr(lang, 'Bosh sahifa', 'Home', 'Главная')}</a>
@@ -92,35 +108,40 @@ function FeatureClosed({ f, lang }: { f: Feature; lang: Lang }) {
     </section>
   );
 }
+
 export function StudyQuest() {
   const {
       data,
       lang,
-      setLang,
       dark,
       setDark,
       loading,
       error,
       refresh,
-      message,
       toast,
       setLogin,
       login,
-      logout,
       demoLogin,
       legacy,
+      settings,
     } = useApp(),
+    brand = settings.brand,
     [view, setView] = useState('home'),
     [menu, setMenu] = useState(false),
     [notifications, setNotifications] = useState(false),
+    [searching, setSearching] = useState(false),
     [install, setInstall] = useState<any>(null),
     // Play Market ilovasi (TWA) ichidami — lib/play-app.ts; serverda doim false, brauzerda effektda aniqlanadi
     [play, setPlay] = useState(false);
+  const bell = useRef<HTMLDivElement>(null);
+  const unreadNews = useUnreadNews();
   useEffect(() => setPlay(isPlayApp()), []);
   useEffect(() => {
     const update = () => {
       setView(location.hash.slice(1) || 'home');
       setMenu(false);
+      setNotifications(false);
+      setSearching(false);
       window.scrollTo(0, 0);
     };
     update();
@@ -137,24 +158,30 @@ export function StudyQuest() {
       window.removeEventListener('beforeinstallprompt', installEvent);
     };
   }, []);
+  // 🔔 bildirishnomalar oynasi tashqariga bosilganda yoki Esc bilan yopiladi
+  useEffect(() => {
+    if (!notifications) return;
+    const down = (e: PointerEvent) => {
+      const target = e.target as Element;
+      // menyudan ochilgan oyna (masalan, e'lonlar ro'yxati) ichida bosish menyuni yopmaydi
+      if (target.closest?.('.modal-backdrop')) return;
+      if (bell.current && !bell.current.contains(target)) setNotifications(false);
+    };
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setNotifications(false);
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', down);
+      document.removeEventListener('keydown', key);
+    };
+  }, [notifications]);
   if (loading && !data)
     return (
-      <div className="app-loading">
-        <img
-          className="loading-logo wordmark-light"
-          src="/unistay-wordmark.svg"
-          alt="Unistay — Biz bilan qoling"
-          width="220"
-          height="84"
-        />
-        <img
-          className="loading-logo wordmark-dark"
-          src="/unistay-wordmark-dark.svg"
-          alt="Unistay — Biz bilan qoling"
-          width="220"
-          height="84"
-        />
-        <div className="loading-line" />
+      <div className="ds-loading" aria-busy="true">
+        <span className="ds-brand">
+          <BrandMark brand={brand} />
+        </span>
+        <div className="ds-loading-bar" />
       </div>
     );
   if (data?.adminOnly) return <AuthPanel />;
@@ -170,12 +197,12 @@ export function StudyQuest() {
   if (!data && view.split('/')[0] === 'login') return <AuthPanel />;
   if (!data)
     return (
-      <div className="error-page">
-        <h1>Unistay</h1>
+      <div className="ds-empty ds-fatal">
+        <span className="ds-brand">
+          <BrandMark brand={brand} />
+        </span>
         <p>{error}</p>
-        <Button onClick={refresh}>
-          {lang === 'uz' ? 'Qayta urinish' : lang === 'ru' ? 'Повторить' : 'Try again'}
-        </Button>
+        <Button onClick={refresh}>{tr(lang, 'Qayta urinish', 'Try again', 'Повторить')}</Button>
         <a href="#login">{t(lang, 'login')}</a>
       </div>
     );
@@ -183,23 +210,15 @@ export function StudyQuest() {
     role = user?.role,
     mainView = view.split('/')[0],
     id = view.split('/')[1],
-    // 💼 Pullik xizmatlar: Play Market ilovasida yo'q (Google qoidasi); administrator ochmaguncha — vaqtincha yopiq
-    services = !play && !!data.servicesShown && !user?.closed?.includes('services'),
+    staffRole = role === 'teacher' || role === 'admin',
     closed = user?.closed || [],
-    open = (id: string) => !NAV_FEATURE[id] || !closed.includes(NAV_FEATURE[id]);
-  const nav: { id: string; key: Key; icon: typeof BookOpen }[] = (
-    [
-      { id: 'home', key: 'home', icon: LayoutDashboard },
-      { id: 'courses', key: 'courses', icon: BookOpen },
-      { id: 'arena', key: 'arena', icon: Gamepad2 },
-      { id: 'library', key: 'library', icon: LibraryBig },
-      ...(services ? [{ id: 'services', key: 'services' as Key, icon: BriefcaseBusiness }] : []),
-      { id: 'badges', key: 'badges', icon: Medal },
-    ] as { id: string; key: Key; icon: typeof BookOpen }[]
-  ).filter((n) => open(n.id));
+    // 💼 Xizmatlar: Play Market ilovasida yo'q (Google qoidasi); administrator ochmaguncha — vaqtincha yopiq
+    services = !play && !!data.servicesShown && !closed.includes('services');
+  const ctx = { closed, services };
   const signedIn = !!user || !!legacy;
   const adminCourse = data.courses.find((c) => !c.extra) || data.courses[0];
   const shut = viewFeature(view);
+  const active = moduleOf(view);
   let content;
   if (view === 'login') content = <AuthPanel />;
   else if (shut && closed.includes(shut)) content = <FeatureClosed f={shut} lang={lang} />;
@@ -251,8 +270,7 @@ export function StudyQuest() {
         <ServicesClosed />
       );
   else if (mainView === 'arena') content = <Games sub={view.split('/').slice(1).join('/')} />;
-  else if (view === 'teacher')
-    content = role === 'teacher' || role === 'admin' ? <Staff /> : <AuthPanel />;
+  else if (view === 'teacher') content = staffRole ? <Staff /> : <AuthPanel />;
   else if (
     view === 'admin' ||
     view === 'admin/services' ||
@@ -274,8 +292,12 @@ export function StudyQuest() {
   else if (view === 'app')
     content = <InstallApp prompt={install} onInstalled={() => setInstall(null)} />;
   else if (view === 'profile')
-    content = signedIn ? <Profile key={user?.id || legacy?.id} /> : <AuthPanel />;
-  else content = <Dashboard />;
+    content = signedIn ? (
+      <Profile key={user?.id || legacy?.id} services={services} />
+    ) : (
+      <AuthPanel />
+    );
+  else content = <Dashboard services={services} />;
   if (content.type === AuthPanel) return content;
   // 🔑 1111 bilan kirgan talaba avval yangi parol qo'yadi (boshqa oynalar chiqmaydi)
   const popups =
@@ -296,166 +318,159 @@ export function StudyQuest() {
         {popups}
       </main>
     );
+  const name = (m: { name: [string, string, string] }) => tr(lang, ...m.name);
+  const sideModules = availableModules(ctx).filter((m) => m.id !== 'profile');
+  const firstName = user?.name?.split(' ')[0] || legacy?.name || '';
+  const initial = (user?.name || legacy?.name || '?').trim()[0]?.toUpperCase() || '?';
   return (
-    <div className="app-shell">
+    <div className="app-shell ds-shell">
       <ConnectionNotice />
       {popups}
       {menu && (
         <button
-          className="sidebar-scrim"
-          aria-label={
-            lang === 'uz' ? 'Menyuni yopish' : lang === 'ru' ? 'Закрыть меню' : 'Close menu'
-          }
+          className="ds-scrim"
+          aria-label={tr(lang, 'Menyuni yopish', 'Close menu', 'Закрыть меню')}
           onClick={() => setMenu(false)}
         />
       )}
-      <aside className={'sidebar ' + (menu ? 'open' : '')}>
-        <a className="sq-brand" href="#home">
-          <img
-            className="brand-wordmark wordmark-light"
-            src="/unistay-wordmark.svg"
-            alt="Unistay — Biz bilan qoling"
-            width="160"
-            height="61"
-          />
-          <img
-            className="brand-wordmark wordmark-dark"
-            src="/unistay-wordmark-dark.svg"
-            alt="Unistay — Biz bilan qoling"
-            width="160"
-            height="61"
-          />
-        </a>
-        <span className="nav-label">
-          {lang === 'uz' ? 'BILIM OLISH' : lang === 'ru' ? 'ОБУЧЕНИЕ' : 'YOUR WORKSPACE'}
-        </span>
-        <nav>
-          {nav.map((n) => (
-            <a key={n.id} href={'#' + n.id} className={mainView === n.id ? 'active' : ''}>
-              <n.icon size={19} />
-              {t(lang, n.key)}
-              {n.id === 'badges' && !!data.earned?.length && (
-                <span className="nav-badge">{data.earned.length}</span>
-              )}
-            </a>
-          ))}
-          {(role === 'teacher' || role === 'admin') && (
+      <aside className={'sidebar ds-sidebar' + (menu ? ' open' : '')}>
+        <div className="ds-sidebar-top">
+          <a className="ds-brand" href="#home" aria-label={brand.name}>
+            <BrandMark brand={brand} />
+          </a>
+          <button
+            className="ds-icon-btn ds-sidebar-close"
+            aria-label={tr(lang, 'Menyuni yopish', 'Close menu', 'Закрыть меню')}
+            onClick={() => setMenu(false)}
+          >
+            <X size={20} />
+          </button>
+        </div>
+        <nav aria-label={t(lang, 'menu')}>
+          {sideModules.map((m) => {
+            const Icon = ICONS[m.id];
+            return (
+              <a
+                key={m.id}
+                href={'#' + m.href}
+                className={active === m.id ? 'active' : ''}
+                aria-current={active === m.id ? 'page' : undefined}
+              >
+                <Icon size={19} strokeWidth={1.9} />
+                {name(m)}
+              </a>
+            );
+          })}
+        </nav>
+        {staffRole && (
+          <nav
+            className="ds-nav-staff"
+            aria-label={tr(lang, 'Boshqaruv', 'Management', 'Управление')}
+          >
+            <span className="ds-nav-label">
+              {tr(lang, 'Boshqaruv', 'Management', 'Управление')}
+            </span>
             <a className={view === 'teacher' ? 'active' : ''} href="#teacher">
-              <GraduationCap size={19} />
+              <GraduationCap size={19} strokeWidth={1.9} />
               {t(lang, 'teacher')}
             </a>
-          )}
-          {role === 'admin' && (
-            <a className={view === 'admin' ? 'active' : ''} href="#admin">
-              <Shield size={19} />
-              {t(lang, 'admin')}
-            </a>
-          )}
-        </nav>
-        <NewsBox className="sidebar-news" />
-        <div className="sidebar-bottom">
-          {/* 💎 obuna bo'lmaganlarga: nimalar ochilishi va «Obuna bo'lish» */}
-          <PremiumSideCard className="is-sidebar" />
-          <PromoBox className="sidebar-promo" />
-          <div className="sidebar-settings">
-            <div className="lang-seg" role="group" aria-label="Til / Language">
-              {(['uz', 'en', 'ru'] as Lang[]).map((l) => (
-                <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)}>
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t(lang, 'theme')}
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={19} />}
-            </Button>
-          </div>
-          <a className="original-link" href="#app">
-            <img src="/icon-192.png" alt="" width="27" height="27" />
-            <span>
-              Unistay ·{' '}
-              {lang === 'uz' ? 'Telefon ilovasi' : lang === 'ru' ? 'Приложение' : 'Install app'}
-            </span>
-            <ArrowUpRight size={14} />
-          </a>
+            {role === 'admin' && (
+              <a className={mainView === 'admin' ? 'active' : ''} href="#admin">
+                <Shield size={19} strokeWidth={1.9} />
+                {t(lang, 'admin')}
+              </a>
+            )}
+          </nav>
+        )}
+        <div className="ds-sidebar-foot">
+          <LangSwitch />
+          <button
+            className="ds-icon-btn"
+            aria-label={t(lang, 'theme')}
+            title={t(lang, 'theme')}
+            onClick={() => setDark(!dark)}
+          >
+            {dark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
         </div>
       </aside>
-      <div className="app-workspace">
-        <header className="app-header">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="mobile-menu"
-            aria-label={lang === 'uz' ? 'Menyu' : lang === 'ru' ? 'Меню' : 'Menu'}
+      <div className="ds-workspace">
+        <header className={'app-header ds-header' + (searching ? ' is-searching' : '')}>
+          <button
+            className="ds-icon-btn ds-only-mobile"
+            aria-label={tr(lang, 'Menyu', 'Menu', 'Меню')}
             onClick={() => setMenu(true)}
           >
-            <Menu size={22} />
-          </Button>
-          <SearchBox />
-          <div className="header-actions">
-            <select
-              aria-label={lang === 'uz' ? 'Til' : lang === 'ru' ? 'Язык' : 'Language'}
-              className="language-switch"
-              value={lang}
-              onChange={(e) => setLang(e.target.value as Lang)}
+            <Menu size={21} />
+          </button>
+          <a className="ds-brand ds-only-mobile" href="#home" aria-label={brand.name}>
+            <BrandMark brand={brand} />
+          </a>
+          <SearchBox onClose={() => setSearching(false)} />
+          <div className="ds-header-actions">
+            <button
+              className="ds-icon-btn ds-only-mobile ds-search-toggle"
+              aria-label={t(lang, 'search')}
+              onClick={() => setSearching(true)}
             >
-              <option value="uz">UZ</option>
-              <option value="en">EN</option>
-              <option value="ru">RU</option>
-            </select>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="theme-toggle"
-              aria-label={t(lang, 'theme')}
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={19} />}
-            </Button>
-            <div className="notification-wrap">
-              <Button
-                variant="ghost"
-                size="icon"
+              <Search size={20} />
+            </button>
+            <div className="ds-bell" ref={bell}>
+              <button
+                className="ds-icon-btn"
                 aria-label={t(lang, 'notifications')}
+                aria-expanded={notifications}
                 onClick={() => setNotifications(!notifications)}
               >
-                <Bell size={19} />
-                {!!data.notifications?.length && <i className="notification-dot" />}
-              </Button>
+                <Bell size={20} />
+                {(!!data.notifications?.length || unreadNews > 0) && <i className="ds-dot" />}
+              </button>
               {notifications && (
-                <div className="notification-menu panel">
+                <div
+                  className="notification-menu ds-popover"
+                  role="dialog"
+                  aria-label={t(lang, 'notifications')}
+                >
                   <h3>{t(lang, 'notifications')}</h3>
+                  <NewsInbox />
                   <PushToggle compact />
                   {data.notifications?.length ? (
-                    data.notifications.map((n: any) => <p key={n.id}>{n.title || n.message}</p>)
+                    <ul className="ds-notice-list">
+                      {data.notifications.map((n: any) => (
+                        <li key={n.id}>{n.title || n.message}</li>
+                      ))}
+                    </ul>
                   ) : (
-                    <p>{t(lang, 'empty')}</p>
+                    <p className="ds-muted">{t(lang, 'empty')}</p>
                   )}
                 </div>
               )}
             </div>
-            <button
-              className="header-profile"
-              onClick={() => navigate(signedIn ? 'profile' : 'login')}
-              aria-label={t(lang, signedIn ? 'profile' : 'login')}
-            >
-              <span>{(user?.name || legacy?.name || 'T')[0]}</span>
-              <div>
-                <b>{user?.name?.split(' ')[0] || legacy?.name || t(lang, 'login')}</b>
-                <small>{roleLabel(lang, role, user?.learnerType) || 'Unistay'}</small>
-              </div>
-            </button>
+            {signedIn ? (
+              <a
+                className={'ds-avatar-btn' + (active === 'profile' ? ' active' : '')}
+                href="#profile"
+                aria-label={t(lang, 'profile')}
+              >
+                <span className="ds-avatar">{initial}</span>
+                <span className="ds-avatar-name">{firstName}</span>
+              </a>
+            ) : (
+              <Button
+                size="sm"
+                onClick={() => (data.mode === 'demo' ? navigate('login') : setLogin(true))}
+              >
+                <LogIn size={16} />
+                {t(lang, 'login')}
+              </Button>
+            )}
           </div>
         </header>
         {data.mode === 'demo' && (
-          <div className="demo-banner">
+          <div className="ds-demo-bar">
             <span>{t(lang, 'demo')}</span>
             <select
-              aria-label={lang === 'uz' ? 'Demo rol' : lang === 'ru' ? 'Демо-роль' : 'Demo role'}
+              aria-label={tr(lang, 'Demo rol', 'Demo role', 'Демо-роль')}
               value={role || ''}
               onChange={(e) => demoLogin(e.target.value).catch((e) => toast(e.message))}
             >
@@ -477,78 +492,62 @@ export function StudyQuest() {
             <button onClick={refresh}>↻</button>
           </div>
         )}
-        <main className="app-main">
-          <AnimatePresence mode="wait">
-            <motion.div
-              // kutubxona ichida (kitob haqida, o'qish) sahifa qayta yuklanmasin
-              key={mainView === 'library' ? 'library' : view}
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
-            >
-              {content}
-            </motion.div>
-          </AnimatePresence>
-        </main>
-        <footer className="app-footer">
-          <span>© {new Date().getFullYear()} Unistay</span>
-          <span>{t(lang, 'tagline')}</span>
-        </footer>
+        <main className="app-main ds-main">{content}</main>
       </div>
-      {/* 📱 Pastki menyu — telefonda asosiylari: kurslar (mavzulari bilan), kutubxona, pullik xizmatlar
-          (qolgani ☰ menyuda). Kurs sahifasidagi «← Kurslar» va bosh sahifadagi «Mavzular» kartasi mavzularga olib boradi. */}
-      <nav className="bottom-nav" aria-label={t(lang, 'menu')}>
-        {[
-          { id: 'home', href: 'home', label: t(lang, 'navHome'), icon: LayoutDashboard },
-          { id: 'courses', href: 'courses', label: t(lang, 'courses'), icon: BookOpen },
-          { id: 'library', href: 'library', label: t(lang, 'library'), icon: LibraryBig },
-          services
-            ? {
-                id: 'services',
-                href: 'services',
-                label: t(lang, 'navServices'),
-                icon: BriefcaseBusiness,
-              }
-            : { id: 'arena', href: 'arena', label: t(lang, 'navArena'), icon: Gamepad2 },
-          signedIn
-            ? { id: 'profile', href: 'profile', label: t(lang, 'profile'), icon: User }
-            : { id: 'login', href: 'login', label: t(lang, 'login'), icon: LogIn },
-        ]
-          .filter((n) => open(n.id))
-          .map((n) => {
-            const on =
-              n.id === 'courses'
-                ? mainView === 'courses' || mainView === 'course'
-                : mainView === n.id;
-            return (
-              <a
-                key={n.id}
-                href={'#' + n.href}
-                className={on ? 'active' : ''}
-                aria-current={on ? 'page' : undefined}
-              >
-                <n.icon size={22} />
-                <span>{n.label}</span>
-              </a>
-            );
-          })}
+      {/* 📱 Pastki menyu — ko'pi bilan 5 ta band (lib/modules.ts) */}
+      <nav className="bottom-nav ds-bottom-nav" aria-label={t(lang, 'menu')}>
+        {mobileModules(ctx).map((m) => {
+          const Icon = m.id === 'profile' && !signedIn ? LogIn : ICONS[m.id];
+          const href = m.id === 'profile' && !signedIn ? 'login' : m.href;
+          const label =
+            m.id === 'profile' && !signedIn ? t(lang, 'login') : tr(lang, ...(m.short || m.name));
+          const on = active === m.id;
+          return (
+            <a
+              key={m.id}
+              href={'#' + href}
+              className={on ? 'active' : ''}
+              aria-current={on ? 'page' : undefined}
+            >
+              <Icon size={22} strokeWidth={on ? 2.2 : 1.8} />
+              <span>{label}</span>
+            </a>
+          );
+        })}
       </nav>
-      {view === 'home' && <NewsInbox />}
     </div>
   );
 }
-/** 🔒 «Pullik xizmatlar» vaqtincha yopiq: eski havola yoki bildirishnoma orqali kelgan talabaga xabar. */
+
+function LangSwitch() {
+  const { lang, setLang } = useApp();
+  return (
+    <div className="ds-seg" role="group" aria-label="Til / Language">
+      {(['uz', 'en', 'ru'] as Lang[]).map((l) => (
+        <button
+          key={l}
+          className={lang === l ? 'on' : ''}
+          aria-pressed={lang === l}
+          onClick={() => setLang(l)}
+        >
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** 🔒 «Xizmatlar» vaqtincha yopiq: eski havola yoki bildirishnoma orqali kelgan talabaga xabar. */
 function ServicesClosed() {
   const { lang } = useApp();
   return (
-    <section className="panel soft-empty services-closed" role="status">
+    <section className="ds-empty services-closed" role="status">
       <h1>
         {tr(
           lang,
-          'Pullik xizmatlar vaqtincha yopiq',
-          'Paid services are temporarily closed',
-          'Платные услуги временно закрыты',
+          'Xizmatlar vaqtincha yopiq',
+          'Services are temporarily closed',
+          'Услуги временно закрыты',
         )}
       </h1>
       <Button onClick={() => navigate('home')}>
@@ -558,8 +557,9 @@ function ServicesClosed() {
   );
 }
 
-function Profile() {
-  const { data, lang, call, toast, legacy, setLogin, logout } = useApp(),
+/* ============================== PROFIL ============================== */
+function Profile({ services }: { services: boolean }) {
+  const { data, lang, call, toast, legacy, setLogin, logout, dark, setDark } = useApp(),
     u = data?.user,
     [name, setName] = useState(u?.name || legacy?.name || ''),
     [visible, setVisible] = useState(u?.leaderboardVisible !== false),
@@ -569,6 +569,8 @@ function Profile() {
   const totals = courseTotals(data!),
     awards = achievementsOf(data!),
     earned = awards.filter((a) => a.value >= a.goal).length,
+    closed = u?.closed || [],
+    staffRole = u?.role === 'teacher' || u?.role === 'admin',
     group = u?.learnerType === 'independent' ? '' : u?.classId || legacy?.group || '',
     shown = u?.name || legacy?.name || name,
     initials = shown
@@ -576,165 +578,217 @@ function Profile() {
       .map((x) => x[0])
       .slice(0, 2)
       .join('');
+  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  /* Faoliyat: hozir ishlaydigan bo'limlar. Grant arizalari va do'kon buyurtmalari tayyor bo'lganda shu ro'yxatga
+     qo'shiladi (bo'sh yoki ishlamaydigan band ko'rsatilmaydi). */
+  const activity: { id: string; icon: LucideIcon; label: string; hint?: string; href: string }[] = [
+    ...(!closed.includes('badges')
+      ? [
+          {
+            id: 'badges',
+            icon: Award,
+            label: t(lang, 'badges'),
+            hint: earned + '/' + awards.length,
+            href: 'badges',
+          },
+        ]
+      : []),
+    ...(!closed.includes('ranking') && data!.courses[0]
+      ? [{ id: 'ranking', icon: Trophy, label: t(lang, 'ranking'), href: 'ranking' }]
+      : []),
+    ...(services && u
+      ? [
+          {
+            id: 'orders',
+            icon: Package,
+            label: L('Xizmat buyurtmalarim', 'My service orders', 'Мои заказы услуг'),
+            href: 'services/mine',
+          },
+        ]
+      : []),
+    ...(u && !closed.includes('chat')
+      ? [
+          {
+            id: 'support',
+            icon: staffRole ? Inbox : Send,
+            label: staffRole
+              ? L('Kelgan xabarlar', 'Inbox', 'Входящие')
+              : L('Adminga xabar', 'Message the admin', 'Написать админу'),
+            href: adminChatPath(data),
+          },
+        ]
+      : []),
+    {
+      id: 'app',
+      icon: Smartphone,
+      label: L('Telefon ilovasi', 'Phone app', 'Приложение'),
+      href: 'app',
+    },
+  ];
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">
-            {tr(lang, 'SHAXSIY SAHIFA', 'YOUR SPACE', 'ЛИЧНЫЙ КАБИНЕТ')}
-          </span>
-          <h1>{t(lang, 'profile')}</h1>
+    <div className="ds-page ds-profile">
+      <section className="ds-card ds-profile-head">
+        <ProfileAvatar initials={initials} />
+        <div className="ds-profile-id">
+          <h1>
+            {shown}
+            {premium?.active && !premium.staff && <SubscriberMark />}
+          </h1>
+          <p>
+            {roleLabel(lang, u?.role || 'student', u?.learnerType)}
+            {group ? ' · ' + group : ''}
+          </p>
+          <small>ID: {u?.id || legacy?.id}</small>
         </div>
-        <Button variant="outline" onClick={logout}>
+        <Button variant="outline" size="sm" onClick={logout}>
           <LogOut size={16} />
           {t(lang, 'logout')}
         </Button>
-      </div>
-      <section className="profile-hero">
-        <div className="profile-hero-id">
-          <div className="profile-avatar">{initials}</div>
+      </section>
+      {u?.readingHistory && u.learnerType !== 'independent' && (
+        <div className="ds-stats">
           <div>
-            <h2>
-              {shown}
-              {premium?.active && !premium.staff && <SubscriberMark />}
-            </h2>
-            <p>
-              {roleLabel(lang, u?.role || 'student', u?.learnerType)}
-              {group ? ' · ' + group : ''}
-            </p>
-            <small>ID: {u?.id || legacy?.id}</small>
+            <b>{num(u.academicPoints ?? totals.points)}</b>
+            <span>{L('Umumiy ball', 'Total points', 'Общий балл')}</span>
+          </div>
+          <div>
+            <b>
+              {totals.read}/{totals.lessons}
+            </b>
+            <span>{L('O‘qilgan mavzular', 'Topics read', 'Прочитано тем')}</span>
+          </div>
+          <div>
+            <b>
+              {earned}/{awards.length}
+            </b>
+            <span>{t(lang, 'badges')}</span>
           </div>
         </div>
-        {u?.readingHistory && (
-          <div className="profile-hero-stats">
-            <div>
-              <span>🏅</span>
-              <b>{num(u.academicPoints ?? totals.points)}</b>
-              <small>{tr(lang, 'Umumiy ball', 'Total points', 'Общий балл')}</small>
-            </div>
-            <div>
-              <span>📖</span>
-              <b>
-                {totals.read}/{totals.lessons}
-              </b>
-              <small>{tr(lang, 'O‘qilgan mavzular', 'Topics read', 'Прочитано тем')}</small>
-            </div>
-            <div>
-              <span>⏱️</span>
-              <b>{durationText(totals.seconds, lang)}</b>
-              <small>{tr(lang, 'O‘qish vaqti', 'Reading time', 'Время чтения')}</small>
-            </div>
-            <button onClick={() => navigate('badges')}>
-              <span>🏆</span>
-              <b>
-                {earned}/{awards.length}
-              </b>
-              <small>{t(lang, 'badges')}</small>
+      )}
+      <section className="ds-section">
+        <h2 className="ds-section-title">{L('Faoliyat', 'Activity', 'Активность')}</h2>
+        <div className="ds-list">
+          {activity.map((a) => (
+            <a key={a.id} className="ds-list-row" href={'#' + a.href}>
+              <span className="ds-list-icon">
+                <a.icon size={18} />
+              </span>
+              <span className="ds-list-text">{a.label}</span>
+              {a.hint && <span className="ds-list-hint">{a.hint}</span>}
+              <ChevronRight size={17} className="ds-chev" />
+            </a>
+          ))}
+        </div>
+      </section>
+      {u && <PremiumCard name={shown} {...subscription} />}
+      <section className="ds-section">
+        <h2 className="ds-section-title">{L('Sozlamalar', 'Settings', 'Настройки')}</h2>
+        <div className="ds-card ds-settings">
+          <div className="ds-setting-row">
+            <span>{L('Til', 'Language', 'Язык')}</span>
+            <LangSwitch />
+          </div>
+          <div className="ds-setting-row">
+            <span>{L('Tungi rejim', 'Dark mode', 'Тёмная тема')}</span>
+            <button
+              role="switch"
+              aria-checked={dark}
+              aria-label={L('Tungi rejim', 'Dark mode', 'Тёмная тема')}
+              className={'ds-switch' + (dark ? ' on' : '')}
+              onClick={() => setDark(!dark)}
+            >
+              <i />
             </button>
           </div>
-        )}
-      </section>
-      {/* Profilda faqat asosiy ma'lumotlar: shaxsiy ma'lumotlar, parol, bildirishnomalar, hisob.
-          Mavzular bo'yicha ballar kurs sahifasidagi mavzu kartochkalarida ko'rinadi. */}
-      <div className="profile-layout is-basic">
-        <div className="profile-side">
-          <section className="panel profile-card">
-            <h2>⚙️ {tr(lang, 'Shaxsiy ma’lumotlar', 'Personal details', 'Личные данные')}</h2>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                try {
-                  await call('profile', { name, leaderboardVisible: visible });
-                  toast(tr(lang, 'Saqlandi', 'Saved', 'Сохранено'));
-                } catch (err) {
-                  toast((err as Error).message);
-                }
-              }}
-            >
-              <label>
-                {tr(lang, 'Ism va familiya', 'Full name', 'Имя и фамилия')}
-                <input
-                  required
-                  className="input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={visible}
-                  onChange={(e) => setVisible(e.target.checked)}
-                />
-                {tr(
-                  lang,
-                  'Platforma reytingida ko‘rinish',
-                  'Show me on the leaderboard',
-                  'Показывать меня в рейтинге',
-                )}
-              </label>
-              <p className="muted">
-                {tr(
-                  lang,
-                  'Umumiy akademik reytingda ism-familiya, guruh va ball ko‘rinadi.',
-                  'The academic leaderboard shows your name, group and points.',
-                  'В академическом рейтинге видны имя, группа и баллы.',
-                )}
-              </p>
-              <Button disabled={!u}>{t(lang, 'save')}</Button>
-            </form>
-          </section>
-          {u && <PremiumCard name={shown} {...subscription} />}
-          <ChangePassword />
-          <GoogleLinkCard />
-          <section className="panel profile-card">
+        </div>
+        <details className="ds-card ds-fold">
+          <summary>{L('Shaxsiy ma’lumotlar', 'Personal details', 'Личные данные')}</summary>
+          <form
+            className="ds-form"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              try {
+                await call('profile', { name, leaderboardVisible: visible });
+                toast(L('Saqlandi', 'Saved', 'Сохранено'));
+              } catch (err) {
+                toast((err as Error).message);
+              }
+            }}
+          >
+            <label>
+              {L('Ism va familiya', 'Full name', 'Имя и фамилия')}
+              <input
+                required
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <label className="checkbox-label">
+              <input
+                type="checkbox"
+                checked={visible}
+                onChange={(e) => setVisible(e.target.checked)}
+              />
+              {L('Reytingda ko‘rinish', 'Show me on the leaderboard', 'Показывать меня в рейтинге')}
+            </label>
+            <Button disabled={!u}>{t(lang, 'save')}</Button>
+          </form>
+        </details>
+        <details className="ds-card ds-fold">
+          <summary>{L('Bildirishnomalar', 'Notifications', 'Уведомления')}</summary>
+          <div className="ds-fold-body">
             <PushToggle />
             <NotificationPreferences />
-          </section>
-          <section className="panel profile-card">
-            <h2>👥 {tr(lang, 'Hisob va guruh', 'Account and group', 'Аккаунт и группа')}</h2>
-            <p className="muted">
-              {u?.learnerType === 'independent'
-                ? tr(
-                    lang,
-                    'Mustaqil ta’lim · universitet guruhi talab qilinmaydi.',
-                    'Independent learning · no university group required.',
-                    'Самостоятельное обучение · группа не требуется.',
-                  )
-                : tr(
-                    lang,
-                    'Guruhni almashtirish yoki hisob ma’lumotlarini ko‘rish.',
-                    'Change your group or view account details.',
-                    'Смена группы и данные аккаунта.',
-                  )}
-            </p>
-            <Button
-              variant="outline"
-              onClick={() => (legacy ? setAdvanced(!advanced) : setLogin(true))}
-            >
-              {tr(lang, 'Hisob ma’lumotlari', 'Account details', 'Данные аккаунта')}
-              <ArrowUpRight size={16} />
-            </Button>
-          </section>
-          <AccountDelete />
-        </div>
-      </div>
-      {advanced && (
-        <section className="panel">
-          <NativeSurface
-            className="native-workspace"
-            title={tr(lang, 'Hisob va guruh', 'Account and group', 'Аккаунт и группа')}
-            src="/legacy/index.html?sqEmbed=account"
-          />
-        </section>
-      )}
-    </>
+          </div>
+        </details>
+        <details className="ds-card ds-fold">
+          <summary>
+            {L('Hisob va xavfsizlik', 'Account and security', 'Аккаунт и безопасность')}
+          </summary>
+          <div className="ds-fold-body">
+            <ChangePassword />
+            <GoogleLinkCard />
+            <section className="panel profile-card">
+              <h2>{L('Hisob va guruh', 'Account and group', 'Аккаунт и группа')}</h2>
+              <p className="muted">
+                {u?.learnerType === 'independent'
+                  ? L(
+                      'Mustaqil ta’lim · universitet guruhi talab qilinmaydi.',
+                      'Independent learning · no university group required.',
+                      'Самостоятельное обучение · группа не требуется.',
+                    )
+                  : L(
+                      'Guruhni almashtirish yoki hisob ma’lumotlarini ko‘rish.',
+                      'Change your group or view account details.',
+                      'Смена группы и данные аккаунта.',
+                    )}
+              </p>
+              <Button
+                variant="outline"
+                onClick={() => (legacy ? setAdvanced(!advanced) : setLogin(true))}
+              >
+                {L('Hisob ma’lumotlari', 'Account details', 'Данные аккаунта')}
+              </Button>
+            </section>
+            {advanced && (
+              <NativeSurface
+                className="native-workspace"
+                title={L('Hisob va guruh', 'Account and group', 'Аккаунт и группа')}
+                src="/legacy/index.html?sqEmbed=account"
+              />
+            )}
+            <AccountDelete />
+          </div>
+        </details>
+      </section>
+    </div>
   );
 }
 
 /* Qidiruv: natijalar shu yerning o'zida, ochiladigan ro'yxatda (sahifa almashmaydi).
    ↑/↓ bilan tanlash, Enter — ochish, Esc — yopish. Mavzu raqami bilan ham topiladi («6» yoki «6-mavzu»). */
-function SearchBox() {
+function SearchBox({ onClose }: { onClose: () => void }) {
   const { data, lang, call, toast, setLogin } = useApp(),
     [q, setQ] = useState(''),
     [open, setOpen] = useState(false),
@@ -775,11 +829,12 @@ function SearchBox() {
               id: l.id,
               title: l.title,
               sub:
-                (lang === 'en'
-                  ? 'Topic ' + (l.order + 1)
-                  : lang === 'ru'
-                    ? 'Тема ' + (l.order + 1)
-                    : l.order + 1 + '-mavzu') +
+                tr(
+                  lang,
+                  l.order + 1 + '-mavzu',
+                  'Topic ' + (l.order + 1),
+                  'Тема ' + (l.order + 1),
+                ) +
                 ' · ' +
                 courseTitle(l.courseId),
             })),
@@ -788,6 +843,7 @@ function SearchBox() {
     if (!r || !data) return;
     setQ('');
     setOpen(false);
+    onClose();
     if (r.kind === 'course') return navigate('course/' + r.id);
     const l = data.lessons.find((x) => x.id === r.id)!;
     // ⏳ tayyorlanayotgan dars yoki katalogdagi qo'shimcha fan — «enroll» shart emas
@@ -807,9 +863,9 @@ function SearchBox() {
     }
   }
   return (
-    <div className="search-wrap">
+    <div className="ds-search">
       <label className="search-box">
-        <Search size={18} />
+        <Search size={18} aria-hidden="true" />
         <input
           value={q}
           type="search"
@@ -838,23 +894,26 @@ function SearchBox() {
             } else if (e.key === 'Escape') {
               setQ('');
               setOpen(false);
+              onClose();
             }
           }}
         />
-        {q && (
-          <button
-            type="button"
-            className="search-clear"
-            aria-label={lang === 'uz' ? 'Tozalash' : lang === 'ru' ? 'Очистить' : 'Clear'}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => setQ('')}
-          >
-            <X size={16} />
-          </button>
-        )}
+        <button
+          type="button"
+          className="ds-search-cancel"
+          aria-label={tr(lang, 'Tozalash', 'Clear', 'Очистить')}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            setQ('');
+            onClose();
+          }}
+          hidden={!q}
+        >
+          <X size={16} />
+        </button>
       </label>
       {open && !!query && (
-        <div className="search-results panel" id="search-results" role="listbox">
+        <div className="search-results ds-popover" id="search-results" role="listbox">
           {results.length ? (
             results.map((r, i) => (
               <button
@@ -866,23 +925,24 @@ function SearchBox() {
                 onMouseEnter={() => setActive(i)}
                 onClick={() => void go(r)}
               >
-                <span className={'search-result-icon ' + r.kind}>
+                <span className="ds-list-icon">
                   {r.kind === 'course' ? <GraduationCap size={17} /> : <BookOpen size={17} />}
                 </span>
-                <span>
+                <span className="ds-list-text">
                   <b>{r.title}</b>
                   <small>{r.sub}</small>
                 </span>
-                <ChevronRight size={16} />
+                <ChevronRight size={16} className="ds-chev" />
               </button>
             ))
           ) : (
-            <p className="search-empty">
-              {lang === 'uz'
-                ? 'Hech narsa topilmadi. Mavzu nomi yoki raqamini yozib ko‘ring.'
-                : lang === 'ru'
-                  ? 'Ничего не найдено. Введите название или номер темы.'
-                  : 'Nothing found. Try a topic title or number.'}
+            <p className="ds-muted">
+              {tr(
+                lang,
+                'Hech narsa topilmadi. Mavzu nomi yoki raqamini yozib ko‘ring.',
+                'Nothing found. Try a topic title or number.',
+                'Ничего не найдено. Введите название или номер темы.',
+              )}
             </p>
           )}
         </div>

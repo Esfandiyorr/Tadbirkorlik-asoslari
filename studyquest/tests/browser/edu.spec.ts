@@ -74,7 +74,7 @@ test('a student builds a quiz, hosts it live and classmates play by PIN on their
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
   await page
-    .locator('.edu-hero')
+    .locator('.edu-head')
     .getByRole('button', { name: /Jonli test tuzish/ })
     .click();
   await expect.poll(() => hash(page)).toBe('#arena/jonli');
@@ -116,8 +116,8 @@ test('a student builds a quiz, hosts it live and classmates play by PIN on their
     [b, 'Vali'],
   ] as const) {
     await p.goto('/#arena', { waitUntil: 'domcontentloaded' });
-    await p.locator('.edu-hero .edu-pin input').fill(pin);
-    await p.locator('.edu-hero .edu-pin').getByRole('button', { name: 'Kirish' }).click();
+    await p.locator('.edu-head .edu-pin input').fill(pin);
+    await p.locator('.edu-head .edu-pin').getByRole('button', { name: 'Kirish' }).click();
     await expect.poll(() => hash(p)).toBe('#arena/j/' + pin);
     await p.getByLabel('Ismingiz').fill(name);
     await p.locator('.edu-joinbox').getByRole('button', { name: 'Kirish', exact: true }).click();
@@ -293,7 +293,7 @@ test('the arena fits a phone screen without sideways scrolling', async ({ page }
     ).toBe(true);
   }
   await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.edu-hero')).toBeVisible();
+  await expect(page.locator('.edu-head')).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'tests/artifacts/edu-arena-mobile.png', fullPage: true });
 });

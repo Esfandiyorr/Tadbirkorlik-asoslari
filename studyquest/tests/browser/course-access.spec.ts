@@ -21,7 +21,7 @@ test('the sign-in page: name and password, three languages, sign-up with «Are y
   });
   await page.setViewportSize({ width: 360, height: 760 });
   await page.goto('/#login', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('www.tadbirkorlik-asoslari.uz');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Unistay'); // platforma nomi (Brending)
   await expect(page.getByLabel('Ism familiya')).toHaveAttribute('placeholder', 'Ism familiya');
   await expect(page.getByLabel('Parol')).toHaveAttribute('type', 'password');
   const loginButton = page.getByRole('button', { name: 'Kirish', exact: true });
@@ -122,10 +122,10 @@ test('someone without an assigned group requests approval and can check the resu
   });
   await page.goto('/#home', { waitUntil: 'domcontentloaded' });
   // bosh sahifada kursga ruxsat kartasi yo'q — u kurs sahifasida
-  await expect(page.locator('.home-banner')).toBeVisible();
+  await expect(page.locator('.ds-home-head h1')).toContainText('Salom');
   await expect(page.locator('.course-gate')).toHaveCount(0);
   await page.goto('/#courses', { waitUntil: 'domcontentloaded' });
-  await page.locator('.course-card').first().click();
+  await page.locator('.ds-course-card').first().click();
   const gate = page.locator('.course-gate');
   await expect(gate.getByRole('heading')).toHaveText('Kursga kirish uchun ruxsat kerak');
   await expect(page.locator('.course-learning-list')).toBeVisible();

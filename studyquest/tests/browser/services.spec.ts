@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-/* 💼 Pullik xizmatlar: ishga tushguncha foydalanuvchi «🚀 Tez orada» oynasida taklif yuboradi («Adminga xabar»ga
-   tushadi); ishga tushgach buyurtma beradi → buyurtmasida «🤖 Sun'iy intellekt yordamida tayyorlanmoqda», buyurtma esa
+/* 💼 Xizmatlar: ishga tushguncha foydalanuvchi qisqa «hali ishga tushmagan» xabarini ko'radi (buyurtma qabul
+   qilinmaydi); ishga tushgach buyurtma beradi → buyurtmasida «🤖 Sun'iy intellekt yordamida tayyorlanmoqda», buyurtma esa
    administratorga yozishma bo'lib keladi (Sayt boshqaruvi → Pullik xizmatlar → 💬 Buyurtmalar) → administrator savol
    beradi, natijani yuklab, ko'rish havolasini qo'yib «📤 Mijozga yuborish»ni bosadi → buyurtmachi ishni havola orqali
    ko'radi (fayl to'lovgacha qulf) → istalgan summani to'lab chek skrinshotini
@@ -50,8 +50,7 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   await as(student, 'demo-student');
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
   await student.locator('.sidebar nav a[href="#services"]').click();
-  await expect(student.getByRole('heading', { name: /Pullik xizmatlar/, level: 1 })).toBeVisible();
-  await expect(student.locator('.svc-hero')).toContainText('SUN’IY INTELLEKT YORDAMIDA');
+  await expect(student.getByRole('heading', { name: 'Xizmatlar', level: 1 })).toBeVisible();
   // ijrochi talabalar bo'limi yo'q: faqat «Buyurtma berish» va «Buyurtmalarim»
   await expect(student.locator('.mk-tabs a')).toHaveText([/Buyurtma berish/, /Buyurtmalarim/]);
   await expect(student.getByText(/Ishlab topish|ijrochi/i)).toHaveCount(0);
@@ -295,21 +294,19 @@ test('guests see the guide and catalog; the Play Market app has no paid services
   await show(page, true);
   await page.context().clearCookies();
   await page.goto('/#services', { waitUntil: 'domcontentloaded' });
-  // bo'lim hali ishga tushmagan: mehmonga ham «tez orada» oynasi, taklif uchun — kirish
-  const soon = page.getByRole('dialog', { name: /tez orada ishga tushadi/ });
-  await expect(soon).toBeVisible();
-  await expect(soon.getByRole('button', { name: 'Kirib taklif yuborish' })).toBeVisible();
-  await soon.getByRole('button', { name: 'Keyinroq' }).click();
+  // bo'lim hali ishga tushmagan: mehmonga ham qisqa xabar (so'rovnoma oynasi yo'q)
+  await expect(page.locator('.svc-soon')).toContainText('hali ishga tushmagan');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.svc-steps li')).toHaveCount(5);
   await expect(page.locator('.svc-card:not(.is-product)').first()).toContainText('Tez orada');
   // eski AI taqdimot havolasi ham shu bo'limga olib keladi
   await as(page, 'demo-student');
   await page.goto('/#slides', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { name: /Pullik xizmatlar/, level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Xizmatlar', level: 1 })).toBeVisible();
   // Play Market ilovasi saytni /?src=play bilan ochadi — menyu ham, bosh sahifadagi havola ham, bo'lim ham yo'q
   await page.goto('/?src=play#home', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.quick-link.is-courses')).toBeVisible();
-  await expect(page.locator('.quick-link.is-services')).toHaveCount(0);
+  await expect(page.locator('.ds-shortcut.is-courses')).toBeVisible();
+  await expect(page.locator('.ds-shortcut.is-services')).toHaveCount(0);
   await expect(page.locator('.sidebar nav a[href="#services"]')).toHaveCount(0);
   await expect(page.locator('.bottom-nav a[href="#services"]')).toHaveCount(0);
   await page.goto('/#services', { waitUntil: 'domcontentloaded' });
@@ -318,7 +315,7 @@ test('guests see the guide and catalog; the Play Market app has no paid services
   await show(page, false);
 });
 
-test('before the launch a student sees «Launching soon» and sends a suggestion to the administrator', async ({
+test('before the launch students see a short note and cannot order yet', async ({
   page,
   browser,
 }) => {
@@ -330,36 +327,17 @@ test('before the launch a student sees «Launching soon» and sends a suggestion
   ).newPage();
   await as(student, 'demo-student');
   await student.goto('/#services', { waitUntil: 'domcontentloaded' });
-  // kirganda oyna o'zi chiqadi
-  const soon = student.getByRole('dialog', { name: /tez orada ishga tushadi/ });
-  await expect(soon).toBeVisible();
-  const send = soon.getByRole('button', { name: 'Taklif yuborish' });
-  await expect(send).toBeDisabled();
-  await soon.getByRole('button', { name: /Taqdimot/ }).click();
-  await soon.getByRole('button', { name: /Sayt yaratish/ }).click();
-  await expect(soon.getByRole('button', { name: /Taqdimot/ })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await soon.getByLabel('Taklifingiz yoki istagingiz').fill('Diplom himoyasi uchun taqdimot kerak');
-  await send.click();
-  await expect(student.getByText(/Taklifingiz administratorga yuborildi/)).toBeVisible();
-  await expect(soon).toHaveCount(0);
-  await expect(student.locator('.svc-soon')).toContainText('yetib bordi');
-  // kartada — nechta odam shu xizmatni kutayotgani
+  // qisqa xabar; so'rovnoma oynasi va «Buyurtma berish» tugmasi yo'q
+  await expect(student.locator('.svc-soon')).toContainText('hali ishga tushmagan');
+  await expect(student.getByRole('dialog')).toHaveCount(0);
   await expect(
-    student.locator('.svc-card').filter({ has: student.getByText('Taqdimot', { exact: true }) }),
-  ).toContainText(/\d+ kishi kutmoqda/);
-  await expect(student.locator('.svc-hero-stats')).toContainText('kishi kutmoqda');
-  // taklif «Adminga xabar»ga 💡 bilan tushdi
-  const mine = await (await student.request.get('/api/support')).json();
-  const idea = (mine.messages as { text: string; cat: string }[]).at(-1)!;
-  expect(idea.cat).toBe('idea');
-  expect(idea.text).toContain('💡 PULLIK XIZMATLAR — TAKLIF');
-  expect(idea.text).toContain('Kerakli xizmatlar: Taqdimot, Sayt yaratish');
-  expect(idea.text).toContain('Diplom himoyasi uchun taqdimot kerak');
-  const inbox = await (await page.request.get('/api/support?view=inbox')).json();
-  expect(JSON.stringify(inbox)).toContain('PULLIK XIZMATLAR');
+    student.locator('.svc-head').getByRole('button', { name: /Buyurtma berish/ }),
+  ).toHaveCount(0);
+  const slides = student
+    .locator('.svc-card')
+    .filter({ has: student.getByText('Taqdimot', { exact: true }) });
+  await expect(slides).toContainText('Tez orada');
+  await expect(slides).toBeDisabled();
   // buyurtma hali qabul qilinmaydi
   const refused = await svc(student, 'me', {
     op: 'order',
@@ -368,22 +346,6 @@ test('before the launch a student sees «Launching soon» and sends a suggestion
     text: 'Sinov buyurtmasining matni',
   });
   expect(refused.status()).toBe(409);
-  // qayta kirganda oyna o'zi chiqmaydi (taklif yuborilgan), lekin tugma bilan ochiladi
-  await student.reload({ waitUntil: 'domcontentloaded' });
-  await expect(student.locator('.svc-soon')).toBeVisible();
-  await expect(soon).toHaveCount(0);
-  // katalog kartasi ham shu oynani ochadi — yo'nalish oldindan belgilangan
-  await student
-    .locator('.svc-card')
-    .filter({ has: student.getByText('Dizayn', { exact: true }) })
-    .click();
-  await expect(soon.getByRole('button', { name: /Dizayn/ })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(soon.getByText(/ijrochi/i)).toHaveCount(0);
-  await soon.getByRole('button', { name: 'Keyinroq' }).click();
-  await expect(soon).toHaveCount(0);
 
   // administrator ishga tushiradi — talaba buyurtma bera oladi
   await page.goto('/#services', { waitUntil: 'domcontentloaded' });
@@ -394,6 +356,9 @@ test('before the launch a student sees «Launching soon» and sends a suggestion
   await expect(page.locator('.svc-launch:not(.svc-shown)')).toContainText('Ishlayapti');
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(student.locator('.svc-soon')).toHaveCount(0);
+  await expect(
+    student.locator('.svc-head').getByRole('button', { name: /Buyurtma berish/ }),
+  ).toBeVisible();
   await student.locator('.mk-tabs a[href="#services"]').click();
   await expect(student.locator('.svc-card:not(.is-product)').first()).toContainText(
     'Buyurtma berish',
@@ -418,14 +383,14 @@ test('the administrator closes the section for a while: users lose it, the admin
   await as(student, 'demo-student');
   // talabada: menyu, pastki panel va bosh sahifada bo'lim yo'q
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
-  await expect(student.locator('.quick-link.is-courses')).toBeVisible();
-  await expect(student.locator('.quick-link.is-services')).toHaveCount(0);
+  await expect(student.locator('.ds-shortcut.is-courses')).toBeVisible();
+  await expect(student.locator('.ds-shortcut.is-services')).toHaveCount(0);
   await expect(student.locator('.sidebar nav a[href="#services"]')).toHaveCount(0);
   await expect(student.locator('.bottom-nav a[href="#services"]')).toHaveCount(0);
   // eski havola orqali kelsa — «vaqtincha yopiq» xabari
   await student.goto('/#services', { waitUntil: 'domcontentloaded' });
   await expect(
-    student.getByRole('heading', { name: 'Pullik xizmatlar vaqtincha yopiq', level: 1 }),
+    student.getByRole('heading', { name: 'Xizmatlar vaqtincha yopiq', level: 1 }),
   ).toBeVisible();
   await expect(student.locator('.svc-grid')).toHaveCount(0);
   // o'z buyurtmalari (bildirishnoma, yakuniy test va Premium xaridi) — bo'lim yopiq bo'lsa ham ochiladi
@@ -455,7 +420,7 @@ test('the administrator closes the section for a while: users lose it, the admin
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(student.locator('.sidebar nav a[href="#services"]')).toBeVisible();
   await student.goto('/#services', { waitUntil: 'domcontentloaded' });
-  await expect(student.getByRole('heading', { name: /Pullik xizmatlar/, level: 1 })).toBeVisible();
+  await expect(student.getByRole('heading', { name: 'Xizmatlar', level: 1 })).toBeVisible();
   await student.context().close();
   // asl holiga — yana yopiq
   page.once('dialog', (d) => void d.accept());

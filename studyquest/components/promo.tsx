@@ -1,18 +1,18 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { ImagePlus, Pause, Play, Plus, Trash2, X } from 'lucide-react';
+import { ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import { useApp } from './provider';
 import { SitePicture, openSiteImageEditor, useSiteContent, shrink } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
 import { Button } from './ui/button';
-import { NewsReader, ROTATE_MS, markLocalSeen, useClamped, useNews } from './announcements';
+import { markLocalSeen, useClamped, useNews } from './announcements';
 import { dueText, tr } from '@/lib/points';
 import { FRESH_MS, PROMO_KIND, PROMO_KINDS, type PromoItem, type PromoKind } from '@/lib/promo';
 import type { Lang } from '@/lib/types';
 
-/* 🛍 2-e'lon oynasi — yon menyu pastida (telefonda bosh sahifada): mahsulotlar, kurslar va grant dasturlari
-   reklamasi. Har 10 soniyada almashadi; e'lon ustiga bosilsa — to'liq matni ochiladi. Ma'lumot e'lonlar bilan bitta
-   so'rovda keladi (useNews → promo).
+/* 🛍 Reklama e'lonlari: mahsulotlar, kurslar va grant dasturlari. Talaba ularni bildirishnomalar oynasidagi
+   «E'lonlar» ro'yxatida (va kerak bo'lsa bir martalik katta oynada) ko'radi. Ma'lumot e'lonlar bilan bitta so'rovda
+   keladi (useNews → promo). Yon menyudagi aylanuvchi oyna yangi dizaynda olib tashlandi.
    Administrator «Sayt boshqaruvi → 🛍 2-e'lon oynasi»da qo'shadi va o'chiradi. */
 
 const external = (link: string) =>
@@ -72,139 +72,6 @@ export function PromoSlide({
         </a>
       )}
     </div>
-  );
-}
-
-/** Yon menyudagi (yoki telefonda bosh sahifadagi) 2-e'lon oynasi. E'lon bo'lmasa — faqat administratorga ko'rinadi. */
-export function PromoBox({ className = '' }: { className?: string }) {
-  const { lang, data } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const { data: d, now } = useNews();
-  const items = d?.promo || [];
-  const admin = data?.user?.role === 'admin';
-  const [index, setIndex] = useState(0),
-    [hover, setHover] = useState(false),
-    [paused, setPaused] = useState(false),
-    [reading, setReading] = useState<PromoItem | null>(null);
-  const count = items.length,
-    current = count ? index % count : 0;
-  useEffect(() => {
-    if (count < 2 || hover || paused || reading) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % count), ROTATE_MS);
-    return () => clearInterval(t);
-  }, [count, hover, paused, reading]);
-  if (!count && !admin) return null;
-  return (
-    <section
-      className={'promo-box ' + className}
-      aria-roledescription="carousel"
-      aria-label={L('Takliflar va imkoniyatlar', 'Offers and opportunities', 'Предложения')}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocus={() => setHover(true)}
-      onBlur={() => setHover(false)}
-    >
-      <div className="promo-stage" key={count ? items[current].id : 'empty'}>
-        {count ? (
-          <PromoSlide
-            item={items[current]}
-            lang={lang}
-            now={now()}
-            onOpen={() => setReading(items[current])}
-          />
-        ) : (
-          <div className="promo-slide promo-empty">
-            <span className="promo-kind">🛍️ {L('2-E’LON OYNASI', 'SECOND BOX', '2-Е ОКНО')}</span>
-            <p>
-              {L(
-                'Bu yerda mahsulotlar, kurslar va grant dasturlari reklamasi chiqadi. Hozircha bo‘sh — talabalar bu oynani ko‘rmaydi.',
-                'Ads for products, courses and grant programmes appear here. Empty for now — students do not see this box.',
-                'Здесь будет реклама товаров, курсов и грантов. Пока пусто — студенты это окно не видят.',
-              )}
-            </p>
-          </div>
-        )}
-      </div>
-      {(count > 1 || admin) && (
-        <div className="promo-foot">
-          {count > 1 && (
-            <>
-              <div
-                className="promo-dots"
-                role="tablist"
-                aria-label={L('Takliflar', 'Offers', 'Предложения')}
-              >
-                {items.map((x, i) => (
-                  <button
-                    key={x.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={i === current}
-                    aria-label={i + 1 + ' / ' + count}
-                    className={i === current ? 'on' : ''}
-                    onClick={() => setIndex(i)}
-                  />
-                ))}
-              </div>
-              <button
-                type="button"
-                className="promo-btn"
-                aria-label={
-                  paused
-                    ? L('Davom ettirish', 'Play', 'Продолжить')
-                    : L('To‘xtatish', 'Pause', 'Пауза')
-                }
-                onClick={() => setPaused(!paused)}
-              >
-                {paused ? <Play size={12} /> : <Pause size={12} />}
-              </button>
-            </>
-          )}
-          {admin && (
-            <button
-              type="button"
-              className="promo-btn"
-              onClick={() => {
-                // Boshqaruv → 🛠 Sayt boshqaruvi → 🛍 2-e'lon oynasi.
-                try {
-                  sessionStorage.setItem('sq-staff-tab', 'site');
-                  sessionStorage.setItem('sq-bo-section', 'promo');
-                } catch {}
-                location.hash = 'admin';
-              }}
-              aria-label={L('Reklama qo‘shish', 'Add an offer', 'Добавить предложение')}
-              title={L('Reklama qo‘shish', 'Add an offer', 'Добавить предложение')}
-            >
-              <Plus size={14} />
-            </button>
-          )}
-        </div>
-      )}
-      {reading && (
-        <NewsReader
-          tone="promo"
-          kicker={
-            <>
-              {PROMO_KIND[reading.kind].icon} {tr(lang, ...PROMO_KIND[reading.kind].name)}
-            </>
-          }
-          title={reading.h}
-          text={reading.t}
-          imageKey={visualPath('promo', reading.id)}
-          img={reading.img}
-          link={reading.link}
-          cta={reading.cta}
-          meta={
-            reading.until
-              ? L('Amal qiladi', 'Valid until', 'Действует до') +
-                ': ' +
-                dueText(reading.until, lang, now()).date
-              : undefined
-          }
-          onClose={() => setReading(null)}
-        />
-      )}
-    </section>
   );
 }
 
@@ -304,9 +171,9 @@ export function PromoAdmin() {
     <section className="panel promo-manage">
       <p className="muted">
         {L(
-          'Bu oyna yon menyuning pastida (telefonda — bosh sahifada) chiqadi va har 10 soniyada almashadi. Matn uzun bo‘lsa, talaba e’lonni bosib to‘liq o‘qiydi. Bir vaqtda 10 tagacha e’lon ko‘rinadi; muddati o‘tgani o‘zi yo‘qoladi. E’lon bo‘lmasa, talabalar oynani ko‘rmaydi.',
-          'This box appears at the bottom of the side menu (on phones — on the home page) and changes every 10 seconds. Students click an offer to read its full text. Up to 10 offers are shown; expired ones disappear by themselves. With no offers, students do not see the box.',
-          'Окно внизу бокового меню (на телефоне — на главной), меняется каждые 10 секунд; полный текст открывается нажатием. Показывается до 10 предложений; просроченные исчезают сами.',
+          'Reklama e’lonlari talabaning «E’lonlar» ro‘yxatida (qo‘ng‘iroqcha belgisi ostida) chiqadi; talaba e’lonni bosib to‘liq o‘qiydi. Bir vaqtda 10 tagacha e’lon ko‘rinadi; muddati o‘tgani o‘zi yo‘qoladi.',
+          'Offers appear in the student’s “Announcements” list (under the bell icon); students click an offer to read its full text. Up to 10 offers are shown; expired ones disappear by themselves.',
+          'Предложения показываются в списке «Объявления» (под значком колокольчика); полный текст открывается нажатием. Показывается до 10 предложений; просроченные исчезают сами.',
         )}
       </p>
       <div className="promo-admin-grid">

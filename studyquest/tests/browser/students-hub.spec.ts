@@ -45,7 +45,7 @@ test('a group gets “reading only”: the student keeps only the presentations,
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
   const nav = student.locator('.sidebar nav');
   await expect(nav).toContainText('Kurslar');
-  await expect(nav).not.toContainText('O‘yin maydoni');
+  await expect(nav).not.toContainText('Arena');
   await expect(nav).not.toContainText('Kutubxona');
   await student.goto('/#arena', { waitUntil: 'domcontentloaded' });
   await expect(student.locator('.feature-closed')).toContainText('siz uchun yopilgan');

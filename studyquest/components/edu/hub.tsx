@@ -106,78 +106,37 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
     const p = pin.replace(/\D/g, '');
     if (p.length === 6) navigate('arena/j/' + p);
   };
-  const tools = items.filter((x) => x.n).length;
   return (
     <div className="edu-hub">
-      <section className="edu-hero" aria-labelledby="edu-hero-h">
-        <div className="edu-hero-text">
-          <span className="edu-kicker">
-            EDUMETOD · {L('O‘YIN MAYDONI', 'GAME ARENA', 'ИГРОВАЯ АРЕНА')}
-          </span>
-          <h1 id="edu-hero-h">
-            {L(
-              'Ta’limni interaktiv qiling',
-              'Make learning interactive',
-              'Сделайте учёбу интерактивной',
-            )}
-          </h1>
+      <section className="edu-head" aria-labelledby="edu-head-h">
+        <div>
+          <h1 id="edu-head-h">Arena</h1>
           <p>
             {L(
-              `O‘yinlar, ${tools} ta interaktiv vosita, darsda ishlatiladigan metodlar va foydali saytlar — bir joyda. O‘z testingizni tuzing va kursdoshlaringizni PIN yoki havola orqali taklif qiling.`,
-              `Games, ${tools} interactive tools, teaching methods and useful sites — in one place. Build your own quiz and invite classmates by PIN or link.`,
-              `Игры, ${tools} интерактивных инструментов, методы для уроков и полезные сайты — в одном месте. Создайте свой тест и пригласите однокурсников по PIN или ссылке.`,
+              'O‘yinlar, interaktiv vositalar, metodlar va foydali saytlar. O‘z testingizni tuzing yoki PIN bilan qo‘shiling.',
+              'Games, interactive tools, methods and useful sites. Build your own quiz or join with a PIN.',
+              'Игры, интерактивные инструменты, методы и полезные сайты. Создайте свой тест или войдите по PIN.',
             )}
           </p>
-          <div className="edu-hero-actions">
-            <button type="button" className="edu-pill" onClick={() => navigate('arena/jonli')}>
-              ⚡ {L('Jonli test tuzish', 'Create a live quiz', 'Создать живой тест')}
-              <ArrowRight size={16} />
-            </button>
-            <form className="edu-pin" onSubmit={join}>
-              <KeyRound size={16} aria-hidden="true" />
-              <input
-                inputMode="numeric"
-                maxLength={7}
-                placeholder={L('PIN-kod', 'Game PIN', 'PIN-код')}
-                aria-label={L('O‘yin PIN-kodi', 'Game PIN', 'PIN-код игры')}
-                value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/[^\d ]/g, ''))}
-              />
-              <button type="submit" disabled={pin.replace(/\D/g, '').length !== 6}>
-                {L('Kirish', 'Join', 'Войти')}
-              </button>
-            </form>
-          </div>
-          <ul className="edu-hero-stats">
-            <li>
-              <b>{items.filter((x) => x.cats.includes('games')).length}</b>
-              {L('o‘yin', 'games', 'игр')}
-            </li>
-            <li>
-              <b>{tools}</b>
-              {L('vosita', 'tools', 'инструментов')}
-            </li>
-            <li>
-              <b>{items.filter((x) => x.cats.includes('methods')).length}</b>
-              {L('metod', 'methods', 'методов')}
-            </li>
-            <li>
-              <b>{items.filter((x) => x.tags.includes('link')).length}</b>
-              {L('sayt', 'sites', 'сайтов')}
-            </li>
-          </ul>
         </div>
-        <div className="edu-hero-art" aria-hidden="true">
-          <SiteVisual className="edu-hero-img" imageKey={EDU_IMAGE('hero')} icon="🎮">
-            <span className="edu-hero-collage">
-              <i className="b1">🎮</i>
-              <i className="b2">🧩</i>
-              <i className="b3">⚡</i>
-              <i className="b4">🏆</i>
-              <i className="b5">🧠</i>
-              <i className="b6">💡</i>
-            </span>
-          </SiteVisual>
+        <div className="edu-head-actions">
+          <form className="edu-pin" onSubmit={join}>
+            <KeyRound size={16} aria-hidden="true" />
+            <input
+              inputMode="numeric"
+              maxLength={7}
+              placeholder={L('PIN-kod', 'Game PIN', 'PIN-код')}
+              aria-label={L('O‘yin PIN-kodi', 'Game PIN', 'PIN-код игры')}
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/[^\d ]/g, ''))}
+            />
+            <button type="submit" disabled={pin.replace(/\D/g, '').length !== 6}>
+              {L('Kirish', 'Join', 'Войти')}
+            </button>
+          </form>
+          <button type="button" className="edu-new-quiz" onClick={() => navigate('arena/jonli')}>
+            ⚡ {L('Jonli test tuzish', 'Create a live quiz', 'Создать живой тест')}
+          </button>
         </div>
       </section>
 
@@ -341,28 +300,16 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
         )}
       </section>
 
-      <section className="edu-foot">
-        <div>
-          <b>
-            💬{' '}
-            {L(
-              'Sizga yana qanday xizmat kerak?',
-              'What else would help you?',
-              'Какой ещё сервис вам нужен?',
-            )}
-          </b>
-          <p>
-            {L(
-              'Darsingiz uchun kerakli o‘yin, sayt yoki vositani yozing — administrator katalogga qo‘shadi.',
-              'Tell us which game, site or tool you need for your lessons — the administrator will add it.',
-              'Напишите, какая игра, сайт или инструмент нужны — администратор добавит.',
-            )}
-          </p>
-        </div>
-        <a className="edu-pill dark" href={app?.user ? '#' + adminChatPath(app) : '#login'}>
-          {L('Taklif yozish', 'Send a suggestion', 'Написать')} <ArrowRight size={16} />
+      <p className="edu-foot">
+        {L(
+          'Kerakli o‘yin, sayt yoki vosita yo‘qmi?',
+          'Missing a game, site or tool?',
+          'Не хватает игры, сайта или инструмента?',
+        )}{' '}
+        <a href={app?.user ? '#' + adminChatPath(app) : '#login'}>
+          {L('Administratorga yozing', 'Write to the administrator', 'Напишите администратору')}
         </a>
-      </section>
+      </p>
     </div>
   );
 }

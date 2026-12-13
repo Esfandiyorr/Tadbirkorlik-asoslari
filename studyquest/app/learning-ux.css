@@ -190,35 +190,6 @@
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
-.profile-mobile-avatar {
-  display: none;
-}
-.continue-hero-body .hero-button {
-  margin: 8px 0 12px;
-}
-.lesson-status-filter {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 12px 0 20px;
-}
-.lesson-status-filter button {
-  min-height: 44px;
-  padding: 9px 13px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-}
-.lesson-status-filter button[aria-pressed='true'] {
-  color: var(--violet);
-  border-color: var(--violet);
-  background: var(--soft-violet);
-  font-weight: 700;
-}
 .course-module {
   margin: 0 0 18px;
 }
@@ -257,9 +228,6 @@
 .lesson-item .lesson-card {
   width: 100%;
   flex: 1;
-}
-.lesson-compact-score {
-  display: none;
 }
 .lesson-plan-preview {
   border: 1px solid var(--border);
@@ -410,69 +378,11 @@
   }
 }
 @media (max-width: 640px) {
-  .home-heading {
-    margin-bottom: 14px;
-  }
-  .welcome-hero.continue-hero {
-    min-height: 0;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-  }
-  .continue-hero > .topic-art {
-    display: none;
-  }
   /* 🎭 telefonda ham avatar asosiy kartochkada — katta, butun kenglikda (profil qismida takrorlanmaydi);
      «Davom ettirish» birinchi ekranda ko'rinsin deb avatar mavzu va tugmadan keyin turadi */
-  .continue-hero > .hero-avatar {
-    order: 2;
-    margin-top: 16px;
-  }
-  .continue-hero > .hero-avatar.has .hero-avatar-stage {
-    height: min(300px, 62vw);
-  }
-  .continue-hero > .hero-avatar.has .hero-avatar-stage .av-figure {
-    max-height: min(300px, 62vw);
-  }
-  .continue-hero-body {
-    padding: 0;
-    min-width: 0;
-  }
-  .welcome-hero.continue-hero h2 {
-    font-size: 20px;
-    line-height: 1.35;
-    margin: 10px 0;
-  }
-  .continue-hero-body .hero-button {
-    width: 100%;
-    min-height: 48px;
-    margin: 12px 0;
-  }
-  .continue-hero-points {
-    padding: 10px;
-    margin-top: 0;
-    font-size: 13px;
-  }
-  .continue-hero-points .points-ring {
-    width: 54px !important;
-    height: 54px !important;
-    flex-shrink: 0;
-  }
-  .course-banner > .course-art {
-    display: none;
-  }
   /* bo'limli fanlarda ham (restoran kursi) kartochka asosiy fandagidek: katta muqova, raqam va nom rasmda */
   .course-module .lesson-grid {
     display: grid;
     grid-template-columns: 1fr;
-  }
-  .lesson-compact-score {
-    display: block;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .lesson-reading-count {
-    margin: 0;
-    font-size: 13px;
   }
 }

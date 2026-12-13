@@ -115,32 +115,17 @@ export function TopicArt({
   );
 }
 
-/* Fan (kurs) rasmi: platforma (Unistay) belgisi va tadbirkorlik belgilari bilan ajralib turadi. */
-export function CourseArt({ title, kind }: { title: string; kind?: string }) {
-  // «service» — restoran xizmati kursi: o'z rangi va belgilari bilan.
-  const service = kind === 'service',
-    emoji = service ? ['🤵', '🥗', '☕', '🧾'] : ['🚀', '💡', '📈', '💼'];
+/** Kichik mavzu belgisi (ro'yxatlar uchun): mavzu rangidagi yumshoq fon va chiziqli ikonka. */
+export function TopicMark({ id }: { id: string }) {
+  const t = themeOf(id),
+    Icon = t.icon;
   return (
-    <div className={'course-hero-art' + (service ? ' is-service' : '')} aria-hidden="true">
-      <span className="course-hero-glow" />
-      {service ? (
-        <SiteVisual
-          className="course-hero-logo course-hero-mark"
-          imageKey={visualPath('courses', 'restaurant-logo')}
-          icon="🍽️"
-        />
-      ) : (
-        <img src="/unistay-logo.svg" alt="" className="course-hero-logo" width="64" height="64" />
-      )}
-      {emoji.map((e, i) => (
-        <SiteVisual
-          className={'course-hero-emoji e' + (i + 1)}
-          key={e}
-          imageKey={visualPath('courses', (service ? 'restaurant-' : 'business-') + (i + 1))}
-          icon={e}
-        />
-      ))}
-      <b className="course-hero-title">{title}</b>
-    </div>
+    <span
+      className="ds-topic-mark"
+      style={{ color: t.from, background: `color-mix(in srgb, ${t.from} 12%, transparent)` }}
+      aria-hidden="true"
+    >
+      <Icon size={18} strokeWidth={1.9} />
+    </span>
   );
 }

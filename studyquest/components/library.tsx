@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowUpRight,
@@ -16,7 +16,6 @@ import {
   Rows3,
   Search,
   Share2,
-  Shuffle,
   Users,
   X,
 } from 'lucide-react';
@@ -294,24 +293,7 @@ export function Library({ sub = '' }: { sub?: string }) {
             </button>
           ))}
         </nav>
-        {!!items.length && (
-          <>
-            <p className="lib-side-h">{L('Turlari', 'Types', 'Типы')}</p>
-            <nav className="lib-side-list lib-kinds" aria-label={L('Manba turi', 'Kind', 'Тип')}>
-              <button className={!kind ? 'is-on on' : ''} onClick={() => setKind('')}>
-                <span>{L('Hammasi', 'All', 'Все')}</span> <em>{items.length}</em>
-              </button>
-              {LIBRARY_KINDS.filter((k) => counts[k]).map((k) => (
-                <button key={k} className={kind === k ? 'is-on on' : ''} onClick={() => setKind(k)}>
-                  <span>
-                    {LIBRARY_KIND[k].icon} {tr(lang, ...LIBRARY_KIND[k].name)}
-                  </span>{' '}
-                  <em>{counts[k]}</em>
-                </button>
-              ))}
-            </nav>
-          </>
-        )}
+        {/* turlar bo'yicha saralash — ro'yxat ustidagi «Barcha turlar» tanlovida (yon menyudagi takror olib tashlandi) */}
         {admin && (
           <Button
             variant="outline"
@@ -343,20 +325,6 @@ export function Library({ sub = '' }: { sub?: string }) {
           </label>
           <PremiumBadge state={view?.premium} />
         </div>
-
-        {view && !!items.length && shelf === 'all' && !kind && !language && !needle && (
-          <Spotlight
-            items={items}
-            mine={mine}
-            lang={lang}
-            onRead={read}
-            onOpen={(x) => navigate('library/' + x.id)}
-          />
-        )}
-
-        {signedIn && view && shelf === 'all' && !kind && !needle && (
-          <ReadingStats mine={mine} items={items} lang={lang} />
-        )}
 
         {shelf === 'all' && !kind && !needle && !!continuing.length && (
           <section className="lib-shelf" aria-labelledby="lib-cont">
@@ -395,6 +363,10 @@ export function Library({ sub = '' }: { sub?: string }) {
               })}
             </ul>
           </section>
+        )}
+
+        {signedIn && view && shelf === 'all' && !kind && !needle && (
+          <ReadingStats mine={mine} items={items} lang={lang} />
         )}
 
         <div className="lib-list-head">
@@ -692,7 +664,7 @@ function Cover({
         x.img
           ? undefined
           : {
-              background: `linear-gradient(150deg, hsl(${h} 62% 50%), hsl(${(h + 40) % 360} 66% 30%))`,
+              background: `linear-gradient(160deg, hsl(${h} 32% 46%), hsl(${(h + 24) % 360} 36% 32%))`,
             }
       }
     >
@@ -713,139 +685,6 @@ function Cover({
       />
       {x.pro && <em className="lib-pro">💎 {tr(lang, 'Obuna', 'Premium', 'Подписка')}</em>}
     </span>
-  );
-}
-
-/** 📅 Kun kitobi: har kuni boshqa kitob (o'qib chiqilmaganlardan) va «🎲 Tasodifiy kitob» — muqovalar aylanib, bittasida
-    to'xtaydi. Harakatni kamaytirish yoqilgan bo'lsa — aylanishsiz darhol tanlanadi. */
-function Spotlight({
-  items,
-  mine,
-  lang,
-  onRead,
-  onOpen,
-}: {
-  items: LibraryItem[];
-  mine: MyReading | null;
-  lang: Lang;
-  onRead: (x: LibraryItem) => void;
-  onOpen: (x: LibraryItem) => void;
-}) {
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const fresh = items.filter((x) => !mine?.books[x.id]?.done);
-  const pool = fresh.length ? fresh : items;
-  const daily = pool[hue(readingDay(Date.now())) % pool.length];
-  const [picked, setPicked] = useState<string | null>(null);
-  const [rolling, setRolling] = useState<LibraryItem | null>(null);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(
-    () => () => {
-      if (timer.current) clearInterval(timer.current);
-    },
-    [],
-  );
-  const chosen = pool.find((x) => x.id === picked);
-  const x = rolling || chosen || daily;
-  if (!x) return null;
-  const p = mine?.books[x.id];
-  const k = LIBRARY_KIND[x.kind] || LIBRARY_KIND.other;
-  const random = () => {
-    const others = pool.filter((y) => y.id !== x.id);
-    return (others.length ? others : pool)[
-      Math.floor(Math.random() * (others.length || pool.length))
-    ];
-  };
-  const surprise = () => {
-    if (timer.current) return;
-    const final = random();
-    let still = false;
-    try {
-      still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    } catch {}
-    if (still || pool.length < 3) return setPicked(final.id);
-    let n = 0;
-    timer.current = setInterval(() => {
-      n++;
-      if (n < 12) return setRolling(random());
-      clearInterval(timer.current!);
-      timer.current = null;
-      setRolling(null);
-      setPicked(final.id);
-    }, 90);
-  };
-  const pct = p ? Math.round((p.p / p.n) * 100) : 0;
-  return (
-    <section
-      className={'lib-spot' + (rolling ? ' is-rolling' : '')}
-      aria-labelledby="lib-spot-h"
-      style={{ '--h': hue(x.id) } as CSSProperties}
-    >
-      <button
-        type="button"
-        className="lib-spot-cover"
-        onClick={() => onOpen(x)}
-        aria-label={L('Kitob haqida', 'About the book', 'О книге') + ': ' + x.h}
-        tabIndex={-1}
-      >
-        <Cover x={x} lang={lang} shelf />
-      </button>
-      <div className="lib-spot-body" aria-live="polite">
-        <span className="lib-spot-eyebrow">
-          {chosen
-            ? '🎲 ' + L('Siz uchun tanlandi', 'Picked for you', 'Выбрано для вас')
-            : '📅 ' + L('Kun kitobi', 'Book of the day', 'Книга дня')}
-        </span>
-        <h2 id="lib-spot-h">{x.h}</h2>
-        <p className="lib-spot-meta">
-          {k.icon} {tr(lang, ...k.name)}
-          {x.a && ' · ' + x.a}
-          {!!x.readers &&
-            ' · ' + L(`${x.readers} kishi o‘qigan`, `${x.readers} readers`, `читали: ${x.readers}`)}
-        </p>
-        {x.t && <p className="lib-spot-text">{x.t}</p>}
-        {p && !p.done && (
-          <span className="lib-spot-progress">
-            <span className="lib-bar" aria-hidden="true">
-              <i style={{ width: pct + '%' }} />
-            </span>
-            {L(`${pct}% o‘qilgan`, `${pct}% read`, `прочитано ${pct}%`)}
-          </span>
-        )}
-        <div className="lib-spot-actions">
-          <Button onClick={() => (x.locked ? onOpen(x) : onRead(x))} disabled={!!rolling}>
-            {x.locked ? (
-              <>
-                <Lock size={16} /> {L('Obuna bilan', 'With Premium', 'С подпиской')}
-              </>
-            ) : isBook(x) ? (
-              <>
-                <BookOpen size={16} />{' '}
-                {p && !p.done
-                  ? L('Davom ettirish', 'Continue', 'Продолжить')
-                  : L('O‘qish', 'Read', 'Читать')}
-              </>
-            ) : (
-              <>
-                {L('Ochish', 'Open', 'Открыть')} <ArrowUpRight size={16} />
-              </>
-            )}
-          </Button>
-          <Button variant="outline" onClick={() => onOpen(x)} disabled={!!rolling}>
-            {L('Batafsil', 'Details', 'Подробнее')}
-          </Button>
-          {pool.length > 1 && (
-            <Button
-              variant="ghost"
-              className="lib-spot-dice"
-              onClick={surprise}
-              disabled={!!rolling}
-            >
-              <Shuffle size={16} /> {L('Tasodifiy kitob', 'Surprise me', 'Случайная книга')}
-            </Button>
-          )}
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -896,19 +735,8 @@ function ReadingStats({
   };
   const todaySec = week[6].sec;
   const share = Math.min(1, todaySec / (goal * 60));
-  if (!books.length)
-    return (
-      <section className="lib-stats is-empty">
-        <span aria-hidden="true">📖</span>
-        <p>
-          {L(
-            'Kitobni sayt ichida o‘qishni boshlang — o‘qish vaqtingiz, sahifalaringiz va ketma-ket kunlaringiz shu yerda chiqadi.',
-            'Start reading a book on the site — your reading time, pages and daily streak will appear here.',
-            'Начните читать книгу на сайте — здесь появятся время чтения, страницы и серия дней.',
-          )}
-        </p>
-      </section>
-    );
+  // o'qish boshlanmaguncha statistika ko'rsatilmaydi (bo'sh maslahat kartasi olib tashlandi)
+  if (!books.length) return null;
   const tiles: { icon: typeof Clock3; label: string; value: string }[] = [
     {
       icon: Clock3,

@@ -15,12 +15,12 @@ import {
   X,
 } from 'lucide-react';
 import catalog from '@/lib/catalog.generated.json';
-import { artSrc } from '@/lib/emoji-art';
 import { firebaseAuth, isNetworkError, networkMessage } from '@/lib/firebase-client';
 import { roleLabel } from '@/lib/i18n';
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
 import { useApp } from './provider';
+import { BrandMark } from './brand-mark';
 import { Button } from './ui/button';
 import { AccountHelpForm } from './account-help';
 
@@ -71,6 +71,7 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
     error: appError,
     errorSeq,
     retrySession,
+    settings,
   } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const demo = data?.mode === 'demo';
@@ -456,7 +457,7 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
       <main className="maintenance-page">
         <section className="panel maintenance-card">
           <Shield size={36} aria-hidden="true" />
-          <h1>Unistay</h1>
+          <h1>{settings.brand.name}</h1>
           <h2>Platforma vaqtincha yopiq</h2>
           <p>Texnik ishlar olib borilmoqda. Hozir faqat administrator kirishi mumkin.</p>
           {error && <p role="alert">{error}</p>}
@@ -958,14 +959,6 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
 
   return (
     <main className={'la-page la-step-' + step}>
-      {/* ✨ orqa fondagi yumshoq nurlar va suzib yuruvchi belgilar (faqat bezak) */}
-      <div className="la-floaters" aria-hidden="true">
-        {['rocket', 'bulb', 'chart-up', 'gradcap', 'briefcase', 'star'].map((name, i) => (
-          <span key={name} className={'la-floater f' + (i + 1)}>
-            <img src={artSrc(name)} alt="" decoding="async" />
-          </span>
-        ))}
-      </div>
       <header className="la-top">
         {onClose ? (
           <button
@@ -1003,8 +996,7 @@ export function AuthPanel({ onClose }: { onClose?: () => void }) {
       </header>
       <div className="la-column">
         <h1 className="la-brand">
-          <span className="la-www">www.</span>tadbirkorlik-asoslari
-          <span className="la-uz">.uz</span>
+          <BrandMark brand={settings.brand} />
         </h1>
         {body}
       </div>

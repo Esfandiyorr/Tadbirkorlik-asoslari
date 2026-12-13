@@ -1,19 +1,13 @@
 'use client';
-import { CalendarClock } from 'lucide-react';
-import { useApp } from './provider';
-import { HeroAvatar, type AcademicBoard } from './avatars';
-import { canJoinLive, gameName, gamePath, useNews, type LiveGame } from './announcements';
-import { SubscriberMark } from './premium';
+import { canJoinLive, gameName, gamePath, type LiveGame } from './announcements';
 import { accessOf, topicPoints, tr } from '@/lib/points';
 import { DEFAULT_REMINDERS, remindersFor, type Reminders } from '@/lib/reminders';
 import type { Data, Lang, Lesson } from '@/lib/types';
-import { followLink, HomeReminders, type ReminderCard } from './home-reminders';
+import { followLink, type ReminderCard } from './home-reminders';
 
-/* 🏠 Bosh sahifa banneri (binafsha gradient): chapda — bugungi sana (Toshkent vaqti) kichik yozuvda, talabaning ismi
-   katta yozuvda (faol Premium bo'lsa — oldida olmos) va «🔔 Eslatmalar» (bir nechta soniyada almashadi):
-   administrator yozgan qisqa eslatmalar hamda avtomatik — bugun muddati tugaydigan ball beriladigan mavzular va
-   bugungi jonli o'yin (qaysi biri chiqishini administrator «📢 E'lonlar»da tanlaydi). O'ngda — talaba tanlagan
-   avatar (cho'zilmaydi) yoki «Avatar qo'yish» (avatarlar kutubxonasi ochiladi). */
+/* 🔔 Bosh sahifadagi «Eslatmalar» ma'lumoti: administrator yozgan qisqa eslatmalar hamda avtomatik — bugun muddati
+   tugaydigan ball beriladigan mavzular va bugungi jonli o'yin (qaysi biri chiqishini administrator «📢 E'lonlar»da
+   tanlaydi). Ko'rinishi — components/home.tsx. */
 
 const TZ = 18000000; // Toshkent: UTC+5
 const navigate = (view: string) => {
@@ -28,29 +22,6 @@ const clock = (t: number) => {
     String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0')
   );
 };
-const WEEK: Record<Lang, string[]> = {
-  uz: ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'],
-  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-  ru: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
-};
-const MONTHS: Record<Lang, string[]> = {
-  uz: 'yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr'.split(' '),
-  en: 'January February March April May June July August September October November December'.split(
-    ' ',
-  ),
-  ru: 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(
-    ' ',
-  ),
-};
-/** «Seshanba, 24-noyabr» — Toshkent vaqti bo'yicha. */
-export function todayLabel(lang: Lang, now = Date.now()) {
-  const d = new Date(now + TZ),
-    day = d.getUTCDate(),
-    m = MONTHS[lang][d.getUTCMonth()];
-  const date = lang === 'uz' ? `${day}-${m}` : lang === 'ru' ? `${day} ${m}` : `${m} ${day}`;
-  return WEEK[lang][d.getUTCDay()] + ', ' + date;
-}
-
 export type Plan = ReminderCard & {
   kind: 'topic' | 'quiz' | 'yz' | 'race';
   /** «23:59 gacha» yoki «15:00 da» */
@@ -133,44 +104,4 @@ export function homeReminders(
     ...(r.link ? { go: () => followLink(r.link!) } : {}),
   }));
   return [...plans, ...notes];
-}
-
-export function HomeBanner({
-  name,
-  board,
-  avatarSpot,
-  premium,
-  lessons,
-  open,
-}: {
-  name: string;
-  board: AcademicBoard;
-  /** avatar joyi (faqat talabaga) */
-  avatarSpot: boolean;
-  /** faol Premium obunachi — ism oldida Premium belgisi */
-  premium: boolean;
-  lessons: Lesson[];
-  open: (l: Lesson) => void;
-}) {
-  const { data, lang } = useApp();
-  const { data: news, now } = useNews();
-  const n = now();
-  const items = homeReminders(data!, lessons, news?.live || null, news?.reminders, lang, open, n);
-  return (
-    <section className={'home-banner' + (avatarSpot ? ' has-avatar-spot' : '')}>
-      <div className="hb-main">
-        <p className="hb-date">
-          <CalendarClock size={15} aria-hidden="true" /> {todayLabel(lang, n)}
-        </p>
-        <h1 className="hb-name">
-          <span>{name}</span>
-          {premium && <SubscriberMark />}
-        </h1>
-        <HomeReminders items={items} lang={lang} />
-      </div>
-      {avatarSpot && (
-        <div className="hb-avatar">{board.loading ? null : <HeroAvatar board={board} />}</div>
-      )}
-    </section>
-  );
 }

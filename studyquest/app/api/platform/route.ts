@@ -2,6 +2,7 @@ import { failure } from '@/lib/server/http';
 import { recordStaffActivity } from '@/lib/server/staff-activity';
 import { decidePayment, paymentReview } from '@/lib/server/payment-review';
 import { NextRequest, NextResponse, after } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { actor, ApiError, check, sameOrigin, staff, administrator } from '@/lib/server/auth';
 import { repository, demo, configured, legacyDb } from '@/lib/server/repository';
@@ -65,6 +66,7 @@ import {
 import { quotaExceeded } from '@/lib/server/quota';
 import { limitedCatalog } from '@/lib/server/limited';
 import { sitePolicy, clearPolicyCache, normalizePolicy } from '@/lib/server/site-policy';
+import { freshSiteSettings, manageSiteSettings } from '@/lib/server/site-settings';
 import { liveGame, manageNews, markNewsSeen, newsSeen, readNews } from '@/lib/server/news';
 import { managePromo, readPromo } from '@/lib/server/promo';
 import { allVideos, manageVideos, videoTopics } from '@/lib/server/videos';
@@ -458,6 +460,13 @@ export async function GET(req: NextRequest) {
     if (req.nextUrl.searchParams.get('view') === 'videos') {
       administrator(await actor(req, true));
       return NextResponse.json(await allVideos(), {
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
+    if (req.nextUrl.searchParams.get('view') === 'siteBrand') {
+      // 🏷 Brending va bosh sahifa bo'limlari (administrator oynasi — keshsiz)
+      administrator(await actor(req, true));
+      return NextResponse.json(await freshSiteSettings(), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
@@ -915,6 +924,12 @@ export async function POST(req: NextRequest) {
     }
     if (p.action === 'avatarLibrary') {
       return NextResponse.json({ catalog: await manageLibrary(await actor(req, true), p.input) });
+    }
+    if (p.action === 'siteBrand') {
+      const settings = await manageSiteSettings(await actor(req, true), p.input);
+      // sahifa sarlavhasi, rang va ilova belgisi keyingi ochilishda yangilansin
+      revalidatePath('/', 'layout');
+      return NextResponse.json(settings);
     }
     if (p.action === 'siteText') {
       return NextResponse.json(await manageSiteText(await actor(req, true), p.input));

@@ -83,7 +83,7 @@ test('a student makes a business plan and plays 12 months of Biznes against the 
   await card.click();
   await expect.poll(() => hash(page)).toBe('#arena/biznes');
   await page.getByRole('button', { name: 'Barcha o‘yinlar' }).click();
-  await expect(page.locator('.edu-hero')).toBeVisible();
+  await expect(page.locator('.edu-head')).toBeVisible();
   await page.getByRole('button', { name: 'Biznes', exact: true }).click();
   await expect.poll(() => hash(page)).toBe('#arena/biznes');
   await expect(page.locator('.bz-hero h2')).toContainText('100 mln so‘m');

@@ -103,6 +103,9 @@ test('continuous text is adjustable and offline downloads contain no runnable as
 test('notification choices survive reload and remain scoped to an account', async ({ page }) => {
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   await page.goto('/#profile');
+  // profilda «Bildirishnomalar» bo'limi yig'ilgan
+  const fold = page.locator('.ds-fold > summary', { hasText: 'Bildirishnomalar' });
+  await fold.click();
   await page.locator('.notification-preferences summary').click();
   const topic = page.getByLabel('Mavzular ochilishi va muddatlar', { exact: true });
   await expect(topic).toBeVisible();
@@ -110,6 +113,7 @@ test('notification choices survive reload and remain scoped to an account', asyn
   await page.getByRole('button', { name: 'Tanlovni saqlash', exact: true }).click();
   await expect(page.locator('.notification-preferences')).toContainText('Tanlov saqlandi.');
   await page.reload();
+  await fold.click();
   await page.locator('.notification-preferences summary').click();
   await expect(topic).not.toBeChecked();
   const mine = await (await page.request.get('/api/push?view=preferences')).json();

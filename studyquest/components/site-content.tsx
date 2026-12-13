@@ -20,8 +20,9 @@ export type SiteContent = {
 };
 const CACHE = 'sq-site-content',
   EDIT = 'sq-edit';
+/* [data-brand] — platforma nomi va belgisi: ular faqat «Brending» bo'limida o'zgaradi (sarlavha, PWA bilan bir xil). */
 const SKIP =
-  'script,style,noscript,textarea,code,pre,[contenteditable="true"],[data-se-ui],[data-se-visual]';
+  'script,style,noscript,textarea,code,pre,[contenteditable="true"],[data-se-ui],[data-se-visual],[data-brand]';
 export const normText = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 let texts = new Map<string, string>(),
@@ -495,6 +496,14 @@ function EditMode() {
       if ((e.target as Element | null)?.closest?.('[data-se-ui]')) return;
       e.preventDefault();
       e.stopPropagation();
+      if ((e.target as Element | null)?.closest?.('[data-brand]'))
+        return toast(
+          L(
+            'Platforma nomi va belgisi «Sayt boshqaruvi → Brending» bo‘limida o‘zgaradi.',
+            'The platform name and icon are changed in Site management → Branding.',
+            'Название и значок платформы меняются в «Управление сайтом → Брендинг».',
+          ),
+        );
       const t = pick(e);
       if (t && t.kind !== 'image' && !editableSiteText(t.o))
         return toast(

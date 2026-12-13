@@ -4,21 +4,22 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 export const cn = (...v: Parameters<typeof clsx>) => twMerge(clsx(v));
+/* Tugmalar dizayn tizimi ranglaridan foydalanadi (app/theme.css): asosiy rang administrator «Brending»ida o'zgaradi. */
 const variants = cva(
-  'inline-flex max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal rounded-xl px-4 py-2.5 text-center text-sm font-semibold transition active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-500 [&_svg]:shrink-0',
+  'inline-flex max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal rounded-[10px] px-4 py-2 text-center text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-violet-600 text-white hover:bg-violet-700 shadow-sm',
+        default: 'bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)]',
         secondary:
-          'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950 dark:text-violet-200',
+          'bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[color-mix(in_srgb,var(--accent)_16%,var(--surface))]',
         outline:
-          'border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] shadow-[0_1px_2px_#2e10650a] hover:border-[var(--line-strong)] hover:bg-[var(--surface-soft)] hover:text-[var(--text)]',
-        ghost: 'text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--text)]',
+          'border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]',
+        ghost: 'text-[var(--text-2)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]',
       },
       size: {
         default: 'min-h-11',
-        sm: 'min-h-9 px-3 text-xs',
+        sm: 'min-h-9 px-3 text-[13px]',
         lg: 'min-h-12 px-5 text-base',
         icon: 'h-11 w-11 p-0',
       },

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 
-/* Yangi menyu: 🏆 reyting kurs ichida; o'rnida 📚 Kutubxona va 💼 Pullik xizmatlar (tests/browser/services.spec.ts). */
+/* Menyu: 🏆 reyting kurs ichida; menyuda 📚 Kutubxona va 💼 Xizmatlar (tests/browser/services.spec.ts). */
 async function as(page: Page, id: string) {
   await page.request.post('/api/auth/demo', { data: { id } });
 }
@@ -20,11 +20,11 @@ test('the leaderboard lives inside the course and the menu offers the library an
   await page.goto('/#home', { waitUntil: 'domcontentloaded' });
   const side = page.locator('.sidebar nav');
   await expect(side.locator('a[href="#library"]')).toHaveText('Kutubxona');
-  await expect(side.locator('a[href="#services"]')).toHaveText('Pullik xizmatlar');
+  await expect(side.locator('a[href="#services"]')).toHaveText('Xizmatlar');
   await expect(side.locator('a[href="#ranking"]')).toHaveCount(0);
   // kurs ichida ikki bo'lim: Mavzular va Reyting
   await side.locator('a[href="#courses"]').click();
-  await page.locator('.course-card').first().click();
+  await page.locator('.ds-course-card').first().click();
   await expect(page.getByRole('tab', { name: 'Mavzular' })).toHaveAttribute(
     'aria-selected',
     'true',
@@ -34,7 +34,7 @@ test('the leaderboard lives inside the course and the menu offers the library an
   await expect.poll(() => new URL(page.url()).hash).toMatch(/^#course\/[^/]+\/ranking$/);
   await expect(page.locator('.rk-page.is-embedded')).toBeVisible();
   await expect(page.locator('.course-learning-list')).toHaveCount(0);
-  await expect(page.locator('.course-banner')).toBeVisible();
+  await expect(page.locator('.ds-course-head')).toBeVisible();
   // eski havola (#ranking) ham shu yerga olib keladi
   await page.goto('/#ranking', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.rk-page.is-embedded')).toBeVisible();
@@ -118,10 +118,7 @@ test('the administrator fills the library; premium resources open only with Prem
   await student.getByLabel('Kutubxonadan qidirish').fill('moliyaviy');
   await expect(cards).toHaveCount(1);
   await student.getByLabel('Kutubxonadan qidirish').fill('');
-  await student
-    .locator('.lib-kinds')
-    .getByRole('button', { name: /Qo‘llanma/ })
-    .click();
+  await student.getByLabel('Turi', { exact: true }).selectOption({ label: 'Qo‘llanma' });
   await expect(cards).toHaveCount(1);
 
   // administrator obuna beradi — 💎 manba ochiladi
@@ -232,7 +229,8 @@ test('a PDF book is uploaded, read inside the site and the reading shows up in t
   ).newPage();
   await as(student, 'demo-student');
   await student.goto('/#library', { waitUntil: 'domcontentloaded' });
-  await expect(student.locator('.lib-stats')).toContainText('o‘qishni boshlang');
+  // hali hech narsa o'qilmagan — statistika bo'limi ko'rinmaydi (bo'sh maslahat kartasi yo'q)
+  await expect(student.locator('.lib-stats')).toHaveCount(0);
   const card = student.locator('.lib-card').filter({ hasText: 'Sinov kitobi' });
   await expect(card).toContainText('3 bet');
   await card.click();

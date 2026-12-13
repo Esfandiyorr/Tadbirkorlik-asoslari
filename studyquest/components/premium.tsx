@@ -34,15 +34,6 @@ export type PremiumData = {
   mark?: string;
 };
 
-/** Obuna tugash sanasi — yili bilan («26.11.2027»), Toshkent vaqti: 1 yillik obunada yil muhim. */
-const untilDate = (t: number) =>
-  new Intl.DateTimeFormat('ru-RU', {
-    timeZone: 'Asia/Tashkent',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(t);
-
 /* 🏅 Ism yonidagi Premium belgisi: hamma joyda bitta holat (bosh sahifa, profil) — bir marta o'qiladi. */
 const MARK_DEFAULT = '/premium-belgi.webp';
 let myMark: { uid: string; src: string | null } | null = null;
@@ -253,108 +244,6 @@ function MarkEditor({ current, onClose }: { current: string | null; onClose: () 
   );
 }
 
-/** 💎 Obuna bo'lmaganlarga doimiy karta: «Obuna bo'ling va quyidagi xizmatlardan foydalaning» — imkoniyatlar ro'yxati,
-    bosilsa obuna oynasi ochiladi. Kompyuterda chap menyuning pastida, telefonda bosh sahifada (className bilan). */
-export function PremiumSideCard({ className = '' }: { className?: string }) {
-  const { lang, data } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const { premium } = usePremium();
-  const [offer, setOffer] = useState(false);
-  const [mine, setMine] = useState(false);
-  const role = data?.user?.role;
-  if (!data?.user || role === 'admin' || role === 'teacher' || !premium) return null;
-  // 🎚 «Obuna bo'lish» yopilgan talabaga obuna taklifi ko'rsatilmaydi (faol obuna bo'lsa — ko'rinadi)
-  if (!premium.state.active && isClosed(data.user, 'premium')) return null;
-  // 💎 obunachi: chap menyuda «Premium faol» va imkoniyatlari qayerda (bosh sahifada ko'rsatilmaydi)
-  if (premium.state.active) {
-    if (className.includes('is-home')) return null;
-    const until = premium.state.until;
-    return (
-      <>
-        <section
-          className={'premium-side is-active ' + className}
-          aria-label={L('Premium obuna', 'Premium subscription', 'Подписка Premium')}
-          onClick={() => setMine(true)}
-        >
-          <div className="premium-side-head">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/premium-belgi.webp" alt="" width={48} height={48} />
-            <div>
-              <b>{L('Premium faol', 'Premium is on', 'Premium активен')}</b>
-              {until > 0 && (
-                <small>
-                  {L(
-                    untilDate(until) + ' gacha',
-                    'until ' + untilDate(until),
-                    'до ' + untilDate(until),
-                  )}
-                </small>
-              )}
-            </div>
-          </div>
-          <Button
-            size="sm"
-            className="premium-side-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              setMine(true);
-            }}
-          >
-            {L('Imkoniyatlarim', 'My Premium perks', 'Мои возможности')}
-          </Button>
-        </section>
-        {mine && (
-          <PremiumMine
-            until={until}
-            onClose={() => setMine(false)}
-            onExtend={() => {
-              setMine(false);
-              setOffer(true);
-            }}
-          />
-        )}
-        {offer && <PremiumOffer info={premium.info} onClose={() => setOffer(false)} />}
-      </>
-    );
-  }
-  return (
-    <>
-      <section
-        className={'premium-side ' + className}
-        aria-label={L('Premium obuna', 'Premium subscription', 'Подписка Premium')}
-        onClick={() => setOffer(true)}
-      >
-        <div className="premium-side-head">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/premium-belgi.webp" alt="" width={56} height={56} />
-          <div>
-            <b>{L('Obuna bo‘ling', 'Get Premium', 'Оформите подписку')}</b>
-            <small>
-              {L(
-                'va quyidagi xizmatlardan foydalaning:',
-                'and enjoy these extras:',
-                'и пользуйтесь дополнительно:',
-              )}
-            </small>
-          </div>
-        </div>
-        <PremiumPerks compact />
-        <Button
-          size="sm"
-          className="premium-side-btn"
-          onClick={(e) => {
-            e.stopPropagation();
-            setOffer(true);
-          }}
-        >
-          {L('Obuna bo‘lish', 'Subscribe', 'Подписаться')}
-        </Button>
-      </section>
-      {offer && <PremiumOffer info={premium.info} onClose={() => setOffer(false)} />}
-    </>
-  );
-}
-
 /** «💎 Obuna bo'lish» oynasi: nimalar ochiladi, narx va qanday to'lash. */
 export function PremiumOffer({
   info,
@@ -454,12 +343,14 @@ export function PremiumCard({
   premium,
   reload,
 }: { name: string } & ReturnType<typeof usePremium>) {
-  const { lang, call, toast } = useApp();
+  const { lang, call, toast, data } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const [offer, setOffer] = useState(false);
   const [busy, setBusy] = useState('');
   if (!premium || premium.state.staff) return null;
   const st = premium.state;
+  // 🎚 «Obuna bo'lish» yopilgan talabaga taklif ko'rsatilmaydi (faol obuna bo'lsa — ko'rinadi)
+  if (!st.active && isClosed(data?.user, 'premium')) return null;
   return (
     <section className="panel profile-card premium-card" aria-labelledby="premium-card-h">
       <h2 id="premium-card-h">
@@ -524,6 +415,13 @@ export function PremiumCard({
               );
             })}
           </ul>
+          <details className="premium-mine-perks">
+            <summary>{L('Imkoniyatlarim', 'My perks', 'Мои возможности')}</summary>
+            <PremiumPerks links />
+          </details>
+          <Button variant="outline" onClick={() => setOffer(true)}>
+            💎 {L('Obunani uzaytirish', 'Extend Premium', 'Продлить подписку')}
+          </Button>
         </>
       ) : (
         <>
@@ -542,75 +440,6 @@ export function PremiumCard({
       )}
       {offer && <PremiumOffer info={premium.info} onClose={() => setOffer(false)} />}
     </section>
-  );
-}
-
-/** 💎 Obunachining imkoniyatlari: har biri qayerda ochilishi bilan (chap menyudagi «Imkoniyatlarim»). */
-function PremiumMine({
-  until,
-  onClose,
-  onExtend,
-}: {
-  until: number;
-  onClose: () => void;
-  onExtend: () => void;
-}) {
-  const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
-  return createPortal(
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section
-        className="panel premium-offer premium-mine"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="premium-mine-h"
-      >
-        <button
-          ref={closeRef}
-          type="button"
-          className="av-close"
-          aria-label={L('Yopish', 'Close', 'Закрыть')}
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="premium-mine-badge"
-          src="/premium-belgi.webp"
-          alt=""
-          width={64}
-          height={64}
-        />
-        <h2 id="premium-mine-h">
-          {L('Premium imkoniyatlaringiz', 'Your Premium perks', 'Ваши возможности Premium')}
-        </h2>
-        {until > 0 && (
-          <p className="muted">
-            {L(
-              'Obunangiz ' + untilDate(until) + ' gacha amal qiladi.',
-              'Your Premium is active until ' + untilDate(until) + '.',
-              'Подписка действует до ' + untilDate(until) + '.',
-            )}
-          </p>
-        )}
-        <PremiumPerks links onGo={onClose} />
-        <div className="premium-offer-actions">
-          <Button variant="outline" onClick={onExtend}>
-            💎 {L('Obunani uzaytirish', 'Extend Premium', 'Продлить подписку')}
-          </Button>
-          <Button onClick={onClose}>{L('Yopish', 'Close', 'Закрыть')}</Button>
-        </div>
-      </section>
-    </div>,
-    document.body,
   );
 }
 

@@ -206,23 +206,16 @@ test('Premium: a student submits payment, the administrator approves it, and the
       })
     ).ok(),
   ).toBe(true);
-  // obunasi yo'q: chap menyu pastida doimiy «Obuna bo'ling» kartasi — nimalar ochilishi bilan
+  // obunasi yo'q: Premium taklifi bitta joyda — profilda (yon menyuda reklama kartasi yo'q)
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
-  const slide = student.locator('.sidebar .premium-side');
-  await expect(slide).toContainText('Obuna bo‘ling');
-  await expect(slide).toContainText('quyidagi xizmatlardan foydalaning');
-  await expect(slide.locator('.premium-perks li')).toHaveCount(5);
-  await expect(student.locator('.premium-side.is-home')).toBeHidden();
-  await slide.getByRole('button', { name: /Obuna bo‘lish/ }).click();
-  await expect(student.getByRole('dialog')).toContainText('Profil bezagi');
-  await student.keyboard.press('Escape');
-  // profilda ham: obuna bo'lganlarga nimalar ochiladi
+  await expect(student.locator('.sidebar')).not.toContainText('Obuna');
   await student.goto('/#profile', { waitUntil: 'domcontentloaded' });
   const card = student.locator('.premium-card');
   const profileMark = student
-    .locator('.profile-hero-id')
+    .locator('.ds-profile-id')
     .getByRole('img', { name: 'Faol Premium obuna' });
   await expect(card).toContainText('Obuna bo‘lganlarga quyidagilar ochiladi');
+  await expect(card.locator('.premium-perks li')).toHaveCount(5);
   await expect(profileMark).toHaveCount(0);
   await expect(card).toContainText('Profil bezagi');
   await card.getByRole('button', { name: /Obuna bo‘lish/ }).click();
@@ -300,12 +293,12 @@ test('Premium: a student submits payment, the administrator approves it, and the
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(profileMark).toBeVisible();
   // 🏅 belgi ismdan keyin; bosib telefondan o'z rasmini qo'yadi, keyin asl belgiga qaytaradi
-  await expect(student.locator('.profile-hero-id h2')).toHaveText(/Madina/);
+  await expect(student.locator('.ds-profile-id h1')).toHaveText(/Madina/);
   expect(
-    await student.locator('.profile-hero-id h2').evaluate((h) => h.lastElementChild?.className),
+    await student.locator('.ds-profile-id h1').evaluate((h) => h.lastElementChild?.className),
   ).toContain('subscriber-mark');
   await expect(profileMark).toHaveAttribute('src', '/premium-belgi.webp');
-  await student.locator('.profile-hero-id .subscriber-mark').click();
+  await student.locator('.ds-profile-id .subscriber-mark').click();
   const editor = student.getByRole('dialog', { name: 'Premium belgingiz' });
   await editor
     .locator('input[type="file"]')
@@ -313,7 +306,7 @@ test('Premium: a student submits payment, the administrator approves it, and the
   await editor.getByRole('button', { name: 'Saqlash' }).click();
   await expect(editor).toBeHidden();
   await expect(profileMark).toHaveAttribute('src', /\/api\/site\/img\/pm-[0-9a-f]+\?v=/);
-  await student.locator('.profile-hero-id .subscriber-mark').click();
+  await student.locator('.ds-profile-id .subscriber-mark').click();
   await editor.getByRole('button', { name: 'Asl belgiga qaytarish' }).click();
   await expect(editor).toBeHidden();
   await expect(profileMark).toHaveAttribute('src', '/premium-belgi.webp');
@@ -325,28 +318,18 @@ test('Premium: a student submits payment, the administrator approves it, and the
   await student.goto('/#course/tad-asoslari/ranking', { waitUntil: 'domcontentloaded' });
   await expect(student.locator('.rk-row.me')).toHaveClass(/pm-olov/);
   await expect(student.locator('.rk-row.me .pm-chip')).toHaveText('🔥');
-  // obunachiga «Obuna bo'ling» kartasi chiqmaydi
-  await student.setViewportSize({ width: 390, height: 844 });
-  await student.goto('/#home', { waitUntil: 'domcontentloaded' });
-  const homeMark = student
-    .locator('.home-banner h1')
-    .getByRole('img', { name: 'Faol Premium obuna' });
-  await expect(homeMark).toBeInViewport();
-  await expect(student.locator('.premium-side:not(.is-active)')).toHaveCount(0);
-  // obunachiga chap menyuda «Premium faol» va «Imkoniyatlarim»: har imkoniyat qayerda ochilishi
-  await student.setViewportSize({ width: 1280, height: 860 });
-  const active = student.locator('.sidebar .premium-side.is-active');
-  await expect(active).toContainText('Premium faol');
-  await expect(active).toContainText('gacha');
-  await active.getByRole('button', { name: 'Imkoniyatlarim' }).click();
-  const perks = student.getByRole('dialog', { name: 'Premium imkoniyatlaringiz' });
+  // obunachiga profilda: muddati, «Imkoniyatlarim» (har imkoniyat qayerda ochilishi) va «Obunani uzaytirish»
+  await student.goto('/#profile', { waitUntil: 'domcontentloaded' });
+  await expect(card.locator('h2')).toContainText('gacha');
+  await expect(card).not.toContainText('Obuna bo‘lganlarga quyidagilar ochiladi');
+  await card.getByText('Imkoniyatlarim').click();
+  const perks = card.locator('.premium-mine-perks');
   await expect(perks.locator('.premium-perks.is-links li')).toHaveCount(5);
   await expect(perks).toContainText('Profil → 💎 Premium');
+  await expect(card.getByRole('button', { name: /Obunani uzaytirish/ })).toBeVisible();
   await perks.getByRole('link', { name: /Kutubxonadagi 💎/ }).click();
-  await expect(perks).toBeHidden();
   await expect.poll(() => new URL(student.url()).hash).toBe('#library');
-  await student.setViewportSize({ width: 390, height: 844 });
-  await student.goto('/#home', { waitUntil: 'domcontentloaded' });
+  await student.goto('/#profile', { waitUntil: 'domcontentloaded' });
   // ✖ noqonuniy obuna: administrator chiqarib tashlaydi — obuna yopiladi, o'zi qayta obuna bo'la olmaydi
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
@@ -357,21 +340,15 @@ test('Premium: a student submits payment, the administrator approves it, and the
   await sub.getByRole('button', { name: /Chiqarib tashlash/ }).click();
   await expect(sub).toContainText('chiqarilgan');
   await student.reload({ waitUntil: 'domcontentloaded' });
-  await expect(homeMark).toHaveCount(0);
-  await student
-    .locator('.premium-side.is-home')
-    .getByRole('button', { name: /Obuna bo‘lish/ })
-    .click();
+  await expect(profileMark).toHaveCount(0);
+  await card.getByRole('button', { name: /Obuna bo‘lish/ }).click();
   await expect(student.getByRole('dialog')).toContainText('Obunangizni administrator yopgan');
   await student.keyboard.press('Escape');
   // blokdan chiqariladi — endi chek bilan obuna bo'ladi; administrator chekni ko'radi
   await sub.getByRole('button', { name: 'Blokdan chiqarish' }).click();
   await expect(sub).toContainText('Obuna yo‘q');
   await student.reload({ waitUntil: 'domcontentloaded' });
-  await student
-    .locator('.premium-side.is-home')
-    .getByRole('button', { name: /Obuna bo‘lish/ })
-    .click();
+  await card.getByRole('button', { name: /Obuna bo‘lish/ }).click();
   const again = student.getByRole('dialog').locator('.premium-plans');
   await again.getByRole('button', { name: /To‘lov qildim/ }).click();
   await again
@@ -399,8 +376,8 @@ test('Premium: a student submits payment, the administrator approves it, and the
   for (const g of me.grants as { uid: string }[]) await premiumAct({ op: 'revoke', uid: g.uid });
   await premiumAct({ op: 'info', card: '', holder: '', how: '' });
   await student.reload({ waitUntil: 'domcontentloaded' });
-  await expect(student.locator('.hero-avatar:visible')).toBeVisible();
-  await expect(homeMark).toHaveCount(0);
+  await expect(student.locator('.ds-profile-head')).toContainText('Madina');
+  await expect(profileMark).toHaveCount(0);
   await student.context().close();
   await reset(page);
 });

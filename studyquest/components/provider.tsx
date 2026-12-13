@@ -14,6 +14,7 @@ import { firebaseAuth, freshIdToken } from '@/lib/firebase-client';
 import { legacySessionToken } from '@/lib/legacy-session';
 import { setRtSession } from '@/lib/rt-auth';
 import type { Data, Lang, Actor } from '@/lib/types';
+import { DEFAULT_SETTINGS, type SiteSettings } from '@/lib/site-settings';
 type Legacy = {
   id: string;
   name: string;
@@ -49,15 +50,19 @@ type Context = {
   holdLogin: (v: boolean) => void;
   /** demo/sinov muhiti (jonli bazalarga yozilmaydi) — mehmon uchun ham */
   demo: boolean;
+  /** 🏷 platforma brendi va bosh sahifa bo'limlari tartibi (lib/site-settings.ts) */
+  settings: SiteSettings;
 };
 const C = createContext<Context | null>(null);
 export const useApp = () => useContext(C)!;
 export function Provider({
   children,
   demoMode = false,
+  settings = DEFAULT_SETTINGS,
 }: {
   children: ReactNode;
   demoMode?: boolean;
+  settings?: SiteSettings;
 }) {
   const [data, setData] = useState<Data | null>(null),
     [lang, setLanguage] = useState<Lang>('uz'),
@@ -366,6 +371,7 @@ export function Provider({
     <C.Provider
       value={{
         demo: demoMode,
+        settings,
         data,
         lang,
         setLang,

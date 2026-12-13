@@ -11,19 +11,14 @@ import {
 import { createPortal } from 'react-dom';
 import { artSrc } from '@/lib/emoji-art';
 import {
-  BarChart3,
   Bot,
   CreditCard,
   Download,
   ExternalLink,
   Eye,
   FileCheck2,
-  Gem,
-  Globe,
-  Lightbulb,
   LockKeyhole,
   Package,
-  Palette,
   Paperclip,
   PencilLine,
   Plus,
@@ -42,7 +37,6 @@ import { navigate } from './dashboard';
 import { openBackOffice } from './backoffice';
 import { SiteVisual } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
-import { PremiumOffer } from './premium';
 import { ReceiptPick, Receipts, uploadReceipt } from './receipt';
 import { ProductBuy } from './product-buy';
 import { saveOrderFile, sendOrderFile, servicesAct } from './service-files';
@@ -80,9 +74,8 @@ import type { Lang } from '@/lib/types';
    • 📦 Buyurtmalarim: «🤖 Sun'iy intellekt yordamida tayyorlanmoqda», to'lov, yozishma, natijani yuklab olish,
      qabul qilish yoki tuzatish so'rash va baho.
    Buyurtma administratorga yozishma bo'lib keladi (Sayt boshqaruvi → Pullik xizmatlar), u natijani shu yerga yuboradi.
-   Server — lib/server/services.ts. Administrator bo'limni ishga tushirguncha (view.open = false) foydalanuvchi kirganda
-   «🚀 Tez orada ishga tushadi» oynasi chiqadi va u taklif yuboradi. */
-const IDEA_KEY = 'sq-svc-idea';
+   Server — lib/server/services.ts. Administrator bo'limni ishga tushirguncha (view.open = false) foydalanuvchi
+   qisqa «hali ishga tushmagan» xabarini ko'radi (avvalgi taklif so'rovnomasi olib tashlandi). */
 type Tab = 'order' | 'mine';
 const TABS: Tab[] = ['order', 'mine'];
 
@@ -186,13 +179,8 @@ export function Services({ sub = '' }: { sub?: string }) {
   const [view, setView] = useState<ServicesView | null>(null);
   const [error, setError] = useState('');
   const [pick, setPick] = useState<ServiceCard | null>(null);
-  // «tez orada» oynasi: null — yopiq, massiv — oldindan belgilangan yo'nalishlar
-  const [soon, setSoon] = useState<string[] | null>(null);
-  const [sent, setSent] = useState(false);
-  const [premiumOffer, setPremiumOffer] = useState(false);
   const [group, setGroup] = useState<ServiceGroup | ''>('');
   const [q, setQ] = useState('');
-  const shown = useRef(false);
   const uid = data?.user?.id;
   const load = useCallback(async () => {
     try {
@@ -217,17 +205,6 @@ export function Services({ sub = '' }: { sub?: string }) {
   const trial = !!view?.trial && (!view.signedIn || data?.user?.role === 'student');
   const balance = view?.balance ?? 0;
   const blocked = !!view?.open && !view.trial && balance < 0;
-  useEffect(() => {
-    if (!waiting || shown.current) return;
-    shown.current = true;
-    let before = false;
-    try {
-      before = !!localStorage.getItem(IDEA_KEY);
-    } catch {}
-    setSent(before);
-    // kirganda oyna chiqadi (taklif allaqachon yuborilgan bo'lsa — faqat sahifadagi tugma orqali)
-    if (!before) setSoon([]);
-  }, [waiting]);
   const go = (t: Tab) => navigate('services' + (t === 'order' ? '' : '/' + t));
   const groups = (Object.keys(SERVICE_GROUPS) as ServiceGroup[]).filter((g) =>
     view?.catalog.some((k) => k.group === g),
@@ -250,106 +227,37 @@ export function Services({ sub = '' }: { sub?: string }) {
   ];
   return (
     <>
-      <header className="page-heading svc-hero">
-        <div className="svc-hero-text">
-          <span className="eyebrow">
-            <Bot size={14} aria-hidden="true" />{' '}
-            {L('SUN’IY INTELLEKT YORDAMIDA', 'WITH THE HELP OF AI', 'С ПОМОЩЬЮ ИИ')}
-          </span>
-          <h1>{L('Pullik xizmatlar', 'Paid services', 'Платные услуги')}</h1>
+      <header className="ds-page-head svc-head">
+        <div>
+          <h1>{L('Xizmatlar', 'Services', 'Услуги')}</h1>
           <p>
             {L(
-              'Nima kerakligini yozing — taqdimot, biznes-reja, dizayn, tarjima va boshqa ishlar sun’iy intellekt yordamida tayyorlanib, shu yerga keladi.',
-              'Tell us what you need — presentations, business plans, design, translation and more are prepared with the help of AI and delivered here.',
-              'Опишите, что нужно, — презентации, бизнес-планы, дизайн, переводы и другое готовятся с помощью ИИ и приходят сюда.',
+              'Taqdimot, biznes-reja, dizayn, tarjima va boshqa ishlar — buyurtma bering, natija shu yerga keladi.',
+              'Presentations, business plans, design, translation and more — order and get the result here.',
+              'Презентации, бизнес-планы, дизайн, переводы и другое — закажите, результат придёт сюда.',
             )}
           </p>
-          <ul className="svc-hero-stats" aria-label={L('Ko‘rsatkichlar', 'Figures', 'Показатели')}>
-            <li>
-              <b>{view ? view.catalog.length : '…'}</b>
-              <span>{L('xizmat turi', 'services', 'видов услуг')}</span>
-            </li>
-            <li>
-              <b>{view ? (view.open ? view.people : view.fans) : '…'}</b>
-              <span>
-                {soonMode
-                  ? L('kishi kutmoqda', 'people waiting', 'ждут запуска')
-                  : L('kishi foydalandi', 'people used it', 'воспользовались')}
-              </span>
-            </li>
-            <li>
-              <b>{view ? view.done : '…'}</b>
-              <span>{L('bajarilgan buyurtma', 'orders done', 'выполнено заказов')}</span>
-            </li>
-          </ul>
-          <div className="page-heading-side">
-            <Button onClick={() => (waiting ? setSoon([]) : go('order'))}>
+        </div>
+        <div className="ds-actions">
+          {!waiting && (
+            <Button onClick={() => go('order')}>
               <Plus size={16} aria-hidden="true" />{' '}
               {L('Buyurtma berish', 'Place an order', 'Сделать заказ')}
             </Button>
-            {admin && (
-              <Button
-                variant="outline"
-                className="svc-hero-ghost"
-                onClick={() => {
-                  openBackOffice('services');
-                  navigate('admin');
-                }}
-              >
-                <Settings2 size={16} /> {L('Boshqarish', 'Manage', 'Управление')}
-              </Button>
-            )}
-          </div>
-        </div>
-        <div className="svc-hero-art" aria-hidden="true">
-          {['slides', 'palette', 'web', 'briefcase'].map((name) => (
-            <span key={name}>
-              <img src={artSrc(name)} alt="" />
-            </span>
-          ))}
+          )}
+          {admin && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                openBackOffice('services');
+                navigate('admin');
+              }}
+            >
+              <Settings2 size={16} /> {L('Boshqarish', 'Manage', 'Управление')}
+            </Button>
+          )}
         </div>
       </header>
-      <ul className="svc-trust" aria-label={L('Kafolatlar', 'Our promises', 'Гарантии')}>
-        {(
-          [
-            [
-              'shield',
-              L('Maxfiy', 'Private', 'Конфиденциально'),
-              L(
-                'Buyurtma va fayllarni faqat administrator ko‘radi',
-                'Only the administrator sees your order and files',
-                'Заказ и файлы видит только администратор',
-              ),
-            ],
-            [
-              'card',
-              L('To‘lov — keyin', 'Pay afterwards', 'Оплата — потом'),
-              L(
-                'Avval natijani ko‘rasiz, keyin to‘laysiz',
-                'See the result first, then pay',
-                'Сначала результат, потом оплата',
-              ),
-            ],
-            [
-              'repeat',
-              L('Tuzatish mumkin', 'Changes welcome', 'Можно доработать'),
-              L(
-                'Yoqmasa — tuzatishni so‘raysiz',
-                'Not right? Ask for changes',
-                'Не подошло — попросите правки',
-              ),
-            ],
-          ] as const
-        ).map(([art, title, text]) => (
-          <li key={art}>
-            <img src={artSrc(art)} alt="" />
-            <span>
-              <b>{title}</b>
-              <small>{text}</small>
-            </span>
-          </li>
-        ))}
-      </ul>
 
       {trial && (
         <section className="svc-soon" aria-label={L('Sinov rejimi', 'Trial mode', 'Пробный режим')}>
@@ -398,30 +306,13 @@ export function Services({ sub = '' }: { sub?: string }) {
         </section>
       )}
       {waiting && (
-        <div className="svc-soon" role="status">
-          <span className="svc-soon-icon" aria-hidden="true">
-            🚀
-          </span>
-          <div>
-            <b>{L('Tez orada ishga tushadi!', 'Launching soon!', 'Скоро запуск!')}</b>
-            <p>
-              {sent
-                ? L(
-                    'Taklifingiz administratorga yetib bordi — rahmat! Bo‘lim ishga tushganda shu yerda buyurtma bera olasiz.',
-                    'Your suggestion reached the administrator — thank you! You will be able to order here once the section opens.',
-                    'Ваше предложение получено — спасибо! Когда раздел заработает, заказывать можно будет здесь.',
-                  )
-                : L(
-                    'Tayyorgarlik ko‘ryapmiz. Sizga qaysi xizmat kerakligini yozib qoldiring.',
-                    'We are getting ready. Tell us which services you need.',
-                    'Мы готовимся. Напишите, какие услуги вам нужны.',
-                  )}
-            </p>
-          </div>
-          <Button onClick={() => setSoon([])}>
-            <Lightbulb size={16} /> {L('Taklif yuborish', 'Send a suggestion', 'Отправить идею')}
-          </Button>
-        </div>
+        <p className="ds-notice svc-soon" role="status">
+          {L(
+            'Xizmatlar hali ishga tushmagan. Ishga tushganda shu yerda buyurtma bera olasiz.',
+            'Services are not open yet. Once they open, you can order here.',
+            'Услуги ещё не открыты. Когда откроются, заказать можно будет здесь.',
+          )}
+        </p>
       )}
       {admin && view && !view.shown && (
         <p className="svc-soon is-admin svc-closed-note" role="status">
@@ -437,32 +328,13 @@ export function Services({ sub = '' }: { sub?: string }) {
         <p className="svc-soon is-admin">
           ⏸{' '}
           {L(
-            'Bo‘lim hali ishga tushmagan: foydalanuvchilar «Tez orada» oynasini ko‘radi va taklif yuboradi. Siz sinab ko‘rish uchun buyurtma bera olasiz. Ishga tushirish — «Boshqarish» tugmasi orqali.',
-            'The section is not launched: users see “Launching soon” and send suggestions. You can place test orders. Launch it via “Manage”.',
-            'Раздел ещё не запущен: пользователи видят «Скоро запуск» и отправляют идеи. Вы можете сделать тестовый заказ. Запуск — через «Управление».',
+            'Bo‘lim hali ishga tushmagan: foydalanuvchilar «hali ishga tushmagan» xabarini ko‘radi. Siz sinab ko‘rish uchun buyurtma bera olasiz. Ishga tushirish — «Boshqarish» tugmasi orqali.',
+            'The section is not launched: users see a “not open yet” note. You can place test orders. Launch it via “Manage”.',
+            'Раздел ещё не запущен: пользователи видят «ещё не открыто». Вы можете сделать тестовый заказ. Запуск — через «Управление».',
           )}
         </p>
       )}
 
-      {view?.signedIn && !admin && !trial && (
-        // 💎 Premium haqida qisqa: nimalar ochiladi
-        <div className="svc-premium">
-          <span aria-hidden="true">
-            <Gem size={18} />
-          </span>
-          <p>
-            {L(
-              'Premium obuna: profil bezagi, avatar, kutubxonadagi 💎 manbalar va ruxsat berilgan darslar videolarini yuklab olish — istalgan summada.',
-              'Premium: a profile style, an avatar, 💎 library items and video downloads — pay any amount.',
-              'Подписка: оформление профиля, аватар, 💎 материалы библиотеки и скачивание видео — любая сумма.',
-            )}
-          </p>
-          <Button size="sm" onClick={() => setPremiumOffer(true)}>
-            {L('Batafsil', 'Learn more', 'Подробнее')}
-          </Button>
-        </div>
-      )}
-      {premiumOffer && <PremiumOffer info={null} onClose={() => setPremiumOffer(false)} />}
       {view?.banned && (
         <p className="svc-soon svc-banned" role="alert">
           ⛔{' '}
@@ -608,11 +480,9 @@ export function Services({ sub = '' }: { sub?: string }) {
                   <button
                     type="button"
                     className="svc-card"
-                    disabled={blocked}
+                    disabled={blocked || waiting}
                     style={{ '--c1': k.tone[0], '--c2': k.tone[1] } as CSSProperties}
-                    onClick={() =>
-                      waiting ? setSoon([k.id]) : view.signedIn ? setPick(k) : setLogin(true)
-                    }
+                    onClick={() => (view.signedIn ? setPick(k) : setLogin(true))}
                   >
                     <span className="svc-card-top">
                       <SiteVisual
@@ -629,11 +499,6 @@ export function Services({ sub = '' }: { sub?: string }) {
                     </span>
                     <b className="svc-card-name">{tr(lang, ...k.name)}</b>
                     <span className="svc-card-text">{tr(lang, ...k.text)}</span>
-                    {waiting && (
-                      <span className="svc-card-users">
-                        <UserCount card={k} soon />
-                      </span>
-                    )}
                     {trial && (
                       <span className="svc-card-meta">
                         <em>{formatSum(TRIAL_PRICE)}</em>
@@ -641,7 +506,7 @@ export function Services({ sub = '' }: { sub?: string }) {
                     )}
                     <span className="svc-card-go">
                       {waiting
-                        ? '🚀 ' + L('Tez orada', 'Coming soon', 'Скоро')
+                        ? L('Tez orada', 'Coming soon', 'Скоро')
                         : L('Buyurtma berish', 'Order', 'Заказать') + ' →'}
                     </span>
                   </button>
@@ -686,10 +551,12 @@ export function Services({ sub = '' }: { sub?: string }) {
                   'Выберите услугу и опишите, что нужно, — заказ подготовят с помощью ИИ.',
                 )}
               </p>
-              <Button onClick={() => (waiting ? setSoon([]) : go('order'))}>
-                <Plus size={16} aria-hidden="true" />{' '}
-                {L('Buyurtma berish', 'Place an order', 'Сделать заказ')}
-              </Button>
+              {!waiting && (
+                <Button onClick={() => go('order')}>
+                  <Plus size={16} aria-hidden="true" />{' '}
+                  {L('Buyurtma berish', 'Place an order', 'Сделать заказ')}
+                </Button>
+              )}
             </div>
           ) : (
             <ul>
@@ -703,21 +570,6 @@ export function Services({ sub = '' }: { sub?: string }) {
         </section>
       )}
 
-      {soon && view && (
-        <SoonModal
-          catalog={view.catalog}
-          initial={soon}
-          signedIn={view.signedIn}
-          onClose={() => setSoon(null)}
-          onSent={(v) => {
-            setView(v);
-            setSent(true);
-            try {
-              localStorage.setItem(IDEA_KEY, String(Date.now()));
-            } catch {}
-          }}
-        />
-      )}
       {pick && (
         <OrderForm
           card={pick}
@@ -731,18 +583,6 @@ export function Services({ sub = '' }: { sub?: string }) {
         />
       )}
     </>
-  );
-}
-
-/** Kartadagi sanoq: ishga tushgach — nechta odam foydalangani, «tez orada» paytida — nechta odam kutayotgani. */
-function UserCount({ card: k, soon }: { card: ServiceCard; soon: boolean }) {
-  const { lang } = useApp();
-  const n = soon ? k.wants : k.used;
-  if (!n) return <>✨ {tr(lang, 'Birinchi bo‘ling', 'Be the first', 'Будьте первым')}</>;
-  return soon ? (
-    <>🙋 {tr(lang, `${n} kishi kutmoqda`, `${n} waiting`, `ждут: ${n}`)}</>
-  ) : (
-    <>👥 {tr(lang, `${n} kishi foydalandi`, `${n} people used it`, `воспользовались: ${n}`)}</>
   );
 }
 
@@ -896,181 +736,6 @@ export function Chat({
         </form>
       )}
     </details>
-  );
-}
-
-/* ---------- 🚀 «tez orada» oynasi: taklif yuborish ---------- */
-function SoonModal({
-  catalog,
-  initial,
-  signedIn,
-  onClose,
-  onSent,
-}: {
-  catalog: ServiceCard[];
-  initial: string[];
-  signedIn: boolean;
-  onClose: () => void;
-  onSent: (v: ServicesView) => void;
-}) {
-  const { lang, request, toast, setLogin } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const [kinds, setKinds] = useState<string[]>(initial);
-  const [text, setText] = useState('');
-  const [busy, setBusy] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
-  const ready = kinds.length > 0 || text.trim().length >= 3;
-  async function send(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      // server taklifni «Adminga xabar»ga yozadi va kartalardagi «kutmoqda» sanog'ini oshiradi
-      const r = await servicesAct<{ view: ServicesView }>(request, 'me', {
-        op: 'idea',
-        kinds,
-        text: text.trim(),
-      });
-      toast(
-        '💡 ' +
-          L(
-            'Rahmat! Taklifingiz administratorga yuborildi.',
-            'Thank you! Your suggestion was sent to the administrator.',
-            'Спасибо! Ваше предложение отправлено администратору.',
-          ),
-      );
-      onSent(r.view);
-      onClose();
-    } catch (err) {
-      toast((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return createPortal(
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <form
-        className="panel svc-form svc-soon-form"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="svc-soon-h"
-        onSubmit={(e) => void send(e)}
-      >
-        <button
-          ref={closeRef}
-          type="button"
-          className="av-close"
-          aria-label={L('Yopish', 'Close', 'Закрыть')}
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-        <span className="svc-soon-rocket" aria-hidden="true">
-          🚀
-        </span>
-        <h2 id="svc-soon-h">
-          {L(
-            'Pullik xizmatlar tez orada ishga tushadi',
-            'Paid services are launching soon',
-            'Платные услуги скоро заработают',
-          )}
-        </h2>
-        <p className="muted">
-          {L(
-            'Nima kerakligini yozasiz — ish sun’iy intellekt yordamida tayyorlanib, shu yerga keladi. Hozir fikringiz kerak: qaysi xizmatlar kerak?',
-            'Describe what you need — the work is prepared with the help of AI and delivered here. Right now we need your opinion: which services do you need?',
-            'Опишите, что нужно, — работа готовится с помощью ИИ и приходит сюда. Сейчас нам важно ваше мнение: какие услуги нужны?',
-          )}
-        </p>
-        {signedIn ? (
-          <>
-            <fieldset className="svc-soon-kinds">
-              <legend>
-                {L(
-                  'Qaysi xizmatlar kerak? (bir nechtasini tanlang)',
-                  'Which services do you need? (pick any)',
-                  'Какие услуги нужны? (можно несколько)',
-                )}
-              </legend>
-              {catalog.map((k) => {
-                const on = kinds.includes(k.id);
-                return (
-                  <button
-                    key={k.id}
-                    type="button"
-                    aria-pressed={on}
-                    className={on ? 'on' : ''}
-                    onClick={() =>
-                      setKinds(on ? kinds.filter((x) => x !== k.id) : [...kinds, k.id])
-                    }
-                  >
-                    {k.icon} {tr(lang, ...k.name)}
-                  </button>
-                );
-              })}
-            </fieldset>
-            <label>
-              {L(
-                'Taklifingiz yoki istagingiz',
-                'Your suggestion or wish',
-                'Ваше предложение или пожелание',
-              )}
-              <textarea
-                className="input"
-                rows={3}
-                maxLength={1200}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder={L(
-                  'Masalan: diplom himoyasi uchun taqdimot va narxi talabaga mos bo‘lsin',
-                  'E.g. presentations for the thesis defence at a student-friendly price',
-                  'Например: презентация к защите диплома по доступной цене',
-                )}
-              />
-            </label>
-            <div className="svc-form-actions">
-              <Button type="submit" disabled={busy || !ready}>
-                <Send size={16} />{' '}
-                {busy
-                  ? L('Yuborilmoqda…', 'Sending…', 'Отправка…')
-                  : L('Taklif yuborish', 'Send the suggestion', 'Отправить предложение')}
-              </Button>
-              <Button type="button" variant="outline" onClick={onClose}>
-                {L('Keyinroq', 'Later', 'Позже')}
-              </Button>
-            </div>
-            <small className="muted">
-              {L(
-                'Taklifingiz «Adminga xabar» orqali administratorga boradi — javobni o‘sha yerda ko‘rasiz.',
-                'Your suggestion goes to the administrator through “Message the admin” — you will see the reply there.',
-                'Предложение придёт администратору через «Написать админу» — ответ увидите там же.',
-              )}
-            </small>
-          </>
-        ) : (
-          <div className="svc-form-actions">
-            <Button
-              type="button"
-              onClick={() => {
-                onClose();
-                setLogin(true);
-              }}
-            >
-              {L('Kirib taklif yuborish', 'Sign in to send a suggestion', 'Войти и отправить идею')}
-            </Button>
-            <Button type="button" variant="outline" onClick={onClose}>
-              {L('Keyinroq', 'Later', 'Позже')}
-            </Button>
-          </div>
-        )}
-      </form>
-    </div>,
-    document.body,
   );
 }
 

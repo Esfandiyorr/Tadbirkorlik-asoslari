@@ -223,7 +223,7 @@ test('the administrator replaces today’s live quiz with a race: it is announce
   // bosh sahifadagi «Eslatmalar»da ham poyga (agar bugun bo'lsa)
   if (at.d === tashkent(Date.now()).d) {
     await s.goto('/#home', { waitUntil: 'domcontentloaded' });
-    await expect(s.locator('.home-banner')).toContainText('Jamoaviy poyga');
+    await expect(s.locator('.ds-notices')).toContainText('Jamoaviy poyga');
   }
 
   // tozalash: rejali poyga o'rniga oddiy o'yin (e'lonlarda poyga qolmasin)

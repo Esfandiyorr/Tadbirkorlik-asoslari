@@ -48,26 +48,25 @@ const FAKE_PUSH = () => {
   };
 };
 
-test('a student turns notifications on from the home page, tests them and turns them off', async ({
+test('a student turns notifications on from the bell menu, tests them and turns them off', async ({
   page,
 }) => {
   await page.addInitScript(FAKE_PUSH);
   await as(page, 'demo-student');
   await page.goto('/#home', { waitUntil: 'domcontentloaded' });
-  const invite = page.locator('.push-invite');
-  await expect(invite).toContainText('Jonli testni o‘tkazib yubormang');
-  await expect(invite).toContainText('15 daqiqa oldin');
-  await invite.getByRole('button', { name: 'Yoqish' }).click();
-  await expect(page.getByText('🔔 Yoqildi')).toBeVisible();
-  await expect(invite).toHaveCount(0);
+  // bosh sahifada taklif kartasi yo'q — bildirishnomalar qo'ng'iroqcha menyusida (va profilda) yoqiladi
+  await expect(page.locator('.push-invite')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Bildirishnomalar' }).first().click();
+  const box = page.locator('.notification-menu .push-box');
+  await expect(box).toContainText('Telefonga bildirishnoma');
+  await box.getByRole('button', { name: 'Yoqish' }).click();
+  await expect(page.getByText('🔔 Bildirishnomalar yoqildi')).toBeVisible();
 
   // ochiq kalit — brauzer obunasi shu kalit bilan qilinadi
   const key = (await (await page.request.get('/api/push?view=key')).json()).pub as string;
   expect(Buffer.from(key, 'base64url')).toHaveLength(65);
 
-  // qo'ng'iroqcha menyusi: «Bildirishnomalar yoqilgan», sinov xabari
-  await page.getByRole('button', { name: 'Bildirishnomalar' }).first().click();
-  const box = page.locator('.notification-menu .push-box');
+  // yoqilgan: «Bildirishnomalar yoqilgan», sinov xabari
   await expect(box).toContainText('Bildirishnomalar yoqilgan');
   await box.getByRole('button', { name: /Sinab ko‘rish/ }).click();
   await expect(page.getByText('📲 Sinov xabari yuborildi')).toBeVisible();

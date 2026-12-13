@@ -12,19 +12,21 @@ test('responsive dashboard, search, theme and three interface languages', async 
   page.on('pageerror', (e) => errors.push(e.message));
   await login(page.request, 'student');
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.home-banner')).toBeVisible();
+  await expect(page.locator('.ds-home-head h1')).toBeVisible();
   await page.screenshot({ path: 'tests/artifacts/student-desktop.png', fullPage: true });
-  await page.selectOption('.language-switch', 'ru');
+  const langs = page.getByRole('group', { name: 'Til / Language' });
+  await langs.getByRole('button', { name: 'RU', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.locator('.sidebar nav').first()).toContainText('Главная');
-  await page.selectOption('.language-switch', 'en');
-  await expect(page.locator('.sidebar nav')).toContainText('Courses');
+  await langs.getByRole('button', { name: 'EN', exact: true }).click();
+  await expect(page.locator('.sidebar nav').first()).toContainText('Courses');
   await page.getByRole('button', { name: 'Dark mode', exact: true }).click();
-  await expect(page.locator('html')).toHaveClass('dark');
+  await expect(page.locator('html')).toHaveClass(/(^|\s)dark(\s|$)/);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('html')).toHaveClass('dark');
+  await expect(page.locator('html')).toHaveClass(/(^|\s)dark(\s|$)/);
   await page.getByRole('button', { name: 'Dark mode', exact: true }).click();
-  await page.selectOption('.language-switch', 'uz');
+  await expect(page.locator('html')).not.toHaveClass(/(^|\s)dark(\s|$)/);
+  await langs.getByRole('button', { name: 'UZ', exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(400);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
@@ -67,10 +69,12 @@ test('course catalog contains one entrepreneurship course with 15 ordered topics
     await route.fulfill({ response, json: state });
   });
   await page.goto('/#courses', { waitUntil: 'domcontentloaded' });
-  const course = page.locator('.course-card').filter({ hasText: 'Tadbirkorlik asoslari' });
+  const course = page.locator('.ds-course-card').filter({ hasText: 'Tadbirkorlik asoslari' });
   await expect(course).toHaveCount(1);
-  await expect(page.locator('.course-card')).toHaveCount(1);
-  await expect(course.getByText('15 ta mavzu', { exact: true })).toBeVisible();
+  await expect(page.locator('.ds-course-card')).toHaveCount(1);
+  await expect(course).toContainText('15 ta mavzu');
+  // bitta amal: «Davom etish» yoki «Boshlash»
+  await expect(course.locator('.ds-course-go')).toHaveCount(1);
   await expect(page.locator('.lesson-card')).toHaveCount(0);
   await page.screenshot({ path: 'tests/artifacts/course-catalog.png', fullPage: true });
   await course.click();
@@ -78,16 +82,11 @@ test('course catalog contains one entrepreneurship course with 15 ordered topics
   await expect(page.locator('.lesson-card')).toHaveCount(15);
   await expect(page.locator('.lesson-card').nth(1).locator('h3')).toContainText('Mijoz muammosi');
   await expect(page.locator('.lesson-card').nth(9).locator('h3')).toContainText('Savdo jarayonini');
-  expect(await page.locator('.mini-cover .topic-art-number').allTextContents()).toEqual(
-    Array.from({ length: 15 }, (_, i) => String(i + 1).padStart(2, '0')),
+  expect(await page.locator('.lesson-card .ds-lesson-num').allTextContents()).toEqual(
+    Array.from({ length: 15 }, (_, i) => i + 1 + '-mavzu'),
   );
   await page.screenshot({ path: 'tests/artifacts/course-topics.png', fullPage: true });
-  await page.getByRole('button', { name: 'Bozorni o‘rganish', exact: true }).click();
-  await expect(page.locator('.lesson-card')).toHaveCount(1);
-  await expect(page.locator('.mini-cover .topic-art-number')).toHaveText('07');
-  await page.getByRole('button', { name: 'Hammasi', exact: true }).click();
-  await expect(page.locator('.lesson-card')).toHaveCount(15);
-  await page.locator('.app-main').getByRole('button', { name: 'Kurslar', exact: true }).click();
+  await page.locator('.ds-back').click();
   await expect(course).toBeVisible();
   await expect(page.locator('.lesson-card')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -608,20 +607,18 @@ test('existing academic points remain visible on the dashboard, profile and acad
     await route.fulfill({ response, json: state });
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.stats-grid .stat-card').first()).toContainText('Umumiy ball');
-  await expect(page.locator('.stats-grid .stat-card').first().locator('strong')).toHaveText(
-    '375,5',
-  );
+  await expect(page.locator('.ds-home-head h1')).toContainText('Ali');
   // Reyting endi kurs ichida: «Kurslar → fan → Reyting»
   await page.locator('.sidebar a[href="#courses"]').click();
-  await page.locator('.course-card').first().click();
+  await page.locator('.ds-course-card').first().click();
   await page.getByRole('tab', { name: 'Reyting' }).click();
   await expect(page.locator('.ranking-list')).toContainText('Ali Valiyev');
   await expect(page.locator('.ranking-list')).toContainText('375,5');
   await page.goto('/#profile', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.profile-hero-stats b').first()).toHaveText('375,5');
+  await expect(page.locator('.ds-stats').first()).toContainText('Umumiy ball');
+  await expect(page.locator('.ds-stats b').first()).toHaveText('375,5');
   // Profilda faqat asosiy ma'lumotlar: mavzular bo'yicha ballar ro'yxati yo'q.
-  await expect(page.locator('.profile-card').first()).toContainText('Shaxsiy ma’lumotlar');
+  await expect(page.locator('.ds-fold summary').first()).toContainText('Shaxsiy ma’lumotlar');
   await expect(page.getByText('Mavzular bo‘yicha ballar')).toHaveCount(0);
   await expect(page.locator('.academic-topic-card')).toHaveCount(0);
 });

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-/* 🎭 Avatarlar: top-10 talaba bosh sahifadagi kartochka yoki reytingdagi o'z qatori orqali kutubxonani ochib
+/* 🎭 Avatarlar: top-10 talaba profil rasmi yoki reytingdagi o'z qatori orqali kutubxonani ochib
    qahramon tanlaydi; band avatarni boshqa talaba ololmaydi; talaba yangi avatar taklif qiladi;
    administrator ruxsat beradi va avatarni bo'shatadi. */
 async function as(page: Page, id: string) {
@@ -13,20 +13,18 @@ async function reset(page: Page) {
   });
 }
 
-test('a top-ten student picks an avatar from the home card and sees it in the ranking', async ({
+test('a top-ten student picks an avatar from the profile picture and sees it in the ranking', async ({
   page,
 }) => {
   await reset(page);
   const originalViewport = page.viewportSize()!;
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#home', { waitUntil: 'domcontentloaded' });
-  const card = page.locator('.hero-avatar:visible');
-  // Avatar yo'q: joy bo'sh (soya ham emas) — «Avatar qo'yish»; bosilsa rasmlar ochiladi.
-  await expect(card).toContainText('Avatar qo‘yish');
-  await expect(
-    page.locator('.home-banner').getByRole('button', { name: 'Avatar qo‘yish' }),
-  ).toBeInViewport();
-  await expect(card.locator('.hero-avatar-empty')).toBeVisible();
+  await page.goto('/#profile', { waitUntil: 'domcontentloaded' });
+  const card = page.locator('.ds-profile-head').getByRole('button', { name: /Avatar/ });
+  // Avatar yo'q: profil rasmida bosh harflar — «Avatar qo'yish»; bosilsa rasmlar ochiladi.
+  await expect(card).toHaveAttribute('aria-label', 'Avatar qo‘yish');
+  await expect(card).toBeInViewport();
+  await expect(card).toContainText('ME');
   await expect(card.locator('.av-figure')).toHaveCount(0);
   await card.click();
   const dialog = page.getByRole('dialog', { name: /Avatarlar kutubxonasi/ });
@@ -46,9 +44,9 @@ test('a top-ten student picks an avatar from the home card and sees it in the ra
   await detail.getByRole('button', { name: /Shu avatarni qo‘yish/ }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('.toast')).toContainText('Mario');
-  // Avatar tanlangach kartochkada yozuv yo'q — faqat qahramon; bosilsa almashtiriladi.
+  // Avatar tanlangach profil rasmida qahramon turadi; bosilsa almashtiriladi.
   await expect(card).toHaveAttribute('aria-label', /Mario — almashtirish/);
-  await expect(card.locator('.hero-avatar-label')).toHaveCount(0);
+  await expect(card).not.toContainText('ME');
   await expect(card.locator('img')).toHaveAttribute('src', '/avatars/mario.webp');
   await expect(page.getByRole('button', { name: 'Avatar qo‘yish', exact: true })).toHaveCount(0);
 
@@ -133,15 +131,18 @@ test('the administrator chooses an avatar without a subscription and manages stu
     data: { action: 'avatarPick', input: { avatar: 'po' } },
   });
   await as(page, 'demo-admin');
-  await page.goto('/#home', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#profile', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Avatar qo‘yish', exact: true }).click();
   const library = page.getByRole('dialog', { name: /Avatarlar kutubxonasi/ });
   await library.getByRole('button', { name: /Po — tanlash/ }).click();
   await library.getByRole('button', { name: 'Shu avatarni qo‘yish' }).click();
   await expect(library).toBeHidden();
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.hero-avatar:visible img')).toHaveAttribute('src', '/avatars/po.webp');
-  await expect(page.locator('.home-banner .subscriber-mark')).toHaveCount(0);
+  await expect(page.locator('.ds-profile-head .ds-profile-avatar img')).toHaveAttribute(
+    'src',
+    '/avatars/po.webp',
+  );
+  await expect(page.locator('.ds-profile-head .subscriber-mark')).toHaveCount(0);
   // «Boshqaruv» → 🛠 Sayt boshqaruvi → «🎭 Avatarlar» kartochkasi
   await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Avatarlar' }).click();
@@ -222,9 +223,6 @@ test('places 11+ see why the avatar was freed and the ways to get one: Premium o
   await expect(ways.getByRole('button', { name: 'Sotib olish' })).toBeVisible();
   expect(sent).toEqual([{ op: 'order', note: 'Chek №123' }, { op: 'cancel' }]);
   await page.keyboard.press('Escape');
-  // bosh sahifa kartochkasida ham: avatar bo'shatildi
-  await page.goto('/#home', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.hero-avatar:visible')).toContainText('Avatar bo‘shatildi');
   // Play Market ilovasida sotib olish (tashqi to'lov) ko'rsatilmaydi
   await page.goto('/?src=play#ranking', { waitUntil: 'domcontentloaded' });
   await page.locator('.rk-mine-avatar').click();

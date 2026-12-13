@@ -11,7 +11,7 @@ test('the administrator opens a restaurant lesson and plays the subtitled video'
 }) => {
   await as(page, 'demo-admin');
   await page.goto('/#courses', { waitUntil: 'domcontentloaded' });
-  const card = page.locator('.course-card').filter({ hasText: 'Restoran xodimlari' });
+  const card = page.locator('.ds-course-card').filter({ hasText: 'Restoran xodimlari' });
   await expect(card).toBeVisible();
   await expect(card.locator('.course-paid-chip')).toHaveText('Sizga ochiq');
   await card.click();
@@ -76,7 +76,7 @@ test('everyone sees the paid course, but without permission the lessons stay clo
     await as(page, id);
     await page.goto('/#courses', { waitUntil: 'domcontentloaded' });
     await page.reload();
-    const card = page.locator('.course-card').filter({ hasText: 'Restoran xodimlari' });
+    const card = page.locator('.ds-course-card').filter({ hasText: 'Restoran xodimlari' });
     await expect(card.locator('.course-paid-chip')).toHaveText('💳 Pullik kurs');
     await card.click();
     await expect(page.locator('.course-gate.is-paid')).toContainText('Bu kurs pullik');
@@ -142,7 +142,7 @@ test('a student asks to join, the administrator approves in «Kursga ruxsat» an
   await as(page, 'demo-student');
   await page.goto('/#course/restoran', { waitUntil: 'domcontentloaded' });
   await page.reload();
-  await expect(page.locator('.course-card, .course-gate.is-paid')).toHaveCount(0);
+  await expect(page.locator('.ds-course-card, .course-gate.is-paid')).toHaveCount(0);
   await page.locator('.lesson-card').filter({ hasText: 'Kasbiy etika' }).click();
   await expect(page.locator('.native-document')).toContainText('KASBIY ETIKA VA XIZMAT SIKLI');
 

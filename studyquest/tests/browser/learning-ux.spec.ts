@@ -3,12 +3,17 @@ import { test, expect } from '@playwright/test';
 test('course progress belongs to its course and does not change saved grades', async ({ page }) => {
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   const before = await (await page.request.get('/api/platform')).json();
-  await page.goto('/#home');
-  const cards = page.locator('.dashboard-main .course-card');
-  await expect(cards.filter({ hasText: 'Tadbirkorlik asoslari' })).toContainText('186,5 / 1500');
-  await expect(cards.filter({ hasText: 'Restoran xodimlari' })).not.toContainText('186,5');
+  await page.goto('/#courses');
+  // katalog kartasi: nomi, mavzular soni, o'quvchi holati va bitta amal
+  const cards = page.locator('.ds-course-card');
+  await expect(cards.filter({ hasText: 'Tadbirkorlik asoslari' })).toContainText('15 ta mavzu');
+  await expect(
+    cards.filter({ hasText: 'Tadbirkorlik asoslari' }).locator('.ds-course-go'),
+  ).toHaveText(/Davom etish/);
   await page.goto('/#course/tad-asoslari');
-  await expect(page.locator('.course-banner')).toContainText('186,5 / 1500');
+  await expect(page.locator('.ds-course-head')).toContainText('186,5 / 1500');
+  await page.goto('/#course/restoran');
+  await expect(page.locator('.ds-course-head')).not.toContainText('186,5');
   const after = await (await page.request.get('/api/platform')).json();
   expect(after.user.academicPoints).toBe(before.user.academicPoints);
   expect(after.user.readingHistory).toEqual(before.user.readingHistory);
@@ -19,8 +24,8 @@ for (const width of [320, 390])
     await page.setViewportSize({ width, height: 844 });
     await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
     await page.goto('/#home');
-    // «Joriy mavzu» kartasi yo'q — «Kurslar» kartasi birinchi ekranda, pastki menyudan yuqorida
-    const action = page.locator('.home-sections .quick-link.is-courses');
+    // «O'qishni davom ettirish» — birinchi ekranda, pastki menyudan yuqorida
+    const action = page.locator('.ds-home-continue .ds-row').first();
     await expect(action).toBeVisible();
     const button = (await action.boundingBox())!,
       nav = (await page.locator('.bottom-nav').boundingBox())!;
@@ -32,16 +37,17 @@ for (const width of [320, 390])
     );
   });
 
-test('lesson status filters and public lesson plans work without granting course access', async ({
+test('topics are compact rows and public lesson plans work without granting course access', async ({
   page,
 }) => {
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   await page.goto('/#course/tad-asoslari');
-  await page.getByRole('button', { name: 'Tugallangan', exact: true }).click();
-  await expect(page.locator('.lesson-card')).toHaveCount(1);
-  await expect(page.locator('.lesson-card')).toContainText('Tadbirkorlik tafakkuri');
-  await page.getByRole('button', { name: 'Davom etmoqda', exact: true }).click();
-  await expect(page.locator('.lesson-card')).toHaveCount(2);
+  // asosiy fan: bitta ro'yxat, filtrlarsiz; har qatorda raqam, nom, holat va bitta amal
+  await expect(page.locator('.course-learning-list .filter-row')).toHaveCount(0);
+  const first = page.locator('.lesson-card').first();
+  await expect(first.locator('.ds-lesson-num')).toHaveText('1-mavzu');
+  await expect(first).toContainText('Tadbirkorlik tafakkuri');
+  await expect(first.locator('.lesson-link')).toHaveCount(1);
   await page.goto('/#course/restoran');
   const plan = page
     .locator('.lesson-item')
@@ -56,9 +62,9 @@ test('lesson status filters and public lesson plans work without granting course
   expect((await page.request.get('/api/platform?view=legacyLesson&lesson=r5')).status()).toBe(403);
 });
 
-/* 🏠 Bosh sahifa banneri: bugungi sana (Toshkent), ism va «🔔 Eslatmalar» — administrator yozganlari va avtomatik
-   (bugungi jonli o'yin), bir necha soniyada almashadi; «Joriy mavzu» va kursga ruxsat kartalari bosh sahifada yo'q. */
-test('the home banner shows the date, the name and the reminders the administrator controls', async ({
+/* 🏠 Bosh sahifa: salomlashish, bo'limlarga havolalar va «🔔 Eslatmalar» — administrator yozganlari va avtomatik
+   (bugungi jonli o'yin); eslatma bo'lmasa — bo'lim ko'rinmaydi; kursga ruxsat kartalari bosh sahifada yo'q. */
+test('the home page greets the student and shows the reminders the administrator controls', async ({
   page,
   browser,
 }) => {
@@ -75,26 +81,14 @@ test('the home banner shows the date, the name and the reminders the administrat
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   await page.route('**/api/platform?view=news', (route) => route.continue());
   await page.goto('/#home');
-  const banner = page.locator('.home-banner');
-  const today = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Tashkent',
-    day: 'numeric',
-  }).format(Date.now());
-  await expect(banner.locator('.hb-date')).toContainText(today + '-');
-  await expect(banner.getByRole('heading', { level: 1 })).toContainText('Madina');
-  const box = banner.locator('.hb-reminders');
-  await expect(box.getByRole('heading')).toContainText('Eslatmalar');
-  await expect(box).toContainText('Hozircha eslatma yo‘q');
-  await expect(page.locator('.home-course')).toHaveCount(0);
-  await expect(page.locator('.dashboard-main .course-gate')).toHaveCount(0);
-  // avatar tanlanmagan — banner o'ng tomonida «Avatar qo'yish»
-  await expect(banner.getByRole('button', { name: 'Avatar qo‘yish' })).toBeVisible();
-  // bitta «Kurslar» kartasi (ikkinchisi — takror edi); guruh chati olib tashlangan
-  await expect(page.locator('.home-sections .quick-link')).toHaveText([
-    /Kurslar/,
-    /O‘yinlar/,
-    /Kitoblar/,
-  ]);
+  await expect(page.locator('.ds-home-head h1')).toHaveText('Salom, Madina!');
+  const box = page.locator('.ds-notices');
+  // eslatma yo'q — bo'lim ham yo'q
+  await expect(page.locator('.ds-home-continue')).toBeVisible();
+  await expect(box).toHaveCount(0);
+  await expect(page.locator('.ds-home .course-gate')).toHaveCount(0);
+  // bo'limlarga havolalar: faqat ochiq bo'limlar (pullik xizmatlar demoda yopiq); guruh chati yo'q
+  await expect(page.locator('.ds-shortcuts a')).toHaveText([/Kurslar/, /Kutubxona/, /Arena/]);
 
   // administrator: Sayt boshqaruvi → 📢 E'lonlar → 🔔 eslatmalar (guruhga, havola bilan)
   try {
@@ -114,13 +108,13 @@ test('the home banner shows the date, the name and the reminders the administrat
     await remind({ op: 'add', t: 'FIZ-123 uchun eslatma', group: 'FIZ-123' });
 
     await page.reload();
-    await expect(box.locator('li')).toHaveCount(1);
+    await expect(box.locator('.ds-notice')).toHaveCount(1);
     await expect(box).toContainText('Ertaga 9:00 da seminar');
     await expect(box).not.toContainText('FIZ-123');
     await box.getByRole('button', { name: /Ertaga 9:00 da seminar/ }).click();
     await expect.poll(() => new URL(page.url()).hash).toBe('#courses');
 
-    // bugungi jonli test (Toshkent kuni ichida) ham eslatma — ikkalasi almashib turadi
+    // bugungi jonli test (Toshkent kuni ichida) ham eslatma — ikkalasi birga, vaqti bo'yicha
     const now = Date.now();
     const tashkentHour = Number(
       new Intl.DateTimeFormat('en-GB', {
@@ -151,19 +145,14 @@ test('the home banner shows the date, the name and the reminders the administrat
         .getByRole('button', { name: 'Tushunarli' })
         .click({ timeout: 10000 })
         .catch(() => {});
-      await expect(box.locator('li')).toHaveCount(2);
-      await expect(box.locator('.hb-count')).toHaveText('1/2');
-      const live = box.locator('li').filter({ hasText: 'Jonli test' });
+      await expect(box.locator('.ds-notice')).toHaveCount(2);
+      const live = box.locator('.ds-notice').first();
+      await expect(live).toContainText('Jonli test');
       await expect(live.locator('em')).toHaveText(/\d\d:\d\d da/);
-      // bir necha soniyada keyingisi; nuqta bilan ham tanlanadi
-      await page.mouse.move(0, 0);
-      await expect(box.locator('.hb-count')).toHaveText('2/2', { timeout: 12000 });
-      await box.getByRole('button', { name: '1-eslatma' }).click();
-      await expect(box.locator('li.is-on')).toContainText('Jonli test');
       // administrator avtomatik jonli o'yin eslatmasini o'chiradi
       await remind({ op: 'auto', live: false });
       await page.reload();
-      await expect(box.locator('li')).toHaveCount(1);
+      await expect(box.locator('.ds-notice')).toHaveCount(1);
       await expect(box).not.toContainText('Jonli test');
     }
   } finally {
@@ -174,41 +163,38 @@ test('the home banner shows the date, the name and the reminders the administrat
   }
 });
 
-/* 📱 Telefonda (va ilovada) asosiylari: pastki menyu — Asosiy, Kurslar, Kutubxona, Xizmatlar/O'yinlar, Profil;
-   bosh sahifada faqat Kurslar (va Pullik xizmatlar) kartalari; statistika va o'ng ustun yo'q. */
-test('on a phone the app shows the essentials: topics, courses and paid services', async ({
+/* 📱 Telefonda (va ilovada) asosiylari: pastki menyu — ko'pi bilan 5 ta band (lib/modules.ts), qolgani ☰ menyuda;
+   bosh sahifada bannerlar, statistika va reklama kartalari yo'q. */
+test('on a phone the app shows the essentials: home, courses, library and profile', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   await page.goto('/#home');
   const nav = page.locator('.bottom-nav a');
-  // pullik xizmatlar yopiq (demo) — o'rnida O'yinlar
-  await expect(nav).toHaveText(['Asosiy', 'Kurslar', 'Kutubxona', 'O‘yinlar', 'Profil']);
-  await expect(page.locator('.home-sections .quick-link:visible')).toHaveText([
-    /Kurslar.*15 ta mavzu/,
-  ]);
-  // obuna bo'lmagan talabaga — «Obuna bo'ling» kartasi (telefonda bosh sahifada)
-  await expect(page.locator('.premium-side.is-home')).toContainText('Obuna bo‘ling');
-  await expect(page.locator('.stats-grid')).toBeHidden();
-  await expect(page.locator('.dashboard-aside')).toBeHidden();
-  await expect(page.locator('.app-footer')).toBeHidden();
-  // birinchi ekranda: ism, eslatmalar va asosiy kartalar
-  await expect(page.locator('.home-banner .hb-reminders')).toBeInViewport();
-  await expect(page.locator('.home-sections .quick-link.is-courses')).toBeInViewport();
-  // «Kurslar» kartasi — asosiy fan mavzulari; pastki menyuda «Kurslar» belgilangan
-  await page.locator('.home-sections .quick-link.is-courses').click();
-  await expect.poll(() => new URL(page.url()).hash).toBe('#course/tad-asoslari');
+  // Grantlar hali ochilmagan, pullik xizmatlar yopiq (demo) — o'rnida Kutubxona va Arena
+  await expect(nav).toHaveText(['Asosiy', 'Kurslar', 'Kutubxona', 'Arena', 'Profil']);
+  await expect(page.locator('.premium-card')).toHaveCount(0);
+  await expect(page.locator('.ds-stats')).toHaveCount(0);
+  // birinchi ekranda: salomlashish, bo'limlar va o'qishni davom ettirish
+  await expect(page.locator('.ds-home-head h1')).toBeInViewport();
+  await expect(page.locator('.ds-shortcut.is-courses')).toBeInViewport();
+  await expect(page.locator('.ds-home-continue .ds-row').first()).toBeInViewport();
+  // «Kurslar» — katalog; pastki menyuda «Kurslar» belgilangan
+  await page.locator('.ds-shortcut.is-courses').click();
+  await expect.poll(() => new URL(page.url()).hash).toBe('#courses');
   await expect(nav.filter({ hasText: 'Kurslar' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('.course-banner .legend')).toBeHidden();
+  await page.locator('.ds-course-card').filter({ hasText: 'Tadbirkorlik asoslari' }).click();
+  await expect.poll(() => new URL(page.url()).hash).toBe('#course/tad-asoslari');
   await expect(page.locator('.lesson-card').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   // «Kutubxona» — pastki menyudan
   await nav.filter({ hasText: 'Kutubxona' }).click();
   await expect.poll(() => new URL(page.url()).hash).toBe('#library');
   await expect(nav.filter({ hasText: 'Kutubxona' })).toHaveAttribute('aria-current', 'page');
   // ☰ menyuda qolganlari ham bor
   await page.getByRole('button', { name: 'Menyu' }).click();
-  await expect(page.locator('.sidebar nav')).toContainText('Kutubxona');
-  // guruh chati yo'q — administratorga kurs ichidagi «Adminga xabar» orqali yoziladi
-  await expect(page.locator('.sidebar nav')).not.toContainText(/chat/i);
+  await expect(page.locator('.sidebar nav').first()).toContainText('Arena');
+  // guruh chati yo'q — administratorga «Adminga xabar» orqali yoziladi
+  await expect(page.locator('.sidebar')).not.toContainText(/chat/i);
 });

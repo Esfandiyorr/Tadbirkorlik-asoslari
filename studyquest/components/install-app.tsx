@@ -14,7 +14,8 @@ export function InstallApp({
   prompt: InstallPrompt | null;
   onInstalled: () => void;
 }) {
-  const { lang, toast } = useApp(),
+  const { lang, toast, settings } = useApp(),
+    brand = settings.brand,
     [installed, setInstalled] = useState(false),
     [ios, setIos] = useState(false);
   useEffect(() => {
@@ -57,10 +58,14 @@ export function InstallApp({
   }
   return (
     <section className="install-page panel">
-      <img src="/icon-192.png" width={88} height={88} alt="Unistay" />
+      <img data-brand src={brand.icon || '/icon-192.png'} width={88} height={88} alt={brand.name} />
       <span className="eyebrow">TERDU</span>
       <h1>
-        {lang === 'uz' ? 'Unistay ilovasi' : lang === 'en' ? 'Unistay app' : 'Приложение Unistay'}
+        {lang === 'uz'
+          ? `${brand.name} ilovasi`
+          : lang === 'en'
+            ? `${brand.name} app`
+            : `Приложение ${brand.name}`}
       </h1>
       <p>
         {lang === 'uz'

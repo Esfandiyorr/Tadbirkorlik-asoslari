@@ -1,19 +1,19 @@
 'use client';
-import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Mail, Megaphone, Pause, Play, Plus, Trash2, X } from 'lucide-react';
+import { Mail, Megaphone, Plus, Trash2, X } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { dueText, tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
 import type { Reminders } from '@/lib/reminders';
-import { FRESH_MS, PROMO_KIND, type PromoItem } from '@/lib/promo';
+import { PROMO_KIND, type PromoItem } from '@/lib/promo';
 import { liveNewsId } from '@/lib/live-quiz';
 import { ImagePick } from './image-pick';
 import { SitePicture, openSiteImageEditor } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
 
-/* 📢 E'lonlar oynasi (yon menyuda, har 10 soniyada almashadi) va ⚡ jonli test oynasi.
+/* 📢 E'lonlar ro'yxati (bildirishnomalar oynasida) va ⚡ jonli test oynasi.
    Matni uzun e'lon ustiga bosilsa — to'liq matn alohida oynada ochiladi.
    Ma'lumot: GET /api/platform?view=news → {news, live, now}. Jonli testni o'qituvchi asl panelda rejalashtiradi
    (Kursni boshqarish → 🔑 O'qituvchi → ⚡ Jonli test); o'yinning o'zi arenada (#/live, #/yozuv). */
@@ -52,8 +52,6 @@ type NewsData = {
 
 /** Boshlanishidan necha daqiqa oldin jonli test oynasi chiqadi (asl dvigatel: KH_GATE_MS). */
 export const GATE_MS = 20 * 60000;
-/** E'lonlar oynalari (1- va 2-oyna) shuncha vaqtda almashadi. */
-export const ROTATE_MS = 10000;
 const navigate = (view: string) => {
   // 🏁 poyga — alohida sahifa (/poyga), qolganlari — sayt ichidagi bo'lim (#…)
   if (view.startsWith('/')) location.href = view;
@@ -173,8 +171,6 @@ export const gameName = (g: LiveGame, lang: Lang) =>
       ? tr(lang, 'Jamoaviy poyga', 'Team race', 'Командная гонка')
       : tr(lang, 'Jonli test', 'Live quiz', 'Живой тест');
 
-type Slide = { key: string; node: React.ReactNode };
-
 /** Matn o'z joyiga sig'madimi (qisqartirib ko'rsatilyaptimi) — «To'liq o'qish» belgisi uchun. */
 export function useClamped<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -191,276 +187,9 @@ export function useClamped<T extends HTMLElement>() {
   return [ref, clamped] as const;
 }
 
-/** E'lonning to'liq matni — alohida oynada (Esc, «×» yoki tashqariga bosish bilan yopiladi). */
-export function NewsReader({
-  kicker,
-  title,
-  text,
-  img,
-  imageKey,
-  link,
-  cta,
-  meta,
-  tone = 'news',
-  onClose,
-}: {
-  kicker: ReactNode;
-  title?: string;
-  text?: string;
-  img?: string;
-  imageKey: string;
-  link?: string;
-  cta?: string;
-  meta?: string;
-  tone?: 'news' | 'promo';
-  onClose: () => void;
-}) {
-  const { lang } = useApp();
-  const closeRef = useRef<HTMLButtonElement>(null),
-    done = useRef(onClose);
-  done.current = onClose;
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && done.current();
-    window.addEventListener('keydown', key);
-    return () => {
-      window.removeEventListener('keydown', key);
-      before?.focus?.();
-    };
-  }, []);
-  return createPortal(
-    <div
-      className="modal-backdrop news-reader-backdrop"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <section
-        className={'panel news-reader is-' + tone}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="news-reader-h"
-      >
-        <header>
-          <span className="news-reader-kicker">{kicker}</span>
-          <button
-            ref={closeRef}
-            type="button"
-            className="av-close"
-            aria-label={tr(lang, 'Yopish', 'Close', 'Закрыть')}
-            onClick={onClose}
-          >
-            <X size={20} />
-          </button>
-        </header>
-        <SitePicture className="news-reader-img" imageKey={imageKey} original={img} />
-        <h2 id="news-reader-h">{title || tr(lang, 'E’lon', 'Announcement', 'Объявление')}</h2>
-        {text && <p className="news-reader-text">{text}</p>}
-        {meta && <small className="news-reader-meta">{meta}</small>}
-        {link && (
-          <a
-            className="news-reader-cta"
-            href={link}
-            onClick={() => !link.startsWith('http') && onClose()}
-            {...(link.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          >
-            {cta || tr(lang, 'Batafsil', 'Learn more', 'Подробнее')} →
-          </a>
-        )}
-      </section>
-    </div>,
-    document.body,
-  );
-}
-
-/** Administrator e'loni (oynadagi bitta slayd): sarlavha va matnga bosilsa — to'liq matn ochiladi. */
-function NewsSlide({ item, now, onOpen }: { item: NewsItem; now: number; onOpen: () => void }) {
-  const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const [ref, clamped] = useClamped<HTMLSpanElement>();
-  // Uzun e'londa «Batafsil» tugmasi to'liq matn oynasida (kichik oynada matnga joy qolsin).
-  const long = item.t.length > 140 || item.t.includes('\n');
-  return (
-    <div className="news-slide is-item">
-      <span className="news-kicker">
-        <i className="news-ping" aria-hidden="true" />
-        📢 {L('E’LON', 'NEWS', 'ОБЪЯВЛЕНИЕ')}
-        {now - item.at < FRESH_MS && <em className="news-new">{L('YANGI', 'NEW', 'НОВОЕ')}</em>}
-      </span>
-      <button
-        type="button"
-        className={'news-open' + (clamped ? ' is-clamped' : '')}
-        aria-haspopup="dialog"
-        onClick={onOpen}
-      >
-        <SitePicture
-          className="news-slide-img"
-          imageKey={visualPath('news', item.id)}
-          original={item.img}
-        />
-        {item.h && <b>{item.h}</b>}
-        <span className="news-text" ref={ref}>
-          {item.t}
-        </span>
-        {clamped && (
-          <span className="news-more">{L('To‘liq o‘qish', 'Read all', 'Читать полностью')} →</span>
-        )}
-      </button>
-      {item.link && !long && (
-        <a
-          className="news-cta"
-          href={item.link}
-          {...(item.link.startsWith('http')
-            ? { target: '_blank', rel: 'noopener noreferrer' }
-            : {})}
-        >
-          {L('Batafsil', 'More', 'Подробнее')} →
-        </a>
-      )}
-    </div>
-  );
-}
-
-/** Yon menyudagi doimiy e'lonlar oynasi: jonli test + administrator e'lonlari, har 10 soniyada almashadi. */
-export function NewsBox({ className = '' }: { className?: string }) {
-  const { lang, data } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+/** E'lonlar, takliflar va yaqin jonli test ro'yxati hamda shu qurilmada hali ko'rilmaganlari. */
+function useNewsInbox() {
   const { data: d, now } = useNews();
-  // ⚡ jonli test bu yerda ko'rsatilmaydi — u haqida bildirishnoma (push) va boshlanishidan oldin kichik eslatma
-  // boradi; 💎 obuna taklifi — alohida kartada (PremiumSideCard)
-  const [index, setIndex] = useState(0),
-    [hover, setHover] = useState(false),
-    [paused, setPaused] = useState(false),
-    [reading, setReading] = useState<NewsItem | null>(null);
-  const slides: Slide[] = [];
-  for (const item of d?.news || [])
-    slides.push({
-      key: item.id,
-      node: <NewsSlide item={item} now={now()} onOpen={() => setReading(item)} />,
-    });
-  // e'lon yo'q — talabaga bo'sh quti ko'rsatilmaydi (joyini obuna kartasi oladi); administrator «+» uchun ko'radi
-  const hidden = !slides.length && data?.user?.role !== 'admin';
-  if (!slides.length)
-    slides.push({
-      key: 'empty',
-      node: (
-        <div className="news-slide news-empty">
-          <span className="news-kicker">📢 {L('E’LONLAR', 'NEWS', 'ОБЪЯВЛЕНИЯ')}</span>
-          <p>
-            {L(
-              'Yangiliklar va e’lonlar shu yerda chiqadi.',
-              'News and announcements appear here.',
-              'Здесь появятся новости и объявления.',
-            )}
-          </p>
-        </div>
-      ),
-    });
-  const count = slides.length,
-    current = index % count;
-  useEffect(() => {
-    if (count < 2 || hover || paused || reading) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % count), ROTATE_MS);
-    return () => clearInterval(t);
-  }, [count, hover, paused, reading]);
-  if (hidden) return null;
-  return (
-    <section
-      className={'news-box ' + className}
-      aria-roledescription="carousel"
-      aria-label={L('E’lonlar', 'Announcements', 'Объявления')}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocus={() => setHover(true)}
-      onBlur={() => setHover(false)}
-    >
-      <div className="news-stage" key={slides[current].key}>
-        {slides[current].node}
-      </div>
-      <div className="news-foot">
-        {count > 1 && (
-          <>
-            <div
-              className="news-dots"
-              role="tablist"
-              aria-label={L('E’lonlar', 'News', 'Объявления')}
-            >
-              {slides.map((s, i) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === current}
-                  aria-label={i + 1 + ' / ' + count}
-                  className={i === current ? 'on' : ''}
-                  onClick={() => setIndex(i)}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              className="news-pause"
-              aria-label={
-                paused
-                  ? L('Davom ettirish', 'Play', 'Продолжить')
-                  : L('To‘xtatish', 'Pause', 'Пауза')
-              }
-              onClick={() => setPaused(!paused)}
-            >
-              {paused ? <Play size={12} /> : <Pause size={12} />}
-            </button>
-          </>
-        )}
-        {data?.user?.role === 'admin' && (
-          <button
-            type="button"
-            className="news-admin"
-            onClick={() => {
-              // Boshqaruv → 🛠 Sayt boshqaruvi → 📢 E'lonlar.
-              try {
-                sessionStorage.setItem('sq-staff-tab', 'site');
-                sessionStorage.setItem('sq-bo-section', 'news');
-              } catch {}
-              navigate('admin');
-            }}
-            aria-label={L('E’lon qo‘shish', 'Add news', 'Добавить объявление')}
-            title={L('E’lon qo‘shish', 'Add news', 'Добавить объявление')}
-          >
-            <Plus size={14} />
-          </button>
-        )}
-      </div>
-      {reading && (
-        <NewsReader
-          kicker={<>📢 {L('E’LON', 'NEWS', 'ОБЪЯВЛЕНИЕ')}</>}
-          title={reading.h}
-          text={reading.t}
-          imageKey={visualPath('news', reading.id)}
-          img={reading.img}
-          link={reading.link}
-          meta={
-            L('Joylangan', 'Posted', 'Опубликовано') +
-            ': ' +
-            dueText(reading.at, lang, now()).date +
-            (reading.until
-              ? ' · ' +
-                L('ko‘rinadi', 'visible until', 'до') +
-                ' ' +
-                dueText(reading.until, lang, now()).date
-              : '')
-          }
-          onClose={() => setReading(null)}
-        />
-      )}
-    </section>
-  );
-}
-
-/** Bosh sahifada e’lonlar, takliflar va yaqin jonli test uchun tugma. */
-export function NewsInbox() {
-  const { lang, data, request } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const { data: d, now } = useNews();
-  const [open, setOpen] = useState<Set<string> | null>(null);
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
   useEffect(() => {
     setSeen(new Set(localSeen()));
@@ -473,8 +202,18 @@ export function NewsInbox() {
   const news = d?.news || [],
     promo = d?.promo || [];
   const ids = [...news.map((x) => x.id), ...promo.map((x) => x.id), ...(g ? [liveNewsId(g)] : [])];
+  return { n, g, news, promo, ids, seen, unread: ids.filter((id) => !seen.has(id)).length };
+}
+/** Qo'ng'iroqchadagi belgi uchun: ko'rilmagan e'lonlar soni. */
+export const useUnreadNews = () => useNewsInbox().unread;
+
+/** Bildirishnomalar menyusidagi «E’lonlar» qatori: e’lonlar, takliflar va yaqin jonli test bitta oynada. */
+export function NewsInbox() {
+  const { lang, data, request } = useApp();
+  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const [open, setOpen] = useState<Set<string> | null>(null);
+  const { n, g, news, promo, ids, seen, unread } = useNewsInbox();
   const total = ids.length;
-  const unread = ids.filter((id) => !seen.has(id)).length;
   if (!total) return null;
 
   function show() {
@@ -495,40 +234,32 @@ export function NewsInbox() {
       }).catch(() => {});
     }
   }
+  const list = open && (
+    <NewsListPortal
+      g={g}
+      news={news}
+      promo={promo}
+      fresh={open}
+      now={n}
+      close={() => setOpen(null)}
+    />
+  );
   return (
     <>
-      <button
-        type="button"
-        className={'news-chip' + (unread ? ' has-new' : '')}
-        aria-haspopup="dialog"
-        aria-expanded={open !== null}
-        aria-label={
-          L('E’lonlar', 'Announcements', 'Объявления') +
-          ': ' +
-          total +
-          (unread ? ', ' + L('yangi', 'new', 'новых') + ': ' + unread : '')
-        }
-        onClick={show}
-      >
-        <span className="news-chip-env" aria-hidden="true">
-          <Mail size={21} />
-        </span>
-        <em className={'news-chip-count' + (unread ? ' is-new' : '')}>{unread || total}</em>
+      <button type="button" className="ds-menu-row" aria-haspopup="dialog" onClick={show}>
+        <Mail size={18} aria-hidden="true" />
+        <span>{L('E’lonlar', 'Announcements', 'Объявления')}</span>
+        <em className={unread ? 'is-new' : ''}>{unread || total}</em>
       </button>
-      {open &&
-        createPortal(
-          <NewsList
-            g={g}
-            news={news}
-            promo={promo}
-            fresh={open}
-            now={n}
-            onClose={() => setOpen(null)}
-          />,
-          document.body,
-        )}
+      {list}
     </>
   );
+}
+function NewsListPortal({
+  close,
+  ...p
+}: Omit<Parameters<typeof NewsList>[0], 'onClose'> & { close: () => void }) {
+  return createPortal(<NewsList {...p} onClose={close} />, document.body);
 }
 /** Hamma e'lonlar, takliflar (2-oyna) va yaqin jonli test — bitta oynada, to'liq matni bilan. */
 function NewsList({
@@ -925,9 +656,9 @@ export function NewsPopup() {
           </div>
           <small className="news-pop-hint">
             {L(
-              'Bu e’lon bir marta chiqadi. Boshlanishiga 20 daqiqa qolganda ekran burchagida eslatma chiqadi; o‘yin yon menyudagi e’lonlar oynasida ham turadi.',
-              'This notice pops up only once. 20 minutes before the start a reminder appears in the corner; the game also stays in the side announcements box.',
-              'Это объявление всплывает один раз. За 20 минут до старта в углу появится напоминание; игра также есть в окне объявлений в боковом меню.',
+              'Bu e’lon bir marta chiqadi. Boshlanishiga 20 daqiqa qolganda ekran burchagida eslatma chiqadi; o‘yin «E’lonlar» ro‘yxatida ham turadi.',
+              'This notice pops up only once. 20 minutes before the start a reminder appears in the corner; the game also stays in the Announcements list.',
+              'Это объявление всплывает один раз. За 20 минут до старта в углу появится напоминание; игра также есть в списке «Объявления».',
             )}
           </small>
         </section>
@@ -1015,9 +746,9 @@ export function NewsPopup() {
         <small className="news-pop-hint">
           {item.promo
             ? L(
-                'Bu taklif katta bo‘lib faqat bir marta chiqadi — keyin yon menyudagi 2-e’lon oynasida turadi.',
-                'This offer pops up only once — then it stays in the second box of the side menu.',
-                'Это предложение всплывает только один раз — затем оно остаётся во втором окне бокового меню.',
+                'Bu taklif katta bo‘lib faqat bir marta chiqadi — keyin «E’lonlar» ro‘yxatida turadi.',
+                'This offer pops up only once — then it stays in the Announcements list.',
+                'Это предложение всплывает только один раз — затем оно остаётся в списке «Объявления».',
               )
             : L(
                 '«O‘qildi» bosilgach, e’lon e’lonlar oynasida qoladi va katta bo‘lib boshqa chiqmaydi.',
@@ -1239,9 +970,9 @@ export function NewsAdmin({ openCourseControls }: { openCourseControls?: () => v
           </h2>
           <p className="muted">
             {L(
-              'E’lonlar yon menyudagi «📢 E’lonlar» oynasida chiqadi va har 10 soniyada almashadi. Matn uzun bo‘lsa, oynada qisqartirib ko‘rsatiladi — talaba e’lonni bosib to‘liq o‘qiydi. Keyingi jonli test u yerda o‘zi ko‘rinadi.',
-              'Announcements appear in the “📢 News” box in the side menu and change every 10 seconds. Long texts are shortened there — students click an announcement to read all of it. The next live quiz is shown there automatically.',
-              'Объявления показываются в окне «📢 Объявления» в боковом меню и меняются каждые 10 секунд. Длинный текст студент открывает нажатием. Ближайший живой тест показывается там автоматически.',
+              'E’lonlar talabaning «E’lonlar» ro‘yxatida (qo‘ng‘iroqcha belgisi ostida) chiqadi. Matn uzun bo‘lsa, talaba e’lonni bosib to‘liq o‘qiydi. Keyingi jonli test bosh sahifadagi eslatmalarda o‘zi ko‘rinadi.',
+              'Announcements appear in the student’s “Announcements” list (under the bell icon). Students click an announcement to read all of it. The next live quiz shows up in the home reminders automatically.',
+              'Объявления показываются в списке «Объявления» (под значком колокольчика). Длинный текст студент открывает нажатием. Ближайший живой тест показывается в напоминаниях на главной автоматически.',
             )}
           </p>
         </div>

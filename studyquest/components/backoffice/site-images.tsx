@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { visualPath } from '@/lib/site-visuals';
-import { PRODUCTS, SERVICE_KINDS, type Tri } from '@/lib/services';
+import { PRODUCTS, SERVICE_KINDS } from '@/lib/services';
 import { LIBRARY_KIND } from '@/lib/library';
 import { tr } from '@/lib/points';
 import { arenaVisuals } from '../games';
@@ -16,21 +16,6 @@ import { emojiArt } from '@/lib/emoji-art';
 type Visual = { key: string; label: string; icon?: string };
 
 export type ImageSection = 'avatars' | 'news' | 'promo' | 'library' | 'push' | 'video';
-
-const home: [string, string, Tri][] = [
-  ['courses', '📚', ['Kurslar', 'Courses', 'Курсы']],
-  ['services', '💼', ['Pullik xizmatlar', 'Paid services', 'Платные услуги']],
-  ['library', '📖', ['Kutubxona', 'Library', 'Библиотека']],
-  ['arena', '🎮', ['O‘yin maydoni', 'Game arena', 'Игровая арена']],
-  ['points', '🏅', ['Umumiy ball', 'Total points', 'Общий балл']],
-  ['reading', '📖', ['O‘qilgan mavzular', 'Topics read', 'Прочитанные темы']],
-  ['time', '⏱️', ['O‘qish vaqti', 'Reading time', 'Время чтения']],
-  ['scoring', '🎯', ['Ball beriladigan mavzular', 'Scored topics', 'Темы с баллами']],
-  ['guest-1', '📑', ['Mehmon · Mavzular', 'Guest · Topics', 'Гость · Темы']],
-  ['guest-2', '🧪', ['Mehmon · Testlar', 'Guest · Tests', 'Гость · Тесты']],
-  ['guest-3', '🏆', ['Mehmon · Reyting', 'Guest · Ranking', 'Гость · Рейтинг']],
-  ['guest-4', '🎮', ['Mehmon · O‘yinlar', 'Guest · Games', 'Гость · Игры']],
-];
 
 export function SiteImages({ openSection }: { openSection: (section: ImageSection) => void }) {
   const { data, lang } = useApp();
@@ -57,65 +42,30 @@ export function SiteImages({ openSection }: { openSection: (section: ImageSectio
       name: L('Sayt logotiplari', 'Site logos', 'Логотипы сайта'),
       items: [
         {
-          key: '/unistay-wordmark.svg',
-          label: L('Menyu · Yorug‘ rejim', 'Menu · Light mode', 'Меню · Светлая тема'),
-        },
-        {
-          key: '/unistay-wordmark-dark.svg',
-          label: L('Menyu · Tungi rejim', 'Menu · Dark mode', 'Меню · Тёмная тема'),
-        },
-        {
           key: '/unistay-logo.svg',
-          label: L('Unistay belgisi', 'Unistay logo', 'Логотип Unistay'),
+          label: L('Platforma belgisi (eski)', 'Platform mark (legacy)', 'Знак платформы (старый)'),
         },
         {
           key: '/unistay-logo.png',
-          label: L('Unistay logotipi (PNG)', 'Unistay logo (PNG)', 'Логотип Unistay (PNG)'),
+          label: L(
+            'Platforma logotipi (PNG, eski)',
+            'Platform logo (PNG, legacy)',
+            'Логотип платформы (PNG, старый)',
+          ),
         },
         { key: '/terdu-logo.png', label: L('TerDU logotipi', 'TerDU logo', 'Логотип ТермГУ') },
         { key: '/icon-192.png', label: L('Ilova rasmi', 'App picture', 'Картинка приложения') },
       ],
     },
     {
-      name: L('Bosh sahifa stikerlari', 'Home page stickers', 'Стикеры главной страницы'),
-      items: home.map(([id, icon, label]) => ({
-        key: visualPath('home', id),
-        label: tr(lang, ...label),
-        icon,
-      })),
-    },
-    {
       name: L('Kurslar va mavzular', 'Courses and topics', 'Курсы и темы'),
       items: [
-        ...(
-          [
-            [
-              'business',
-              L('Tadbirkorlik asoslari', 'Entrepreneurship', 'Предпринимательство'),
-              ['🚀', '💡', '📈', '💼'],
-            ],
-            [
-              'restaurant',
-              L('Restoran kursi', 'Restaurant course', 'Ресторанный курс'),
-              ['🤵', '🥗', '☕', '🧾'],
-            ],
-          ] satisfies [string, string, string[]][]
-        ).flatMap(([id, name, icons]) =>
-          icons.map((icon, index) => ({
-            key: visualPath('courses', id + '-' + (index + 1)),
-            label: name + ' · ' + (index + 1),
-            icon,
-          })),
-        ),
-        {
-          key: visualPath('courses', 'restaurant-logo'),
-          label: L(
-            'Restoran kursi belgisi',
-            'Restaurant course mark',
-            'Эмблема ресторанного курса',
-          ),
-          icon: '🍽️',
-        },
+        // kurs muqovasi (katalog kartasi); rasm qo'yilmasa — kurs belgisi
+        ...(data?.courses || []).map((course) => ({
+          key: visualPath('courses', course.id + '-cover'),
+          label: course.title + ' · ' + L('Muqova', 'Cover', 'Обложка'),
+          icon: '📚',
+        })),
         ...Object.entries(topicThemes).flatMap(([id, theme]) => {
           const title =
             id.toUpperCase() +

@@ -1,18 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Check,
-  Crown,
-  CreditCard,
-  Lock,
-  Plus,
-  RefreshCw,
-  Send,
-  Sparkles,
-  Trophy,
-  X,
-} from 'lucide-react';
+import { Check, Crown, CreditCard, Lock, Pencil, Send, Sparkles, Trophy, X } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { AVATAR_TOP, BUILTIN_AVATARS, type AvatarItem, type AvatarShop } from '@/lib/avatars';
@@ -118,6 +107,50 @@ export function AvatarFigure({ id, className = '' }: { id?: string | null; class
       <circle cx="32" cy="21" r="14" />
       <path d="M5 80c0-21 11.5-33 27-33s27 12 27 33z" />
     </svg>
+  );
+}
+
+/** Profil rasmi: avatar tanlangan bo'lsa — qahramon, aks holda bosh harflar. Talaba va administrator bossa
+   avatarlar kutubxonasi ochiladi (avatar qo'yish, almashtirish yoki olib tashlash). */
+export function ProfileAvatar({ initials }: { initials: string }) {
+  const { data, lang } = useApp();
+  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const role = data?.user?.role,
+    can = role === 'student' || role === 'admin';
+  const board = useAcademicBoard(can);
+  const [open, setOpen] = useState(false);
+  if (!can)
+    return (
+      <div className="ds-profile-avatar" aria-hidden="true">
+        {initials}
+      </div>
+    );
+  const id = board.loading ? null : board.avatars.me?.avatar;
+  return (
+    <>
+      <button
+        type="button"
+        className={'ds-profile-avatar is-button' + (id ? ' has-figure' : '')}
+        aria-haspopup="dialog"
+        disabled={board.loading}
+        onClick={() => setOpen(true)}
+        aria-label={
+          id
+            ? L('Avatarim', 'My avatar', 'Мой аватар') +
+              ': ' +
+              avatarName(id, lang) +
+              ' — ' +
+              L('almashtirish', 'change', 'сменить')
+            : L('Avatar qo‘yish', 'Set an avatar', 'Поставить аватар')
+        }
+      >
+        {id ? <AvatarFigure id={id} /> : initials}
+        <span className="ds-profile-avatar-edit" aria-hidden="true">
+          <Pencil size={12} strokeWidth={2.4} />
+        </span>
+      </button>
+      {open && <AvatarPicker board={board} onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
@@ -700,64 +733,5 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
       ) : null}
       {offer && <PremiumOffer info={premium?.info} onClose={() => setOffer(false)} />}
     </div>
-  );
-}
-
-/** Bosh sahifadan avatar tanlash yoki almashtirish. */
-export function HeroAvatar({
-  board,
-  compact = false,
-}: {
-  board: AcademicBoard;
-  compact?: boolean;
-}) {
-  const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const [open, setOpen] = useState(false);
-  const me = board.avatars.me,
-    id = me?.avatar;
-  return (
-    <>
-      <button
-        type="button"
-        className={'hero-avatar' + (id ? ' has' : '') + (compact ? ' is-compact' : '')}
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        aria-label={
-          id
-            ? L('Avatarim', 'My avatar', 'Мой аватар') +
-              ': ' +
-              avatarName(id, lang) +
-              ' — ' +
-              L('almashtirish', 'change', 'сменить')
-            : L('Avatar qo‘yish', 'Set an avatar', 'Поставить аватар')
-        }
-      >
-        {id ? (
-          <>
-            <span className="hero-avatar-stage">
-              <AvatarFigure id={id} />
-            </span>
-            <span className="hero-avatar-swap" aria-hidden="true">
-              <RefreshCw size={15} />
-            </span>
-          </>
-        ) : (
-          <>
-            {/* avatar hali yo'q — joy bo'sh turadi; bosilsa avatarlar rasmlari ochiladi */}
-            <span className="hero-avatar-stage hero-avatar-empty" aria-hidden="true">
-              <Plus size={34} strokeWidth={2.4} />
-            </span>
-            <span className="hero-avatar-label">
-              <b>{L('Avatar qo‘yish', 'Set an avatar', 'Поставить аватар')}</b>
-              {me?.lost && (
-                <small>{L('Avatar bo‘shatildi', 'Avatar freed', 'Аватар освобождён')}</small>
-              )}
-            </span>
-          </>
-        )}
-      </button>
-      {open && <AvatarPicker board={board} onClose={() => setOpen(false)} />}
-    </>
   );
 }

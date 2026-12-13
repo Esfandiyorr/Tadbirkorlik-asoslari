@@ -22,6 +22,7 @@ import { ExamAdmin } from './exam-admin';
 import { RemindersAdmin } from './reminders-admin';
 import { EduAdmin } from './edu-admin';
 import { DbSecurityAdmin } from './db-security-admin';
+import { BrandAdmin } from './brand-admin';
 import { startEditMode } from '../site-content';
 import { artSrc } from '@/lib/emoji-art';
 
@@ -45,7 +46,8 @@ export type BoSection =
   | 'services'
   | 'exam'
   | 'edu'
-  | 'dbSecurity';
+  | 'dbSecurity'
+  | 'brand';
 const KEY = 'sq-bo-section';
 
 export function BackOffice({
@@ -89,6 +91,16 @@ export function BackOffice({
         'Obuna, kurs, avatar va xizmat to‘lovlarini tekshiring. Chekni ko‘ring, tasdiqlang yoki rad eting.',
         'Review subscription, course, avatar and service payments. Open receipts, approve or reject.',
         'Проверяйте оплату подписок, курсов, аватаров и услуг. Просматривайте чеки, подтверждайте или отклоняйте платежи.',
+      ),
+    },
+    {
+      id: 'brand',
+      icon: '🏷',
+      title: L('Brending', 'Branding', 'Брендинг'),
+      text: L(
+        'Platforma nomi, logotip, belgi, brauzer sarlavhasi, asosiy rang va bosh sahifa bo‘limlarining tartibi. Kurs nomlari o‘zgarmaydi.',
+        'Platform name, logo, icon, browser title, accent colour and the order of home sections. Course names stay the same.',
+        'Название платформы, логотип, значок, заголовок вкладки, основной цвет и порядок разделов главной. Названия курсов не меняются.',
       ),
     },
     {
@@ -158,9 +170,9 @@ export function BackOffice({
       icon: '📢',
       title: L('E’lonlar', 'Announcements', 'Объявления'),
       text: L(
-        'Yon menyudagi e’lonlar oynasi: yangi e’lon joylash yoki o‘chirish. Bosh sahifadagi «Eslatmalar»da nima chiqishi.',
-        'The announcements box in the side menu: post or remove announcements. What the home page “Reminders” show.',
-        'Блок объявлений в боковом меню: добавить или удалить объявление. Что показывают «Напоминания» на главной.',
+        'E’lonlar ro‘yxati: yangi e’lon joylash yoki o‘chirish. Bosh sahifadagi eslatmalarda nima chiqishi.',
+        'The announcements list: post or remove announcements. What the home page reminders show.',
+        'Список объявлений: добавить или удалить объявление. Что показывают напоминания на главной.',
       ),
     },
     {
@@ -176,11 +188,11 @@ export function BackOffice({
     {
       id: 'promo',
       icon: '🛍️',
-      title: L('2-e’lon oynasi (reklama)', 'Second box (offers)', '2-е окно (реклама)'),
+      title: L('Reklama e’lonlari', 'Offers', 'Рекламные объявления'),
       text: L(
-        'Yon menyu pastidagi ikkinchi oyna: mahsulotlar, kurslar va grant dasturlari reklamasi — rasm, havola va muddat bilan.',
-        'The second box at the bottom of the side menu: ads for products, courses and grant programmes — with a picture, link and end date.',
-        'Второе окно внизу бокового меню: реклама товаров, курсов и грантов — с картинкой, ссылкой и сроком.',
+        'Mahsulotlar, kurslar va grant dasturlari reklamasi — rasm, havola va muddat bilan. «E’lonlar» ro‘yxatida chiqadi.',
+        'Ads for products, courses and grant programmes — with a picture, link and end date. Shown in the Announcements list.',
+        'Реклама товаров, курсов и грантов — с картинкой, ссылкой и сроком. Показывается в списке «Объявления».',
       ),
     },
     {
@@ -332,6 +344,14 @@ export function BackOffice({
         'Ежедневный тест и банк вопросов',
       ),
     },
+    brand: {
+      art: 'tag',
+      short: L(
+        'Nomi, logotip, rang va bosh sahifa tartibi',
+        'Name, logo, colour and home order',
+        'Название, логотип, цвет и порядок главной',
+      ),
+    },
     content: {
       art: 'palette',
       short: L(
@@ -342,11 +362,7 @@ export function BackOffice({
     },
     news: {
       art: 'megaphone',
-      short: L(
-        'Yon menyudagi e’lonlar va eslatmalar',
-        'Sidebar news and reminders',
-        'Объявления и напоминания',
-      ),
+      short: L('E’lonlar va eslatmalar', 'Sidebar news and reminders', 'Объявления и напоминания'),
     },
     push: {
       art: 'chat',
@@ -366,11 +382,7 @@ export function BackOffice({
     },
     promo: {
       art: 'tag',
-      short: L(
-        'Yon menyudagi reklama oynasi',
-        'The offers box in the sidebar',
-        'Окно предложений в меню',
-      ),
+      short: L('Reklama e’lonlari', 'Offers in the announcements list', 'Рекламные объявления'),
     },
     app: {
       art: 'web',
@@ -416,6 +428,7 @@ export function BackOffice({
     else if (section === 'video') body = <VideoAdmin />;
     else if (section === 'edu') body = <EduAdmin />;
     else if (section === 'dbSecurity') body = <DbSecurityAdmin />;
+    else if (section === 'brand') body = <BrandAdmin />;
     return (
       <section className="bo-section" aria-labelledby="bo-title" data-se-ui>
         <div className="bo-head">
@@ -466,7 +479,7 @@ export function BackOffice({
         'Text, pictures, news and notifications',
         'Тексты, картинки, объявления и уведомления',
       ),
-      ids: ['content', 'news', 'push', 'avatars'],
+      ids: ['brand', 'content', 'news', 'push', 'avatars'],
     },
     {
       id: 'tech',
@@ -604,7 +617,7 @@ export function BackOffice({
   );
 }
 
-/** Boshqa joydan (masalan, yon menyudagi e'lonlar oynasidagi «+») kerakli bo'limni ochish. */
+/** Boshqa joydan (masalan, kutubxona yoki xizmatlar sahifasidagi «Boshqarish») kerakli bo'limni ochish. */
 export function openBackOffice(section: BoSection) {
   try {
     sessionStorage.setItem(KEY, section);

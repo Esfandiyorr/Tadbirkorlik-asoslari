@@ -134,7 +134,7 @@ function Track({ view, myTeam }: { view: RaceView; myTeam?: string }) {
 }
 
 export function RaceGame() {
-  const { data, request } = useApp();
+  const { data, request, settings } = useApp();
   const role = data?.user?.role;
   const host = role === 'teacher' || role === 'admin';
   const [view, setView] = useState<RaceView | null>(null);
@@ -637,10 +637,10 @@ export function RaceGame() {
   return (
     <div className="race-page">
       <header className="race-top">
-        <a href="/" className="race-brand" aria-label="Unistay bosh sahifasi">
+        <a href="/" className="race-brand" aria-label={settings.brand.name + ' bosh sahifasi'}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/unistay-logo.svg" alt="" width={28} height={28} />
-          <span>Unistay</span>
+          <img src={settings.brand.icon || '/unistay-logo.svg'} alt="" width={28} height={28} />
+          <span>{settings.brand.name}</span>
         </a>
         <h1>Jamoaviy poyga</h1>
         {view?.status === 'run' ? (

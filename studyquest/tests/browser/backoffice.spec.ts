@@ -158,16 +158,16 @@ test('the administrator fills the question bank, schedules daily games and creat
     own.t = moved.t;
   }
 
-  // Talaba keyingi o'yinni yon menyudagi e'lonlar oynasida ko'radi (20 daqiqadan uzoq — katta oyna yo'q).
+  // Talaba keyingi o'yinni e'lonlar ro'yxatida ko'radi (20 daqiqadan uzoq — katta oyna yo'q).
   // (Faqat xesh o'zgargani uchun goto sahifani qayta yuklamaydi — reload kerak.)
   await as(page, 'demo-student');
   await page.goto('/#home', { waitUntil: 'domcontentloaded' });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  // (yon menyuda jonli test e'loni yo'q — u bosh sahifadagi ✉️ e'lonlar ro'yxatida va bildirishnomada)
-  await expect(page.locator('.sidebar-news .news-live')).toHaveCount(0);
   // tuzilgan o'yin haqida bir martalik katta e'lon chiqadi — yopiladi
   await page.getByRole('button', { name: /Tushunarli/ }).click();
-  await page.locator('.news-chip').click();
+  // e'lonlar ro'yxati — qo'ng'iroqcha menyusida
+  await page.getByRole('button', { name: 'Bildirishnomalar' }).click();
+  await page.locator('.notification-menu .ds-menu-row').click();
   const live = page.locator('.news-list-item.is-live');
   await expect(live).toContainText('Jonli test');
   await expect(live).toContainText(own.t);
@@ -320,20 +320,28 @@ test('in edit mode the administrator clicks any text or picture and everyone see
   // Sonni o'zgartirib bo'lmaydi.
   // «Sahifalar bo'ylab yurish» — oddiy bosish qaytadi.
   await bar.getByRole('button', { name: /Sahifalar bo‘ylab yurish/ }).click();
-  await page.locator('.sidebar a[href="#badges"]').click();
-  await expect.poll(() => new URL(page.url()).hash).toBe('#badges');
+  await page.locator('.sidebar a[href="#courses"]').click();
+  await expect.poll(() => new URL(page.url()).hash).toBe('#courses');
   await bar.getByRole('button', { name: /Tahrirlashga qaytish/ }).click();
-  // 🖼 Logotip.
-  const logo = page.locator('.sidebar img').first();
-  await logo.click();
+  // Platforma nomi va belgisi bu yerda o'zgarmaydi — ular «Brending» bo'limida.
+  await page.locator('.sidebar .ds-brand img').click();
+  await expect(page.locator('.toast')).toContainText('Brending');
+  await expect(page.getByRole('dialog', { name: /Rasmni almashtirish/ })).toHaveCount(0);
+  // 🖼 Kurs muqovasi.
+  const cover = page
+    .locator('.ds-course-card')
+    .filter({ hasText: 'Tadbirkorlik asoslari' })
+    .locator('[data-se-visual]');
+  await cover.click();
   const pic = page.getByRole('dialog', { name: /Rasmni almashtirish/ });
   await pic.locator('input[type="file"]').setInputFiles('tests/fixtures/white-bg.png');
   await expect(pic.getByText('Yangi rasm', { exact: true })).toBeVisible();
   await pic.getByRole('button', { name: 'Saqlash' }).click();
   await expect(pic).toBeHidden();
-  await expect(logo).toHaveAttribute('src', /^\/api\/site\/img\/i[0-9a-f]{16}\?v=/);
-  const logoSrc = (await logo.getAttribute('src'))!;
-  expect((await page.request.get(logoSrc)).headers()['content-type']).toBe('image/png');
+  const coverImg = cover.locator('img');
+  await expect(coverImg).toHaveAttribute('src', /^\/api\/site\/img\/[a-z0-9-]+\?v=/);
+  const coverSrc = (await coverImg.getAttribute('src'))!;
+  expect((await page.request.get(coverSrc)).headers()['content-type']).toBe('image/png');
   // Taqdimot ichidagi yozuv ham shu yo'l bilan o'zgaradi.
   await bar.getByRole('button', { name: /Sahifalar bo‘ylab yurish/ }).click();
   await page.goto('/#lesson/m1', { waitUntil: 'domcontentloaded' });
@@ -360,10 +368,10 @@ test('in edit mode the administrator clicks any text or picture and everyone see
   // Talaba: yangi matn va rasm, tahrirlash paneli yo'q.
   await as(page, 'demo-student');
   await page.evaluate(() => sessionStorage.setItem('sq-edit', '1'));
-  await page.goto('/#home', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#courses', { waitUntil: 'domcontentloaded' });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.locator('.sidebar a[href="#library"]')).toHaveText('Kitoblar javoni');
-  await expect(page.locator('.sidebar img').first()).toHaveAttribute('src', logoSrc);
+  await expect(coverImg).toHaveAttribute('src', coverSrc);
   await expect(page.locator('.se-bar')).toHaveCount(0);
 
   // Administrator ro'yxatdan asl holiga qaytaradi.
@@ -387,10 +395,7 @@ test('in edit mode the administrator clicks any text or picture and everyone see
     .click();
   await expect(page.locator('.bo-images li')).toHaveCount(0);
   await expect(page.locator('.sidebar a[href="#library"]')).toHaveText('Kutubxona');
-  await expect(page.locator('.sidebar img').first()).toHaveAttribute(
-    'src',
-    '/unistay-wordmark.svg',
-  );
+  await expect(page.locator('.sidebar .ds-brand img')).toHaveAttribute('src', '/icon.svg');
 });
 
 test('the administrator adds a new avatar and hides another; top students see the library change', async ({
@@ -449,16 +454,16 @@ test('the administrator adds a new avatar and hides another; top students see th
 
   // Top-10 talaba: kutubxonada yangi avatar bor, yashirilgani yo'q.
   await as(page, 'demo-student');
-  await page.goto('/#home', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#profile', { waitUntil: 'domcontentloaded' });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('.hero-avatar:visible').click();
+  await page.getByRole('button', { name: 'Avatar qo‘yish', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: /Avatarlar kutubxonasi/ });
   await expect(dialog.locator('.av-card')).toHaveCount(10);
   await expect(dialog).not.toContainText('Sonik');
   await dialog.getByRole('button', { name: /Termiz Burguti — tanlash/ }).click();
   await dialog.getByRole('button', { name: /Shu avatarni qo‘yish/ }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator('.hero-avatar:visible img')).toHaveAttribute(
+  await expect(page.locator('.ds-profile-head .ds-profile-avatar img')).toHaveAttribute(
     'src',
     /^\/api\/site\/img\/av-c/,
   );
@@ -467,7 +472,7 @@ test('the administrator adds a new avatar and hides another; top students see th
   });
 });
 
-test('catalog pictures and home stickers can be changed in the shared image editor', async ({
+test('catalog pictures and course covers can be changed in the shared image editor', async ({
   page,
   browser,
 }) => {
@@ -485,7 +490,8 @@ test('catalog pictures and home stickers can be changed in the shared image edit
     const directory = page.getByRole('region', { name: 'Rasmlar va stikerlar' });
     const picker = directory.getByRole('combobox');
     const editor = page.getByRole('dialog', { name: /Rasmni almashtirish/ });
-    for (const key of ['/visuals/services/taqdimot', '/visuals/home/courses']) {
+    const coverKey = '/visuals/courses/tad-asoslari-cover';
+    for (const key of ['/visuals/services/taqdimot', coverKey]) {
       await picker.selectOption(key);
       await directory.getByRole('button', { name: 'Rasmni almashtirish' }).click();
       await editor.locator('input[type=file]').setInputFiles('tests/fixtures/white-bg.png');
@@ -496,8 +502,8 @@ test('catalog pictures and home stickers can be changed in the shared image edit
 
     const student = await context.newPage();
     await as(student, 'demo-student');
-    await student.goto('/#home', { waitUntil: 'domcontentloaded' });
-    await expect(student.locator('.quick-link.is-courses img')).toHaveAttribute(
+    await student.goto('/#courses', { waitUntil: 'domcontentloaded' });
+    await expect(student.locator(`[data-se-visual="${coverKey}"] img`)).toHaveAttribute(
       'src',
       /\/api\/site\/img\//,
     );
@@ -526,6 +532,13 @@ test('catalog pictures and home stickers can be changed in the shared image edit
     await expect(artwork.locator('img')).toHaveAttribute('src', '/art/barchart.svg');
     await expect(artwork).toHaveAttribute('data-se-fallback', '📊');
   } finally {
+    // muqova asl holiga qaytadi (boshqa sinovlar uchun)
+    await page.request.post('/api/platform', {
+      data: {
+        action: 'siteText',
+        input: { op: 'removeImage', o: '/visuals/courses/tad-asoslari-cover' },
+      },
+    });
     await context.close();
     await call({ op: 'launch', open: false });
     await call({ op: 'show', shown: false });

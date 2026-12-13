@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, BellOff, BellRing, X } from 'lucide-react';
+import { Bell, BellOff, BellRing } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { tr } from '@/lib/points';
@@ -238,89 +238,5 @@ export function PushToggle({ compact = false }: { compact?: boolean }) {
         )}
       </div>
     </div>
-  );
-}
-
-/** Bosh sahifada bir martalik taklif: bildirishnoma hali yoqilmagan talabaga (yopilsa — 14 kun chiqmaydi). */
-export function PushInvite() {
-  const { lang, toast, data } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const { state, busy, enable, signedIn } = usePush();
-  const [hidden, setHidden] = useState(true);
-  useEffect(() => {
-    try {
-      setHidden(Date.now() < Number(localStorage.getItem('sq-push-later') || 0));
-    } catch {
-      setHidden(false);
-    }
-  }, []);
-  // 🎚 jonli o'yinlar yopilgan talabaga «Jonli testni o'tkazib yubormang» taklifi kerak emas
-  const student =
-    data?.user?.role === 'student' &&
-    data.user.learnerType !== 'independent' &&
-    !data.user.closed?.includes('live');
-  if (!signedIn || !student || hidden || (state !== 'off' && state !== 'ios')) return null;
-  const later = () => {
-    try {
-      localStorage.setItem('sq-push-later', String(Date.now() + 14 * 86400000));
-    } catch {}
-    setHidden(true);
-  };
-  return (
-    <section
-      className="push-invite panel"
-      role="region"
-      aria-label={L('Bildirishnomalar', 'Notifications', 'Уведомления')}
-    >
-      <span className="push-invite-ic" aria-hidden="true">
-        🔔
-      </span>
-      <div>
-        <b>
-          {L(
-            'Jonli testni o‘tkazib yubormang',
-            'Don’t miss the live quiz',
-            'Не пропустите живой тест',
-          )}
-        </b>
-        <p>
-          {state === 'ios'
-            ? L(
-                'iPhone’da bildirishnoma olish uchun: Safari → «Ulashish» → «Bosh ekranga qo‘shish», keyin ilovani bosh ekrandan oching.',
-                'To get notifications on iPhone: Safari → “Share” → “Add to Home Screen”, then open the app from the home screen.',
-                'Чтобы получать уведомления на iPhone: Safari → «Поделиться» → «На экран „Домой“», затем откройте приложение.',
-              )
-            : L(
-                'Boshlanishidan 15 daqiqa oldin telefoningizga xabar keladi — sayt yopiq bo‘lsa ham.',
-                'Your phone is notified 15 minutes before it starts — even when the site is closed.',
-                'За 15 минут до начала придёт уведомление — даже если сайт закрыт.',
-              )}
-        </p>
-      </div>
-      <div className="push-invite-actions">
-        {state === 'off' && (
-          <Button
-            size="sm"
-            disabled={busy}
-            onClick={() =>
-              enable()
-                .then((ok) => ok && toast('🔔 ' + L('Yoqildi', 'Turned on', 'Включено')))
-                .catch((e) => toast((e as Error).message))
-            }
-          >
-            <Bell size={15} /> {L('Yoqish', 'Turn on', 'Включить')}
-          </Button>
-        )}
-        <button
-          type="button"
-          className="push-invite-x"
-          onClick={later}
-          aria-label={L('Keyinroq', 'Later', 'Позже')}
-          title={L('Keyinroq', 'Later', 'Позже')}
-        >
-          <X size={16} />
-        </button>
-      </div>
-    </section>
   );
 }

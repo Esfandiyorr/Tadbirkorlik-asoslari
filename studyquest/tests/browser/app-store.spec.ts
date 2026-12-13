@@ -72,6 +72,9 @@ test('a student asks to delete the account from the profile and the administrato
 }) => {
   await as(page, 'demo-student');
   await page.goto('/#profile', { waitUntil: 'domcontentloaded' });
+  // hisob sozlamalari profilda yig'ilgan bo'limda turadi
+  const account = page.locator('summary', { hasText: 'Hisob va xavfsizlik' });
+  await account.click();
   const card = page.locator('.account-delete');
   await card.getByRole('button', { name: 'Hisobni o‘chirish' }).click();
   const ask = card.getByRole('button', { name: 'O‘chirishni so‘rash' });
@@ -103,6 +106,7 @@ test('a student asks to delete the account from the profile and the administrato
 
   // talaba yana so'raydi va o'zi bekor qiladi
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await account.click();
   await card.getByRole('button', { name: 'Hisobni o‘chirish' }).click();
   await card.getByLabel(/Tushundim/).check();
   await card.getByRole('button', { name: 'O‘chirishni so‘rash' }).click();
@@ -111,7 +115,8 @@ test('a student asks to delete the account from the profile and the administrato
   // administratorning o'zida bu bo'lim yo'q
   await as(page, 'demo-admin');
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.ds-profile-head')).toContainText('Administrator');
+  await account.click();
   await expect(page.locator('.profile-card').first()).toBeVisible();
-  await expect(page.locator('.profile-hero')).toContainText('Administrator');
   await expect(page.locator('.account-delete')).toHaveCount(0);
 });
