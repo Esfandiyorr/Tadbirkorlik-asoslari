@@ -27,6 +27,8 @@ Older stylesheets (`globals.css`, `platform.css`, `unistay-ui.css`, `refresh.css
 style the inner screens. Their hard-coded violet/indigo colours were mapped to the accent scale
 (`--acc-50 … --acc-950`, derived from the brand colour), and the rules of removed screens were
 deleted (about 3,000 lines). `app/motion.css` (decorative animations) was removed.
+The page-change animation was removed too; the shell still opens each route afresh (a keyed
+wrapper in `components/shell.tsx`), so a page such as Services reloads its data when reopened.
 
 ## Modules and navigation
 
@@ -57,7 +59,8 @@ essentials: picture (top-10 avatar), name, group, points, Premium and activity.
 ## Home page
 
 `components/home.tsx`. Signed-in users see a greeting («Salom, Ism!»), module shortcuts, up to
-three reminders, and sections with at most three items each and a «Barchasini ko‘rish» link:
+three reminders (automatic plans such as today’s topic or a live quiz never push out reminders
+written by a teacher or administrator), and sections with at most three items each and a «Barchasini ko‘rish» link:
 continue studying, current applications and orders (course access requests, active service
 orders), reading (library books in progress), popular services, arena (current game). Sections
 without data are not rendered. Guests see a short introduction, sign-in buttons, shortcuts and
