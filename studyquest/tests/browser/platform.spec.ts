@@ -660,7 +660,9 @@ test('quota fallback preserves academic points and opens original slides without
   await expect(
     page.locator('[role="status"]').filter({ hasText: 'kvotasi tugagan' }),
   ).toBeVisible();
-  await expect(page.locator('.stat-card').filter({ hasText: 'Umumiy ball' })).toContainText(
+  // umumiy ball profilda ko'rinadi (bosh sahifada statistika yo'q)
+  await page.goto('/#profile');
+  await expect(page.locator('.ds-stats div').filter({ hasText: 'Umumiy ball' })).toContainText(
     '375,5',
   );
   await page.goto('/#course/tad-asoslari');
