@@ -83,7 +83,7 @@ test('everyone sees the paid course, but without permission the lessons stay clo
     await expect(page.locator('.lesson-card')).toHaveCount(12);
     // tayyor dars — qulf bilan; bosilsa dars emas, «Kurs pullik» oynasi
     const lesson = page.locator('.lesson-card').filter({ hasText: 'Kasbiy etika' });
-    await expect(lesson).toContainText('💳 Pullik kurs');
+    await expect(lesson.locator('.lesson-link')).toHaveText('Pullik kurs');
     await lesson.click();
     await expect(page).toHaveURL(/#lesson\/r1$/);
     await expect(page.locator('.course-gate-page .course-gate.is-paid')).toBeVisible();

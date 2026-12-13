@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   House,
   BookOpen,
@@ -99,7 +99,7 @@ function viewFeature(view: string): Feature | null {
 function FeatureClosed({ f, lang }: { f: Feature; lang: Lang }) {
   const i = FEATURE_INFO[f];
   return (
-    <section className="ds-empty" role="status">
+    <section className="ds-empty feature-closed" role="status">
       <h1>{tr(lang, i.uz, i.en, i.ru)}</h1>
       <p>{tr(lang, CLOSED_TEXT.uz, CLOSED_TEXT.en, CLOSED_TEXT.ru)}</p>
       <Button asChild>
@@ -492,7 +492,11 @@ export function StudyQuest() {
             <button onClick={refresh}>↻</button>
           </div>
         )}
-        <main className="app-main ds-main">{content}</main>
+        <main className="app-main ds-main">
+          {/* har bir sahifa (masalan, #services → #services/mine) yangidan ochiladi va ma'lumotini qayta oladi;
+              kutubxona ichida (kitob haqida, o'qish) sahifa qayta yuklanmaydi */}
+          <Fragment key={mainView === 'library' ? 'library' : view}>{content}</Fragment>
+        </main>
       </div>
       {/* 📱 Pastki menyu — ko'pi bilan 5 ta band (lib/modules.ts) */}
       <nav className="bottom-nav ds-bottom-nav" aria-label={t(lang, 'menu')}>

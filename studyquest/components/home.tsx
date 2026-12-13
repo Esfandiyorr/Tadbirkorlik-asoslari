@@ -208,7 +208,7 @@ function LearnerHome({ services }: { services: boolean }) {
   const { data: news, now } = useNews();
   const n = now();
   const main = d.courses.find((c) => !c.extra) || d.courses[0];
-  const reminders = homeReminders(
+  const allReminders = homeReminders(
     d,
     sortedLessons(d),
     news?.live || null,
@@ -216,7 +216,15 @@ function LearnerHome({ services }: { services: boolean }) {
     lang,
     open,
     n,
-  ).slice(0, PER_SECTION);
+  );
+  // ko'pi bilan 3 ta: avtomatik rejalar (bugungi mavzu, jonli test) o'qituvchi yozgan eslatmalarni siqib chiqarmaydi
+  const notes = allReminders.filter((r) => r.kind === 'note');
+  const reminders = [
+    ...allReminders
+      .filter((r) => r.kind !== 'note')
+      .slice(0, Math.max(1, PER_SECTION - notes.length)),
+    ...notes,
+  ].slice(0, PER_SECTION);
 
   const sections: Partial<Record<HomeSectionId, ReactNode>> = {};
 

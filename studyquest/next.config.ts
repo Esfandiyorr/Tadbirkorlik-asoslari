@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 const config: NextConfig = {
   poweredByHeader: false,
+  // faqat ishlab chiqishda: Next.js «N» tugmasi yon menyu pastidagi til tugmalarini to'sib qo'yadi (xatolar baribir ko'rsatiladi)
+  devIndicators: false,
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   turbopack: { root: process.cwd() },
   async headers() {

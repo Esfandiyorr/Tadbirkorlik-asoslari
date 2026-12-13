@@ -209,7 +209,7 @@ test('a personal reminder from the student card reaches only that student, never
     ]);
     expect(JSON.stringify(mine.reminders)).not.toContain('users');
     await student.goto('/#home', { waitUntil: 'domcontentloaded' });
-    const box = student.locator('.hb-reminders');
+    const box = student.locator('.ds-notices');
     await expect(box).toContainText('referatingizni yuboring');
     await expect(box).toContainText('nazorat ishi');
     await student.context().close();
