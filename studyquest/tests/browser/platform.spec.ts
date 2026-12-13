@@ -258,7 +258,7 @@ test('teacher editing, upload validation and administrator controls are real ser
     },
   });
   expect(upload.status()).toBe(400);
-  await page.selectOption('.demo-banner select', 'admin');
+  await page.getByLabel('Demo rol').selectOption('admin');
   await expect(page.locator('.sidebar a[href="#admin"]')).toBeVisible();
   await page.locator('.sidebar a[href="#admin"]').click();
   await expect(page.locator('h1')).toHaveText('Administrator paneli');
