@@ -384,12 +384,10 @@ test('on phones the announcements list opens under the bell and fits the screen'
   });
 
   const phone = await newPage(browser, 'demo-student', { width: 390, height: 844 });
-  // grant taklifi bir marta katta oynada — yopiladi
-  const big = phone.getByRole('dialog', { name: 'Yoshlar grant dasturi' });
-  await big.getByRole('button', { name: 'Yopish' }).click();
+  // ikkalasi ham katta oynasiz — qo'ng'iroqchada belgi va «2» (yangi)
   await expect(phone.locator('.ds-bell .ds-dot')).toBeVisible();
   await phone.getByRole('button', { name: 'Bildirishnomalar' }).click();
-  await expect(phone.locator('.notification-menu .ds-menu-row em')).toHaveText(/^[12]$/);
+  await expect(phone.locator('.notification-menu .ds-menu-row em.is-new')).toHaveText('2');
   const list = await openInbox(phone);
   await expect(list).toContainText('dushanba 9:00 da 321-xonaga keling');
   await expect(list.locator('.news-list-item.is-promo')).toContainText('Yoshlar grant dasturi');
