@@ -39,6 +39,8 @@ test('responsive dashboard, search, theme and three interface languages', async 
   ).toBeLessThanOrEqual(1);
   await page.screenshot({ path: 'tests/artifacts/student-mobile.png', fullPage: true });
   // Qidiruv natijalari sahifa almashmasdan, ochiladigan ro'yxatda chiqadi.
+  // telefonda qidiruv sarlavhadagi tugma bilan ochiladi
+  await page.locator('.ds-search-toggle').click();
   await page.locator('.search-box input').fill('Mijoz');
   const options = page.locator('.search-results [role="option"]');
   await expect(options.first()).toBeVisible();

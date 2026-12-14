@@ -123,7 +123,7 @@ test('home cards stay inside a phone screen with enlarged text and long unbroken
       ).newPage();
       await page.request.post('/api/auth/demo', { data: { id } });
       await page.goto('/#home');
-      await expect(page.locator('.dashboard-main')).toBeVisible();
+      await expect(page.locator('.ds-home')).toBeVisible();
       await expect(page.locator('.skeleton')).toHaveCount(0);
       const result = await page.evaluate(() => {
         // Android'dagi «shrift o‘lchami» sozlamasiga o‘xshab barcha yozuvlar 1,3 marta kattalashtiriladi,
@@ -131,11 +131,11 @@ test('home cards stay inside a phone screen with enlarged text and long unbroken
         const all = [...document.querySelectorAll<HTMLElement>('.app-main *')];
         const sizes = all.map((e) => parseFloat(getComputedStyle(e).fontSize));
         all.forEach((e, i) => (e.style.fontSize = sizes[i] * 1.3 + 'px'));
-        const walker = document.createTreeWalker(document.querySelector('.dashboard-grid')!, 4);
+        const walker = document.createTreeWalker(document.querySelector('.ds-home')!, 4);
         for (let n = walker.nextNode(); n; n = walker.nextNode())
           if ((n.nodeValue || '').trim().length > 2)
             n.nodeValue += 'Mahsulotnikamxarajatbilansinash';
-        const main = document.querySelector('.dashboard-main')!.getBoundingClientRect();
+        const main = document.querySelector('.ds-home')!.getBoundingClientRect();
         const nav = document.querySelector('.bottom-nav')!.getBoundingClientRect();
         return {
           page: document.documentElement.scrollWidth,

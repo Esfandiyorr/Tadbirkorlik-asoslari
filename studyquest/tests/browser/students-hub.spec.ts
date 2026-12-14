@@ -5,6 +5,13 @@ const as = (page: Page, id: string) => page.request.post('/api/auth/demo', { dat
 const limits = (page: Page, input: Record<string, unknown>) =>
   page.request.post('/api/platform', { data: { action: 'studentLimits', input } });
 
+// sinov yarim yo'lda yiqilsa ham keyingi sinovlarga «faqat o'qish» cheklovi qolib ketmasin
+test.afterEach(async ({ page }) => {
+  await as(page, 'demo-admin');
+  await limits(page, { op: 'clear', scope: 'g', key: 'AP-223' });
+  await limits(page, { op: 'clear', scope: 'u', key: 'demo-student' });
+});
+
 test('a group gets “reading only”: the student keeps only the presentations, without points', async ({
   page,
   browser,
@@ -78,7 +85,7 @@ test('a group gets “reading only”: the student keeps only the presentations,
   await expect(page.locator('.toast')).toContainText('Talaba bo‘limlari saqlandi');
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
   await student.reload({ waitUntil: 'domcontentloaded' });
-  await expect(nav).toContainText('O‘yin maydoni');
+  await expect(nav).toContainText('Arena');
   await expect(nav).not.toContainText('Kutubxona');
 
   // asl holatga

@@ -589,6 +589,8 @@
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+  /* katta shrift (telefon sozlamasi) va bo'sh joysiz uzun so'zlar ekrandan chiqmasin */
+  overflow-wrap: break-word;
 }
 .ds-page-head h1,
 .ds-home-head h1 {
@@ -625,14 +627,17 @@
 }
 .ds-section-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
 }
 .ds-section-title {
   margin: 0;
+  min-width: 0;
   font-size: 16px;
   font-weight: 650;
+  overflow-wrap: anywhere;
 }
 .ds-more {
   display: inline-flex;
@@ -641,7 +646,8 @@
   color: var(--accent-text);
   font-size: 13.5px;
   font-weight: 600;
-  white-space: nowrap;
+  /* katta shrift yoki uzun so'z bo'lsa — keyingi qatorga o'tadi, ekrandan chiqmaydi */
+  overflow-wrap: anywhere;
 }
 .ds-more:hover {
   text-decoration: underline;
