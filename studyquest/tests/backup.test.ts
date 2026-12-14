@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { gunzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -24,13 +25,16 @@ vi.mock('@vercel/blob', () => ({
   },
 }));
 
+import type { UserRecord } from 'firebase-admin/auth';
 import {
+  authAccount,
   backupKey,
   backupName,
   collectBackup,
   cronAllowed,
   openBackup,
   plain,
+  readAccounts,
   runBackup,
   sealBackup,
 } from '../lib/server/backup';
@@ -78,6 +82,75 @@ describe('backups', () => {
       expect.arrayContaining(['users', 'courses', 'progress']),
     );
     expect(backupName(Date.UTC(2026, 11, 11, 20, 0))).toBe('unistay-zaxira-2026-12-12.json.gz');
+    expect(f.auth).toEqual([]);
+  });
+
+  it('keeps who each sign-in account is, page by page, without password hashes', async () => {
+    const user = (n: number) =>
+      ({
+        uid: 'u' + n,
+        email: n === 1 ? 'teacher@example.com' : undefined,
+        emailVerified: n === 1,
+        displayName: 'User ' + n,
+        disabled: false,
+        passwordHash: 'secret-hash',
+        passwordSalt: 'salt',
+        customClaims: n === 1 ? { admin: true } : {},
+        metadata: { creationTime: 'Mon, 01 Dec 2025 10:00:00 GMT', lastSignInTime: undefined },
+        providerData: [{ providerId: 'google.com', uid: 'g' + n, email: 'teacher@example.com' }],
+      }) as unknown as UserRecord;
+    const pages: Record<string, { users: UserRecord[]; pageToken?: string }> = {
+      first: { users: [user(1), user(2)], pageToken: 'p2' },
+      p2: { users: [user(3)] },
+    };
+    const asked: (string | undefined)[] = [];
+    const accounts = await readAccounts(async (max, next) => {
+      expect(max).toBe(1000);
+      asked.push(next);
+      return pages[next || 'first'];
+    });
+    expect(asked).toEqual([undefined, 'p2']);
+    expect(accounts.map((a) => a.uid)).toEqual(['u1', 'u2', 'u3']);
+    expect(accounts[0]).toEqual({
+      uid: 'u1',
+      email: 'teacher@example.com',
+      emailVerified: true,
+      displayName: 'User 1',
+      providers: [{ providerId: 'google.com', uid: 'g1', email: 'teacher@example.com' }],
+      created: Date.UTC(2025, 11, 1, 10),
+      claims: { admin: true },
+    });
+    expect(JSON.stringify(accounts)).not.toMatch(/secret-hash|salt/);
+    expect(authAccount(user(2))).not.toHaveProperty('claims');
+  });
+
+  it('checks a backup offline and splits a big database into small writes', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'usb-'));
+    const src = path.join(dir, 'b.json.gz');
+    const big = 'x'.repeat(4000);
+    writeFileSync(
+      src,
+      gzipSync(
+        JSON.stringify({
+          version: 1,
+          at: Date.UTC(2026, 11, 14),
+          source: 'firebase',
+          rtdb: {
+            site: { libfile: { b1: { 0: big, 1: big, 2: big } }, news: { n1: 'a' } },
+            students: { s1: { name: 'Ali' } },
+          },
+          firestore: { users: { u1: { name: 'Ali' } }, courses: {} },
+          auth: [{ uid: 'u1', providers: [] }],
+        }),
+      ),
+    );
+    const out = execFileSync('node', ['scripts/backup-restore.mjs', src, '--check'], {
+      env: { ...process.env, BACKUP_WRITE_LIMIT: '5000' },
+    }).toString();
+    expect(out).toMatch(/site, students/);
+    expect(out).toMatch(/5 ta yozuvda tiklanadi/); // 3 ta PDF bo'lagi + news + students
+    expect(out).toMatch(/Firestore: 2 ta kolleksiya, 1 ta hujjat/);
+    expect(out).toMatch(/hisoblari: 1 ta/);
   });
 
   it('needs Blob storage and a key before the daily copy runs', async () => {

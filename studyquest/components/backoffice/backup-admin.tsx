@@ -48,14 +48,16 @@ export function BackupAdmin() {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(href), 10_000);
+      const accounts = r.headers.get('X-Backup-Accounts');
       toast(
-        r.headers.get('X-Backup-Partial')
+        (r.headers.get('X-Backup-Partial')
           ? L(
-              'Yuklandi. Asl baza hozir to‘xtatilgan — faylda faqat Firestore qismi bor.',
-              'Downloaded. The original database is down — the file holds only the Firestore part.',
-              'Скачано. Основная база сейчас остановлена — в файле только часть Firestore.',
+              'Yuklandi. Asl baza hozir to‘xtatilgan — faylda Firestore va hisoblar qismi bor.',
+              'Downloaded. The original database is down — the file holds the Firestore and accounts parts.',
+              'Скачано. Основная база сейчас остановлена — в файле части Firestore и аккаунты.',
             )
-          : L('Zaxira yuklandi', 'Backup downloaded', 'Резервная копия скачана'),
+          : L('Zaxira yuklandi', 'Backup downloaded', 'Резервная копия скачана')) +
+          (accounts ? ' · ' + L('hisoblar: ', 'accounts: ', 'аккаунтов: ') + accounts : ''),
       );
     } catch (e) {
       toast((e as Error).message || L('Yuklab bo‘lmadi', 'Download failed', 'Не удалось скачать'));
@@ -131,6 +133,29 @@ export function BackupAdmin() {
             'Вся база собирается в один файл .json.gz. Храните его на компьютере или флешке — достаточно раз в неделю.',
           )}
         </p>
+        <ul className="bo-backup-has">
+          <li>
+            {L(
+              'Talabalar bazasi: hisoblar, ballar, sozlamalar, shuningdek yuklangan rasmlar, to‘lov cheklari, kutubxona PDF’lari va xizmat fayllari (ular shu bazada saqlanadi)',
+              'Student database: accounts, points, settings, plus uploaded pictures, payment receipts, library PDFs and service files (they are stored in this database)',
+              'База студентов: аккаунты, баллы, настройки, а также загруженные картинки, чеки, PDF библиотеки и файлы услуг (они хранятся в этой базе)',
+            )}
+          </li>
+          <li>
+            {L(
+              'Firestore: kurslar, darslar, testlar va natijalar',
+              'Firestore: courses, lessons, quizzes and results',
+              'Firestore: курсы, уроки, тесты и результаты',
+            )}
+          </li>
+          <li>
+            {L(
+              'Kirish tizimi: Google bilan kirganlar ro‘yxati (parollarsiz)',
+              'Sign-in: the list of people who sign in with Google (no passwords)',
+              'Вход: список тех, кто входит через Google (без паролей)',
+            )}
+          </li>
+        </ul>
         <Button disabled={!!loading} onClick={() => download()}>
           <Download size={18} aria-hidden="true" />
           {loading === 'now'

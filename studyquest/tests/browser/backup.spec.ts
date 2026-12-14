@@ -25,6 +25,8 @@ test('the administrator downloads a full backup and sees how to turn on daily co
   expect(backup.version).toBe(1);
   expect(backup.source).toBe('demo');
   expect(Object.keys(backup.firestore)).toContain('users');
+  expect(backup.auth).toEqual([]); // demo: kirish tizimi yo'q, lekin qism bor
+  await expect(box.locator('.bo-backup-has li')).toHaveCount(3);
 
   // talaba va mehmon zaxirani ololmaydi
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });

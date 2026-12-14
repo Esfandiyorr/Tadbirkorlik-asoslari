@@ -9,7 +9,20 @@ export const maxDuration = 300;
 
 /* 💾 Zaxira (lib/server/backup.ts).
    GET  — Vercel Cron har kuni chaqiradi (Authorization: Bearer <CRON_SECRET>).
-   POST — administrator: { op: 'download' } hozirgi holat yoki { op: 'download', url } saqlangan zaxira. */
+   POST — administrator: { op: 'download' } hozirgi holat yoki { op: 'download', url } saqlangan zaxira.
+   Javob oqim (stream) bilan bo'laklab yuboriladi: Vercel oddiy javobni 4,5 MB bilan cheklaydi, oqimni esa
+   cheklamaydi — asl baza ochilganda rasmlar va PDF'lar bilan zaxira o'nlab MB bo'ladi. */
+const PIECE = 1 << 20;
+function streamOf(body: Buffer) {
+  let at = 0;
+  return new ReadableStream<Uint8Array>({
+    pull(c) {
+      if (at >= body.length) return c.close();
+      c.enqueue(new Uint8Array(body.subarray(at, (at += PIECE))));
+    },
+  });
+}
+
 export async function GET(req: NextRequest) {
   try {
     check(cronAllowed(req.headers.get('authorization')), 401, 'Ruxsat yo‘q');
@@ -29,12 +42,16 @@ export async function POST(req: NextRequest) {
       typeof body.url === 'string' && body.url
         ? await storedBackup(a, body.url)
         : await freshBackup(a);
-    return new NextResponse(new Uint8Array(file.body), {
+    return new NextResponse(streamOf(file.body), {
       headers: {
         'Content-Type': 'application/gzip',
         'Content-Disposition': `attachment; filename="${file.name}"`,
         'Cache-Control': 'private, no-store',
+        'X-Backup-Size': String(file.body.length),
         ...('rtdbMissing' in file && file.rtdbMissing ? { 'X-Backup-Partial': 'rtdb' } : {}),
+        ...('accounts' in file && file.accounts !== null
+          ? { 'X-Backup-Accounts': String(file.accounts) }
+          : {}),
       },
     });
   } catch (e) {

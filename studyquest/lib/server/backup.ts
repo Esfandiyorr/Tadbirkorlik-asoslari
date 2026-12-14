@@ -4,10 +4,12 @@ import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } f
 import { del, list, put } from '@vercel/blob';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import type { UserRecord } from 'firebase-admin/auth';
 import type { Actor } from '../types';
 import { administrator, ApiError, check } from './auth';
 import {
   adminApp,
+  authAdmin,
   demo,
   initialState,
   legacyDb,
@@ -22,8 +24,11 @@ import { dbStatus, dbUnavailable } from './db-health';
    • «Hozir yuklab olish» — administrator butun bazani (.json.gz) kompyuteriga oladi, hech qanday sozlamasiz;
    • har kuni avtomatik (Vercel Cron → /api/backup) — Vercel Blob xotirasiga, AES-256-GCM bilan shifrlangan,
      oxirgi 14 kun saqlanadi. Kalit: BACKUP_KEY yoki CRON_SECRET (Vercel sozlamalarida).
-   Fayl tuzilishi: { version, at, source, rtdb, firestore: { kolleksiya: { id: hujjat } } }.
-   Ochish va yangi bazaga tiklash: scripts/backup-open.mjs, scripts/backup-restore.mjs. */
+   Fayl tuzilishi: { version, at, source, rtdb, firestore: { kolleksiya: { id: hujjat } }, auth: [hisoblar] }.
+   Yuklangan fayllar (sayt rasmlari, to'lov cheklari, kutubxona PDF'lari, xizmat fayllari) asl bazada base64
+   bo'laklar ko'rinishida turadi — rtdb qismi bilan birga saqlanadi. auth — kirish tizimidagi hisoblar
+   (Google bilan kirganlar): yangi serverga ko'chishda kim qaysi hisob ekanini bilish uchun; parol xeshlari olinmaydi.
+   Ochish, tekshirish va yangi bazaga tiklash: scripts/backup-open.mjs, scripts/backup-restore.mjs. */
 
 export const KEEP_DAYS = 14;
 const PREFIX = 'backups/unistay-';
@@ -36,6 +41,22 @@ export type BackupFile = {
   rtdb: unknown;
   rtdbMissing?: 'unavailable' | 'error';
   firestore: Record<string, Record<string, unknown>>;
+  /** kirish tizimidagi hisoblar; olib bo'lmasa — authMissing */
+  auth?: AuthAccount[];
+  authMissing?: 'error';
+};
+export type AuthAccount = {
+  uid: string;
+  email?: string;
+  emailVerified?: boolean;
+  displayName?: string;
+  photoURL?: string;
+  phoneNumber?: string;
+  disabled?: boolean;
+  providers: { providerId: string; uid: string; email?: string; displayName?: string }[];
+  created?: number;
+  lastSignIn?: number;
+  claims?: Record<string, unknown>;
 };
 
 const secret = () => process.env.BACKUP_KEY || process.env.CRON_SECRET || '';
@@ -101,14 +122,62 @@ async function readFirestore() {
   return out;
 }
 
-/** Butun ma'lumot. Asl baza to'xtatilgan bo'lsa ham Firestore qismi saqlanadi (rtdbMissing belgisi bilan). */
+const time = (s?: string) => (s && Date.parse(s)) || undefined;
+/** Kirish tizimi yozuvi → zaxira: faqat kim ekanini bildiruvchi maydonlar, parol xeshi va tuzi olinmaydi. */
+export function authAccount(u: UserRecord): AuthAccount {
+  const keep = <T extends object>(o: T) =>
+    Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null)) as T;
+  return keep({
+    uid: u.uid,
+    email: u.email,
+    emailVerified: u.emailVerified || undefined,
+    displayName: u.displayName,
+    photoURL: u.photoURL,
+    phoneNumber: u.phoneNumber,
+    disabled: u.disabled || undefined,
+    providers: (u.providerData || []).map((p) =>
+      keep({ providerId: p.providerId, uid: p.uid, email: p.email, displayName: p.displayName }),
+    ),
+    created: time(u.metadata?.creationTime),
+    lastSignIn: time(u.metadata?.lastSignInTime),
+    claims: u.customClaims && Object.keys(u.customClaims).length ? u.customClaims : undefined,
+  });
+}
+type UserLister = (
+  max: number,
+  next?: string,
+) => Promise<{ users: UserRecord[]; pageToken?: string }>;
+/** Barcha hisoblar — 1000 tadan sahifalab. */
+export async function readAccounts(lister: UserLister) {
+  const out: AuthAccount[] = [];
+  let next: string | undefined;
+  do {
+    const page = await lister(1000, next);
+    out.push(...page.users.map(authAccount));
+    next = page.pageToken;
+  } while (next);
+  return out;
+}
+
+/** Butun ma'lumot. Asl baza to'xtatilgan bo'lsa ham Firestore va hisoblar qismi saqlanadi (rtdbMissing belgisi bilan). */
 export async function collectBackup(now = Date.now()): Promise<BackupFile> {
   const firestore = await readFirestore();
   if (demo())
-    return { version: 1, at: now, source: 'demo', rtdb: { site: siteSnapshot() }, firestore };
+    return {
+      version: 1,
+      at: now,
+      source: 'demo',
+      rtdb: { site: siteSnapshot() },
+      firestore,
+      auth: [],
+    };
+  const accounts = await readAccounts((max, next) => authAdmin().listUsers(max, next)).then(
+    (auth) => ({ auth }),
+    () => ({ authMissing: 'error' as const }),
+  );
   try {
     const rtdb = (await legacyDb().ref('/').get()).val();
-    return { version: 1, at: now, source: 'firebase', rtdb, firestore };
+    return { version: 1, at: now, source: 'firebase', rtdb, firestore, ...accounts };
   } catch (e) {
     return {
       version: 1,
@@ -117,6 +186,7 @@ export async function collectBackup(now = Date.now()): Promise<BackupFile> {
       rtdb: null,
       rtdbMissing: dbUnavailable(e) ? 'unavailable' : 'error',
       firestore,
+      ...accounts,
     };
   }
 }
@@ -162,6 +232,7 @@ export async function runBackup(now = Date.now()) {
     at: now,
     rtdb: file.rtdbMissing ? 'missing' : 'ok',
     collections: Object.keys(file.firestore).length,
+    accounts: file.auth?.length ?? null,
   };
 }
 
@@ -182,7 +253,12 @@ export async function storedBackup(a: Actor, url: string) {
 export async function freshBackup(a: Actor) {
   administrator(a);
   const file = await collectBackup();
-  return { name: backupName(file.at), body: packBackup(file), rtdbMissing: !!file.rtdbMissing };
+  return {
+    name: backupName(file.at),
+    body: packBackup(file),
+    rtdbMissing: !!file.rtdbMissing,
+    accounts: file.auth?.length ?? null,
+  };
 }
 
 export async function backupView(a: Actor) {
