@@ -127,3 +127,6 @@ Play Market app behaviour, and old hash links (`#chat`, `#ranking`, `#badges`, `
   announcements list in the bell menu, services launch note, arena header, library filters, branding in the
   editor);
   `tests/browser/motion.spec.ts` was removed together with `app/motion.css`.
+- Phone layouts are checked at 320–412 px with long names, enlarged text and long unbroken words
+  (`tests/browser/mobile-layout.spec.ts`); ranking tabs, the library toolbar and home section headers
+  wrap or share the width instead of widening the page.
