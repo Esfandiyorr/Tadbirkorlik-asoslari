@@ -1,6 +1,9 @@
 /* ================== TerDU CHAT ================== */
 var CH=(function(){
 "use strict";
+/* 💬 Guruh chati olib tashlangan: modul ishga tushmaydi (oyna chiqmaydi, bazaga so'rov ketmaydi). Talaba
+   administratorga platformadagi Kurs → «Adminga xabar» orqali yozadi. */
+return {open:function(){}, refresh:function(){}, sync:function(){}};
 var CFG=window.RT_CFG||{};
 var shown=false, msgs=[], keys=[], last=0, seen=0, timer=null, busy=false;
 var MED={}, pend={}, att=null, canMedia=false, DAY=24*3600*1000, WEEK=7*DAY;

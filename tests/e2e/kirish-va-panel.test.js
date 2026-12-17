@@ -1,4 +1,4 @@
-/* Kirish (fan sahifasi: mavzular, «bu hafta» eslatmasi), «Menga nima qoldi?», reytingda guruh filtri, chat (token, server vaqti), mavzu ochilganda push va Worker yangilash */
+/* Kirish (fan sahifasi: mavzular, «bu hafta» eslatmasi), «Menga nima qoldi?», reytingda guruh filtri, guruh chati yo'qligi, mavzu ochilganda push va Worker yangilash */
 const H=require('../lib/h.js'); const {sleep,ck}=H;
 async function ready(p){ for(let t=0;t<30;t++){ await sleep(500); if(await p.$("#rtAnnGo")) await p.click("#rtAnnGo").catch(()=>{}); if(await p.evaluate(()=>!!window.RT_ready).catch(()=>false)) break; } await sleep(1500); }
 const rowCls=(p,re)=>p.evaluate(re=>{ const r=[...document.querySelectorAll("#rtTop tbody tr")].find(r=>new RegExp(re).test(r.innerText)); return r?r.className:null; },re);
@@ -67,13 +67,11 @@ const rowCls=(p,re)=>p.evaluate(re=>{ const r=[...document.querySelectorAll("#rt
   await A.evaluate(()=>document.querySelector('.rt-topg[data-g=""]').click()); await sleep(400);
   ck("«Hammasi» — 5 talaba, sovrinlar bilan",await A.evaluate(()=>document.querySelectorAll("#rtTop tbody tr").length)===5&&/rt-p1/.test(await rowCls(A,"Ali")));
   await A.keyboard.press("Escape");
-  /* 4) chat: xabar token bilan yoziladi, server vaqti */
-  const sent=[]; A.context().on("request",r=>{ if(/\/chat\/c\d+_/.test(r.url())&&r.method()==="PUT") sent.push(r.url()); });
+  /* 4) guruh chati olib tashlangan: tugma va oyna yo'q, bazaga so'rov ketmaydi (talaba platformadagi «Adminga xabar» orqali yozadi) */
+  const sent=[]; A.context().on("request",r=>{ if(/\/chat[\/.]/.test(r.url())&&r.method()!=="GET") sent.push(r.url()); });
   await A.evaluate(()=>CH.open()); await sleep(800);
-  await A.fill("#chTa","Assalomu alaykum"); await A.evaluate(()=>document.getElementById("chSend").click()); await sleep(1500);
-  const ch=Object.values(H.dbGet("chat")||{});
-  ck("chat: xabar yozildi, vaqti server soati (raqam)",ch.length===1&&ch[0].t==="Assalomu alaykum"&&typeof ch[0].at==="number"&&Math.abs(ch[0].at-Date.now())<60000,JSON.stringify(ch));
-  ck("chat so'rovi Firebase kaliti (auth) bilan ketdi",sent.length===1&&/auth=/.test(sent[0]),JSON.stringify(sent));
+  ck("chat: tugma ham, oyna ham yo'q",!(await A.$("#chTab"))&&!(await A.$("#chTa")));
+  ck("chat: bazaga hech narsa yozilmadi",!Object.keys(H.dbGet("chat")||{}).length&&sent.length===0,JSON.stringify(sent));
   /* 5) o'qituvchi 6-mavzuni FIZ-21 ga ochadi → push faqat FIZ talabalariga */
   const pushes=[];
   const T=await H.mk(b,H.stu("sI","Isfandiyor","Sayfiddinov","T-123"),{tc:true}); T.on("dialog",x=>x.accept());
