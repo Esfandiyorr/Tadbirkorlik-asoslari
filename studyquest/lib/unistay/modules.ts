@@ -1,0 +1,376 @@
+/* 🧩 UniStay modullari ro'yxati: har modulning kodi, kim ishlatadi, mustaqil (UZCLOUD) rejimdagi holati va yagona
+   yozuv manbai. Mustaqil rejimda FAQAT holati 'on' bo'lgan modullarning API'lari ochiq; ro'yxatda yo'q yoki 'off'
+   modulga to'g'ridan-to'g'ri so'rov 404 MODULE_DISABLED oladi (proxy.ts va /api/platform), menyu va sahifa esa
+   ularni ko'rsatmaydi (user.closed). Yangi modul avval shu yerga 'off' holatda yoziladi, sinovdan keyin yoqiladi.
+   Firebase/Vercel rejimiga bu ro'yxat ta'sir qilmaydi. */
+import type { Feature } from '../student-limits';
+
+export type Role =
+  | 'guest'
+  | 'independent'
+  | 'student'
+  | 'teacher'
+  | 'mentor'
+  | 'executor'
+  | 'partner'
+  | 'moderator'
+  | 'admin';
+/** Mustaqil rejimda yozuv qayerga tushadi (bitta manba). */
+export type Source = 'postgres' | 'files' | 'none';
+
+export type UnistayModule = {
+  code: string;
+  title: string;
+  roles: Role[];
+  /** mustaqil rejimdagi holat */
+  standalone: 'on' | 'off';
+  /** mustaqil rejimda yoqilganda yozuv manbai */
+  source: Source;
+  /** qaysi topshiriqda yoqiladi yoki to'liqlanadi */
+  prompt: string;
+  /** API yo'llari (prefiks) */
+  api?: string[];
+  /** alohida sahifalar (prefiks): modul o'chiq bo'lsa mustaqil rejimda 404 */
+  pages?: string[];
+  /** GET /api/platform?view=… */
+  views?: string[];
+  /** POST /api/platform { action } */
+  actions?: string[];
+  /** menyu va sahifalardagi mos bo'limlar (lib/student-limits.ts) */
+  features?: Feature[];
+};
+
+export const MODULES: UnistayModule[] = [
+  {
+    code: 'auth',
+    title: 'Kirish va seanslar',
+    roles: ['student', 'teacher', 'admin', 'independent'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: '02, 03',
+    api: ['/api/auth/session', '/api/health', '/api/status'],
+    actions: ['profile'],
+  },
+  {
+    code: 'courses',
+    title: 'Kurslar va darslar',
+    roles: ['guest', 'student', 'teacher', 'admin', 'independent'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: '02, 08',
+    api: ['/api/platform'],
+    views: ['', 'legacyLesson'],
+    actions: ['enroll', 'getLesson', 'beginLesson', 'slide', 'completeLesson'],
+    features: ['lessons'],
+  },
+  {
+    code: 'quizzes',
+    title: 'Mavzu testlari va ball',
+    roles: ['student', 'independent'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: '02, 08',
+    actions: ['beginQuiz', 'submitQuiz'],
+    features: ['tests'],
+  },
+  {
+    code: 'exam',
+    title: 'Yakuniy imtihon va sertifikat',
+    roles: ['student', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '08',
+    api: ['/api/exam'],
+    views: ['academic'],
+  },
+  {
+    code: 'ranking',
+    title: 'Reyting',
+    roles: ['student', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '03',
+    views: ['leaderboard'],
+    features: ['ranking', 'badges'],
+    actions: ['challenge'],
+  },
+  {
+    code: 'teaching',
+    title: 'O‘qituvchi paneli va kurs muharriri',
+    roles: ['teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '10, 16',
+    api: ['/api/staff-activity', '/api/staff-summary', '/api/learning', '/api/material'],
+    views: ['staff', 'roster', 'studentsHub', 'topicAccess', 'topicQuizzes'],
+    actions: [
+      'saveCourse',
+      'saveModule',
+      'saveLesson',
+      'getQuizForEdit',
+      'saveQuiz',
+      'importCatalog',
+      'topicMode',
+      'topicQuiz',
+      'studentLimits',
+      'awardBadge',
+      'assignClass',
+      'saveClass',
+      'saveSubject',
+    ],
+  },
+  {
+    code: 'admin',
+    title: 'Admin paneli, rollar va sozlamalar',
+    roles: ['admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '03, 10',
+    api: ['/api/admin-access'],
+    views: ['appAdmin', 'deletion', 'dbSecurity'],
+    actions: ['role', 'settings', 'appAdmin', 'deletion', 'dbSecurity', 'siteSettings'],
+  },
+  {
+    code: 'legacy-accounts',
+    title: 'Eski talaba hisoblari (Firebase)',
+    roles: ['student', 'admin'],
+    standalone: 'off',
+    source: 'none',
+    prompt: '05',
+    // /api/auth/demo — faqat mahalliy demo rejimining kirishi; mustaqil rejimda kerak emas
+    api: [
+      '/api/student-login',
+      '/api/student-activate',
+      '/api/google-link',
+      '/api/legacy-db',
+      '/api/auth/demo',
+    ],
+    views: ['me'],
+    actions: [
+      'legacyChangePassword',
+      'initializeStudentPasswords',
+      'googleUnlink',
+      'legacyResetPassword',
+      'legacyStudent',
+      'syncLegacy',
+    ],
+  },
+  {
+    code: 'backup',
+    title: 'Zaxira va tiklash',
+    roles: ['admin'],
+    standalone: 'off',
+    source: 'files',
+    prompt: '04',
+    api: ['/api/backup'],
+    views: ['backup'],
+    actions: ['backup'],
+  },
+  {
+    code: 'arena',
+    title: 'Arena: Jonli test va Jamoaviy poyga',
+    roles: ['student', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '09',
+    api: ['/api/race', '/api/live', '/api/rt-token'],
+    pages: ['/poyga', '/arena.html'],
+    views: ['liveAdmin'],
+    actions: ['liveAdmin'],
+    features: ['arena', 'live'],
+  },
+  {
+    code: 'library',
+    title: 'Kutubxona',
+    roles: ['student', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'files',
+    prompt: '10',
+    api: ['/api/site/library'],
+    views: ['library', 'libraryStats'],
+    actions: ['library', 'libraryFavorite', 'libraryProgress'],
+    features: ['library'],
+  },
+  {
+    code: 'support',
+    title: 'Adminga xabar va yordam',
+    roles: ['student', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '08',
+    api: ['/api/support', '/api/account-help'],
+    features: ['chat'],
+  },
+  {
+    code: 'content',
+    title: 'Sayt matnlari, rasmlar, yangiliklar va eslatmalar',
+    roles: ['guest', 'student', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '06, 10',
+    api: [
+      '/api/site/content',
+      '/api/site/avatar',
+      '/api/site/edu',
+      '/api/site/img',
+      '/api/site/news',
+      '/api/site/promo',
+      '/api/site/quiz',
+      '/api/site/upload',
+      '/api/site/video',
+      '/api/upload',
+      '/api/push',
+    ],
+    views: [
+      'siteSettings',
+      'loginDesign',
+      'news',
+      'newsSeen',
+      'reminders',
+      'reminderTargets',
+      'videos',
+      'siteContent',
+      'avatarAdmin',
+      'pushAdmin',
+    ],
+    actions: [
+      'news',
+      'newsSeen',
+      'promo',
+      'videos',
+      'pushAdmin',
+      'avatarLibrary',
+      'siteText',
+      'avatarPick',
+      'avatarAdmin',
+      'avatarOrder',
+      'reminders',
+    ],
+  },
+  {
+    code: 'services',
+    title: 'Professional xizmatlar',
+    roles: ['student', 'executor', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '14',
+    api: ['/api/services'],
+    features: ['services'],
+  },
+  {
+    code: 'payments',
+    title: 'To‘lovlar, obuna va pullik kurslar (Click, Payme)',
+    roles: ['student', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '15',
+    api: ['/api/premium', '/api/course-payment'],
+    views: ['premium', 'premiumAdmin', 'paymentReview', 'courseAccessAdmin'],
+    actions: [
+      'premiumAdmin',
+      'paymentReview',
+      'premiumMark',
+      'premiumLook',
+      'courseAccessAdmin',
+      'courseRequest',
+    ],
+    features: ['premium'],
+  },
+  {
+    code: 'teacher-courses',
+    title: 'O‘qituvchi kurs yaratadi va sotadi',
+    roles: ['teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '16',
+  },
+  {
+    code: 'grant-ai',
+    title: 'Grant AI va ariza rejalari',
+    roles: ['student', 'mentor', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '17',
+  },
+  {
+    code: 'mentorship',
+    title: 'Mentorlik va bron',
+    roles: ['student', 'mentor', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '18',
+  },
+  {
+    code: 'passport',
+    title: 'Yutuqlar pasporti va CV',
+    roles: ['student', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '19',
+  },
+  {
+    code: 'marketplace',
+    title: 'Talabalar bozori',
+    roles: ['student', 'partner', 'moderator', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '20',
+  },
+  {
+    code: 'discounts',
+    title: 'Termiz chegirmalari',
+    roles: ['student', 'partner', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '21',
+  },
+  {
+    code: 'ai',
+    title: 'O‘zbekcha AI va ovozli yordam',
+    roles: ['student', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'none',
+    prompt: '22',
+  },
+  {
+    code: 'life-ai',
+    title: 'Life AI va haftalik qadam',
+    roles: ['student', 'mentor', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '23',
+  },
+  {
+    code: 'offline',
+    title: 'Internetsiz dars va mashq',
+    roles: ['student', 'independent'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '24',
+  },
+];
+
+const on = MODULES.filter((m) => m.standalone === 'on');
+const ALLOWED_VIEWS = new Set(on.flatMap((m) => m.views || []));
+const ALLOWED_ACTIONS = new Set(on.flatMap((m) => m.actions || []));
+const ALLOWED_API = on.flatMap((m) => m.api || []);
+const CLOSED_PAGES = MODULES.filter((m) => m.standalone === 'off').flatMap((m) => m.pages || []);
+
+/** Mustaqil rejimda yopiq menyu bo'limlari (yoqilgan modulga tegishlilari bundan mustasno). */
+export const STANDALONE_CLOSED: Feature[] = Array.from(
+  new Set(MODULES.filter((m) => m.standalone === 'off').flatMap((m) => m.features || [])),
+).filter((f) => !on.some((m) => m.features?.includes(f)));
+
+const under = (path: string, prefix: string) => path === prefix || path.startsWith(prefix + '/');
+
+/** API yo'li mustaqil rejimda ochiqmi (faqat aniq ruxsat berilganlar). */
+export const standaloneApiAllowed = (path: string) => ALLOWED_API.some((p) => under(path, p));
+/** Alohida sahifa mustaqil rejimda ochiqmi (o'chiq modul sahifalari yopiq, qolganlari — odatdagidek). */
+export const standalonePageAllowed = (path: string) => !CLOSED_PAGES.some((p) => under(path, p));
+/** /api/platform?view=… mustaqil rejimda ochiqmi ('' — asosiy holat). */
+export const standaloneViewAllowed = (view: string | null) => ALLOWED_VIEWS.has(view || '');
+/** /api/platform POST action mustaqil rejimda ochiqmi. */
+export const standaloneActionAllowed = (action: unknown) =>
+  typeof action === 'string' && ALLOWED_ACTIONS.has(action);
+/** Yoqilgan modullar kodi (brauzerga beriladi). */
+export const standaloneModules = () => on.map((m) => m.code);

@@ -3,6 +3,7 @@ import { randomUUID, randomInt } from 'node:crypto';
 import { z } from 'zod';
 import type { Actor, Course, Lesson, Quiz, Question, Settings, User } from '../types';
 import type { Repository, Tx, Row } from './repository';
+import { standalone } from './unistay/mode';
 import { check, staff, administrator } from './auth';
 import {
   settings as defaults,
@@ -212,8 +213,11 @@ export class Platform {
       subjects: await this.db.list('subjects'),
       modules: m.filter((x) => ids.has(x.courseId)),
       lessons: publicLessons.map(({ slides, ...x }) => withCatalog({ ...x, slides: [] })),
+      // 7-mavzu testi taqdimotning o'zida (asl tizim) — bu ro'yxatda ko'rsatilmaydi. Mustaqil (UZCLOUD)
+      // rejimda taqdimot ichidagi test asl bazaga yozolmaydi, shuning uchun serverda baholanadigan test ochiq.
       quizzes: q.filter(
-        (x) => x.lessonId !== 'm7' && publicLessons.some((l) => l.id === x.lessonId),
+        (x) =>
+          (standalone() || x.lessonId !== 'm7') && publicLessons.some((l) => l.id === x.lessonId),
       ),
       settings: cfg.find((x) => x.id === 'platform') || defaults,
       badges: b.length ? b : badges,

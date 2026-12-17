@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ApiError } from './auth';
 import { quotaExceeded, quotaMessage } from './quota';
 import { dbUnavailable, dbUnavailableMessage } from './db-health';
+import { conflict, moduleDisabled, moduleDisabledMessage } from './unistay/mode';
 export function failure(e: unknown) {
   if (quotaExceeded(e))
     return NextResponse.json(
@@ -13,6 +14,17 @@ export function failure(e: unknown) {
     return NextResponse.json(
       { error: dbUnavailableMessage, code: 'DB_UNAVAILABLE' },
       { status: 503, headers: { 'Retry-After': '60' } },
+    );
+  // 🧩 mustaqil rejimda o'chirilgan modul — xuddi mavjud bo'lmagandek
+  if (moduleDisabled(e))
+    return NextResponse.json(
+      { error: moduleDisabledMessage, code: 'MODULE_DISABLED' },
+      { status: 404, headers: { 'Cache-Control': 'no-store' } },
+    );
+  if (conflict(e))
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : 'Bu yozuv allaqachon mavjud.', code: 'CONFLICT' },
+      { status: 409 },
     );
   if (e instanceof SyntaxError)
     return NextResponse.json({ error: 'So‘rov formati noto‘g‘ri' }, { status: 400 });

@@ -1,0 +1,110 @@
+# 🐳 UniStay — UZCLOUD serveri uchun to'plam (bitta virtual server):
+#   caddy  — HTTPS va tashqi kirish (80/443); yagona internetga chiqadigan xizmat
+#   app    — Next.js ilova (mustaqil rejim: PostgreSQL, o'z seansi; Firebase/Vercel yo'q)
+#   worker — navbat ishlari (Vercel Cron o'rniga)
+#   migrate— bir martalik: baza migratsiyalari (ilova va ishchi undan keyin ishga tushadi)
+#   db     — PostgreSQL 16 (faqat ichki tarmoqda, tashqariga port ochilmaydi)
+# Redis yo'q: navbat PostgreSQL'da; o'lchangan ehtiyoj paydo bo'lsa keyin qo'shiladi.
+# Ishga tushirish va qayta ishga tushirish: docs/unistay/UZCLOUD.md
+name: unistay
+
+x-app-env: &app-env
+  NODE_ENV: production
+  UNISTAY_BACKEND: postgres
+  DATABASE_URL: postgres://unistay_app:${UNISTAY_APP_PASSWORD:?.env da UNISTAY_APP_PASSWORD yo'q}@db:5432/unistay
+  DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+  PLATFORM_ACCESS_SECRET: ${PLATFORM_ACCESS_SECRET:?.env da PLATFORM_ACCESS_SECRET yo'q}
+  UNISTAY_FILES_DIR: /data/files
+  PLATFORM_MAINTENANCE: ${PLATFORM_MAINTENANCE:-false}
+
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: unistay
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env da POSTGRES_PASSWORD yo'q}
+      UNISTAY_OWNER_PASSWORD: ${UNISTAY_OWNER_PASSWORD:?.env da UNISTAY_OWNER_PASSWORD yo'q}
+      UNISTAY_APP_PASSWORD: ${UNISTAY_APP_PASSWORD:?.env da UNISTAY_APP_PASSWORD yo'q}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/10-unistay-roles.sh:/docker-entrypoint-initdb.d/10-unistay-roles.sh:ro
+    shm_size: 256mb
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d unistay']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  migrate:
+    image: unistay-app:${UNISTAY_VERSION:-local}
+    build:
+      context: ../..
+      dockerfile: deploy/uzcloud/Dockerfile
+    pull_policy: build
+    command: ['node', 'scripts/unistay-migrate.mjs']
+    healthcheck:
+      disable: true
+    environment:
+      UNISTAY_MIGRATE_DATABASE_URL: postgres://unistay_owner:${UNISTAY_OWNER_PASSWORD:?.env da UNISTAY_OWNER_PASSWORD yo'q}@db:5432/unistay
+    depends_on:
+      db: { condition: service_healthy }
+    restart: 'no'
+    networks: [internal]
+
+  app:
+    image: unistay-app:${UNISTAY_VERSION:-local}
+    pull_policy: never
+    restart: unless-stopped
+    environment: *app-env
+    volumes:
+      - files:/data/files
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    networks: [internal]
+
+  worker:
+    image: unistay-app:${UNISTAY_VERSION:-local}
+    pull_policy: never
+    restart: unless-stopped
+    command: ['node', 'scripts/unistay-worker.mjs']
+    environment: *app-env
+    healthcheck:
+      disable: true
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    networks: [internal]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      UNISTAY_DOMAIN: ${UNISTAY_DOMAIN:?.env da UNISTAY_DOMAIN yo'q}
+      ACME_EMAIL: ${ACME_EMAIL:?.env da ACME_EMAIL yo'q}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app: { condition: service_healthy }
+    networks: [internal, edge]
+
+networks:
+  # ichki tarmoq internetga chiqmaydi: ilova, ishchi va baza tashqi xizmatlarga ulana olmaydi
+  internal:
+    internal: true
+  edge: {}
+
+volumes:
+  db-data:
+  files:
+  caddy-data:
+  caddy-config:

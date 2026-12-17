@@ -8,6 +8,8 @@ import { getDatabase, ServerValue } from 'firebase-admin/database';
 import { getStorage } from 'firebase-admin/storage';
 import { QuotaGate } from './quota';
 import { guardDb } from './db-health';
+import { standalone, ModuleDisabled } from './unistay/mode';
+import { disabledLegacyDb } from './unistay/legacy-stub';
 import { course, modules, lessons, quiz, settings, badges, demoUsers, catalog } from '../seed';
 export type Row = Record<string, any>; // Repository boundary; service schemas validate every external input.
 export interface Tx {
@@ -22,11 +24,15 @@ export interface Repository {
   find(c: string, field: string, value: string): Promise<Row[]>;
   transaction<T>(f: (tx: Tx) => Promise<T>): Promise<T>;
 }
+/* 🧭 Rejimlar: standalone() — mustaqil (PostgreSQL, UZCLOUD); demo() — mahalliy namuna; configured() — Firebase.
+   Mustaqil rejim yoqilgan bo'lsa qolgan ikkisi o'chiq hisoblanadi. */
 export const demo = () =>
+  !standalone() &&
   process.env.STUDYQUEST_DEMO === 'true' &&
   process.env.NODE_ENV !== 'production' &&
   !process.env.VERCEL;
 export const configured = () =>
+  !standalone() &&
   !!(
     process.env.FIREBASE_PROJECT_ID &&
     ((process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) ||
@@ -39,6 +45,7 @@ export function legacyDatabaseUrl() {
   );
 }
 export function adminApp() {
+  if (standalone()) throw new ModuleDisabled('firebase');
   if (!configured()) throw new Error('SETUP_REQUIRED');
   return (
     getApps()[0] ||
@@ -58,7 +65,10 @@ export function adminApp() {
 }
 export const authAdmin = () => getAuth(adminApp());
 /** Asl baza — himoyalangan: baza to'xtatilgan bo'lsa so'rovlar kutib qolmaydi (lib/server/db-health.ts). */
-export const legacyDb = () => guardDb(getDatabase(adminApp()), legacyDatabaseUrl());
+export const legacyDb = () =>
+  standalone()
+    ? (disabledLegacyDb() as ReturnType<typeof guardDb>)
+    : guardDb(getDatabase(adminApp()), legacyDatabaseUrl());
 export const bucket = () => getStorage(adminApp()).bucket();
 type State = Record<string, Record<string, Row>>;
 export function initialState(): State {
@@ -293,6 +303,16 @@ class FirebaseRepository implements Repository {
 }
 const globalRepo = globalThis as unknown as { studyquestRepository?: Promise<Repository> };
 export async function repository() {
+  if (standalone()) {
+    // 🐘 mustaqil rejim: PostgreSQL. Baza vaqtincha javob bermasa keyingi so'rov qayta urinadi.
+    const opened = (globalRepo.studyquestRepository ??= import('./unistay/pg-repository').then(
+      ({ PostgresRepository }) => PostgresRepository.open(initialState()),
+    ));
+    opened.catch(() => {
+      if (globalRepo.studyquestRepository === opened) globalRepo.studyquestRepository = undefined;
+    });
+    return opened;
+  }
   if (!globalRepo.studyquestRepository)
     globalRepo.studyquestRepository = demo()
       ? FileRepository.open()

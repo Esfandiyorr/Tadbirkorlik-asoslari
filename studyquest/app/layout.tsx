@@ -18,14 +18,18 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#7c3aed' };
 export default function Layout({ children }: { children: React.ReactNode }) {
+  const standaloneMode = process.env.UNISTAY_BACKEND === 'postgres';
   const demoMode =
+    !standaloneMode &&
     process.env.STUDYQUEST_DEMO === 'true' &&
     process.env.NODE_ENV !== 'production' &&
     !process.env.VERCEL;
   return (
     <html lang="uz" suppressHydrationWarning>
       <body>
-        <Provider demoMode={demoMode}>{children}</Provider>
+        <Provider demoMode={demoMode} standaloneMode={standaloneMode}>
+          {children}
+        </Provider>
       </body>
     </html>
   );

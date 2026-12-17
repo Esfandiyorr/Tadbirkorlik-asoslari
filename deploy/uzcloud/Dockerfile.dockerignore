@@ -1,0 +1,19 @@
+# Docker yig'ish kontekstidan chiqariladigan fayllar (repo ildizi kontekst).
+.git
+**/node_modules
+studyquest/.next
+studyquest/public/legacy
+studyquest/public/pdfjs
+studyquest/lib/catalog.generated.json
+studyquest/.studyquest-demo
+studyquest/.env*
+studyquest/tests
+studyquest/test-results
+studyquest/playwright-report
+studyquest/.firebase
+tests
+play-market
+docs
+deploy
+*.mp4
+*.mp3

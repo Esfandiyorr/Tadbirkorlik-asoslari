@@ -8,6 +8,7 @@ on:
       - '*.html'
       - 'rt-engine.js'
       - 'fayllar/**'
+      - 'deploy/**'
       - '.github/workflows/studyquest.yml'
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - '*.html'
       - 'rt-engine.js'
       - 'fayllar/**'
+      - 'deploy/**'
       - '.github/workflows/studyquest.yml'
   workflow_dispatch:
 
@@ -69,5 +71,75 @@ jobs:
         if: always()
         with:
           name: studyquest-browser-artifacts
+          path: studyquest/tests/artifacts/
+          retention-days: 7
+
+  # 🐘 Mustaqil (UZCLOUD) rejim: bo'sh PostgreSQL → UZCLOUD dagi rollar skripti → migratsiya → asosiy yo'l.
+  # Firebase va Vercel kalitlari berilmaydi. Sinov bazasi har safar tozalanadi.
+  standalone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-superuser-only
+          POSTGRES_DB: unistay
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d unistay"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      UNISTAY_TEST_DATABASE_URL: postgres://unistay_app:ci-app-only@127.0.0.1:5432/unistay
+      UNISTAY_TEST_MIGRATE_URL: postgres://unistay_owner:ci-owner-only@127.0.0.1:5432/unistay
+    defaults:
+      run:
+        working-directory: studyquest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studyquest/package-lock.json
+      - name: Database roles (the same script UZCLOUD runs on first start)
+        working-directory: deploy/uzcloud/db
+        env:
+          PGHOST: 127.0.0.1
+          PGPASSWORD: ci-superuser-only
+          POSTGRES_USER: postgres
+          POSTGRES_DB: unistay
+          UNISTAY_OWNER_PASSWORD: ci-owner-only
+          UNISTAY_APP_PASSWORD: ci-app-only
+        run: sh 10-unistay-roles.sh
+      - run: npm ci --no-audit --no-fund
+      - name: Generate catalog from preserved presentations
+        run: node scripts/sync-legacy.mjs
+      - name: Migrations, privileges, sessions and the core path against PostgreSQL
+        run: npx vitest run tests/unistay-postgres.test.ts
+      - name: Install Chromium for Playwright
+        run: |
+          timeout 300 npx playwright install --with-deps chromium || {
+            echo "::warning::Playwright system packages could not be installed (Ubuntu mirror unreachable); installing the browser only"
+            npx playwright install chromium
+          }
+      - name: Standalone production build (as in the Docker image)
+        run: UNISTAY_BACKEND=postgres NEXT_OUTPUT=standalone npm run build
+      - name: Acceptance — empty database, login, lesson, quiz, server restart, closed modules
+        run: npx playwright test --config playwright.standalone.config.ts
+      - name: Docker Compose file is valid
+        working-directory: deploy/uzcloud
+        run: |
+          sed -e 's/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=x/' -e 's/^UNISTAY_OWNER_PASSWORD=$/UNISTAY_OWNER_PASSWORD=x/' \
+              -e 's/^UNISTAY_APP_PASSWORD=$/UNISTAY_APP_PASSWORD=x/' -e 's/^PLATFORM_ACCESS_SECRET=$/PLATFORM_ACCESS_SECRET=x/' \
+              .env.example > "$RUNNER_TEMP/unistay.env"
+          docker compose --env-file "$RUNNER_TEMP/unistay.env" -f compose.yaml config --quiet
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unistay-standalone-artifacts
           path: studyquest/tests/artifacts/
           retention-days: 7

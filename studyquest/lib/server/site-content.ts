@@ -5,6 +5,10 @@ import type { Actor } from '../types';
 import { administrator, check } from './auth';
 import { demo, legacyDb } from './repository';
 import { catalog } from '../seed';
+import { standalone } from './unistay/mode';
+
+/* Mustaqil rejimda site/* daraxti PostgreSQL'da (lib/server/unistay/site-store.ts). */
+const pgSite = () => import('./unistay/site-store');
 
 /* 🛠 Sayt boshqaruvi ma'lumotlari — asl bazadagi site/* bo'limi. Firebase qoidalarida bu bo'lim yo'q, ya'ni
    brauzerlar unga umuman tegolmaydi: faqat server (administrator SDK) o'qiydi va yozadi, saytga esa API orqali
@@ -27,6 +31,7 @@ function walk(path: string, create: boolean) {
   return { parent: cur, key: parts[parts.length - 1] };
 }
 export async function siteGet<T>(path: string): Promise<T | null> {
+  if (standalone()) return (await pgSite()).pgSiteGet<T>(path);
   if (demo()) {
     const { parent, key } = walk(path, false);
     const v = parent?.[key];
@@ -40,6 +45,7 @@ export async function siteGet<T>(path: string): Promise<T | null> {
 }
 /** Bir nechta yo'lni birdan yozish (null — o'chirish). */
 export async function siteUpdate(o: Record<string, unknown>) {
+  if (standalone()) return (await pgSite()).pgSiteUpdate(o);
   if (demo()) {
     for (const [path, value] of Object.entries(o)) {
       const { parent, key } = walk(path, value !== null);
@@ -53,6 +59,7 @@ export async function siteUpdate(o: Record<string, unknown>) {
 }
 
 export async function siteTransaction<T>(path: string, change: (current: T | null) => T | null) {
+  if (standalone()) return (await pgSite()).pgSiteTransaction<T>(path, change);
   if (demo()) {
     if (!path) {
       const value = change(structuredClone(memory) as T);

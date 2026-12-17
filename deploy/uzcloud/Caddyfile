@@ -1,0 +1,27 @@
+# 🔒 Caddy — HTTPS (Let's Encrypt sertifikati avtomatik olinadi va yangilanadi) va ilovaga yo'naltirish.
+# Domen va xabar uchun email .env dan keladi (UNISTAY_DOMAIN, ACME_EMAIL). DNS A yozuvi server IP siga
+# qaratilmaguncha sertifikat olinmaydi — DNS o'zgarishi foydalanuvchi tasdig'idan keyin.
+{
+	email {$ACME_EMAIL}
+}
+
+{$UNISTAY_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 25MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy app:3000 {
+		health_uri /api/health
+		health_interval 30s
+		health_timeout 5s
+	}
+}
+
+# www. → asosiy domen
+www.{$UNISTAY_DOMAIN} {
+	redir https://{$UNISTAY_DOMAIN}{uri} permanent
+}

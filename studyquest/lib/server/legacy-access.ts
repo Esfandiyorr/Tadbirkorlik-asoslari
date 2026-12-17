@@ -5,6 +5,7 @@ import { legacyDb, demo } from './repository';
 import { check } from './auth';
 import { requireCourse } from './course-access';
 import { requireFeature } from './student-limits';
+import { standalone } from './unistay/mode';
 
 /* 🎚 Mavzuning umumiy holati (o'qituvchi bo'limidagi «Mavzular holati»): «lock» 🔒 hammaga yopiq, «read» 📖 hammaga
    o'qish rejimi, «open» 🟢 hammaga ochiq (ball o'sha haftaning yakshanbasi 23:59 gacha, keyin 📖).
@@ -71,18 +72,22 @@ export async function legacyAccess(a: Actor, l: Lesson) {
   if (account.role !== 'student' || demo() || !l.legacyFile) return;
   const topic = catalog.topics.find((x) => x.id === l.id);
   check(topic, 404, 'Asl dars topilmadi');
-  const grant = (
-    await legacyDb()
-      .ref('meta/access/' + l.id)
-      .get()
-  ).val();
-  const actual = a.id.startsWith('legacy_')
-    ? (
+  // 🐘 mustaqil rejim: «Mavzular holati» (o'qituvchi moduli) hali yoqilmagan — katalogdagi boshlang'ich holat
+  const grant = standalone()
+    ? null
+    : (
         await legacyDb()
-          .ref('students/' + a.id.slice(7))
+          .ref('meta/access/' + l.id)
           .get()
-      ).val()
-    : null;
+      ).val();
+  const actual =
+    !standalone() && a.id.startsWith('legacy_')
+      ? (
+          await legacyDb()
+            .ref('students/' + a.id.slice(7))
+            .get()
+        ).val()
+      : null;
   const reader = actual
     ? {
         ...account,

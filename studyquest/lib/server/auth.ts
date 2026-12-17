@@ -6,6 +6,7 @@ import { catalog, demoUsers } from '../seed';
 import type { Actor, User } from '../types';
 import { isOwnerIdentity, ownerName } from './admin-access';
 import { sitePolicy } from './site-policy';
+import { standalone } from './unistay/mode';
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -49,6 +50,17 @@ export async function actor(
   readOnly = false,
   options: { allowPendingLegacy?: boolean } = {},
 ): Promise<Actor> {
+  if (standalone()) {
+    // 🔐 mustaqil rejim: o'z seansimiz (lib/server/unistay/sessions.ts), Firebase tokeni qabul qilinmaydi
+    const { sessionActor } = await import('./unistay/sessions');
+    const a = await sessionActor(req);
+    check(
+      !(await sitePolicy()).maintenance || a.role === 'admin',
+      403,
+      'Platforma vaqtincha faqat administrator uchun ochiq.',
+    );
+    return a;
+  }
   check(
     demo() || configured(),
     503,

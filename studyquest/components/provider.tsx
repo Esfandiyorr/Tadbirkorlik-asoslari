@@ -49,15 +49,21 @@ type Context = {
   holdLogin: (v: boolean) => void;
   /** demo/sinov muhiti (jonli bazalarga yozilmaydi) — mehmon uchun ham */
   demo: boolean;
+  /** 🐘 mustaqil (UZCLOUD) rejim: login + parol, seans HttpOnly cookie'da, Firebase ishlatilmaydi */
+  standalone: boolean;
+  /** mustaqil rejimda kirish (xato bo'lsa — serverning xabari bilan Error) */
+  passwordLogin: (login: string, password: string) => Promise<void>;
 };
 const C = createContext<Context | null>(null);
 export const useApp = () => useContext(C)!;
 export function Provider({
   children,
   demoMode = false,
+  standaloneMode = false,
 }: {
   children: ReactNode;
   demoMode?: boolean;
+  standaloneMode?: boolean;
 }) {
   const [data, setData] = useState<Data | null>(null),
     [lang, setLanguage] = useState<Lang>('uz'),
@@ -81,6 +87,8 @@ export function Provider({
   const refreshVersion = useRef(0);
   const request = useCallback(
     async (url: string, init: RequestInit = {}) => {
+      // 🐘 mustaqil rejim: seans cookie'si brauzerning o'zi yuboradi — token va administrator kaliti yo'q
+      if (standaloneMode) return fetch(url, { ...init, cache: 'no-store' });
       const h = new Headers(init.headers);
       const auth = demoMode ? null : firebaseAuth();
       let current = token,
@@ -125,12 +133,13 @@ export function Provider({
       }
       return fetch(url, { ...init, headers: h, cache: 'no-store' });
     },
-    [token, demoMode, preferLegacy, lang],
+    [token, demoMode, standaloneMode, preferLegacy, lang],
   );
   const refresh = useCallback(async () => {
     const version = ++refreshVersion.current;
     try {
-      const staffView = /^#(?:admin|teacher)(?:\/|$)/.test(location.hash);
+      // mustaqil rejimda o'qituvchi/administrator bo'limi hali yoqilmagan — oddiy holat so'raladi
+      const staffView = !standaloneMode && /^#(?:admin|teacher)(?:\/|$)/.test(location.hash);
       const r = await request('/api/platform' + (staffView ? '?view=staff' : ''));
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
@@ -209,6 +218,7 @@ export function Provider({
     try {
       setLanguage((localStorage.getItem('sq-lang') as Lang) || 'uz');
       setDarkness(localStorage.getItem('sq-theme') === 'dark');
+      if (standaloneMode) return;
       const s = JSON.parse(localStorage.getItem('terdu_student') || 'null');
       if (s) {
         setPreferLegacy(localStorage.getItem('sq-session-mode') !== 'email');
@@ -222,7 +232,7 @@ export function Provider({
         });
       }
     } catch {}
-    const a = demoMode ? null : firebaseAuth();
+    const a = demoMode || standaloneMode ? null : firebaseAuth();
     if (a)
       return onAuthStateChanged(a, (u) => {
         if (u)
@@ -236,6 +246,7 @@ export function Provider({
   dataRef.current = data;
   /** Asl taqdimotdan chiqqanda: faqat akademik yozuv va mavzular holati (RTDB) — butun holat qayta o'qilmaydi. */
   const refreshAcademic = useCallback(async () => {
+    if (standaloneMode) return refresh();
     try {
       const r = await request('/api/platform?view=me'),
         v = await r.json();
@@ -253,7 +264,7 @@ export function Provider({
     } catch {
       void refresh();
     }
-  }, [request, refresh]);
+  }, [request, refresh, standaloneMode]);
   useEffect(() => {
     void refresh();
     let previous = location.hash;
@@ -274,7 +285,7 @@ export function Provider({
   }, [refresh]);
   useEffect(() => {
     const f = (e: MessageEvent) => {
-      if (demoMode) return;
+      if (demoMode || standaloneMode) return;
       if (
         e.origin !== location.origin ||
         e.data?.source !== 'studyquest-legacy' ||
@@ -330,6 +341,17 @@ export function Provider({
     if (!r.ok) throw new Error('Demo kirish mavjud emas');
     await refresh();
   };
+  const passwordLogin = async (login: string, password: string) => {
+    const r = await fetch('/api/auth/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login, password }),
+      cache: 'no-store',
+    });
+    const v = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(v.error || 'Kirish bajarilmadi');
+    await refresh();
+  };
   const useEmailMode = () => {
     receivedSession.current = '';
     setPreferLegacy(false);
@@ -347,6 +369,12 @@ export function Provider({
   };
   const logout = async () => {
     receivedSession.current = '';
+    if (standaloneMode) {
+      await fetch('/api/auth/session', { method: 'DELETE', cache: 'no-store' }).catch(() => {});
+      const r = await fetch('/api/platform', { cache: 'no-store' });
+      if (r.ok) setData(await r.json());
+      return;
+    }
     const a = demoMode ? null : firebaseAuth();
     if (accessPending.current) await accessPending.current.catch(() => {});
     await fetch('/api/admin-access', { method: 'DELETE' });
@@ -366,6 +394,8 @@ export function Provider({
     <C.Provider
       value={{
         demo: demoMode,
+        standalone: standaloneMode,
+        passwordLogin,
         data,
         lang,
         setLang,

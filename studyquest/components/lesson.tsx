@@ -503,7 +503,8 @@ function OriginalLessonView({ id }: { id: string }) {
                 '/legacy/' +
                 lesson.legacyFile +
                 '?sqEmbed=lesson' +
-                (data?.mode === 'demo' ? '&sqDemo=1' : '') +
+                // demo va mustaqil (UZCLOUD) rejim: taqdimot Firebase'ga ulanmaydi (scripts/legacy-demo.js)
+                (data?.mode === 'demo' || data?.mode === 'standalone' ? '&sqDemo=1' : '') +
                 // 🎚 test va ball yopilgan talaba — taqdimot 📖 o'qish rejimida (ball berilmaydi)
                 (data?.user?.closed?.includes('tests') ? '&sqRead=1' : '') +
                 '#' +

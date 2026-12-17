@@ -19,3 +19,6 @@ studyquest/playwright-report/
 studyquest/*-debug.log
 studyquest/.firebase/
 studyquest/public/pdfjs/
+
+# UZCLOUD server sozlamalari (maxfiy) — faqat .env.example kuzatiladi
+deploy/uzcloud/.env

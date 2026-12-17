@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 const STATIC = 'public, max-age=86400, stale-while-revalidate=604800',
   WEEK = 'public, max-age=604800, stale-while-revalidate=2592000';
 const config: NextConfig = {
+  // 🐳 UZCLOUD (Docker): NEXT_OUTPUT=standalone bilan yig'ilganda — mustaqil server.js (deploy/uzcloud/Dockerfile).
+  // Vercel yig'ishiga ta'sir qilmaydi.
+  ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
   poweredByHeader: false,
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   turbopack: { root: process.cwd() },

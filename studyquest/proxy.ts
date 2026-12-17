@@ -6,6 +6,8 @@ import {
   lessonAssetTopic,
   validLessonAccess,
 } from './lib/server/course-assets';
+import { standalone, moduleDisabledMessage } from './lib/server/unistay/mode';
+import { standaloneApiAllowed, standalonePageAllowed } from './lib/unistay/modules';
 
 const privateHeaders = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' };
 
@@ -23,6 +25,17 @@ export async function proxy(req: NextRequest) {
     if (path === '/_next/image' && url?.startsWith('/')) image = normalizedPath(url);
   } catch {
     return new NextResponse(null, { status: 400 });
+  }
+  // 🧩 mustaqil (UZCLOUD) rejim: faqat yoqilgan modullarning API va sahifalari (lib/unistay/modules.ts)
+  if (standalone()) {
+    const api = path === '/api' || path.startsWith('/api/');
+    if (api ? !standaloneApiAllowed(path) : !standalonePageAllowed(path))
+      return api
+        ? NextResponse.json(
+            { error: moduleDisabledMessage, code: 'MODULE_DISABLED' },
+            { status: 404, headers: privateHeaders },
+          )
+        : new NextResponse(moduleDisabledMessage, { status: 404, headers: privateHeaders });
   }
   if (path === '/api/admin-access') return NextResponse.next();
   const protectedPath =

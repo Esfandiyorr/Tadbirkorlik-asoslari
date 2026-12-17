@@ -21,6 +21,7 @@ import { roleLabel } from '@/lib/i18n';
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
 import { useApp } from './provider';
+import { StandaloneLogin } from './standalone-login';
 import { Button } from './ui/button';
 import { AccountHelpForm } from './account-help';
 
@@ -58,7 +59,13 @@ const GROUPS: string[] = (catalog as { groups?: string[] }).groups || [];
 const groupOk = (g: string) => /^[\p{L}\p{N}][\p{L}\p{N} ._/-]{1,39}$/u.test(g.trim());
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Kirish oynasi: mustaqil (UZCLOUD) rejimda — login va parol, aks holda — mavjud talaba/Google kirishi. */
 export function AuthPanel({ onClose }: { onClose?: () => void }) {
+  const { standalone } = useApp();
+  return standalone ? <StandaloneLogin onClose={onClose} /> : <LegacyAuthPanel onClose={onClose} />;
+}
+
+function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
   const {
     data,
     lang,

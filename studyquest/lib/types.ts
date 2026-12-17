@@ -163,7 +163,11 @@ export type Data = {
   quizzes: Omit<Quiz, 'questions'>[];
   settings: Settings;
   badges: Badge[];
-  mode: 'demo' | 'firebase' | 'legacy';
+  mode: 'demo' | 'firebase' | 'legacy' | 'standalone';
+  /** 🧩 mustaqil rejim: yoqilgan modullar kodi (lib/unistay/modules.ts) */
+  enabledModules?: string[];
+  /** 🧩 mustaqil rejim: o'chiq modullarga tegishli bo'limlar (mehmon uchun ham) */
+  closed?: import('./student-limits').Feature[];
   limited?: boolean;
   serviceMessage?: string;
   user?: User;

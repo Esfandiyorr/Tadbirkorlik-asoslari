@@ -1,5 +1,6 @@
 import 'server-only';
 import { catalog } from '../seed';
+import { standalone } from './unistay/mode';
 export type SitePolicy = {
   maintenance: boolean;
   // Kept for older clients; guest rankings are always disabled.
@@ -30,6 +31,8 @@ export function clearPolicyCache() {
 export async function sitePolicy(): Promise<SitePolicy> {
   if (process.env.PLATFORM_MAINTENANCE === 'true')
     return { ...defaultSitePolicy, maintenance: true };
+  // 🧩 mustaqil (UZCLOUD) rejim: Firebase'ga so'rov yo'q — texnik ishlar faqat PLATFORM_MAINTENANCE bilan
+  if (standalone()) return defaultSitePolicy;
   if (
     process.env.NODE_ENV === 'test' ||
     (process.env.STUDYQUEST_DEMO === 'true' &&

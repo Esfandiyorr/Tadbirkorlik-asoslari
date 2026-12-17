@@ -77,6 +77,21 @@ function viewFeature(view: string): Feature | null {
   if (main === 'badges') return 'badges';
   return null;
 }
+/** 🧩 Mustaqil rejimda hali yoqilmagan modul (o'qituvchi yoki administrator bo'limi). */
+function ModuleOff({ lang }: { lang: Lang }) {
+  return (
+    <section className="panel feature-closed" role="status">
+      <span aria-hidden="true">🔒</span>
+      <h1>
+        {lang === 'ru'
+          ? 'Раздел пока не включён'
+          : lang === 'en'
+            ? 'This section is not enabled yet'
+            : 'Bu bo‘lim hozircha yoqilmagan'}
+      </h1>
+    </section>
+  );
+}
 function FeatureClosed({ f, lang }: { f: Feature; lang: Lang }) {
   const i = FEATURE_INFO[f];
   return (
@@ -184,9 +199,14 @@ export function StudyQuest() {
     mainView = view.split('/')[0],
     id = view.split('/')[1],
     // 💼 Pullik xizmatlar: Play Market ilovasida yo'q (Google qoidasi); administrator ochmaguncha — vaqtincha yopiq
-    services = !play && !!data.servicesShown && !user?.closed?.includes('services'),
-    closed = user?.closed || [],
-    open = (id: string) => !NAV_FEATURE[id] || !closed.includes(NAV_FEATURE[id]);
+    // 🧩 mustaqil rejimda o'chiq modullar bo'limlari mehmonga ham yopiq (data.closed)
+    closed = Array.from(new Set([...(user?.closed || []), ...(data.closed || [])])),
+    services = !play && !!data.servicesShown && !closed.includes('services'),
+    open = (id: string) => !NAV_FEATURE[id] || !closed.includes(NAV_FEATURE[id]),
+    // mustaqil rejimda o'qituvchi va administrator bo'limlari o'z moduli yoqilgandagina
+    moduleOn = (code: string) => !data.enabledModules || data.enabledModules.includes(code),
+    teacherOn = moduleOn('teaching'),
+    adminOn = moduleOn('admin');
   const nav: { id: string; key: Key; icon: typeof BookOpen }[] = (
     [
       { id: 'home', key: 'home', icon: LayoutDashboard },
@@ -251,6 +271,8 @@ export function StudyQuest() {
         <ServicesClosed />
       );
   else if (mainView === 'arena') content = <Games sub={view.split('/').slice(1).join('/')} />;
+  else if ((view === 'teacher' && !teacherOn) || (mainView === 'admin' && !adminOn))
+    content = <ModuleOff lang={lang} />;
   else if (view === 'teacher')
     content = role === 'teacher' || role === 'admin' ? <Staff /> : <AuthPanel />;
   else if (
@@ -339,13 +361,13 @@ export function StudyQuest() {
               )}
             </a>
           ))}
-          {(role === 'teacher' || role === 'admin') && (
+          {(role === 'teacher' || role === 'admin') && teacherOn && (
             <a className={view === 'teacher' ? 'active' : ''} href="#teacher">
               <GraduationCap size={19} />
               {t(lang, 'teacher')}
             </a>
           )}
-          {role === 'admin' && (
+          {role === 'admin' && adminOn && (
             <a className={view === 'admin' ? 'active' : ''} href="#admin">
               <Shield size={19} />
               {t(lang, 'admin')}

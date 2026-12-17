@@ -5,6 +5,14 @@ import { NextRequest, NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import { actor, ApiError, check, sameOrigin, staff, administrator } from '@/lib/server/auth';
 import { repository, demo, configured, legacyDb } from '@/lib/server/repository';
+import { standalone, ModuleDisabled } from '@/lib/server/unistay/mode';
+import { SESSION_COOKIE } from '@/lib/server/unistay/session-cookie';
+import {
+  STANDALONE_CLOSED,
+  standaloneActionAllowed,
+  standaloneModules,
+  standaloneViewAllowed,
+} from '@/lib/unistay/modules';
 import { legacyAccess, lessonAccessStates } from '@/lib/server/legacy-access';
 import { closedFor, manageLimits, requireFeature } from '@/lib/server/student-limits';
 import { r2Configured } from '@/lib/server/r2';
@@ -256,8 +264,18 @@ function lessonResponse(content: unknown, topic: string) {
   });
   return response;
 }
+/** 🧩 Mustaqil rejim: menyuda yopiq bo'limlar va yoqilgan modullar ro'yxati (brauzer shu bo'yicha yashiradi). */
+function withStandalone<T extends object>(state: T) {
+  if (!standalone()) return state;
+  const user = (state as { user?: unknown }).user as { closed?: string[] } | undefined;
+  if (user && typeof user === 'object')
+    user.closed = Array.from(new Set([...(user.closed || []), ...STANDALONE_CLOSED]));
+  return { ...state, enabledModules: standaloneModules(), closed: STANDALONE_CLOSED };
+}
 export async function GET(req: NextRequest) {
   try {
+    if (standalone() && !standaloneViewAllowed(req.nextUrl.searchParams.get('view')))
+      throw new ModuleDisabled(req.nextUrl.searchParams.get('view') || '');
     if (req.nextUrl.searchParams.get('view') === 'topicAccess') {
       const a = await actor(req, true);
       staff(a);
@@ -522,6 +540,12 @@ export async function GET(req: NextRequest) {
       const lesson = lessons.find((l) => l.id === wanted);
       check(lesson?.legacyFile, 404, 'Asl dars topilmadi');
       await legacyAccess(a, lesson!);
+      // 🐘 mustaqil rejim: dars ochilgani talabaning o'qish tarixiga (progress) yoziladi — qayta kirganda ko'rinadi
+      if (standalone() && a.role === 'student') {
+        const service = new Platform(await repository(), () => Date.now(), legacyAccess);
+        await service.act(a, 'enroll', { courseId: lesson!.courseId });
+        await service.act(a, 'beginLesson', { lessonId: lesson!.id });
+      }
       return lessonResponse(lesson, lesson!.id);
     }
     // Asl taqdimotdan chiqqanda: faqat talabaning asl bazadagi akademik yozuvi (Firestore'siz, kvota sarflanmaydi).
@@ -561,7 +585,13 @@ export async function GET(req: NextRequest) {
       }
       return NextResponse.json(out, { headers });
     }
-    const mode = demo() ? 'demo' : configured() ? 'firebase' : 'legacy';
+    const mode = standalone()
+      ? 'standalone'
+      : demo()
+        ? 'demo'
+        : configured()
+          ? 'firebase'
+          : 'legacy';
     if (mode === 'legacy') {
       const { questions, ...q } = quiz;
       void questions;
@@ -576,16 +606,20 @@ export async function GET(req: NextRequest) {
       });
     }
     const service = new Platform(await repository()),
-      hasSession = req.cookies.has('sq-demo') || !!req.headers.get('authorization');
+      hasSession = standalone()
+        ? req.cookies.has(SESSION_COOKIE)
+        : req.cookies.has('sq-demo') || !!req.headers.get('authorization');
     if (!hasSession)
-      return NextResponse.json({
-        ...(await service.publicData()),
-        mode,
-        // 💳 pullik kurslar: mehmonga narx ko'rinadi, darslar — kirib, ruxsat olgach
-        paid: await paidView().catch(() => ({})),
-        courseShop: await courseShop(MAIN_COURSE),
-        servicesShown: await servicesShown().catch(() => false),
-      });
+      return NextResponse.json(
+        withStandalone({
+          ...(await service.publicData()),
+          mode,
+          // 💳 pullik kurslar: mehmonga narx ko'rinadi, darslar — kirib, ruxsat olgach
+          paid: await paidView().catch(() => ({})),
+          courseShop: await courseShop(MAIN_COURSE),
+          servicesShown: await servicesShown().catch(() => false),
+        }),
+      );
     const a = await actor(req);
     if (req.nextUrl.searchParams.get('view') === 'roster') {
       staff(a);
@@ -630,7 +664,7 @@ export async function GET(req: NextRequest) {
     };
     if (staffState.allProgress)
       staffState.allProgress = staffState.allProgress.filter((p) => p.lessonId !== 'm7');
-    if (!demo() && staffState.users?.length) {
+    if (configured() && staffState.users?.length) {
       const deleted = await deletedStudentIds();
       staffState.users = staffState.users.filter((user) => !deleted.has(user.id));
       if (staffState.allProgress)
@@ -638,7 +672,7 @@ export async function GET(req: NextRequest) {
       if (staffState.allAttempts)
         staffState.allAttempts = staffState.allAttempts.filter((row) => !deleted.has(row.userId));
     }
-    if (!demo()) {
+    if (configured()) {
       const noticeSnapshot = await legacyDb()
         .ref('meta/announcements')
         .get()
@@ -657,7 +691,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    if (!demo() && a.id.startsWith('legacy_')) {
+    if (configured() && a.id.startsWith('legacy_')) {
       const record = (
         await legacyDb()
           .ref('students/' + a.id.slice(7))
@@ -701,14 +735,16 @@ export async function GET(req: NextRequest) {
     // 🎉 tayyor ishlar (natija yuborilgan, yakunlanmagan) — saytga har kirganda oyna chiqadi
     const ready = await servicesReady(a).catch(() => []);
     if (ready.length) (state as { servicesReady?: unknown }).servicesReady = ready;
-    return NextResponse.json({
-      ...state,
-      mode,
-      courseShop: await courseShop(MAIN_COURSE),
-      ...(a.role === 'admin'
-        ? { legacyMigration: await (await repository()).get('migrations', 'legacy-v1') }
-        : {}),
-    });
+    return NextResponse.json(
+      withStandalone({
+        ...state,
+        mode,
+        courseShop: await courseShop(MAIN_COURSE),
+        ...(a.role === 'admin' && !standalone()
+          ? { legacyMigration: await (await repository()).get('migrations', 'legacy-v1') }
+          : {}),
+      }),
+    );
   } catch (e) {
     if (quotaExceeded(e) && !demo() && req.nextUrl.searchParams.get('view') === 'roster') {
       try {
@@ -779,6 +815,7 @@ export async function POST(req: NextRequest) {
     const input = await req.text();
     check(input.length < 128000, 413, 'So‘rov juda katta');
     const p = z.object({ action: z.string().max(40), input: z.unknown() }).parse(JSON.parse(input));
+    if (standalone() && !standaloneActionAllowed(p.action)) throw new ModuleDisabled(p.action);
     if (p.action === 'siteSettings') {
       const a = await actor(req, true);
       administrator(a);

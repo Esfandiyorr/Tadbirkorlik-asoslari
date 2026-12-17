@@ -548,3 +548,12 @@
   border-color: #9a3412;
   color: #ffedd5;
 }
+
+/* 🔐 Mustaqil (UZCLOUD) rejimdagi kirish oynasi ostidagi izoh (components/standalone-login.tsx) */
+.la-page[data-auth='standalone'] .la-hint {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.82);
+}
