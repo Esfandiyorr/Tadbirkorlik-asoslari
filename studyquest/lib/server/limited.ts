@@ -15,14 +15,15 @@ import { quotaMessage } from './quota';
 
 // Only existing, public repository materials. Never substitute demo students,
 // fabricated grades, uploaded private materials, or quiz answer keys.
-export function limitedCatalog(user?: Actor) {
+/** `message` — foydalanuvchiga sabab: kvota tugagan yoki Google bazasi javob bermayapti (04: uzilish). */
+export function limitedCatalog(user?: Actor, message: string = quotaMessage) {
   // Yopiq qo'shimcha fan (restoran kursi) faqat o'qituvchi va administratorga beriladi.
   const more = extraCourses.filter((c) => seesCourse(c, user?.role)),
     ids = new Set(more.map((c) => c.id));
   return {
     mode: 'firebase',
     limited: true,
-    serviceMessage: quotaMessage,
+    serviceMessage: message,
     courses: [course, ...more],
     modules: [...modules, ...extraModules.filter((m) => ids.has(m.courseId))],
     lessons: [...lessons, ...extraLessons.filter((l) => ids.has(l.courseId))],

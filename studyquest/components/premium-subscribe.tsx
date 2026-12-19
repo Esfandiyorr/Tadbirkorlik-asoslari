@@ -5,6 +5,8 @@ import { useApp } from './provider';
 import { Button } from './ui/button';
 import { ReceiptPick } from './receipt';
 import { tr } from '@/lib/points';
+import { unknownOutcome } from '@/lib/outcome';
+import { UnknownPayment } from './save-status';
 import { BUDGET_MAX, PAY_MIN } from '@/lib/services';
 import { PLANS, type MyClaim, type PlanId } from '@/lib/premium-plans';
 import type { PremiumInfo, PremiumState } from '@/lib/library';
@@ -35,6 +37,8 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
   const [receipt, setReceipt] = useState<Blob | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  // 🌩 javob kelmadi — to'lov yuborilgan bo'lishi mumkin: holat tekshirilmaguncha qayta yuborilmaydi
+  const [unknown, setUnknown] = useState(false);
   const [copied, setCopied] = useState(false);
   const load = useCallback(async () => {
     try {
@@ -92,6 +96,7 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
   const ready = !!receipt && sum >= PAY_MIN && sum <= BUDGET_MAX;
 
   async function send() {
+    if (unknown) return;
     setBusy(true);
     setErr('');
     try {
@@ -103,7 +108,8 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
         body: JSON.stringify(body),
       });
       const v = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(v.error || 'Xatolik');
+      if (!r.ok)
+        throw Object.assign(new Error(v.error || 'Xatolik'), { status: r.status, code: v.code });
       setView(v);
       setStep('pay');
       setReceipt(null);
@@ -119,7 +125,8 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
       );
       onDone?.();
     } catch (e) {
-      setErr((e as Error).message);
+      if (unknownOutcome(e)) setUnknown(true);
+      else setErr((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -277,11 +284,28 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
               {err}
             </p>
           )}
+          {unknown && (
+            <UnknownPayment
+              lang={lang}
+              busy={busy}
+              onCheck={async () => {
+                setBusy(true);
+                await load();
+                setBusy(false);
+                setUnknown(false);
+                void refresh();
+              }}
+            />
+          )}
           <div className="ps-actions">
             <Button variant="outline" disabled={busy} onClick={() => setStep('pay')}>
               {L('Orqaga', 'Back', 'Назад')}
             </Button>
-            <Button className="ps-main" disabled={busy || !ready} onClick={() => void send()}>
+            <Button
+              className="ps-main"
+              disabled={busy || !ready || unknown}
+              onClick={() => void send()}
+            >
               📤{' '}
               {busy
                 ? L('Yuborilmoqda…', 'Sending…', 'Отправка…')

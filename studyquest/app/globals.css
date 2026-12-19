@@ -3483,3 +3483,28 @@ td .input {
     padding: 0 12px;
   }
 }
+
+/* 💾 Javoblar va to'lov holati uzilishda (components/save-status.tsx) */
+.save-status {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.save-status.is-warn {
+  border-color: #f2d49b;
+  background: #fff8e8;
+  color: #7a4b00;
+}
+.dark .save-status.is-warn {
+  border-color: #6b5222;
+  background: #3a2f17;
+  color: #f5d48f;
+}
+.save-status p {
+  margin: 0 0 8px;
+}

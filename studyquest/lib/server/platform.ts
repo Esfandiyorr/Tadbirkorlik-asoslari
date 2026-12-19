@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { Actor, Course, Lesson, Quiz, Question, Settings, User } from '../types';
 import type { Repository, Tx, Row } from './repository';
 import { standalone } from './unistay/mode';
-import { check, staff, administrator } from './auth';
+import { ApiError, check, staff, administrator } from './auth';
 import {
   settings as defaults,
   badges,
@@ -433,11 +433,13 @@ export class Platform {
       const result = await this.db.transaction(async (tx) => {
         const attempt = await tx.get('quizAttempts', p.attemptId);
         check(attempt && attempt.userId === a.id, 403, 'Urinishga ruxsat yo‘q');
-        check(!attempt!.submittedAt, 409, 'Bu urinish allaqachon topshirilgan');
+        if (attempt!.submittedAt)
+          throw new ApiError(409, 'Bu urinish allaqachon topshirilgan', 'ALREADY_SUBMITTED');
         const q = await tx.get('quizzes', attempt!.quizId),
           key = await tx.get('quizKeys', attempt!.quizId);
         check(q && key, 404, 'Test topilmadi');
-        check(n - attempt!.startedAt <= (q!.timeLimit + 5) * 1000, 409, 'Test vaqti tugagan');
+        if (n - attempt!.startedAt > (q!.timeLimit + 5) * 1000)
+          throw new ApiError(409, 'Test vaqti tugagan', 'TIME_OVER');
         const questions = key!.questions as Question[];
         check(
           Object.keys(p.answers).every((k) => questions.some((x) => x.id === k)),

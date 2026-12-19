@@ -6,6 +6,8 @@ import { Button } from './ui/button';
 import { ProductBuy } from './product-buy';
 import { dueText, tr } from '@/lib/points';
 import type { ExamCert, ExamItem, ExamView } from '@/lib/exam';
+import { outage, responseError, type RequestError } from '@/lib/outcome';
+import { SaveStatus } from './save-status';
 
 /* 🎯 Yakuniy testga tayyorgarlik — kurs ichidagi bo'lim (#course/<id>/exam). Server — lib/server/exam.ts.
    Bo'lim yopiq bo'lsa: nimalar borligi va «Sotib olish» (pullik xizmat, obunachiga 50 % arzon). Ochiq bo'lsa:
@@ -30,9 +32,9 @@ async function post<T>(request: (u: string, i?: RequestInit) => Promise<Response
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ scope: 'me', input }),
   });
-  const v = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((v as { error?: string }).error || 'Xatolik');
-  return v as T;
+  // xatoda HTTP holati va server kodi saqlanadi (uzilish / allaqachon topshirilgan — lib/outcome.ts)
+  if (!r.ok) throw await responseError(r, 'Xatolik');
+  return (await r.json().catch(() => ({}))) as T;
 }
 const LETTER = 'ABCDEF';
 const ANS_KEY = (run: string) => 'sq-exam-' + run;
@@ -601,17 +603,27 @@ function Final({
 }) {
   const { lang, request, toast } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  // 💾 javoblar qurilmada (localStorage — oyna yopilsa ham qoladi; eski sessionStorage nusxasi ham o'qiladi)
   const [answers, setAnswers] = useState<Record<string, number>>(() => {
-    try {
-      return JSON.parse(sessionStorage.getItem(ANS_KEY(session.run)) || '{}');
-    } catch {
-      return {};
-    }
+    for (const st of [() => localStorage, () => sessionStorage])
+      try {
+        const raw = st().getItem(ANS_KEY(session.run));
+        if (raw) return JSON.parse(raw);
+      } catch {}
+    return {};
   });
+  const [stored, setStored] = useState<boolean | null>(null);
+  const [unsent, setUnsent] = useState(false);
   const [left, setLeft] = useState(() => Math.max(0, session.end - Date.now()));
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const sent = useRef(false);
+  const forget = () => {
+    for (const st of [() => localStorage, () => sessionStorage])
+      try {
+        st().removeItem(ANS_KEY(session.run));
+      } catch {}
+  };
   const submit = useCallback(
     async (auto = false) => {
       if (sent.current) return;
@@ -620,9 +632,8 @@ function Final({
       try {
         const r = await post<Result>(request, { op: 'finish', run: session.run, answers });
         setResult(r);
-        try {
-          sessionStorage.removeItem(ANS_KEY(session.run));
-        } catch {}
+        setUnsent(false);
+        forget();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (auto)
           toast(
@@ -633,6 +644,26 @@ function Final({
             ),
           );
       } catch (e) {
+        if (outage(e)) {
+          // server javob bermadi: javoblar qurilmada qoladi; vaqt tugagan bo'lsa har soniyada qayta urinilmaydi —
+          // talaba «Qayta yuborish» ni bosadi (server bir sinovni ikki marta qabul qilmaydi)
+          setUnsent(true);
+          sent.current = auto;
+          return;
+        }
+        if ((e as RequestError).code === 'ALREADY_SUBMITTED') {
+          // oldingi yuborish yetib borgan, javobi yo'lda yo'qolgan — natija bo'limda
+          forget();
+          toast(
+            L(
+              '✅ Javoblaringiz avval qabul qilingan.',
+              '✅ Your answers were already accepted.',
+              '✅ Ваши ответы уже приняты.',
+            ),
+          );
+          onClose();
+          return;
+        }
         sent.current = false;
         toast((e as Error).message);
       } finally {
@@ -655,8 +686,11 @@ function Final({
     const next = { ...answers, [id]: c };
     setAnswers(next);
     try {
-      sessionStorage.setItem(ANS_KEY(session.run), JSON.stringify(next));
-    } catch {}
+      localStorage.setItem(ANS_KEY(session.run), JSON.stringify(next));
+      setStored(true);
+    } catch {
+      setStored(false);
+    }
   };
   const count = Object.keys(answers).length;
   const byId = useMemo(() => new Map(session.items.map((x) => [x.id, x])), [session.items]);
@@ -753,10 +787,16 @@ function Final({
           onPick={(c) => pick(it.id, c)}
         />
       ))}
+      <SaveStatus lang={lang} stored={stored} unsent={unsent} />
       <div className="ex-row ex-submit">
         <Button
           disabled={busy}
           onClick={() => {
+            if (unsent) {
+              sent.current = false;
+              void submit();
+              return;
+            }
             if (
               count < session.items.length &&
               !window.confirm(
@@ -771,7 +811,10 @@ function Final({
             void submit();
           }}
         >
-          ✅ {L('Topshirish', 'Submit', 'Отправить')}
+          ✅{' '}
+          {unsent
+            ? L('Qayta yuborish', 'Send again', 'Отправить снова')
+            : L('Topshirish', 'Submit', 'Отправить')}
         </Button>
       </div>
     </section>

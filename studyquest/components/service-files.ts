@@ -7,7 +7,11 @@ type Req = (url: string, init?: RequestInit) => Promise<Response>;
 
 async function json<T>(r: Response): Promise<T> {
   const v = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((v as { error?: string }).error || 'Xatolik');
+  if (!r.ok)
+    throw Object.assign(new Error((v as { error?: string }).error || 'Xatolik'), {
+      status: r.status,
+      code: (v as { code?: string }).code,
+    });
   return v as T;
 }
 /** POST {scope, input} → javob. */

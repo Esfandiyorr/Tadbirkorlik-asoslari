@@ -1,4 +1,6 @@
 'use client';
+import { unknownOutcome } from '@/lib/outcome';
+import { UnknownPayment } from './save-status';
 import { useEffect, useState } from 'react';
 import { CreditCard, GraduationCap, Hand, Lock, ReceiptText } from 'lucide-react';
 import { useApp } from './provider';
@@ -40,9 +42,11 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // 🌩 javob kelmadi — chek yuborilgan bo'lishi mumkin: holat tekshirilmaguncha qayta yuborilmaydi
+  const [unknown, setUnknown] = useState(false);
 
   async function send() {
-    if (!receipt || busy) return;
+    if (!receipt || busy || unknown) return;
     if (receipt.size > COURSE_RECEIPT_MAX) {
       setError(
         L(
@@ -61,8 +65,12 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
       form.set('receipt', receipt, 'chek');
       form.set('note', note);
       const r = await request('/api/course-payment', { method: 'POST', body: form });
-      const result = await r.json();
-      if (!r.ok) throw new Error(result.error || 'Xatolik');
+      const result = await r.json().catch(() => ({}));
+      if (!r.ok)
+        throw Object.assign(new Error(result.error || 'Xatolik'), {
+          status: r.status,
+          code: result.code,
+        });
       if (result.receiptSubmitted)
         toast(
           L(
@@ -76,7 +84,8 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
       setNote('');
       await refresh();
     } catch (e) {
-      setError((e as Error).message);
+      if (unknownOutcome(e)) setUnknown(true);
+      else setError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -149,8 +158,20 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
           {error}
         </p>
       )}
+      {unknown && (
+        <UnknownPayment
+          lang={lang}
+          busy={busy}
+          onCheck={async () => {
+            setBusy(true);
+            await refresh();
+            setBusy(false);
+            setUnknown(false);
+          }}
+        />
+      )}
       <div className="course-gate-actions">
-        <Button type="submit" disabled={!receipt || busy}>
+        <Button type="submit" disabled={!receipt || busy || unknown}>
           {busy
             ? L('Yuborilmoqda…', 'Submitting…', 'Отправляем…')
             : L('Chekni yuborish', 'Submit receipt', 'Отправить чек')}

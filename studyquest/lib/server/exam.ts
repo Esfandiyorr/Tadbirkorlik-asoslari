@@ -331,8 +331,9 @@ export async function examAct(a: Actor, raw: unknown, now = Date.now()) {
   check(RID.test(v.run), 404, 'Sinov topilmadi.');
   const r = await siteGet<StoredRun>('examRuns/' + me + '/' + v.run);
   check(r?.qs?.length, 404, 'Sinov topilmadi.');
-  check(!r!.done, 409, 'Bu sinov allaqachon topshirilgan.');
-  check(now <= r!.end + GRACE, 409, 'Sinov vaqti tugagan. Yangi sinov boshlang.');
+  if (r!.done) throw new ApiError(409, 'Bu sinov allaqachon topshirilgan.', 'ALREADY_SUBMITTED');
+  if (now > r!.end + GRACE)
+    throw new ApiError(409, 'Sinov vaqti tugagan. Yangi sinov boshlang.', 'TIME_OVER');
   const stats = (await siteGet<Record<string, Stat>>('examStats/' + me)) || {};
   const patch: Record<string, unknown> = {};
   const review: { id: string; choice: number | null; correct: number }[] = [];

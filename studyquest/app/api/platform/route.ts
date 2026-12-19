@@ -72,6 +72,7 @@ import {
   seesCourse,
 } from '@/lib/seed';
 import { quotaExceeded } from '@/lib/server/quota';
+import { dbUnavailable, dbUnavailableMessage } from '@/lib/server/db-health';
 import { limitedCatalog } from '@/lib/server/limited';
 import { sitePolicy, clearPolicyCache, normalizePolicy } from '@/lib/server/site-policy';
 import { liveGame, manageNews, markNewsSeen, newsSeen, readNews } from '@/lib/server/news';
@@ -761,39 +762,52 @@ export async function GET(req: NextRequest) {
         return failure(authError);
       }
     }
+    // 🌩 Google bazasi javob bermasa ham (kvota yoki uzilish) — ruxsat etilgan ochiq darslar nusxasi beriladi
+    const outage = !quotaExceeded(e) && dbUnavailable(e) && !standalone();
     if (
-      quotaExceeded(e) &&
+      (quotaExceeded(e) || outage) &&
       !demo() &&
       !['academic', 'roster', 'leaderboard', 'legacyLesson', 'siteSettings'].includes(
         req.nextUrl.searchParams.get('view') || '',
       )
     ) {
       try {
-        const a = req.headers.get('authorization') ? await actor(req, true) : undefined;
-        const limited = limitedCatalog(a);
-        if (a?.id.startsWith('legacy_') && limited.user) {
-          const original = (
-            await legacyDb()
-              .ref('students/' + a.id.slice(7))
-              .get()
-          ).val();
-          if (original) {
-            Object.assign(limited.user, academicRecord(a.id.slice(7), original));
-            if (a.role === 'student')
-              (limited as { lessonAccess?: unknown }).lessonAccess = lessonAccessStates(
-                (
-                  await legacyDb()
-                    .ref('meta/access')
-                    .get()
-                    .catch(() => null)
-                )?.val(),
-                {
-                  id: a.id.slice(7),
-                  group: String(original.group || ''),
-                  independent: original.learnerType === 'independent',
-                },
-              );
+        const a = req.headers.get('authorization')
+          ? await actor(req, true).catch((x) => {
+              // seansni tekshirib bo'lmadi (baza ishlamayapti) — mehmon sifatida ochiq darslar
+              if (dbUnavailable(x)) return undefined;
+              throw x;
+            })
+          : undefined;
+        const limited = limitedCatalog(a, outage ? dbUnavailableMessage : undefined);
+        try {
+          if (a?.id.startsWith('legacy_') && limited.user) {
+            const original = (
+              await legacyDb()
+                .ref('students/' + a.id.slice(7))
+                .get()
+            ).val();
+            if (original) {
+              Object.assign(limited.user, academicRecord(a.id.slice(7), original));
+              if (a.role === 'student')
+                (limited as { lessonAccess?: unknown }).lessonAccess = lessonAccessStates(
+                  (
+                    await legacyDb()
+                      .ref('meta/access')
+                      .get()
+                      .catch(() => null)
+                  )?.val(),
+                  {
+                    id: a.id.slice(7),
+                    group: String(original.group || ''),
+                    independent: original.learnerType === 'independent',
+                  },
+                );
+            }
           }
+        } catch (x) {
+          // eski baza ham ishlamayapti — ballar va ruxsatlarsiz, faqat ochiq darslar
+          if (!dbUnavailable(x)) throw x;
         }
         if (a && limited.user) {
           await withCourse(a, limited as { course?: unknown; lessonAccess?: unknown }).catch(

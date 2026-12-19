@@ -18,6 +18,9 @@ import { ProgressBar, navigate } from './dashboard';
 import { t } from '@/lib/i18n';
 import type { Lang, Lesson as LessonType, LessonAccess, Question } from '@/lib/types';
 import { AccessChip, PointsBreakdown, PointsRing } from './points-ui';
+import { LostAnswers, SaveStatus } from './save-status';
+import { clearDraft, readDraft, saveDraft } from '@/lib/answer-draft';
+import { outage, type RequestError } from '@/lib/outcome';
 import {
   accessOf,
   dueText,
@@ -649,8 +652,9 @@ function OriginalLessonView({ id }: { id: string }) {
 }
 
 export function QuizView({ id }: { id: string }) {
-  const { data, lang, call, toast } = useApp(),
+  const { data, lang, call, toast, refresh } = useApp(),
     q = data!.quizzes.find((x) => x.id === id),
+    user = data?.user?.id || '',
     [questions, setQuestions] = useState<Question[]>([]),
     [attempt, setAttempt] = useState(''),
     [answers, setAnswers] = useState<Record<string, unknown>>({}),
@@ -658,7 +662,32 @@ export function QuizView({ id }: { id: string }) {
     [left, setLeft] = useState(0),
     [busy, setBusy] = useState(false),
     [result, setResult] = useState<any>(null),
+    // 💾 javoblar qurilmada saqlandimi; serverga yetmadimi; vaqti tugagan yuborilmagan urinish bormi
+    [stored, setStored] = useState<boolean | null>(null),
+    [unsent, setUnsent] = useState(false),
+    [lost, setLost] = useState(false),
     submitted = useRef(false);
+  // sahifa qayta ochilsa — tugallanmagan urinish qurilmadan tiklanadi
+  useEffect(() => {
+    if (!user) return;
+    const saved = readDraft<Question>(user, id);
+    if (!saved) return;
+    if (saved.state === 'late') {
+      clearDraft(user, id);
+      setLost(true);
+      return;
+    }
+    setQuestions(saved.draft.questions);
+    setAttempt(saved.draft.attempt);
+    setDeadline(saved.draft.deadline);
+    setAnswers(saved.draft.answers);
+    setStored(true);
+  }, [user, id]);
+  // har javob o'zgarganda qurilmaga yoziladi
+  useEffect(() => {
+    if (!attempt || result || !user) return;
+    setStored(saveDraft(user, { quiz: id, attempt, deadline, questions, answers, at: Date.now() }));
+  }, [answers, attempt, deadline, questions, result, user, id]);
   useEffect(() => {
     if (!deadline) return;
     const tick = () => {
@@ -684,6 +713,8 @@ export function QuizView({ id }: { id: string }) {
       setDeadline(r.attempt.startedAt + r.timeLimit * 1000);
       setAnswers({});
       setResult(null);
+      setUnsent(false);
+      setLost(false);
       submitted.current = false;
     } catch (e) {
       toast((e as Error).message);
@@ -698,10 +729,40 @@ export function QuizView({ id }: { id: string }) {
       const r = await call('submitQuiz', { attemptId: attempt, answers });
       setResult(r);
       setDeadline(0);
+      setUnsent(false);
+      clearDraft(user, id);
       submitted.current = true;
     } catch (e) {
+      const code = (e as RequestError).code;
+      if (outage(e)) {
+        // server javob bermadi: javoblar qolsin (qurilmada), talaba aloqa tiklangach qayta yuboradi.
+        // Qayta yuborish xavfsiz — server bir urinishni ikki marta qabul qilmaydi.
+        setUnsent(true);
+        submitted.current = Date.now() >= deadline;
+        return;
+      }
+      if (code === 'ALREADY_SUBMITTED') {
+        // oldingi yuborish aslida yetib borgan (javob yo'lda yo'qolgan) — natija urinishlar tarixida
+        clearDraft(user, id);
+        setUnsent(false);
+        setAttempt('');
+        setDeadline(0);
+        submitted.current = true;
+        toast(
+          tr(
+            lang,
+            '✅ Javoblaringiz avval qabul qilingan. Natija — urinishlar tarixida.',
+            '✅ Your answers were already accepted. See the attempt history.',
+            '✅ Ваши ответы уже приняты. Результат — в истории попыток.',
+          ),
+        );
+        void refresh();
+        return;
+      }
       toast((e as Error).message);
-      if (Date.now() >= deadline) {
+      if (code === 'TIME_OVER' || Date.now() >= deadline) {
+        clearDraft(user, id);
+        setUnsent(false);
         setDeadline(0);
         setResult({
           score: 0,
@@ -759,6 +820,7 @@ export function QuizView({ id }: { id: string }) {
         </div>
       ) : !attempt ? (
         <div className="quiz-start panel">
+          {lost && <LostAnswers lang={lang} />}
           <BookOpen size={46} />
           <h2>{t(lang, 'quiz')}</h2>
           <p>
@@ -860,12 +922,15 @@ export function QuizView({ id }: { id: string }) {
               </div>
             ))}
           </div>
+          <SaveStatus lang={lang} stored={stored} unsent={unsent} />
           <Button disabled={busy} onClick={submit}>
-            {lang === 'uz'
-              ? 'Javoblarni topshirish'
-              : lang === 'en'
-                ? 'Submit answers'
-                : 'Отправить ответы'}
+            {unsent
+              ? tr(lang, 'Qayta yuborish', 'Send again', 'Отправить снова')
+              : lang === 'uz'
+                ? 'Javoblarni topshirish'
+                : lang === 'en'
+                  ? 'Submit answers'
+                  : 'Отправить ответы'}
             <Check size={17} />
           </Button>
         </>

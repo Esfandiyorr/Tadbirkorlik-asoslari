@@ -2,13 +2,24 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { ApiError } from './auth';
 import { quotaExceeded, quotaMessage } from './quota';
-import { dbUnavailable, dbUnavailableMessage } from './db-health';
+import {
+  dbUnavailable,
+  dbUnavailableMessage,
+  resultUnknown,
+  resultUnknownMessage,
+} from './db-health';
 import { conflict, moduleDisabled, moduleDisabledMessage } from './unistay/mode';
 export function failure(e: unknown) {
   if (quotaExceeded(e))
     return NextResponse.json(
       { error: quotaMessage, code: 'QUOTA_EXCEEDED' },
       { status: 503, headers: { 'Retry-After': '60' } },
+    );
+  // yozish yuborildi, javob kelmadi — mijoz amalni (to'lovni) avtomatik qayta yubormasligi kerak
+  if (resultUnknown(e))
+    return NextResponse.json(
+      { error: resultUnknownMessage, code: 'RESULT_UNKNOWN' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
     );
   if (dbUnavailable(e))
     return NextResponse.json(

@@ -1,4 +1,5 @@
 'use client';
+import { responseError } from '@/lib/outcome';
 import { SiteContentLayer } from './site-content';
 import {
   createContext,
@@ -184,8 +185,9 @@ export function Provider({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, input }),
       });
+      // xatoda HTTP holati va server kodi saqlanadi (uzilishni oddiy xatodan ajratish uchun — lib/outcome.ts)
+      if (!r.ok) throw await responseError(r);
       const v = await r.json();
-      if (!r.ok) throw new Error(v.error);
       if (['slide', 'beginLesson'].includes(action) && v.progress) {
         setData((d) =>
           d

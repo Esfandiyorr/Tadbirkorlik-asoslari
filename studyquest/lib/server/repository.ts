@@ -215,7 +215,7 @@ class FirebaseRepository implements Repository {
       .catch(() => {});
   }
   async get(c: string, id: string): Promise<Row | null> {
-    const d = await this.gate.run(() => this.db.collection(c).doc(id).get());
+    const d = await this.gate.read(() => this.db.collection(c).doc(id).get());
     return d.exists ? { ...d.data(), id: d.id } : null;
   }
   async list(c: string): Promise<Row[]> {
@@ -249,7 +249,7 @@ class FirebaseRepository implements Repository {
       const collection = this.db.collection(c);
       const source = filter ? collection.where(filter.field, '==', filter.value) : collection;
       const base = source.orderBy(FieldPath.documentId()).limit(500);
-      const q = await this.gate.run(() => (cursor ? base.startAfter(cursor) : base).get());
+      const q = await this.gate.read(() => (cursor ? base.startAfter(cursor) : base).get());
       rows.push(...q.docs.map((d) => ({ ...d.data(), id: d.id })));
       if (q.size < 500) return rows;
       cursor = q.docs[q.docs.length - 1].id;

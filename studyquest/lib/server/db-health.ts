@@ -8,25 +8,36 @@ import type { Database } from 'firebase-admin/database';
    3) baza ishlamasa so'rov darhol DbUnavailable bilan tugaydi — API 503 va tushunarli xabar qaytaradi. */
 
 export class DbUnavailable extends Error {
-  readonly code = 'DB_UNAVAILABLE';
+  readonly code: string = 'DB_UNAVAILABLE';
   constructor() {
     super('DB_UNAVAILABLE');
   }
 }
+/** Yozish yuborilgan, lekin baza o'z vaqtida javob bermadi: amal bajarilgan-bajarilmagani NOMA'LUM. Bunday amalni
+    (ayniqsa to'lovni) avtomatik qayta yuborib bo'lmaydi — avval holat tekshiriladi. */
+export class ResultUnknown extends DbUnavailable {
+  readonly code: string = 'RESULT_UNKNOWN';
+}
 export const dbUnavailable = (e: unknown): e is DbUnavailable =>
-  e instanceof DbUnavailable || (e as { code?: string } | null)?.code === 'DB_UNAVAILABLE';
+  e instanceof DbUnavailable ||
+  ['DB_UNAVAILABLE', 'RESULT_UNKNOWN'].includes((e as { code?: string } | null)?.code || '');
+export const resultUnknown = (e: unknown): e is ResultUnknown =>
+  e instanceof ResultUnknown || (e as { code?: string } | null)?.code === 'RESULT_UNKNOWN';
 export const dbUnavailableMessage =
   'Sayt bazasida texnik ishlar olib borilmoqda. Bu bo‘lim vaqtincha ishlamaydi — birozdan keyin qayta urinib ko‘ring.';
+export const resultUnknownMessage =
+  'Baza o‘z vaqtida javob bermadi: amal bajarilgan-bajarilmagani noma’lum. Qayta yubormang — bir necha daqiqadan keyin holatini tekshiring.';
 
 export type DbStatus = 'ok' | 'down' | 'unknown';
 const TTL: Record<DbStatus, number> = { ok: 60_000, down: 20_000, unknown: 15_000 };
-const state = ((
-  globalThis as { __sqDbHealth?: { at: number; value: Promise<DbStatus> } | null }
-).__sqDbHealth ??= null) as { at: number; value: Promise<DbStatus> } | null;
+type Entry = { at: number; value: Promise<DbStatus>; settled?: DbStatus };
+const state = ((globalThis as { __sqDbHealth?: Entry | null }).__sqDbHealth ??=
+  null) as Entry | null;
 let cache = state;
 const keep = (v: typeof cache) => {
   cache = v;
   (globalThis as { __sqDbHealth?: typeof cache }).__sqDbHealth = v;
+  if (v) void v.value.then((x) => (v.settled = x)).catch(() => {});
 };
 
 /** Sinovlar uchun: holatni qo'lda belgilash (null — haqiqiy tekshiruvga qaytish). */
@@ -83,6 +94,12 @@ export function dbStatus(url: string | undefined, now = Date.now()): Promise<DbS
 }
 /** Vaqt chegarasidan oshgan so'rovdan keyin holat qayta tekshiriladi. */
 export const recheckDb = () => keep(null);
+/** Kutmasdan: baza hozir aniq to'xtagan deb ma'lummi (tekshiruv natijasi hali amalda). Shunda yozish umuman
+    yuborilmaydi — natija aniq «bajarilmadi», uni keyin xavfsiz qayta urinish mumkin. */
+export function knownDown(now = Date.now()) {
+  if (forced() === 'down') return true;
+  return cache?.settled === 'down' && now - cache.at < TTL.down;
+}
 
 /* ---------- 🛡 Administrator SDK atrofidagi himoya ---------- */
 
@@ -99,20 +116,25 @@ const GUARDED: Record<string, number> = {
 const isQuery = (v: unknown): v is object =>
   !!v && typeof v === 'object' && typeof (v as { orderByKey?: unknown }).orderByKey === 'function';
 
+/** `write` — yozish: baza aniq to'xtagan bo'lsa umuman yuborilmaydi (DbUnavailable, xavfsiz); yuborilgandan keyin
+    javob kelmasa — ResultUnknown (SDK yozuvni navbatda ushlab, keyin yuborishi mumkin). O'qish — DbUnavailable. */
 export async function withDbGuard<T>(
   op: () => Promise<T>,
   ms: number,
   status: () => Promise<DbStatus>,
+  write = false,
 ): Promise<T> {
+  if (write && knownDown()) throw new DbUnavailable();
+  const fail = () => (write ? new ResultUnknown() : new DbUnavailable());
   let timer: ReturnType<typeof setTimeout> | undefined;
   const down = status().then((s) => {
-    if (s === 'down') throw new DbUnavailable();
+    if (s === 'down') throw fail();
     return new Promise<never>(() => {});
   });
   const late = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       recheckDb();
-      reject(new DbUnavailable());
+      reject(fail());
     }, ms);
   });
   try {
@@ -137,6 +159,7 @@ function wrap<T extends object>(target: T, status: () => Promise<DbStatus>): T {
               () => (v as (...a: unknown[]) => Promise<unknown>).apply(t, args),
               GUARDED[name],
               status,
+              name !== 'get' && name !== 'once',
             );
           const r = (v as (...a: unknown[]) => unknown).apply(t, args);
           return isQuery(r) ? wrap(r, status) : r;

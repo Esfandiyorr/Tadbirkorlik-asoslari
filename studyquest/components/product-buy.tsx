@@ -5,6 +5,8 @@ import { Button } from './ui/button';
 import { servicesAct } from './service-files';
 import { ReceiptPick, Receipts, uploadReceipt } from './receipt';
 import { tr } from '@/lib/points';
+import { unknownOutcome } from '@/lib/outcome';
+import { UnknownPayment } from './save-status';
 import { isPlayApp } from '@/lib/play-app';
 import {
   BUDGET_MAX,
@@ -27,6 +29,8 @@ export function ProductBuy({ product }: { product: ProductId }) {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [receipt, setReceipt] = useState<Blob | null>(null);
+  // 🌩 javob kelmadi — chek yuborilgan bo'lishi mumkin: holat tekshirilmaguncha qayta yuborilmaydi
+  const [unknown, setUnknown] = useState(false);
   const [play, setPlay] = useState(false);
   const signedIn = !!data?.user;
   useEffect(() => setPlay(isPlayApp()), []);
@@ -100,7 +104,7 @@ export function ProductBuy({ product }: { product: ProductId }) {
   const sum = Number(amount.replace(/\D/g, '')) || 0;
   const ok = sum >= PAY_MIN && sum <= BUDGET_MAX && !!receipt;
   async function send() {
-    if (!receipt) return;
+    if (!receipt || unknown) return;
     setBusy(true);
     try {
       let o = order;
@@ -129,7 +133,8 @@ export function ProductBuy({ product }: { product: ProductId }) {
         ),
       );
     } catch (e) {
-      toast((e as Error).message);
+      if (unknownOutcome(e)) setUnknown(true);
+      else toast((e as Error).message);
       void load();
     } finally {
       setBusy(false);
@@ -204,7 +209,19 @@ export function ProductBuy({ product }: { product: ProductId }) {
           />
         </li>
       </ol>
-      <Button disabled={busy || !ok} onClick={() => void send()}>
+      {unknown && (
+        <UnknownPayment
+          lang={lang}
+          busy={busy}
+          onCheck={async () => {
+            setBusy(true);
+            await load();
+            setBusy(false);
+            setUnknown(false);
+          }}
+        />
+      )}
+      <Button disabled={busy || !ok || unknown} onClick={() => void send()}>
         📤{' '}
         {busy
           ? L('Yuborilmoqda…', 'Sending…', 'Отправка…')
