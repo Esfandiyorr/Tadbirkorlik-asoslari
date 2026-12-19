@@ -10,21 +10,21 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-19, 06-topshiriq.
+Oxirgi yangilanish: 2026-12-19, 05–06 jonli saytga chiqarildi.
 
 ## Joriy holat
 
-- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `a1fd816` (2026-12-19, egasining «saytga chiqar» buyrug‘i bilan).
+- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `bbd7e34` (2026-12-19, egasining «saytga chiqar» buyrug‘i bilan).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - Sayt buni to‘g‘ri ko‘rsatadi: `/api/status` → `{"db":"down"}`.
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`.
-- **Saytga chiqarilgan yangi ish:** 01–04 (`8dc6ff0` → `a1fd816`, 12 commit). Vercel yangi deployment yaratdi, bosh sahifa, katalog va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
+- **Saytga chiqarilgan yangi ish:** 05–06 (`a1fd816` → `bbd7e34`, 6 commit). Undan oldin 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi, bosh sahifa, katalog va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
 - **Uzilish, zaxira va tiklash (04):** mahalliy sinovlar o‘tdi; Firebase rejimidagi qismlari (01, 02) jonli saytda. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
 - **Eski akkauntlar importi (05):** mustaqil rejimda; sun’iy eksportda sinovdan o‘tdi, modul o‘chiq. Haqiqiy Firebase eksporti olinmagan (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan.
-- **Premium dizaynlar (06):** «Daftar» dizayni va «Dizaynlar» sozlamasi. Mahalliy sinovdan o‘tdi, saytga chiqarilmagan. Modul sukut bo‘yicha yopiq — administrator «Matnlar va rasmlar» bo‘limida sinov guruhlariga yoki hammaga ochadi, xohlasa Premiumsiz hamma foydalanuvchiga ham, va qaysi dizayn ko‘rsatilishini o‘zi belgilaydi. Asl dizayn o‘zgarmadi.
+- **Premium dizaynlar (06):** «Daftar» dizayni va «Dizaynlar» sozlamasi. Mahalliy sinovdan o‘tdi, kod jonli saytda. Firebase RTDB o‘chiq ekan, administrator kira olmaydi va sozlama saqlanmaydi, shuning uchun hamma asl dizaynni ko‘radi. Modul sukut bo‘yicha yopiq — administrator «Matnlar va rasmlar» bo‘limida sinov guruhlariga yoki hammaga ochadi, xohlasa Premiumsiz hamma foydalanuvchiga ham, va qaysi dizayn ko‘rsatilishini o‘zi belgilaydi. Asl dizayn o‘zgarmadi.
 
 ## Topshiriqlar
 
@@ -35,7 +35,7 @@ Oxirgi yangilanish: 2026-12-19, 06-topshiriq.
 | 03 | Akkauntlar va talaba maxfiyligi | **qisman** | Mustaqil rejimda qabul sinovi mahalliy o‘tdi (A va B, pastda). Haqiqiy serverda tekshirilmagan. E-pochta xizmati ulanmagan. Sinovlardagi haqiqiy ism (23 fayl) — alohida qadam |
 | 04 | Uzilish, zaxira va tiklash | **qisman** | Mahalliy sinovlar o‘tdi (pastda): Google uzilishi, 4,5 MB dan katta eksport, buzilgan arxiv, bo‘sh bazaga tiklash (0,4 s). Haqiqiy serverda mashq qilinmagan. Ikkinchi nusxa boshqa diskda emas, pochta ulanmagan |
 | 05 | Eski akkauntlar va ballarni birlashtirish | **qisman** | Sun’iy eksportda qabul sinovi mahalliy o‘tdi (pastda). Haqiqiy eksport yo‘q (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan |
-| 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), saytga chiqarilmagan, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi — keyingi qadam. `tender-dijkstra` dizayni ishlatilmadi |
+| 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi — keyingi qadam. `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Animatsiya, ikonka, 27 muqova | qisman | Uchalasi kodda bor. Yangi dizaynga moslash 06 dan keyin |
 | 08 | Dars, imtihon va aloqa | qisman | Imtihon: 60% va undan ko‘p (qaror). Chat olib tashlangan, «Adminga xabar» bor |
 | 09 | Arena faqat ta’lim uchun | rejada | Qaror: bitta «Jonli test» + turlar (klassik, Jamoaviy poyga, Brendni top). Qolgan o‘yinlar yopiladi, natijalar saqlanadi |
@@ -259,7 +259,10 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 - Ortga qaytarish:
   - darhol: administrator «Matnlar va rasmlar» → «Dizaynlar» → «Yopiq»; yoki `UNISTAY_MODULES=-skins` (Vercel yoki `.env`). Hamma asl dizaynni ko‘radi, talabalar tanlovi o‘chmaydi;
   - kod: 06 commitini `git revert` qilish. Bazada faqat `site/skinChoice` va `site/skinConfig` yozuvlari qoladi, ular boshqa joyda o‘qilmaydi.
-- Saytga hech narsa chiqarilmadi.
+- Egasining «saytga chiqar» buyrug‘i bilan 05–06 jonli saytga chiqarildi (`bbd7e34`).
+  - Chiqarishdan oldin: production tarmog‘ida yangi commit yo‘q (`a1fd816` ishchi tarmoqning ajdodi). CI: `Sinovlar` yashil. `standalone` yashil. `verify` 06 commitlarida beqaror sinovlar tufayli qizil (yuqorida). Vercel sinov deploymenti muvaffaqiyatli. Demo brauzer to‘plami yangi ishga tushirilgan serverda: 157 tadan 153 o‘tdi, 3 tasi faqat Firebase emulyatorida. 1 tasi — oldindan ma’lum beqaror `exam.spec.ts:184` (chek oynasi) — yiqildi. Yana yangi serverda `exam.spec.ts` alohida: 4/4 o‘tdi.
+  - Chiqarishdan keyin: yangi Vercel deployment (19:55:53 UTC da boshlandi, 19:57:13 UTC da muvaffaqiyatli). Jonli sahifa shu deployment raqamini ko‘rsatadi. Bosh sahifa asl dizaynda, «Texnik ishlar» xabari bilan ochiladi, brauzerda xato yo‘q. Katalog: 2 kurs, 27 dars. `/api/status` → `{"db":"down"}`. `/api/skin` mehmonga 401 qaytaradi. «Daftar» rasmlari beriladi.
+  - Server sotib olinmadi, DNS o‘zgartirilmadi.
 
 ### 2026-12-19 — 05. Eski akkauntlar va ballarni birlashtirish
 
@@ -413,5 +416,5 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 - Egasining tasdig‘i kerak: zaxiraning ikkinchi nusxasi uchun qo‘shimcha disk yoki serverdan tashqari ombor.
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
-- Egasining qarori: «Daftar»ni sinov guruhiga ochish (saytga chiqarilgandan keyin, administrator «Matnlar va rasmlar» bo‘limida).
+- Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
 - Keyingi topshiriq: 07 — animatsiya, ikonka va muqovalarni yangi dizaynga moslash.
