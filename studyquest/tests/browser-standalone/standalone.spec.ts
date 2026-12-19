@@ -253,6 +253,8 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
     .locator('.page-heading')
     .getByRole('button', { name: /Chiqish/ })
     .click();
+  // chiqish serverda yakunlanganini kutamiz (kirish oynasi qaytadi), keyin eski ruxsat tekshiriladi
+  await expect(page.locator('[data-auth="standalone"]')).toBeVisible();
   expect((await page.request.get('/api/platform?view=legacyLesson&lesson=m7')).status()).toBe(401);
   await signIn(page);
   await page.goto('/#quiz/entrepreneurship-check');
@@ -601,6 +603,7 @@ test('03: A va B — boshqa talabaning bahosi, fayli va ma’lumoti ko‘rinmayd
     .locator('.page-heading')
     .getByRole('button', { name: /Chiqish/ })
     .click();
+  await expect(page.locator('[data-auth="standalone"]')).toBeVisible();
   await signInAs(page, T);
   await expect(page.locator('[data-step="mfa"]')).toBeVisible();
   expect((await call(page, '/api/account')).status).toBe(401);
