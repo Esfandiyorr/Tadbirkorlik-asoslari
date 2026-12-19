@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import {
   MODULES,
-  STANDALONE_CLOSED,
+  standaloneClosed,
   standaloneActionAllowed,
   standaloneApiAllowed,
   standaloneModules,
@@ -38,7 +38,7 @@ describe('modullar ro‘yxati', () => {
       expect(['on', 'off']).toContain(m.standalone);
       expect(m.roles.length).toBeGreaterThan(0);
     }
-    expect(standaloneModules()).toEqual(['auth', 'courses', 'quizzes']);
+    expect(standaloneModules()).toEqual(['auth', 'account', 'accounts', 'courses', 'quizzes']);
   });
 
   it('har bir API yo‘li biror modulga yozilgan (yangi yo‘l avval ro‘yxatga kiritiladi)', () => {
@@ -97,11 +97,11 @@ describe('modullar ro‘yxati', () => {
     expect(standalonePageAllowed('/')).toBe(true);
     expect(standalonePageAllowed('/privacy')).toBe(true);
     // menyuda yashiriladi, lekin asosiy yo'l bo'limlari ochiq
-    expect(STANDALONE_CLOSED).toEqual(
+    expect(standaloneClosed()).toEqual(
       expect.arrayContaining(['arena', 'live', 'library', 'services', 'ranking', 'chat']),
     );
-    expect(STANDALONE_CLOSED).not.toContain('lessons');
-    expect(STANDALONE_CLOSED).not.toContain('tests');
+    expect(standaloneClosed()).not.toContain('lessons');
+    expect(standaloneClosed()).not.toContain('tests');
   });
 });
 

@@ -42,7 +42,7 @@ export const MAPPERS: Record<string, Mapper> = {
       group_id: text(r.classId),
       learner_type:
         r.learnerType === 'university' || r.learnerType === 'independent' ? r.learnerType : null,
-      status: r.blocked ? 'blocked' : 'active',
+      status: r.deleted ? 'deleted' : r.blocked ? 'blocked' : 'active',
       updated_at: new Date(),
     }),
     fields: { classId: 'group_id', role: 'role' },

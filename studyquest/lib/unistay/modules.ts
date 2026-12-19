@@ -48,8 +48,53 @@ export const MODULES: UnistayModule[] = [
     standalone: 'on',
     source: 'postgres',
     prompt: '02, 03',
-    api: ['/api/auth/session', '/api/health', '/api/status'],
+    api: [
+      '/api/auth/session',
+      '/api/auth/mfa',
+      '/api/auth/sessions',
+      '/api/auth/password',
+      '/api/auth/link',
+      '/api/auth/forgot',
+      '/api/health',
+      '/api/status',
+    ],
     actions: ['profile'],
+  },
+  {
+    code: 'account',
+    title: 'O‘z hisobim: maxfiylik, e-pochta, hisobni o‘chirish so‘rovi',
+    roles: [
+      'independent',
+      'student',
+      'teacher',
+      'mentor',
+      'executor',
+      'partner',
+      'moderator',
+      'admin',
+    ],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: '03',
+    api: ['/api/account'],
+  },
+  {
+    code: 'accounts',
+    title: 'Hisoblarni boshqarish: talaba yaratish, kirish havolasi, guruh, rol, baho tuzatish',
+    roles: ['teacher', 'admin'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: '03',
+    api: ['/api/accounts'],
+  },
+  {
+    code: 'files',
+    title: 'Shaxsiy fayllar (yopiq ombor, vaqtli havola)',
+    roles: ['independent', 'student', 'teacher', 'executor', 'admin'],
+    standalone: 'off',
+    source: 'files',
+    prompt: '03, 14',
+    api: ['/api/files'],
   },
   {
     code: 'courses',
@@ -350,27 +395,48 @@ export const MODULES: UnistayModule[] = [
   },
 ];
 
-const on = MODULES.filter((m) => m.standalone === 'on');
-const ALLOWED_VIEWS = new Set(on.flatMap((m) => m.views || []));
-const ALLOWED_ACTIONS = new Set(on.flatMap((m) => m.actions || []));
-const ALLOWED_API = on.flatMap((m) => m.api || []);
-const CLOSED_PAGES = MODULES.filter((m) => m.standalone === 'off').flatMap((m) => m.pages || []);
+/**
+ * Yoqilgan modullar: ro'yxatdagi holat + serverdagi UNISTAY_MODULES (masalan «+files,-accounts»). Shu bilan modulni
+ * kod o'zgartirmasdan sinov uchun yoqish yoki muammo bo'lsa darhol ortga qaytarish mumkin (ilova qayta ishga
+ * tushiriladi). Asosiy modullarni (auth, courses) o'chirib bo'lmaydi.
+ */
+const CORE = new Set(['auth', 'courses']);
+export function enabledModules(override = process.env.UNISTAY_MODULES || ''): UnistayModule[] {
+  const add = new Set<string>(),
+    remove = new Set<string>();
+  for (const raw of override.split(',')) {
+    const t = raw.trim();
+    if (t.startsWith('+')) add.add(t.slice(1));
+    else if (t.startsWith('-') && !CORE.has(t.slice(1))) remove.add(t.slice(1));
+  }
+  return MODULES.filter((m) => !remove.has(m.code) && (m.standalone === 'on' || add.has(m.code)));
+}
+const off = () => {
+  const on = new Set(enabledModules().map((m) => m.code));
+  return MODULES.filter((m) => !on.has(m.code));
+};
 
 /** Mustaqil rejimda yopiq menyu bo'limlari (yoqilgan modulga tegishlilari bundan mustasno). */
-export const STANDALONE_CLOSED: Feature[] = Array.from(
-  new Set(MODULES.filter((m) => m.standalone === 'off').flatMap((m) => m.features || [])),
-).filter((f) => !on.some((m) => m.features?.includes(f)));
+export function standaloneClosed(): Feature[] {
+  const on = enabledModules();
+  return Array.from(new Set(off().flatMap((m) => m.features || []))).filter(
+    (f) => !on.some((m) => m.features?.includes(f)),
+  );
+}
 
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(prefix + '/');
 
 /** API yo'li mustaqil rejimda ochiqmi (faqat aniq ruxsat berilganlar). */
-export const standaloneApiAllowed = (path: string) => ALLOWED_API.some((p) => under(path, p));
+export const standaloneApiAllowed = (path: string) =>
+  enabledModules().some((m) => (m.api || []).some((p) => under(path, p)));
 /** Alohida sahifa mustaqil rejimda ochiqmi (o'chiq modul sahifalari yopiq, qolganlari — odatdagidek). */
-export const standalonePageAllowed = (path: string) => !CLOSED_PAGES.some((p) => under(path, p));
+export const standalonePageAllowed = (path: string) =>
+  !off().some((m) => (m.pages || []).some((p) => under(path, p)));
 /** /api/platform?view=… mustaqil rejimda ochiqmi ('' — asosiy holat). */
-export const standaloneViewAllowed = (view: string | null) => ALLOWED_VIEWS.has(view || '');
+export const standaloneViewAllowed = (view: string | null) =>
+  enabledModules().some((m) => (m.views || []).includes(view || ''));
 /** /api/platform POST action mustaqil rejimda ochiqmi. */
 export const standaloneActionAllowed = (action: unknown) =>
-  typeof action === 'string' && ALLOWED_ACTIONS.has(action);
+  typeof action === 'string' && enabledModules().some((m) => (m.actions || []).includes(action));
 /** Yoqilgan modullar kodi (brauzerga beriladi). */
-export const standaloneModules = () => on.map((m) => m.code);
+export const standaloneModules = () => enabledModules().map((m) => m.code);

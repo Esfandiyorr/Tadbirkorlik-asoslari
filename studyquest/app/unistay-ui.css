@@ -2028,3 +2028,79 @@ textarea.input {
   background: linear-gradient(120deg, #15803d, #7c3aed) !important;
   color: #fff !important;
 }
+
+/* 🛡 Mustaqil rejim: profildagi «Xavfsizlik» kartalari va xodimning «Hisoblar» oynasi
+   (components/standalone-account.tsx, components/standalone-accounts.tsx) */
+.form-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fff1f2;
+  color: #9f1239;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.dark .form-error {
+  background: #4c0519;
+  color: #ffe4e6;
+}
+.session-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.session-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.session-list li > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.session-list small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.session-now {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  font-size: 12px;
+}
+.mfa-qr {
+  width: 180px;
+  height: 180px;
+  border-radius: 12px;
+  background: #fff;
+  image-rendering: pixelated;
+}
+.mfa-secret code,
+.mfa-codes code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.mfa-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  list-style: none;
+}
+.account-link .input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}

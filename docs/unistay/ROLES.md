@@ -1,0 +1,62 @@
+# UniStay — rollar va ruxsatlar
+
+03-topshiriq. Kim, qaysi ma’lumotga, qanday amal bilan kira oladi.
+
+- **Manba:** `studyquest/lib/unistay/permissions.ts`. Server faqat shu jadval bo‘yicha ruxsat beradi.
+- **Tekshirish:** `studyquest/lib/server/unistay/access.ts`.
+- **Moslik:** sinov (`tests/unistay-accounts.test.ts`) bu hujjatdagi jadval kod bilan bir xilligini tekshiradi. Jadvalni o‘zgartirsangiz, ikkalasini birga yangilang.
+
+## Asosiy qoidalar
+
+1. **Faqat aniq ruxsat.** Jadvalda yozilmagan amal yopiq. Notanish rol mehmon deb hisoblanadi.
+2. **Qamrov har so‘rovda bazadan olinadi.**
+   - O‘qituvchi guruhdan olinsa yoki talaba boshqa guruhga o‘tsa, eski ruxsat keyingi so‘rovdayoq tugaydi.
+   - Seans yoki keshda ruxsat saqlanmaydi.
+3. **Begona yozuv — «Topilmadi».**
+   - Boshqa foydalanuvchining yozuviga ruxsat bo‘lmasa, javob `404 Topilmadi`.
+   - Bu javob yozuv umuman yo‘q bo‘lgandagi javob bilan bir xil. Ism, baho, guruh va hatto yozuv borligi ham oshkor bo‘lmaydi.
+4. **Xodimga ikki bosqichli kirish shart.**
+   - Xodim rollari: o‘qituvchi, mentor, ijrochi, moderator, admin.
+   - Ikkinchi bosqichni yoqmaguncha o‘z hisobidan tashqari hech narsaga kira olmaydi: `403 MFA_REQUIRED`.
+5. **Har tuzatish jurnalga yoziladi.**
+   - Rol, guruh, holat va baho o‘zgarishi sabab va mas’ul bilan `corrections` jadvaliga tushadi.
+   - Ilova bu jadvalni o‘zgartira ham, o‘chira ham olmaydi.
+6. **Maxfiylik bepul.** Maxfiylik va xavfsizlik pullik obunaga bog‘liq emas.
+
+## Qamrov
+
+| Qamrov | Ma’nosi |
+| --- | --- |
+| `public` | Hamma uchun ochiq ma’lumot (katalog) |
+| `own` | Faqat o‘zining yozuvi |
+| `group` | O‘zi va o‘ziga biriktirilgan guruhlar talabalari (`group_staff`) |
+| `assigned` | Faqat o‘ziga vakolat berilgan obyekt: ijrochi — o‘z buyurtmasi, mentor — o‘z shogirdi (18-topshiriq) |
+| `all` | Hammasi (faqat administrator) |
+
+## Jadval
+
+Amallar: `read` — ko‘rish, `create` — yaratish, `update` — o‘zgartirish, `delete` — o‘chirish. «—» — ruxsat yo‘q.
+
+| Resurs | Mehmon | Mustaqil foydalanuvchi | Talaba | O‘qituvchi | Mentor | Ijrochi | Hamkor | Moderator | Administrator |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Kurslar katalogi | `read:public` | `read:public` | `read:public` | `read:public` | `read:public` | `read:public` | `read:public` | `read:public` | `read:public create:all update:all delete:all` |
+| Profil | — | `read:own update:own` | `read:own update:own` | `read:own update:own` | `read:own update:own` | `read:own update:own` | `read:own update:own` | `read:own update:own` | `read:all update:all` |
+| Kirish seanslari | — | `read:own delete:own` | `read:own delete:own` | `read:own delete:own` | `read:own delete:own` | `read:own delete:own` | `read:own delete:own` | `read:own delete:own` | `read:all delete:all` |
+| Baho, ball, urinish | — | `read:own` | `read:own` | `read:group update:group` | `read:assigned` | `read:own` | `read:own` | `read:own` | `read:all update:all` |
+| Shaxsiy fayllar | — | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:group create:own delete:own` | `read:own create:own delete:own` | `read:assigned create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:all create:own delete:all` |
+| Xizmat buyurtmalari | — | `read:own create:own` | `read:own create:own` | — | — | `read:assigned update:assigned` | — | — | `read:all update:all` |
+| Talabalar ro‘yxati | — | — | — | `read:group create:group` | `read:assigned` | — | — | — | `read:all create:all update:all` |
+| Guruhlar | — | — | — | `read:group` | — | — | — | — | `read:all create:all update:all delete:all` |
+| Rollar | — | — | — | — | — | — | — | — | `read:all update:all` |
+| Taklif va tiklash havolasi | — | — | — | `create:group` | — | — | — | — | `create:all` |
+| Tuzatishlar jurnali | — | — | — | `read:group` | — | — | — | — | `read:all` |
+| Hisobni o‘chirish so‘rovi | — | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:all create:own update:all delete:own` |
+| Reyting | — | `read:group` | `read:group` | `read:group` | — | — | — | `read:all` | `read:all` |
+| Audit jurnali | — | — | — | — | — | — | — | — | `read:all` |
+
+## Hali yo‘q yoki keyingi topshiriqlarda
+
+- **Mentor qamrovi (`assigned`).** Mentor–shogird bog‘lanishi 18-topshiriqda yaratiladi. Hozir mentor faqat o‘z hisobini ko‘radi.
+- **Ijrochi va buyurtmalar.** Buyurtmalar jadvali 14-topshiriqda yaratiladi. Qoida (`canReachOrder`) hozirdan sinovdan o‘tgan.
+- **Ball tuzatish.** Ballni qo‘lda tuzatish 05 va 12-topshiriqlarda, ball turlari ajratilgach. Test natijasini tuzatish hozir bor.
+- **Hamkor va moderator.** Ularning bo‘limlari (bozor, chegirmalar) 20–21-topshiriqlarda.

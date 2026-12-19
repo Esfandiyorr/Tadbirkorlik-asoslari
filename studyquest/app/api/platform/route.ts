@@ -6,9 +6,10 @@ import { z } from 'zod';
 import { actor, ApiError, check, sameOrigin, staff, administrator } from '@/lib/server/auth';
 import { repository, demo, configured, legacyDb } from '@/lib/server/repository';
 import { standalone, ModuleDisabled } from '@/lib/server/unistay/mode';
+import { redactSecrets } from '@/lib/server/unistay/redact';
 import { SESSION_COOKIE } from '@/lib/server/unistay/session-cookie';
 import {
-  STANDALONE_CLOSED,
+  standaloneClosed,
   standaloneActionAllowed,
   standaloneModules,
   standaloneViewAllowed,
@@ -269,8 +270,13 @@ function withStandalone<T extends object>(state: T) {
   if (!standalone()) return state;
   const user = (state as { user?: unknown }).user as { closed?: string[] } | undefined;
   if (user && typeof user === 'object')
-    user.closed = Array.from(new Set([...(user.closed || []), ...STANDALONE_CLOSED]));
-  return { ...state, enabledModules: standaloneModules(), closed: STANDALONE_CLOSED };
+    user.closed = Array.from(new Set([...(user.closed || []), ...standaloneClosed()]));
+  // 🙈 PIN, xesh, telefon, push obunasi kabi maydonlar hech qachon brauzerga ketmaydi
+  return redactSecrets({
+    ...state,
+    enabledModules: standaloneModules(),
+    closed: standaloneClosed(),
+  });
 }
 export async function GET(req: NextRequest) {
   try {

@@ -51,8 +51,10 @@ type Context = {
   demo: boolean;
   /** 🐘 mustaqil (UZCLOUD) rejim: login + parol, seans HttpOnly cookie'da, Firebase ishlatilmaydi */
   standalone: boolean;
-  /** mustaqil rejimda kirish (xato bo'lsa — serverning xabari bilan Error) */
-  passwordLogin: (login: string, password: string) => Promise<void>;
+  /** mustaqil rejimda kirish (xato bo'lsa — serverning xabari bilan Error). mfa: true — ikkinchi bosqich kodi kerak */
+  passwordLogin: (login: string, password: string) => Promise<{ mfa: boolean }>;
+  /** mustaqil rejim: kirishning ikkinchi bosqichi (autentifikator ilova kodi yoki zaxira kod) */
+  completeMfa: (code: string) => Promise<void>;
 };
 const C = createContext<Context | null>(null);
 export const useApp = () => useContext(C)!;
@@ -350,6 +352,19 @@ export function Provider({
     });
     const v = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(v.error || 'Kirish bajarilmadi');
+    if (v.mfa) return { mfa: true };
+    await refresh();
+    return { mfa: false };
+  };
+  const completeMfa = async (code: string) => {
+    const r = await fetch('/api/auth/mfa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+      cache: 'no-store',
+    });
+    const v = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(v.error || 'Kod qabul qilinmadi');
     await refresh();
   };
   const useEmailMode = () => {
@@ -396,6 +411,7 @@ export function Provider({
         demo: demoMode,
         standalone: standaloneMode,
         passwordLogin,
+        completeMfa,
         data,
         lang,
         setLang,

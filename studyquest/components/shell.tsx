@@ -23,6 +23,7 @@ import {
   LogIn,
   LibraryBig,
   BriefcaseBusiness,
+  UsersRound,
 } from 'lucide-react';
 import { Provider, useApp } from './provider';
 import { LiveGate, NewsBox, NewsInbox, NewsPopup } from './announcements';
@@ -49,6 +50,9 @@ import { PushToggle } from './push-toggle';
 import { NotificationPreferences } from './notification-preferences';
 import { ConnectionNotice } from './connection-notice';
 import { GoogleLinkCard } from './google-link-card';
+import { LINK_HASH, StandaloneLink } from './standalone-login';
+import { StandaloneSecurity } from './standalone-account';
+import { StandaloneAccounts } from './standalone-accounts';
 import { Button } from './ui/button';
 import { t, roleLabel, type Key } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
@@ -124,6 +128,7 @@ export function StudyQuest() {
       logout,
       demoLogin,
       legacy,
+      standalone,
     } = useApp(),
     [view, setView] = useState('home'),
     [menu, setMenu] = useState(false),
@@ -152,6 +157,8 @@ export function StudyQuest() {
       window.removeEventListener('beforeinstallprompt', installEvent);
     };
   }, []);
+  // 🔗 mustaqil rejim: bir martalik taklif/tiklash/e-pochta havolasi (kalit manzildan darhol olinadi)
+  if (standalone && (LINK_HASH.test(view) || view === 'havola')) return <StandaloneLink />;
   if (loading && !data)
     return (
       <div className="app-loading">
@@ -206,7 +213,12 @@ export function StudyQuest() {
     // mustaqil rejimda o'qituvchi va administrator bo'limlari o'z moduli yoqilgandagina
     moduleOn = (code: string) => !data.enabledModules || data.enabledModules.includes(code),
     teacherOn = moduleOn('teaching'),
-    adminOn = moduleOn('admin');
+    adminOn = moduleOn('admin'),
+    // 👥 mustaqil rejim: xodim uchun «Hisoblar» (talabalar, taklif havolasi, baholar)
+    accountsOn =
+      standalone &&
+      moduleOn('accounts') &&
+      ['teacher', 'mentor', 'executor', 'moderator', 'admin'].includes(String(role));
   const nav: { id: string; key: Key; icon: typeof BookOpen }[] = (
     [
       { id: 'home', key: 'home', icon: LayoutDashboard },
@@ -293,6 +305,14 @@ export function StudyQuest() {
       ) : (
         <AuthPanel />
       );
+  else if (view === 'hisoblar')
+    content = accountsOn ? (
+      <StandaloneAccounts />
+    ) : signedIn ? (
+      <ModuleOff lang={lang} />
+    ) : (
+      <AuthPanel />
+    );
   else if (view === 'app')
     content = <InstallApp prompt={install} onInstalled={() => setInstall(null)} />;
   else if (view === 'profile')
@@ -365,6 +385,12 @@ export function StudyQuest() {
             <a className={view === 'teacher' ? 'active' : ''} href="#teacher">
               <GraduationCap size={19} />
               {t(lang, 'teacher')}
+            </a>
+          )}
+          {accountsOn && (
+            <a className={view === 'hisoblar' ? 'active' : ''} href="#hisoblar">
+              <UsersRound size={19} />
+              {lang === 'uz' ? 'Hisoblar' : lang === 'ru' ? 'Аккаунты' : 'Accounts'}
             </a>
           )}
           {role === 'admin' && adminOn && (
@@ -581,7 +607,7 @@ function ServicesClosed() {
 }
 
 function Profile() {
-  const { data, lang, call, toast, legacy, setLogin, logout } = useApp(),
+  const { data, lang, call, toast, legacy, setLogin, logout, standalone } = useApp(),
     u = data?.user,
     [name, setName] = useState(u?.name || legacy?.name || ''),
     [visible, setVisible] = useState(u?.leaderboardVisible !== false),
@@ -706,39 +732,45 @@ function Profile() {
               <Button disabled={!u}>{t(lang, 'save')}</Button>
             </form>
           </section>
-          {u && <PremiumCard name={shown} {...subscription} />}
-          <ChangePassword />
-          <GoogleLinkCard />
-          <section className="panel profile-card">
-            <PushToggle />
-            <NotificationPreferences />
-          </section>
-          <section className="panel profile-card">
-            <h2>👥 {tr(lang, 'Hisob va guruh', 'Account and group', 'Аккаунт и группа')}</h2>
-            <p className="muted">
-              {u?.learnerType === 'independent'
-                ? tr(
-                    lang,
-                    'Mustaqil ta’lim · universitet guruhi talab qilinmaydi.',
-                    'Independent learning · no university group required.',
-                    'Самостоятельное обучение · группа не требуется.',
-                  )
-                : tr(
-                    lang,
-                    'Guruhni almashtirish yoki hisob ma’lumotlarini ko‘rish.',
-                    'Change your group or view account details.',
-                    'Смена группы и данные аккаунта.',
-                  )}
-            </p>
-            <Button
-              variant="outline"
-              onClick={() => (legacy ? setAdvanced(!advanced) : setLogin(true))}
-            >
-              {tr(lang, 'Hisob ma’lumotlari', 'Account details', 'Данные аккаунта')}
-              <ArrowUpRight size={16} />
-            </Button>
-          </section>
-          <AccountDelete />
+          {/* 🛡 mustaqil rejim: parol, 2FA, qurilmalar, e-pochta, o'chirish so'rovi — app/api/account, app/api/auth/* */}
+          {standalone && <StandaloneSecurity />}
+          {!standalone && u && <PremiumCard name={shown} {...subscription} />}
+          {!standalone && <ChangePassword />}
+          {!standalone && <GoogleLinkCard />}
+          {!standalone && (
+            <section className="panel profile-card">
+              <PushToggle />
+              <NotificationPreferences />
+            </section>
+          )}
+          {!standalone && (
+            <section className="panel profile-card">
+              <h2>👥 {tr(lang, 'Hisob va guruh', 'Account and group', 'Аккаунт и группа')}</h2>
+              <p className="muted">
+                {u?.learnerType === 'independent'
+                  ? tr(
+                      lang,
+                      'Mustaqil ta’lim · universitet guruhi talab qilinmaydi.',
+                      'Independent learning · no university group required.',
+                      'Самостоятельное обучение · группа не требуется.',
+                    )
+                  : tr(
+                      lang,
+                      'Guruhni almashtirish yoki hisob ma’lumotlarini ko‘rish.',
+                      'Change your group or view account details.',
+                      'Смена группы и данные аккаунта.',
+                    )}
+              </p>
+              <Button
+                variant="outline"
+                onClick={() => (legacy ? setAdvanced(!advanced) : setLogin(true))}
+              >
+                {tr(lang, 'Hisob ma’lumotlari', 'Account details', 'Данные аккаунта')}
+                <ArrowUpRight size={16} />
+              </Button>
+            </section>
+          )}
+          {!standalone && <AccountDelete />}
         </div>
       </div>
       {advanced && (

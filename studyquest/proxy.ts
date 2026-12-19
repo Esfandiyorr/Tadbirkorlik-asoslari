@@ -16,6 +16,21 @@ function normalizedPath(pathname: string) {
   return new URL(path, 'https://local.invalid').pathname;
 }
 
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+/** So'rov boshqa saytdan kelganmi (faqat brauzer yuboradigan sarlavhalar bo'yicha; protokol emas, host taqqoslanadi —
+ *  ilova Caddy ortida http bilan ishlaydi). */
+function crossSite(req: NextRequest) {
+  const site = req.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin' && site !== 'none') return true;
+  const origin = req.headers.get('origin');
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== (req.headers.get('host') || req.nextUrl.host);
+  } catch {
+    return true;
+  }
+}
+
 export async function proxy(req: NextRequest) {
   let path: string;
   let image = '';
@@ -36,6 +51,13 @@ export async function proxy(req: NextRequest) {
             { status: 404, headers: privateHeaders },
           )
         : new NextResponse(moduleDisabledMessage, { status: 404, headers: privateHeaders });
+    // 🛡 CSRF: ma'lumotni o'zgartiruvchi API so'rovi faqat shu saytning o'z sahifasidan (cookie SameSite=Strict
+    // ham shu). Brauzer boshqa saytdan yuborsa Origin yoki Sec-Fetch-Site buni ko'rsatadi.
+    if (api && !SAFE_METHODS.has(req.method) && crossSite(req))
+      return NextResponse.json(
+        { error: 'So‘rov manbasi noto‘g‘ri', code: 'CSRF' },
+        { status: 403, headers: privateHeaders },
+      );
   }
   if (path === '/api/admin-access') return NextResponse.next();
   const protectedPath =

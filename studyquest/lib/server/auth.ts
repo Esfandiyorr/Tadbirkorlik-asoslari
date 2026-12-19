@@ -11,6 +11,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** brauzer ajrata oladigan qisqa kod (masalan MFA_REQUIRED); xabarda shaxsiy ma'lumot bo'lmaydi */
+    public code?: string,
   ) {
     super(message);
   }

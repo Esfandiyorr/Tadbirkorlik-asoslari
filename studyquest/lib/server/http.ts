@@ -36,7 +36,11 @@ export function failure(e: unknown) {
       },
       { status: 400 },
     );
-  if (e instanceof ApiError) return NextResponse.json({ error: e.message }, { status: e.status });
+  if (e instanceof ApiError)
+    return NextResponse.json(
+      { error: e.message, ...(e.code ? { code: e.code } : {}) },
+      { status: e.status },
+    );
   console.error('Unistay request failed:', e instanceof Error ? e.message : 'unknown');
   return NextResponse.json({ error: 'Amal bajarilmadi. Qayta urining.' }, { status: 500 });
 }

@@ -3,6 +3,9 @@
 
      UNISTAY_USER_PASSWORD=… node scripts/unistay-user.mjs --login ali --name "Ali V." --role student --group AP-223
      node scripts/unistay-user.mjs --login ali --reset-password        # parol stdin'dan so'raladi
+     node scripts/unistay-user.mjs --login ustoz --assign-group AP-223  # o'qituvchini guruhga biriktirish
+     node scripts/unistay-user.mjs --login ustoz --unassign-group AP-223
+     node scripts/unistay-user.mjs --login admin --reset-mfa           # telefon va zaxira kodlar yo'qolganda
 
    Parol hech qachon buyruq qatorida berilmaydi (u jarayonlar ro'yxatida va tarixda ko'rinadi): UNISTAY_USER_PASSWORD
    yoki stdin orqali. Parol va xesh ekranga, jurnalga chiqmaydi. Argon2id sozlamalari lib/server/unistay/password.ts
@@ -14,7 +17,17 @@ import pg from 'pg';
 import { hash } from '@node-rs/argon2';
 
 export const PASSWORD_OPTIONS = { memoryCost: 19456, timeCost: 2, parallelism: 1, outputLen: 32 };
-export const ROLES = ['student', 'independent', 'teacher', 'admin'];
+export const ROLES = [
+  'student',
+  'independent',
+  'teacher',
+  'mentor',
+  'executor',
+  'partner',
+  'moderator',
+  'admin',
+];
+const STAFF = ['teacher', 'mentor', 'executor', 'moderator', 'admin'];
 const LOGIN = /^[a-z0-9][a-z0-9._-]{2,119}$/;
 
 export function userRecord({ id, name, role, group, independent, now = Date.now() }) {
@@ -58,6 +71,66 @@ async function readPassword() {
   return s;
 }
 
+/** Parolsiz amallar: ikki bosqichli kirishni tiklash, xodimni guruhga biriktirish yoki olib tashlash. */
+async function manage(login, o) {
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query('begin');
+    const [u] = (
+      await client.query("select id, role from users where login = $1 and status = 'active'", [
+        login,
+      ])
+    ).rows;
+    if (!u) throw new Error('Bunday faol login yo‘q');
+    if (o['reset-mfa']) {
+      await client.query('delete from user_mfa where user_id = $1', [u.id]);
+      await client.query('delete from mfa_recovery_codes where user_id = $1', [u.id]);
+      await client.query(
+        'update sessions set revoked_at = now() where user_id = $1 and revoked_at is null',
+        [u.id],
+      );
+      await client.query(
+        "insert into audit_log (actor_id, action, target) values (null, 'auth.mfa_reset_cli', $1)",
+        [u.id],
+      );
+      console.log(
+        'Ikki bosqichli kirish o‘chirildi, seanslar yopildi. Kirgach qayta yoqing:',
+        u.id,
+      );
+    }
+    for (const [flag, on] of [
+      ['assign-group', true],
+      ['unassign-group', false],
+    ]) {
+      const group = String(o[flag] || '').trim();
+      if (!group) continue;
+      if (!STAFF.includes(u.role)) throw new Error('Guruhga faqat xodim biriktiriladi');
+      if (on)
+        await client.query(
+          'insert into group_staff (group_id, user_id) values ($1, $2) on conflict do nothing',
+          [group, u.id],
+        );
+      else
+        await client.query('delete from group_staff where group_id = $1 and user_id = $2', [
+          group,
+          u.id,
+        ]);
+      await client.query('insert into audit_log (actor_id, action, target) values (null, $1, $2)', [
+        on ? 'groups.staff_assigned' : 'groups.staff_removed',
+        u.id,
+      ]);
+      console.log(on ? 'Guruhga biriktirildi:' : 'Guruhdan olindi:', group);
+    }
+    await client.query('commit');
+  } catch (e) {
+    await client.query('rollback').catch(() => {});
+    throw e;
+  } finally {
+    await client.end();
+  }
+}
+
 async function main() {
   const { values: o } = parseArgs({
     options: {
@@ -67,6 +140,9 @@ async function main() {
       group: { type: 'string', default: '' },
       independent: { type: 'boolean', default: false },
       'reset-password': { type: 'boolean', default: false },
+      'reset-mfa': { type: 'boolean', default: false },
+      'assign-group': { type: 'string' },
+      'unassign-group': { type: 'string' },
     },
   });
   const login = String(o.login || '')
@@ -74,6 +150,7 @@ async function main() {
     .toLowerCase();
   if (!LOGIN.test(login)) throw new Error('--login: 3–120 belgi (a-z, 0-9, . _ -)');
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL berilmagan');
+  if (o['reset-mfa'] || o['assign-group'] || o['unassign-group']) return manage(login, o);
   const password = await readPassword();
   if (password.length < 10 || password.length > 200) throw new Error('Parol 10–200 belgi bo‘lsin');
   const passwordHash = await hash(password.normalize('NFC'), PASSWORD_OPTIONS);
