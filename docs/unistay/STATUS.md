@@ -127,6 +127,7 @@ Hammasi mustaqil (UZCLOUD) rejimda. Firebase rejimidagi eski qoidalar o‘zgarma
   - buyurtmalar (14), mentor biriktirish (18), hamkor va moderator (20–21), ball tuzatishi (05/12);
   - Docker obrazi va HTTPS haqiqiy serverda tekshirilmagan;
   - chiqishdagi sinov (`course-access.spec.ts:197`) bu safar o‘tdi, lekin avvalgi beqarorlik sababi aniqlanmagan — kuzatiladi.
+  - CI’da `exam.spec.ts:184` (Premium cheki oynasi) yiqildi. Bu oldindan bor beqarorlik: 14-dekabrda `8dc6ff0` da ham yiqilgan. Ehtimoliy sabab — yopiq oynada yaratilgan «lazy» rasm. `loading="lazy"` olib tashlandi, mahalliy o‘tdi; CI natijasi kuzatiladi.
 - Saytga hech narsa chiqarilmadi. Server sotib olinmadi, DNS o‘zgartirilmadi.
 
 ### 2026-12-17 — 02. UZCLOUD uchun mustaqil asos

@@ -229,7 +229,9 @@ export function ReceiptPreviewButton(source: { src: string } | { order: string; 
           >
             <X size={20} />
           </button>
-          <img loading="lazy" decoding="async" src={url} alt={title} />
+          {/* blob allaqachon xotirada: «lazy» kerak emas — yopiq (display: none) oynada yaratilgan lazy rasmni
+              brauzer oyna ochilgandan keyin ham ba'zan yuklamay turadi (sekin mashinada sinov shu sababli yiqilardi) */}
+          <img decoding="async" src={url} alt={title} />
         </dialog>
       )}
     </>
