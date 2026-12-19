@@ -47,15 +47,23 @@ const SECRET = serverEnv().PLATFORM_ACCESS_SECRET;
 
 let server: ChildProcess | null = null;
 let extraEnv: Record<string, string> = {};
+/** Server chiqishining oxiri — sinov yiqilsa jurnalga chiqariladi (CI da sababni ko'rish uchun). */
+let serverLog = '';
+const remember = (d: Buffer) => (serverLog = (serverLog + d.toString('utf8')).slice(-8000));
+const health = () =>
+  fetch(BASE + '/api/health')
+    .then((r) => r.ok)
+    .catch(() => false);
 async function startServer() {
   const env = { ...serverEnv(), PLATFORM_ACCESS_SECRET: SECRET, ...extraEnv };
-  server =
+  serverLog = '';
+  const child =
     MODE === 'start'
       ? spawn(process.execPath, ['server.js'], {
           cwd: STANDALONE,
           env,
           detached: true,
-          stdio: 'ignore',
+          stdio: ['ignore', 'pipe', 'pipe'],
         })
       : spawn(
           'npx',
@@ -64,34 +72,55 @@ async function startServer() {
             cwd: ROOT,
             env,
             detached: true,
-            stdio: 'ignore',
+            stdio: ['ignore', 'pipe', 'pipe'],
           },
         );
+  child.stdout?.on('data', remember);
+  child.stderr?.on('data', remember);
+  child.on('exit', (code, signal) => (serverLog += `\n[server to‘xtadi: ${code ?? signal}]`));
+  server = child;
   const until = Date.now() + 180_000;
   while (Date.now() < until) {
-    const ok = await fetch(BASE + '/api/health')
-      .then((r) => r.ok)
-      .catch(() => false);
-    if (ok) return;
+    if (child.exitCode !== null || child.signalCode !== null)
+      throw new Error('Server ishga tushmay to‘xtadi:\n' + serverLog);
+    if (await health()) {
+      // javob aynan YANGI jarayondan: bir oz kutib, u hali tirikligini tekshiramiz
+      await new Promise((r) => setTimeout(r, 300));
+      if (child.exitCode === null && child.signalCode === null) return;
+    }
     await new Promise((r) => setTimeout(r, 500));
   }
-  throw new Error('Server ishga tushmadi');
+  throw new Error('Server ishga tushmadi:\n' + serverLog);
 }
 async function stopServer() {
-  if (!server?.pid) return;
-  try {
-    process.kill(-server.pid, 'SIGTERM');
-  } catch {}
-  const until = Date.now() + 20_000;
-  while (Date.now() < until) {
-    const up = await fetch(BASE + '/api/health')
-      .then(() => true)
-      .catch(() => false);
-    if (!up) break;
-    await new Promise((r) => setTimeout(r, 300));
-  }
+  const child = server;
   server = null;
+  if (!child?.pid) return;
+  const gone = new Promise<void>((r) =>
+    child.exitCode !== null || child.signalCode !== null ? r() : child.once('exit', () => r()),
+  );
+  const wait = (ms: number) =>
+    Promise.race([
+      gone.then(() => true),
+      new Promise<boolean>((r) => setTimeout(() => r(false), ms)),
+    ]);
+  try {
+    process.kill(-child.pid, 'SIGTERM');
+  } catch {}
+  if (!(await wait(15_000))) {
+    try {
+      process.kill(-child.pid, 'SIGKILL');
+    } catch {}
+    await wait(5_000);
+  }
+  // port bo'shaguncha (eski jarayon javob bermay qolguncha)
+  const until = Date.now() + 10_000;
+  while (Date.now() < until && (await health())) await new Promise((r) => setTimeout(r, 200));
 }
+test.afterEach(async ({}, info) => {
+  if (info.status !== info.expectedStatus && serverLog)
+    console.log('--- server jurnali (oxiri) ---\n' + serverLog);
+});
 
 async function owner<T>(f: (c: pg.Client) => Promise<T>) {
   const c = new pg.Client({ connectionString: OWNER_URL });
