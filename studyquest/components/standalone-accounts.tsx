@@ -114,7 +114,7 @@ export function StandaloneAccounts() {
       </section>
     );
   return (
-    <>
+    <div className="accounts-page">
       <div className="page-heading">
         <div>
           <span className="eyebrow">{L('XODIM', 'STAFF', 'СОТРУДНИК')}</span>
@@ -248,7 +248,7 @@ export function StandaloneAccounts() {
           </Button>
         </form>
       </section>
-      <section className="panel" data-card="students">
+      <section className="panel profile-card" data-card="students">
         <div className="row-actions">
           <label>
             {L('Guruh', 'Group', 'Группа')}{' '}
@@ -344,7 +344,7 @@ export function StandaloneAccounts() {
         </div>
       </section>
       {grades && (
-        <section className="panel" data-card="grades">
+        <section className="panel profile-card" data-card="grades">
           <h2>
             📊 {grades.student.name}
             {grades.student.group ? ' · ' + grades.student.group : ''} · {grades.points}{' '}
@@ -400,7 +400,7 @@ export function StandaloneAccounts() {
         </section>
       )}
       {admin && !!deletions.length && (
-        <section className="panel" data-card="deletions">
+        <section className="panel profile-card" data-card="deletions">
           <h2>
             🗑{' '}
             {L('Hisobni o‘chirish so‘rovlari', 'Account deletion requests', 'Запросы на удаление')}
@@ -463,6 +463,6 @@ export function StandaloneAccounts() {
           </ul>
         </section>
       )}
-    </>
+    </div>
   );
 }

@@ -86,7 +86,7 @@ docker compose ps        # db, app, worker «healthy/running»; migrate «exited
 docker compose logs migrate
 ```
 
-Migratsiya jurnalida `qo‘llandi: 0001_core.sql` ko‘rinishi kerak.
+Migratsiya jurnalida `qo‘llandi: 0001_core.sql` va `qo‘llandi: 0002_accounts.sql` ko‘rinishi kerak.
 
 **5. Birinchi administratorni yarating.** Parol buyruq qatorida berilmaydi — so‘ralganda yoziladi.
 
@@ -94,7 +94,17 @@ Migratsiya jurnalida `qo‘llandi: 0001_core.sql` ko‘rinishi kerak.
 docker compose exec app node scripts/unistay-user.mjs --login admin --name "Administrator" --role admin
 ```
 
-**6. Talaba yarating:**
+Birinchi kirishdan keyin: **Profil → Ikki bosqichli kirish → Sozlash**. Telefondagi autentifikator ilova (Google Authenticator, Microsoft Authenticator, Aegis va h.k.) QR kodni skanerlaydi. Zaxira kodlarni yozib oling. Xodim (o‘qituvchi, mentor, ijrochi, moderator, administrator) buni yoqmaguncha talabalar ma’lumotini ko‘rmaydi — server `403 MFA_REQUIRED` qaytaradi.
+
+**O‘qituvchi yaratish va guruhga biriktirish.** O‘qituvchi faqat o‘ziga biriktirilgan guruh talabalarini ko‘radi:
+
+```sh
+docker compose exec app node scripts/unistay-user.mjs --login ustoz --name "Ustoz" --role teacher
+docker compose exec app node scripts/unistay-user.mjs --login ustoz --assign-group AP-223
+docker compose exec app node scripts/unistay-user.mjs --login ustoz --unassign-group AP-223   # ruxsat darhol tugaydi
+```
+
+**6. Talaba yarating.** Odatiy yo‘l — saytning o‘zida: o‘qituvchi yoki administrator **Hisoblar → Yangi hisob** orqali talaba yaratadi va bir martalik taklif havolasini oladi (72 soat, bir marta ishlaydi). Talaba havolani ochib, parolni o‘zi qo‘yadi. Havolani faqat talabaning o‘ziga bering. Serverdan ham yaratish mumkin:
 
 ```sh
 docker compose exec app node scripts/unistay-user.mjs --login ali.valiyev --name "Ali Valiyev" --role student --group AP-223
@@ -102,10 +112,16 @@ docker compose exec app node scripts/unistay-user.mjs --login ali.valiyev --name
 
 Mustaqil o‘quvchi uchun `--independent` qo‘shiladi.
 
-**7. Parolni almashtirish.** Eski seanslar avtomatik yopiladi.
+**7. Parolni almashtirish.** Eski seanslar avtomatik yopiladi. Odatda talaba o‘zi: **Profil → Parol**. Unutgan bo‘lsa — o‘qituvchi **Hisoblar → Tiklash havolasi** (24 soat) yoki e-pochta orqali (yoqilgan bo‘lsa, 30 daqiqa). Serverdan:
 
 ```sh
 docker compose exec app node scripts/unistay-user.mjs --login ali.valiyev --reset-password
+```
+
+**8. Xodim telefonini yo‘qotdi** (zaxira kodlar ham yo‘q). Ikki bosqichli kirish o‘chiriladi va hamma seanslar yopiladi; xodim kirgach qayta yoqadi:
+
+```sh
+docker compose exec app node scripts/unistay-user.mjs --login ustoz --reset-mfa
 ```
 
 ## 4. Domen va HTTPS
@@ -122,7 +138,7 @@ curl https://DOMEN/api/health
 Kutilgan javob:
 
 ```json
-{"status":"ok","db":"ok","migrations":"ok","schema":1,"expected":1}
+{"status":"ok","db":"ok","migrations":"ok","schema":2,"expected":2}
 ```
 
 DNS hali qaratilmagan bo‘lsa, sertifikat olinmaydi. Caddy jurnalida (`docker compose logs caddy`) bu ko‘rinadi.
@@ -201,9 +217,15 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 
 **Hozir yoqilgan:**
 
-- `auth` — kirish va seanslar;
+- `auth` — kirish, seanslar, ikki bosqichli kirish, bir martalik havolalar;
+- `account` — o‘z hisobim: qurilmalar, e-pochta, reytingda ko‘rinish, hisobni o‘chirish so‘rovi;
+- `accounts` — xodim uchun «Hisoblar»: talabalar, taklif havolasi, baholar, tuzatishlar (sabab va mas’ul bilan);
 - `courses` — kurslar va darslar;
 - `quizzes` — testlar.
+
+**O‘chiq, lekin tayyor:** `files` — yopiq fayllar (turi va hajmi tekshiriladi, ixtiyoriy ClamAV, 5 daqiqalik imzoli havola).
+
+Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`.
 
 Qolgan modullar ro‘yxatda kod, rollar va «o‘chiq» holat bilan yozilgan. O‘chiq modul bilan nima bo‘ladi:
 
@@ -218,10 +240,41 @@ Modulni yoqish uchun:
 2. `standalone: 'on'` qilinadi.
 3. `STATUS.md` yangilanadi.
 
-## 9. Ma’lum cheklovlar (02-bosqich)
+**Pilot va orqaga qaytarish (kodni o‘zgartirmasdan).** `.env` dagi `UNISTAY_MODULES` ro‘yxati sukutdagi holatni o‘zgartiradi:
+
+```sh
+UNISTAY_MODULES=+files        # fayllar modulini yoqish
+UNISTAY_MODULES=-accounts     # «Hisoblar»ni vaqtincha yopish
+docker compose up -d app worker
+```
+
+`auth` va `courses` o‘chirilmaydi. Qaytarish uchun qatorni bo‘shating va shu buyruqni qayta bering. Yopilgan modulni menyu, qidiruv, to‘g‘ridan-to‘g‘ri havola va API orqali tekshiring.
+
+### E-pochta orqali parolni tiklash (ixtiyoriy)
+
+Sukut bo‘yicha o‘chiq. O‘chiq paytda «Parolni unutdingizmi?» oynasi o‘qituvchidan havola so‘rashni aytadi.
+
+Yoqish talabaning e-pochta manzilini tashqi pochta xizmatiga yuborish demakdir. Shuning uchun **faqat egasining tasdig‘i bilan** va pochta xizmati tanlangandan keyin:
+
+1. `.env`: `UNISTAY_MAIL_URL=smtps://LOGIN:PAROL@smtp.provayder.uz:465` va `UNISTAY_MAIL_FROM=UniStay <no-reply@DOMEN>`.
+2. `docker compose up -d app`.
+3. Profilda e-pochta qo‘shing va kelgan havola bilan tasdiqlang. Keyin «Parolni unutdingizmi?» ni sinab ko‘ring.
+
+Havolalar faqat `UNISTAY_PUBLIC_URL` (`https://DOMEN`) dan yasaladi. Javob har doim bir xil, shuning uchun bunday login bor-yo‘qligi oshkor bo‘lmaydi.
+
+### Fayllar uchun antivirus (ixtiyoriy)
+
+`files` moduli yoqilganda fayl turi baytlar bo‘yicha tekshiriladi: PDF, rasm, Word, Excel, PowerPoint. 10 MB gacha. Dastur, skript, HTML, SVG, arxiv, makrosli fayl va JavaScript’li PDF rad etiladi.
+
+Qo‘shimcha himoya uchun ClamAV konteyneri qo‘shib, `UNISTAY_CLAMAV=clamav:3310` qo‘yiladi. U yo‘q yoki javob bermasa, fayl qabul qilinmaydi.
+
+## 9. Ma’lum cheklovlar (02 va 03-bosqich)
 
 - **Taqdimot ichidagi test va ballar.** Eski taqdimot ichidagi test va slayd ballari mustaqil rejimda saqlanmaydi: taqdimot «o‘qish rejimi»da ochiladi va Firebase’ga ulanmaydi. Server baholaydigan test (`quizzes` moduli) natijani bazada saqlaydi. Taqdimot ballarini ko‘chirish — 05 va 08-topshiriqlar.
 - **Mavzular holati.** «Mavzular holati» (o‘qituvchi ochadi yoki yopadi) hali yoqilmagan. Mavzular katalogdagi boshlang‘ich holatda.
 - **Yopiq modullarga so‘rovlar.** Ba’zi ixtiyoriy oynalar (yangiliklar, promo, sayt matnlari) yopiq modullarni so‘raydi va `404` oladi. Ular jim o‘tkazib yuboriladi; keyingi bosqichlarda bu so‘rovlar umuman yuborilmaydi.
 - **Firebase kutubxonasi.** Brauzer to‘plamida Firebase kutubxonasi kodi hali bor, lekin mustaqil rejimda ishga tushmaydi va Google’ga so‘rov yubormaydi. Bu sinov bilan tekshirilgan.
-- **Login urinishlari cheklovi.** Cheklov bitta ilova nusxasining xotirasida. Bir nechta nusxa ishga tushirilsa, cheklov bazaga ko‘chiriladi.
+- **Login urinishlari cheklovi.** Cheklov (kirish, 2FA kodi, tiklash, havola) bitta ilova nusxasining xotirasida va qayta ishga tushirishda nolga tushadi. Bir nechta nusxa ishga tushirilsa, cheklov bazaga ko‘chiriladi.
+- **Pochta.** E-pochta orqali tiklash faqat mahalliy sinov SMTP serverida tekshirilgan. Haqiqiy pochta xizmati ulanmagan.
+- **Antivirus.** ClamAV mijozi faqat sinovdagi soxta clamd bilan tekshirilgan. PDF ichidagi siqilgan qismlardagi JavaScript turini aniqlash tekshiruvi ko‘rmaydi — buning uchun ClamAV kerak.
+- **Mentor, ijrochi, hamkor, moderator.** Rollar jadvalda bor. Biriktirish va buyurtmalar 14, 18, 20 va 21-topshiriqlarda (`ROLES.md`, «Hali yo‘q»).

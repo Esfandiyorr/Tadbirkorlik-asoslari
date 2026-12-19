@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-17, 02-topshiriq.
+Oxirgi yangilanish: 2026-12-19, 03-topshiriq.
 
 ## Joriy holat
 
@@ -20,6 +20,7 @@ Oxirgi yangilanish: 2026-12-17, 02-topshiriq.
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`.
 - **Saytga chiqarilgan yangi ish:** yo‘q. Saytga chiqarish faqat egasining «saytga chiqar» buyrug‘i bilan.
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
+- **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
 
 ## Topshiriqlar
 
@@ -27,7 +28,7 @@ Oxirgi yangilanish: 2026-12-17, 02-topshiriq.
 |---|---|---|---|
 | 01 | Mavjud kod va mahsulot auditi | **bajarildi** | `AUDIT.md`, dastlabki rasmlar `baseline/`, CI tuzatishi |
 | 02 | UZCLOUD uchun mustaqil asos | **qisman** | Qabul sinovi mahalliy o‘tdi (pastda). Docker obrazi va HTTPS haqiqiy serverda tekshirilmagan. Tarif tekshirilmagan |
-| 03 | Akkauntlar va talaba maxfiyligi | qisman | Yopiq ro‘yxat va baza qoidalari bor (emulyatorda 8/8). Sinovlardagi haqiqiy ism sun’iyga almashtirilishi kerak. Chiqishdagi beqaror sinov tekshiriladi |
+| 03 | Akkauntlar va talaba maxfiyligi | **qisman** | Mustaqil rejimda qabul sinovi mahalliy o‘tdi (A va B, pastda). Haqiqiy serverda tekshirilmagan. E-pochta xizmati ulanmagan. Sinovlardagi haqiqiy ism (23 fayl) — alohida qadam |
 | 04 | Uzilish, zaxira va tiklash | qisman | Tez rad etish jonli saytda ishlaydi. Kunlik zaxira kodi bor. Tiklash mashqi yo‘q |
 | 05 | Eski akkauntlar va ballarni birlashtirish | yo‘q | Avval sun’iy eksportda |
 | 06 | Ko‘zni charchatmaydigan interfeys | rejada | `tender-dijkstra` tarmog‘ida tayyor dizayn bor (4 ta to‘qnashuv) — qaror kerak |
@@ -71,7 +72,62 @@ Oxirgi yangilanish: 2026-12-17, 02-topshiriq.
 | Qayta ishga tushirish va zaxira yo‘riqnomasi | **kod bor, tekshirilmagan** | `UZCLOUD.md`. Haqiqiy serverda mashq qilinmagan |
 | UZCLOUD tarifi, joylashuv, zaxira va trafik | **yo‘q** | Sotib olishdan oldin tekshiriladi (`UZCLOUD.md`, 2-bo‘lim). Kodda narx, manzil va kalit yo‘q |
 
+## 03 — qismlar bo‘yicha
+
+Hammasi mustaqil (UZCLOUD) rejimda. Firebase rejimidagi eski qoidalar o‘zgarmadi (emulyatorda 8/8).
+
+| Qism | Holat | Dalil |
+|---|---|---|
+| Rol va amal jadvali: 9 rol, faqat ruxsat etilgan amal ochiq | **sinovdan o‘tdi** | `lib/unistay/permissions.ts`, `ROLES.md` (jadval koddan yasaladi, sinov mosligini tekshiradi) |
+| Qamrov serverda: talaba — o‘zi, o‘qituvchi — biriktirilgan guruh | **sinovdan o‘tdi** | Integratsiya va brauzer: o‘qituvchi boshqa guruh talabasini, faylini ko‘rmaydi |
+| Guruh almashsa eski ruxsat darhol tugaydi | **sinovdan o‘tdi** | Brauzer: admin talabani ko‘chirgan zahoti o‘qituvchiga `404` |
+| Ijrochi — faqat ruxsat berilgan buyurtma | **qisman** | Qoida va tekshiruv funksiyasi bor, sinovdan o‘tgan. Buyurtmalar API’si 14-topshiriqda |
+| Brauzerga PIN, xesh, telefon, push obunasi, boshqa talabalar ro‘yxati bermaslik | **sinovdan o‘tdi** | `/api/platform` javobi tozalanadi; brauzer sinovi B ning ismi va yashirin maydonlar yo‘qligini tekshiradi. Eski `/api/legacy-db` mustaqil rejimda yopiq |
+| Ruxsat xatosi yopiq maydonlarni ko‘rsatmaydi | **sinovdan o‘tdi** | Javobda faqat `error` va `code`; begona yozuv — umumiy «Topilmadi» |
+| Yopiq fayllar: tur va hajm, xavfli fayl rad, 5 daqiqalik imzoli havola | **sinovdan o‘tdi** (modul o‘chiq) | A B ning faylini ham, havolasini ham ocha olmaydi. Pilotda `UNISTAY_MODULES=+files` |
+| Antivirus (ClamAV) | **kod bor, tekshirilmagan** | Faqat soxta clamd bilan sinov. Haqiqiy ClamAV ulanmagan |
+| Ochiq reytingda ko‘rinish — talabaning tanlovi | **sinovdan o‘tdi** | Brauzer: belgini olib tashlash saqlanadi. Reyting moduli mustaqil rejimda hali yopiq |
+| Argon2id parol, parolni almashtirish (boshqa qurilmalar chiqadi) | **sinovdan o‘tdi** | Integratsiya |
+| Bir martalik taklif havolasi (72 soat), o‘qituvchi bergan tiklash (24 soat) | **sinovdan o‘tdi** | Brauzer: havola bilan birinchi parol, ikkinchi marta ishlamaydi, kalit manzilda qolmaydi |
+| E-pochta orqali tiklash (30 daqiqa) | **qisman** | Mahalliy sinov SMTP serverida o‘tdi. Sukut bo‘yicha o‘chiq; haqiqiy pochta xizmati egasining tasdig‘idan keyin |
+| Qurilmalar ro‘yxati, bittasidan yoki hammasidan chiqish | **sinovdan o‘tdi** | Brauzer: bekor qilingan seans cookie’si qayta yuborilganda `401` |
+| Xodimga majburiy 2FA (autentifikator ilova, 10 zaxira kod) | **sinovdan o‘tdi** | Brauzer: 2FA’siz o‘qituvchiga `403 MFA_REQUIRED`; yoqish, zaxira kod bilan qayta kirish. RFC 6238 namunalari |
+| Cookie: Secure, HttpOnly, SameSite=Strict; CSRF himoyasi | **sinovdan o‘tdi** | Begona `Origin` va `Sec-Fetch-Site: cross-site` → `403 CSRF`; HTTPS proksi orqali o‘z sayti o‘tadi |
+| So‘rovlar chegarasi (kirish, kod, tiklash, havola, parol) | **sinovdan o‘tdi** | Integratsiya: har biri `429`; chegara o‘chirilganda sinov yiqilishi tekshirildi. Bitta nusxa xotirasida (`UZCLOUD.md`, 9) |
+| Shaxsiy ma’lumotsiz audit | **sinovdan o‘tdi** | Brauzer: audit jurnalida ism, login, parol yo‘q |
+| Rol, guruh, holat, test bali tuzatishi — sabab va mas’ul bilan | **sinovdan o‘tdi** | `corrections` jadvali; ilova roli uni o‘zgartira olmaydi. Ball (points) tuzatishi — 05/12-topshiriqda |
+| Hisobni o‘chirish so‘rovi: shaxsiy ma’lumot o‘chadi, baho ismsiz qoladi | **sinovdan o‘tdi** | Integratsiya: tasdiqlangach ism, login, e-pochta, fayllar, seanslar o‘chadi |
+| Interfeys: 2FA qadami, «Parolni unutdingizmi?», havola sahifasi, profilda xavfsizlik, «Hisoblar» | **sinovdan o‘tdi** | Brauzer qabul sinovi; 1280 va 390 px’da ko‘zdan kechirildi |
+| Maxfiylik pullik obunaga bog‘liq emas | **sinovdan o‘tdi** | Hamma xavfsizlik funksiyalari bepul rollar uchun ochiq; obuna tekshiruvi yo‘q |
+
 ## Jurnal
+
+### 2026-12-19 — 03. Akkauntlar va talaba maxfiyligi
+
+- Egasining qarorlari: xodimga autentifikator ilova bilan 2FA; parolni e-pochta orqali o‘zi tiklaydi; reytingda ko‘rinadi, o‘zi yashira oladi; o‘chirishda shaxsiy ma’lumot o‘chadi, baho ismsiz qoladi.
+- Yangi qismlar:
+  - `db/migrations/0002_accounts.sql`: e-pochta, seans qurilmasi, guruh xodimlari, bir martalik havolalar, 2FA, tuzatishlar, o‘chirish so‘rovlari;
+  - `lib/unistay/permissions.ts` va `docs/unistay/ROLES.md`: rol va amal jadvali;
+  - `lib/server/unistay/`: `access.ts` (qamrov), `mfa.ts` va `totp.ts`, `account-links.ts`, `mail.ts`, `accounts.ts`, `private-files.ts`, `file-check.ts`, `redact.ts`, `secret-box.ts`;
+  - API: `/api/auth/mfa`, `/api/auth/sessions`, `/api/auth/password`, `/api/auth/link`, `/api/auth/forgot`, `/api/account`, `/api/accounts`, `/api/files`;
+  - interfeys: kirishda 2FA qadami va «Parolni unutdingizmi?», havola sahifasi, profilda xavfsizlik kartalari, xodim uchun «Hisoblar»;
+  - `unistay-user.mjs`: `--assign-group`, `--unassign-group`, `--reset-mfa`.
+- Yangi modullar: `account` va `accounts` yoqilgan; `files` o‘chiq. `UNISTAY_MODULES` bilan kodni o‘zgartirmasdan yoqish va qaytarish.
+- `/api/health` dagi fayl tizimi ogohlantirishi tuzatildi (yig‘ilma butun loyihani o‘z ichiga olmaydi).
+- Sinovlar:
+  - tip tekshiruvi: xatosiz;
+  - unit va integratsiya (mahalliy PostgreSQL 16): 72 fayl, 388 test o‘tdi; 2 fayl faqat Firebase emulyatorida;
+  - PostgreSQL integratsiya: 19/19 (yangi 10 ta: qamrov, havolalar, 2FA, pochta, tuzatish, o‘chirish, so‘rovlar chegarasi);
+  - mustaqil rejim brauzer qabul sinovi (ishlab chiqarish yig‘ilmasi): 2/2 — 02 va yangi 03 (A va B);
+  - demo rejim brauzer to‘plami (yangi ishga tushirilgan server): 146 tadan 143 o‘tdi, 3 tasi faqat Firebase emulyatorida ishlaydi; yiqilgan va beqaror sinov yo‘q (oldin beqaror bo‘lgan chiqish sinovi ham o‘tdi).
+- GitHub CI: `standalone` ishiga yangi integratsiya sinovi qo‘shildi; qabul sinovi 03 ni ham o‘z ichiga oladi.
+- Ochiq qolganlar:
+  - haqiqiy pochta xizmati — egasining tasdig‘i kerak (talabaning e-pochtasi tashqi xizmatga ketadi);
+  - sinovlardagi haqiqiy ism: 23 fayl, eski administrator kirishi ham ismga bog‘liq — alohida qadamda;
+  - buyurtmalar (14), mentor biriktirish (18), hamkor va moderator (20–21), ball tuzatishi (05/12);
+  - Docker obrazi va HTTPS haqiqiy serverda tekshirilmagan;
+  - chiqishdagi sinov (`course-access.spec.ts:197`) bu safar o‘tdi, lekin avvalgi beqarorlik sababi aniqlanmagan — kuzatiladi.
+- Saytga hech narsa chiqarilmadi. Server sotib olinmadi, DNS o‘zgartirilmadi.
 
 ### 2026-12-17 — 02. UZCLOUD uchun mustaqil asos
 
@@ -119,4 +175,5 @@ Oxirgi yangilanish: 2026-12-17, 02-topshiriq.
 ### Keyingi qadam
 
 - Egasining tasdig‘i kerak: UZCLOUD tarifini tekshirish va sotib olish, keyin DNS.
-- Keyingi topshiriq: 03 — akkauntlar va talaba maxfiyligi (mustaqil rejimda).
+- Egasining tasdig‘i kerak: e-pochta xizmatini tanlash va ulash.
+- Keyingi topshiriq: 04 — uzilish, zaxira va tiklash.

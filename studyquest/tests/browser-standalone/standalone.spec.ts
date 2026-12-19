@@ -3,13 +3,16 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, request, test, type Page } from '@playwright/test';
 import { STANDALONE_PORT } from '../../playwright.standalone.config';
+import { base32Decode, totp } from '../../lib/server/unistay/totp';
 
 /* 🐘 02-topshiriq qabul sinovi (brauzer): BO'SH bazadan ishga tushirish, Firebase/Vercel kalitlarisiz.
    Talaba kiradi → darsni ochadi → testga javob beradi → server TO'XTATILIB qayta ishga tushiriladi → talaba
    chiqib qayta kiradi va oldingi natijani ko'radi. Yopiq modulga to'g'ridan-to'g'ri so'rov ishlamaydi.
    Butun sinov davomida brauzer Google, Firebase yoki Vercel manzillariga bitta ham so'rov yubormaydi.
+   03-topshiriq (ikkinchi sinov): sun'iy talabalar A va B — A boshqa talabaning bahosi, fayli va ma'lumotini
+   ko'rmaydi; bekor qilingan seans qayta ishlamaydi; ruxsat xatosi yopiq maydonlarni ko'rsatmaydi.
    Sinov bazasi TOZALANADI. Ma'lumotlar sun'iy. */
 
 const APP_URL = process.env.UNISTAY_TEST_DATABASE_URL;
@@ -43,8 +46,9 @@ const serverEnv = () => {
 const SECRET = serverEnv().PLATFORM_ACCESS_SECRET;
 
 let server: ChildProcess | null = null;
+let extraEnv: Record<string, string> = {};
 async function startServer() {
-  const env = { ...serverEnv(), PLATFORM_ACCESS_SECRET: SECRET };
+  const env = { ...serverEnv(), PLATFORM_ACCESS_SECRET: SECRET, ...extraEnv };
   server =
     MODE === 'start'
       ? spawn(process.execPath, ['server.js'], {
@@ -171,7 +175,7 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
   // Firebase kalitisiz: sayt ochiladi, mustaqil rejim, login-parol oynasi
   const guest = await (await page.request.get('/api/platform')).json();
   expect(guest.mode).toBe('standalone');
-  expect(guest.enabledModules).toEqual(['auth', 'courses', 'quizzes']);
+  expect(guest.enabledModules).toEqual(['auth', 'account', 'accounts', 'courses', 'quizzes']);
   await page.goto('/#login');
   await expect(page.locator('[data-auth="standalone"]')).toBeVisible();
   await page.locator('#us-login').fill(LOGIN);
@@ -245,7 +249,10 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
 
   // seans saqlangan; chiqish va qayta kirish
   await page.goto('/#profile');
-  await page.getByRole('button', { name: /Chiqish/ }).click();
+  await page
+    .locator('.page-heading')
+    .getByRole('button', { name: /Chiqish/ })
+    .click();
   expect((await page.request.get('/api/platform?view=legacyLesson&lesson=m7')).status()).toBe(401);
   await signIn(page);
   await page.goto('/#quiz/entrepreneurship-check');
@@ -277,4 +284,348 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
   // tashqi xizmatlarga birorta ham so'rov yo'q
   expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
   expect([...hosts]).toEqual(['127.0.0.1:' + STANDALONE_PORT]);
+});
+
+/* ───────────── 03: akkauntlar va talaba maxfiyligi ───────────── */
+
+const hex = () => crypto.randomBytes(5).toString('hex');
+const A = { login: 'qabul.a', name: 'Sinov Talaba A', password: 'a-parol-' + hex() };
+const B = { login: 'qabul.b', name: 'Sinov Talaba B', password: 'b-parol-' + hex() };
+const T = { login: 'qabul.ustoz', name: 'Sinov Ustoz', password: 't-parol-' + hex() };
+const ADMIN = { login: 'qabul.admin', name: 'Sinov Admin', password: 'admin-parol-' + hex() };
+const PRIVATE_KEY = /"(password\w*|pin\w*|phone\w*|push\w*|secret\w*|token\w*)"\s*:/i;
+
+function cli(args: string[], password?: string) {
+  const r = spawnSync(process.execPath, ['scripts/unistay-user.mjs', ...args], {
+    cwd: ROOT,
+    env: {
+      ...process.env,
+      DATABASE_URL: APP_URL,
+      ...(password ? { UNISTAY_USER_PASSWORD: password } : {}),
+    },
+    encoding: 'utf8',
+  });
+  expect(r.status, r.stderr).toBe(0);
+  if (password) expect(r.stdout + r.stderr).not.toContain(password);
+}
+
+/** Brauzerning o'zidan (shu sahifa cookie'si bilan) so'rov — talaba qo'lda yuborishi mumkin bo'lgan narsa. */
+async function call(page: Page, url: string, method = 'GET', body?: unknown) {
+  return page.evaluate(
+    async ([url, method, body]) => {
+      const r = await fetch(url as string, {
+        method: method as string,
+        headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const text = await r.text();
+      let json: Record<string, unknown> = {};
+      try {
+        json = JSON.parse(text);
+      } catch {}
+      return { status: r.status, text, json };
+    },
+    [url, method, body] as const,
+  );
+}
+
+async function signInAs(page: Page, who: { login: string; password: string }) {
+  await page.goto('/#login');
+  await page.locator('#us-login').fill(who.login);
+  await page.locator('#us-password').fill(who.password);
+  await page.locator('button.la-submit').click();
+}
+
+const userId = (login: string) =>
+  owner(
+    async (c) =>
+      (await c.query('select id from users where login = $1', [login])).rows[0].id as string,
+  );
+
+/** Ruxsat xatosi: faqat umumiy xabar, boshqa odamning hech qanday maydoni yo'q. */
+function deniedClean(r: { status: number; text: string; json: Record<string, unknown> }) {
+  expect([403, 404]).toContain(r.status);
+  expect(Object.keys(r.json).every((k) => k === 'error' || k === 'code')).toBe(true);
+  for (const s of [B.login, B.name, A.login, A.name]) expect(r.text).not.toContain(s);
+}
+
+test('03: A va B — boshqa talabaning bahosi, fayli va ma’lumoti ko‘rinmaydi; seans bekor qilinadi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  // yopiq fayllar moduli faqat shu sinovda yoqiladi (sukut bo'yicha o'chiq)
+  extraEnv = { UNISTAY_MODULES: '+files' };
+  await stopServer();
+  await startServer();
+  cli(['--login', T.login, '--name', T.name, '--role', 'teacher'], T.password);
+  cli(['--login', T.login, '--assign-group', 'AP-A']);
+  cli(['--login', ADMIN.login, '--name', ADMIN.name, '--role', 'admin'], ADMIN.password);
+  cli(['--login', B.login, '--name', B.name, '--role', 'student', '--group', 'AP-B'], B.password);
+  const bId = await userId(B.login);
+  const hosts = new Set<string>();
+  const watch = (p: Page) => p.on('request', (r) => hosts.add(new URL(r.url()).host));
+  watch(page);
+
+  // ── o'qituvchi: 2FA yoqilmaguncha talabalar ma'lumoti yo'q ──
+  await signInAs(page, T);
+  await expect(page.locator('aside.sidebar a[href="#hisoblar"]')).toBeVisible();
+  await page.goto('/#hisoblar');
+  await expect(page.locator('[data-accounts="mfa"]')).toBeVisible();
+  const noMfa = await call(page, '/api/accounts');
+  expect(noMfa.status).toBe(403);
+  expect(noMfa.json.code).toBe('MFA_REQUIRED');
+  expect(noMfa.json).not.toHaveProperty('students');
+
+  // profil → ikki bosqichli kirishni sozlash (kodni sinov o'zi hisoblaydi — autentifikator ilova o'rnida)
+  await page.goto('/#profile');
+  const mfa = page.locator('[data-card="mfa"]');
+  await mfa.getByRole('button', { name: 'Sozlash' }).click();
+  await expect(mfa.locator('img.mfa-qr')).toBeVisible();
+  const secret = base32Decode(
+    ((await mfa.locator('[data-secret]').textContent()) || '').replace(/\s/g, ''),
+  );
+  await mfa.getByLabel('Ilovadagi kod').fill(totp(secret));
+  await mfa.getByRole('button', { name: 'Yoqish' }).click();
+  await expect(mfa.locator('[data-codes] li')).toHaveCount(10);
+  const recovery = (await mfa.locator('[data-codes] code').allTextContents()).map((x) => x.trim());
+  await mfa.getByRole('button', { name: 'Yozib oldim' }).click();
+  await expect(mfa.locator('[data-mfa="on"]')).toContainText('10');
+
+  // ── o'qituvchi talaba A ni yaratadi va bir martalik taklif havolasini oladi ──
+  await page.goto('/#hisoblar');
+  const create = page.locator('[data-card="create"]');
+  await create.getByLabel('Ism va familiya').fill(A.name);
+  await create.getByLabel('Login').fill(A.login);
+  await create.getByLabel('Guruh').selectOption('AP-A');
+  await create.getByRole('button', { name: /Yaratish/ }).click();
+  const linkUrl = await page.locator('[data-link-url]').inputValue();
+  expect(linkUrl).toMatch(/\/#taklif=[A-Za-z0-9_-]{20,}$/);
+  // ro'yxatda faqat o'z guruhi: A bor, boshqa guruhdagi B yo'q
+  await expect(page.locator(`[data-student="${A.login}"]`)).toBeVisible();
+  await expect(page.locator(`[data-student="${B.login}"]`)).toHaveCount(0);
+  const aId = await userId(A.login);
+
+  // ── A havola orqali birinchi parolni qo'yadi va kiradi; kalit manzilda qolmaydi ──
+  const aCtx = await browser.newContext();
+  const pageA = await aCtx.newPage();
+  watch(pageA);
+  await pageA.goto(linkUrl);
+  await expect(pageA.locator('[data-link="password"]')).toBeVisible();
+  expect(pageA.url()).not.toContain('taklif=');
+  await pageA.locator('#us-new').fill(A.password);
+  await pageA.locator('#us-repeat').fill(A.password);
+  await pageA.getByRole('button', { name: /Saqlash va kirish/ }).click();
+  await expect(pageA.locator('aside.sidebar')).toBeVisible();
+  await expect(pageA.locator('aside.sidebar a[href="#hisoblar"]')).toHaveCount(0);
+  // havola ikkinchi marta ishlamaydi
+  const again = await browser.newContext();
+  const pageAgain = await again.newPage();
+  await pageAgain.goto(linkUrl);
+  await expect(pageAgain.locator('[data-link="bad"]')).toBeVisible();
+  await again.close();
+
+  // ── B fayl yuklaydi (faqat o'zi va o'z guruhi xodimi ko'radi) ──
+  const bCtx = await browser.newContext();
+  const pageB = await bCtx.newPage();
+  watch(pageB);
+  await signInAs(pageB, B);
+  await expect(pageB.locator('aside.sidebar')).toBeVisible();
+  const uploaded = await pageB.evaluate(async () => {
+    const pdf = '%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n';
+    const r = await fetch('/api/files?purpose=homework', {
+      method: 'POST',
+      body: new TextEncoder().encode(pdf),
+    });
+    return { status: r.status, json: await r.json() };
+  });
+  expect(uploaded.status, JSON.stringify(uploaded.json)).toBe(200);
+  const fileId = uploaded.json.id as string;
+  const bLink = await call(pageB, '/api/files?link=' + fileId);
+  expect(bLink.status).toBe(200);
+  const fileUrl = bLink.json.url as string;
+  const own = await pageB.evaluate(async (u) => {
+    const r = await fetch(u);
+    return { status: r.status, type: r.headers.get('content-type') };
+  }, fileUrl);
+  expect(own).toEqual({ status: 200, type: 'application/pdf' });
+
+  // ── A: boshqa talabaning bahosi, guruhi, fayli — yopiq; xato hech narsa oshkor qilmaydi ──
+  deniedClean(await call(pageA, '/api/accounts?user=' + encodeURIComponent(bId)));
+  deniedClean(await call(pageA, '/api/accounts?group=AP-B'));
+  deniedClean(await call(pageA, '/api/accounts?view=deletion'));
+  deniedClean(await call(pageA, '/api/files?link=' + fileId));
+  const stolen = await call(pageA, fileUrl);
+  expect(stolen.status).toBe(404);
+  expect(stolen.text).not.toContain('%PDF');
+  deniedClean(await call(pageA, '/api/accounts', 'POST', { action: 'link', userId: bId }));
+  deniedClean(
+    await call(pageA, '/api/accounts', 'POST', {
+      action: 'group',
+      userId: aId,
+      group: 'AP-B',
+      reason: 'o‘zim',
+    }),
+  );
+  // buyurtmalar (14-topshiriq) hali yo'q — xizmatlar moduli yopiq
+  expect((await call(pageA, '/api/platform?view=services')).status).toBe(404);
+  // A ning platforma holatida boshqa talaba ham, yashirin maydon ham yo'q
+  const state = await call(pageA, '/api/platform');
+  expect(state.status).toBe(200);
+  expect(state.text).not.toContain(B.login);
+  expect(state.text).not.toContain(B.name);
+  expect(state.text).not.toMatch(PRIVATE_KEY);
+  // o'qituvchi ham boshqa guruh talabasining faylini ololmaydi
+  deniedClean(await call(page, '/api/files?link=' + fileId));
+  deniedClean(await call(page, '/api/accounts?user=' + encodeURIComponent(bId)));
+
+  // ── reytingda ko'rinish — talabaning o'z tanlovi ──
+  await pageA.goto('/#profile');
+  await pageA.getByLabel('Platforma reytingida ko‘rinish').uncheck();
+  await pageA
+    .locator('form')
+    .filter({ hasText: 'Ism va familiya' })
+    .getByRole('button', { name: 'Saqlash' })
+    .click();
+  await expect
+    .poll(async () => (await call(pageA, '/api/account')).json.rankingVisible)
+    .toBe(false);
+
+  // ── seanslar: ikkinchi qurilmadan chiqarish; bekor qilingan seans qayta ishlamaydi ──
+  const a2Ctx = await browser.newContext();
+  const pageA2 = await a2Ctx.newPage();
+  await signInAs(pageA2, A);
+  await expect(pageA2.locator('aside.sidebar')).toBeVisible();
+  const a2Cookie = (await a2Ctx.cookies()).find((c) => c.name === 'us-session')!.value;
+  await pageA.reload();
+  const sessions = pageA.locator('[data-card="sessions"]');
+  await expect(sessions.locator('li')).toHaveCount(2);
+  await sessions.getByRole('button', { name: 'Boshqa qurilmalardan chiqish' }).click();
+  await expect(sessions.locator('li')).toHaveCount(1);
+  expect((await call(pageA2, '/api/account')).status).toBe(401);
+  const replay = await request.newContext({
+    baseURL: BASE,
+    extraHTTPHeaders: { cookie: 'us-session=' + a2Cookie },
+  });
+  expect((await replay.get('/api/account')).status()).toBe(401);
+  expect((await replay.get('/api/auth/sessions')).status()).toBe(401);
+  await replay.dispose();
+  await a2Ctx.close();
+
+  // ── guruh almashsa o'qituvchining eski ruxsati darhol tugaydi; tuzatish sababi va mas'uli yoziladi ──
+  await page.goto('/#hisoblar');
+  await page
+    .locator(`[data-student="${A.login}"]`)
+    .getByRole('button', { name: 'Baholar' })
+    .click();
+  await expect(page.locator('[data-card="grades"]')).toContainText(A.name);
+  const adminCtx = await browser.newContext();
+  const pageAdmin = await adminCtx.newPage();
+  watch(pageAdmin);
+  await signInAs(pageAdmin, ADMIN);
+  await expect(pageAdmin.locator('aside.sidebar')).toBeVisible();
+  expect(
+    (
+      await call(pageAdmin, '/api/accounts', 'POST', {
+        action: 'group',
+        userId: aId,
+        group: 'AP-B',
+        reason: 'Sinov: guruh almashdi',
+      })
+    ).json.code,
+  ).toBe('MFA_REQUIRED');
+  const setup = await call(pageAdmin, '/api/auth/mfa', 'PUT');
+  const adminSecret = base32Decode(setup.json.secret as string);
+  expect(
+    (await call(pageAdmin, '/api/auth/mfa', 'PATCH', { code: totp(adminSecret) })).status,
+  ).toBe(200);
+  const moved = await call(pageAdmin, '/api/accounts', 'POST', {
+    action: 'group',
+    userId: aId,
+    group: 'AP-B',
+    reason: 'Sinov: guruh almashdi',
+  });
+  expect(moved.status, moved.text).toBe(200);
+  deniedClean(await call(page, '/api/accounts?user=' + encodeURIComponent(aId)));
+  await page.reload();
+  await expect(page.locator(`[data-student="${A.login}"]`)).toHaveCount(0);
+  const fix = await owner(
+    async (c) =>
+      (await c.query('select field, reason, actor_id from corrections where user_id = $1', [aId]))
+        .rows,
+  );
+  expect(fix).toEqual([
+    { field: 'group', reason: 'Sinov: guruh almashdi', actor_id: await userId(ADMIN.login) },
+  ]);
+  await adminCtx.close();
+
+  // ── CSRF: begona sayt nomidan yozish rad etiladi; HTTPS proksi (Caddy) orqali o'z sayti — o'tadi ──
+  const evil = await page.request.post('/api/account', {
+    headers: { origin: 'http://yomon.example' },
+    data: { action: 'requestDeletion' },
+  });
+  expect(evil.status()).toBe(403);
+  expect((await evil.json()).code).toBe('CSRF');
+  const crossSite = await page.request.post('/api/auth/session', {
+    headers: { 'sec-fetch-site': 'cross-site' },
+    data: { login: A.login, password: A.password },
+  });
+  expect(crossSite.status()).toBe(403);
+  const proxied = await page.request.post('/api/auth/session', {
+    headers: {
+      origin: 'https://127.0.0.1:' + STANDALONE_PORT,
+      'x-forwarded-proto': 'https',
+    },
+    data: { login: A.login, password: 'notogri-parol-1' },
+  });
+  expect(proxied.status()).toBe(401);
+
+  // ── chiqish: eski cookie qayta ishlamaydi ──
+  const aCookie = (await aCtx.cookies()).find((c) => c.name === 'us-session')!.value;
+  await pageA.goto('/#profile');
+  await pageA
+    .locator('.page-heading')
+    .getByRole('button', { name: /Chiqish/ })
+    .click();
+  await expect(pageA.locator('[data-auth="standalone"]')).toBeVisible();
+  const old = await request.newContext({
+    baseURL: BASE,
+    extraHTTPHeaders: { cookie: 'us-session=' + aCookie },
+  });
+  expect((await old.get('/api/account')).status()).toBe(401);
+  await old.dispose();
+
+  // ── o'qituvchi qayta kiradi: parol + zaxira kod (ikkinchi bosqich) ──
+  await page.goto('/#profile');
+  await page
+    .locator('.page-heading')
+    .getByRole('button', { name: /Chiqish/ })
+    .click();
+  await signInAs(page, T);
+  await expect(page.locator('[data-step="mfa"]')).toBeVisible();
+  expect((await call(page, '/api/account')).status).toBe(401);
+  await page.locator('#us-code').fill(recovery[0]);
+  await page.getByRole('button', { name: 'Tasdiqlash' }).click();
+  await expect(page.locator('aside.sidebar a[href="#hisoblar"]')).toBeVisible();
+
+  // ── parolni unutdim: pochta ulanmagan — aniq yo'l-yo'riq ──
+  const guest = await browser.newContext();
+  const pageGuest = await guest.newPage();
+  await pageGuest.goto('/#login');
+  await pageGuest.getByRole('button', { name: 'Parolni unutdingizmi?' }).click();
+  await pageGuest.locator('#us-forgot').fill(A.login);
+  await pageGuest.getByRole('button', { name: 'Havola yuborish' }).click();
+  await expect(pageGuest.locator('p.la-error')).toContainText('tiklash havolasini so‘rang');
+  await guest.close();
+
+  // audit jurnalida ism, login va parol yo'q
+  const audit = await owner(async (c) =>
+    JSON.stringify((await c.query('select * from audit_log')).rows),
+  );
+  for (const s of [A.name, B.name, A.password, B.password, T.password, A.login, B.login])
+    expect(audit).not.toContain(s);
+
+  await aCtx.close();
+  await bCtx.close();
+  expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
 });

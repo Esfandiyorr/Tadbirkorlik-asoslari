@@ -16,6 +16,13 @@ x-app-env: &app-env
   PLATFORM_ACCESS_SECRET: ${PLATFORM_ACCESS_SECRET:?.env da PLATFORM_ACCESS_SECRET yo'q}
   UNISTAY_FILES_DIR: /data/files
   PLATFORM_MAINTENANCE: ${PLATFORM_MAINTENANCE:-false}
+  # havolalar (taklif, tiklash) faqat shu manzildan yasaladi — so'rovdagi Host sarlavhasiga ishonilmaydi
+  UNISTAY_PUBLIC_URL: https://${UNISTAY_DOMAIN:?.env da UNISTAY_DOMAIN yo'q}
+  # ixtiyoriy (bo'sh — o'chiq): e-pochta orqali tiklash, modullar, antivirus — docs/unistay/UZCLOUD.md
+  UNISTAY_MAIL_URL: ${UNISTAY_MAIL_URL:-}
+  UNISTAY_MAIL_FROM: ${UNISTAY_MAIL_FROM:-}
+  UNISTAY_MODULES: ${UNISTAY_MODULES:-}
+  UNISTAY_CLAMAV: ${UNISTAY_CLAMAV:-}
 
 services:
   db:

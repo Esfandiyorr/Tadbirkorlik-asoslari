@@ -2104,3 +2104,31 @@ textarea.input {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
 }
+.accounts-page {
+  display: grid;
+  gap: 16px;
+}
+.accounts-page .page-heading {
+  margin-bottom: 0;
+}
+[data-card] > h2,
+.account-link > h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+[data-card='students'] .row-actions label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+[data-card='students'] .row-actions .input {
+  width: auto;
+  max-width: 100%;
+}
+.session-now {
+  display: inline-block;
+  white-space: nowrap;
+}

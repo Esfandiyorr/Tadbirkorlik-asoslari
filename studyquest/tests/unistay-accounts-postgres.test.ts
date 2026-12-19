@@ -49,6 +49,8 @@ import { fileLink, openSigned, uploadFile } from '@/lib/server/unistay/private-f
 import { canReachOrder } from '@/lib/server/unistay/access';
 import { resetMail, sendMail } from '@/lib/server/unistay/mail';
 import { migrate } from '../scripts/unistay-migrate.mjs';
+import { POST as forgotPost } from '@/app/api/auth/forgot/route';
+import { POST as linkPost } from '@/app/api/auth/link/route';
 
 /* 🛡 03-topshiriq qabul sinovi (baza darajasi): sun'iy A va B talaba, o'qituvchi va admin.
    A boshqa talabaning bahosi, fayli va buyurtmasini ko'rmaydi; bekor qilingan seans ishlamaydi; ruxsat xatosi maxfiy
@@ -483,5 +485,75 @@ describe.skipIf(!APP_URL || !OWNER_URL)('03: akkauntlar va talaba maxfiyligi (Po
     expect(kept.score).toBe(80);
     // o'chirilgan hisob talabalar ro'yxatida ham, baholarda ham yo'q
     expect((await failure(studentGrades(admin, ids.b))).status).toBe(404);
+  });
+
+  it('so‘rovlar chegarasi: 2FA kodi, parol, havola va «parolni unutdim» ketma-ket taxmin qilinmaydi', async () => {
+    resetLoginLimits();
+    const post = (url: string, body: unknown, ip: string) =>
+      new NextRequest('https://example.test' + url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
+        body: JSON.stringify(body),
+      });
+    // 2FA: 5 ta noto'g'ri koddan keyin «kutilmoqda» seans yopiladi
+    const pending = await login('sinov.ustoz', PASSWORD, '198.51.100.20');
+    expect(pending.mfa).toBe(true);
+    for (let i = 0; i < 5; i++)
+      expect((await failure(completeMfa(req(pending.token), '000000'))).status).toBe(401);
+    expect((await failure(completeMfa(req(pending.token), '000000'))).status).toBe(429);
+    expect((await failure(sessionActor(req(pending.token)))).status).toBe(401);
+    // parol: 5 ta noto'g'ri joriy paroldan keyin to'g'risi ham vaqtincha qabul qilinmaydi
+    await user('sinov.chegara', 'student', 'G-BIR', 'Sinov Chegara');
+    const me = (await signIn('sinov.chegara')).actor!;
+    for (let i = 0; i < 5; i++)
+      expect((await failure(changePassword(me, 'notogri-parol', PASSWORD + '-yangi'))).status).toBe(
+        400,
+      );
+    expect((await failure(changePassword(me, PASSWORD, PASSWORD + '-yangi'))).status).toBe(429);
+    // bir martalik havola: bir IP dan 20 ta noto'g'ri kalitdan keyin 429
+    for (let i = 0; i < 20; i++) {
+      const r = await linkPost(
+        post(
+          '/api/auth/link',
+          { action: 'check', token: crypto.randomBytes(24).toString('base64url') },
+          '203.0.113.30',
+        ),
+      );
+      expect(r.status).toBe(400);
+    }
+    const blocked = await linkPost(
+      post(
+        '/api/auth/link',
+        { action: 'check', token: crypto.randomBytes(24).toString('base64url') },
+        '203.0.113.30',
+      ),
+    );
+    expect(blocked.status).toBe(429);
+    // boshqa IP ishlayveradi
+    const other = await linkPost(
+      post(
+        '/api/auth/link',
+        { action: 'check', token: crypto.randomBytes(24).toString('base64url') },
+        '203.0.113.31',
+      ),
+    );
+    expect(other.status).toBe(400);
+    // «parolni unutdim»: javob bir xil, bir IP dan soatiga 20 ta
+    process.env.UNISTAY_MAIL_URL =
+      'smtp://127.0.0.1:' + (smtp.server.address() as AddressInfo).port;
+    process.env.UNISTAY_PUBLIC_URL = 'http://127.0.0.1:3204';
+    const sent = mails.length;
+    for (let i = 0; i < 20; i++) {
+      const r = await forgotPost(
+        post('/api/auth/forgot', { login: 'yoq.hisob' + i }, '203.0.113.40'),
+      );
+      expect(r.status).toBe(200);
+    }
+    const tooMany = await forgotPost(
+      post('/api/auth/forgot', { login: 'yoq.hisob' }, '203.0.113.40'),
+    );
+    expect(tooMany.status).toBe(429);
+    expect(mails.length).toBe(sent); // mavjud bo'lmagan hisobga xat ketmaydi
+    resetLoginLimits();
   });
 });

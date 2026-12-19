@@ -16,7 +16,9 @@ export type Health = {
 };
 
 async function expectedVersion() {
-  const dir = process.env.UNISTAY_MIGRATIONS_DIR || path.join(process.cwd(), 'db', 'migrations');
+  const dir =
+    process.env.UNISTAY_MIGRATIONS_DIR ||
+    path.join(/* turbopackIgnore: true */ process.cwd(), 'db', 'migrations');
   const names = await fs.readdir(dir).catch(() => [] as string[]);
   const versions = names
     .map((n) => /^(\d{4})_[a-z0-9_]+\.sql$/.exec(n)?.[1])
