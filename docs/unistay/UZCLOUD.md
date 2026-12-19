@@ -86,7 +86,7 @@ docker compose ps        # db, app, worker «healthy/running»; migrate «exited
 docker compose logs migrate
 ```
 
-Migratsiya jurnalida `qo‘llandi: 0001_core.sql` va `qo‘llandi: 0002_accounts.sql` ko‘rinishi kerak.
+Migratsiya jurnalida `qo‘llandi: 0001_core.sql`, `qo‘llandi: 0002_accounts.sql` va `qo‘llandi: 0003_backups.sql` ko‘rinishi kerak.
 
 **5. Birinchi administratorni yarating.** Parol buyruq qatorida berilmaydi — so‘ralganda yoziladi.
 
@@ -195,21 +195,178 @@ docker compose build
 docker compose up -d
 ```
 
-Agar yangi versiya bazaga yangi migratsiya qo‘llagan bo‘lsa, eski kod uni tanimaydi va migratsiya bosqichi to‘xtaydi. Bunday holatda avval zaxiradan tiklash rejasi kerak (04-topshiriq).
+Agar yangi versiya bazaga yangi migratsiya qo‘llagan bo‘lsa, eski kod uni tanimaydi va migratsiya bosqichi to‘xtaydi. Bunday holatda eski versiyani bo‘sh bazaga zaxiradan tiklang (7-bo‘lim, «Tiklash»). Arxiv faqat o‘z versiyasidagi migratsiyalar bilan tiklanadi.
 
-## 7. Zaxira (vaqtincha qo‘lda)
+## 7. Zaxira va tiklash
 
-Avtomatik zaxira va tiklash mashqi 04-topshiriqda qilinadi. Ungacha qo‘lda:
+Ishchi (`worker`) har kuni zaxira qiladi. Zaxiraga kiradi:
+
+- **baza:** hamma jadvallar bitta izchil kesimda;
+- **yopiq fayllar:** har birining SHA-256 bazadagisi bilan solishtiriladi;
+- **bog‘lanishlar:** qaysi fayl kimniki ekani.
+
+Seanslar, bir martalik havolalar va navbat zaxiraga kirmaydi. Tiklangandan keyin hamma qayta kiradi.
+
+Arxiv egasining **ochiq kaliti** bilan shifrlanadi. **Yopiq kalit serverda saqlanmaydi.** Shuning uchun server buzilsa ham eski arxivlarni ochib bo‘lmaydi. Kalit yo‘qolsa, arxivlarni hech kim ocha olmaydi, egasi ham.
+
+Har arxiv yonida manifest bor: hajm, jadvallar bo‘yicha qatorlar soni va SHA-256, fayllar ro‘yxati. Unda shaxsiy ma’lumot yo‘q.
+
+### Birinchi sozlash
+
+Bu ishlar 3-bo‘limdagi o‘rnatishdan keyin, `deploy/uzcloud` papkasida bajariladi.
+
+**1. Kalit juftligini yarating.** Buni egasi qiladi, bir marta. Ilova konteyneri `uid 1000` nomidan ishlaydi, shuning uchun kalit uchun shu egaga tegishli yopiq papka kerak:
 
 ```sh
-# baza
-docker compose exec -T db pg_dump -U postgres -d unistay -Fc > unistay-$(date +%F).dump
-# fayllar
-docker run --rm -v unistay_files:/data:ro -v "$PWD":/out debian:12-slim \
-  tar czf /out/files-$(date +%F).tgz -C /data .
+install -d -m 700 -o 1000 -g 1000 /root/kalit
+docker compose run --rm --no-deps -v /root/kalit:/run/kalit worker \
+  node scripts/unistay-backup.mjs keygen /run/kalit/zaxira-kaliti.pem
 ```
 
-Nusxani serverdan tashqariga ko‘chiring. Zaxira tiklanmaguncha, uni ishonchli deb hisoblamang.
+- Ekranga chiqqan `UNISTAY_BACKUP_PUBLIC_KEY=...` qatorini (**ochiq kalit**) `.env` ga yozing.
+- `/root/kalit/zaxira-kaliti.pem` — **yopiq kalit**. Uni o‘z kompyuteringizga ko‘chiring (masalan, `scp` bilan) va ikki joyda saqlang: kompyuter va fleshka.
+- Keyin serverdagisini o‘chiring: `shred -u /root/kalit/zaxira-kaliti.pem`.
+- Yopiq kalitni chatga, pochtaga va git’ga yubormang.
+
+**2. Ikkinchi nusxa uchun joy tanlang.** Bu boshqa disk bo‘lishi kerak (masalan, qo‘shimcha disk `/mnt/zaxira`). Asosiy disk buzilsa, nusxa saqlanib qoladi.
+
+```sh
+mkdir -p /mnt/zaxira/unistay && chown 1000:1000 /mnt/zaxira/unistay
+```
+
+`.env` da: `UNISTAY_BACKUP_COPY_PATH=/mnt/zaxira/unistay`. Bo‘sh qolsa, nusxa o‘sha diskdagi Docker hajmiga yoziladi — bu faqat sinov uchun.
+
+Qo‘shimcha disk yoki serverdan tashqaridagi ombor pullik xizmat. Uni tanlash va sotib olish egasining qarori.
+
+**3. Qolgan sozlamalar** (`.env`):
+
+| O‘zgaruvchi | Sukut | Ma’nosi |
+|---|---|---|
+| `UNISTAY_BACKUP_TIME` | `03:30` | Toshkent vaqti bilan kunlik zaxira vaqti (server eng bo‘sh payt) |
+| `UNISTAY_BACKUP_KEEP` | `7d,4w,3m` | Saqlash: 7 kunlik, 4 haftalik, 3 oylik nusxa |
+| `UNISTAY_BACKUP_ALERT_TO` | bo‘sh | Zaxira bajarilmasa xat kimga (pochta yoqilgan bo‘lsa) |
+
+**4. Ishga tushiring:**
+
+```sh
+docker compose up -d app worker
+```
+
+Server o‘sha kuni belgilangan vaqtdan keyin ishga tushsa, birinchi zaxira darhol bajariladi.
+
+### Kuzatish
+
+**«Zaxiralar» sahifasi** (faqat administrator). Uni yoqish uchun `.env` da `UNISTAY_MODULES=+backups` qo‘ying va `docker compose up -d app worker` bering. Sahifada ko‘rinadi:
+
+- oxirgi muvaffaqiyatli zaxira;
+- manbalar holati (baza, fayllar);
+- hajm, qatorlar va fayllar soni;
+- oxirgi tiklash sinovi sanasi va vaqti;
+- xato matni.
+
+Ikki tugma bor:
+
+- **«Hozir zaxiralash»** — navbatga zaxira ishini qo‘yadi.
+- **«Yuklab olish»** — parol va 2FA kodi qayta so‘raladi. Har urinish audit jurnaliga yoziladi.
+
+**Holat belgilari:**
+
+| Belgi | Ma’nosi |
+|---|---|
+| `ok` | Oxirgi zaxira to‘liq va 36 soatdan yangi |
+| `stale` | 36 soatdan beri muvaffaqiyatli zaxira yo‘q (masalan, ishchi to‘xtagan) |
+| `failed` | Oxirgi zaxira bajarilmadi yoki qisman |
+| `off` | Sozlanmagan: ochiq kalit yo‘q |
+
+`/api/health` ham shu belgini `backup` maydonida qaytaradi. Uni tashqi kuzatuv xizmatiga ulash mumkin — bu ishchi to‘xtaganini ham ko‘radi.
+
+**Xato bo‘lsa:**
+
+- audit jurnaliga `backup.alert` yoziladi;
+- pochta yoqilgan bo‘lsa, `UNISTAY_BACKUP_ALERT_TO` ga xat ketadi (unda shaxsiy ma’lumot yo‘q). Pochta yoqish — «E-pochta orqali parolni tiklash» bo‘limida.
+
+**Qisman nusxa.** Fayl diskda yo‘q bo‘lsa yoki SHA-256 mos kelmasa, nusxa «qisman» deb belgilanadi. Qisman nusxalar alohida saqlanadi (oxirgi 3 tasi). Ular oxirgi to‘liq nusxani hech qachon siqib chiqarmaydi.
+
+### Arxivni tekshirish
+
+Kalitsiz, istalgan payt: hajm va SHA-256 manifest bilan solishtiriladi.
+
+```sh
+docker compose exec worker node scripts/unistay-backup.mjs check /data/backups/<arxiv>
+```
+
+### Tiklash sinovi (oyiga bir marta)
+
+Oxirgi to‘liq arxiv alohida, bo‘sh sinov bazasiga tiklanadi va asl nusxa bilan solishtiriladi:
+
+- jadvallar va qatorlar soni;
+- hisoblar, ballar va urinishlar;
+- fayllar va ularning SHA-256;
+- bog‘lanishlar.
+
+Natija va vaqt «Zaxiralar» sahifasida ko‘rinadi. Asosiy baza o‘zgarmaydi.
+
+```sh
+# 1. yopiq kalitni vaqtincha serverga ko'chiring (scp bilan) va konteyner o'qiy olsin
+chown 1000:1000 /root/kalit/zaxira-kaliti.pem
+# 2. bo'sh sinov bazasi
+docker compose exec db createdb -U postgres -O unistay_owner unistay_sinov
+# 3. sinov (egasi paroli .env dan olinadi va buyruq qatorida ko'rinmaydi)
+export PGPASSWORD="$(grep '^UNISTAY_OWNER_PASSWORD=' .env | cut -d= -f2-)"
+docker compose run --rm --no-deps -e PGPASSWORD -v /root/kalit:/run/kalit:ro worker \
+  node scripts/unistay-backup.mjs drill latest --key /run/kalit/zaxira-kaliti.pem \
+  --target postgres://unistay_owner@db:5432/unistay_sinov --files /tmp/sinov-fayllar
+# 4. tozalash
+unset PGPASSWORD
+docker compose exec db dropdb -U postgres unistay_sinov
+shred -u /root/kalit/zaxira-kaliti.pem
+```
+
+Oxirida `Tiklash va solishtirish: MOS.` chiqishi kerak. Farq bo‘lsa, hisobotda qaysi jadval yoki fayl mos emasligi yoziladi.
+
+### Tiklash (server yoki baza yo‘qolganda)
+
+Tiklash faqat **bo‘sh** bazaga va bo‘sh fayllar papkasiga bo‘ladi. Bazada jadval bo‘lsa, buyruq hech narsa qilmasdan to‘xtaydi. Yarim yo‘lda xato bo‘lsa, yozilgan hamma narsa qaytarib o‘chiriladi.
+
+Kerak bo‘ladi:
+
+- yopiq kalit;
+- arxiv (serverdagi ikkinchi nusxadan yoki «Zaxiralar» sahifasidan yuklab olingan);
+- eski `.env` dagi `PLATFORM_ACCESS_SECRET`: 2FA kalitlari u bilan yopilgan.
+
+1. Yangi serverda 3-bo‘limdagi 1–3-qadamlarni bajaring. `.env` ga eski `PLATFORM_ACCESS_SECRET` ni yozing.
+2. Arxiv bilan bir xil versiyadagi kodni oling: `git checkout <commit>`. Arxiv yangiroq migratsiyani bilmaydigan kod bilan tiklanmaydi.
+3. Faqat bazani ishga tushiring (migratsiyasiz):
+
+   ```sh
+   docker compose build
+   docker compose up -d db
+   ```
+
+4. Arxiv va yopiq kalitni `/root/kalit/` papkasiga ko‘chiring (1-qadamdagidek, egasi `1000`). Keyin tiklang. Fayllar ilovaning `files` hajmiga yoziladi, shuning uchun buyruq `app` xizmati orqali beriladi:
+
+   ```sh
+   install -d -m 700 -o 1000 -g 1000 /root/kalit   # papka hali bo'lmasa
+   chown 1000:1000 /root/kalit/*
+   export PGPASSWORD="$(grep '^UNISTAY_OWNER_PASSWORD=' .env | cut -d= -f2-)"
+   docker compose run --rm --no-deps -e PGPASSWORD -v /root/kalit:/run/kalit:ro app \
+     node scripts/unistay-backup.mjs restore /run/kalit/<arxiv> --key /run/kalit/zaxira-kaliti.pem \
+     --target postgres://unistay_owner@db:5432/unistay --files /data/files
+   unset PGPASSWORD
+   ```
+
+5. Hammasini ishga tushiring va tekshiring:
+
+   ```sh
+   docker compose up -d
+   curl https://DOMEN/api/health
+   ```
+
+6. Yopiq kalitni serverdan o‘chiring: `shred -u /root/kalit/zaxira-kaliti.pem`. Hamma foydalanuvchilar qayta kiradi.
+
+Mahalliy sinovda tiklash vaqti: 210 qator va 4 fayl (bittasi 6 MB) — 0,4 soniya. Haqiqiy server va haqiqiy hajmda vaqt birinchi tiklash sinovida o‘lchanadi.
+
+Bu bo‘limdagi Docker buyruqlari haqiqiy serverda hali bajarilmagan (bu muhitda Docker yo‘q). Ulardagi skript buyruqlari (`keygen`, `run`, `check`, `drill`, `restore`) mahalliy PostgreSQL bilan sinovdan o‘tgan.
 
 ## 8. Modullar
 
@@ -223,7 +380,10 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 - `courses` — kurslar va darslar;
 - `quizzes` — testlar.
 
-**O‘chiq, lekin tayyor:** `files` — yopiq fayllar (turi va hajmi tekshiriladi, ixtiyoriy ClamAV, 5 daqiqalik imzoli havola).
+**O‘chiq, lekin tayyor:**
+
+- `files` — yopiq fayllar (turi va hajmi tekshiriladi, ixtiyoriy ClamAV, 5 daqiqalik imzoli havola);
+- `backups` — administrator uchun «Zaxiralar» sahifasi (7-bo‘lim). Zaxiraning o‘zi modul yoqilmasa ham ishlaydi.
 
 Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`.
 
@@ -268,7 +428,7 @@ Havolalar faqat `UNISTAY_PUBLIC_URL` (`https://DOMEN`) dan yasaladi. Javob har d
 
 Qo‘shimcha himoya uchun ClamAV konteyneri qo‘shib, `UNISTAY_CLAMAV=clamav:3310` qo‘yiladi. U yo‘q yoki javob bermasa, fayl qabul qilinmaydi.
 
-## 9. Ma’lum cheklovlar (02 va 03-bosqich)
+## 9. Ma’lum cheklovlar (02, 03 va 04-bosqich)
 
 - **Taqdimot ichidagi test va ballar.** Eski taqdimot ichidagi test va slayd ballari mustaqil rejimda saqlanmaydi: taqdimot «o‘qish rejimi»da ochiladi va Firebase’ga ulanmaydi. Server baholaydigan test (`quizzes` moduli) natijani bazada saqlaydi. Taqdimot ballarini ko‘chirish — 05 va 08-topshiriqlar.
 - **Mavzular holati.** «Mavzular holati» (o‘qituvchi ochadi yoki yopadi) hali yoqilmagan. Mavzular katalogdagi boshlang‘ich holatda.
@@ -278,3 +438,7 @@ Qo‘shimcha himoya uchun ClamAV konteyneri qo‘shib, `UNISTAY_CLAMAV=clamav:33
 - **Pochta.** E-pochta orqali tiklash faqat mahalliy sinov SMTP serverida tekshirilgan. Haqiqiy pochta xizmati ulanmagan.
 - **Antivirus.** ClamAV mijozi faqat sinovdagi soxta clamd bilan tekshirilgan. PDF ichidagi siqilgan qismlardagi JavaScript turini aniqlash tekshiruvi ko‘rmaydi — buning uchun ClamAV kerak.
 - **Mentor, ijrochi, hamkor, moderator.** Rollar jadvalda bor. Biriktirish va buyurtmalar 14, 18, 20 va 21-topshiriqlarda (`ROLES.md`, «Hali yo‘q»).
+- **Zaxiraning ikkinchi nusxasi.** Sukut bo‘yicha u o‘sha serverda. Disk buzilishidan himoya uchun `UNISTAY_BACKUP_COPY_PATH` boshqa diskka qaratiladi. Serverdan tashqaridagi ombor — sotib olish qarori, egasining tasdig‘i kerak.
+- **Zaxira ogohlantirishi.** Xat faqat pochta yoqilganda ketadi. Ishchi butunlay to‘xtasa, xat yuboradigan ham bo‘lmaydi: buni «Zaxiralar» sahifasi va `/api/health` (`"backup":"stale"`) ko‘rsatadi. Tashqi kuzatuv xizmati ulanmagan.
+- **Bir kunda bir nechta zaxira.** Saqlash qoidasi kunlik nusxalardan kunning eng oxirgisini qoldiradi. Bir soniyada ikkita zaxira bo‘lsa, ikkinchisi keyingi soniya nomi bilan yoziladi va birinchisini o‘chirmaydi.
+- **Mustaqil rejimda «natija noma’lum».** Firebase rejimidagi yozuvlar (to‘lov, test topshirish) vaqt chegarasidan oshsa «natija noma’lum» deb qaytadi va qayta yuborilmaydi. Mustaqil rejimda PostgreSQL yozuvi hozircha oddiy xato qaytaradi. To‘lov moduli u yerda yopiq.

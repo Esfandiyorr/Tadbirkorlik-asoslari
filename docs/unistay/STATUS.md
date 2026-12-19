@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-19, 03-topshiriq.
+Oxirgi yangilanish: 2026-12-19, 04-topshiriq.
 
 ## Joriy holat
 
@@ -21,6 +21,7 @@ Oxirgi yangilanish: 2026-12-19, 03-topshiriq.
 - **Saytga chiqarilgan yangi ish:** yo‘q. Saytga chiqarish faqat egasining «saytga chiqar» buyrug‘i bilan.
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
+- **Uzilish, zaxira va tiklash (04):** kod ishchi tarmoqda, mahalliy sinovlar o‘tdi. Jonli saytga chiqarilmagan. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
 
 ## Topshiriqlar
 
@@ -29,7 +30,7 @@ Oxirgi yangilanish: 2026-12-19, 03-topshiriq.
 | 01 | Mavjud kod va mahsulot auditi | **bajarildi** | `AUDIT.md`, dastlabki rasmlar `baseline/`, CI tuzatishi |
 | 02 | UZCLOUD uchun mustaqil asos | **qisman** | Qabul sinovi mahalliy o‘tdi (pastda). Docker obrazi va HTTPS haqiqiy serverda tekshirilmagan. Tarif tekshirilmagan |
 | 03 | Akkauntlar va talaba maxfiyligi | **qisman** | Mustaqil rejimda qabul sinovi mahalliy o‘tdi (A va B, pastda). Haqiqiy serverda tekshirilmagan. E-pochta xizmati ulanmagan. Sinovlardagi haqiqiy ism (23 fayl) — alohida qadam |
-| 04 | Uzilish, zaxira va tiklash | qisman | Tez rad etish jonli saytda ishlaydi. Kunlik zaxira kodi bor. Tiklash mashqi yo‘q |
+| 04 | Uzilish, zaxira va tiklash | **qisman** | Mahalliy sinovlar o‘tdi (pastda): Google uzilishi, 4,5 MB dan katta eksport, buzilgan arxiv, bo‘sh bazaga tiklash (0,4 s). Haqiqiy serverda mashq qilinmagan. Ikkinchi nusxa boshqa diskda emas, pochta ulanmagan |
 | 05 | Eski akkauntlar va ballarni birlashtirish | yo‘q | Avval sun’iy eksportda |
 | 06 | Ko‘zni charchatmaydigan interfeys | rejada | `tender-dijkstra` tarmog‘ida tayyor dizayn bor (4 ta to‘qnashuv) — qaror kerak |
 | 07 | Animatsiya, ikonka, 27 muqova | qisman | Uchalasi kodda bor. Yangi dizaynga moslash 06 dan keyin |
@@ -100,7 +101,71 @@ Hammasi mustaqil (UZCLOUD) rejimda. Firebase rejimidagi eski qoidalar o‘zgarma
 | Interfeys: 2FA qadami, «Parolni unutdingizmi?», havola sahifasi, profilda xavfsizlik, «Hisoblar» | **sinovdan o‘tdi** | Brauzer qabul sinovi; 1280 va 390 px’da ko‘zdan kechirildi |
 | Maxfiylik pullik obunaga bog‘liq emas | **sinovdan o‘tdi** | Hamma xavfsizlik funksiyalari bepul rollar uchun ochiq; obuna tekshiruvi yo‘q |
 
+## 04 — qismlar bo‘yicha
+
+01 va 02 — hozirgi (Firebase) sayt uchun. 03 va 04 — mustaqil (UZCLOUD) rejim uchun.
+
+| Qism | Holat | Dalil |
+|---|---|---|
+| **01.** Eski RTDB va Firestore so‘rovlariga vaqt chegarasi (o‘qish 8 s, yozish 15 s) | **sinovdan o‘tdi** | `outage.test.ts`: javob kelmasa sahifa qotmaydi |
+| Uzgich (circuit breaker): 3 ta ketma-ket uzilishdan keyin 30 s so‘rov yuborilmaydi, keyin bitta sinov so‘rovi | **sinovdan o‘tdi** | Unit. Oddiy xato (ruxsat yo‘q, topilmadi) uzgichni ochmaydi |
+| Xavfsiz qayta urinish: faqat o‘qish bir marta qayta uriniladi; yozish hech qachon | **sinovdan o‘tdi** | Unit. Javobi kelmagan yozuv — `503 RESULT_UNKNOWN`, «qayta yubormang» |
+| Google to‘xtaganda bosh sahifa, kurslar va ochiq dars ochiladi | **sinovdan o‘tdi** | Brauzer (`outage.spec.ts`). Firestore uzilishida ochiq darslarning ruxsat etilgan nusxasi (javob kalitlarisiz) — unit sinov |
+| Yuborilmagan javob: «Qurilmada saqlandi» yoki «Saqlanmadi» | **sinovdan o‘tdi** | Brauzer: test va yakuniy imtihon javobi qurilmada qoladi, qayta yuklashda tiklanadi. Soxta «0 ball» chiqmaydi. Javob yetib borgan bo‘lsa, qayta yuborish ikki marta hisoblanmaydi |
+| Natijasi noma’lum to‘lov qayta yuborilmaydi | **sinovdan o‘tdi** | Brauzer: chek yuborilgach javob kelmasa — yuborish tugmasi yopiladi, «Holatni tekshirish»dan keyin bitta to‘lov ko‘rinadi |
+| **02.** Eski zaxira: RTDB, Firestore, Auth identifikatorlari va fayllar bo‘yicha alohida holat | **sinovdan o‘tdi** | `backup.test.ts` |
+| Ko‘chirish eksportida PIN, token va parol xeshlari yo‘q | **sinovdan o‘tdi** | Unit. Shuning uchun ko‘chirilgan talabalar yangi tizimda parolni qayta o‘rnatadi (05-topshiriq) |
+| Qisman eksport oxirgi to‘liq nusxani almashtirmaydi | **sinovdan o‘tdi** | Unit: qisman nusxalar alohida saqlanadi |
+| 4,5 MB dan katta eksport | **sinovdan o‘tdi** | Unit: 6 MB eksport oqim bilan administratorga beriladi, talabaga yo‘q |
+| **03.** Kunlik zaxira: PostgreSQL, yopiq fayllar va bog‘lanishlar | **sinovdan o‘tdi** | PostgreSQL integratsiya. Ishchi har kuni 03:30 (Toshkent) da ishga tushiradi; o‘tib ketgan bo‘lsa — darhol |
+| Oqimli shifrlangan arxiv; yopiq kalit serverda emas | **sinovdan o‘tdi** | Arxiv xotiraga yig‘ilmaydi. X25519 + AES-256-GCM. Boshqa kalit bilan ochilmaydi |
+| Hajm, son va SHA-256 ro‘yxati (manifest) | **sinovdan o‘tdi** | Integratsiya; `check` buyrug‘i kalitsiz tekshiradi |
+| Ikkinchi mustaqil joyga nusxa | **qisman** | Nusxa va uning SHA-256 tekshiruvi sinovdan o‘tdi. Boshqa disk yoki serverdan tashqari ombor tanlanmagan — sotib olish qarori |
+| Saqlash 7 kunlik, 4 haftalik, 3 oylik; sozlanadi | **sinovdan o‘tdi** | Unit. Qisman nusxa hisobga kirmaydi |
+| Bir soniyada ikki zaxira bir-birini o‘chirmaydi | **sinovdan o‘tdi** | Topilgan xato tuzatildi: ikkinchisi keyingi soniya nomi bilan yoziladi |
+| Buzilgan arxiv tiklanmaydi | **sinovdan o‘tdi** | Buzilgan, kesilgan va boshqa kalitga yopilgan arxiv rad etiladi; maqsad baza bo‘sh qoladi |
+| Bo‘sh sinov bazasiga tiklash va solishtirish: fayllar, hisoblar, ballar, bog‘lanishlar; vaqt | **sinovdan o‘tdi** | 210 qator, 4 fayl (bittasi 6 MB): 0,4 s. Haqiqiy hajmda o‘lchanmagan |
+| **04.** Administrator uchun «Zaxiralar» sahifasi | **sinovdan o‘tdi** (modul o‘chiq) | Brauzer (mustaqil rejim): oxirgi zaxira, manbalar, hajm, tiklash sinovi sanasi, xato. Talabaga `403`; modul yopiq bo‘lsa menyuda yo‘q va API `404` |
+| Yuklab olishda parol va 2FA qayta so‘raladi, audit | **sinovdan o‘tdi** | Brauzer va integratsiya: noto‘g‘ri parol rad etiladi, 5 xatodan keyin `429`, bir kod ikki marta ishlamaydi; har urinish audit jurnalida |
+| Xato bo‘lsa mas’ulga xabar | **qisman** | Audit jurnali, sahifa va `/api/health` — sinovdan o‘tdi. Xat faqat pochta yoqilganda ketadi (ulanmagan) |
+| Docker buyruqlari: kalit, tiklash sinovi, tiklash | **kod bor, tekshirilmagan** | `UZCLOUD.md`, 7-bo‘lim. Bu muhitda Docker yo‘q; skript buyruqlarining o‘zi sinovdan o‘tgan |
+
 ## Jurnal
+
+### 2026-12-19 — 04. Uzilish, zaxira va tiklash
+
+- Standart qarorlar (savol berilmadi, kerak bo‘lsa o‘zgartiriladi):
+  - zaxira kaliti — X25519 juftligi: ochiq kalit serverda, yopiq kalit egasida oflayn, ikki nusxada;
+  - ikkinchi nusxa — o‘sha serverdagi boshqa disk (`UNISTAY_BACKUP_COPY_PATH`). Serverdan tashqari ombor sotib olishni talab qiladi;
+  - ogohlantirish — audit jurnali, «Zaxiralar» sahifasi, `/api/health`; pochta yoqilsa `UNISTAY_BACKUP_ALERT_TO` ga xat.
+- Yangi qismlar:
+  - `lib/server/db-health.ts`, `lib/server/quota.ts`, `lib/server/repository.ts`: vaqt chegarasi, uzgich, xavfsiz qayta urinish, `RESULT_UNKNOWN`;
+  - `lib/outcome.ts`, `lib/answer-draft.ts`, `components/save-status.tsx`: javob qurilmada, saqlash holati, noma’lum to‘lov;
+  - eski zaxira (`lib/server/backup.ts`, `scripts/backup-restore.mjs`): manbalar bo‘yicha holat, maxfiy maydonlarsiz eksport, qisman nusxalar alohida;
+  - `db/migrations/0003_backups.sql`, `scripts/unistay-backup.mjs` (`keygen`, `run`, `check`, `restore`, `drill`), ishchida kunlik zaxira va ogohlantirish;
+  - `/api/backups` va «Zaxiralar» sahifasi (`backups` moduli, o‘chiq), `/api/health` da `backup` maydoni;
+  - `UZCLOUD.md`, 7-bo‘lim: zaxira va tiklash yo‘riqnomasi.
+- Topilgan va tuzatilgan xato: bir soniyada ikki zaxira bo‘lsa, ikkinchisi birinchisining ustidan yozardi.
+- Qabul sinovlari:
+  - Google uzilishi — brauzerda 5/5 (demo rejim) va unit 15/15;
+  - 4,5 MB dan katta eksport — unit (6 MB);
+  - buzilgan arxiv — integratsiya;
+  - bo‘sh sinov bazasiga tiklash — fayllar, hisoblar, ballar va bog‘lanishlar mos; 210 qator va 4 fayl 0,4 s da tiklandi (solishtirish bilan 427 ms).
+- Sinovlar:
+  - tip tekshiruvi: xatosiz;
+  - unit va integratsiya (mahalliy PostgreSQL 16): 77 fayl, 424 test o‘tdi; 2 fayl faqat Firebase emulyatorida;
+  - PostgreSQL integratsiya: 33/33 (yangi 14 ta: zaxira 8, «Zaxiralar» 6);
+  - mustaqil rejim brauzer qabul sinovi (ishlab chiqarish yig‘ilmasi): 3/3 — 02, 03 va yangi 04;
+  - demo rejim brauzer to‘plami (yangi ishga tushirilgan server): 151 tadan 148 o‘tdi, 3 tasi faqat Firebase emulyatorida ishlaydi (yangi 5 ta uzilish sinovi bilan); yiqilgan va beqaror sinov yo‘q.
+- GitHub CI: `standalone` ishiga «Zaxiralar» integratsiya sinovi qo‘shildi. Qabul sinovida server qayta ishga tushirilishi barqarorlashtirildi (CI’da bir marta `ERR_CONNECTION_REFUSED` bo‘lgan edi).
+- Ochiq qolganlar:
+  - zaxiraning boshqa diskdagi yoki serverdan tashqaridagi nusxasi — sotib olish qarori;
+  - pochta xizmati — egasining tasdig‘i kerak (zaxira ogohlantirishi ham shunga bog‘liq);
+  - Docker buyruqlari va tiklash vaqti haqiqiy serverda tekshirilmagan;
+  - mustaqil rejimda PostgreSQL yozuvi hali `RESULT_UNKNOWN` qaytarmaydi; to‘lov moduli u yerda yopiq;
+  - brauzerdagi uzilish sinovi demo rejimda (fayl ombori) qilingan. Firestore uzgichi va cheklangan katalog unit sinovda tekshirilgan;
+  - ko‘chirish eksportida parol xeshlari yo‘q, shuning uchun 05-topshiriqda talabalar parolni qayta o‘rnatadi.
+- Saytga hech narsa chiqarilmadi. Server sotib olinmadi, DNS o‘zgartirilmadi.
 
 ### 2026-12-19 — 03. Akkauntlar va talaba maxfiyligi
 
@@ -177,4 +242,7 @@ Hammasi mustaqil (UZCLOUD) rejimda. Firebase rejimidagi eski qoidalar o‘zgarma
 
 - Egasining tasdig‘i kerak: UZCLOUD tarifini tekshirish va sotib olish, keyin DNS.
 - Egasining tasdig‘i kerak: e-pochta xizmatini tanlash va ulash.
-- Keyingi topshiriq: 04 — uzilish, zaxira va tiklash.
+- Egasining tasdig‘i kerak: zaxiraning ikkinchi nusxasi uchun qo‘shimcha disk yoki serverdan tashqari ombor.
+- Egasining qarori kerak: 01–04 ishlarini jonli saytga chiqarish («saytga chiqar»).
+- Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
+- Keyingi topshiriq: 05 — eski akkauntlar va ballarni birlashtirish.
