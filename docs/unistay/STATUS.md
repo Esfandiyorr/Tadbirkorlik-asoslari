@@ -24,7 +24,7 @@ Oxirgi yangilanish: 2026-12-19, 06-topshiriq.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
 - **Uzilish, zaxira va tiklash (04):** mahalliy sinovlar o‘tdi; Firebase rejimidagi qismlari (01, 02) jonli saytda. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
 - **Eski akkauntlar importi (05):** mustaqil rejimda; sun’iy eksportda sinovdan o‘tdi, modul o‘chiq. Haqiqiy Firebase eksporti olinmagan (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan.
-- **Premium dizaynlar (06):** «Daftar» dizayni va «Dizaynlar» sozlamasi. Mahalliy sinovdan o‘tdi, saytga chiqarilmagan. Modul sukut bo‘yicha yopiq — administrator «Matnlar va rasmlar» bo‘limida sinov guruhlariga yoki hammaga ochadi. Asl dizayn o‘zgarmadi.
+- **Premium dizaynlar (06):** «Daftar» dizayni va «Dizaynlar» sozlamasi. Mahalliy sinovdan o‘tdi, saytga chiqarilmagan. Modul sukut bo‘yicha yopiq — administrator «Matnlar va rasmlar» bo‘limida sinov guruhlariga yoki hammaga ochadi, xohlasa Premiumsiz hamma foydalanuvchiga ham, va qaysi dizayn ko‘rsatilishini o‘zi belgilaydi. Asl dizayn o‘zgarmadi.
 
 ## Topshiriqlar
 
@@ -168,7 +168,9 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 |---|---|---|
 | «Asl dizayn» hammaga sukut bo‘yicha va o‘zgarmagan | **sinovdan o‘tdi** | Oldin va keyin olingan ekran rasmlari (demo talaba, yangi server): kompyuter va telefonda 0 piksel farq, tungi rejimda 33 piksel (animatsiya). Asl dizaynda Premium rasm va shriftlar yuklanmaydi (brauzer: bosh sahifa va mavzular) |
 | Obunasi yo‘q talabaga reklama yoki qulflangan karta yo‘q | **sinovdan o‘tdi** | Brauzer: profilda bo‘lim yo‘q, saqlash `403` |
-| «Daftar» faqat faol Premium obunachi tanlab saqlasa ko‘rinadi | **sinovdan o‘tdi** | Unit va brauzer. Xodim roli, tasdiqlanmagan chek, havola, cookie va brauzer xotirasi Premium bermaydi |
+| «Daftar» faqat faol Premium obunachi tanlab saqlasa ko‘rinadi (administrator «Hamma foydalanuvchilar»ni tanlamagan bo‘lsa) | **sinovdan o‘tdi** | Unit va brauzer. Xodim roli, tasdiqlanmagan chek, havola, cookie va brauzer xotirasi Premium bermaydi |
+| Administrator: «Kim foydalanadi» — faqat Premium obunachilar yoki hamma foydalanuvchilar (Premiumsiz) | **sinovdan o‘tdi** | Unit va brauzer: obunasiz talaba Daftarni ko‘radi, Premium belgisi chiqmaydi; «Faqat Premium»ga qaytarilsa — asl dizayn, bo‘lim yo‘q, «qayta yoqing» xabari ham yo‘q |
+| Administrator: «Standart dizayn» — foydalanuvchilarga qaysi dizayn ko‘rsatiladi | **sinovdan o‘tdi** | Unit va brauzer: o‘zgartirib saqlansa, hamma (avval «Asl dizayn»ni tanlaganlar ham) shuni ko‘radi; keyin har kim boshqasini tanlaydi yoki asl dizaynga qaytadi. Holat yoki guruh o‘zgartirilsa, foydalanuvchi tanlovi saqlanadi. Xodimga qo‘llanmaydi |
 | Server: `401`, `403`, `400`, yopiq modulda `404 MODULE_DISABLED`; boshqa saytdan kelgan so‘rov rad etiladi; `private, no-store` | **sinovdan o‘tdi** | Unit va brauzer. Mijozdan id, rol va muddat qabul qilinmaydi (qat’iy sxema) |
 | Kabinet → Sozlamalar → Dizaynlar: «Ko‘rib chiqish», «Bekor qilish», «Qo‘llash», «Asl dizaynga qaytish» | **sinovdan o‘tdi** | Brauzer: ko‘rib chiqish faqat shu oynada; «Bekor qilish» hech narsa yozmaydi; «Qo‘llash» server javobidan keyin |
 | Bosh sahifa: sana, «Salom, {ism}!», bugungi ishlar soni, bitta asosiy tugma va kichik havola, rasm, 3 ta ko‘rsatkich, «Bugungi ishlar», «E’lonlar», tezkor havolalar | **sinovdan o‘tdi** | Brauzer. Kurs tafsilotlari faqat «Kurslar»da |
@@ -184,7 +186,7 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 | Ikki qurilma | **sinovdan o‘tdi** | Brauzer: telefonda (390 px) yoqilgan tanlov kompyuterda tarmoq qaytgach ko‘rinadi |
 | Bitta telefonda ikki akkaunt: oldingi akkaunt dizayni bir lahza ham ko‘rinmaydi | **sinovdan o‘tdi** | Brauzer: akkaunt almashganda `data-skin="daftar"` bir marta ham paydo bo‘lmaydi |
 | Modul yopiq: menyu, qidiruv, to‘g‘ridan-to‘g‘ri havola va API | **sinovdan o‘tdi** | Brauzer (demo va mustaqil rejim) |
-| Administrator: yopish, sinov guruhlari, hammaga ochish; darhol yopish `UNISTAY_MODULES=-skins` | **sinovdan o‘tdi** | Brauzer (sinov guruhi), unit va PostgreSQL integratsiya (o‘chirish kaliti) |
+| Administrator: yopish, sinov guruhlari, hammaga ochish; darhol yopish `UNISTAY_MODULES=-skins` | **sinovdan o‘tdi** | Brauzer (sinov guruhi, hammaga), unit va PostgreSQL integratsiya (o‘chirish kaliti) |
 | Har dizayn uchun rasmlar «Rasmlar va stikerlar»da: 3 asosiy va 6 qo‘shimcha bosh rasm, 5 bo‘lim, 15 mavzu muqovasi | **sinovdan o‘tdi** | Brauzer: muqova va qo‘shimcha rasm yuklandi, talaba ko‘rdi; asl dizayndagi muqova o‘zgarmadi |
 | Taqdimot slaydlari | o‘zgartirilmadi | Egasining qarori: slaydlar avvalgidek |
 | Reyestr versiyali; yangi dizayn = ro‘yxatga yozuv va rasm papkasi; CSS faqat `[data-skin="daftar"]` ichida; bazadan HTML, CSS yoki JS bajarilmaydi | **sinovdan o‘tdi** | Unit: reyestr va fayllar. Bazada faqat dizayn kaliti, rasm yo‘li va vaqt saqlanadi |
@@ -198,12 +200,15 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
   - har obunachi o‘ziga yoqqan dizaynni tanlaydi; dizaynga qarab ko‘rinish, yozuvlar va rasmlar o‘zgaradi;
   - mavzu kartalaridagi muqovalar har dizayn uchun alohida — administrator ularni rasmlar muharriridan yuklaydi;
   - taqdimot slaydlari o‘zgarmaydi;
-  - bosh sahifa rasmi tasodifiy tanlanadi, talaba bosib yoki surib keyingisiga o‘tadi. Kelajakda talaba sayt kutubxonasidan o‘zi xohlagan rasmni qo‘yadi.
+  - bosh sahifa rasmi tasodifiy tanlanadi, talaba bosib yoki surib keyingisiga o‘tadi. Kelajakda talaba sayt kutubxonasidan o‘zi xohlagan rasmni qo‘yadi;
+  - administrator xohlasa dizaynlarni Premiumsiz hamma foydalanuvchiga ochadi va foydalanuvchilarga qaysi dizayn ko‘rsatilishini o‘zi hal qiladi.
 - Standart qarorlar (savol berilmadi, kerak bo‘lsa o‘zgartiriladi):
   - modul sukut bo‘yicha yopiq: «Yopiq», «Sinov guruhlari», «Hammaga»;
   - o‘qituvchi va administrator dizaynni faqat ko‘rib chiqadi (rasmlarni tayyorlash uchun), saqlamaydi;
   - tanlov obuna davriga bog‘lanadi (`since`): uzluksiz uzaytirilsa saqlanadi, uzilishdan keyin talaba o‘zi qayta yoqadi;
-  - 768 px va 1099 px oralig‘ida bosh sahifa bitta ustunda (ikki ustun tor bo‘lib qolardi).
+  - 768 px va 1099 px oralig‘ida bosh sahifa bitta ustunda (ikki ustun tor bo‘lib qolardi);
+  - administratorning standart dizayni o‘zgartirib saqlanganda hammaga ko‘rsatiladi, oldingi tanlovlar ustidan. Keyin foydalanuvchi o‘zi boshqasini tanlashi yoki asl dizaynga qaytishi mumkin — 06 talabiga ko‘ra «Asl dizaynga qaytish» har doim ochiq. Majburiy (tanlab bo‘lmaydigan) dizayn qilinmadi;
+  - standart dizayn o‘qituvchi va administratorga qo‘llanmaydi (ularning bosh sahifasi boshqacha); «Hamma foydalanuvchilar» tanlanganda ular ham o‘zi tanlab saqlay oladi.
 - Yangi qismlar:
   - `lib/skins.ts` — dizaynlar reyestri (versiya 1): `asl` (bepul, sukut) va `daftar` (Premium); ranglar, shriftlar, bosh rasmlar, 15 muqova, bo‘lim rasmlari;
   - `lib/server/skins.ts` va `/api/skin` — tanlov, obuna davri, modul holati; `skins` moduli (`lib/unistay/modules.ts`, o‘chiq);
@@ -213,7 +218,7 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
   - `components/daftar-home.tsx` — «Daftar» bosh sahifasi va kompyuterdagi yuqori menyu;
   - `app/skins.css` — faqat `[data-skin="daftar"]` ichida; shriftlar shu dizayn yoqilganda yuklanadi;
   - `components/topic-art.tsx` — dizayn muqovasi;
-  - `components/backoffice/skin-admin.tsx` — administrator: modul holati va «Daftar»ni ko‘rib chiqish;
+  - `components/backoffice/skin-admin.tsx` — administrator: modul holati, kim foydalanadi (Premium yoki hamma), standart dizayn va «Daftar»ni ko‘rib chiqish;
   - `site-images.tsx` — «Dizayn: Daftar» guruhi (29 ta rasm);
   - `public/skins/daftar/` — egasi yuborgan to‘plamdagi rasmlar (WebP, telefon uchun 560 px nusxalar), shriftlar (WOFF2) va ularning litsenziyalari (SIL OFL 1.1); `public/skins/asl/preview.webp`.
 - Ko‘zdan kechirishda topilgan va tuzatilgan xatolar:
@@ -222,14 +227,20 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
   - Premium kartasi «Daftar» ranglarini olmasdi (CSS ustuvorligi);
   - 768 px da rasm va sarlavha siqilib qolardi;
   - telefon uchun kichik rasmlarning shaffof qismi qora edi;
+  - administrator blokidagi radio tugmalar matn ustida turardi (panelning umumiy `label` qoidasi);
   - to‘liq brauzer to‘plamida 4 ta arena sinovi yiqildi. Sabab: dizayn holati yuklanganda butun qobiq qayta chizilardi, arenadagi eski havola (`?arena=#/room/…`) effekti ikkinchi marta ishlab, talabani arena bosh sahifasiga qaytarardi. Endi qobiq, bosh sahifa va mavzu kartalari faqat ko‘rsatiladigan dizayn almashganda qayta chiziladi (`useShownSkin`). Shundan keyin 4 sinov ham o‘tdi.
 - Sinovlar:
   - tip tekshiruvi: xatosiz;
-  - unit va integratsiya (mahalliy PostgreSQL 16): 81 fayl, 79 tasi o‘tdi (460 test); 2 fayl (11 test) faqat Firebase emulyatorida; shundan yangi: unit 6, PostgreSQL integratsiya 1;
-  - yangi brauzer sinovlari (demo): 5/5 — modul yopiq, obunachi, muddat va ikki qurilma, o‘lchamlar, administrator;
-  - demo rejim brauzer to‘plami (yangi ishga tushirilgan server): 156 tadan 153 o‘tdi, 3 tasi faqat Firebase emulyatorida; yiqilgan yo‘q. Birinchi o‘tkazishda 4 ta arena sinovi yiqilgan edi (yuqorida), tuzatilgach to‘liq to‘plam qayta o‘tkazildi;
-  - mustaqil rejim brauzer sinovi: 4/4 (ishlab chiqarish yig‘ilmasi). `/api/skin` va `#dizaynlar` modul yopiqligida tekshiriladi.
-- Ekran rasmlari (`docs/unistay/screenshots-06/`): «Daftar» kompyuterda (yorug‘ va tungi), planshetda (768), telefonda (390 yorug‘ va tungi, 320), 200% kattalashtirishda; «Dizaynlar» sozlamasi; taqqoslash uchun asl dizayn.
+  - unit va integratsiya (mahalliy PostgreSQL 16): 81 fayl, 79 tasi o‘tdi (461 test); 2 fayl (11 test) faqat Firebase emulyatorida; shundan yangi: unit 7, PostgreSQL integratsiya 1;
+  - yangi brauzer sinovlari (demo): 6/6 — modul yopiq, obunachi, muddat va ikki qurilma, o‘lchamlar, administrator (sinov guruhi va rasmlar), administrator (Premiumsiz hammaga va standart dizayn);
+  - demo rejim brauzer to‘plami (yangi ishga tushirilgan server):
+    - birinchi o‘tkazishda 4 ta arena sinovi yiqildi (yuqorida). Tuzatilgach: 156 tadan 153 o‘tdi, 3 tasi faqat Firebase emulyatorida, yiqilgan yo‘q;
+    - «Hamma foydalanuvchilar» va «Standart dizayn» qo‘shilgach: 157 tadan 153 o‘tdi, 3 tasi faqat emulyatorda, 1 tasi yiqildi — oldindan ma’lum beqaror `exam.spec.ts:184` (pastda). Dizayn sinovlari alohida yana 6/6;
+  - mustaqil rejim brauzer sinovi: 4/4 (ishlab chiqarish yig‘ilmasi). `/api/skin` va `#dizaynlar` modul yopiqligida tekshiriladi;
+  - GitHub CI (`d36174f`): `sinovlar` va `standalone` yashil, `standalone` ishiga dizayn PostgreSQL sinovi qo‘shildi. `verify` ikki urinishda ham yiqildi, har safar boshqa sinovda, ikkalasi ham vaqtga sezgir:
+    - 1-urinish: `exam.spec.ts:184` — to‘lovlar ro‘yxati yangilanganda chek oynasi yopilib qoladi; 14-dekabrdan beri ma’lum;
+    - 2-urinish: `platform.spec.ts:361` — sekin mashinada kirish formasidagi parol maydoni bo‘shab qoladi (ism saqlanadi). Mahalliy to‘liq to‘plamda 3 marta, alohida 5 marta o‘tdi.
+- Ekran rasmlari (`docs/unistay/screenshots-06/`): «Daftar» kompyuterda (yorug‘ va tungi), planshetda (768), telefonda (390 yorug‘ va tungi, 320), 200% kattalashtirishda; «Dizaynlar» sozlamasi; administrator bloki; taqqoslash uchun asl dizayn.
 - Ochiq qolganlar:
   - talaba bosh sahifa rasmini kutubxonadan o‘zi tanlab qo‘yishi — keyingi qadam;
   - shriftlarda kirill harflari yo‘q — rus tilida tizim shrifti chiqadi. `ʻ` (U+02BB) belgisi ham yo‘q, sayt matnlari `‘` ishlatadi;
@@ -237,9 +248,10 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
   - «Dizaynlar» bo‘limida ikkala dizaynning kichik rasmi asl dizaynda ham yuklanadi (bo‘lim faqat obunachi va xodimga ko‘rinadi);
   - muddat tugash taymeri brauzerda alohida sinalmagan;
   - arenadagi eski havola effekti (`components/games.tsx`) qo‘shimcha qayta chizishga sezgir — 09-topshiriqda (Arena) tuzatiladi;
+  - ikki beqaror sinov (`exam.spec.ts:184` — chek oynasi, `platform.spec.ts:361` — kirish formasi) CI’ni qizil qiladi. Sabab — sinov emas, sahifaning o‘zi (ro‘yxat yoki forma qayta chiziladi). Alohida qadamda tuzatish kerak;
   - `tender-dijkstra` tarmog‘idagi dizayn ishlatilmadi.
 - Ortga qaytarish:
-  - darhol: administrator «Matnlar va rasmlar» → «Premium dizaynlar» → «Yopiq»; yoki `UNISTAY_MODULES=-skins` (Vercel yoki `.env`). Hamma asl dizaynni ko‘radi, talabalar tanlovi o‘chmaydi;
+  - darhol: administrator «Matnlar va rasmlar» → «Dizaynlar» → «Yopiq»; yoki `UNISTAY_MODULES=-skins` (Vercel yoki `.env`). Hamma asl dizaynni ko‘radi, talabalar tanlovi o‘chmaydi;
   - kod: 06 commitini `git revert` qilish. Bazada faqat `site/skinChoice` va `site/skinConfig` yozuvlari qoladi, ular boshqa joyda o‘qilmaydi.
 - Saytga hech narsa chiqarilmadi.
 

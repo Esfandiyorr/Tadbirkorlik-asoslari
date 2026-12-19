@@ -215,6 +215,57 @@ it('the module opens to pilot groups, closes again and has a server kill switch'
   });
 });
 
+it('the administrator can open designs without Premium and choose the default design', async () => {
+  const sami = who('sinov_sami'); // obunasiz talaba
+  // faqat Premium (standart): obunasiz talaba saqlay olmaydi
+  await openAll();
+  expect(await skinView(sami, now)).toMatchObject({ open: false, free: false, skin: 'asl' });
+  await expect(setSkin(sami, { skin: 'daftar' }, now)).rejects.toMatchObject({ status: 403 });
+  await expect(
+    setSkinConfig(admin, { mode: 'all', access: 'all', default: 'nomalum' }, now),
+  ).rejects.toMatchObject({ status: 400 });
+  await expect(setSkinConfig(admin, { mode: 'all', access: 'hamma' }, now)).rejects.toThrow();
+  // hammaga, Premiumsiz; o'zi tanlamaganlarga — Daftar
+  await setSkinConfig(admin, { mode: 'all', access: 'all', default: 'daftar' }, now);
+  expect(await skinView(sami, now)).toMatchObject({
+    module: true,
+    open: true,
+    free: true,
+    choice: 'daftar',
+    skin: 'daftar',
+  });
+  // faqat holat o'zgarsa — kirish va standart dizayn saqlanadi
+  await setSkinConfig(admin, { mode: 'all' }, now);
+  expect((await skinView(admin, now)).config).toMatchObject({ access: 'all', default: 'daftar' });
+  // xodimga standart dizayn majburan qo'yilmaydi; o'zi tanlasa saqlaydi
+  expect(await skinView(teacher, now)).toMatchObject({ open: true, skin: 'asl' });
+  expect((await setSkin(teacher, { skin: 'daftar' }, now)).skin).toBe('daftar');
+  // asl dizaynga qaytish har doim mumkin va saqlanadi
+  expect(await setSkin(sami, { skin: 'asl' }, now)).toMatchObject({ choice: 'asl', skin: 'asl' });
+  // administrator standart dizaynni yana o'zgartirsa — oldingi tanlovlar o'rniga uning qarori
+  await setSkinConfig(admin, { mode: 'all', default: 'asl' }, now + 1);
+  await setSkinConfig(admin, { mode: 'all', default: 'daftar' }, now + 2);
+  expect((await skinView(sami, now + 2)).skin).toBe('daftar');
+  // standart o'zgarmay faqat holat saqlansa — foydalanuvchi tanlovi qoladi; xodim tanlovi ham
+  await setSkin(sami, { skin: 'asl' }, now + 3);
+  await setSkinConfig(admin, { mode: 'all' }, now + 4);
+  expect((await skinView(sami, now + 4)).skin).toBe('asl');
+  expect((await skinView(teacher, now + 4)).skin).toBe('daftar');
+  expect((await setSkin(sami, { skin: 'daftar' }, now + 5)).skin).toBe('daftar');
+  // yana «faqat Premium» — obunasiz talaba asl dizaynda, «qayta yoqing» xabari ham yo'q
+  await setSkinConfig(admin, { mode: 'all', access: 'premium' }, now);
+  const back = await skinView(sami, now);
+  expect(back).toMatchObject({ open: false, free: false, skin: 'asl' });
+  expect(back.renew).toBeUndefined();
+  // standart dizayn faol obunachiga ham (o'zi tanlamagan bo'lsa)
+  await grant(ali, 30);
+  expect(await skinView(ali, now)).toMatchObject({ choice: 'daftar', skin: 'daftar' });
+  // sinov guruhlari: boshqa guruhga standart dizayn ham ko'rinmaydi
+  await setSkinConfig(admin, { mode: 'pilot', groups: ['SN-202'], access: 'all' }, now);
+  expect(await skinView(ali, now)).toMatchObject({ module: false, skin: 'asl' });
+  expect(await skinView(vali, now)).toMatchObject({ open: true, skin: 'daftar' });
+});
+
 it('Daftar colours meet WCAG contrast in light and dark mode', () => {
   const lum = (hex: string) => {
     const c = hex

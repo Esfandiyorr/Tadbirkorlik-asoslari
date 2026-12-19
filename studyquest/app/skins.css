@@ -861,7 +861,7 @@ button.dh-task:hover .dh-task-text b {
   color: var(--d-button-text);
 }
 
-/* ---------- 🎨 Administrator: Premium dizaynlar ---------- */
+/* ---------- 🎨 Administrator: dizaynlar ---------- */
 .skin-admin-modes {
   display: grid;
   gap: 8px;
@@ -869,7 +869,8 @@ button.dh-task:hover .dh-task-text b {
   padding: 0;
   border: 0;
 }
-.skin-admin-mode {
+.skin-admin-mode,
+.bo-section .skin-admin .skin-admin-mode {
   display: flex;
   gap: 10px;
   align-items: flex-start;
@@ -883,8 +884,17 @@ button.dh-task:hover .dh-task-text b {
   border-color: var(--violet);
   background: var(--soft-violet);
 }
-.skin-admin-mode input {
-  margin-top: 4px;
+.skin-admin-mode input,
+.bo-section .skin-admin .skin-admin-mode input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+  accent-color: var(--violet);
+}
+.skin-admin-mode b {
+  color: var(--text);
+  font-size: 14px;
 }
 .skin-admin-mode b,
 .skin-admin-mode small {
@@ -892,6 +902,10 @@ button.dh-task:hover .dh-task-text b {
 }
 .skin-admin-mode small {
   color: var(--muted);
+}
+.skin-admin-legend {
+  margin-bottom: 2px;
+  font-weight: 700;
 }
 .skin-admin-groups {
   display: grid;

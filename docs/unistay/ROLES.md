@@ -58,7 +58,7 @@ Amallar: `read` — ko‘rish, `create` — yaratish, `update` — o‘zgartiris
 
 Zaxira arxivini yuklab olish uchun administrator parolini va ikki bosqichli kirish kodini qayta kiritadi. Har yuklab olish audit jurnaliga yoziladi (`backup.download`).
 
-**Premium dizaynlar (06).** Dizayn tanlovi faqat o‘ziniki (`own`): talaba o‘zi uchun «Daftar»ni yoqadi yoki asl dizaynga qaytadi. Premium dizaynni faqat faol Premium obunachi saqlaydi; buni server obuna davridan tekshiradi. Rol, chek, havola yoki brauzer xotirasi Premium bermaydi. O‘qituvchi va administrator dizaynni faqat ko‘rib chiqadi, saqlamaydi. Modulni ochish va yopish, har dizayn uchun rasm yuklash — faqat administrator.
+**Premium dizaynlar (06).** Dizayn tanlovi faqat o‘ziniki (`own`): talaba o‘zi uchun «Daftar»ni yoqadi yoki asl dizaynga qaytadi. Premium dizaynni faqat faol Premium obunachi saqlaydi; buni server obuna davridan tekshiradi. Rol, chek, havola yoki brauzer xotirasi Premium bermaydi. Administrator «Hamma foydalanuvchilar»ni tanlasa — Premiumsiz har kim saqlaydi (o‘qituvchi va administrator ham); aks holda xodim dizaynni faqat ko‘rib chiqadi. Modulni ochish va yopish, kim foydalanishi, standart dizayn va har dizayn uchun rasm yuklash — faqat administrator.
 
 Eski akkauntlar importida ham shunday: yozishni tasdiqlash va partiyani bekor qilish uchun parol va ikki bosqichli kirish kodi qayta so‘raladi. Har qaror audit jurnaliga yoziladi (`import.*`). Talaba o‘zining eski tarixini profilida ko‘radi («Baho, ball, urinish» — `read:own`).
 

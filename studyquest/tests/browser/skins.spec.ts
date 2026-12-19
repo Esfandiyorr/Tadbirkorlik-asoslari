@@ -53,7 +53,7 @@ async function cleanup(page: Page) {
   await a.request.post('/api/platform', {
     data: { action: 'premiumAdmin', input: { op: 'revoke', uid: me.id } },
   });
-  await a.request.post('/api/skin', { data: { mode: 'off' } });
+  await a.request.post('/api/skin', { data: { mode: 'off', access: 'premium', default: 'asl' } });
   await a.close();
 }
 /** Asosiy fan mavzulari sahifasi (mavzu muqovalari shu yerda). */
@@ -391,7 +391,7 @@ test('the administrator opens designs to a pilot group and changes pictures only
   try {
     await adminPage.goto('/#admin', { waitUntil: 'domcontentloaded' });
     await adminPage.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
-    const card = adminPage.getByRole('region', { name: 'Premium dizaynlar' });
+    const card = adminPage.getByRole('region', { name: 'Dizaynlar', exact: true });
     await expect(card.getByRole('radio', { name: /Yopiq/ })).toBeChecked();
     await card.getByRole('radio', { name: /Sinov guruhlari/ }).check();
     await card.getByLabel('Guruhlar (vergul bilan)').fill('AP-223');
@@ -445,6 +445,72 @@ test('the administrator opens designs to a pilot group and changes pictures only
   } finally {
     await remove('/skins/daftar/cover-shop.webp');
     await remove('/skins/daftar/hero-4.webp');
+    await a.close();
+  }
+});
+
+test('the administrator opens Daftar to everyone without Premium and makes it the default look', async ({
+  page,
+}) => {
+  const { a } = await setup(page, { mode: 'off', premium: false });
+  const adminPage = await a.newPage();
+  try {
+    await page.goto('/#home', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.app-main')).toBeVisible();
+    expect(await skinOf(page)).toBe('');
+    await adminPage.goto('/#admin', { waitUntil: 'domcontentloaded' });
+    await adminPage.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
+    const card = adminPage.getByRole('region', { name: 'Dizaynlar', exact: true });
+    await card.getByRole('radio', { name: /Hammaga/ }).check();
+    await expect(card.getByRole('radio', { name: /Faqat Premium/ })).toBeChecked();
+    await expect(card.getByRole('radio', { name: /^Asl dizayn/ })).toBeChecked();
+    await card.getByRole('radio', { name: /Hamma foydalanuvchilar/ }).check();
+    await card.getByRole('radio', { name: /^Daftar/ }).check();
+    // hujjat uchun rasm: yopishqoq sarlavha blok ustiga tushmasin
+    await adminPage.addStyleTag({ content: '.app-header{position:static!important}' });
+    await card.screenshot({ path: path.join(dir, 'admin-dizaynlar.png') });
+    await card.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(adminPage.locator('.toast').last()).toContainText('Saqlandi');
+    expect((await (await a.request.get('/api/skin')).json()).config).toMatchObject({
+      mode: 'all',
+      access: 'all',
+      default: 'daftar',
+    });
+
+    // obunasiz talaba: o'zi hech narsa tanlamasa ham Daftar (avval «Asl dizayn»ni tanlagan bo'lsa ham)
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.daftar-home')).toBeVisible();
+    expect(await skinOf(page)).toBe('daftar');
+    await page.goto('/#profile', { waitUntil: 'domcontentloaded' });
+    const settings = page.locator('#dizaynlar');
+    await expect(settings).toBeVisible();
+    await expect(settings.locator('.skin-tag')).toHaveCount(0);
+    await expect(settings.getByRole('radio', { name: /Daftar/ })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    // asl dizaynga qaytish — har doim mumkin
+    await settings.getByRole('button', { name: 'Asl dizaynga qaytish' }).click();
+    await expect(page.locator('.toast').last()).toContainText('Asl dizayn qaytarildi');
+    await expect.poll(() => skinOf(page)).toBe('');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#dizaynlar')).toBeVisible();
+    expect(await skinOf(page)).toBe('');
+
+    // administrator yana «Faqat Premium» qilsa — obunasizda bo'lim ham, Daftar ham yo'q
+    await card.getByRole('radio', { name: /Faqat Premium/ }).check();
+    await card.getByRole('button', { name: 'Saqlash' }).click();
+    await expect
+      .poll(async () => (await (await a.request.get('/api/skin')).json()).config.access)
+      .toBe('premium');
+    const loaded = page.waitForResponse(
+      (r) => r.url().includes('/api/skin') && r.request().method() === 'GET',
+    );
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    expect((await (await loaded).json()).open).toBe(false);
+    await expect(page.locator('#dizaynlar')).toHaveCount(0);
+    expect(await skinOf(page)).toBe('');
+  } finally {
     await a.close();
   }
 });

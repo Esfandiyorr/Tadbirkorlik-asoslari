@@ -15,6 +15,8 @@ export type SkinView = {
   v: number;
   module: boolean;
   open: boolean;
+  /** administrator Premium dizaynlarni hammaga (Premiumsiz) ochgan */
+  free: boolean;
   premium: { active: boolean; until: number };
   staff: boolean;
   skins: string[];
@@ -22,7 +24,15 @@ export type SkinView = {
   skin: string;
   hero: string | null;
   renew?: true;
-  config?: { mode: 'off' | 'pilot' | 'all'; groups: string[]; at: number; by: string };
+  config?: {
+    mode: 'off' | 'pilot' | 'all';
+    groups: string[];
+    access: 'premium' | 'all';
+    default: string;
+    defaultAt: number;
+    at: number;
+    by: string;
+  };
 };
 type Store = {
   uid: string;

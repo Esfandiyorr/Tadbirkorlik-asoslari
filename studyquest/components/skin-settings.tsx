@@ -7,7 +7,8 @@ import { useSkin } from './skin';
 import { tr } from '@/lib/points';
 import { DEFAULT_SKIN, skinName, skinNote, skinOf } from '@/lib/skins';
 
-/* 🎨 «Kabinet → Sozlamalar → Dizaynlar»: faol Premium obunachi «Asl dizayn» va «Daftar» orasidan tanlaydi.
+/* 🎨 «Kabinet → Sozlamalar → Dizaynlar»: faol Premium obunachi (yoki administrator hammaga ochgan bo'lsa — har bir
+   foydalanuvchi) «Asl dizayn» va «Daftar» orasidan tanlaydi.
    «Ko'rib chiqish» — faqat shu oynada (hech narsa yozilmaydi), «Bekor qilish» — hech narsa yozmaydi,
    «Qo'llash» — server muvaffaqiyatli javob bergandan keyingina saqlanadi, «Asl dizaynga qaytish» — har doim mumkin.
    Obunasizlarga bu bo'lim (reklama yoki qulflangan karta ham) ko'rinmaydi. Xodim rasmlarni tekshirish uchun
@@ -21,6 +22,8 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
   const [busy, setBusy] = useState(false);
   if (!view?.module || !(view.open || view.staff)) return null;
   const current = view.choice;
+  // saqlash: faol obunachi yoki administrator hammaga ochgan (xodim aks holda faqat ko'rib chiqadi)
+  const canSave = view.open;
   const selected = picked || preview || current;
   const run = async (key: string) => {
     setBusy(true);
@@ -49,7 +52,7 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
         <Palette size={20} aria-hidden="true" /> {L('Dizaynlar', 'Designs', 'Дизайны')}
       </h2>
       <p className="muted">
-        {view.staff
+        {!canSave
           ? L(
               'Xodimlar dizaynni faqat ko‘rib chiqadi — rasmlarni tekshirish uchun. Saqlash faol Premium obunachilarga.',
               'Staff can only preview a design to check its pictures. Saving is for active Premium subscribers.',
@@ -99,7 +102,7 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
                   {key === current && (
                     <em className="skin-current">{L('Hozirgi', 'Current', 'Текущий')}</em>
                   )}
-                  {def.access === 'premium' && <em className="skin-tag">Premium</em>}
+                  {def.access === 'premium' && !view.free && <em className="skin-tag">Premium</em>}
                 </b>
                 <small>{skinNote(def, lang)}</small>
               </span>
@@ -113,7 +116,7 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
             <Eye size={16} /> {L('Ko‘rib chiqish', 'Preview', 'Предпросмотр')}
           </Button>
         )}
-        {!view.staff && selected !== current && (
+        {canSave && selected !== current && (
           <Button disabled={busy} onClick={() => void run(selected)}>
             <Check size={16} /> {L('Qo‘llash', 'Apply', 'Применить')}
           </Button>
@@ -130,7 +133,7 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
             <X size={16} /> {L('Bekor qilish', 'Cancel', 'Отмена')}
           </Button>
         )}
-        {!view.staff && current !== DEFAULT_SKIN && (
+        {canSave && current !== DEFAULT_SKIN && (
           <Button variant="secondary" disabled={busy} onClick={() => void run(DEFAULT_SKIN)}>
             <RotateCcw size={16} />{' '}
             {L('Asl dizaynga qaytish', 'Back to original', 'Вернуть исходный')}
@@ -159,7 +162,7 @@ export function SkinPreviewBar() {
         <Eye size={16} aria-hidden="true" /> {L('Ko‘rib chiqilmoqda', 'Previewing', 'Просмотр')}:{' '}
         <b>{skinName(def, lang)}</b>
       </span>
-      {!view.staff && view.open && (
+      {view.open && (
         <Button
           size="sm"
           disabled={busy}
