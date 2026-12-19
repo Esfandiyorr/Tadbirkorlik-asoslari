@@ -14,14 +14,15 @@ Oxirgi yangilanish: 2026-12-19, 04-topshiriq.
 
 ## Joriy holat
 
-- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `8dc6ff0`.
+- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `a1fd816` (2026-12-19, egasining «saytga chiqar» buyrug‘i bilan).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - Sayt buni to‘g‘ri ko‘rsatadi: `/api/status` → `{"db":"down"}`.
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`.
-- **Saytga chiqarilgan yangi ish:** yo‘q. Saytga chiqarish faqat egasining «saytga chiqar» buyrug‘i bilan.
+- **Saytga chiqarilgan yangi ish:** 01–04 (`8dc6ff0` → `a1fd816`, 12 commit). Vercel yangi deployment yaratdi, bosh sahifa, katalog va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
+  - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
-- **Uzilish, zaxira va tiklash (04):** kod ishchi tarmoqda, mahalliy sinovlar o‘tdi. Jonli saytga chiqarilmagan. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
+- **Uzilish, zaxira va tiklash (04):** mahalliy sinovlar o‘tdi; Firebase rejimidagi qismlari (01, 02) jonli saytda. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
 
 ## Topshiriqlar
 
@@ -165,7 +166,7 @@ Hammasi mustaqil (UZCLOUD) rejimda. Firebase rejimidagi eski qoidalar o‘zgarma
   - mustaqil rejimda PostgreSQL yozuvi hali `RESULT_UNKNOWN` qaytarmaydi; to‘lov moduli u yerda yopiq;
   - brauzerdagi uzilish sinovi demo rejimda (fayl ombori) qilingan. Firestore uzgichi va cheklangan katalog unit sinovda tekshirilgan;
   - ko‘chirish eksportida parol xeshlari yo‘q, shuning uchun 05-topshiriqda talabalar parolni qayta o‘rnatadi.
-- Saytga hech narsa chiqarilmadi. Server sotib olinmadi, DNS o‘zgartirilmadi.
+- Egasining «saytga chiqar» buyrug‘i bilan 01–04 jonli saytga chiqarildi (`a1fd816`). Chiqarishdan oldin: production tarmog‘ida yangi commit yo‘q, CI yashil, brauzer to‘plami yangi serverda o‘tdi. Chiqarishdan keyin: yangi Vercel deployment muvaffaqiyatli; bosh sahifa «Texnik ishlar» xabari bilan ochiladi, katalog (2 kurs, 27 dars) beriladi, `/api/status` → `{"db":"down"}`. Server sotib olinmadi, DNS o‘zgartirilmadi.
 
 ### 2026-12-19 — 03. Akkauntlar va talaba maxfiyligi
 
@@ -243,6 +244,5 @@ Hammasi mustaqil (UZCLOUD) rejimda. Firebase rejimidagi eski qoidalar o‘zgarma
 - Egasining tasdig‘i kerak: UZCLOUD tarifini tekshirish va sotib olish, keyin DNS.
 - Egasining tasdig‘i kerak: e-pochta xizmatini tanlash va ulash.
 - Egasining tasdig‘i kerak: zaxiraning ikkinchi nusxasi uchun qo‘shimcha disk yoki serverdan tashqari ombor.
-- Egasining qarori kerak: 01–04 ishlarini jonli saytga chiqarish («saytga chiqar»).
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Keyingi topshiriq: 05 — eski akkauntlar va ballarni birlashtirish.
