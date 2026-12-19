@@ -813,3 +813,275 @@ test('04: zaxiralar — faqat admin, ishchi zaxira qiladi, yuklab olishda parol 
   expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
   extraEnv = {};
 });
+
+/* ───────────── 05: eski akkauntlar importi ───────────── */
+
+const IM = { login: 'qabul.import', name: 'Sinov Importchi', password: 'i-parol-' + hex() };
+
+test('05: import — modul yopiq/ochiq, ikki marta yuklash, nizolarni hal qilish, sinov, tasdiq, eski tarix, bekor qilish', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  // sun'iy eksport va reyestr (serverdagi kabi CLI bilan)
+  const dir = path.join(ROOT, 'tests/artifacts/standalone-import');
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const made = spawnSync(
+    process.execPath,
+    [
+      'scripts/unistay-legacy-sample.mjs',
+      path.join(dir, 'eksport.json.gz'),
+      path.join(dir, 'reyestr.csv'),
+      '--students',
+      '24',
+    ],
+    { cwd: ROOT, encoding: 'utf8' },
+  );
+  expect(made.status, made.stderr).toBe(0);
+  const exportFile = fs.readFileSync(path.join(dir, 'eksport.json.gz'));
+  const csv = fs.readFileSync(path.join(dir, 'reyestr.csv'), 'utf8');
+  // oxirgi reyestr qatori — oddiy talaba; u yangi tizimda allaqachon bor (parol bilan) — eski tarixini ko'radi
+  const [sid, fullName, group] = csv.trim().split('\n').pop()!.split(',');
+  const S = { login: sid, password: 's-parol-' + hex() };
+
+  // modul sukut bo'yicha yopiq: menyuda yo'q, API (o'qish ham, yuklash ham) 404
+  extraEnv = {};
+  await stopServer();
+  await startServer();
+  cli(['--login', IM.login, '--name', IM.name, '--role', 'admin'], IM.password);
+  cli(['--login', S.login, '--name', fullName, '--role', 'student', '--group', group], S.password);
+  await signInAs(page, IM);
+  await expect(page.locator('aside.sidebar')).toBeVisible();
+  await expect(page.locator('aside.sidebar a[href="#import"]')).toHaveCount(0);
+  for (const [url, method] of [
+    ['/api/legacy-import', 'GET'],
+    ['/api/legacy-import?mine=1', 'GET'],
+    ['/api/legacy-import', 'POST'],
+  ] as const) {
+    const r = await call(
+      page,
+      url,
+      method,
+      method === 'POST' ? { action: 'plan', batch: 1 } : undefined,
+    );
+    expect(r.status).toBe(404);
+    expect(r.json.code).toBe('MODULE_DISABLED');
+  }
+  // to'g'ridan-to'g'ri havola — «yoqilmagan», qidiruvda ham yo'q
+  await page.goto('/#import');
+  await expect(page.locator('.feature-closed')).toContainText('Bu bo‘lim hozircha yoqilmagan');
+  await expect(page.locator('[data-import]')).toHaveCount(0);
+  const search = page.locator('input[type="search"]').first();
+  await search.fill('Import');
+  await expect(page.locator('#search-results [role="option"]', { hasText: 'Import' })).toHaveCount(
+    0,
+  );
+  await search.fill('');
+
+  extraEnv = {
+    UNISTAY_MODULES: '+legacy-import',
+    UNISTAY_BACKUP_PUBLIC_KEY: crypto
+      .generateKeyPairSync('x25519')
+      .publicKey.export({ format: 'der', type: 'spki' })
+      .toString('base64'),
+  };
+  await stopServer();
+  await startServer();
+  const hosts = new Set<string>();
+  page.on('request', (r) => hosts.add(new URL(r.url()).host));
+
+  // talaba: menyuda yo'q, administrator API si 403, o'z tarixi hali bo'sh
+  const sCtx = await browser.newContext();
+  const pageS = await sCtx.newPage();
+  await signInAs(pageS, S);
+  await expect(pageS.locator('aside.sidebar')).toBeVisible();
+  await expect(pageS.locator('aside.sidebar a[href="#import"]')).toHaveCount(0);
+  deniedClean(await call(pageS, '/api/legacy-import'));
+  deniedClean(await call(pageS, '/api/legacy-import', 'POST', { action: 'registry', csv }));
+  expect((await call(pageS, '/api/legacy-import?mine=1')).json).toEqual({ imported: false });
+  await pageS.goto('/#import');
+  await expect(pageS.locator('[data-import]')).toHaveCount(0);
+
+  // admin: avval 2FA
+  await page.goto('/#import');
+  await page.reload();
+  await expect(page.locator('[data-import="mfa"]')).toBeVisible();
+  const setup = await call(page, '/api/auth/mfa', 'PUT');
+  const secret = base32Decode(setup.json.secret as string);
+  expect((await call(page, '/api/auth/mfa', 'PATCH', { code: totp(secret) })).status).toBe(200);
+  const adminId = await userId(IM.login);
+  const freshCode = async () => {
+    await owner((c) => c.query('update user_mfa set last_step = 0 where user_id = $1', [adminId]));
+    return totp(secret);
+  };
+  await page.reload();
+  await expect(page.locator('[data-import="list"]')).toBeVisible();
+
+  // reyestr va eksport fayli (bo'laklab yuklanadi); o'sha faylni ikkinchi marta — yangi partiya yo'q
+  await page.locator('input[data-input="registry"]').setInputFiles({
+    name: 'reyestr.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv),
+  });
+  await expect(page.locator('[data-note]')).toContainText('Reyestr: 22 qator');
+  const upload = () =>
+    page.locator('input[data-input="export"]').setInputFiles({
+      name: 'eksport.json.gz',
+      mimeType: 'application/gzip',
+      buffer: exportFile,
+    });
+  await upload();
+  await expect(page.locator('[data-note]')).toContainText('Fayl qabul qilindi: №1 partiya');
+  await expect(page.locator('[data-card="review"]')).toContainText('Importni tekshirish · №1');
+  await expect(page.locator('[data-fact="sources"]')).toContainText('talabalar 24');
+  await upload();
+  await expect(page.locator('[data-note]')).toContainText('Bu fayl avval yuklangan — №1 partiya');
+  await expect(page.locator('li[data-batch]')).toHaveCount(1);
+
+  // ismdoshlar: ikkalasi nizo, har biri boshqa Student ID ga bog'lanadi (aralashmaydi)
+  const twins = page.locator('li[data-outcome="conflict"]', { hasText: 'Sardor Ismdoshov' });
+  await expect(twins).toHaveCount(2);
+  const first = (await twins.first().locator('[data-link]').first().getAttribute('data-link'))!;
+  await twins.first().locator(`[data-link="${first}"]`).click();
+  await expect(twins).toHaveCount(1);
+  const second = twins.first().locator('[data-link]:not([data-link="' + first + '"])');
+  const secondId = (await second.getAttribute('data-link'))!;
+  expect(secondId).not.toBe(first);
+  await second.click();
+  await expect(twins).toHaveCount(0);
+  // umumiy ball yo'q / mos emas — reyestrdagi yagona nomzodga; bloklangan — o'tkazib yuborish
+  for (const who of ['Bosh Ballov', 'Mos Kelmasov']) {
+    const row = page.locator('li[data-actor]', { hasText: who });
+    await expect(row).toContainText(/umumiy ball (yo‘q|mos emas)/);
+    await row.locator('[data-link]').click();
+    await expect(row).toHaveCount(0);
+  }
+  await page
+    .locator('li[data-actor]', { hasText: 'Bloklangan Profilov' })
+    .locator('[data-skip]')
+    .click();
+  // reyestrda yo'q — yangi hisob; mustaqil va faqat Google — o'tkazib yuborish
+  const ghost = page.locator('li[data-actor]', { hasText: 'Notanish Reyestrsizov' });
+  await ghost.getByPlaceholder('yangi login').fill('notanish.qabul');
+  await ghost.getByRole('button', { name: 'Yangi hisob' }).click();
+  await expect(ghost).toHaveCount(0);
+  for (const who of ['Mustaqil Oquvchiyev', 'Faqat Google']) {
+    await page.locator('li[data-actor]', { hasText: who }).locator('[data-skip]').click();
+    await expect(page.locator('li[data-actor]', { hasText: who })).toHaveCount(0);
+  }
+  // qolgan nomzodlar — bir bosishda (tasdiqlanmagan profil hal qilinmay qoladi)
+  await page.locator('[data-bulk="all"]').click();
+  await expect(page.locator('li[data-actor]')).toHaveCount(1);
+  await expect(page.locator('li[data-actor]')).toContainText('Kutayotgan Tasdiqsizov');
+  await page.locator('[data-filter="all"]').click();
+  await page.locator('[data-card="review"]').screenshot({ path: path.join(dir, 'review.png') });
+  await page.locator('[data-filter="open"]').click();
+
+  // yozuvsiz sinov
+  await page.locator('[data-action="plan"]').click();
+  const sum = (k: string) => page.locator(`[data-sum="${k}"] dd`);
+  await expect(sum('old')).toHaveText('25');
+  await expect(sum('pending')).toHaveText('1');
+  await expect(sum('skip')).toHaveText('3');
+  await expect(sum('create')).toHaveText('1');
+  await expect(sum('final')).toHaveText('21');
+  await expect(page.locator('[data-table="groups"] tbody tr')).toHaveCount(3);
+  const legacyRows = () =>
+    owner(async (c) =>
+      Number((await c.query('select count(*) as n from legacy_accounts')).rows[0].n),
+    );
+  expect(await legacyRows()).toBe(0);
+
+  // tasdiq: noto'g'ri parol — rad; to'g'ri parol + 2FA — yoziladi, solishtirish mos
+  await page.locator('[data-action="apply"]').click();
+  const form = page.locator('form[data-confirm="apply"]');
+  await form.locator('#im-password').fill('notogri-parol');
+  await form.locator('#im-code').fill(await freshCode());
+  await form.getByRole('button', { name: 'Tasdiqlash' }).click();
+  await expect(page.locator('[data-card="setup"] [data-note]')).toContainText('Parol noto‘g‘ri');
+  expect(await legacyRows()).toBe(0);
+  await form.locator('#im-password').fill(IM.password);
+  await form.locator('#im-code').fill(await freshCode());
+  await form.getByRole('button', { name: 'Tasdiqlash' }).click();
+  await expect(page.locator('[data-result]')).toContainText('Yozildi: 21 hisob');
+  await expect(page.locator('[data-card="report"] h2')).toHaveText('Solishtirish: hammasi mos');
+  await expect(page.locator('[data-table="report"] tbody tr')).toHaveCount(3);
+  await expect(page.locator('[data-table="report"] tbody tr.is-bad')).toHaveCount(0);
+  expect(await legacyRows()).toBe(21);
+  for (const card of ['plan', 'report'])
+    await page.locator(`[data-card="${card}"]`).screenshot({ path: path.join(dir, `${card}.png`) });
+  // telefonda: alohida oyna (o'lchamni o'zgartirish o'rtasida suratga olmaslik uchun)
+  const phoneCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    storageState: await page.context().storageState(),
+  });
+  const phone = await phoneCtx.newPage();
+  await phone.goto('/#import');
+  await phone.locator('li[data-batch]').first().getByRole('button', { name: 'Ochish' }).click();
+  await expect(phone.locator('[data-card="report"] h2')).toHaveText('Solishtirish: hammasi mos');
+  expect(
+    await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  ).toBe(true);
+  // qator ichidagi tugmalar kartadan chiqib ketmaydi
+  expect(
+    await phone.evaluate(() =>
+      Array.from(document.querySelectorAll('.import-row')).every((row) => {
+        const box = row.getBoundingClientRect();
+        return Array.from(row.querySelectorAll('button, input')).every(
+          (el) => el.getBoundingClientRect().right <= box.right + 0.5,
+        );
+      }),
+    ),
+  ).toBe(true);
+  for (const card of ['review', 'plan'])
+    await phone
+      .locator(`[data-card="${card}"]`)
+      .screenshot({ path: path.join(dir, `${card}-mobile.png`) });
+  await phoneCtx.close();
+
+  // talaba profilida eski tarix — yangi natijadan alohida
+  await pageS.goto('/#profile');
+  await pageS.reload();
+  const legacy = pageS.locator('[data-card="legacy"]');
+  await expect(legacy).toBeVisible();
+  await expect(legacy).toContainText('Eski platformadagi tarix');
+  await expect(legacy.locator('[data-fact="total"]')).not.toHaveText('');
+  await expect(legacy.locator('[data-fact="xp"]')).toContainText('yangi 0');
+
+  // bekor qilish: aynan shu partiya; bor hisob (talaba) qoladi, uning eski tarixi yo'qoladi
+  await page.locator('[data-action="rollback"]').click();
+  const rb = page.locator('form[data-confirm="rollback"]');
+  await rb.locator('#im-password').fill(IM.password);
+  await rb.locator('#im-code').fill(await freshCode());
+  await rb.getByRole('button', { name: 'Bekor qilish' }).click();
+  await expect(page.locator('[data-result]')).toContainText('Bekor qilindi: 21 hisob');
+  await expect(page.locator('[data-fact="status"]')).toHaveText('bekor qilingan');
+  expect(await legacyRows()).toBe(0);
+  await pageS.reload();
+  await expect(pageS.locator('aside.sidebar')).toBeVisible();
+  await expect(pageS.locator('[data-card="legacy"]')).toHaveCount(0);
+  expect((await call(pageS, '/api/legacy-import?mine=1')).json).toEqual({ imported: false });
+  await sCtx.close();
+
+  const audit = await owner(async (c) =>
+    (
+      await c.query(`select action from audit_log where action like 'import.%' order by id`)
+    ).rows.map((r) => r.action as string),
+  );
+  for (const a of [
+    'import.registry',
+    'import.staged',
+    'import.duplicate_upload',
+    'import.decision',
+    'import.bulk_confirm',
+    'import.dry_run',
+    'import.apply_denied',
+    'import.approved',
+    'import.applied',
+    'import.rolled_back',
+  ])
+    expect(audit).toContain(a);
+  expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
+  extraEnv = {};
+});

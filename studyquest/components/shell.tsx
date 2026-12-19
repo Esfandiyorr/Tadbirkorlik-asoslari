@@ -25,6 +25,7 @@ import {
   BriefcaseBusiness,
   UsersRound,
   DatabaseBackup,
+  FileUp,
 } from 'lucide-react';
 import { Provider, useApp } from './provider';
 import { LiveGate, NewsBox, NewsInbox, NewsPopup } from './announcements';
@@ -55,6 +56,8 @@ import { LINK_HASH, StandaloneLink } from './standalone-login';
 import { StandaloneSecurity } from './standalone-account';
 import { StandaloneAccounts } from './standalone-accounts';
 import { StandaloneBackups } from './standalone-backups';
+import { StandaloneImport } from './standalone-import';
+import { LegacyHistory } from './standalone-legacy';
 import { Button } from './ui/button';
 import { t, roleLabel, type Key } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
@@ -222,7 +225,9 @@ export function StudyQuest() {
       moduleOn('accounts') &&
       ['teacher', 'mentor', 'executor', 'moderator', 'admin'].includes(String(role)),
     // 💾 mustaqil rejim: administrator uchun «Zaxiralar» (modul backups)
-    backupsOn = standalone && moduleOn('backups') && role === 'admin';
+    backupsOn = standalone && moduleOn('backups') && role === 'admin',
+    // 🗂 mustaqil rejim: administrator uchun eski akkauntlar importi (modul legacy-import)
+    importOn = standalone && moduleOn('legacy-import') && role === 'admin';
   const nav: { id: string; key: Key; icon: typeof BookOpen }[] = (
     [
       { id: 'home', key: 'home', icon: LayoutDashboard },
@@ -325,6 +330,14 @@ export function StudyQuest() {
     ) : (
       <AuthPanel />
     );
+  else if (view === 'import')
+    content = importOn ? (
+      <StandaloneImport />
+    ) : signedIn ? (
+      <ModuleOff lang={lang} />
+    ) : (
+      <AuthPanel />
+    );
   else if (view === 'app')
     content = <InstallApp prompt={install} onInstalled={() => setInstall(null)} />;
   else if (view === 'profile')
@@ -409,6 +422,12 @@ export function StudyQuest() {
             <a className={view === 'zaxiralar' ? 'active' : ''} href="#zaxiralar">
               <DatabaseBackup size={19} />
               {lang === 'uz' ? 'Zaxiralar' : lang === 'ru' ? 'Копии' : 'Backups'}
+            </a>
+          )}
+          {importOn && (
+            <a className={view === 'import' ? 'active' : ''} href="#import">
+              <FileUp size={19} />
+              {lang === 'uz' ? 'Import' : lang === 'ru' ? 'Импорт' : 'Import'}
             </a>
           )}
           {role === 'admin' && adminOn && (
@@ -752,6 +771,8 @@ function Profile() {
           </section>
           {/* 🛡 mustaqil rejim: parol, 2FA, qurilmalar, e-pochta, o'chirish so'rovi — app/api/account, app/api/auth/* */}
           {standalone && <StandaloneSecurity />}
+          {/* 🕰 mustaqil rejim: eski platformadagi tarix (modul legacy-import; yo'q bo'lsa ko'rinmaydi) */}
+          {standalone && <LegacyHistory />}
           {!standalone && u && <PremiumCard name={shown} {...subscription} />}
           {!standalone && <ChangePassword />}
           {!standalone && <GoogleLinkCard />}

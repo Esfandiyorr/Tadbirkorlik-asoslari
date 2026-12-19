@@ -96,6 +96,26 @@ export class LocalFileStore implements FileStore {
       sha256,
     };
   }
+  /** Faqat diskka yozish (bazaga qatorni chaqiruvchi o'z tranzaksiyasida qo'shadi — masalan, import). */
+  async place(body: Buffer) {
+    if (body.length > MAX_FILE_BYTES) throw new Error('Fayl juda katta');
+    const id = crypto.randomBytes(18).toString('base64url');
+    const full = this.where(id);
+    await fs.mkdir(path.dirname(full), { recursive: true, mode: 0o700 });
+    const temp = full + '.' + crypto.randomBytes(6).toString('hex') + '.tmp';
+    await fs.writeFile(temp, body, { mode: 0o600, flag: 'wx' });
+    await fs.rename(temp, full);
+    return {
+      id,
+      size: body.length,
+      sha256: crypto.createHash('sha256').update(body).digest('hex'),
+    };
+  }
+  /** Diskdagi faylni o'chirish (bazadagi qator alohida). */
+  async discard(id: string) {
+    if (!ID.test(id)) return;
+    await fs.rm(this.where(id), { force: true });
+  }
   async get(id: string) {
     if (!ID.test(id)) return null;
     const [row] = await query<Row>(

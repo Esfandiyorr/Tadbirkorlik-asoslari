@@ -168,9 +168,12 @@ export function StandaloneBackups() {
 
   return (
     <div className="accounts-page backups-page" data-backups={data.state}>
-      <section className="panel page-heading">
-        <h1>💾 {L('Zaxiralar', 'Backups', 'Резервные копии')}</h1>
-      </section>
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">{L('ADMIN', 'ADMIN', 'АДМИН')}</span>
+          <h1>{L('Zaxiralar', 'Backups', 'Резервные копии')}</h1>
+        </div>
+      </div>
 
       <section
         className={'panel profile-card backup-state is-' + data.state}

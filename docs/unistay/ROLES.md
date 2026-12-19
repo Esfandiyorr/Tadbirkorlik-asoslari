@@ -54,12 +54,15 @@ Amallar: `read` — ko‘rish, `create` — yaratish, `update` — o‘zgartiris
 | Reyting | — | `read:group` | `read:group` | `read:group` | — | — | — | `read:all` | `read:all` |
 | Audit jurnali | — | — | — | — | — | — | — | — | `read:all` |
 | Zaxiralar | — | — | — | — | — | — | — | — | `read:all create:all` |
+| Eski akkauntlar importi | — | — | — | — | — | — | — | — | `read:all create:all update:all delete:all` |
 
 Zaxira arxivini yuklab olish uchun administrator parolini va ikki bosqichli kirish kodini qayta kiritadi. Har yuklab olish audit jurnaliga yoziladi (`backup.download`).
+
+Eski akkauntlar importida ham shunday: yozishni tasdiqlash va partiyani bekor qilish uchun parol va ikki bosqichli kirish kodi qayta so‘raladi. Har qaror audit jurnaliga yoziladi (`import.*`). Talaba o‘zining eski tarixini profilida ko‘radi («Baho, ball, urinish» — `read:own`).
 
 ## Hali yo‘q yoki keyingi topshiriqlarda
 
 - **Mentor qamrovi (`assigned`).** Mentor–shogird bog‘lanishi 18-topshiriqda yaratiladi. Hozir mentor faqat o‘z hisobini ko‘radi.
 - **Ijrochi va buyurtmalar.** Buyurtmalar jadvali 14-topshiriqda yaratiladi. Qoida (`canReachOrder`) hozirdan sinovdan o‘tgan.
-- **Ball tuzatish.** Ballni qo‘lda tuzatish 05 va 12-topshiriqlarda, ball turlari ajratilgach. Test natijasini tuzatish hozir bor.
+- **Ball tuzatish.** Eski ballar 05-topshiriqda turlarga ajratildi: akademik, o‘qituvchi bahosi, amaliyot, XP, sertifikat. Ballni qo‘lda tuzatish — 12-topshiriqda. Test natijasini tuzatish hozir bor.
 - **Hamkor va moderator.** Ularning bo‘limlari (bozor, chegirmalar) 20–21-topshiriqlarda.

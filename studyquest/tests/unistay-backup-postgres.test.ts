@@ -217,10 +217,11 @@ describe.skipIf(!APP_URL || !OWNER_URL || !RESTORE_URL)(
       );
       expect(Object.keys(m.tables)).not.toContain('sessions');
       expect(Object.keys(m.tables)).not.toContain('auth_tokens');
+      expect(Object.keys(m.tables)).not.toContain('import_uploads');
       expect(m.files.count).toBe(4);
       expect(m.files.missing).toEqual([]);
       expect(m.files.list.map((f: { id: string }) => f.id)).not.toContain('ochirilgan_fayl_01');
-      expect(m.schema).toEqual([1, 2, 3]);
+      expect(m.schema).toEqual([1, 2, 3, 4]);
       // arxiv manifestga mos; ikkinchi joydagi nusxa bir xil
       expect((await checkArchive(full)).ok).toBe(true);
       const copied = path.join(copyDir, r.archive);

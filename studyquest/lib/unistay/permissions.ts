@@ -24,7 +24,8 @@ export type Resource =
   | 'deletion'
   | 'ranking'
   | 'audit'
-  | 'backups';
+  | 'backups'
+  | 'imports';
 export type Action = 'read' | 'create' | 'update' | 'delete';
 export type Scope = 'public' | 'own' | 'group' | 'assigned' | 'all';
 type Grants = Partial<Record<Resource, Partial<Record<Action, Scope>>>>;
@@ -60,6 +61,7 @@ export const RESOURCE_TITLES: Record<Resource, string> = {
   ranking: 'Reyting',
   audit: 'Audit jurnali',
   backups: 'Zaxiralar',
+  imports: 'Eski akkauntlar importi',
 };
 export const ROLE_TITLES: Record<Role, string> = {
   guest: 'Mehmon',
@@ -127,6 +129,8 @@ export const PERMISSIONS: Record<Role, Grants> = {
     audit: { read: 'all' },
     // ko'rish va «hozir zaxiralash»; arxivni yuklab olish — qo'shimcha parol + 2FA kodi va audit
     backups: { read: 'all', create: 'all' },
+    // 05: eski (Firebase) akkaunt va ballar — yuklash, moslash, sinov; yozish va bekor qilish — parol + 2FA kodi
+    imports: { read: 'all', create: 'all', update: 'all', delete: 'all' },
   },
 };
 

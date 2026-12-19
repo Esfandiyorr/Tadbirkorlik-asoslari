@@ -2220,3 +2220,209 @@ textarea.input {
     margin-bottom: 8px;
   }
 }
+
+/* 🗂 Eski akkauntlar importi (components/standalone-import.tsx) va profildagi eski tarix */
+.import-uploads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 8px 0;
+}
+.import-file {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  font-weight: 600;
+}
+.import-file span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.import-file input {
+  max-width: 100%;
+  font-weight: 400;
+}
+.session-list li.is-current {
+  outline: 2px solid var(--violet);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+.import-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.import-counts button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.import-counts button.active {
+  border-color: var(--violet);
+  background: var(--violet);
+  color: #fff;
+}
+.import-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.import-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.import-row {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid #64748b;
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.import-row.is-conflict {
+  border-left-color: #dc2626;
+}
+.import-row.is-candidate {
+  border-left-color: #d97706;
+}
+.import-row.is-linked {
+  border-left-color: #16a34a;
+}
+.import-row.is-new {
+  border-left-color: #2563eb;
+}
+.import-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.import-row small {
+  color: var(--muted);
+}
+.import-row .import-reasons {
+  color: #9f1239;
+}
+.dark .import-row .import-reasons {
+  color: #fecdd3;
+}
+.import-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.import-badge.is-conflict {
+  background: #ffe4e6;
+  color: #9f1239;
+}
+.import-badge.is-candidate {
+  background: #fef3c7;
+  color: #78350f;
+}
+.import-badge.is-linked {
+  background: #dcfce7;
+  color: #14532d;
+}
+.import-badge.is-new {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+.import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.profile-card form.import-inline {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.import-inline input {
+  width: 150px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+.import-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.import-summary div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.import-summary dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.import-summary dd {
+  margin: 2px 0 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.import-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.import-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.import-table th,
+.import-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+.import-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.import-table tr.is-bad td {
+  color: #9f1239;
+}
+.legacy-history h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 520px) {
+  .profile-card form.import-inline {
+    flex: 1 1 100%;
+  }
+  .import-inline input {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+}

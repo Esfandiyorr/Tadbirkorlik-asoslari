@@ -124,8 +124,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Generate catalog from preserved presentations
         run: node scripts/sync-legacy.mjs
-      - name: Migrations, privileges, sessions, accounts, 2FA, access scope, backup and restore against PostgreSQL
-        run: npx vitest run tests/unistay-postgres.test.ts tests/unistay-accounts-postgres.test.ts tests/unistay-backup-postgres.test.ts tests/unistay-backups-admin-postgres.test.ts
+      - name: Migrations, privileges, sessions, accounts, 2FA, access scope, backup, restore and legacy import against PostgreSQL
+        run: npx vitest run tests/unistay-postgres.test.ts tests/unistay-accounts-postgres.test.ts tests/unistay-backup-postgres.test.ts tests/unistay-backups-admin-postgres.test.ts tests/unistay-legacy-import-postgres.test.ts
       - name: Install Chromium for Playwright
         run: |
           timeout 300 npx playwright install --with-deps chromium || {

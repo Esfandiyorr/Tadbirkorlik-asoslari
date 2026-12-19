@@ -212,6 +212,16 @@ export const MODULES: UnistayModule[] = [
     actions: ['backup'],
   },
   {
+    code: 'legacy-import',
+    title:
+      'Eski akkaunt va ballarni import qilish: oraliq jadvallar, moslash, «Importni tekshirish», bekor qilish (mustaqil rejim)',
+    roles: ['admin', 'student'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '05',
+    api: ['/api/legacy-import'],
+  },
+  {
     code: 'backups',
     title:
       'Zaxiralar: kunlik shifrlangan zaxira holati, tiklash sinovi, yuklab olish (mustaqil rejim)',

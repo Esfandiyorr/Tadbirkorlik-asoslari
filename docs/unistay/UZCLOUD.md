@@ -383,7 +383,8 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 **O‘chiq, lekin tayyor:**
 
 - `files` — yopiq fayllar (turi va hajmi tekshiriladi, ixtiyoriy ClamAV, 5 daqiqalik imzoli havola);
-- `backups` — administrator uchun «Zaxiralar» sahifasi (7-bo‘lim). Zaxiraning o‘zi modul yoqilmasa ham ishlaydi.
+- `backups` — administrator uchun «Zaxiralar» sahifasi (7-bo‘lim). Zaxiraning o‘zi modul yoqilmasa ham ishlaydi;
+- `legacy-import` — administrator uchun «Import»: eski akkauntlar va ballarni tekshirib ko‘chirish (10-bo‘lim). Talaba profilidagi «Eski platformadagi tarix» kartasi ham shu modul bilan.
 
 Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`.
 
@@ -428,9 +429,9 @@ Havolalar faqat `UNISTAY_PUBLIC_URL` (`https://DOMEN`) dan yasaladi. Javob har d
 
 Qo‘shimcha himoya uchun ClamAV konteyneri qo‘shib, `UNISTAY_CLAMAV=clamav:3310` qo‘yiladi. U yo‘q yoki javob bermasa, fayl qabul qilinmaydi.
 
-## 9. Ma’lum cheklovlar (02, 03 va 04-bosqich)
+## 9. Ma’lum cheklovlar (02–05-bosqich)
 
-- **Taqdimot ichidagi test va ballar.** Eski taqdimot ichidagi test va slayd ballari mustaqil rejimda saqlanmaydi: taqdimot «o‘qish rejimi»da ochiladi va Firebase’ga ulanmaydi. Server baholaydigan test (`quizzes` moduli) natijani bazada saqlaydi. Taqdimot ballarini ko‘chirish — 05 va 08-topshiriqlar.
+- **Taqdimot ichidagi test va ballar.** Eski taqdimot ichidagi test va slayd ballari mustaqil rejimda saqlanmaydi: taqdimot «o‘qish rejimi»da ochiladi va Firebase’ga ulanmaydi. Server baholaydigan test (`quizzes` moduli) natijani bazada saqlaydi. Eski saytda to‘plangan mavzu ballari import bilan ko‘chadi (10-bo‘lim). Taqdimotni yangi bazaga ulash — 08-topshiriq.
 - **Mavzular holati.** «Mavzular holati» (o‘qituvchi ochadi yoki yopadi) hali yoqilmagan. Mavzular katalogdagi boshlang‘ich holatda.
 - **Yopiq modullarga so‘rovlar.** Ba’zi ixtiyoriy oynalar (yangiliklar, promo, sayt matnlari) yopiq modullarni so‘raydi va `404` oladi. Ular jim o‘tkazib yuboriladi; keyingi bosqichlarda bu so‘rovlar umuman yuborilmaydi.
 - **Firebase kutubxonasi.** Brauzer to‘plamida Firebase kutubxonasi kodi hali bor, lekin mustaqil rejimda ishga tushmaydi va Google’ga so‘rov yubormaydi. Bu sinov bilan tekshirilgan.
@@ -442,3 +443,131 @@ Qo‘shimcha himoya uchun ClamAV konteyneri qo‘shib, `UNISTAY_CLAMAV=clamav:33
 - **Zaxira ogohlantirishi.** Xat faqat pochta yoqilganda ketadi. Ishchi butunlay to‘xtasa, xat yuboradigan ham bo‘lmaydi: buni «Zaxiralar» sahifasi va `/api/health` (`"backup":"stale"`) ko‘rsatadi. Tashqi kuzatuv xizmati ulanmagan.
 - **Bir kunda bir nechta zaxira.** Saqlash qoidasi kunlik nusxalardan kunning eng oxirgisini qoldiradi. Bir soniyada ikkita zaxira bo‘lsa, ikkinchisi keyingi soniya nomi bilan yoziladi va birinchisini o‘chirmaydi.
 - **Mustaqil rejimda «natija noma’lum».** Firebase rejimidagi yozuvlar (to‘lov, test topshirish) vaqt chegarasidan oshsa «natija noma’lum» deb qaytadi va qayta yuborilmaydi. Mustaqil rejimda PostgreSQL yozuvi hozircha oddiy xato qaytaradi. To‘lov moduli u yerda yopiq.
+- **Import faqat sun’iy eksportda sinalgan.** Haqiqiy Firebase eksporti hozir olinmaydi (RTDB o‘chirilgan). U kelganda: shifrlangan holda saqlanadi, avval sinov bazasida import qilinadi, keyin egasining tasdig‘i bilan asosiy bazaga.
+- **O‘qish jarayoni ko‘chmaydi.** `prog`, `reading`, `enrollments` va `progress` oraliq jadvalda qoladi. Kurs va darslar holati yangi tizimda noldan boshlanadi.
+- **Import hajmi.** Eksport serverda xotirada ochiladi (yoyilgan holda 480 MB gacha). Sinov 25 ta sun’iy hisobda qilingan; minglab hisobli eksportda vaqt o‘lchanmagan.
+- **Reyestrsiz ismdoshlar.** Universitet reyestri bo‘lmasa, ismdoshlar nizoga tushadi va har birini administrator qo‘lda hal qiladi.
+
+## 10. Eski akkauntlar importi
+
+Eski saytdagi (Firebase) talabalar, ballar va cheklar yangi bazaga «Import» sahifasi orqali ko‘chiriladi. Sahifa faqat administrator uchun. Modul (`legacy-import`) sukut bo‘yicha o‘chiq.
+
+Haqiqiy eksportni import qilish — talabalarning shaxsiy ma’lumotlari bilan ishlash. Shuning uchun **faqat egasining tasdig‘i bilan**. Hozircha import faqat sun’iy (soxta) eksportda sinovdan o‘tgan (9-bo‘lim).
+
+### Nima ko‘chadi
+
+- **Hisob:** ism, guruh, talaba turi. E-pochta faqat eski tizimda tasdiqlangan bo‘lsa.
+- **Ballar — turi bo‘yicha alohida:**
+  - akademik — mavzu bali;
+  - o‘qituvchi bahosi;
+  - amaliyot — testlar va jonli test sovrini;
+  - XP;
+  - yakuniy imtihon va sertifikat.
+- **Eski «Umumiy ball»** — alohida, o‘zgartirilmasdan. Yo‘q bo‘lsa «yo‘q» bo‘lib qoladi, nol yozilmaydi. U tarkibiy ballar yig‘indisi bilan solishtiriladi: «mos», «farq bor» yoki «yo‘q».
+- **Cheklar** (fayllar).
+
+Ballar bir-biriga qo‘shib yuborilmaydi. Bir xil ish ikki marta sanalmaydi: kurs, mavzu, urinish, manba identifikatori va qoida bir xil bo‘lsa, bu bitta ish. Masalan, eski 850 XP va yangi 120 XP faqat ular alohida ish bo‘lsa 970 bo‘ladi.
+
+### Nima ko‘chmaydi
+
+- **Parollar, PIN va tokenlar.** Ular eksportda yo‘q. Talaba birinchi marta bir martalik havola bilan kiradi (pastda).
+- **O‘qish jarayoni.** RTDB dagi `prog` va `reading`, Firestore’dagi `enrollments` va `progress` oraliq jadvalda saqlanadi, lekin yangi tizimga yozilmaydi.
+
+### Tayyorlash
+
+1. **Zaxira kaliti** o‘rnatilgan bo‘lishi kerak (7-bo‘lim, `UNISTAY_BACKUP_PUBLIC_KEY`). Asl eksport shu kalit bilan shifrlanib bazada saqlanadi. Kalit bo‘lmasa, fayl qabul qilinmaydi.
+2. **Administrator** hisobida ikki bosqichli kirish yoqilgan bo‘lsin (profil → xavfsizlik).
+3. **Modulni yoqing** (`.env`):
+
+   ```sh
+   UNISTAY_MODULES=+legacy-import     # bir nechta bo‘lsa vergul bilan: +backups,+legacy-import
+   docker compose up -d app worker
+   ```
+
+   Eksport 100 MB dan katta bo‘lsa, `UNISTAY_IMPORT_MAX_MB` ni oshiring (1024 gacha).
+
+4. **Eksport fayli** — eski saytning «Zaxira» sahifasidan olingan `unistay-zaxira-YYYY-MM-DD.json.gz` (04-topshiriq, 02-qism). To‘liq eksport kerak. Qisman eksport ham qabul qilinadi, lekin sahifada qaysi manba olinmagani ko‘rsatiladi.
+5. **Universitet reyestri** — CSV fayl:
+   - sarlavha: `student_id,full_name,group` (yoki `talaba_id`, `fio`/`ism`, `guruh`);
+   - ajratgich — vergul yoki nuqtali vergul;
+   - 20 000 qatorgacha.
+
+### Tartib
+
+1. **Reyestr.** «Import» → «Tayyorlov» → reyestr faylini tanlang. Reyestr har yuklanganda yangilanadi va ochiq partiyalar qayta solishtiriladi.
+2. **Eksport.** Eksport faylini tanlang.
+   - Fayl 4 MB lik bo‘laklarda yuboriladi, so‘ng SHA-256 tekshiriladi.
+   - Har manba o‘z oraliq jadvaliga yoziladi: RTDB, Firestore, kirish hisoblari, fayllar.
+   - O‘sha fayl ikkinchi marta yuklansa, yangi partiya ochilmaydi — eskisi ko‘rsatiladi.
+3. **«Importni tekshirish».** Har eski hisob uchun natija:
+   - **bog‘langan** — doimiy Student ID, tasdiqlangan eski ID yoki reyestr orqali aniq topildi;
+   - **nomzod** — reyestrda ism va guruh bo‘yicha bitta nomzod bor; tasdiqlash kerak;
+   - **nizo** — bir nechta nomzod (ismdoshlar), bloklangan yoki tasdiqlanmagan profil, ikki eski hisob bitta odamga tushgan, «Umumiy ball» yo‘q yoki mos emas;
+   - **yangi** — reyestrda topilmadi;
+   - **takroriy** — avvalgi partiyada yozilgan va o‘zgarmagan.
+
+   Faqat ism yoki faqat guruh bo‘yicha hech kim avtomatik bog‘lanmaydi.
+4. **Qaror.** Har nizo va nomzod uchun:
+   - nomzodga bog‘lash yoki Student ID bilan bog‘lash;
+   - yangi hisob (login bilan);
+   - o‘tkazib yuborish.
+
+   «Hammasi» tugmasi reyestrdagi yagona nomzodlarni (ism va guruh mos) bir bosishda tasdiqlaydi. Guruh tugmasi — faqat shu guruhni. Har qaror audit jurnaliga yoziladi.
+5. **Yozuvsiz sinov.** «Yozuvsiz sinovni o‘tkazish» bosiladi; hech narsa yozilmaydi.
+   - Natija: eski hisoblar, bog‘lanadi, yangi hisob, takroriy, hal qilinmagan, o‘tkazib yuboriladi, yakuniy.
+   - Guruhlar jadvali: hisoblar, ball, XP, fayllar soni va ularning SHA-256 izi.
+   - Har qaror yoki reyestr o‘zgarishi sinovni bekor qiladi — u qayta o‘tkaziladi.
+6. **Tasdiqlash.** «Tasdiqlash va yozish» → parol va 2FA kodi.
+   - Server rejani qayta hisoblaydi. U sinovdagidan farq qilsa (`PLAN_CHANGED`), hech narsa yozilmaydi.
+   - Yozish 20 talik kichik tranzaksiyalarda bajariladi.
+7. **Uzilsa.** Server qayta ishga tushsa yoki aloqa uzilsa, partiya «yozilmoqda (uzilgan)» holatida qoladi.
+   - Partiyani oching → «Yozishni davom ettirish» → parol va 2FA.
+   - Yozish tasdiqlangan reja bo‘yicha qolgan joyidan davom etadi. Yozilgan qatorlar qayta yozilmaydi.
+8. **Solishtirish.** Oxirida har guruh bo‘yicha kutilgan (eksportdagi) va haqiqiy (bazadagi) qiymatlar solishtiriladi:
+   - hisoblar soni, ball, XP, ball qatorlari;
+   - fayllar SHA-256 — ular diskdan qayta o‘qiladi.
+
+   «Solishtirish: hammasi mos» chiqishi kerak. Farq bo‘lsa, qator qizil bo‘ladi: partiyani bekor qiling va sababini aniqlang.
+9. **Talaba profili.** «Eski platformadagi tarix» kartasi chiqadi: eski umumiy ball va tarkibi, XP (eski + yangi = jami).
+
+### Bekor qilish
+
+«Shu partiyani bekor qilish» → parol va 2FA. Faqat shu partiya yozgan narsalar o‘chadi:
+
+- eski ballar va eski hisob bog‘lanishi;
+- cheklar (bazadagi yozuv va diskdagi fayl).
+
+Import yaratgan hisob faqat undan keyin hech narsa qilinmagan bo‘lsa o‘chadi. Talaba kirgan, parol qo‘ygan, ball yoki natija olgan bo‘lsa, hisob qoladi va yangi natijalari saqlanadi.
+
+Bekor qilingan faylni qayta yuklash mumkin. Boshqa partiyada «o‘zgargan» deb belgilangan hisobni qayta yozish uchun avval eski partiyani bekor qiling.
+
+### Import qilingan talaba qanday kiradi
+
+Parollar ko‘chirilmaydi. Talaba shaxsi tasdiqlangandan keyin kiradi:
+
+- **Havola bilan.** O‘qituvchi yoki administrator «Hisoblar»da talabani topadi → «Taklif havolasi». Bir martalik havola faqat talabaning o‘ziga beriladi: yuzma-yuz yoki tasdiqlangan kanal orqali. Talaba havola bilan parol qo‘yadi.
+- **E-pochta bilan.** E-pochtasi eski tizimda tasdiqlangan talaba pochta yoqilgan bo‘lsa (8-bo‘lim), «Parolni unutdingizmi?» orqali o‘zi tiklaydi.
+
+Login — Student ID yoki qarorda berilgan login.
+
+### Asl faylni ochish
+
+Asl eksport bazada shifrlangan holda saqlanadi va kunlik zaxiraga kiradi. Yopiq kalit serverda yo‘q, shuning uchun u ikki bosqichda ochiladi.
+
+**1. Serverda** — shifrlangan faylni bazadan olish (ochiq matn chiqmaydi):
+
+```sh
+install -d -m 700 -o 1000 -g 1000 /root/import
+docker compose run --rm -v /root/import:/out worker \
+  node scripts/unistay-import-open.mjs export 1 /out/1.usb2
+```
+
+`1` — partiya raqami.
+
+**2. Egasining kompyuterida** — yopiq kalit bilan ochish:
+
+```sh
+node scripts/unistay-import-open.mjs open 1.usb2 --key zaxira-kaliti.pem 1.json.gz
+```
+
+Skript SHA-256 ni yuklashdagi bilan solishtiradi. Boshqa kalit bilan fayl ochilmaydi.

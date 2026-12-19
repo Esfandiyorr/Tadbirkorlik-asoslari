@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-19, 04-topshiriq.
+Oxirgi yangilanish: 2026-12-19, 05-topshiriq.
 
 ## Joriy holat
 
@@ -23,6 +23,7 @@ Oxirgi yangilanish: 2026-12-19, 04-topshiriq.
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
 - **Uzilish, zaxira va tiklash (04):** mahalliy sinovlar o‘tdi; Firebase rejimidagi qismlari (01, 02) jonli saytda. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
+- **Eski akkauntlar importi (05):** mustaqil rejimda; sun’iy eksportda sinovdan o‘tdi, modul o‘chiq. Haqiqiy Firebase eksporti olinmagan (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan.
 
 ## Topshiriqlar
 
@@ -32,7 +33,7 @@ Oxirgi yangilanish: 2026-12-19, 04-topshiriq.
 | 02 | UZCLOUD uchun mustaqil asos | **qisman** | Qabul sinovi mahalliy o‘tdi (pastda). Docker obrazi va HTTPS haqiqiy serverda tekshirilmagan. Tarif tekshirilmagan |
 | 03 | Akkauntlar va talaba maxfiyligi | **qisman** | Mustaqil rejimda qabul sinovi mahalliy o‘tdi (A va B, pastda). Haqiqiy serverda tekshirilmagan. E-pochta xizmati ulanmagan. Sinovlardagi haqiqiy ism (23 fayl) — alohida qadam |
 | 04 | Uzilish, zaxira va tiklash | **qisman** | Mahalliy sinovlar o‘tdi (pastda): Google uzilishi, 4,5 MB dan katta eksport, buzilgan arxiv, bo‘sh bazaga tiklash (0,4 s). Haqiqiy serverda mashq qilinmagan. Ikkinchi nusxa boshqa diskda emas, pochta ulanmagan |
-| 05 | Eski akkauntlar va ballarni birlashtirish | yo‘q | Avval sun’iy eksportda |
+| 05 | Eski akkauntlar va ballarni birlashtirish | **qisman** | Sun’iy eksportda qabul sinovi mahalliy o‘tdi (pastda). Haqiqiy eksport yo‘q (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan |
 | 06 | Ko‘zni charchatmaydigan interfeys | rejada | `tender-dijkstra` tarmog‘ida tayyor dizayn bor (4 ta to‘qnashuv) — qaror kerak |
 | 07 | Animatsiya, ikonka, 27 muqova | qisman | Uchalasi kodda bor. Yangi dizaynga moslash 06 dan keyin |
 | 08 | Dars, imtihon va aloqa | qisman | Imtihon: 60% va undan ko‘p (qaror). Chat olib tashlangan, «Adminga xabar» bor |
@@ -131,7 +132,73 @@ Hammasi mustaqil (UZCLOUD) rejimda. Firebase rejimidagi eski qoidalar o‘zgarma
 | Xato bo‘lsa mas’ulga xabar | **qisman** | Audit jurnali, sahifa va `/api/health` — sinovdan o‘tdi. Xat faqat pochta yoqilganda ketadi (ulanmagan) |
 | Docker buyruqlari: kalit, tiklash sinovi, tiklash | **kod bor, tekshirilmagan** | `UZCLOUD.md`, 7-bo‘lim. Bu muhitda Docker yo‘q; skript buyruqlarining o‘zi sinovdan o‘tgan |
 
+## 05 — qismlar bo‘yicha
+
+Hammasi mustaqil (UZCLOUD) rejim uchun. Ma’lumotlar sun’iy: `scripts/unistay-legacy-sample.mjs` eski eksport tuzilishida soxta fayl va reyestr yasaydi (haqiqiy ism yo‘q).
+
+| Qism | Holat | Dalil |
+|---|---|---|
+| **01.** Sun’iy RTDB, Firestore, Auth va fayllar eksporti | **sinovdan o‘tdi** | 04-topshiriqdagi eksport tuzilishi. Ismdoshlar, bloklangan, tasdiqlanmagan, umumiy bali yo‘q yoki mos emas, faqat Google hisobi kabi holatlar bilan |
+| Har manba alohida oraliq jadvalda: RTDB, Firestore, kirish hisoblari, fayllar | **sinovdan o‘tdi** | Integratsiya. Parol izlari, PIN, token va ichma-ich yashirin maydonlar olinmaydi (unit) |
+| `students/<id>`: total, group, status, topics, task, prog, reading va Firestore’dagi `legacy_<id>` nusxasi | **qisman** | Unit va integratsiya. `prog` va `reading` faqat oraliq jadvalda, yangi tizimga yozilmaydi |
+| Asl fayl egasining ochiq kaliti bilan shifrlanadi; kalitsiz qabul qilinmaydi | **sinovdan o‘tdi** | Integratsiya: zaxira bilan bir xil format, faqat yopiq kalit ochadi; `unistay-import-open.mjs` bilan oflayn ochiladi. Haqiqiy eksport hali yo‘q |
+| **02.** Bog‘lash: doimiy Student ID, tasdiqlangan eski ID yoki universitet reyestri | **sinovdan o‘tdi** | Unit va integratsiya. Faqat ism yoki faqat guruh bilan bog‘lanmaydi |
+| Bir nechta nomzod, bloklangan profil, mos kelmagan hisob, bo‘sh qiymat — administrator ko‘radi | **sinovdan o‘tdi** | Unit, integratsiya va brauzer. Ikki eski hisob bitta odamga tushsa ham nizo |
+| Bo‘sh «Umumiy ball» nolga aylanmaydi | **sinovdan o‘tdi** | Integratsiya: bazada `null` |
+| Parol ko‘chirilmaydi; kirish — bir martalik havola yoki tasdiqlangan pochta | **sinovdan o‘tdi** | Integratsiya: yaratilgan hisoblarda parol yo‘q. Havola — 03-topshiriqdagi «Taklif havolasi» |
+| **03.** Akademik ball, amaliyot, XP, o‘qituvchi bahosi va sertifikat alohida | **sinovdan o‘tdi** | Unit va integratsiya: `legacy_scores` da tur bo‘yicha qatorlar. Umumiy ball ular bilan qo‘shilmaydi |
+| Bir xil topshiriq: kurs, mavzu, urinish, manba ID va qoida | **sinovdan o‘tdi** | Unit: bir marta sanaladi; qiymati farq qilsa — nizo |
+| 850 + 120 = 970 faqat alohida, mos va tasdiqlangan bo‘lsa | **sinovdan o‘tdi** | Unit va integratsiya (talaba profilidagi XP) |
+| **04.** «Importni tekshirish»: eski, yangi, takroriy, nizoli va yakuniy natija | **sinovdan o‘tdi** (modul o‘chiq) | Brauzer (mustaqil rejim), 1280 va 390 px. Talabaga `403`. Modul yopiq bo‘lsa: menyu va qidiruvda yo‘q, havola «yoqilmagan» deydi, API `404` |
+| Yozuvsiz sinov → parol va 2FA bilan tasdiq → kichik tranzaksiyalar | **sinovdan o‘tdi** | Integratsiya va brauzer: noto‘g‘ri parol rad etiladi; reja o‘zgarsa yozilmaydi. Har qadam audit jurnalida |
+| Uzilgandan keyin davom etish | **sinovdan o‘tdi** | Integratsiya: 20 ta yozilgach to‘xtatildi, qolgani aynan davom etdi. Brauzerda sinalmagan |
+| Aynan shu partiyani bekor qilish; keyin yozilgan natijalar qoladi | **sinovdan o‘tdi** | Integratsiya va brauzer: faol hisoblar va keyingi ballar qoladi, faqat shu partiya o‘chadi |
+| **Qabul.** Bir faylni ikki marta yuklash | **sinovdan o‘tdi** | Integratsiya va brauzer: yangi partiya ochilmaydi |
+| Ismdoshlar aralashmaydi | **sinovdan o‘tdi** | Integratsiya va brauzer |
+| Guruh kesimida hisoblar soni, ball va fayl nazorat summasi mos | **sinovdan o‘tdi** | Integratsiya va brauzer: «Solishtirish: hammasi mos». Fayllar diskdan qayta o‘qiladi |
+| Haqiqiy Firebase eksporti bilan import | **yo‘q** | RTDB o‘chirilgan, eksport olinmaydi. Haqiqiy import — egasining tasdig‘i bilan |
+| Docker buyruqlari (asl faylni olish) | **kod bor, tekshirilmagan** | `UZCLOUD.md`, 10-bo‘lim. Bu muhitda Docker yo‘q; skriptning o‘zi sinovdan o‘tgan |
+
 ## Jurnal
+
+### 2026-12-19 — 05. Eski akkauntlar va ballarni birlashtirish
+
+- Egasining ko‘rsatmasi: Firebase hali ochilmagan, shuning uchun hammasi sun’iy eksportda. Haqiqiy eksport kelganda shifrlangan holda saqlanadi.
+- Standart qarorlar (savol berilmadi, kerak bo‘lsa o‘zgartiriladi):
+  - asl eksport zaxira kaliti (`UNISTAY_BACKUP_PUBLIC_KEY`) bilan shifrlanadi, alohida kalit yo‘q;
+  - bekor qilishda import yaratgan hisob faqat undan keyin faollik bo‘lmasa o‘chadi;
+  - boshqa partiyada yozilib, keyin o‘zgargan hisobni faqat o‘tkazib yuborish mumkin. Qayta yozish uchun eski partiya bekor qilinadi;
+  - o‘qish jarayoni (`prog`, `reading`, `enrollments`, `progress`) yangi tizimga yozilmaydi, oraliq jadvalda qoladi.
+- Yangi qismlar:
+  - `db/migrations/0004_legacy_import.sql`: reyestr, partiyalar, oraliq jadvallar, qarorlar, yozuvlar daftari, eski hisob va ballar;
+  - `lib/server/unistay/legacy-map.ts` — sof funksiyalar: manbalarga ajratish, ballar, bog‘lash;
+  - `lib/server/unistay/legacy-import.ts` — yuklash, qaror, sinov, tasdiq, davom etish, bekor qilish, solishtirish;
+  - `/api/legacy-import`, «Import» sahifasi va profilda «Eski platformadagi tarix» (`legacy-import` moduli, o‘chiq);
+  - `scripts/unistay-legacy-sample.mjs` (sun’iy eksport), `scripts/unistay-import-open.mjs` (asl faylni olish va ochish);
+  - `UZCLOUD.md`, 10-bo‘lim: import yo‘riqnomasi.
+- Ko‘zdan kechirishda topilgan va tuzatilgan xatolar:
+  - import qatoridagi maydon va tugma ustma-ust tushardi (umumiy `.profile-card form` qoidasi), telefonda «Yangi hisob» tugmasi kartadan chiqardi. Endi brauzer sinovi buni tekshiradi;
+  - Docker obrazida `unistay-import-open.mjs` yo‘q edi — qo‘shildi;
+  - «Zaxiralar» va «Import» sarlavhalari boshqa sahifalardagidek qilindi.
+- Qabul sinovlari (sun’iy ma’lumot) — hammasi o‘tdi:
+  - bir faylni ikki marta yuklash;
+  - uzilishdan keyin davom etish;
+  - bekor qilish;
+  - ismdoshlar aralashmasligi;
+  - guruh kesimida hisoblar, ball va fayl nazorat summasi.
+- Sinovlar:
+  - tip tekshiruvi: xatosiz;
+  - unit va integratsiya (mahalliy PostgreSQL 16): 79 fayl, 453 test o‘tdi; 2 fayl (11 test) faqat Firebase emulyatorida;
+  - shundan yangi: unit 14, PostgreSQL integratsiya 15 (PostgreSQL jami 48/48);
+  - mustaqil rejim brauzer qabul sinovi (ishlab chiqarish yig‘ilmasi): 4/4 — 02, 03, 04 va yangi 05;
+  - demo rejim brauzer to‘plami (yangi ishga tushirilgan server): 151 tadan 147 o‘tdi, 3 tasi faqat Firebase emulyatorida. 1 tasi yiqildi — oldindan ma’lum beqaror sinov `exam.spec.ts:184` (Premium cheki oynasi; 03-topshiriqda va 14-dekabrda ham yiqilgan). U alohida qayta ishga tushirilganda o‘tdi; 05 o‘zgarishlari bu sahifaga tegmaydi.
+- GitHub CI: `standalone` ishiga import integratsiya sinovi qo‘shildi.
+- Ochiq qolganlar:
+  - haqiqiy Firebase eksporti — RTDB o‘chirilgan. Haqiqiy import — egasining tasdig‘i bilan;
+  - Docker buyruqlari haqiqiy serverda tekshirilmagan;
+  - katta hajm o‘lchanmagan: eksport serverda xotirada ochiladi (yoyilgan holda 480 MB gacha);
+  - uzilishdan keyin davom etish integratsiyada sinalgan, brauzerda emas.
+- Saytga hech narsa chiqarilmadi.
 
 ### 2026-12-19 — 04. Uzilish, zaxira va tiklash
 
@@ -245,4 +312,5 @@ Hammasi mustaqil (UZCLOUD) rejimda. Firebase rejimidagi eski qoidalar o‘zgarma
 - Egasining tasdig‘i kerak: e-pochta xizmatini tanlash va ulash.
 - Egasining tasdig‘i kerak: zaxiraning ikkinchi nusxasi uchun qo‘shimcha disk yoki serverdan tashqari ombor.
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
-- Keyingi topshiriq: 05 — eski akkauntlar va ballarni birlashtirish.
+- Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
+- Keyingi topshiriq: 06 — ko‘zni charchatmaydigan interfeys. `tender-dijkstra` tarmog‘idagi dizayn bo‘yicha qaror kerak.

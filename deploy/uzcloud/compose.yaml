@@ -30,6 +30,8 @@ x-app-env: &app-env
   UNISTAY_BACKUP_TIME: ${UNISTAY_BACKUP_TIME:-03:30}
   UNISTAY_BACKUP_KEEP: ${UNISTAY_BACKUP_KEEP:-7d,4w,3m}
   UNISTAY_BACKUP_ALERT_TO: ${UNISTAY_BACKUP_ALERT_TO:-}
+  # eski akkauntlar importi (modul legacy-import): eksport fayli hajmi chegarasi, MB
+  UNISTAY_IMPORT_MAX_MB: ${UNISTAY_IMPORT_MAX_MB:-100}
 
 services:
   db:

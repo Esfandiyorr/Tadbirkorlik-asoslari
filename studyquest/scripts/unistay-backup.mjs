@@ -48,8 +48,15 @@ export const CHUNK = 1 << 20;
 const INFO = 'unistay-backup-v2';
 const BLOB_PIECE = 384 * 1024;
 const LOCK = 7_461_053_902; // faqat zaxira qulfi: ikki zaxira bir vaqtda ishlamaydi
-/** Zaxiraga kirmaydigan jadvallar. */
-export const SKIP_TABLES = ['schema_migrations', 'sessions', 'auth_tokens', 'jobs', 'backup_runs'];
+/** Zaxiraga kirmaydigan jadvallar (import_uploads — yuklanayotgan faylning vaqtinchalik bo'laklari). */
+export const SKIP_TABLES = [
+  'schema_migrations',
+  'sessions',
+  'auth_tokens',
+  'jobs',
+  'backup_runs',
+  'import_uploads',
+];
 const NAME = /^unistay-(\d{8})-(\d{6})(-qisman)?\.usb2$/;
 const FILE_ID = /^[A-Za-z0-9_-]{8,80}$/;
 
