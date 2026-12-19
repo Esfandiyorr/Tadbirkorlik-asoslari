@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-19, 05–06 jonli saytga chiqarildi.
+Oxirgi yangilanish: 2026-12-20, 07 mahalliy bajarildi (saytga chiqarilmagan). Oldingi chiqarish: 05–06.
 
 ## Joriy holat
 
@@ -25,6 +25,7 @@ Oxirgi yangilanish: 2026-12-19, 05–06 jonli saytga chiqarildi.
 - **Uzilish, zaxira va tiklash (04):** mahalliy sinovlar o‘tdi; Firebase rejimidagi qismlari (01, 02) jonli saytda. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
 - **Eski akkauntlar importi (05):** mustaqil rejimda; sun’iy eksportda sinovdan o‘tdi, modul o‘chiq. Haqiqiy Firebase eksporti olinmagan (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan.
 - **Premium dizaynlar (06):** «Daftar» dizayni va «Dizaynlar» sozlamasi. Mahalliy sinovdan o‘tdi, kod jonli saytda. Firebase RTDB o‘chiq ekan, administrator kira olmaydi va sozlama saqlanmaydi, shuning uchun hamma asl dizaynni ko‘radi. Modul sukut bo‘yicha yopiq — administrator «Matnlar va rasmlar» bo‘limida sinov guruhlariga yoki hammaga ochadi, xohlasa Premiumsiz hamma foydalanuvchiga ham, va qaysi dizayn ko‘rsatilishini o‘zi belgilaydi. Asl dizayn o‘zgarmadi.
+- **Rasmlar, ikonkalar va animatsiyalar (07):** faqat ishchi tarmoqda, saytga chiqarilmagan. Mahalliy sinovdan o‘tdi (demo va mustaqil rejim). Hammasi «Daftar» dizayni ichida, asl dizayn o‘zgarmadi. Qo‘llanma — `RASMLAR.md`.
 
 ## Topshiriqlar
 
@@ -35,8 +36,8 @@ Oxirgi yangilanish: 2026-12-19, 05–06 jonli saytga chiqarildi.
 | 03 | Akkauntlar va talaba maxfiyligi | **qisman** | Mustaqil rejimda qabul sinovi mahalliy o‘tdi (A va B, pastda). Haqiqiy serverda tekshirilmagan. E-pochta xizmati ulanmagan. Sinovlardagi haqiqiy ism (23 fayl) — alohida qadam |
 | 04 | Uzilish, zaxira va tiklash | **qisman** | Mahalliy sinovlar o‘tdi (pastda): Google uzilishi, 4,5 MB dan katta eksport, buzilgan arxiv, bo‘sh bazaga tiklash (0,4 s). Haqiqiy serverda mashq qilinmagan. Ikkinchi nusxa boshqa diskda emas, pochta ulanmagan |
 | 05 | Eski akkauntlar va ballarni birlashtirish | **qisman** | Sun’iy eksportda qabul sinovi mahalliy o‘tdi (pastda). Haqiqiy eksport yo‘q (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan |
-| 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi — keyingi qadam. `tender-dijkstra` dizayni ishlatilmadi |
-| 07 | Animatsiya, ikonka, 27 muqova | qisman | Uchalasi kodda bor. Yangi dizaynga moslash 06 dan keyin |
+| 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
+| 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Saytga chiqarilmagan |
 | 08 | Dars, imtihon va aloqa | qisman | Imtihon: 60% va undan ko‘p (qaror). Chat olib tashlangan, «Adminga xabar» bor |
 | 09 | Arena faqat ta’lim uchun | rejada | Qaror: bitta «Jonli test» + turlar (klassik, Jamoaviy poyga, Brendni top). Qolgan o‘yinlar yopiladi, natijalar saqlanadi |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
@@ -175,7 +176,7 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 | Kabinet → Sozlamalar → Dizaynlar: «Ko‘rib chiqish», «Bekor qilish», «Qo‘llash», «Asl dizaynga qaytish» | **sinovdan o‘tdi** | Brauzer: ko‘rib chiqish faqat shu oynada; «Bekor qilish» hech narsa yozmaydi; «Qo‘llash» server javobidan keyin |
 | Bosh sahifa: sana, «Salom, {ism}!», bugungi ishlar soni, bitta asosiy tugma va kichik havola, rasm, 3 ta ko‘rsatkich, «Bugungi ishlar», «E’lonlar», tezkor havolalar | **sinovdan o‘tdi** | Brauzer. Kurs tafsilotlari faqat «Kurslar»da |
 | Bosh sahifa rasmi: tasodifiy; bosish, surish yoki strelka bilan keyingisi; tanlov saqlanadi | **sinovdan o‘tdi** | Brauzer: bosish, surish va strelka; ikkinchi qurilmada ham shu rasm |
-| Talaba o‘z rasmini sayt kutubxonasidan tanlab qo‘yadi | **qisman** | Administrator yuklagan qo‘shimcha rasmlar (6 ta joy) aylanishga qo‘shiladi (brauzer). Talabaning o‘zi ro‘yxatdan tanlashi — keyingi qadam |
+| Talaba o‘z rasmini sayt kutubxonasidan tanlab qo‘yadi | **qisman** | Administrator yuklagan qo‘shimcha rasmlar (6 ta joy) aylanishga qo‘shiladi (brauzer). Talabaning o‘zi ro‘yxatdan tanlashi 07 da qo‘shildi (07 bo‘limi) |
 | Ranglar (yorug‘ va tungi), DM Serif Display, DM Sans, Caveat Bold | **sinovdan o‘tdi** | Unit: matn va tugma kontrasti 4,5:1 dan yuqori. Brauzer: «Daftar» shriftlari yuklanadi. Ruchka rangi (~2,95:1) faqat bezak va katta yozuvda |
 | Telefonda rasm sarlavha, asosiy tugma va muddatni yopmaydi | **sinovdan o‘tdi** | Brauzer 320, 360, 390: salomlashuv va asosiy tugma birinchi ekranda, rasm ulardan pastda va 260 px dan past |
 | 320, 360, 390, 768, 1440 px; tungi rejim; 200% kattalashtirish | **sinovdan o‘tdi** | Brauzer: gorizontal aylantirish yo‘q |
@@ -192,7 +193,194 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 | Reyestr versiyali; yangi dizayn = ro‘yxatga yozuv va rasm papkasi; CSS faqat `[data-skin="daftar"]` ichida; bazadan HTML, CSS yoki JS bajarilmaydi | **sinovdan o‘tdi** | Unit: reyestr va fayllar. Bazada faqat dizayn kaliti, rasm yo‘li va vaqt saqlanadi |
 | PostgreSQL’da saqlash | **sinovdan o‘tdi** | Integratsiya: tanlov, obuna davri va modul holati «server qayta ishga tushgach» ham o‘sha |
 
+## 07 — qismlar bo‘yicha
+
+- **Rejimlar:** demo, Firebase va mustaqil (PostgreSQL). Ma’lumotlar sun’iy.
+- **Qo‘llanma:** `RASMLAR.md` — talaba rasmni qanday almashtiradi, administrator yo‘riqnomasi, ortga qaytarish.
+- **Ekran rasmlari:** `docs/unistay/screenshots-07/`.
+- **Qurilmalar:** haqiqiy Android, iPhone va Safari’da sinalmadi — faqat Chromium emulyatsiyasida. Barmoq hodisalari brauzerning o‘z sensor hodisalari (CDP) bilan berildi.
+
+**§18 dagi 20 holat:**
+
+| # | Holat | Natija | Dalil |
+|---|---|---|---|
+| 1 | Oddiy foydalanuvchida asl dizayn saqlangan | **sinovdan o‘tdi** | Brauzer: asl dizayn «Daftar» rasmlarini yuklamaydi (faqat «Dizaynlar» bo‘limidagi kichik rasm); 06 sinovlari to‘liq to‘plamda |
+| 2 | Premium foydalanuvchi «Daftar»ni tanlaydi | **sinovdan o‘tdi** | 06 brauzer va unit sinovlari |
+| 3 | Bosib turib o‘ngga surish | **sinovdan o‘tdi** (emulyatsiya) | Brauzer: telefonda 0,3 s bosib turib, enining 45% suring — almashadi. Sichqoncha bilan ham |
+| 4 | Yigit → qiz | **sinovdan o‘tdi** | Unit (navbat) va brauzer |
+| 5 | Qiz → yigit | **sinovdan o‘tdi** | Unit (navbat) va brauzer |
+| 6 | Neytral rasmni tanlash | **sinovdan o‘tdi** | Brauzer: «Rasm tanlash» oynasi va Kabinet → Sozlamalar |
+| 7 | Sahifani aylantirishga xalaqit bermaydi | **sinovdan o‘tdi** (emulyatsiya) | Brauzer: tik surishda sahifa aylanadi, rasm almashmaydi; `touch-action: pan-y pinch-zoom`; bosish, tez surish, qisqa surish va ikki barmoq — almashmaydi |
+| 8 | Qayta kirganda saqlanadi | **sinovdan o‘tdi** | Brauzer (sahifa yangilanadi) va PostgreSQL integratsiya |
+| 9 | Boshqa qurilmada saqlanadi | **sinovdan o‘tdi** | Brauzer: ikkinchi brauzer oynasi |
+| 10 | Akkaunt almashganda oldingi tanlov chiqmaydi | **sinovdan o‘tdi** | Brauzer: o‘qituvchiga o‘tganda rasm va `data-skin` yo‘q; internetsiz tanlov faqat o‘z hisobida yoziladi |
+| 11 | Profil avatari va reyting bezaklari saqlangan | **sinovdan o‘tdi** | Brauzer: rasm almashtirilgach profil, avatar, ball va reyting bir xil |
+| 12 | 23 ta rasm | **sinovdan o‘tdi** | Unit: fayllar bor. Brauzer: 23 rasmning barcha o‘lcham va formatlari (100 fayl: WebP, AVIF, kichik nusxa) ochiladi |
+| 13 | 27 mavzu muqovasi | **sinovdan o‘tdi** | Brauzer: 27 mavzu ochiladi; «Tadbirkorlik asoslari»da 15 dizayn muqovasi yuklanadi. «Restoran servisi»da (12 mavzu) standart muqovalar qoladi — to‘plamda ular uchun rasm yo‘q. Rasm yuklanmasa standart muqova chiqadi, dars ochiladi |
+| 14 | Administrator yangi rasm qo‘shadi | **sinovdan o‘tdi** | Brauzer: yuklash, nom, qirqish, sinab ko‘rish, saqlash → talaba tanlaydi. Unit: server tekshiruvlari |
+| 15 | Administrator rasmni almashtiradi | **sinovdan o‘tdi** | Brauzer: almashtirish (v2), oldingisiga qaytish; tayyor muqova almashtirilib, talabaning kurs sahifasida ko‘rinadi, keyin asliga qaytadi |
+| 16 | Tungi rejimda rasmlar tabiiy | **sinovdan o‘tdi** | Brauzer: 390 va 1366 px, rasmda `invert` filtri yo‘q, fon shaffof. Ekran rasmlari |
+| 17 | Internet uzilganda sayt qotmaydi | **sinovdan o‘tdi** | Brauzer: tarmoq o‘chiq — rasm almashadi, «Internet yo‘q» xabari, tarmoq qaytgach serverga yoziladi. 06: server `503` — asl dizayn |
+| 18 | Obuna tugaganda asl dizaynga qaytadi | **sinovdan o‘tdi** | 06 brauzer sinovi (to‘liq to‘plamda qayta o‘tdi) |
+| 19 | Telefon va kompyuterda animatsiyalar | **qisman** | Brauzer: almashish bosqichlari, harakatni kamaytirish va kuchsiz qurilma rejimi. Ravonligi haqiqiy telefonlarda o‘lchanmagan |
+| 20 | Sayt tezligi saqlangan | **qisman** | O‘lchov pastda. Kompyuterda va telefonda (4G) me’yorda. Sekin 4G’da LCP 7,4–7,7 s — 06 da ham 8,4 s edi, sabab ilova JS hajmi (07 dan oldingi holat) |
+
+**Boshqa talablar:**
+
+| Qism | Holat | Dalil |
+|---|---|---|
+| §3 Uch rasm, jins so‘ralmaydi, 06 tanlovlari saqlanadi | **sinovdan o‘tdi** | Unit: eski qiymatlar (fayl yo‘li) `boy`/`girl`/`neutral` ga o‘tadi, noma’lum qiymat rad etiladi |
+| §4 Harakat: 300 ms, 0,97, 20%, 220–300 ms, qaytish, kontekst menyusi yo‘q, ← → | **sinovdan o‘tdi** (emulyatsiya) | Brauzer (barmoq, sichqoncha, klaviatura) |
+| §5 Bir martalik ko‘rsatma va Kabinet → «Bosh sahifa rasmi» | **sinovdan o‘tdi** | Brauzer: bir marta chiqadi, matn va tugmani yopmaydi, almashtirgach yo‘qoladi va serverda yopiladi |
+| §6 Serverda saqlash, internetsiz kutish, xato xabari; keyingi avtomatik tanlov qo‘lda tanlanganni bosmaydi | **sinovdan o‘tdi** | Brauzer va unit (`heroBy: manual`) |
+| §7–§8 Kutubxona: yuklash, nom, tartib, yashirish, almashtirish, qirqish, standart, qaytish, sinab ko‘rish, foydalanish, arxiv, tarix | **sinovdan o‘tdi** | Unit (16) va brauzer |
+| §9 «Daftar» ranglari va shriftlari, shaffof fon | **sinovdan o‘tdi** | Ekran rasmlari |
+| §10 Zip’dagi 23 rasm (qayta chizilmadi) | **sinovdan o‘tdi** | Unit va brauzer |
+| §11 Ikonkalar | **sinovdan o‘tdi** | Ikonkalar jadvali (pastda). Brauzer: «Daftar»da bezak emoji-rasmi qolmadi; asl dizayn «Daftar» ikonkalarini yuklamaydi |
+| §12 Muqovalar | **sinovdan o‘tdi** | 13-holat |
+| §13 Animatsiya 150–220 ms, harakatni kamaytirish, kuchsiz qurilma, doimiy harakat yo‘q | **sinovdan o‘tdi** | Brauzer: harakatni kamaytirish va `deviceMemory` 1 da animatsiya yo‘q |
+| §14 Joylashuv 320–1920 px | **sinovdan o‘tdi** | Brauzer: 10 kenglik, yorug‘ va tungi; gorizontal aylantirish va ustma-ust tushish yo‘q; telefonda tartib to‘g‘ri; `object-fit: contain` |
+| §15 Tezlik | **qisman** | Pastda |
+| §16 Xavfsizlik | **sinovdan o‘tdi** | Unit: SVG, XML, HTML, soxta PNG, GIF, bo‘sh fayl, WEBP ichida JPEG, 4 MB dan katta, juda kichik, 8000 px dan katta, animatsiyali WebP — rad etiladi; EXIF/GPS o‘chadi; burilish to‘g‘rilanadi; faqat administrator |
+| §17 PostgreSQL: fayl diskda, bazada faqat ma’lumot, zaxirada bor | **sinovdan o‘tdi** | PostgreSQL integratsiya: fayl `files` jadvali va diskda, `documents`da baytlar yo‘q, server qayta ishga tushgach saqlanadi, `il-../../etc/passwd` o‘qilmaydi |
+
+**Tezlik o‘lchovi.**
+
+- **Muhit:** ishlab chiqarish yig‘ilmasi (`next build` + `next start`), mustaqil rejim, mahalliy PostgreSQL 16, sun’iy talaba.
+- **Brauzer:** Chromium. Har safar bo‘sh kesh bilan, 3 marta o‘lchanib, o‘rtachasi olindi.
+- **Telefon:** 390×844, 4× sekin protsessor. Ikki tarmoq:
+  - «4G» — 60 ms kechikish, 9 Mbit/s;
+  - «sekin 4G» — 150 ms kechikish, 1,6 Mbit/s.
+- **Kompyuter:** 1366×900, cheklovsiz.
+- **Taqqoslash:** 06 (`bbd7e34`) xuddi shu skript bilan o‘lchandi.
+- **INP:** 6–11 harakatdagi eng sekin javob. Harakatlar: «Keyingi rasm», «Rasm tanlash», Esc va asosiy tugma.
+
+| Holat | LCP 06 → 07 | CLS 06 → 07 | INP 07 | Rasm hajmi 06 → 07 |
+|---|---|---|---|---|
+| «Daftar» bosh sahifa, telefon, 4G | 2,47 → 2,17–2,33 s (6 tadan 1 o‘lchov 2,52 s) | 0,001 → 0 | 72–88 ms (eng ko‘pi 120) | 752 → 361 KB |
+| «Daftar» bosh sahifa, telefon, sekin 4G | 8,43 → 7,35–7,66 s | 0,001 → 0,001 | 64–88 ms (eng ko‘pi 128) | 752 → 361 KB |
+| «Daftar» bosh sahifa, kompyuter | 0,57 → 0,64–0,66 s | **0,571 → 0** | 24–32 ms | 244 → 134 KB |
+| «Daftar» kurs sahifasi (15 muqova), telefon, 4G | 2,94 → 2,20–2,58 s | 0,001 → 0 | 40–56 ms | 1363 → 618 KB |
+
+- **Asl dizayn** (bosh sahifa):
+  - kompyuterda CLS 0–0,007;
+  - ilova ochilishi telefonda (4G): 06 da 1,81–2,28 s, 07 da 1,93–2,33 s — farq o‘lchov xatoligi ichida.
+  - Asl dizaynning LCP brauzerda yuklanish logotipi bo‘lib qoladi, shuning uchun u jadvalda yo‘q.
+- **JS (birinchi yuklanish):** 746 → 758 KB gzip (+12 KB, +1,6%).
+- **Me’yorlar:**
+  - LCP < 2,5 s — kompyuterda va telefonda (4G) bajarildi; sekin 4G’da yo‘q. Ilova o‘zi 5,7–6,1 s da ochiladi (758 KB JS) — 11-topshiriq;
+  - CLS < 0,1 — bosh sahifa va kurs sahifasida bajarildi. Kurs sahifasidan ochilgan dars sahifasida CLS 0,15. U asl dizaynda ham xuddi shunday, 07 dan oldin ham bor edi — 08 yoki 11-topshiriq;
+  - INP < 200 ms — bajarildi (eng ko‘pi 128 ms, telefonda 4× sekin protsessor bilan).
+- Haqiqiy telefonda o‘lchanmagan.
+
+**Ikonkalar auditi (§11).**
+
+- «Daftar»dagi bezak emojilari bir xil uslubdagi SVG ikonkalarga almashdi:
+  - 75 ta ikonka (lucide, 2 px chiziq);
+  - `lib/daftar-icons.ts` (emoji → ikonka);
+  - `scripts/daftar-icons.mjs` → `public/skins/daftar/icons/`, `app/daftar-icons.css`.
+- Qayerlarda:
+  - ball paneli, kutubxona, o‘yin maydoni;
+  - kurs kartasi va kurs eshigidagi «💳 Bu kurs pullik», «⏳»;
+  - profil ko‘rsatkichlari va sarlavhalari, hisobni o‘chirish, Premium;
+  - sayt rasmlaridagi chizilgan emoji-rasmlar (💼 🍽 🤵 🥗 ☕ va boshqalar).
+- O‘zgarmaganlar:
+  - foydalanuvchi yozgan matn va emojilar;
+  - asl dizayn — «Daftar» ikonkalari unda yuklanmaydi.
+
 ## Jurnal
+
+### 2026-12-20 — 07. Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar
+
+**Egasining qarorlari (06 dan):**
+
+- bosh sahifa rasmi bosib turib surish bilan almashadi — bu saqlandi;
+- rasmlar egasi yuborgan to‘plamdan (23 ta) olinadi, qayta chizilmaydi;
+- administrator dizayn rasmlarini o‘zi boshqaradi.
+
+**Standart qarorlar** (savol berilmadi, kerak bo‘lsa o‘zgartiriladi):
+
+- **Surish navbati.** Yigit va qiz rasmlari. Neytral chizma faqat tanlash oynasidan; administrator xohlasa uni ham navbatga qo‘shadi.
+- **Birinchi rasm.** O‘zgarmas tasodifiy rasm (administrator boshqasini standart qilishi mumkin). Jins so‘ralmaydi.
+- **Qo‘shilgan rasmlar.** Administrator yuklagan rasm tanlash oynasida chiqadi. Surish navbatiga faqat administrator qo‘shsa kiradi.
+- **«Restoran servisi».** 12 mavzusida standart muqovalar qoldi — to‘plamda ular uchun rasm yo‘q. «Tadbirkorlik asoslari»ning 15 mavzusida dizayn muqovalari.
+- **Ko‘rsatma joyi.** Telefonda rasmning pastki qismida turadi — matn va tugmalarni yopmaydi.
+- **Dizayn javobini kutish.** Qobiq javobni ko‘pi bilan 1,5 s kutadi. Server sekin bo‘lsa, asl dizaynda ochiladi.
+
+**Yangi qismlar:**
+
+- **Kutubxona ma’lumotlari:**
+  - `lib/illustrations.ts` — rasm turlari, 23 tayyor rasm, surish navbati, muqova va bo‘lim rasmi tanlash;
+  - `lib/server/illustrations.ts` — xavfsiz yuklash (sharp: tekshirish, EXIF/GPS o‘chirish, burish, qirqish, WebP), versiyalar, tarix, administrator amallari;
+  - `app/api/illustrations` — API.
+- **Talaba tanlovi:**
+  - `lib/server/skins.ts`: `PATCH /api/skin` — rasm va ko‘rsatma; `heroBy: manual`; javobda `uid`;
+  - `components/skin.tsx`: internetsiz kutish (hisob bo‘yicha), dizayn javobi kelguncha kutish, so‘rovni oldinroq yuborish, kuchsiz qurilma rejimi.
+- **Bosh sahifa rasmi** — `components/home-art.tsx`:
+  - bosib turib surish (barmoq, sichqoncha, klaviatura), «Keyingi rasm», «Rasm tanlash» oynasi;
+  - bir martalik ko‘rsatma (chizilgan strelka);
+  - Kabinet → Sozlamalar → «Bosh sahifa rasmi».
+- **Administrator** — `components/backoffice/illustration-admin.tsx`: «Rasmlar kutubxonasi».
+- **Ikonkalar:**
+  - `lib/daftar-icons.ts`, `scripts/daftar-icons.mjs`, `app/daftar-icons.css`, `public/skins/daftar/icons/` (75 SVG);
+  - `components/emo.tsx`.
+- **Muqovalar va rasmlar:**
+  - `components/topic-art.tsx`: kurs bo‘yicha muqova, `srcset`, AVIF, yuklanmasa standart muqova;
+  - `public/skins/daftar/`: telefon uchun kichik nusxalar, AVIF (bosh sahifa rasmlari va 15 muqova).
+- **Animatsiyalar** — `app/skins.css`:
+  - sahifa ochilishi, bosish va hover, ball paneli, bildirishnoma nuqtasi, xabar, oyna;
+  - harakatni kamaytirish va kuchsiz qurilmada o‘chadi.
+
+**Topilgan va tuzatilgan xatolar:**
+
+- **Ko‘rsatma yopilmasdi.** Surishdan keyin ham ko‘rsatma qolardi: ikki so‘rov bir-birini bosib ketardi. Endi rasm va ko‘rsatma bitta so‘rovda yuboriladi.
+- **Oynalar chap yuqori burchakda ochilardi** — umumiy CSS qoidasi tufayli.
+- **Ichma-ich oyna.** «Sinab ko‘rish» oynasi yopilganda yuklash oynasi ham yopilardi.
+- **Ortiqcha tugma.** Oldingi versiya yo‘q bo‘lsa ham «Oldingi rasmga qaytish» tugmasi chiqardi.
+- **Emoji-rasmlar qolgandi.** «Daftar»da chizilgan emoji-rasmlar (💼 🍽 🤵 🥗 ☕) qolib ketgandi — ikonkaga almashdi.
+- **Nom o‘chib ketardi.** Yuklash oynasida administrator yozgan nom fayl o‘qib bo‘linganda fayl nomi bilan almashib qolardi (brauzer sinovi topdi).
+- **Sahifa sakrardi (CLS 0,57).** Kompyuterda «Daftar» sahifasi avval asl ko‘rinishda chizilib, keyin «Daftar»ga sakrardi. 06 da ham shunday edi. Tuzatish:
+  - qobiq dizayn javobini kutadi;
+  - so‘rov hisob so‘rovi bilan bir vaqtda ketadi va `uid` bilan tekshiriladi;
+  - ortiqcha `/api/platform?view=academic` so‘rovi ham yo‘qoldi.
+  Natijada CLS 0.
+- **Muqovalar og‘ir edi.** Telefonda 15 muqova 1,36 MB edi — AVIF bilan 618 KB, LCP 2,94 → 2,20–2,58 s.
+- **Takror yozuv.** Kutubxona kartasida «Surishda navbat bilan chiqadi» ikki marta yozilardi.
+
+**Sinovlar:**
+
+- tip tekshiruvi: xatosiz;
+- unit va integratsiya (PostgreSQL bilan): 80 fayl, 478 sinov o‘tdi; 11 tasi Firebase emulyatorini talab qiladi va bu muhitda o‘tkazib yuborildi (07 baza qoidalariga tegmagan);
+- yangi brauzer sinovlari (demo): 8/8 — telefon (barmoq), sichqoncha va klaviatura, tanlash, Kabinet, ikki qurilma, akkaunt almashishi, internetsiz; harakatni kamaytirish va kuchsiz qurilma; administrator kutubxonasi; 27 mavzu; 10 kenglik (yorug‘ va tungi); profil va 23 rasm;
+- demo rejim brauzer to‘plami (yangi ishga tushirilgan server): 165 tadan 161 o‘tdi, 3 tasi emulyator talab qiladi (06 dagi kabi), 1 tasi yiqildi. Sabab — sinovlar tartibi: yangi 8-sinov demo talabani «Neytral» rasmda qoldirgan, 06 sinovi esa navbatda faqat ikki rasm bor deb hisoblagan. Ikkala sinov tuzatildi (8-sinov oxirida rasmni qaytaradi, 06 sinovi boshlang‘ich rasmga bog‘lanmaydi). Shu ikki fayl qayta: 14/14;
+- tezlik: yuqorida (06 bilan taqqoslab).
+
+**Ekran rasmlari** (`docs/unistay/screenshots-07/`):
+
+- telefon — 390 px: ko‘rsatma, tanlash oynasi, kurs muqovalari, Kabinet sozlamasi, tungi rejim; 320 px;
+- kompyuter — 1366 va 1920 px, tungi rejim, kurs muqovalari, o‘yin maydoni va kutubxona ikonkalari, Kabinet sozlamasi;
+- planshet — 768 px;
+- administrator — kutubxona (kompyuter va telefon), yuklash va qirqish, sinab ko‘rish;
+- taqqoslash uchun asl dizayn.
+
+**Ochiq qolganlar:**
+
+- **Qurilmalar.** Haqiqiy Android, iPhone va Safari’da sinalmadi — faqat Chromium emulyatsiyasida. Animatsiya ravonligi haqiqiy telefonda o‘lchanmagan.
+- **Sekin 4G.** LCP 7,4–7,7 s. Sabab — ilovaning 758 KB JS hajmi; 06 da 8,4 s edi. 11-topshiriq (tezlik).
+- **Dars sahifasi.** Dars ochilganda matn kech yuklanib CLS 0,15 beradi. Asl dizaynda ham shunday — 08 yoki 11-topshiriq.
+- **Administrator o‘zgarishi.** Ochiq turgan talaba sahifasida sahifa yangilanganda ko‘rinadi.
+- **«Sinab ko‘rish».** Qirqilmagan rasmni ko‘rsatadi; qirqish saqlashda serverda bajariladi.
+- **AVIF.** Bo‘lim rasmlari (5 ta, kichik) uchun AVIF nusxa yo‘q.
+- **Firebase rejimi.** Yuklangan rasm avvalgidek RTDB’da saqlanadi. Jonli saytda RTDB o‘chiq, shuning uchun u yerda kutubxona ishlamaydi.
+- **06 dan qolganlar:** shriftlarda kirill harflari yo‘q; beqaror sinovlar.
+
+**Ortga qaytarish** — `RASMLAR.md`, 7-bo‘lim:
+
+- modulni yopish yoki `UNISTAY_MODULES=-skins`;
+- bitta rasmni oldingi versiyaga qaytarish;
+- kod: `git revert`.
+
+**Chiqarish:** saytga hech narsa chiqarilmadi. Haqiqiy baza o‘zgartirilmadi.
 
 ### 2026-12-19 — 06. Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi
 
@@ -418,4 +606,5 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- Keyingi topshiriq: 07 — animatsiya, ikonka va muqovalarni yangi dizaynga moslash.
+- Egasining qarori: 07 ni saytga chiqarish — faqat «saytga chiqar» buyrug‘i bilan (undan oldin to‘liq brauzer to‘plami yangi serverda qayta o‘tkaziladi).
+- Keyingi topshiriq: 08 — faqat egasining buyrug‘i bilan boshlanadi.

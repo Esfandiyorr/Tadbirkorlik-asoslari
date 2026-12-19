@@ -1038,6 +1038,10 @@ button.dh-task:hover .dh-task-text b {
 [data-skin='daftar'] .topic-art.is-skin .topic-art-photo img {
   object-fit: cover;
 }
+/* AVIF/WebP tanlovi uchun o'ram — joylashuvga ta'sir qilmaydi */
+.topic-art.is-skin .topic-art-photo picture {
+  display: contents;
+}
 [data-skin='daftar'] .topic-art.is-skin .topic-art-number {
   background: var(--d-button);
   color: var(--d-button-text);

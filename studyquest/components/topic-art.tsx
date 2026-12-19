@@ -106,6 +106,7 @@ export function TopicArt({
   const art = useSkinArt();
   const [broken, setBroken] = useState('');
   const own = coverArt(art, skin, course, id);
+  const sizes = compact ? '96px' : '(max-width: 760px) 92vw, 360px';
   if (own && broken !== own.src)
     return (
       <div
@@ -116,20 +117,30 @@ export function TopicArt({
           className="topic-art-photo"
           {...(own.origin ? { 'data-se-visual': own.origin, 'data-se-original': own.src } : {})}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={compact && own.small ? own.small : own.src}
-            srcSet={
-              own.small ? `${own.small} ${own.smallW || 360}w, ${own.src} ${own.w}w` : undefined
-            }
-            sizes={own.small ? (compact ? '96px' : '(max-width: 760px) 92vw, 360px') : undefined}
-            width={own.w}
-            height={own.h}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            onError={() => setBroken(own.src)}
-          />
+          {/* AVIF (tayyor muqovalar) — telefonda ~2,5 baravar yengil; qo'llamaydigan brauzer WebP oladi */}
+          <picture>
+            {own.avif && own.avifSmall && (
+              <source
+                type="image/avif"
+                srcSet={`${own.avifSmall} ${own.smallW || 360}w, ${own.avif} ${own.w}w`}
+                sizes={sizes}
+              />
+            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={compact && own.small ? own.small : own.src}
+              srcSet={
+                own.small ? `${own.small} ${own.smallW || 360}w, ${own.src} ${own.w}w` : undefined
+              }
+              sizes={own.small ? sizes : undefined}
+              width={own.w}
+              height={own.h}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onError={() => setBroken(own.src)}
+            />
+          </picture>
         </span>
         {number !== undefined && (
           <span className="topic-art-number">{String(number).padStart(2, '0')}</span>

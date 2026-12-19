@@ -58,7 +58,7 @@ import { StandaloneAccounts } from './standalone-accounts';
 import { StandaloneBackups } from './standalone-backups';
 import { StandaloneImport } from './standalone-import';
 import { LegacyHistory } from './standalone-legacy';
-import { useShownSkin } from './skin';
+import { useShownSkin, useSkinSettled } from './skin';
 import { SkinSettings, SkinsPage } from './skin-settings';
 import { DaftarNav } from './daftar-home';
 import { Button } from './ui/button';
@@ -122,6 +122,8 @@ function FeatureClosed({ f, lang }: { f: Feature; lang: Lang }) {
 }
 export function StudyQuest() {
   const skin = useShownSkin();
+  // 07: dizayn aniqlanguncha (ko'pi bilan 1,5 s) yuklanish ekrani — sahifa asl ko'rinishdan Daftar'ga sakramaydi
+  const settled = useSkinSettled();
   const {
       data,
       lang,
@@ -169,7 +171,7 @@ export function StudyQuest() {
   }, []);
   // 🔗 mustaqil rejim: bir martalik taklif/tiklash/e-pochta havolasi (kalit manzildan darhol olinadi)
   if (standalone && (LINK_HASH.test(view) || view === 'havola')) return <StandaloneLink />;
-  if (loading && !data)
+  if ((loading && !data) || !settled)
     return (
       <div className="app-loading">
         <img

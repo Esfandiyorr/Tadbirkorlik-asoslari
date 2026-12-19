@@ -16,6 +16,7 @@ import {
   type CourseShop,
 } from '@/lib/course-access';
 import { formatSum, priceAmount } from '@/lib/services';
+import { EmoText } from './emo';
 
 function useCoursePayments() {
   const [show, setShow] = useState(false);
@@ -427,7 +428,9 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
       </span>
       <div className="course-gate-body">
         <h2 id={'paid-gate-h-' + courseId}>
-          {L('💳 Bu kurs pullik', '💳 This is a paid course', '💳 Это платный курс')}
+          <EmoText
+            text={L('💳 Bu kurs pullik', '💳 This is a paid course', '💳 Это платный курс')}
+          />
         </h2>
         <p>
           {L(

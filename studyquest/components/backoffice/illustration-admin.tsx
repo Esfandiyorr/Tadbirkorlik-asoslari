@@ -28,7 +28,13 @@ import { Button } from '../ui/button';
 import { useSkin } from '../skin';
 import { useL } from './common';
 import { SKINS, skinName } from '@/lib/skins';
-import { SECTION_SLOTS, heroKey, type IllusKind, type Illustration } from '@/lib/illustrations';
+import {
+  ROTATION_USE,
+  SECTION_SLOTS,
+  heroKey,
+  type IllusKind,
+  type Illustration,
+} from '@/lib/illustrations';
 
 /* 🖼 «Matnlar va rasmlar → Dizaynlar → Rasmlar kutubxonasi»: administrator dasturchisiz dizayn rasmlarini boshqaradi —
    yangi rasm yuklash (nomi, dizayni, turi va joyi bilan), qirqish, tartibni o'zgartirish, yashirish va
@@ -329,14 +335,17 @@ export function IllustrationAdmin() {
                     {L('Yangilangan', 'Updated', 'Обновлена')}: {when(x.updatedAt)}
                   </span>
                 </p>
-                {x.usage.length > 0 && (
+                {/* aylanish pastdagi katakchada ko'rinadi — ro'yxatda takrorlanmaydi */}
+                {x.usage.some((u) => u !== ROTATION_USE) && (
                   <ul
                     className="ill-usage"
                     aria-label={L('Qayerda ishlatiladi', 'Where it is used', 'Где используется')}
                   >
-                    {x.usage.map((u) => (
-                      <li key={u}>{u}</li>
-                    ))}
+                    {x.usage
+                      .filter((u) => u !== ROTATION_USE)
+                      .map((u) => (
+                        <li key={u}>{u}</li>
+                      ))}
                   </ul>
                 )}
                 {x.kind === 'hero' && x.status === 'active' && (
@@ -405,7 +414,7 @@ export function IllustrationAdmin() {
                       <RefreshCw size={15} /> {L('Almashtirish', 'Replace', 'Заменить')}
                     </Button>
                   )}
-                  {(x.versions.length > 0 && x.version !== 0) || (x.builtin && x.version > 0) ? (
+                  {x.versions.some((v) => v.n < x.version) || (x.builtin && x.version > 0) ? (
                     <Button
                       size="sm"
                       variant="outline"
@@ -753,7 +762,8 @@ function UploadDialog({
       setUrl(URL.createObjectURL(b));
       setCrop(null);
       setCutting(false);
-      if (!item && !name) setName(file.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 80));
+      // fayl o'qilayotganda admin yozib qo'ygan nomni ustidan yozmaymiz
+      if (!item) setName((n) => n || file.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 80));
     } catch (e) {
       toast((e as Error).message);
     }

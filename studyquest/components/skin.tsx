@@ -17,6 +17,8 @@ import type { Illustration } from '@/lib/illustrations';
 
 export type SkinView = {
   v: number;
+  /** javob qaysi hisobniki (oldindan yuborilgan so'rov shu bilan tekshiriladi) */
+  uid?: string;
   module: boolean;
   open: boolean;
   /** administrator Premium dizaynlarni hammaga (Premiumsiz) ochgan */
@@ -50,8 +52,18 @@ type Store = {
   failed: boolean;
   /** shu hisob uchun javob keldi (yoki kelmasligi aniq bo'ldi) */
   ready: boolean;
+  /** javob kutish muddati o'tdi — qobiq asl dizaynda ochiladi (javob kelsa, keyin almashadi) */
+  late: boolean;
 };
-let store: Store = { uid: '', view: null, preview: null, hero: null, failed: false, ready: false };
+let store: Store = {
+  uid: '',
+  view: null,
+  preview: null,
+  hero: null,
+  failed: false,
+  ready: false,
+  late: false,
+};
 let seq = 0;
 const listeners = new Set<() => void>();
 const set = (p: Partial<Store>) => {
@@ -66,6 +78,31 @@ const snapshot = () => store;
 const server = () => store;
 
 const SKIN_RELOAD = 'sq-skin-reload';
+/* 07: qobiq dizayn javobini shuncha kutadi (yuklanish ekranida). Aks holda sahifa avval asl ko'rinishda chizilib,
+   keyin Daftar'ga sakraydi (CLS ≈ 0,57). Server sekin bo'lsa — kutmasdan asl dizaynda ochiladi. */
+const SKIN_WAIT_MS = 1500;
+/* Sahifa ochilishi bilan /api/skin so'rovi hisob ma'lumoti bilan parallel ketadi (ketma-ket bitta aylanish tejaladi).
+   Javob faqat o'sha hisobniki bo'lsa (uid) yoki modul butunlay yopiq bo'lsa ishlatiladi; aks holda odatiy so'rov. */
+let early: Promise<Response | null> | null = null;
+function prefetchSkin() {
+  if (early || typeof fetch !== 'function') return;
+  early = fetch('/api/skin', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
+}
+// brauzerda modul yuklanishi bilan (React effektlarini kutmasdan) — hisob so'rovidan ham oldinroq ketadi
+if (typeof window !== 'undefined') prefetchSkin();
+async function takeEarly(uid: string): Promise<Response | null> {
+  const e = early;
+  early = null;
+  const r = e ? await e : null;
+  if (!r) return null;
+  const v = (await r
+    .clone()
+    .json()
+    .catch(() => null)) as { uid?: string; code?: string } | null;
+  if (r.ok && v?.uid === uid) return r;
+  if (r.status === 404 && v?.code === 'MODULE_DISABLED') return r;
+  return null;
+}
 /* Internetsiz tanlangan rasm: faqat shu hisob uchun, server tasdiqlagach o'chiriladi. */
 const pendingKey = (uid: string) => 'sq-home-art:' + uid;
 function readPending(uid: string): string | null {
@@ -110,6 +147,17 @@ export function useShownSkin() {
 
 const NO_ART: Illustration[] = [];
 /** Ko'rsatilayotgan dizaynning faol rasmlari (mavzu muqovalari uchun). Faqat ro'yxat o'zgarganda qayta chiziladi. */
+/** Qobiqni chizish mumkinmi: hisob yo'q, dizayn javobi keldi yoki kutish muddati o'tdi. */
+export function useSkinSettled() {
+  const { data, legacy } = useApp();
+  const uid = data?.user?.id || legacy?.id || '';
+  return useSyncExternalStore(
+    subscribe,
+    () => !uid || (store.uid === uid && (store.ready || store.late)),
+    () => true,
+  );
+}
+
 export function useSkinArt() {
   const { data, legacy } = useApp();
   const uid = data?.user?.id || legacy?.id || '';
@@ -225,7 +273,7 @@ export function SkinLayer() {
       });
     };
     try {
-      const r = await request('/api/skin');
+      const r = (await takeEarly(uid)) || (await request('/api/skin'));
       if (r.status >= 500) return down();
       const v = r.ok ? ((await r.json().catch(() => null)) as SkinView | null) : null;
       if (id !== seq || store.uid !== uid) return;
@@ -262,9 +310,15 @@ export function SkinLayer() {
   useLayoutEffect(() => {
     if (store.uid !== uid) {
       seq++;
-      set({ uid, view: null, preview: null, hero: null, failed: false, ready: false });
+      set({ uid, view: null, preview: null, hero: null, failed: false, ready: false, late: false });
     }
     apply(DEFAULT_SKIN);
+    if (!uid) return;
+    const t = setTimeout(
+      () => store.uid === uid && !store.ready && set({ late: true }),
+      SKIN_WAIT_MS,
+    );
+    return () => clearTimeout(t);
   }, [uid]);
   useLayoutEffect(() => {
     if (s.uid === uid) apply(uid ? shownSkin(s) : DEFAULT_SKIN);

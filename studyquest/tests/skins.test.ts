@@ -90,6 +90,8 @@ it('the registry is versioned and every Daftar file exists', () => {
 
 it('a free account keeps the original design and cannot save Daftar', async () => {
   expect(await skinView(ali, now)).toMatchObject({
+    // javob kimniki — brauzer oldindan yuborilgan so'rovni shu bilan tekshiradi
+    uid: ali.id,
     module: false,
     open: false,
     skin: 'asl',

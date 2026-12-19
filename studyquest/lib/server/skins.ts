@@ -50,6 +50,8 @@ export type SkinConfig = {
 };
 export type SkinView = {
   v: number;
+  /** javob qaysi hisobniki — brauzer sahifa ochilishida so'rovni oldinroq yuboradi va shu bilan tekshiradi */
+  uid: string;
   /** dizaynlar bo'limi shu foydalanuvchiga ko'rinadimi (xodim — rasmlarni tayyorlash uchun ko'rib chiqadi) */
   module: boolean;
   /** Premium dizaynni tanlab saqlash mumkinmi (modul ochiq va: faol Premium obunachi yoki administrator hammaga ochgan) */
@@ -140,6 +142,7 @@ export async function skinView(a: Actor, now = Date.now()): Promise<SkinView> {
       : [];
   return {
     v: SKINS_VERSION,
+    uid: a.id,
     module,
     open,
     free: opened && free,

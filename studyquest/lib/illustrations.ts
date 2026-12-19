@@ -46,6 +46,8 @@ export const HERO_ROLES = ['boy', 'girl', 'neutral'] as const;
 export const SECTION_SLOTS = ['courses', 'library', 'arena', 'services', 'team'] as const;
 /** tayyor rasmlar 06-topshiriqda qo‘shilgan */
 export const BUILTIN_AT = Date.UTC(2026, 11, 19);
+/** «Qayerda ishlatiladi» ro'yxatidagi aylanish belgisi (kartada katakcha bilan ko'rsatiladi, takrorlanmaydi). */
+export const ROTATION_USE = 'Surishda navbat bilan chiqadi';
 
 /** Tayyor rasmlarning o‘lchami (CLS bo‘lmasligi uchun width/height oldindan beriladi). */
 const DIMS: Record<string, [number, number]> = {
@@ -96,7 +98,7 @@ export function builtinIllustrations(skin: SkinDef): Illustration[] {
       ...(kind === 'hero'
         ? { small: b + '-560.webp', smallW: 560, avif: b + '.avif', avifSmall: b + '-560.avif' }
         : kind === 'cover'
-          ? { small: b + '-360.webp', smallW: 360 }
+          ? { small: b + '-360.webp', smallW: 360, avif: b + '.avif', avifSmall: b + '-360.avif' }
           : { small: b + '-160.webp', smallW: 160 }),
       thumb: b + '-160.webp',
       w,

@@ -17,6 +17,7 @@ import {
   heroKey,
   mergeIllustrations,
   normalizeHero,
+  ROTATION_USE,
   type IllusKind,
   type IllusStatus,
   type IllusVersion,
@@ -221,7 +222,7 @@ function usageOf(
     const n = heroes[heroKey(x)] || 0;
     if (n) where.push(`${n} ta foydalanuvchi bosh sahifasida tanlagan`);
     if (defaults[x.skin] === heroKey(x)) where.push('Dizaynning standart bosh sahifa rasmi');
-    if (x.rotate && x.status === 'active') where.push('Surishda navbat bilan chiqadi');
+    if (x.rotate && x.status === 'active') where.push(ROTATION_USE);
   } else if (x.status === 'active')
     where.push(x.kind === 'cover' ? `Mavzu muqovasi: ${x.slot}` : `Bo‘lim rasmi: ${x.slot}`);
   return where;

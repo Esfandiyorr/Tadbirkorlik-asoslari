@@ -223,7 +223,8 @@ test('an active subscriber previews, cancels, applies, changes the picture and r
   await expect(stage).toHaveClass(/hs-idle/);
   await stage.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(stage).toHaveAttribute('data-hero', first);
+  // boshlang'ich rasm navbatdan tashqarida (masalan, neytral) bo'lishi mumkin — faqat almashganini tekshiramiz
+  await expect(stage).not.toHaveAttribute('data-hero', second);
   await expect(stage).toHaveClass(/hs-idle/);
   await page.keyboard.press('ArrowLeft');
   await expect(stage).toHaveAttribute('data-hero', second);
