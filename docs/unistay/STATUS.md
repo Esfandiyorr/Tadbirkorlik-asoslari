@@ -262,6 +262,7 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 - Egasining «saytga chiqar» buyrug‘i bilan 05–06 jonli saytga chiqarildi (`bbd7e34`).
   - Chiqarishdan oldin: production tarmog‘ida yangi commit yo‘q (`a1fd816` ishchi tarmoqning ajdodi). CI: `Sinovlar` yashil. `standalone` yashil. `verify` 06 commitlarida beqaror sinovlar tufayli qizil (yuqorida). Vercel sinov deploymenti muvaffaqiyatli. Demo brauzer to‘plami yangi ishga tushirilgan serverda: 157 tadan 153 o‘tdi, 3 tasi faqat Firebase emulyatorida. 1 tasi — oldindan ma’lum beqaror `exam.spec.ts:184` (chek oynasi) — yiqildi. Yana yangi serverda `exam.spec.ts` alohida: 4/4 o‘tdi.
   - Chiqarishdan keyin: yangi Vercel deployment (19:55:53 UTC da boshlandi, 19:57:13 UTC da muvaffaqiyatli). Jonli sahifa shu deployment raqamini ko‘rsatadi. Bosh sahifa asl dizaynda, «Texnik ishlar» xabari bilan ochiladi, brauzerda xato yo‘q. Katalog: 2 kurs, 27 dars. `/api/status` → `{"db":"down"}`. `/api/skin` mehmonga 401 qaytaradi. «Daftar» rasmlari beriladi.
+  - Production tarmog‘idagi CI (`bbd7e34`): `verify`, `standalone` va `Sinovlar` — uchalasi yashil.
   - Server sotib olinmadi, DNS o‘zgartirilmadi.
 
 ### 2026-12-19 — 05. Eski akkauntlar va ballarni birlashtirish
