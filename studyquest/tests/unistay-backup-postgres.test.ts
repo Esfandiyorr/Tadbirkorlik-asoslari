@@ -13,6 +13,7 @@ import {
   generateKeys,
   keepPolicy,
   listArchives,
+  placeArchive,
   planRetention,
   restoreBackup,
   runLogged,
@@ -368,6 +369,44 @@ describe.skipIf(!APP_URL || !OWNER_URL || !RESTORE_URL)(
         expect(run.status).toBe('partial');
       } finally {
         fs.writeFileSync(small, body);
+      }
+    });
+
+    it('o‘sha soniyadagi ikkinchi zaxira mavjud arxivni ustidan yozmaydi (nom keyingi soniyaga suriladi)', async () => {
+      // past daraja: bir xil vaqt bilan ikki marta joylash — birinchi fayl o'zgarmaydi
+      const tmpDir = fs.mkdtempSync(path.join(root, 'joy-'));
+      const put = async (body: string) => {
+        const t = path.join(tmpDir, '.t-' + body + '.tmp');
+        fs.writeFileSync(t, body);
+        return placeArchive(t, tmpDir, now, false);
+      };
+      const a = await put('birinchi');
+      const b = await put('ikkinchi');
+      expect([a.name, b.name]).toEqual([archiveName(now), archiveName(now + 1000)]);
+      expect(fs.readFileSync(a.file, 'utf8')).toBe('birinchi');
+      expect(fs.readFileSync(b.file, 'utf8')).toBe('ikkinchi');
+      expect(fs.readdirSync(tmpDir).sort()).toEqual([a.name, b.name].sort());
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      // to'liq zaxira: kunlik va «Hozir zaxiralash» bir soniyada — ikkinchisi ham muvaffaqiyatli, jurnalda ikki nom
+      const at = now + 2 * HOUR;
+      const first = await runLogged(pool, { now: at });
+      const second = await runLogged(pool, { now: at });
+      try {
+        expect([first.status, second.status]).toEqual(['ok', 'ok']);
+        expect(second.archive).toBe(archiveName(at + 1000));
+        expect((await checkArchive(second.file)).ok).toBe(true);
+        const runs = await pool.query(
+          'select archive, status from backup_runs order by id desc limit 2',
+        );
+        expect(runs.rows.map((r) => r.archive).sort()).toEqual(
+          [first.archive, second.archive].sort(),
+        );
+        expect(fs.readdirSync(outDir).filter((n) => n.endsWith('.tmp'))).toEqual([]);
+      } finally {
+        for (const name of [first.archive, second.archive])
+          for (const d of [outDir, copyDir])
+            for (const f of [name, name.replace(/\.usb2$/, '.manifest.json')])
+              fs.rmSync(path.join(d, f), { force: true });
       }
     });
 

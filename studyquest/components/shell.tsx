@@ -24,6 +24,7 @@ import {
   LibraryBig,
   BriefcaseBusiness,
   UsersRound,
+  DatabaseBackup,
 } from 'lucide-react';
 import { Provider, useApp } from './provider';
 import { LiveGate, NewsBox, NewsInbox, NewsPopup } from './announcements';
@@ -53,6 +54,7 @@ import { GoogleLinkCard } from './google-link-card';
 import { LINK_HASH, StandaloneLink } from './standalone-login';
 import { StandaloneSecurity } from './standalone-account';
 import { StandaloneAccounts } from './standalone-accounts';
+import { StandaloneBackups } from './standalone-backups';
 import { Button } from './ui/button';
 import { t, roleLabel, type Key } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
@@ -218,7 +220,9 @@ export function StudyQuest() {
     accountsOn =
       standalone &&
       moduleOn('accounts') &&
-      ['teacher', 'mentor', 'executor', 'moderator', 'admin'].includes(String(role));
+      ['teacher', 'mentor', 'executor', 'moderator', 'admin'].includes(String(role)),
+    // 💾 mustaqil rejim: administrator uchun «Zaxiralar» (modul backups)
+    backupsOn = standalone && moduleOn('backups') && role === 'admin';
   const nav: { id: string; key: Key; icon: typeof BookOpen }[] = (
     [
       { id: 'home', key: 'home', icon: LayoutDashboard },
@@ -313,6 +317,14 @@ export function StudyQuest() {
     ) : (
       <AuthPanel />
     );
+  else if (view === 'zaxiralar')
+    content = backupsOn ? (
+      <StandaloneBackups />
+    ) : signedIn ? (
+      <ModuleOff lang={lang} />
+    ) : (
+      <AuthPanel />
+    );
   else if (view === 'app')
     content = <InstallApp prompt={install} onInstalled={() => setInstall(null)} />;
   else if (view === 'profile')
@@ -391,6 +403,12 @@ export function StudyQuest() {
             <a className={view === 'hisoblar' ? 'active' : ''} href="#hisoblar">
               <UsersRound size={19} />
               {lang === 'uz' ? 'Hisoblar' : lang === 'ru' ? 'Аккаунты' : 'Accounts'}
+            </a>
+          )}
+          {backupsOn && (
+            <a className={view === 'zaxiralar' ? 'active' : ''} href="#zaxiralar">
+              <DatabaseBackup size={19} />
+              {lang === 'uz' ? 'Zaxiralar' : lang === 'ru' ? 'Копии' : 'Backups'}
             </a>
           )}
           {role === 'admin' && adminOn && (

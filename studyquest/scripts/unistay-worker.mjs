@@ -37,9 +37,11 @@ export const HANDLERS = {
     return { removed: r.rowCount };
   },
   /** kunlik zaxira (scripts/unistay-backup.mjs); xato yoki qisman — ogohlantirish ishi */
-  'backup.daily': async (db) => {
+  'backup.daily': async (db, payload) => {
     try {
-      const r = await runLogged(db, { log: (m) => console.log('zaxira: ' + m) });
+      // payload.by — «Hozir zaxiralash» ni bosgan administrator id si (jurnal uchun)
+      const startedBy = typeof payload?.by === 'string' ? payload.by.slice(0, 140) : null;
+      const r = await runLogged(db, { startedBy, log: (m) => console.log('zaxira: ' + m) });
       if (r.status !== 'ok') await alertLater(db, r.id);
       return { archive: r.archive, status: r.status };
     } catch (e) {

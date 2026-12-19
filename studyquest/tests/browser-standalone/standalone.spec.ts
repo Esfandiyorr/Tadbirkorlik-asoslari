@@ -632,3 +632,155 @@ test('03: A va B — boshqa talabaning bahosi, fayli va ma’lumoti ko‘rinmayd
   await bCtx.close();
   expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
 });
+
+/* ───────────── 04: «Zaxiralar» sahifasi ───────────── */
+
+const Z = { login: 'qabul.zaxira', name: 'Sinov Zaxirachi', password: 'z-parol-' + hex() };
+
+test('04: zaxiralar — faqat admin, ishchi zaxira qiladi, yuklab olishda parol va 2FA qayta so‘raladi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const root = path.join(ROOT, 'tests/artifacts/standalone-backups');
+  fs.rmSync(root, { recursive: true, force: true });
+  const backupEnv = {
+    UNISTAY_BACKUP_DIR: path.join(root, 'main'),
+    UNISTAY_BACKUP_COPY_DIR: path.join(root, 'copy'),
+    UNISTAY_BACKUP_PUBLIC_KEY: crypto
+      .generateKeyPairSync('x25519')
+      .publicKey.export({ format: 'der', type: 'spki' })
+      .toString('base64'),
+  };
+  fs.mkdirSync(backupEnv.UNISTAY_BACKUP_DIR, { recursive: true });
+  fs.mkdirSync(backupEnv.UNISTAY_BACKUP_COPY_DIR, { recursive: true });
+
+  // modul sukut bo'yicha yopiq: to'g'ridan-to'g'ri API ham 404
+  extraEnv = {};
+  await stopServer();
+  await startServer();
+  cli(['--login', Z.login, '--name', Z.name, '--role', 'admin'], Z.password);
+  await signInAs(page, Z);
+  await expect(page.locator('aside.sidebar')).toBeVisible();
+  await expect(page.locator('aside.sidebar a[href="#zaxiralar"]')).toHaveCount(0);
+  const closed = await call(page, '/api/backups');
+  expect(closed.status).toBe(404);
+  expect(closed.json.code).toBe('MODULE_DISABLED');
+
+  extraEnv = { UNISTAY_MODULES: '+backups', ...backupEnv };
+  await stopServer();
+  await startServer();
+  const hosts = new Set<string>();
+  page.on('request', (r) => hosts.add(new URL(r.url()).host));
+
+  // talaba: menyuda yo'q, API 403, sahifa manzili ochilmaydi
+  const sCtx = await browser.newContext();
+  const pageS = await sCtx.newPage();
+  await signInAs(pageS, { login: LOGIN, password: PASSWORD });
+  await expect(pageS.locator('aside.sidebar')).toBeVisible();
+  await expect(pageS.locator('aside.sidebar a[href="#zaxiralar"]')).toHaveCount(0);
+  deniedClean(await call(pageS, '/api/backups'));
+  deniedClean(await call(pageS, '/api/backups', 'POST', { action: 'run' }));
+  await pageS.goto('/#zaxiralar');
+  await expect(pageS.locator('[data-backups]')).toHaveCount(0);
+  await sCtx.close();
+
+  // admin 2FA siz: sahifa profilga yo'naltiradi (server qayta ishga tushdi — sahifa ham qayta yuklanadi)
+  await page.goto('/#zaxiralar');
+  await page.reload();
+  await expect(page.locator('aside.sidebar a[href="#zaxiralar"]')).toBeVisible();
+  await expect(page.locator('[data-backups="mfa"]')).toBeVisible();
+  const setup = await call(page, '/api/auth/mfa', 'PUT');
+  const secret = base32Decode(setup.json.secret as string);
+  expect((await call(page, '/api/auth/mfa', 'PATCH', { code: totp(secret) })).status).toBe(200);
+  await page.reload();
+  const view = page.locator('[data-backups]');
+  await expect(view).toHaveAttribute('data-backups', 'stale');
+  await expect(page.locator('[data-card="settings"] li.is-ok').first()).toContainText(
+    /ochiq kalit izi [0-9a-f]{16}/,
+  );
+
+  // «Hozir zaxiralash» → ishchi bajaradi (serverdagi kabi alohida jarayon)
+  await page.getByRole('button', { name: 'Hozir zaxiralash' }).click();
+  await expect(page.locator('[data-card="state"] [role="status"]')).toContainText('navbatga');
+  const worker = spawn(process.execPath, ['scripts/unistay-worker.mjs'], {
+    cwd: ROOT,
+    env: {
+      PATH: process.env.PATH,
+      NODE_ENV: 'production',
+      DATABASE_URL: APP_URL,
+      UNISTAY_FILES_DIR: serverEnv().UNISTAY_FILES_DIR,
+      UNISTAY_WORKER_IDLE_MS: '1000',
+      UNISTAY_BACKUP_TIME: '03:30',
+      ...backupEnv,
+    },
+    detached: true,
+    stdio: 'ignore',
+  });
+  // ishchi ishga tushganda bugungi (o'tib ketgan) kunlik zaxirani ham bajaradi — ikkalasi tugashini kutamiz
+  const manual = page.locator('li[data-run="ok"]', { hasText: 'qo‘lda' });
+  try {
+    await expect
+      .poll(
+        async () => {
+          await page.reload();
+          await expect(view).toBeVisible();
+          return [
+            await view.getAttribute('data-backups'),
+            await manual.count(),
+            await page.getByRole('button', { name: 'Hozir zaxiralash' }).count(),
+          ];
+        },
+        { timeout: 90_000, intervals: [1000, 2000] },
+      )
+      .toEqual(['ok', 1, 1]);
+  } finally {
+    try {
+      process.kill(-worker.pid!, 'SIGTERM');
+    } catch {}
+  }
+  await expect(page.locator('[data-fact="status"]')).toHaveText('to‘liq');
+  await expect(page.locator('[data-fact="sources"]')).toContainText('hisoblar:');
+  const item = page.locator('li[data-archive]').first();
+  await expect(item).toContainText('2-joyda bor');
+  const name = (await item.getAttribute('data-archive'))!;
+  expect(name).toMatch(/^unistay-\d{8}-\d{6}\.usb2$/);
+  const onDisk = fs.readFileSync(path.join(backupEnv.UNISTAY_BACKUP_DIR, name));
+  expect(onDisk.subarray(0, 4).toString()).toBe('USB2');
+  expect(onDisk.includes(Buffer.from(Z.login))).toBe(false); // shifrlangan
+  expect((await (await page.request.get('/api/health')).json()).backup).toBe('ok');
+
+  // yuklab olish: noto'g'ri parol — rad; to'g'ri parol + 2FA kodi — fayl baytma-bayt
+  await item.getByRole('button', { name: 'Yuklab olish' }).click();
+  const confirm = page.locator('form[data-confirm]');
+  await confirm.locator('#bk-password').fill('notogri-parol');
+  await confirm.locator('#bk-code').fill(totp(secret, Date.now() + 30_000));
+  await confirm.getByRole('button', { name: 'Yuklab olish' }).click();
+  await expect(confirm.locator('[role="alert"]')).toContainText('Parol noto‘g‘ri');
+  await confirm.locator('#bk-password').fill(Z.password);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    confirm.getByRole('button', { name: 'Yuklab olish' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe(name);
+  expect(fs.readFileSync((await download.path())!).equals(onDisk)).toBe(true);
+  await expect(confirm).toHaveCount(0);
+
+  const audit = await owner(
+    async (c) =>
+      (
+        await c.query(
+          `select action, target, meta from audit_log where action like 'backup.%' order by id`,
+        )
+      ).rows,
+  );
+  expect(audit.map((a) => a.action)).toEqual([
+    'backup.requested',
+    'backup.download_denied',
+    'backup.download',
+  ]);
+  expect(audit[2]).toMatchObject({ target: name, meta: { size: onDisk.length } });
+  expect(JSON.stringify(audit)).not.toContain(Z.password);
+  expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
+  extraEnv = {};
+});

@@ -596,6 +596,31 @@ async function applyRetention(dir, policy) {
 }
 
 /** @typedef {{ rows: number, sha256: string }} TableDigest */
+/** Tayyor vaqtinchalik faylga yakuniy nom beradi va MAVJUD arxivni hech qachon ustidan yozmaydi: o'sha soniyada
+    boshqa zaxira bo'lgan bo'lsa (masalan, kunlik va «Hozir zaxiralash» ketma-ket), nom keyingi soniyaga suriladi.
+    Qattiq havola (link) mavjud nomga yozmaydi; uni qo'llamaydigan fayl tizimida — tekshirib, keyin rename.
+    @param {string} temp @param {string} outDir @param {number} now @param {boolean} partial */
+export async function placeArchive(temp, outDir, now, partial) {
+  for (let i = 0; i < 120; i++) {
+    const name = archiveName(now + i * 1000, partial);
+    const file = path.join(outDir, name);
+    try {
+      await fsp.link(temp, file);
+      await fsp.rm(temp, { force: true });
+      return { name, file };
+    } catch (e) {
+      const code = /** @type {{ code?: string }} */ (e)?.code;
+      if (code === 'EEXIST') continue;
+      if (code !== 'EPERM' && code !== 'ENOTSUP' && code !== 'EXDEV') throw e;
+      if (fs.existsSync(file)) continue;
+      await fsp.rename(temp, file);
+      return { name, file };
+    }
+  }
+  await fsp.rm(temp, { force: true });
+  throw new Error('Arxiv uchun bo‘sh nom topilmadi');
+}
+
 /** Bitta zaxira. db — pg.Pool yoki pg.Client yaratuvchi; natija: arxiv, manifest, holat. Xatoda Error.
     @param {{ db: any, filesDir?: string, outDir?: string, copyDir?: string, publicKey?: string, keep?: string,
               now?: number, log?: (m: string) => void }} options */
@@ -655,9 +680,7 @@ export async function createBackup({
     release();
   }
   const complete = stats.files.missing.length === 0;
-  const name = archiveName(now, !complete);
-  const file = path.join(outDir, name);
-  await fsp.rename(temp, file);
+  const { name, file } = await placeArchive(temp, outDir, now, !complete);
   const sha256 = m.digest();
   const manifest = {
     format: 'unistay-backup-manifest',

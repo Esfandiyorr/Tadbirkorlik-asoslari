@@ -2,6 +2,7 @@ import 'server-only';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { query } from './db';
+import { backupHealth } from './backups';
 
 /* 🩺 Mustaqil rejim holati (/api/health): baza javob beradimi va barcha migratsiyalar qo'llanganmi.
    Javobda maxfiy narsa yo'q: faqat holat so'zlari va migratsiya raqamlari. Docker healthcheck va
@@ -13,6 +14,8 @@ export type Health = {
   migrations: 'ok' | 'pending' | 'unknown';
   schema?: number;
   expected?: number;
+  /** zaxira holati (tashqi kuzatuv uchun; ilova sog'lig'iga ta'sir qilmaydi): ok | stale | failed | off | unknown */
+  backup?: 'ok' | 'stale' | 'failed' | 'off' | 'unknown';
 };
 
 async function expectedVersion() {
@@ -45,5 +48,6 @@ export async function health(): Promise<Health> {
     migrations,
     ...(schema ? { schema } : {}),
     ...(expected ? { expected } : {}),
+    backup: await backupHealth(),
   };
 }

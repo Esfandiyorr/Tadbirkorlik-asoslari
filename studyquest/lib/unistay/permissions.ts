@@ -23,7 +23,8 @@ export type Resource =
   | 'corrections'
   | 'deletion'
   | 'ranking'
-  | 'audit';
+  | 'audit'
+  | 'backups';
 export type Action = 'read' | 'create' | 'update' | 'delete';
 export type Scope = 'public' | 'own' | 'group' | 'assigned' | 'all';
 type Grants = Partial<Record<Resource, Partial<Record<Action, Scope>>>>;
@@ -58,6 +59,7 @@ export const RESOURCE_TITLES: Record<Resource, string> = {
   deletion: 'Hisobni o‘chirish so‘rovi',
   ranking: 'Reyting',
   audit: 'Audit jurnali',
+  backups: 'Zaxiralar',
 };
 export const ROLE_TITLES: Record<Role, string> = {
   guest: 'Mehmon',
@@ -123,6 +125,8 @@ export const PERMISSIONS: Record<Role, Grants> = {
     deletion: { read: 'all', create: 'own', update: 'all', delete: 'own' },
     ranking: { read: 'all' },
     audit: { read: 'all' },
+    // ko'rish va «hozir zaxiralash»; arxivni yuklab olish — qo'shimcha parol + 2FA kodi va audit
+    backups: { read: 'all', create: 'all' },
   },
 };
 

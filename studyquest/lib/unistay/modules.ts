@@ -212,6 +212,16 @@ export const MODULES: UnistayModule[] = [
     actions: ['backup'],
   },
   {
+    code: 'backups',
+    title:
+      'Zaxiralar: kunlik shifrlangan zaxira holati, tiklash sinovi, yuklab olish (mustaqil rejim)',
+    roles: ['admin'],
+    standalone: 'off',
+    source: 'files',
+    prompt: '04',
+    api: ['/api/backups'],
+  },
+  {
     code: 'arena',
     title: 'Arena: Jonli test va Jamoaviy poyga',
     roles: ['student', 'teacher', 'admin'],

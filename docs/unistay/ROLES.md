@@ -53,6 +53,9 @@ Amallar: `read` — ko‘rish, `create` — yaratish, `update` — o‘zgartiris
 | Hisobni o‘chirish so‘rovi | — | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:all create:own update:all delete:own` |
 | Reyting | — | `read:group` | `read:group` | `read:group` | — | — | — | `read:all` | `read:all` |
 | Audit jurnali | — | — | — | — | — | — | — | — | `read:all` |
+| Zaxiralar | — | — | — | — | — | — | — | — | `read:all create:all` |
+
+Zaxira arxivini yuklab olish uchun administrator parolini va ikki bosqichli kirish kodini qayta kiritadi. Har yuklab olish audit jurnaliga yoziladi (`backup.download`).
 
 ## Hali yo‘q yoki keyingi topshiriqlarda
 
