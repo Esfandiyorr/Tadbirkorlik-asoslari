@@ -240,6 +240,9 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
   - GitHub CI (`d36174f`): `sinovlar` va `standalone` yashil, `standalone` ishiga dizayn PostgreSQL sinovi qo‘shildi. `verify` ikki urinishda ham yiqildi, har safar boshqa sinovda, ikkalasi ham vaqtga sezgir:
     - 1-urinish: `exam.spec.ts:184` — to‘lovlar ro‘yxati yangilanganda chek oynasi yopilib qoladi; 14-dekabrdan beri ma’lum;
     - 2-urinish: `platform.spec.ts:361` — sekin mashinada kirish formasidagi parol maydoni bo‘shab qoladi (ism saqlanadi). Mahalliy to‘liq to‘plamda 3 marta, alohida 5 marta o‘tdi.
+  - GitHub CI (`77b5f45`, administrator sozlamalari): `sinovlar` va `standalone` yashil. `verify`:
+    - 1-urinish: `news.spec.ts:183` va `:230` — sinov «10 daqiqadan keyin» jonli test yaratadi; CI Toshkent vaqti bilan 23:52 da ishladi, o‘yin ertangi kunga o‘tdi va «bugun» yozuvi chiqmadi. Mahalliy o‘tadi;
+    - 2-urinish (Toshkentda yarim tundan keyin): 154 tadan 153 o‘tdi, yana `exam.spec.ts:184`. Yangi ishga tushirilgan serverda `exam.spec.ts` to‘liq 4/4 o‘tdi — u faqat uzun to‘plam ichida, demo holati to‘planganda yiqiladi.
 - Ekran rasmlari (`docs/unistay/screenshots-06/`): «Daftar» kompyuterda (yorug‘ va tungi), planshetda (768), telefonda (390 yorug‘ va tungi, 320), 200% kattalashtirishda; «Dizaynlar» sozlamasi; administrator bloki; taqqoslash uchun asl dizayn.
 - Ochiq qolganlar:
   - talaba bosh sahifa rasmini kutubxonadan o‘zi tanlab qo‘yishi — keyingi qadam;
@@ -248,7 +251,10 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
   - «Dizaynlar» bo‘limida ikkala dizaynning kichik rasmi asl dizaynda ham yuklanadi (bo‘lim faqat obunachi va xodimga ko‘rinadi);
   - muddat tugash taymeri brauzerda alohida sinalmagan;
   - arenadagi eski havola effekti (`components/games.tsx`) qo‘shimcha qayta chizishga sezgir — 09-topshiriqda (Arena) tuzatiladi;
-  - ikki beqaror sinov (`exam.spec.ts:184` — chek oynasi, `platform.spec.ts:361` — kirish formasi) CI’ni qizil qiladi. Sabab — sinov emas, sahifaning o‘zi (ro‘yxat yoki forma qayta chiziladi). Alohida qadamda tuzatish kerak;
+  - beqaror sinovlar CI’ni qizil qiladi, 06 dan oldin ham bo‘lgan:
+    - `exam.spec.ts:184` — chek oynasi: to‘lovlar ro‘yxati qayta chizilganda oyna yopiladi;
+    - `platform.spec.ts:361` — kirish formasi: parol maydoni bo‘shab qoladi.
+    Ikkalasida ham sabab sahifaning o‘zida (ro‘yxat yoki forma qayta chiziladi), sinovda emas. `news.spec.ts:183` va `:230` esa Toshkent vaqti bilan 23:45 dan keyin yiqiladi (sinov soatga bog‘liq). Alohida qadamda tuzatish kerak;
   - `tender-dijkstra` tarmog‘idagi dizayn ishlatilmadi.
 - Ortga qaytarish:
   - darhol: administrator «Matnlar va rasmlar» → «Dizaynlar» → «Yopiq»; yoki `UNISTAY_MODULES=-skins` (Vercel yoki `.env`). Hamma asl dizaynni ko‘radi, talabalar tanlovi o‘chmaydi;
