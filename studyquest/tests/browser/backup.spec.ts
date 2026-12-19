@@ -26,7 +26,9 @@ test('the administrator downloads a full backup and sees how to turn on daily co
   expect(backup.source).toBe('demo');
   expect(Object.keys(backup.firestore)).toContain('users');
   expect(backup.auth).toEqual([]); // demo: kirish tizimi yo'q, lekin qism bor
-  await expect(box.locator('.bo-backup-has li')).toHaveCount(3);
+  await expect(box.locator('.bo-backup-has li')).toHaveCount(4); // 3 qism + «faylga tushmaydi»
+  expect(backup.complete).toBe(true);
+  expect(Object.keys(backup.sources)).toEqual(['rtdb', 'firestore', 'auth', 'files']);
 
   // talaba va mehmon zaxirani ololmaydi
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });

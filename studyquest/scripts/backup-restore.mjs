@@ -8,6 +8,9 @@
        node scripts/backup-restore.mjs zaxira.json.gz [--firestore] [--auth]
    --firestore: Firestore hujjatlarini ham tiklaydi (mavjud hujjatlar o'zgartirilmaydi).
    --auth: kirish tizimi hisoblarini ham tiklaydi (bir xil uid bilan; parolsiz — Google bilan kiriladi).
+   --allow-partial: QISMAN nusxani (biror manba o'qilmagan, complete: false) tiklashga ruxsat. Usiz qisman nusxa
+     tiklanmaydi — oxirgi to'liq nusxani ishlating.
+   Ko'chirish eksportida PIN va parol izlari yo'q: tiklangandan keyin talabalar parolni qayta o'rnatadi.
    Katta baza (rasmlar, PDF bo'laklari) bitta so'rovga sig'maydi — u BACKUP_WRITE_LIMIT baytdan (8 MB)
    oshmaydigan bo'laklarga bo'linib yoziladi. */
 import { readFile } from 'node:fs/promises';
@@ -42,6 +45,25 @@ function pieces(value, path = '') {
 }
 
 const mb = (n) => (n / 1048576).toFixed(1) + ' MB';
+const NAMES = {
+  rtdb: 'Realtime Database',
+  firestore: 'Firestore',
+  auth: 'Kirish tizimi',
+  files: 'Fayllar',
+};
+if (backup.sources) {
+  console.log(backup.complete === false ? 'Holat: QISMAN nusxa' : 'Holat: to‘liq nusxa');
+  for (const [k, v] of Object.entries(backup.sources))
+    console.log(
+      `  ${NAMES[k] || k}: ${v.status}` +
+        (v.reason ? ` (${v.reason})` : '') +
+        (v.count !== undefined ? `, ${v.count} ta` : '') +
+        (v.bytes !== undefined ? `, ${mb(v.bytes)}` : '') +
+        (v.failed?.length ? `, o‘qilmagan: ${v.failed.join(', ')}` : '') +
+        (v.external ? `, tashqi omborda (zaxirada yo‘q): ${v.external} ta` : ''),
+    );
+}
+if (backup.redacted) console.log(`Olib tashlangan maxfiy maydonlar: ${backup.redacted.removed} ta`);
 const docs = Object.values(backup.firestore || {}).reduce((n, d) => n + Object.keys(d).length, 0);
 const writes = backup.rtdb ? pieces(backup.rtdb) : [];
 console.log('Zaxira vaqti:', new Date(backup.at).toISOString(), '· manba:', backup.source);
@@ -60,6 +82,12 @@ console.log(
     : 'Kirish tizimi hisoblari yo‘q' + (backup.authMissing ? ` (${backup.authMissing})` : ''),
 );
 if (checkOnly) process.exit(0);
+if (backup.complete === false && !flags.includes('--allow-partial')) {
+  console.error(
+    'Bu QISMAN nusxa — tiklanmadi. Oxirgi to‘liq nusxani ishlating yoki --allow-partial bering.',
+  );
+  process.exit(3);
+}
 
 const { initializeApp, cert } = await import('firebase-admin/app');
 const app = initializeApp({

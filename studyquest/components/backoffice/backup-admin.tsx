@@ -49,13 +49,14 @@ export function BackupAdmin() {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(href), 10_000);
       const accounts = r.headers.get('X-Backup-Accounts');
+      const partial = (r.headers.get('X-Backup-Partial') || '').split(',').filter(Boolean);
       toast(
-        (r.headers.get('X-Backup-Partial')
+        (partial.length
           ? L(
-              'Yuklandi. Asl baza hozir to‘xtatilgan — faylda Firestore va hisoblar qismi bor.',
-              'Downloaded. The original database is down — the file holds the Firestore and accounts parts.',
-              'Скачано. Основная база сейчас остановлена — в файле части Firestore и аккаунты.',
-            )
+              'Yuklandi, lekin QISMAN — o‘qilmagan qism: ',
+              'Downloaded, but PARTIAL — not read: ',
+              'Скачано, но ЧАСТИЧНО — не прочитано: ',
+            ) + partial.map((k) => sourceName[k] || k).join(', ')
           : L('Zaxira yuklandi', 'Backup downloaded', 'Резервная копия скачана')) +
           (accounts ? ' · ' + L('hisoblar: ', 'accounts: ', 'аккаунтов: ') + accounts : ''),
       );
@@ -66,6 +67,12 @@ export function BackupAdmin() {
     }
   };
 
+  const sourceName: Record<string, string> = {
+    rtdb: L('talabalar bazasi', 'student database', 'база студентов'),
+    firestore: 'Firestore',
+    auth: L('kirish tizimi', 'sign-in', 'вход'),
+    files: L('fayllar', 'files', 'файлы'),
+  };
   const ready = data.config.blob && data.config.key;
   const steps: [boolean, string][] = [
     [
@@ -155,6 +162,13 @@ export function BackupAdmin() {
               'Вход: список тех, кто входит через Google (без паролей)',
             )}
           </li>
+          <li>
+            {L(
+              'Faylga tushmaydi: PIN va parol izlari, tokenlar, bildirishnoma kalitlari. Yangi bazada talabalar parolni qayta o‘rnatadi.',
+              'Not included: PIN and password hashes, tokens, notification keys. Students set a new password on the new database.',
+              'Не попадает в файл: хеши PIN и паролей, токены, ключи уведомлений. В новой базе студенты задают пароль заново.',
+            )}
+          </li>
         </ul>
         <Button disabled={!!loading} onClick={() => download()}>
           <Download size={18} aria-hidden="true" />
@@ -170,9 +184,9 @@ export function BackupAdmin() {
           <>
             <p className="bo-hint">
               {L(
-                `Har kuni tunda (02:40) baza Google’dan tashqarida — Vercel Blob’da shifrlangan holda saqlanadi. Oxirgi ${data.keep} kun turadi.`,
-                `Every night (02:40) the database is saved outside Google — encrypted in Vercel Blob. The last ${data.keep} days are kept.`,
-                `Каждую ночь (02:40) база сохраняется вне Google — в Vercel Blob в зашифрованном виде. Хранятся последние ${data.keep} дней.`,
+                `Har kuni tunda (02:40) baza Google’dan tashqarida — Vercel Blob’da shifrlangan holda saqlanadi. Oxirgi ${data.keep} ta to‘liq nusxa turadi. Biror qism o‘qilmasa nusxa «qisman» bo‘ladi: u alohida saqlanadi (oxirgi ${data.keepPartial} tasi) va to‘liq nusxani o‘chirmaydi.`,
+                `Every night (02:40) the database is saved outside Google — encrypted in Vercel Blob. The last ${data.keep} full copies are kept. If a part cannot be read, the copy is “partial”: it is kept separately (last ${data.keepPartial}) and never removes a full copy.`,
+                `Каждую ночь (02:40) база сохраняется вне Google — в Vercel Blob в зашифрованном виде. Хранятся последние ${data.keep} полных копий. Если часть не прочитана, копия «частичная»: она хранится отдельно (последние ${data.keepPartial}) и не удаляет полную.`,
               )}
             </p>
             <Button
@@ -191,6 +205,12 @@ export function BackupAdmin() {
                 ? L('Saqlanmoqda…', 'Saving…', 'Сохраняем…')
                 : L('Hozir zaxiralash', 'Back up now', 'Сохранить сейчас')}
             </Button>
+            <p className="bo-hint" data-last-full>
+              {data.lastFull
+                ? L('Oxirgi to‘liq nusxa: ', 'Last full copy: ', 'Последняя полная копия: ') +
+                  when(data.lastFull.at)
+                : L('To‘liq nusxa hali yo‘q.', 'No full copy yet.', 'Полной копии пока нет.')}
+            </p>
             {data.error && (
               <p className="bo-hint bo-bad" role="alert">
                 {data.error}
@@ -202,7 +222,10 @@ export function BackupAdmin() {
                   <li key={b.url}>
                     <span>
                       <b>{when(b.at)}</b>
-                      <small>{size(b.size)}</small>
+                      <small>
+                        {size(b.size)}
+                        {!b.complete && ' · ' + L('qisman', 'partial', 'частичная')}
+                      </small>
                     </span>
                     <Button
                       size="sm"
