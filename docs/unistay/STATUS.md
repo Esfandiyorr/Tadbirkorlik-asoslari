@@ -192,7 +192,7 @@ Hammasi mustaqil (UZCLOUD) rejim uchun. Ma’lumotlar sun’iy: `scripts/unistay
   - shundan yangi: unit 14, PostgreSQL integratsiya 15 (PostgreSQL jami 48/48);
   - mustaqil rejim brauzer qabul sinovi (ishlab chiqarish yig‘ilmasi): 4/4 — 02, 03, 04 va yangi 05;
   - demo rejim brauzer to‘plami (yangi ishga tushirilgan server): 151 tadan 147 o‘tdi, 3 tasi faqat Firebase emulyatorida. 1 tasi yiqildi — oldindan ma’lum beqaror sinov `exam.spec.ts:184` (Premium cheki oynasi; 03-topshiriqda va 14-dekabrda ham yiqilgan). U alohida qayta ishga tushirilganda o‘tdi; 05 o‘zgarishlari bu sahifaga tegmaydi.
-- GitHub CI: `standalone` ishiga import integratsiya sinovi qo‘shildi.
+- GitHub CI: `standalone` ishiga import integratsiya sinovi qo‘shildi. `75227b7` da hamma ishlar yashil: `sinovlar`, `standalone`, `verify`.
 - Ochiq qolganlar:
   - haqiqiy Firebase eksporti — RTDB o‘chirilgan. Haqiqiy import — egasining tasdig‘i bilan;
   - Docker buyruqlari haqiqiy serverda tekshirilmagan;
