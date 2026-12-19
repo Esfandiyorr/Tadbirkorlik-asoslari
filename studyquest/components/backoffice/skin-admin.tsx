@@ -11,8 +11,8 @@ import { DEFAULT_SKIN, SKINS, skinName, skinNote } from '@/lib/skins';
    (faqat faol Premium obunachi yoki hamma, Premiumsiz) va o'zi tanlamaganlarga qaysi dizayn ko'rsatilishini hal
    qiladi. Foydalanuvchi baribir boshqasini tanlashi yoki asl dizaynga qaytishi mumkin. Yopilsa — hamma darhol asl
    dizaynda, tanlovlar o'chirilmaydi. Server sozlamasi
-   UNISTAY_MODULES=-skins bo'lsa — bu yerdan ochib bo'lmaydi. Dizayn rasmlari «Rasmlar va stikerlar»da yoki
-   «Ko'rib chiqish» + «Tahrirlashni boshlash» bilan sahifaning o'zida almashtiriladi. */
+   UNISTAY_MODULES=-skins bo'lsa — bu yerdan ochib bo'lmaydi. Dizayn rasmlari — «Rasmlar kutubxonasi»da
+   (illustration-admin.tsx) yoki «Ko'rib chiqish» + «Tahrirlashni boshlash» bilan sahifaning o'zida. */
 export function SkinAdmin() {
   const { request, toast, lang } = useApp();
   const L = useL();
@@ -204,9 +204,9 @@ export function SkinAdmin() {
       </div>
       <p className="bo-hint">
         {L(
-          '«Daftar» rasmlarini almashtirish: pastdagi «Rasmlar va stikerlar»da «Dizayn: Daftar» guruhidan tanlang yoki «Ko‘rib chiqish»ni bosib, «Tahrirlashni boshlash» bilan sahifaning o‘zida rasm ustiga bosing. Asl dizayn rasmlari o‘zgarmaydi.',
-          'To change Notebook pictures, pick them in “Pictures and stickers” under “Design: Notebook”, or press “Preview” and then “Start editing” and click a picture on the page. Original design pictures stay the same.',
-          'Картинки «Тетради» меняются в «Картинки и стикеры» (группа «Дизайн: Тетрадь») или через «Просмотр» и «Начать правку» прямо на странице. Картинки исходного дизайна не меняются.',
+          '«Daftar» rasmlari pastdagi «Rasmlar kutubxonasi»da boshqariladi. «Ko‘rib chiqish»ni bosib, «Tahrirlashni boshlash» bilan sahifaning o‘zida rasm ustiga bosib ham almashtirish mumkin — u ham kutubxonaga yangi versiya bo‘lib yoziladi. Asl dizayn rasmlari o‘zgarmaydi.',
+          'Notebook pictures are managed in the “Picture library” below. You can also press “Preview”, then “Start editing” and click a picture on the page — it is saved to the library as a new version. Original design pictures stay the same.',
+          'Картинки «Тетради» управляются в «Библиотеке картинок» ниже. Можно и через «Просмотр» → «Начать правку», нажав на картинку на странице — она сохранится в библиотеку новой версией. Картинки исходного дизайна не меняются.',
         )}
       </p>
     </section>

@@ -12,6 +12,7 @@ import {
 import { useL } from './common';
 import { SiteImages, type ImageSection } from './site-images';
 import { SkinAdmin } from './skin-admin';
+import { IllustrationAdmin } from './illustration-admin';
 
 /* ✏️ Sayt boshqaruvi → Matnlar va rasmlar: tahrirlash rejimini yoqish, o'zgartirilgan yozuv va rasmlar ro'yxati,
    qo'lda almashtirish (bosib bo'lmaydigan yozuvlar uchun) va asl holiga qaytarish. */
@@ -144,6 +145,7 @@ export function ContentAdmin({ openSection }: { openSection: (section: ImageSect
         </p>
       </div>
       <SkinAdmin />
+      <IllustrationAdmin />
       <SiteImages openSection={openSection} />
       {error && <p className="error-state">{error}</p>}
       {!view && !error && <div className="skeleton h-64" />}

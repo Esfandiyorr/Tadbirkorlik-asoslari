@@ -47,6 +47,7 @@ import {
   type ReadProgress,
 } from '@/lib/library';
 import type { Lang } from '@/lib/types';
+import { Emo, EmoText } from './emo';
 
 /* 📚 Kutubxona: kitob, qo'llanma, maqola, video, qonun va namunalar.
    · 📖 Saytga yuklangan kitoblar (PDF) sayt ichida o'qiladi (components/book-reader.tsx) — qayerda to'xtagani,
@@ -276,7 +277,7 @@ export function Library({ sub = '' }: { sub?: string }) {
         aria-label={L('Kutubxona menyusi', 'Library menu', 'Меню библиотеки')}
       >
         <h1 className="lib-brand">
-          📚 <span>{L('Kutubxona', 'Library', 'Библиотека')}</span>
+          <Emo e="📚" /> <span>{L('Kutubxona', 'Library', 'Библиотека')}</span>
         </h1>
         <p className="lib-side-h">{L('Menyu', 'Menu', 'Меню')}</p>
         <nav className="lib-side-list">
@@ -304,7 +305,7 @@ export function Library({ sub = '' }: { sub?: string }) {
               {LIBRARY_KINDS.filter((k) => counts[k]).map((k) => (
                 <button key={k} className={kind === k ? 'is-on on' : ''} onClick={() => setKind(k)}>
                   <span>
-                    {LIBRARY_KIND[k].icon} {tr(lang, ...LIBRARY_KIND[k].name)}
+                    <Emo e={LIBRARY_KIND[k].icon} /> {tr(lang, ...LIBRARY_KIND[k].name)}
                   </span>{' '}
                   <em>{counts[k]}</em>
                 </button>
@@ -545,7 +546,7 @@ export function Library({ sub = '' }: { sub?: string }) {
                       {x.h}
                     </button>
                     <span className="lib-meta">
-                      {k.icon} {tr(lang, ...k.name)}
+                      <Emo e={k.icon} /> {tr(lang, ...k.name)}
                       {x.a && ' · ' + x.a}
                     </span>
                     {x.t && <span className="lib-text">{x.t}</span>}
@@ -791,13 +792,17 @@ function Spotlight({
       </button>
       <div className="lib-spot-body" aria-live="polite">
         <span className="lib-spot-eyebrow">
-          {chosen
-            ? '🎲 ' + L('Siz uchun tanlandi', 'Picked for you', 'Выбрано для вас')
-            : '📅 ' + L('Kun kitobi', 'Book of the day', 'Книга дня')}
+          <EmoText
+            text={
+              chosen
+                ? '🎲 ' + L('Siz uchun tanlandi', 'Picked for you', 'Выбрано для вас')
+                : '📅 ' + L('Kun kitobi', 'Book of the day', 'Книга дня')
+            }
+          />
         </span>
         <h2 id="lib-spot-h">{x.h}</h2>
         <p className="lib-spot-meta">
-          {k.icon} {tr(lang, ...k.name)}
+          <Emo e={k.icon} /> {tr(lang, ...k.name)}
           {x.a && ' · ' + x.a}
           {!!x.readers &&
             ' · ' + L(`${x.readers} kishi o‘qigan`, `${x.readers} readers`, `читали: ${x.readers}`)}
@@ -899,7 +904,9 @@ function ReadingStats({
   if (!books.length)
     return (
       <section className="lib-stats is-empty">
-        <span aria-hidden="true">📖</span>
+        <span aria-hidden="true">
+          <Emo e="📖" />
+        </span>
         <p>
           {L(
             'Kitobni sayt ichida o‘qishni boshlang — o‘qish vaqtingiz, sahifalaringiz va ketma-ket kunlaringiz shu yerda chiqadi.',
@@ -933,7 +940,9 @@ function ReadingStats({
   ];
   return (
     <section className="lib-stats has-goal" aria-labelledby="lib-stats-h">
-      <h2 id="lib-stats-h">📊 {L('Mening o‘qishim', 'My reading', 'Моё чтение')}</h2>
+      <h2 id="lib-stats-h">
+        <Emo e="📊" /> {L('Mening o‘qishim', 'My reading', 'Моё чтение')}
+      </h2>
       <figure className={'lib-goal' + (share >= 1 ? ' is-done' : '')}>
         <svg viewBox="0 0 84 84" aria-hidden="true">
           <circle cx="42" cy="42" r="34" className="lib-goal-track" />

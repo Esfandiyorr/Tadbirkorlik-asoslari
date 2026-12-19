@@ -4,6 +4,7 @@ import { Check, Eye, Palette, RotateCcw, X } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { useSkin } from './skin';
+import { HomeArtSettings } from './home-art';
 import { tr } from '@/lib/points';
 import { DEFAULT_SKIN, skinName, skinNote, skinOf } from '@/lib/skins';
 
@@ -12,7 +13,7 @@ import { DEFAULT_SKIN, skinName, skinNote, skinOf } from '@/lib/skins';
    «Ko'rib chiqish» — faqat shu oynada (hech narsa yozilmaydi), «Bekor qilish» — hech narsa yozmaydi,
    «Qo'llash» — server muvaffaqiyatli javob bergandan keyingina saqlanadi, «Asl dizaynga qaytish» — har doim mumkin.
    Obunasizlarga bu bo'lim (reklama yoki qulflangan karta ham) ko'rinmaydi. Xodim rasmlarni tekshirish uchun
-   faqat ko'rib chiqadi. */
+   faqat ko'rib chiqadi. Daftar qo'llangan bo'lsa — shu yerda «Bosh sahifa rasmi» ham (components/home-art.tsx). */
 
 export function SkinSettings({ page = false }: { page?: boolean }) {
   const { lang, toast } = useApp();
@@ -140,6 +141,7 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
           </Button>
         )}
       </div>
+      <HomeArtSettings />
     </section>
   );
 }

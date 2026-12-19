@@ -1,4 +1,5 @@
 import 'server-only';
+import { builtinOverrides, type StoredIllustration } from '../illustrations';
 import { editableSiteText } from '../site-visuals';
 import { z } from 'zod';
 import type { Actor } from '../types';
@@ -204,9 +205,10 @@ export const imagePath = z
 
 /** Saytga beriladigan (ochiq) ko'rinish: {asl matn: yangi}, {asl rasm: yangi manzil}. */
 export async function siteContent() {
-  const [texts, images] = await Promise.all([
+  const [texts, images, illus] = await Promise.all([
     siteGet<Record<string, TextEntry>>('texts'),
     siteGet<Record<string, ImageEntry>>('images'),
+    siteGet<Record<string, StoredIllustration | null>>('illus/items'),
   ]);
   let rev = 0;
   const t: Record<string, string> = {},
@@ -221,6 +223,9 @@ export async function siteContent() {
       i[x.o] = imageUrl(key, x.v);
       rev = Math.max(rev, +x.at || 0);
     }
+  // dizayn rasmlari kutubxonasida almashtirilgan tayyor rasmlar (tahrirlash rejimi shu manzilni ko'rsatadi)
+  Object.assign(i, builtinOverrides(illus));
+  for (const x of Object.values(illus || {})) rev = Math.max(rev, Number(x?.updatedAt) || 0);
   return { texts: t, images: i, rev };
 }
 /** Administrator ro'yxati: kim, qachon o'zgartirgan. */
@@ -261,7 +266,9 @@ export async function manageSiteText(a: Actor, raw: unknown, now = Date.now()) {
   administrator(a);
   const p = textInput.parse(raw);
   if (p.op === 'removeImage') {
-    await siteUpdate(siteImageRemoval(p.o));
+    // dizaynning tayyor rasmi — kutubxonada asl faylga qaytadi (versiyalar saqlanadi)
+    const { restoreBuiltinByPath } = await import('./illustrations');
+    if (!(await restoreBuiltinByPath(a, p.o, now))) await siteUpdate(siteImageRemoval(p.o));
     return siteContent();
   }
   check(

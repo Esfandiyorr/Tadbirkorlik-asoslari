@@ -8,6 +8,7 @@ import { AccessChip, PointsBreakdown, PointsRing } from './points-ui';
 import { usePaidLocked } from './course-gate';
 import { accessOf, dueText, num, topicPoints, tr } from '@/lib/points';
 import type { Course, Data, Lesson, Module } from '@/lib/types';
+import { EmoText } from './emo';
 
 type Status = 'all' | 'started' | 'read' | 'locked';
 export function CourseLessons({
@@ -103,7 +104,7 @@ export function CourseLessons({
           aria-disabled={locked && !paidLock && !l.draft}
         >
           <div className="mini-cover is-titled">
-            <TopicArt id={l.id} number={number} />
+            <TopicArt id={l.id} course={l.courseId} number={number} />
             {/* mavzu raqami va nomi rasmning o'zida (kattaroq muqova) */}
             <div className="mini-cover-caption">
               <span className="mini-cover-kicker">
@@ -145,17 +146,19 @@ export function CourseLessons({
             </p>
           )}
           <span className="lesson-link">
-            {l.draft
-              ? tr(lang, 'Tayyorlanmoqda', 'In preparation', 'Готовится')
-              : paidLock
-                ? '💳 ' + tr(lang, 'Pullik kurs', 'Paid course', 'Платный курс')
-                : locked
-                  ? tr(lang, 'Hali ochilmagan', 'Not open yet', 'Пока закрыто')
-                  : access?.state === 'score' && access.due
-                    ? '⏳ ' + dueText(access.due, lang).date
-                    : state(l) === 'started'
-                      ? tr(lang, 'Davom etish', 'Continue', 'Продолжить')
-                      : tr(lang, 'Boshlash', 'Start', 'Начать')}
+            {l.draft ? (
+              tr(lang, 'Tayyorlanmoqda', 'In preparation', 'Готовится')
+            ) : paidLock ? (
+              <EmoText text={'💳 ' + tr(lang, 'Pullik kurs', 'Paid course', 'Платный курс')} />
+            ) : locked ? (
+              tr(lang, 'Hali ochilmagan', 'Not open yet', 'Пока закрыто')
+            ) : access?.state === 'score' && access.due ? (
+              <EmoText text={'⏳ ' + dueText(access.due, lang).date} />
+            ) : state(l) === 'started' ? (
+              tr(lang, 'Davom etish', 'Continue', 'Продолжить')
+            ) : (
+              tr(lang, 'Boshlash', 'Start', 'Начать')
+            )}
             <ChevronRight size={15} />
           </span>
         </button>

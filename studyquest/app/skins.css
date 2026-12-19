@@ -386,37 +386,71 @@
 }
 .dh-pic {
   grid-area: pic;
+  position: relative;
   margin: 0;
   align-self: center;
   min-width: 0;
 }
-.dh-pic-button {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
+/* 🖼 Bosh sahifa rasmi (components/home-art.tsx): bosib turish → sal kichrayadi → barmoqqa ergashadi → almashadi.
+   touch-action: pan-y pinch-zoom — sahifani aylantirish va ekranni kattalashtirish brauzerda qoladi. */
+.dh-pic-stage {
+  --hs-x: 0px;
+  position: relative;
   border-radius: 20px;
-  background: none;
-  cursor: pointer;
-  touch-action: pan-y;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
 }
-.dh-pic img {
+.dh-pic-stage img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 1140 / 740;
   object-fit: contain;
   pointer-events: none;
+  -webkit-touch-callout: none;
+  translate: var(--hs-x) 0;
+  scale: 1;
+  transition:
+    scale 150ms ease-out,
+    translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 220ms ease-out;
 }
-.dh-pic-nav {
+.dh-pic-stage.hs-armed {
+  cursor: grabbing;
+}
+.dh-pic-stage.hs-armed img {
+  scale: 0.97;
+  transition: scale 150ms ease-out;
+}
+.dh-pic-stage.hs-out img {
+  translate: 110% 0;
+  scale: 0.97;
+  opacity: 0;
+  transition:
+    translate 130ms ease-in,
+    opacity 130ms ease-in;
+}
+.dh-pic-stage.hs-in img {
+  animation: dh-pic-in 170ms ease-out both;
+}
+@keyframes dh-pic-in {
+  from {
+    translate: -8% 0;
+    opacity: 0;
+  }
+}
+.dh-pic-tools {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 10px;
   margin-top: 6px;
 }
-.dh-pic-nav button {
+.dh-pic-tool {
   display: grid;
   place-items: center;
   width: 44px;
@@ -426,6 +460,16 @@
   background: var(--d-card);
   color: var(--d-title);
   cursor: pointer;
+  transition:
+    translate 160ms ease-out,
+    border-color 160ms ease-out;
+}
+.dh-pic-tool:hover {
+  translate: 0 -1px;
+  border-color: var(--d-pen);
+}
+.dh-pic-tool:active {
+  translate: 0 1px;
 }
 .dh-pic-dots {
   display: inline-flex;
@@ -436,9 +480,147 @@
   height: 8px;
   border-radius: 50%;
   background: var(--d-line);
+  transition: background-color 200ms ease-out;
 }
 .dh-pic-dots i.on {
   background: var(--d-pen);
+}
+/* birinchi marta: «Rasmni bosib turib o'ngga suring» — rasm ustida, chap pastda, asosiy matnni yopmaydi */
+.dh-hint {
+  position: absolute;
+  left: 6px;
+  bottom: 58px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(300px, calc(100% - 12px));
+  padding: 6px 6px 6px 10px;
+  border: 1.5px dashed var(--d-pen);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--d-card) 94%, transparent);
+  color: var(--d-date);
+  font-family: var(--d-font-hand);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.15;
+  animation: dh-hint-in 200ms ease-out both;
+}
+.dh-hint-arrow {
+  flex: none;
+  width: 56px;
+  height: 24px;
+  fill: none;
+  stroke: var(--d-pen);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 120;
+  stroke-dashoffset: 0;
+  animation: dh-hint-draw 700ms 150ms ease-out both;
+}
+.dh-hint-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--d-title);
+  cursor: pointer;
+}
+.dh-hint-close:hover {
+  background: var(--d-soft);
+}
+@keyframes dh-hint-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes dh-hint-draw {
+  from {
+    stroke-dashoffset: 120;
+  }
+}
+/* rasm tanlash oynasi */
+.dh-dialog {
+  margin: auto;
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 40px);
+  padding: 16px;
+  border: 1px solid var(--d-line);
+  border-radius: 18px;
+  background: var(--d-card);
+  color: var(--d-text);
+}
+.dh-dialog::backdrop {
+  background: rgb(30 32 28 / 0.42);
+}
+.dh-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dh-dialog h2 {
+  margin: 0;
+  font-family: var(--d-font-title);
+  font-weight: 400;
+  font-size: 26px;
+  color: var(--d-title);
+}
+.hero-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.hero-option {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--d-line, var(--border));
+  border-radius: 14px;
+  background: var(--d-page, var(--surface));
+  color: var(--d-title, var(--text));
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease-out,
+    translate 160ms ease-out;
+}
+.hero-option:hover {
+  translate: 0 -1px;
+}
+.hero-option.on {
+  border-color: var(--d-pen, #7c3aed);
+}
+.hero-option img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 160 / 104;
+  object-fit: contain;
+}
+.hero-option span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+}
+.home-art-settings {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--d-line, var(--border));
+}
+.home-art-settings h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
 }
 .dh-grid {
   display: grid;
@@ -679,7 +861,7 @@ button.dh-task:hover .dh-task-text b {
     width: min(100%, 360px);
     margin-inline: auto;
   }
-  .dh-pic img {
+  .dh-pic-stage img {
     max-height: 190px;
   }
   .dh-stats {
@@ -934,4 +1116,520 @@ button.dh-task:hover .dh-task-text b {
 [data-skin='daftar'] .premium-side-btn {
   background: var(--d-button) !important;
   color: var(--d-button-text) !important;
+}
+
+/* bo'lim rasmi (kutubxonadan) aylana ichida */
+.dh-link-img,
+.dh-link-img picture {
+  display: contents;
+}
+.dh-pic-stage:focus-visible {
+  outline: 3px solid var(--d-pen);
+  outline-offset: 3px;
+}
+@media (hover: none) {
+  .dh-pic-stage {
+    cursor: auto;
+  }
+}
+/* harakatni kamaytirish: almashish darhol, ko'rsatma chizilmaydi */
+@media (prefers-reduced-motion: reduce) {
+  .dh-pic-stage img,
+  .dh-pic-stage.hs-armed img,
+  .dh-pic-stage.hs-out img,
+  .dh-pic-tool,
+  .hero-option {
+    transition: none;
+  }
+  .dh-pic-stage.hs-armed img {
+    scale: 1;
+  }
+  .dh-pic-stage.hs-in img,
+  .dh-hint,
+  .dh-hint-arrow {
+    animation: none;
+  }
+}
+
+/* 🖼 Sayt boshqaruvi → Dizaynlar → Rasmlar kutubxonasi (components/backoffice/illustration-admin.tsx) */
+.ill-admin:focus {
+  outline: none;
+}
+.ill-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 12px 0;
+}
+.ill-bar > label,
+.ill-default,
+.ill-upload > label:not(.bo-check):not(.ill-file),
+.ill-crop > label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ill-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ill-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ill-tabs button.on {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+.ill-default {
+  max-width: 460px;
+  margin-bottom: 12px;
+}
+.ill-default small {
+  font-weight: 400;
+}
+.ill-list,
+.ill-log {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ill-item {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.ill-item > img {
+  width: 96px;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+.ill-item.is-hidden > img,
+.ill-item.is-archived > img {
+  opacity: 0.55;
+}
+.ill-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.ill-name {
+  width: 100%;
+  max-width: 420px;
+}
+.ill-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.ill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ill-badge.is-active {
+  border-color: #1f9d55;
+  color: #15803d;
+}
+.ill-badge.is-hidden {
+  border-color: #b7791f;
+  color: #92400e;
+}
+.ill-badge.is-archived {
+  color: var(--muted);
+}
+.ill-badge.is-default {
+  border-color: var(--violet);
+  color: var(--violet);
+}
+.ill-date {
+  color: var(--muted);
+  font-size: 12px;
+}
+.ill-usage {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ill-actions button {
+  min-height: 36px;
+}
+.ill-log li {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.ill-log time {
+  color: var(--muted);
+}
+.ill-danger,
+.ill-danger:hover {
+  border-color: #b42318;
+  background: #b42318;
+  color: #fff;
+}
+.ill-dialog {
+  margin: auto;
+  width: min(520px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+}
+.ill-dialog.is-wide {
+  width: min(900px, calc(100vw - 24px));
+}
+.ill-dialog::backdrop {
+  background: rgb(15 15 30 / 0.45);
+}
+.ill-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ill-dialog h4 {
+  margin: 0;
+  font-size: 18px;
+}
+.ill-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.ill-close:hover {
+  background: var(--surface-soft);
+}
+.ill-try {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: start;
+}
+.ill-frame {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ill-frame.is-desktop {
+  flex: 1 1 480px;
+  max-width: 540px;
+}
+.ill-frame.is-phone {
+  flex: 0 1 280px;
+}
+.ill-frame-page {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--d-page, var(--surface-soft));
+}
+.ill-frame.is-desktop.is-hero .ill-frame-page {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+}
+.ill-frame.is-phone .ill-frame-page {
+  border-width: 6px;
+  border-radius: 26px;
+}
+.ill-frame-text {
+  display: grid;
+  gap: 8px;
+}
+.ill-frame-text i {
+  display: block;
+  height: 10px;
+  border-radius: 6px;
+  background: var(--border);
+}
+.ill-frame-text i:first-child {
+  width: 70%;
+  height: 16px;
+}
+.ill-frame-text i:last-child {
+  width: 45%;
+}
+.ill-frame-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  object-fit: contain;
+}
+.ill-frame.is-section .ill-frame-pic,
+.ill-frame.is-cover .ill-frame-pic {
+  max-width: 240px;
+}
+.ill-upload {
+  display: grid;
+  gap: 12px;
+}
+.ill-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ill-file:focus-within {
+  border-color: var(--violet);
+}
+.ill-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ill-upload-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+.ill-crop {
+  display: grid;
+  gap: 8px;
+}
+.ill-crop-box {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  user-select: none;
+}
+.ill-crop-box img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  pointer-events: none;
+}
+.ill-crop-frame {
+  position: absolute;
+  border: 2px solid #fff;
+  outline: 2px solid var(--violet);
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.45);
+  cursor: move;
+  touch-action: none;
+}
+.ill-crop-frame:focus-visible {
+  outline-width: 4px;
+}
+.ill-crop-box {
+  overflow: hidden;
+}
+@media (max-width: 560px) {
+  .ill-item {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .ill-item > img {
+    width: 64px;
+  }
+  .ill-frame.is-desktop.is-hero .ill-frame-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ✨ 07: Daftar mikro-animatsiyalari — qisqa (150–220 ms), bir martalik; doimiy harakat, konfetti va ovoz yo'q.
+   «Harakatni kamaytirish» yoqilgan bo'lsa — hech biri ishlamaydi; yengil rejimda (:root[data-lite], kuchsiz
+   qurilma) ham o'chadi. Asl dizayndagi bezak animatsiyalari Daftar'da to'xtatiladi (yuklanish belgilari qoladi). */
+:root[data-skin='daftar']
+  :is(
+    .edu-hero-collage i,
+    .course-hero-art::after,
+    .course-hero-glow,
+    .course-hero-logo,
+    .topic-art-emoji,
+    .course-hero-emoji,
+    .soft-empty > span,
+    .badge-icons > div.earned span,
+    .study-tip > span,
+    .badge-card.earned .badge-medallion::after,
+    .badge-card.earned .badge-emoji,
+    .arena-feature-art i,
+    .bg-menu-art span,
+    .news-box,
+    .news-box::before,
+    .news-pop-live-ic,
+    .svc-hero-art span,
+    .svc-soon-rocket,
+    .welcome-hero,
+    .welcome-hero::after,
+    .nav-badge,
+    .oops-art,
+    .wave
+  ),
+:root[data-lite]
+  :is(
+    .edu-hero-collage i,
+    .course-hero-art::after,
+    .course-hero-glow,
+    .course-hero-logo,
+    .topic-art-emoji,
+    .course-hero-emoji,
+    .soft-empty > span,
+    .badge-icons > div.earned span,
+    .study-tip > span,
+    .badge-card.earned .badge-medallion::after,
+    .badge-card.earned .badge-emoji,
+    .arena-feature-art i,
+    .bg-menu-art span,
+    .news-box,
+    .news-box::before,
+    .news-pop-live-ic,
+    .svc-hero-art span,
+    .svc-soon-rocket,
+    .welcome-hero,
+    .welcome-hero::after,
+    .nav-badge,
+    .oops-art,
+    .wave,
+    .home-banner::before,
+    .home-banner::after,
+    .guest-hero::before,
+    .guest-hero::after
+  ) {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* bosh sahifa: salom, matn va tugmalar; rasm bir marta kiradi; ko'rsatkichlar keyin */
+  :root[data-skin='daftar']:not([data-lite])
+    .dh-enter
+    :is(.dh-date, .dh-hello, .dh-lead, .dh-actions) {
+    animation: d-rise 200ms ease-out backwards;
+  }
+  :root[data-skin='daftar']:not([data-lite]) .dh-enter .dh-hello {
+    animation-delay: 40ms;
+  }
+  :root[data-skin='daftar']:not([data-lite]) .dh-enter .dh-lead {
+    animation-delay: 80ms;
+  }
+  :root[data-skin='daftar']:not([data-lite]) .dh-enter .dh-actions {
+    animation-delay: 120ms;
+  }
+  :root[data-skin='daftar']:not([data-lite]) .dh-enter .dh-pic {
+    animation: d-fade 220ms ease-out 60ms backwards;
+  }
+  :root[data-skin='daftar']:not([data-lite]) .dh-enter .dh-stat dd {
+    animation: d-rise 200ms ease-out 160ms backwards;
+  }
+  /* bildirishnoma belgisi paydo bo'lganda bir marta */
+  :root[data-skin='daftar']:not([data-lite]) .notification-dot {
+    animation: d-pop 180ms ease-out;
+  }
+  /* tugmalar va kartalar: sichqoncha ustida sal ko'tariladi, bosilganda pasayadi */
+  :root[data-skin='daftar'] :is(.dh-primary, .dh-link-card, .dh-task) {
+    transition:
+      translate 160ms ease-out,
+      box-shadow 160ms ease-out,
+      border-color 160ms ease-out;
+  }
+  :root[data-skin='daftar'] :is(.dh-primary, .dh-link-card):hover {
+    translate: 0 -2px;
+  }
+  :root[data-skin='daftar'] :is(.dh-primary, .dh-link-card):active {
+    translate: 0 1px;
+  }
+  /* ball va o'qish chiziqlari silliq to'ladi */
+  :root[data-skin='daftar'] :is(.pb-bar i, .points-ring svg circle:last-child) {
+    transition:
+      width 220ms ease-out,
+      stroke-dashoffset 220ms ease-out;
+  }
+  /* slayd almashganda (sayt ichidagi matnli slaydlar) */
+  :root[data-skin='daftar']:not([data-lite]) .slide-content {
+    animation: d-fade 180ms ease-out;
+  }
+  /* yutuq kartasi, sertifikat va xabarcha — bir marta, sakrashsiz */
+  :root[data-skin='daftar']:not([data-lite]) .badge-card.earned {
+    animation: d-rise 200ms ease-out backwards;
+  }
+  :root[data-skin='daftar']:not([data-lite]) .cert {
+    animation: d-fade 220ms ease-out;
+  }
+  :root[data-skin='daftar'] .toast {
+    animation: d-toast 200ms ease-out;
+  }
+  :root[data-skin='daftar'] .modal-backdrop {
+    animation: d-fade 160ms ease-out;
+  }
+}
+@keyframes d-rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes d-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes d-pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+@keyframes d-toast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
 }

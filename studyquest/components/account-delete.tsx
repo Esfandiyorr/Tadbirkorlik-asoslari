@@ -4,6 +4,7 @@ import { Trash2 } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { dueText, tr } from '@/lib/points';
+import { Emo } from './emo';
 
 /* 🗑 Profil → «Hisobni o'chirish» (Google Play talabi: hisob ochish mumkin bo'lgan ilovada uni o'chirishni ilova
    ichidan so'rash imkoni bo'lishi shart). So'rov administratorga boradi; u tasdiqlaguncha hisob ishlayveradi va
@@ -64,7 +65,9 @@ export function AccountDelete() {
   }
   return (
     <section className="panel profile-card account-delete">
-      <h2>🗑 {L('Hisobni o‘chirish', 'Delete account', 'Удалить аккаунт')}</h2>
+      <h2>
+        <Emo e="🗑" /> {L('Hisobni o‘chirish', 'Delete account', 'Удалить аккаунт')}
+      </h2>
       {pending ? (
         <>
           <p className="account-delete-pending" role="status">

@@ -526,7 +526,7 @@ function OriginalLessonView({ id }: { id: string }) {
               }}
             />
           ) : (
-            <div className="slide-content">
+            <div className="slide-content" key={index}>
               <span className="slide-number">
                 {index + 1} / {lesson.slideCount}
               </span>

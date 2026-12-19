@@ -15,6 +15,7 @@ import {
   type EduItem,
   type EduTag,
 } from '@/lib/edu/catalog';
+import { Emo } from '../emo';
 
 /* 🎮 «O'yin maydoni» bosh sahifasi (EduMetod katalogi): katta banner, rangli bo'lim plitkalari, xizmatlar to'ri
    (tablar, qidiruv, bo'lim filtri, «Ko'proq ko'rsatish»). Katalog — kod ichidagi ro'yxat + administrator
@@ -130,7 +131,7 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
           </p>
           <div className="edu-hero-actions">
             <button type="button" className="edu-pill" onClick={() => navigate('arena/jonli')}>
-              ⚡ {L('Jonli test tuzish', 'Create a live quiz', 'Создать живой тест')}
+              <Emo e="⚡" /> {L('Jonli test tuzish', 'Create a live quiz', 'Создать живой тест')}
               <ArrowRight size={16} />
             </button>
             <form className="edu-pin" onSubmit={join}>
@@ -168,7 +169,12 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
           </ul>
         </div>
         <div className="edu-hero-art" aria-hidden="true">
-          <SiteVisual className="edu-hero-img" imageKey={EDU_IMAGE('hero')} icon="🎮">
+          <SiteVisual
+            className="edu-hero-img"
+            imageKey={EDU_IMAGE('hero')}
+            icon="🎮"
+            section="arena"
+          >
             <span className="edu-hero-collage">
               <i className="b1">🎮</i>
               <i className="b2">🧩</i>
@@ -344,7 +350,7 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
       <section className="edu-foot">
         <div>
           <b>
-            💬{' '}
+            <Emo e="💬" />{' '}
             {L(
               'Sizga yana qanday xizmat kerak?',
               'What else would help you?',

@@ -48,6 +48,7 @@ import { isPlayApp } from '@/lib/play-app';
 import { accessOf, courseTotals, dueText, durationText, num, topicPoints, tr } from '@/lib/points';
 import type { Course, Data, Lang, Lesson } from '@/lib/types';
 import type { Feature } from '@/lib/student-limits';
+import { Emo } from './emo';
 
 export const navigate = (view: string) => {
   location.hash = view;
@@ -354,7 +355,7 @@ function LearnerHome() {
                       due = a?.due ? dueText(a.due, lang) : null;
                     return (
                       <button key={l.id} className="due-item panel" onClick={() => open(l)}>
-                        <TopicArt id={l.id} compact />
+                        <TopicArt id={l.id} course={l.courseId} compact />
                         <span className="due-item-body">
                           <b>
                             {l.order + 1}. {l.title}
@@ -673,7 +674,7 @@ function GuestHome() {
               className="guest-topic panel"
               onClick={() => navigate('course/' + l.courseId)}
             >
-              <TopicArt id={l.id} compact />
+              <TopicArt id={l.id} course={l.courseId} compact />
               <span>
                 <small>
                   {l.order + 1}-{tr(lang, 'mavzu', 'topic', 'тема')}
@@ -702,7 +703,7 @@ function CourseChip({ course }: { course: Course }) {
     </span>
   ) : (
     <span className="course-paid-chip">
-      💳 {tr(lang, 'Pullik kurs', 'Paid course', 'Платный курс')}
+      <Emo e="💳" /> {tr(lang, 'Pullik kurs', 'Paid course', 'Платный курс')}
     </span>
   );
 }

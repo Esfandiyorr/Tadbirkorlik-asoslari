@@ -1,0 +1,241 @@
+/* 🖋 AVTOMATIK: node scripts/daftar-icons.mjs (lib/daftar-icons.ts). Faqat Daftar dizaynida: emoji o'rniga
+   bir xil chiziqli ikonka (CSS niqobi, rang — matn rangi). Asl dizaynga ta'sir qilmaydi, fayllar faqat
+   Daftar ko'rsatilganda yuklanadi. */
+:root[data-skin='daftar'] .emo[data-icon] {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: -0.14em;
+  line-height: 1;
+  text-indent: 200%;
+  white-space: nowrap;
+  background: currentColor;
+  -webkit-mask: var(--emo) center / contain no-repeat;
+  mask: var(--emo) center / contain no-repeat;
+}
+:root[data-skin='daftar'] .emo[data-icon='banknote'] {
+  --emo: url('/skins/daftar/icons/banknote.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='bell'] {
+  --emo: url('/skins/daftar/icons/bell.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='book'] {
+  --emo: url('/skins/daftar/icons/book.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='book-open'] {
+  --emo: url('/skins/daftar/icons/book-open.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='brain'] {
+  --emo: url('/skins/daftar/icons/brain.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='briefcase'] {
+  --emo: url('/skins/daftar/icons/briefcase.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='briefcase-business'] {
+  --emo: url('/skins/daftar/icons/briefcase-business.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='calculator'] {
+  --emo: url('/skins/daftar/icons/calculator.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='calendar'] {
+  --emo: url('/skins/daftar/icons/calendar.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='chart-column'] {
+  --emo: url('/skins/daftar/icons/chart-column.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='circle-check'] {
+  --emo: url('/skins/daftar/icons/circle-check.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='circle-help'] {
+  --emo: url('/skins/daftar/icons/circle-help.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='clapperboard'] {
+  --emo: url('/skins/daftar/icons/clapperboard.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='cloud'] {
+  --emo: url('/skins/daftar/icons/cloud.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='coffee'] {
+  --emo: url('/skins/daftar/icons/coffee.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='compass'] {
+  --emo: url('/skins/daftar/icons/compass.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='concierge-bell'] {
+  --emo: url('/skins/daftar/icons/concierge-bell.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='credit-card'] {
+  --emo: url('/skins/daftar/icons/credit-card.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='dices'] {
+  --emo: url('/skins/daftar/icons/dices.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='ferris-wheel'] {
+  --emo: url('/skins/daftar/icons/ferris-wheel.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='file-text'] {
+  --emo: url('/skins/daftar/icons/file-text.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='flag'] {
+  --emo: url('/skins/daftar/icons/flag.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='flask-conical'] {
+  --emo: url('/skins/daftar/icons/flask-conical.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='gamepad-2'] {
+  --emo: url('/skins/daftar/icons/gamepad-2.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='gem'] {
+  --emo: url('/skins/daftar/icons/gem.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='globe'] {
+  --emo: url('/skins/daftar/icons/globe.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='graduation-cap'] {
+  --emo: url('/skins/daftar/icons/graduation-cap.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='hand-coins'] {
+  --emo: url('/skins/daftar/icons/hand-coins.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='handshake'] {
+  --emo: url('/skins/daftar/icons/handshake.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='hourglass'] {
+  --emo: url('/skins/daftar/icons/hourglass.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='image'] {
+  --emo: url('/skins/daftar/icons/image.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='joystick'] {
+  --emo: url('/skins/daftar/icons/joystick.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='landmark'] {
+  --emo: url('/skins/daftar/icons/landmark.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='layers'] {
+  --emo: url('/skins/daftar/icons/layers.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='library'] {
+  --emo: url('/skins/daftar/icons/library.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='lightbulb'] {
+  --emo: url('/skins/daftar/icons/lightbulb.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='link'] {
+  --emo: url('/skins/daftar/icons/link.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='map'] {
+  --emo: url('/skins/daftar/icons/map.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='medal'] {
+  --emo: url('/skins/daftar/icons/medal.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='megaphone'] {
+  --emo: url('/skins/daftar/icons/megaphone.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='message-circle'] {
+  --emo: url('/skins/daftar/icons/message-circle.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='mic'] {
+  --emo: url('/skins/daftar/icons/mic.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='newspaper'] {
+  --emo: url('/skins/daftar/icons/newspaper.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='palette'] {
+  --emo: url('/skins/daftar/icons/palette.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='party-popper'] {
+  --emo: url('/skins/daftar/icons/party-popper.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='pencil'] {
+  --emo: url('/skins/daftar/icons/pencil.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='piggy-bank'] {
+  --emo: url('/skins/daftar/icons/piggy-bank.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='pin'] {
+  --emo: url('/skins/daftar/icons/pin.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='presentation'] {
+  --emo: url('/skins/daftar/icons/presentation.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='puzzle'] {
+  --emo: url('/skins/daftar/icons/puzzle.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='receipt'] {
+  --emo: url('/skins/daftar/icons/receipt.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='rocket'] {
+  --emo: url('/skins/daftar/icons/rocket.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='salad'] {
+  --emo: url('/skins/daftar/icons/salad.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='scale'] {
+  --emo: url('/skins/daftar/icons/scale.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='scroll-text'] {
+  --emo: url('/skins/daftar/icons/scroll-text.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='settings'] {
+  --emo: url('/skins/daftar/icons/settings.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='shield'] {
+  --emo: url('/skins/daftar/icons/shield.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='ship'] {
+  --emo: url('/skins/daftar/icons/ship.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='shopping-cart'] {
+  --emo: url('/skins/daftar/icons/shopping-cart.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='sparkles'] {
+  --emo: url('/skins/daftar/icons/sparkles.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='star'] {
+  --emo: url('/skins/daftar/icons/star.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='swords'] {
+  --emo: url('/skins/daftar/icons/swords.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='tag'] {
+  --emo: url('/skins/daftar/icons/tag.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='target'] {
+  --emo: url('/skins/daftar/icons/target.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='ticket'] {
+  --emo: url('/skins/daftar/icons/ticket.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='timer'] {
+  --emo: url('/skins/daftar/icons/timer.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='trash-2'] {
+  --emo: url('/skins/daftar/icons/trash-2.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='trending-down'] {
+  --emo: url('/skins/daftar/icons/trending-down.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='trending-up'] {
+  --emo: url('/skins/daftar/icons/trending-up.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='trophy'] {
+  --emo: url('/skins/daftar/icons/trophy.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='truck'] {
+  --emo: url('/skins/daftar/icons/truck.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='users'] {
+  --emo: url('/skins/daftar/icons/users.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='utensils'] {
+  --emo: url('/skins/daftar/icons/utensils.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='wrench'] {
+  --emo: url('/skins/daftar/icons/wrench.svg');
+}
+:root[data-skin='daftar'] .emo[data-icon='zap'] {
+  --emo: url('/skins/daftar/icons/zap.svg');
+}

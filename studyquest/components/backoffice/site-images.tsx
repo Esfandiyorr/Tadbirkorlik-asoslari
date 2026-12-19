@@ -11,8 +11,8 @@ import { openSiteImageEditor, useSiteContent } from '../site-content';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { useL } from './common';
+import { openDesignLibrary } from './illustration-admin';
 import { emojiArt } from '@/lib/emoji-art';
-import { SKINS, skinName } from '@/lib/skins';
 
 /** shown — yuklangan rasm bo'lmaganda ko'rinadigan asl rasm (masalan, chizilgan mavzu muqovasi). */
 type Visual = { key: string; label: string; icon?: string; shown?: string };
@@ -143,59 +143,6 @@ export function SiteImages({ openSection }: { openSection: (section: ImageSectio
         }),
       ],
     },
-    // 🎨 Premium dizaynlar: har dizaynning o'z rasmlari (asl dizayn rasmlari o'zgarmaydi). Qo'shimcha bosh sahifa
-    // rasmlari yuklangach talabalar rasmni bosib yoki surib almashtirganda shular ham chiqadi.
-    ...SKINS.filter((skin) => skin.heroes.length).map((skin) => {
-      const name = skinName(skin, lang);
-      const heroLabels = [
-        L('Yigit', 'Young man', 'Юноша'),
-        L('Qiz', 'Young woman', 'Девушка'),
-        L('Neytral', 'Neutral', 'Нейтральная'),
-      ];
-      const sectionLabels: Record<string, string> = {
-        courses: L('Kurslar', 'Courses', 'Курсы'),
-        library: L('Kutubxona', 'Library', 'Библиотека'),
-        services: L('Xizmatlar', 'Services', 'Услуги'),
-        arena: L('Arena', 'Arena', 'Арена'),
-        team: L('Birga o‘rganish', 'Learning together', 'Учимся вместе'),
-      };
-      return {
-        name: L(`Dizayn: ${name}`, `Design: ${name}`, `Дизайн: ${name}`),
-        items: [
-          ...skin.heroes.map((key, index) => ({
-            key,
-            label:
-              L('Bosh sahifa rasmi', 'Home picture', 'Картинка главной') +
-              ' · ' +
-              (heroLabels[index] || index + 1),
-            shown: key,
-          })),
-          ...skin.heroSlots.map((key, index) => ({
-            key,
-            label:
-              L('Qo‘shimcha bosh sahifa rasmi', 'Extra home picture', 'Доп. картинка главной') +
-              ' · ' +
-              (index + 1),
-            icon: '🖼️',
-          })),
-          ...Object.entries(skin.sections).map(([id, key]) => ({
-            key,
-            label: L('Bo‘lim', 'Section', 'Раздел') + ' · ' + (sectionLabels[id] || id),
-            shown: key,
-          })),
-          ...Object.entries(skin.covers).map(([id, key]) => ({
-            key,
-            label:
-              id.toUpperCase() +
-              ' · ' +
-              (data?.lessons.find((lesson) => lesson.id === id)?.title || id) +
-              ' · ' +
-              L('Muqova', 'Cover', 'Обложка'),
-            shown: key,
-          })),
-        ],
-      };
-    }),
     {
       name: L('O‘yin maydoni', 'Game arena', 'Игровая арена'),
       items: [
@@ -289,6 +236,14 @@ export function SiteImages({ openSection }: { openSection: (section: ImageSectio
         </Button>
       </div>
       <div className="bo-visual-links">
+        {/* 🎨 Premium dizayn rasmlari (Daftar va keyingilari) — «Dizaynlar → Rasmlar kutubxonasi» da */}
+        <Button size="sm" variant="outline" onClick={() => openDesignLibrary()}>
+          {L(
+            'Dizayn rasmlari kutubxonasi',
+            'Design picture library',
+            'Библиотека картинок дизайна',
+          )}
+        </Button>
         {sections.map(([section, label]) => (
           <Button key={section} size="sm" variant="outline" onClick={() => openSection(section)}>
             {label}

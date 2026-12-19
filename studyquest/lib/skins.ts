@@ -1,6 +1,7 @@
 /* 🎨 Dizaynlar ro‘yxati (versiyali). Har dizayn: kalit, nomi, kimga ochiq (hamma / Premium), holati, ranglari, shriftlari,
-   namuna rasmi, bosh sahifa rasmlari (3 ta asosiy + administrator qo‘shadigan bo‘sh joylar), mavzu muqovalari va
-   bo‘lim rasmlari. «Asl dizayn» — hamma uchun standart: hech narsa o‘zgarmaydi. Yangi dizayn qo‘shish = shu ro‘yxatga
+   namuna rasmi va o‘z rasmlari: bosh sahifa rasmlari (yigit, qiz, neytral), mavzu muqovalari (kurs/mavzu bo‘yicha) va
+   bo‘lim rasmlari. Bu rasmlar — dizayn kutubxonasining tayyor qismi (lib/illustrations.ts); administrator
+   qo‘shganlari va almashtirganlari bazada saqlanadi. «Asl dizayn» — hamma uchun standart: hech narsa o‘zgarmaydi. Yangi dizayn qo‘shish = shu ro‘yxatga
    bitta yozuv + public/skins/<kalit>/ papkasi + app/skins.css da [data-skin="<kalit>"] bilan cheklangan uslublar.
    Dizaynni e’lon qilish faqat tanlov imkonini ochadi — hech kimning ko‘rinishi majburan almashmaydi.
    Ma’lumotlar bazasidan yoki yuklangan fayllardan HTML/CSS/JS bajarilmaydi: rasmlar faqat <img> orqali chiqadi. */
@@ -39,9 +40,7 @@ export type SkinDef = {
   preview: string;
   /** bosh sahifa rasmlari: [yigit, qiz, neytral] */
   heroes: string[];
-  /** administrator qo‘shimcha rasm yuklay oladigan joylar (yuklanmagani ko‘rsatilmaydi) */
-  heroSlots: string[];
-  /** mavzu muqovalari (mavzu id → rasm) */
+  /** mavzu muqovalari (<kurs id>/<mavzu id> → rasm) */
   covers: Record<string, string>;
   /** bo‘lim rasmlari (tezkor havolalar) */
   sections: Record<'courses' | 'library' | 'arena' | 'services' | 'team', string>;
@@ -61,7 +60,6 @@ export const SKINS: SkinDef[] = [
     status: 'active',
     preview: '/skins/asl/preview.webp',
     heroes: [],
-    heroSlots: [],
     covers: {},
     sections: { courses: '', library: '', arena: '', services: '', team: '' },
   },
@@ -108,23 +106,22 @@ export const SKINS: SkinDef[] = [
     fonts: { title: 'DM Serif Display', text: 'DM Sans', hand: 'Caveat' },
     preview: D + 'preview.webp',
     heroes: [D + 'hero-boy.webp', D + 'hero-girl.webp', D + 'hero-neutral.webp'],
-    heroSlots: [4, 5, 6, 7, 8, 9].map((n) => D + 'hero-' + n + '.webp'),
     covers: {
-      m1: D + 'cover-shop.webp',
-      m2: D + 'cover-customer.webp',
-      m3: D + 'cover-prototype.webp',
-      m4: D + 'cover-register.webp',
-      m5: D + 'cover-tax.webp',
-      m6: D + 'cover-model.webp',
-      m7: D + 'cover-crm.webp',
-      m8: D + 'cover-ads.webp',
-      m9: D + 'cover-pitch.webp',
-      m10: D + 'cover-sales.webp',
-      m11: D + 'cover-price.webp',
-      m12: D + 'cover-cash.webp',
-      m13: D + 'cover-finance.webp',
-      m14: D + 'cover-export.webp',
-      m15: D + 'cover-group.webp',
+      'tad-asoslari/m1': D + 'cover-shop.webp',
+      'tad-asoslari/m2': D + 'cover-customer.webp',
+      'tad-asoslari/m3': D + 'cover-prototype.webp',
+      'tad-asoslari/m4': D + 'cover-register.webp',
+      'tad-asoslari/m5': D + 'cover-tax.webp',
+      'tad-asoslari/m6': D + 'cover-model.webp',
+      'tad-asoslari/m7': D + 'cover-crm.webp',
+      'tad-asoslari/m8': D + 'cover-ads.webp',
+      'tad-asoslari/m9': D + 'cover-pitch.webp',
+      'tad-asoslari/m10': D + 'cover-sales.webp',
+      'tad-asoslari/m11': D + 'cover-price.webp',
+      'tad-asoslari/m12': D + 'cover-cash.webp',
+      'tad-asoslari/m13': D + 'cover-finance.webp',
+      'tad-asoslari/m14': D + 'cover-export.webp',
+      'tad-asoslari/m15': D + 'cover-group.webp',
     },
     sections: {
       courses: D + 'cap.webp',
@@ -143,16 +140,6 @@ export const skinName = (s: SkinDef, lang: Lang) =>
   s.name[lang === 'en' ? 1 : lang === 'ru' ? 2 : 0];
 export const skinNote = (s: SkinDef, lang: Lang) =>
   s.note[lang === 'en' ? 1 : lang === 'ru' ? 2 : 0];
-
-/** Dizaynning bosh sahifa rasmlari kutubxonasi: 3 ta asosiy + administrator yuklagan qo‘shimchalar.
-    images — sayt rasmlari (asl yo‘l → yuklangan rasm manzili). */
-export function heroLibrary(skin: SkinDef | undefined, images: Record<string, string> = {}) {
-  if (!skin) return [];
-  return [...skin.heroes, ...skin.heroSlots.filter((path) => !!images[path])];
-}
-/** Kichik ekran uchun yengil nusxa (faqat asl 3 rasmda bor). */
-export const heroSmall = (path: string) =>
-  /\/hero-(boy|girl|neutral)\.webp$/.test(path) ? path.replace(/\.webp$/, '-560.webp') : '';
 
 /** Tasodifiy, lekin har foydalanuvchida barqaror boshlang‘ich rasm (sahifa yangilanganda sakramaydi). */
 export function heroIndex(seed: string, count: number) {

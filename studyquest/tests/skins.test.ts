@@ -3,17 +3,10 @@ import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import type { Actor } from '../lib/types';
 import { managePremium, subscribe } from '../lib/server/premium';
-import { resetSiteMemory, siteGet, siteUpdate } from '../lib/server/site-content';
+import { resetSiteMemory, siteGet } from '../lib/server/site-content';
 import { setSkin, setSkinConfig, skinView, skinsKilled } from '../lib/server/skins';
-import {
-  DEFAULT_SKIN,
-  SKINS,
-  heroIndex,
-  heroLibrary,
-  heroSmall,
-  isSkin,
-  skinOf,
-} from '../lib/skins';
+import { DEFAULT_SKIN, SKINS, heroIndex, isSkin, skinOf } from '../lib/skins';
+import { builtinIllustrations } from '../lib/illustrations';
 import { MODULES, enabledModules } from '../lib/unistay/modules';
 
 /* 🎨 Premium dizaynlar: kim tanlay oladi, tanlov qachon amal qiladi va modul qanday yopiladi. */
@@ -55,13 +48,17 @@ it('the registry is versioned and every Daftar file exists', () => {
   const d = skinOf('daftar')!;
   expect(d).toMatchObject({ access: 'premium', status: 'active' });
   expect(d.heroes).toHaveLength(3);
-  expect(Object.keys(d.covers)).toEqual(Array.from({ length: 15 }, (_, i) => 'm' + (i + 1)));
+  expect(Object.keys(d.covers)).toEqual(
+    Array.from({ length: 15 }, (_, i) => 'tad-asoslari/m' + (i + 1)),
+  );
+  const art = builtinIllustrations(d);
   const files = [
     d.preview,
     ...d.heroes,
-    ...d.heroes.map(heroSmall),
     ...Object.values(d.covers),
     ...Object.values(d.sections),
+    // 07: kichik nusxalar (telefon, AVIF, tanlash oynasi) ham diskda bo'lishi shart
+    ...art.flatMap((x) => [x.small, x.avif, x.avifSmall, x.thumb].filter(Boolean) as string[]),
     '/skins/daftar/fonts/title.woff2',
     '/skins/daftar/fonts/text.woff2',
     '/skins/daftar/fonts/hand.woff2',
@@ -71,9 +68,13 @@ it('the registry is versioned and every Daftar file exists', () => {
     '/skins/asl/preview.webp',
   ];
   for (const f of files) expect(existsSync(join(__dirname, '..', 'public', f)), f).toBe(true);
-  // qo'shimcha joylar faqat administrator rasm yuklasa kutubxonaga qo'shiladi
-  expect(heroLibrary(d)).toEqual(d.heroes);
-  expect(heroLibrary(d, { [d.heroSlots[0]]: '/api/site/img/x?v=1' })).toHaveLength(4);
+  // 23 ta tayyor rasm: 3 bosh sahifa + 5 bo'lim + 15 mavzu muqovasi
+  expect(art).toHaveLength(23);
+  expect(art.filter((x) => x.kind === 'hero').map((x) => x.slot)).toEqual([
+    'boy',
+    'girl',
+    'neutral',
+  ]);
   expect(isSkin('daftar')).toBe(true);
   expect(isSkin('nomalum')).toBe(false);
   expect(heroIndex('sinov_ali', 3)).toBe(heroIndex('sinov_ali', 3));
@@ -81,7 +82,7 @@ it('the registry is versioned and every Daftar file exists', () => {
   // modul o'chiq holatda ro'yxatga olingan
   expect(MODULES.find((m) => m.code === 'skins')).toMatchObject({
     standalone: 'off',
-    prompt: '06',
+    prompt: '06, 07',
   });
   expect(enabledModules('').some((m) => m.code === 'skins')).toBe(false);
   expect(enabledModules('+skins').some((m) => m.code === 'skins')).toBe(true);
@@ -124,22 +125,19 @@ it('an active subscriber saves Daftar and a hero picture; staff only preview', a
     premium: { active: true },
   });
   const d = skinOf('daftar')!;
+  // 06 yo'li (fayl manzili) ham qabul qilinadi va rolga aylanadi
   let v = await setSkin(ali, { skin: 'daftar', hero: d.heroes[1] }, now);
-  expect(v).toMatchObject({ skin: 'daftar', choice: 'daftar', hero: d.heroes[1] });
+  expect(v).toMatchObject({ skin: 'daftar', choice: 'daftar', hero: 'girl' });
   expect(await siteGet('skinChoice/sinov_ali')).toMatchObject({ skin: 'daftar', since: now });
   // noma'lum rasm, bo'sh joy va boshqa dizayn rasmi — 400
   await expect(setSkin(ali, { skin: 'daftar', hero: '/etc/passwd' }, now)).rejects.toMatchObject({
     status: 400,
   });
-  await expect(setSkin(ali, { skin: 'daftar', hero: d.heroSlots[0] }, now)).rejects.toMatchObject({
+  await expect(setSkin(ali, { skin: 'daftar', hero: 'u-yoq' }, now)).rejects.toMatchObject({
     status: 400,
   });
-  // administrator joyga rasm yuklasa — tanlash mumkin
-  await siteUpdate({
-    ['images/i1']: { o: d.heroSlots[0], v: 'a1', type: 'image/webp', size: 10, at: now },
-  });
-  v = await setSkin(ali, { skin: 'daftar', hero: d.heroSlots[0] }, now);
-  expect(v.hero).toBe(d.heroSlots[0]);
+  v = await setSkin(ali, { skin: 'daftar', hero: 'neutral' }, now);
+  expect(v.hero).toBe('neutral');
   // boshqa talabaga ta'sir qilmaydi
   expect(await skinView(vali, now)).toMatchObject({ skin: 'asl', choice: 'asl', hero: null });
   // asl dizaynga qaytsa — rasm tanlovi saqlanadi
@@ -147,7 +145,8 @@ it('an active subscriber saves Daftar and a hero picture; staff only preview', a
   expect(v).toMatchObject({ skin: 'asl', choice: 'asl' });
   expect(await siteGet('skinChoice/sinov_ali')).toMatchObject({
     skin: 'asl',
-    hero: d.heroSlots[0],
+    hero: 'neutral',
+    heroBy: 'manual',
   });
   // xodim: bo'limni ko'radi (rasmlarni tekshirish uchun), lekin Premium emas — saqlay olmaydi
   for (const s of [teacher, admin]) {

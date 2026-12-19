@@ -65,6 +65,7 @@ import { Button } from './ui/button';
 import { t, roleLabel, type Key } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
 import { CLOSED_TEXT, FEATURE_INFO, type Feature } from '@/lib/student-limits';
+import { Emo } from './emo';
 
 /* 🎚 «Talabalar bilan ishlash» → «Bo'limlar»: menyu bandi va sahifa qaysi bo'limga tegishli. Yopilgani menyuda
    ko'rinmaydi, havola bilan ochilsa — «Bu bo'lim siz uchun yopilgan». */
@@ -707,24 +708,32 @@ function Profile() {
         {u?.readingHistory && (
           <div className="profile-hero-stats">
             <div>
-              <span>🏅</span>
+              <span>
+                <Emo e="🏅" />
+              </span>
               <b>{num(u.academicPoints ?? totals.points)}</b>
               <small>{tr(lang, 'Umumiy ball', 'Total points', 'Общий балл')}</small>
             </div>
             <div>
-              <span>📖</span>
+              <span>
+                <Emo e="📖" />
+              </span>
               <b>
                 {totals.read}/{totals.lessons}
               </b>
               <small>{tr(lang, 'O‘qilgan mavzular', 'Topics read', 'Прочитано тем')}</small>
             </div>
             <div>
-              <span>⏱️</span>
+              <span>
+                <Emo e="⏱️" />
+              </span>
               <b>{durationText(totals.seconds, lang)}</b>
               <small>{tr(lang, 'O‘qish vaqti', 'Reading time', 'Время чтения')}</small>
             </div>
             <button onClick={() => navigate('badges')}>
-              <span>🏆</span>
+              <span>
+                <Emo e="🏆" />
+              </span>
               <b>
                 {earned}/{awards.length}
               </b>
@@ -738,7 +747,9 @@ function Profile() {
       <div className="profile-layout is-basic">
         <div className="profile-side">
           <section className="panel profile-card">
-            <h2>⚙️ {tr(lang, 'Shaxsiy ma’lumotlar', 'Personal details', 'Личные данные')}</h2>
+            <h2>
+              <Emo e="⚙️" /> {tr(lang, 'Shaxsiy ma’lumotlar', 'Personal details', 'Личные данные')}
+            </h2>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -799,7 +810,9 @@ function Profile() {
           )}
           {!standalone && (
             <section className="panel profile-card">
-              <h2>👥 {tr(lang, 'Hisob va guruh', 'Account and group', 'Аккаунт и группа')}</h2>
+              <h2>
+                <Emo e="👥" /> {tr(lang, 'Hisob va guruh', 'Account and group', 'Аккаунт и группа')}
+              </h2>
               <p className="muted">
                 {u?.learnerType === 'independent'
                   ? tr(

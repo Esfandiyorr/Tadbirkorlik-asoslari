@@ -9,6 +9,7 @@ import './edu.css';
 import './motion.css';
 import './refresh.css';
 import './skins.css';
+import './daftar-icons.css';
 export const metadata: Metadata = {
   title: 'Unistay',
   description:

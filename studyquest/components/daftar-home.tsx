@@ -1,29 +1,34 @@
 'use client';
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useApp } from './provider';
 import { useSkin } from './skin';
 import { useNews } from './announcements';
 import { followLink, type ReminderCard } from './home-reminders';
 import { homeReminders, todayLabel } from './home-banner';
 import { useAcademicBoard } from './avatars';
-import { SitePicture, useSiteContent } from './site-content';
+import { DaftarHero, ArtPicture } from './home-art';
 import { isPlayApp } from '@/lib/play-app';
 import { accessOf, courseTotals, num, tr } from '@/lib/points';
-import { heroIndex, heroLibrary, heroSmall } from '@/lib/skins';
+import { sectionArt } from '@/lib/illustrations';
 import type { Lesson } from '@/lib/types';
 
 /* 📓 «Daftar» dizaynidagi bosh sahifa — faqat kunlik ishlar oynasi: sana, «Salom, {ism}!», bugungi vazifalar soni
    va eng yaqin muddat, bitta asosiy tugma («Bugungi ishlar»), kichik «Darsga qaytish» havolasi, ko'pi bilan 3 ta
    ko'rsatkich (qaysi guruh yoki kursga tegishli ekani yozilgan), «Bugungi ishlar» va «E'lonlar», keyin tezkor
    havolalar. Kursga oid batafsil ma'lumot faqat «Kurslar» sahifasida. Hamma ma'lumot — haqiqiy (o'ylab topilmagan).
-   O'ngdagi rasm: dizayn kutubxonasidan tasodifiy (har talabada barqaror); bosilsa yoki surilsa — keyingisi,
-   tanlov hisobga saqlanadi (faqat Daftar qo'llanganda; ko'rib chiqishda — faqat shu oynada). */
+   O'ngdagi rasm — components/home-art.tsx (bosib turib o'ngga surish, tanlov hisobga saqlanadi). */
 
 const navigate = (view: string) => (location.hash = view);
+/** Kirish animatsiyasi (salom, rasm, ko'rsatkichlar) sahifa ochilganda bir marta; qaytib kelganda takrorlanmaydi. */
+let entered = false;
 
 export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Lesson) => void }) {
   const { data, lang } = useApp();
+  const [enter] = useState(() => !entered);
+  useEffect(() => {
+    entered = true;
+  }, []);
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const d = data!,
     u = d.user!;
@@ -93,7 +98,7 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
     .sort((a, b) => b.at - a.at)
     .slice(0, 4);
   return (
-    <div className="daftar-home">
+    <div className={'daftar-home' + (enter ? ' dh-enter' : '')}>
       <section className="dh-hero" aria-labelledby="dh-hello">
         <div className="dh-hero-text">
           <p className="dh-date">{todayLabel(lang, n)}</p>
@@ -253,124 +258,25 @@ function TaskRow({ item }: { item: ReminderCard }) {
   );
 }
 
-/** O'ngdagi rasm: bosish yoki surish — keyingi rasm; ← → tugmalari ham ishlaydi. */
-function DaftarHero() {
-  const { data, lang, toast } = useApp();
-  const { def, hero, setHero, save, view, preview } = useSkin();
-  const images = useSiteContent().images;
-  const library = heroLibrary(def, images);
-  const uid = data?.user?.id || '';
-  const start = useRef<number | null>(null);
-  const swiped = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  if (!def || !library.length) return null;
-  const index =
-    hero && library.includes(hero) ? library.indexOf(hero) : heroIndex(uid, library.length);
-  const path = library[index];
-  const src = images[path] || path;
-  const small = !images[path] && heroSmall(path);
-  // saqlanadi faqat Daftar haqiqatan qo'llangan bo'lsa (ko'rib chiqishda — faqat shu oynada)
-  const keep = !!view?.open && !preview && view.skin === def.key;
-  const go = (step: number) => {
-    const next = library[(index + step + library.length) % library.length];
-    setHero(next);
-    if (!keep) return;
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      save(def.key, next).catch((e) => toast((e as Error).message));
-    }, 900);
-  };
-  const down = (e: ReactPointerEvent) => (start.current = e.clientX);
-  const up = (e: ReactPointerEvent) => {
-    const from = start.current;
-    start.current = null;
-    if (from === null) return;
-    const dx = e.clientX - from;
-    if (Math.abs(dx) > 40) {
-      swiped.current = true;
-      go(dx < 0 ? 1 : -1);
-    }
-  };
-  const label = tr(
-    lang,
-    `Boshqa rasm (${index + 1}/${library.length})`,
-    `Another picture (${index + 1}/${library.length})`,
-    `Другая картинка (${index + 1}/${library.length})`,
-  );
-  return (
-    <figure className="dh-pic">
-      <button
-        type="button"
-        className="dh-pic-button"
-        aria-label={label}
-        title={label}
-        onPointerDown={down}
-        onPointerUp={up}
-        onClick={() => {
-          // surilgan bo'lsa — rasm allaqachon almashgan; oddiy bosish (klaviaturadan ham) — keyingisi
-          if (swiped.current) swiped.current = false;
-          else go(1);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowRight') go(1);
-          else if (e.key === 'ArrowLeft') go(-1);
-        }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
-          srcSet={small ? `${small} 560w, ${path} 1140w` : undefined}
-          sizes={small ? '(max-width: 760px) 80vw, 560px' : undefined}
-          alt=""
-          decoding="async"
-          draggable={false}
-          data-se-visual={path}
-          data-se-original={path}
-        />
-      </button>
-      {library.length > 1 && (
-        <figcaption className="dh-pic-nav">
-          <button
-            type="button"
-            aria-label={tr(lang, 'Oldingi rasm', 'Previous picture', 'Предыдущая')}
-            onClick={() => go(-1)}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <span className="dh-pic-dots" aria-hidden="true">
-            {library.map((p, i) => (
-              <i key={p} className={i === index ? 'on' : ''} />
-            ))}
-          </span>
-          <button
-            type="button"
-            aria-label={tr(lang, 'Keyingi rasm', 'Next picture', 'Следующая')}
-            onClick={() => go(1)}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 /** Tezkor havolalar: bo'lim rasmlari dizaynniki (administrator tahrirlash rejimida almashtiradi). */
 function DaftarLinks() {
   const { data, lang } = useApp();
-  const { def } = useSkin();
+  const { def, view } = useSkin();
   const [play, setPlay] = useState(false);
   useEffect(() => setPlay(isPlayApp()), []);
   if (!def) return null;
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const shut = data?.user?.closed || [];
   const main = data?.courses.find((c) => !c.extra)?.id;
+  const items = view?.art?.items || [];
+  const u = data?.user;
+  const ranking =
+    !!u && u.learnerType !== 'independent' && !!u.classId && !shut.includes('ranking');
   const links = [
     {
       id: 'courses',
       href: main ? 'course/' + main : 'courses',
-      pic: def.sections.courses,
+      slot: 'courses',
       name: L('Kurslar', 'Courses', 'Курсы'),
       hint: L('Mavzular va testlar', 'Topics and tests', 'Темы и тесты'),
       closed: shut.includes('lessons'),
@@ -378,7 +284,7 @@ function DaftarLinks() {
     {
       id: 'library',
       href: 'library',
-      pic: def.sections.library,
+      slot: 'library',
       name: L('Kutubxona', 'Library', 'Библиотека'),
       hint: L('Qo‘llanma va namunalar', 'Guides and templates', 'Пособия и шаблоны'),
       closed: shut.includes('library'),
@@ -386,7 +292,7 @@ function DaftarLinks() {
     {
       id: 'services',
       href: 'services',
-      pic: def.sections.services,
+      slot: 'services',
       name: L('Xizmatlar', 'Services', 'Услуги'),
       hint: L(
         'Taqdimot, dizayn, tarjima',
@@ -398,10 +304,18 @@ function DaftarLinks() {
     {
       id: 'arena',
       href: 'arena',
-      pic: def.sections.arena,
+      slot: 'arena',
       name: L('Arena', 'Arena', 'Арена'),
       hint: L('Jonli test va o‘yinlar', 'Live quiz and games', 'Живой тест и игры'),
       closed: shut.includes('arena'),
+    },
+    {
+      id: 'team',
+      href: 'ranking',
+      slot: 'team',
+      name: L('Birga o‘rganish', 'Learning together', 'Учимся вместе'),
+      hint: L('Guruh reytingi', 'Group ranking', 'Рейтинг группы'),
+      closed: !ranking,
     },
   ].filter((x) => !x.closed);
   return (
@@ -411,7 +325,7 @@ function DaftarLinks() {
         {links.map((x) => (
           <a key={x.id} href={'#' + x.href} className={'dh-link-card is-' + x.id}>
             <span className="dh-link-pic">
-              <SitePicture imageKey={x.pic} original={x.pic} />
+              <LinkPicture item={sectionArt(items, def.key, x.slot)} />
             </span>
             <span className="dh-link-text">
               <b>{x.name}</b>
@@ -471,5 +385,16 @@ export function DaftarNav({
         {cabinet} <ArrowUpRight size={16} aria-hidden="true" />
       </a>
     </>
+  );
+}
+
+/** Bo'lim rasmi (kutubxonadan). Yuklanmasa yoki yashirilgan bo'lsa — joy bo'sh qoladi, havola ishlaydi. */
+function LinkPicture({ item }: { item: ReturnType<typeof sectionArt> }) {
+  const [broken, setBroken] = useState(false);
+  if (!item || broken) return null;
+  return (
+    <span className="dh-link-img">
+      <ArtPicture item={item} sizes="88px" onError={() => setBroken(true)} />
+    </span>
   );
 }

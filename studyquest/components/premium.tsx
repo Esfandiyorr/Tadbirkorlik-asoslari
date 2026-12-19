@@ -21,6 +21,7 @@ import { CLOSED_TEXT, isClosed } from '@/lib/student-limits';
 import { LOOKS, lookOf } from '@/lib/premium-look';
 import { PREMIUM_CHANGED, PremiumSubscribe } from './premium-subscribe';
 import { ImagePick } from './image-pick';
+import { Emo } from './emo';
 
 /* 💎 Obuna (premium): holatini o'qish, «obuna bo'lish» oynasi va kichik belgi. Talaba o'zi obuna bo'ladi
    (components/premium-subscribe.tsx): karta → «To'lov qildim» → avval chek, keyin summa va so'rov → obuna administrator tasdiqlagach ochiladi;
@@ -485,7 +486,7 @@ export function PremiumCard({
   return (
     <section className="panel profile-card premium-card" aria-labelledby="premium-card-h">
       <h2 id="premium-card-h">
-        💎 Premium{' '}
+        <Emo e="💎" /> Premium{' '}
         {st.active && st.until ? (
           <small className="muted">
             ·{' '}

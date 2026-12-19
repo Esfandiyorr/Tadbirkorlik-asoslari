@@ -29,10 +29,11 @@ import {
   GraduationCap,
   Trophy,
 } from 'lucide-react';
+import { useState } from 'react';
 import { SiteVisual, useSiteContent } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
-import { skinOf } from '@/lib/skins';
-import { useShownSkin } from './skin';
+import { coverArt } from '@/lib/illustrations';
+import { useShownSkin, useSkinArt } from './skin';
 
 /* Har mavzuning o'z rangi, belgisi va ikkita «jonli» emojisi — kartochka va dars sarlavhasida ishlatiladi. */
 export const topicThemes: Record<
@@ -80,12 +81,18 @@ export const themeOf = (id: string) =>
 export const topicCover = (id: string) => (id in topicThemes ? `/covers/${id}.svg` : '');
 export const topicCoverKey = (id: string) => visualPath('topics', id + '-cover');
 
+/* Muqova ustuvorligi (07): dizayn ichida — 1) administrator biriktirgan muqova (kutubxonaga qo'shilgan, kurs va
+   mavzu id bo'yicha); 2) dizaynning tayyor muqovasi (almashtirilgan versiyasi bilan). Ular bo'lmasa yoki rasm
+   yuklanmasa — 3) asl dizayndagi standart muqova (administrator rasmi yoki chizilgan sahna); 4) oddiy belgi.
+   Muqova faqat bezak: rasm ochilmasa ham kartochka bosiladi va dars ochiladi. */
 export function TopicArt({
   id,
+  course,
   number,
   compact = false,
 }: {
   id: string;
+  course?: string;
   number?: number;
   compact?: boolean;
 }) {
@@ -95,17 +102,34 @@ export function TopicArt({
     coverKey = topicCoverKey(id),
     photo = images[coverKey],
     scene = compact ? '' : topicCover(id);
-  // 🎨 tanlangan dizaynning o'z muqovasi (masalan, Daftar): kaliti — dizayn rasmi yo'li, shuning uchun administrator
-  // tahrirlash rejimida faqat shu dizayndagi muqovani almashtiradi (asl dizayn muqovasi o'zgarmaydi)
-  const skinCover = skinOf(useShownSkin())?.covers[id];
-  if (skinCover)
+  const skin = useShownSkin();
+  const art = useSkinArt();
+  const [broken, setBroken] = useState('');
+  const own = coverArt(art, skin, course, id);
+  if (own && broken !== own.src)
     return (
       <div
         className={'topic-art has-photo is-skin' + (compact ? ' compact' : '')}
         aria-hidden="true"
       >
-        <span className="topic-art-photo" data-se-visual={skinCover} data-se-original={skinCover}>
-          <img src={images[skinCover] || skinCover} alt="" loading="lazy" decoding="async" />
+        <span
+          className="topic-art-photo"
+          {...(own.origin ? { 'data-se-visual': own.origin, 'data-se-original': own.src } : {})}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={compact && own.small ? own.small : own.src}
+            srcSet={
+              own.small ? `${own.small} ${own.smallW || 360}w, ${own.src} ${own.w}w` : undefined
+            }
+            sizes={own.small ? (compact ? '96px' : '(max-width: 760px) 92vw, 360px') : undefined}
+            width={own.w}
+            height={own.h}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() => setBroken(own.src)}
+          />
         </span>
         {number !== undefined && (
           <span className="topic-art-number">{String(number).padStart(2, '0')}</span>

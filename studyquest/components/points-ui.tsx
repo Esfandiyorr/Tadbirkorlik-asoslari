@@ -2,6 +2,7 @@
 import { Lock, BookOpen, Clock3 } from 'lucide-react';
 import type { Lang, LessonAccess, ReadingHistory } from '@/lib/types';
 import { dueText, num, pointHints, topicPoints, tr } from '@/lib/points';
+import { Emo, EmoText } from './emo';
 
 /** 🟢 Ball beriladi (muddat bilan) · 📖 O'qish rejimi · 🔒 Yopiq */
 export function AccessChip({
@@ -159,7 +160,9 @@ export function PointsBreakdown({
               title={`${r.label}: ${num(r.value)}/${r.max}`}
             >
               <span className="pb-cell-h">
-                <span className="pb-emoji">{r.emoji}</span>
+                <span className="pb-emoji">
+                  <Emo e={r.emoji} />
+                </span>
                 {r.short}
               </span>
               <b>
@@ -183,14 +186,19 @@ export function PointsBreakdown({
           ))}
         </div>
         <p className={'pb-left' + (left ? '' : ' is-full')}>
-          {left
-            ? tr(
-                lang,
-                `🎯 Jami qolgan: ${num(left)} ball`,
-                `🎯 Left in total: ${num(left)} pts`,
-                `🎯 Всего осталось: ${num(left)} баллов`,
-              )
-            : '🎉 ' + tr(lang, 'To‘liq ball olingan', 'Full points earned', 'Получены все баллы')}
+          <EmoText
+            text={
+              left
+                ? tr(
+                    lang,
+                    `🎯 Jami qolgan: ${num(left)} ball`,
+                    `🎯 Left in total: ${num(left)} pts`,
+                    `🎯 Всего осталось: ${num(left)} баллов`,
+                  )
+                : '🎉 ' +
+                  tr(lang, 'To‘liq ball olingan', 'Full points earned', 'Получены все баллы')
+            }
+          />
         </p>
       </div>
     );
@@ -199,7 +207,9 @@ export function PointsBreakdown({
       {rows.map((r) => (
         <div className={'pb-row ' + r.key} key={r.key}>
           <span className="pb-label">
-            <span className="pb-emoji">{r.emoji}</span>
+            <span className="pb-emoji">
+              <Emo e={r.emoji} />
+            </span>
             {r.label}
           </span>
           <span className="pb-bar">
@@ -223,14 +233,19 @@ export function PointsBreakdown({
       ))}
       {!hints && (
         <p className={'pb-left' + (left ? '' : ' is-full')}>
-          {left
-            ? tr(
-                lang,
-                `🎯 Jami qolgan: ${num(left)} ball`,
-                `🎯 Left in total: ${num(left)} pts`,
-                `🎯 Всего осталось: ${num(left)} баллов`,
-              )
-            : '🎉 ' + tr(lang, 'To‘liq ball olingan', 'Full points earned', 'Получены все баллы')}
+          <EmoText
+            text={
+              left
+                ? tr(
+                    lang,
+                    `🎯 Jami qolgan: ${num(left)} ball`,
+                    `🎯 Left in total: ${num(left)} pts`,
+                    `🎯 Всего осталось: ${num(left)} баллов`,
+                  )
+                : '🎉 ' +
+                  tr(lang, 'To‘liq ball olingan', 'Full points earned', 'Получены все баллы')
+            }
+          />
         </p>
       )}
       {hints &&

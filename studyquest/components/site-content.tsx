@@ -7,6 +7,11 @@ import { Button } from './ui/button';
 import { tr } from '@/lib/points';
 import { editableSiteText } from '@/lib/site-visuals';
 import { emojiArt } from '@/lib/emoji-art';
+import { daftarIcon } from '@/lib/daftar-icons';
+import { DEFAULT_SKIN } from '@/lib/skins';
+import { sectionArt } from '@/lib/illustrations';
+import { useShownSkin, useSkinArt } from './skin';
+import { Emo } from './emo';
 
 /* ✏️ Saytdagi matn va rasmlarni administrator o'zgartiradi (Sayt boshqaruvi → Matnlar va rasmlar).
    O'zgarishlar /api/site/content dan keladi va sahifaga qo'llanadi: ko'rinib turgan yozuv (bo'shliqlari bitta qilib)
@@ -272,17 +277,26 @@ export function SiteVisual({
   icon,
   className = '',
   children,
+  section,
 }: {
   imageKey: string;
   icon: string;
   className?: string;
   children?: ReactNode;
+  /** katta bo'lim rasmi (masalan, 'arena'): premium dizaynda shu dizaynning qo'lda chizilgan rasmi chiqadi */
+  section?: string;
 }) {
   const content = useSiteContent();
+  const skin = useShownSkin();
+  const items = useSkinArt();
   const src = content.images[imageKey];
   const fallback = content.texts[icon] || icon;
+  const styled = skin !== DEFAULT_SKIN && !src;
+  // premium dizayn: katta bo'limda — dizayn rasmi, kichik bezakda — bir xil chiziqli ikonka (asl dizayn o'zgarmaydi)
+  const drawn = styled && section ? sectionArt(items, skin, section) : undefined;
+  const line = styled && !drawn && children === undefined && !!daftarIcon(fallback);
   // yuklangan rasm bo'lmasa — emoji o'rniga sayt uchun chizilgan rasm (lib/emoji-art.ts); ichki belgi (children) bo'lsa — o'sha
-  const art = !src && children === undefined ? emojiArt(fallback, imageKey) : undefined;
+  const art = !src && !line && children === undefined ? emojiArt(fallback, imageKey) : undefined;
   return (
     <span
       className={className}
@@ -292,6 +306,18 @@ export function SiteVisual({
     >
       {src ? (
         <img decoding="async" className="se-visual-image" src={src} alt="" loading="lazy" />
+      ) : drawn ? (
+        <img
+          className="se-art se-skin-art"
+          src={drawn.src}
+          width={drawn.w}
+          height={drawn.h}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      ) : line ? (
+        <Emo e={fallback} />
       ) : art ? (
         <img className="se-art" src={art} alt="" loading="lazy" decoding="async" />
       ) : (

@@ -3,13 +3,17 @@ import { useCallback, useEffect, useLayoutEffect, useSyncExternalStore } from 'r
 import { useApp } from './provider';
 import { PREMIUM_CHANGED } from './premium-subscribe';
 import { DEFAULT_SKIN, skinOf } from '@/lib/skins';
+import type { Illustration } from '@/lib/illustrations';
 
 /* 🎨 Tanlangan dizayn brauzerda. Dizayn faqat server tasdiqlagach qo'yiladi (/api/skin): localStorage, cookie yoki
    manzil o'zi hech narsa bermaydi. Hisob almashsa yoki chiqilsa — darhol asl dizayn (oldingi hisob ko'rinishi
    yangi hisobda bir lahza ham chiqmaydi). Server javob bermasa — asl dizaynda ishlash davom etadi, saqlangan tanlov
    o'chirilmaydi va «obuna tugadi» degan yolg'on xabar chiqmaydi. Huquq obuna tugash vaqtida, sahifaga qaytilganda va
    internet tiklanganda qayta tekshiriladi. Dizayn almashganda sahifa qayta yuklanmaydi: ochiq dars, slayd, vaqt,
-   javoblar va buyurtmalar joyida qoladi (faqat html[data-skin] va bosh sahifa ko'rinishi almashadi). */
+   javoblar va buyurtmalar joyida qoladi (faqat html[data-skin] va bosh sahifa ko'rinishi almashadi).
+   Bosh sahifa rasmi (07): tanlov serverda hisobga yoziladi. Internet bo'lmasa — shu qurilmada vaqtincha
+   (localStorage, kalitida hisob id) saqlanadi va internet qaytganda aynan o'sha hisob uchun serverga yuboriladi;
+   boshqa hisobga kirilganda oldingi hisobning tanlovi o'qilmaydi. */
 
 export type SkinView = {
   v: number;
@@ -23,6 +27,8 @@ export type SkinView = {
   choice: string;
   skin: string;
   hero: string | null;
+  hint: boolean;
+  art: { items: Illustration[]; hero: Record<string, string> } | null;
   renew?: true;
   config?: {
     mode: 'off' | 'pilot' | 'all';
@@ -60,6 +66,27 @@ const snapshot = () => store;
 const server = () => store;
 
 const SKIN_RELOAD = 'sq-skin-reload';
+/* Internetsiz tanlangan rasm: faqat shu hisob uchun, server tasdiqlagach o'chiriladi. */
+const pendingKey = (uid: string) => 'sq-home-art:' + uid;
+function readPending(uid: string): string | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(pendingKey(uid)) || 'null') as {
+      hero?: unknown;
+    } | null;
+    return typeof raw?.hero === 'string' ? raw.hero : null;
+  } catch {
+    return null;
+  }
+}
+function writePending(uid: string, hero: string | null) {
+  try {
+    if (hero) localStorage.setItem(pendingKey(uid), JSON.stringify({ hero, at: Date.now() }));
+    else localStorage.removeItem(pendingKey(uid));
+  } catch {
+    /* xususiy oyna — faqat shu sahifada qoladi */
+  }
+}
+export class OfflineSaved extends Error {}
 /** Hozir ko'rsatiladigan dizayn (ko'rib chiqish ustun). */
 export const shownSkin = (s: Store) => s.preview || s.view?.skin || DEFAULT_SKIN;
 const apply = (skin: string) => {
@@ -81,6 +108,21 @@ export function useShownSkin() {
   );
 }
 
+const NO_ART: Illustration[] = [];
+/** Ko'rsatilayotgan dizaynning faol rasmlari (mavzu muqovalari uchun). Faqat ro'yxat o'zgarganda qayta chiziladi. */
+export function useSkinArt() {
+  const { data, legacy } = useApp();
+  const uid = data?.user?.id || legacy?.id || '';
+  return useSyncExternalStore(
+    subscribe,
+    () =>
+      uid && store.uid === uid && shownSkin(store) !== DEFAULT_SKIN
+        ? store.view?.art?.items || NO_ART
+        : NO_ART,
+    () => NO_ART,
+  );
+}
+
 export function useSkin() {
   const s = useSyncExternalStore(subscribe, snapshot, server);
   const { data, legacy, request } = useApp();
@@ -97,11 +139,56 @@ export function useSkin() {
       });
       const v = (await r.json().catch(() => null)) as (SkinView & { error?: string }) | null;
       if (!r.ok || !v || typeof v.skin !== 'string') throw new Error(v?.error || 'Saqlanmadi');
-      if (store.uid === uid) set({ view: v, preview: null, hero: v.hero, failed: false });
+      if (store.uid === uid)
+        set({ view: v, preview: null, hero: readPending(uid) || v.hero, failed: false });
       return v;
     },
     [request, uid],
   );
+  /** Bosh sahifa rasmi: darhol ko'rinadi, keyin serverga yoziladi. Internet yo'q — OfflineSaved (qurilmada
+      kutadi); server rad etsa — oldingi rasm qaytadi va xabar chiqadi. */
+  const saveHero = useCallback(
+    async (hero: string) => {
+      if (store.uid !== uid || !uid) return;
+      const before = store.hero;
+      // birinchi almashtirish «suring» ko'rsatmasini ham yopadi — bitta so'rovda (javoblar bir-birini bosib ketmaydi)
+      const hint = !!store.view?.hint;
+      set(hint && store.view ? { hero, view: { ...store.view, hint: false } } : { hero });
+      let r: Response;
+      try {
+        r = await request('/api/skin', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(hint ? { hero, hint: true } : { hero }),
+        });
+      } catch {
+        writePending(uid, hero);
+        throw new OfflineSaved();
+      }
+      if (r.status >= 500) {
+        writePending(uid, hero);
+        throw new OfflineSaved();
+      }
+      const v = (await r.json().catch(() => null)) as (SkinView & { error?: string }) | null;
+      if (!r.ok || !v || typeof v.skin !== 'string') {
+        if (store.uid === uid) set({ hero: before });
+        throw new Error(v?.error || 'Rasm saqlanmadi. Qayta urinib ko‘ring.');
+      }
+      writePending(uid, null);
+      if (store.uid === uid) set({ view: v, hero: v.hero });
+    },
+    [request, uid],
+  );
+  /** «Rasmni bosib turib suring» ko'rsatmasi — bir marta (hisobga yoziladi; internet bo'lmasa keyingi safar). */
+  const dismissHint = useCallback(async () => {
+    if (store.uid !== uid || !store.view?.hint) return;
+    set({ view: { ...store.view, hint: false } });
+    await request('/api/skin', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hint: true }),
+    }).catch(() => null);
+  }, [request, uid]);
   return {
     view,
     skin,
@@ -111,6 +198,8 @@ export function useSkin() {
     hero: mine ? s.hero : null,
     setPreview: (key: string | null) => mine && set({ preview: key }),
     setHero: (hero: string | null) => mine && set({ hero }),
+    saveHero,
+    dismissHint,
     /** holatni serverdan qayta o'qish (masalan, administrator sozlamani o'zgartirgach) */
     reload: () => window.dispatchEvent(new Event(SKIN_RELOAD)),
     save,
@@ -142,9 +231,25 @@ export function SkinLayer() {
       if (id !== seq || store.uid !== uid) return;
       // modul yopiq (404), kirilmagan (401) yoki kutilmagan javob — asl dizayn, xabarsiz
       if (!v || typeof v.skin !== 'string') return set({ view: null, failed: false, ready: true });
+      // internetsiz tanlangan rasm — endi shu hisob uchun serverga yoziladi
+      const pending = readPending(uid);
+      let synced = v;
+      if (pending && pending !== v.hero) {
+        const p = await request('/api/skin', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hero: pending }),
+        }).catch(() => null);
+        const nv = p?.ok ? ((await p.json().catch(() => null)) as SkinView | null) : null;
+        if (nv && typeof nv.skin === 'string') synced = nv;
+        // server rad etdi (rasm yashirilgan yoki dizayn yopilgan) — qurilmadagi tanlov tashlanadi
+        if (nv || (p && p.status < 500)) writePending(uid, null);
+        if (id !== seq || store.uid !== uid) return;
+      } else if (pending) writePending(uid, null);
+      const left = readPending(uid);
       set({
-        view: v,
-        hero: v.hero,
+        view: synced,
+        hero: left || synced.hero,
         failed: false,
         ready: true,
         preview: v.module ? store.preview : null,
@@ -164,6 +269,15 @@ export function SkinLayer() {
   useLayoutEffect(() => {
     if (s.uid === uid) apply(uid ? shownSkin(s) : DEFAULT_SKIN);
   }, [s, uid]);
+  // kuchsiz qurilma yoki «trafikni tejash»: bezak animatsiyalari o'chadi (app/skins.css, :root[data-lite])
+  useEffect(() => {
+    const n = navigator as Navigator & {
+      deviceMemory?: number;
+      connection?: { saveData?: boolean };
+    };
+    if ((n.deviceMemory || 8) <= 2 || (n.hardwareConcurrency || 8) <= 2 || n.connection?.saveData)
+      document.documentElement.dataset.lite = '1';
+  }, []);
   useEffect(() => {
     void load();
     const again = () => void load();

@@ -346,12 +346,12 @@ export const MODULES: UnistayModule[] = [
     // «Rasmlar va stikerlar → Premium dizaynlar»da yopadi, sinov guruhlariga yoki hammaga ochadi (site/skinConfig);
     // UNISTAY_MODULES=-skins — har qanday rejimda darhol o'chiradi (lib/server/skins.ts).
     code: 'skins',
-    title: 'Premium dizaynlar (Daftar)',
+    title: 'Premium dizaynlar (Daftar) va dizayn rasmlari kutubxonasi',
     roles: ['student', 'admin'],
     standalone: 'off',
     source: 'postgres',
-    prompt: '06',
-    api: ['/api/skin'],
+    prompt: '06, 07',
+    api: ['/api/skin', '/api/illustrations'],
   },
   {
     code: 'teacher-courses',

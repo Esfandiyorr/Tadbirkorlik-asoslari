@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
 
 /* 🎨 06: Premium «Daftar» dizayni. Modul o'chiq holatda ro'yxatga olingan (menyu, qidiruv, havola va API —
@@ -190,7 +190,7 @@ test('an active subscriber previews, cancels, applies, changes the picture and r
   for (const el of [
     home.locator('.dh-primary'),
     page.locator('.daftar-cabinet'),
-    home.locator('.dh-pic-nav button').first(),
+    home.locator('.dh-pic-tool').first(),
   ]) {
     const b = (await el.boundingBox())!;
     expect(b.height).toBeGreaterThanOrEqual(44);
@@ -205,26 +205,33 @@ test('an active subscriber previews, cancels, applies, changes the picture and r
     }),
   ).toBeGreaterThanOrEqual(3);
 
-  // rasm: bosish — keyingisi, surish — yana, ← → ham; tanlov saqlanadi
-  const pic = home.locator('.dh-pic-button img');
-  const first = await pic.getAttribute('src');
-  await home.locator('.dh-pic-button').click();
-  await expect(pic).not.toHaveAttribute('src', first!);
-  const second = await pic.getAttribute('src');
-  const b = (await home.locator('.dh-pic-button').boundingBox())!;
-  await page.mouse.move(b.x + b.width * 0.8, b.y + b.height / 2);
+  // rasm (07): oddiy bosish almashtirmaydi; bosib turib o'ngga surish — keyingisi; ← → ham; tanlov saqlanadi
+  const stage = home.locator('.dh-pic-stage');
+  const first = (await stage.getAttribute('data-hero'))!;
+  await stage.click();
+  await page.waitForTimeout(450);
+  await expect(stage).toHaveAttribute('data-hero', first);
+  const b = (await stage.boundingBox())!;
+  await page.mouse.move(b.x + b.width * 0.3, b.y + b.height / 2);
   await page.mouse.down();
-  await page.mouse.move(b.x + b.width * 0.2, b.y + b.height / 2, { steps: 6 });
+  await expect(stage).toHaveClass(/hs-armed/);
+  await page.mouse.move(b.x + b.width * 0.8, b.y + b.height / 2, { steps: 6 });
   await page.mouse.up();
-  await expect(pic).not.toHaveAttribute('src', second!);
-  await home.locator('.dh-pic-button').focus();
+  await expect(stage).not.toHaveAttribute('data-hero', first);
+  const second = (await stage.getAttribute('data-hero'))!;
+  // almashish tugaguncha (≈300 ms) yangi buyruq qabul qilinmaydi — bitta harakat, bitta almashish
+  await expect(stage).toHaveClass(/hs-idle/);
+  await stage.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(stage).toHaveAttribute('data-hero', first);
+  await expect(stage).toHaveClass(/hs-idle/);
   await page.keyboard.press('ArrowLeft');
-  await expect(pic).toHaveAttribute('src', second!);
+  await expect(stage).toHaveAttribute('data-hero', second);
   await expect
     .poll(async () => (await (await page.request.get('/api/skin')).json()).hero, { timeout: 8000 })
     .toBe(second);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.dh-pic-button img')).toHaveAttribute('src', second!);
+  await expect(page.locator('.dh-pic-stage')).toHaveAttribute('data-hero', second);
 
   // kurs sahifasida — dizaynning mavzu muqovalari
   await page.goto(await topics(page), { waitUntil: 'domcontentloaded' });
@@ -384,10 +391,7 @@ test('the administrator opens designs to a pilot group and changes pictures only
 }) => {
   const { a } = await setup(page, { mode: 'off', premium: true });
   const adminPage = await a.newPage();
-  const remove = (o: string) =>
-    a.request.post('/api/platform', {
-      data: { action: 'siteText', input: { op: 'removeImage', o } },
-    });
+  let extra: string[] = [];
   try {
     await adminPage.goto('/#admin', { waitUntil: 'domcontentloaded' });
     await adminPage.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
@@ -401,26 +405,54 @@ test('the administrator opens designs to a pilot group and changes pictures only
       mode: 'pilot',
       groups: ['AP-223'],
     });
-    // dizayn rasmlari alohida guruhda: m1 muqovasi va qo'shimcha bosh sahifa rasmi
-    const directory = adminPage.getByRole('region', { name: 'Rasmlar va stikerlar' });
-    const picker = directory.getByRole('combobox');
-    const editor = adminPage.getByRole('dialog', { name: /Rasmni almashtirish/ });
-    await expect(picker.locator('optgroup[label="Dizayn: Daftar"] option')).toHaveCount(29);
-    for (const key of ['/skins/daftar/cover-shop.webp', '/skins/daftar/hero-4.webp']) {
-      await picker.selectOption(key);
-      await directory.getByRole('button', { name: 'Rasmni almashtirish' }).click();
-      await editor.locator('input[type=file]').setInputFiles('tests/fixtures/white-bg.png');
-      await editor.getByRole('button', { name: 'Saqlash' }).click();
-      await expect(editor).toBeHidden();
-    }
+    // dizayn rasmlari (07) — «Rasmlar kutubxonasi»: m1 muqovasi almashtiriladi, yangi bosh sahifa rasmi qo'shiladi
+    const lib = adminPage.locator('#dizayn-rasmlari');
+    await expect(lib.getByRole('tab', { name: 'Bosh sahifa' })).toBeVisible();
+    const sample = readFileSync(
+      path.join(__dirname, '..', '..', 'public/skins/daftar/cover-shop.webp'),
+    );
+    const cover = await a.request.put('/api/illustrations', {
+      multipart: {
+        id: 'daftar-cover-tad-asoslari-m1',
+        file: { name: 'm1.webp', mimeType: 'image/webp', buffer: sample },
+      },
+    });
+    expect(cover.ok()).toBe(true);
+    const added = await a.request.put('/api/illustrations', {
+      multipart: {
+        skin: 'daftar',
+        kind: 'hero',
+        name: 'Sinov bosh rasmi',
+        file: {
+          name: 'h.webp',
+          mimeType: 'image/webp',
+          buffer: readFileSync(
+            path.join(__dirname, '..', '..', 'public/skins/daftar/hero-neutral.webp'),
+          ),
+        },
+      },
+    });
+    expect(added.ok()).toBe(true);
+    extra = (
+      (await (await a.request.get('/api/illustrations')).json()).items as {
+        id: string;
+        builtin: boolean;
+      }[]
+    )
+      .filter((x) => !x.builtin)
+      .map((x) => x.id);
+    expect(extra).toHaveLength(1);
 
-    // sinov guruhidagi obunachi: Daftar muqovasi — yangi rasm, rasmlar kutubxonasi — 4 ta
+    // sinov guruhidagi obunachi: Daftar muqovasi — yangi rasm; tanlash oynasida — 4 ta rasm (surishda — 2 ta)
     expect((await page.request.put('/api/skin', { data: { skin: 'daftar' } })).ok()).toBe(true);
     await page.goto(await topics(page), { waitUntil: 'domcontentloaded' });
     const m1 = page.locator('[data-se-visual="/skins/daftar/cover-shop.webp"] img').first();
     await expect(m1).toHaveAttribute('src', /\/api\/site\/img\//);
     await page.goto('/#home', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.dh-pic-dots i')).toHaveCount(4);
+    await expect(page.locator('.dh-pic-dots i')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Rasm tanlash' }).click();
+    await expect(page.getByRole('dialog').getByRole('radio')).toHaveCount(4);
+    await page.keyboard.press('Escape');
     // asl dizaynda muqova o'zgarmagan
     expect((await page.request.put('/api/skin', { data: { skin: 'asl' } })).ok()).toBe(true);
     const fresh = await browser.newContext({
@@ -443,8 +475,9 @@ test('the administrator opens designs to a pilot group and changes pictures only
       .poll(async () => (await (await page.request.get('/api/skin')).json()).module)
       .toBe(false);
   } finally {
-    await remove('/skins/daftar/cover-shop.webp');
-    await remove('/skins/daftar/hero-4.webp');
+    const manage = (input: object) => a.request.post('/api/illustrations', { data: input });
+    await manage({ op: 'revert', id: 'daftar-cover-tad-asoslari-m1', to: 0 });
+    for (const id of extra) await manage({ op: 'delete', id, confirm: true });
     await a.close();
   }
 });

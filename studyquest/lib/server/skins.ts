@@ -3,13 +3,18 @@ import { z } from 'zod';
 import type { Actor } from '../types';
 import { administrator, check } from './auth';
 import { premiumKey, premiumPeriod } from './premium';
-import { siteGet, siteUpdate, type ImageEntry } from './site-content';
+import { siteGet, siteUpdate } from './site-content';
+import { artFor, illustrations } from './illustrations';
 import { ModuleDisabled } from './unistay/mode';
 import { DEFAULT_SKIN, SKINS, SKINS_VERSION, isSkin, skinOf } from '../skins';
+import { heroChoices, heroKey, normalizeHero, type Illustration } from '../illustrations';
 import { groupLimitKey } from '../student-limits';
 
-/* 🎨 Dizayn tanlovi. site/skinChoice/<foydalanuvchi> = {skin, since, hero?, at}: tanlangan dizayn, u qaysi obuna
-   davrida tanlangani (premium.since) va bosh sahifa rasmi. Premium dizayn faqat shu davr davom etayotgan bo'lsa
+/* 🎨 Dizayn tanlovi. site/skinChoice/<foydalanuvchi> = {skin, since, at, hero?, heroAt?, heroBy?, hint?}: tanlangan
+   dizayn, u qaysi obuna davrida tanlangani (premium.since); bosh sahifa rasmi (07: boy | girl | neutral yoki
+   kutubxonadagi rasm id — 06 dagi rasm yo'li ham o'qiladi), uni kim tanlagani (heroBy: 'manual' — foydalanuvchi
+   o'zi; keyingi avtomatik tanlash buni almashtirmaydi) va «rasmni bosib turib suring» ko'rsatmasi ko'rilgani (hint).
+   Rasm tanlovi dizayn tanlovidan alohida yoziladi: rasmni almashtirish dizayn tanlovi vaqtini (at) o'zgartirmaydi. Premium dizayn faqat shu davr davom etayotgan bo'lsa
    ko'rsatiladi: obuna uzluksiz uzaytirilsa — tanlov saqlanadi; tugasa yoki bekor qilinsa — asl dizayn (tanlov
    o'chirilmaydi); uzilishdan keyin qayta obuna bo'lsa — talaba Daftarni o'zi qayta yoqadi.
    site/skinConfig = {mode, groups, access, default, at, by}: modul holati — off (hammaga yopiq, standart), pilot
@@ -20,7 +25,15 @@ import { groupLimitKey } from '../student-limits';
    Darhol ortga qaytarish: mode=off yoki UNISTAY_MODULES=-skins.
    Mijozdan foydalanuvchi id, rol, ruxsat yoki muddat qabul qilinmaydi — hammasi seansdan va bazadan. */
 
-export type SkinChoice = { skin: string; since: number; hero?: string; at: number };
+export type SkinChoice = {
+  skin?: string;
+  since?: number;
+  at?: number;
+  hero?: string;
+  heroAt?: number;
+  heroBy?: 'manual';
+  hint?: number;
+};
 export type SkinMode = 'off' | 'pilot' | 'all';
 export type SkinAccess = 'premium' | 'all';
 export type SkinConfig = {
@@ -51,8 +64,12 @@ export type SkinView = {
   choice: string;
   /** hozir ko'rsatiladigan dizayn */
   skin: string;
-  /** tanlangan bosh sahifa rasmi */
+  /** tanlangan bosh sahifa rasmi: boy | girl | neutral | kutubxonadagi rasm id (null — tanlanmagan) */
   hero: string | null;
+  /** «Rasmni bosib turib o'ngga suring» ko'rsatmasini ko'rsatish (Daftar birinchi marta yoqilganda, bir marta) */
+  hint: boolean;
+  /** ko'rishi mumkin bo'lgan dizaynlarning faol rasmlari va standart bosh sahifa rasmi (boshqalarga berilmaydi) */
+  art: { items: Illustration[]; hero: Record<string, string> } | null;
   /** oldingi obuna davrida Premium dizayn tanlangan edi — qayta yoqish mumkin */
   renew?: true;
   /** faqat administratorga */
@@ -87,20 +104,6 @@ export function skinsOpenFor(cfg: SkinConfig, a: Pick<Actor, 'classId'>) {
   if (cfg.mode === 'pilot') return cfg.groups.includes(groupLimitKey(a.classId));
   return false;
 }
-const heroOf = (skin: string, hero: unknown) => {
-  const def = skinOf(skin);
-  return typeof hero === 'string' &&
-    def &&
-    (def.heroes.includes(hero) || def.heroSlots.includes(hero))
-    ? hero
-    : null;
-};
-
-const heroSkin = (hero: unknown) =>
-  SKINS.find(
-    (s) => typeof hero === 'string' && (s.heroes.includes(hero) || s.heroSlots.includes(hero)),
-  )?.key || DEFAULT_SKIN;
-
 export async function skinView(a: Actor, now = Date.now()): Promise<SkinView> {
   const staff = isStaff(a);
   const [cfg, period, stored] = await Promise.all([
@@ -129,9 +132,15 @@ export async function skinView(a: Actor, now = Date.now()): Promise<SkinView> {
     !!def &&
     def.access === 'premium' &&
     def.status === 'active';
+  const module = !skinsKilled() && (staff || opened);
+  // rasmlar faqat dizayn bo'limi ochiq bo'lganlarga (obunasizga Premium dizayn fayllari berilmaydi)
+  const visible =
+    module && (open || staff)
+      ? SKINS.filter((s) => s.status === 'active' && s.key !== DEFAULT_SKIN).map((s) => s.key)
+      : [];
   return {
     v: SKINS_VERSION,
-    module: !skinsKilled() && (staff || opened),
+    module,
     open,
     free: opened && free,
     premium: { active: period.active, until: period.until },
@@ -139,8 +148,10 @@ export async function skinView(a: Actor, now = Date.now()): Promise<SkinView> {
     skins: SKINS.filter((s) => s.status === 'active').map((s) => s.key),
     choice,
     skin,
-    // asl dizaynga qaytganda ham oldingi rasm tanlovi saqlanadi (Daftar qayta yoqilsa — o'sha rasm)
-    hero: stored ? heroOf(skin === DEFAULT_SKIN ? heroSkin(stored.hero) : skin, stored.hero) : null,
+    // asl dizaynga qaytganda ham rasm tanlovi saqlanadi (Daftar qayta yoqilsa — o'sha rasm)
+    hero: normalizeHero(stored?.hero),
+    hint: open && !staff && skin !== DEFAULT_SKIN && !stored?.hint,
+    art: await artFor(visible),
     ...(renew ? { renew: true as const } : {}),
     ...(a.role === 'admin' ? { config: cfg } : {}),
   };
@@ -152,25 +163,27 @@ const choiceInput = z
     hero: z.string().max(200).nullable().optional(),
   })
   .strict();
+/** Rasm shu dizaynda bormi va faolmi (yashirilgan, arxivdagi yoki boshqa dizayn rasmini tanlab bo'lmaydi). */
+async function heroAllowed(skin: string, hero: string) {
+  const key = normalizeHero(hero);
+  const all = await illustrations();
+  return !!key && heroChoices(all, skin).some((x) => heroKey(x) === key) ? key : null;
+}
 /** Talaba dizaynni saqlaydi. 400 — noma'lum dizayn yoki rasm; 403 — faol Premium emas; 404 — modul yopiq. */
 export async function setSkin(a: Actor, raw: unknown, now = Date.now()) {
   const p = choiceInput.parse(raw);
   check(isSkin(p.skin), 400, 'Bunday dizayn yo‘q.');
   const def = skinOf(p.skin)!;
   const key = 'skinChoice/' + premiumKey(a.id);
-  const [cfg, period, stored, images] = await Promise.all([
+  const [cfg, period, stored] = await Promise.all([
     skinConfig(),
     premiumPeriod(a, now),
     siteGet<SkinChoice>(key),
-    p.hero ? siteGet<Record<string, ImageEntry>>('images') : null,
   ]);
+  let hero: string | null = null;
   if (p.hero) {
-    const uploaded = new Set(Object.values(images || {}).map((x) => x?.o));
-    check(
-      def.heroes.includes(p.hero) || (def.heroSlots.includes(p.hero) && uploaded.has(p.hero)),
-      400,
-      'Bunday rasm yo‘q.',
-    );
+    hero = await heroAllowed(p.skin, p.hero);
+    check(hero, 400, 'Bunday rasm yo‘q.');
   }
   if (def.access === 'premium') {
     const opened = skinsOpenFor(cfg, a);
@@ -182,15 +195,49 @@ export async function setSkin(a: Actor, raw: unknown, now = Date.now()) {
       'Bu dizayn — faol Premium obunachilar uchun.',
     );
   }
-  // asl dizaynga qaytganda oldingi rasm tanlovi saqlanadi (Daftarni qayta yoqsa — o'sha rasm)
-  const hero = p.hero === undefined ? heroOf(p.skin, stored?.hero) || stored?.hero : p.hero;
+  // rasm tanlovi, uni kim tanlagani va ko'rsatma holati saqlanadi (asl dizaynga qaytganda ham)
   const next: SkinChoice = {
+    ...(stored || {}),
     skin: def.key,
     since: period.active ? period.since : 0,
     at: now,
-    ...(typeof hero === 'string' && hero ? { hero } : {}),
+    ...(hero ? { hero, heroAt: now, heroBy: 'manual' as const } : {}),
   };
   await siteUpdate({ [key]: next });
+  return skinView(a, now);
+}
+
+const artInput = z
+  .object({
+    hero: z.string().max(120).optional(),
+    hint: z.literal(true).optional(),
+  })
+  .strict()
+  .refine((x) => x.hero !== undefined || x.hint, 'Nimani saqlash kerak?');
+/** Foydalanuvchi: bosh sahifa rasmini tanlaydi va/yoki «suring» ko'rsatmasini yopadi. Faqat amaldagi dizaynning faol
+    rasmi; dizayn yoki obuna tanlovi o'zgarmaydi. 403 — dizayndan foydalana olmaydi; 404 — modul yopiq. */
+export async function setHomeArt(a: Actor, raw: unknown, now = Date.now()) {
+  const p = artInput.parse(raw);
+  const view = await skinView(a, now);
+  if (!view.module) throw new ModuleDisabled('skins');
+  check(
+    view.open && view.skin !== DEFAULT_SKIN,
+    403,
+    'Bosh sahifa rasmi Daftar dizayni yoqilganda tanlanadi.',
+  );
+  const key = 'skinChoice/' + premiumKey(a.id);
+  const patch: Record<string, unknown> = {};
+  if (p.hero !== undefined) {
+    const hero = await heroAllowed(view.skin, p.hero);
+    check(hero, 400, 'Bu rasmni tanlab bo‘lmaydi.');
+    Object.assign(patch, {
+      [key + '/hero']: hero,
+      [key + '/heroAt']: now,
+      [key + '/heroBy']: 'manual',
+    });
+  }
+  if (p.hint) patch[key + '/hint'] = now;
+  await siteUpdate(patch);
   return skinView(a, now);
 }
 
