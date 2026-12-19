@@ -21,8 +21,10 @@ COPY --from=build --chown=node:node /src/studyquest/.next/standalone ./
 COPY --from=build --chown=node:node /src/studyquest/.next/static ./.next/static
 COPY --from=build --chown=node:node /src/studyquest/public ./public
 COPY --from=build --chown=node:node /src/studyquest/db ./db
-COPY --from=build --chown=node:node /src/studyquest/scripts/unistay-migrate.mjs /src/studyquest/scripts/unistay-worker.mjs /src/studyquest/scripts/unistay-user.mjs ./scripts/
-RUN mkdir -p /data/files && chown node:node /data/files && chmod 700 /data/files
+COPY --from=build --chown=node:node /src/studyquest/scripts/unistay-migrate.mjs /src/studyquest/scripts/unistay-worker.mjs /src/studyquest/scripts/unistay-user.mjs /src/studyquest/scripts/unistay-backup.mjs ./scripts/
+RUN mkdir -p /data/files /data/backups /data/backups-copy \
+ && chown node:node /data/files /data/backups /data/backups-copy \
+ && chmod 700 /data/files /data/backups /data/backups-copy
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \

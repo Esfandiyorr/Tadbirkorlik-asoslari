@@ -95,6 +95,7 @@ jobs:
     env:
       UNISTAY_TEST_DATABASE_URL: postgres://unistay_app:ci-app-only@127.0.0.1:5432/unistay
       UNISTAY_TEST_MIGRATE_URL: postgres://unistay_owner:ci-owner-only@127.0.0.1:5432/unistay
+      UNISTAY_TEST_RESTORE_URL: postgres://unistay_owner:ci-owner-only@127.0.0.1:5432/unistay_restore
     defaults:
       run:
         working-directory: studyquest
@@ -115,11 +116,16 @@ jobs:
           UNISTAY_OWNER_PASSWORD: ci-owner-only
           UNISTAY_APP_PASSWORD: ci-app-only
         run: sh 10-unistay-roles.sh
+      - name: Empty database for the restore drill (backup is restored here and compared)
+        env:
+          PGHOST: 127.0.0.1
+          PGPASSWORD: ci-superuser-only
+        run: psql -v ON_ERROR_STOP=1 -U postgres -d unistay -c "create database unistay_restore owner unistay_owner"
       - run: npm ci --no-audit --no-fund
       - name: Generate catalog from preserved presentations
         run: node scripts/sync-legacy.mjs
-      - name: Migrations, privileges, sessions, accounts, 2FA and access scope against PostgreSQL
-        run: npx vitest run tests/unistay-postgres.test.ts tests/unistay-accounts-postgres.test.ts
+      - name: Migrations, privileges, sessions, accounts, 2FA, access scope, backup and restore against PostgreSQL
+        run: npx vitest run tests/unistay-postgres.test.ts tests/unistay-accounts-postgres.test.ts tests/unistay-backup-postgres.test.ts
       - name: Install Chromium for Playwright
         run: |
           timeout 300 npx playwright install --with-deps chromium || {

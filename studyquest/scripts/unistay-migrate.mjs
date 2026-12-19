@@ -83,14 +83,18 @@ export async function migrationStatus(client, dir = MIGRATIONS_DIR) {
   };
 }
 
-/** Kutilayotgan migratsiyalarni qo'llaydi. client — pg.Client yoki pg.PoolClient (ulangan). */
-export async function migrate(client, { dir = MIGRATIONS_DIR, log = () => {} } = {}) {
+/** Kutilayotgan migratsiyalarni qo'llaydi. client — pg.Client yoki pg.PoolClient (ulangan).
+    upTo — faqat shu versiyagacha (zaxiradan tiklashda: avval arxivdagi sxema, ma'lumot, keyin qolganlari). */
+export async function migrate(
+  client,
+  { dir = MIGRATIONS_DIR, log = () => {}, upTo = Infinity } = {},
+) {
   await client.query('select pg_advisory_lock($1)', [LOCK]);
   try {
     await ensureTable(client);
     const files = listMigrations(dir);
     const { pending } = await migrationStatus(client, dir);
-    for (const f of files.filter((x) => pending.includes(x.version))) {
+    for (const f of files.filter((x) => pending.includes(x.version) && x.version <= upTo)) {
       await client.query('begin');
       try {
         await client.query(f.sql);

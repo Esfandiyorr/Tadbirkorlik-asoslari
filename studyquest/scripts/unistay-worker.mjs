@@ -5,12 +5,16 @@
      • xato bo'lsa kechiktirib qayta uriniladi (30 s, 1 daq, 2 daq … 1 soatgacha), max_attempts dan keyin — failed;
      • osilib qolgan ish (ishchi to'satdan to'xtagan) 10 daqiqadan keyin qayta olinadi;
      • kunlik xizmat ishlari (eski seanslarni tozalash va h.k.) shu yerda rejalashtiriladi — dedupe_key bilan
-       har kuni bittadan.
+       har kuni bittadan;
+     • kunlik zaxira (backup.daily) — zaxira sozlangan bo'lsa (UNISTAY_BACKUP_DIR va UNISTAY_BACKUP_PUBLIC_KEY),
+       Toshkent vaqti bilan UNISTAY_BACKUP_TIME da (sukut 03:30). Muvaffaqiyatsiz yoki qisman bo'lsa —
+       backup.alert: audit jurnaliga yoziladi va (pochta sozlangan bo'lsa) UNISTAY_BACKUP_ALERT_TO ga xat.
    Ulanish — DATABASE_URL (ilova roli). SIGTERM kelsa joriy ishni tugatib chiqadi. */
 import crypto from 'node:crypto';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
+import { backupConfigured, backupRunAt, runLogged } from './unistay-backup.mjs';
 
 const STALE_LOCK = "interval '10 minutes'";
 
@@ -32,17 +36,87 @@ export const HANDLERS = {
     );
     return { removed: r.rowCount };
   },
+  /** kunlik zaxira (scripts/unistay-backup.mjs); xato yoki qisman — ogohlantirish ishi */
+  'backup.daily': async (db) => {
+    try {
+      const r = await runLogged(db, { log: (m) => console.log('zaxira: ' + m) });
+      if (r.status !== 'ok') await alertLater(db, r.id);
+      return { archive: r.archive, status: r.status };
+    } catch (e) {
+      await alertLater(db, e?.runId ?? null).catch(() => {});
+      throw e;
+    }
+  },
+  /** ogohlantirish: audit jurnali + (sozlangan bo'lsa) mas'ul shaxsga xat. Xat matnida shaxsiy ma'lumot yo'q. */
+  'backup.alert': async (db, payload) => sendBackupAlert(db, payload.run ?? null),
 };
 export const DAILY = ['sessions.cleanup', 'jobs.cleanup'];
+
+/** Zaxira ogohlantirishi kuniga bir marta (dedupe_key), keyingi muvaffaqiyatsizliklar shu xatga qo'shiladi. */
+async function alertLater(db, run) {
+  await db.query(
+    `insert into jobs (kind, payload, dedupe_key, max_attempts) values ('backup.alert', $1, $2, 5)
+     on conflict (dedupe_key) do nothing`,
+    [JSON.stringify({ run }), 'backup.alert:' + today()],
+  );
+}
+
+/** @param {any} db @param {number | null} run @param {Record<string, string | undefined>} [env]
+    @param {(env: any, mail: { to: string, subject: string, text: string }) => Promise<void>} [send] */
+export async function sendBackupAlert(db, run, env = process.env, send = mailTransport) {
+  const row = run
+    ? (await db.query('select id, status, started_at, error from backup_runs where id = $1', [run]))
+        .rows[0]
+    : null;
+  await db.query(
+    "insert into audit_log (actor_id, action, target, meta) values (null, 'backup.alert', $1, $2)",
+    [row ? String(row.id) : null, JSON.stringify({ status: row?.status || 'failed' })],
+  );
+  const to = env.UNISTAY_BACKUP_ALERT_TO || '';
+  if (!to || !env.UNISTAY_MAIL_URL) return { mailed: false };
+  await send(env, {
+    to,
+    subject:
+      'UniStay: zaxira ' + (row?.status === 'partial' ? 'qisman bajarildi' : 'muvaffaqiyatsiz'),
+    text: [
+      'Kunlik zaxira ' + (row?.status === 'partial' ? 'QISMAN bajarildi.' : 'BAJARILMADI.'),
+      row ? 'Vaqt (UTC): ' + new Date(row.started_at).toISOString() : '',
+      row?.error ? 'Sabab: ' + row.error : '',
+      '',
+      'Tafsilot: administrator paneli → Zaxiralar. Qo‘lda qayta urinish: docs/unistay/UZCLOUD.md, «Zaxira».',
+    ]
+      .filter((x) => x !== '')
+      .join('\n'),
+  });
+  if (row) await db.query('update backup_runs set alerted_at = now() where id = $1', [row.id]);
+  return { mailed: true };
+}
+
+async function mailTransport(env, mail) {
+  const nodemailer = await import('nodemailer');
+  const transport = nodemailer.createTransport(env.UNISTAY_MAIL_URL);
+  try {
+    await transport.sendMail({ from: env.UNISTAY_MAIL_FROM || undefined, ...mail });
+  } finally {
+    transport.close();
+  }
+}
 
 /** Toshkent vaqti bo'yicha bugungi sana (kunlik ishlar kaliti uchun). */
 export const today = (now = Date.now()) => new Date(now + 5 * 3600_000).toISOString().slice(0, 10);
 
-export async function scheduleDaily(db, now = Date.now()) {
+export async function scheduleDaily(db, now = Date.now(), env = process.env) {
   for (const kind of DAILY)
     await db.query(
       `insert into jobs (kind, dedupe_key) values ($1, $2) on conflict (dedupe_key) do nothing`,
       [kind, kind + ':' + today(now)],
+    );
+  // zaxira — server jadvaliga moslangan vaqtda (o'tib ketgan bo'lsa — darhol), kuniga bitta, 3 urinish
+  if (backupConfigured(env))
+    await db.query(
+      `insert into jobs (kind, run_at, dedupe_key, max_attempts) values ('backup.daily', $1, $2, 3)
+       on conflict (dedupe_key) do nothing`,
+      [backupRunAt(now, env.UNISTAY_BACKUP_TIME), 'backup.daily:' + today(now)],
     );
 }
 

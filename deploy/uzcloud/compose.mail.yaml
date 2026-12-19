@@ -1,0 +1,9 @@
+# ✉️ Pochta yoqilganda (UNISTAY_MAIL_URL): ilova va ishchi tashqi SMTP serverga chiqishi kerak, ichki tarmoq esa
+# internetga chiqmaydi. Shu qo'shimcha fayl ularni «edge» tarmog'iga ham ulaydi (baza ichki tarmoqda qoladi):
+#   docker compose -f compose.yaml -f compose.mail.yaml up -d
+# Faqat egasi pochta xizmatini tasdiqlagandan keyin ishlating (docs/unistay/UZCLOUD.md, «E-pochta»).
+services:
+  app:
+    networks: [internal, edge]
+  worker:
+    networks: [internal, edge]

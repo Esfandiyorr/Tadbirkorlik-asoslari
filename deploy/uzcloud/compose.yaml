@@ -1,7 +1,7 @@
 # 🐳 UniStay — UZCLOUD serveri uchun to'plam (bitta virtual server):
 #   caddy  — HTTPS va tashqi kirish (80/443); yagona internetga chiqadigan xizmat
 #   app    — Next.js ilova (mustaqil rejim: PostgreSQL, o'z seansi; Firebase/Vercel yo'q)
-#   worker — navbat ishlari (Vercel Cron o'rniga)
+#   worker — navbat ishlari (Vercel Cron o'rniga) va kunlik shifrlangan zaxira
 #   migrate— bir martalik: baza migratsiyalari (ilova va ishchi undan keyin ishga tushadi)
 #   db     — PostgreSQL 16 (faqat ichki tarmoqda, tashqariga port ochilmaydi)
 # Redis yo'q: navbat PostgreSQL'da; o'lchangan ehtiyoj paydo bo'lsa keyin qo'shiladi.
@@ -23,6 +23,13 @@ x-app-env: &app-env
   UNISTAY_MAIL_FROM: ${UNISTAY_MAIL_FROM:-}
   UNISTAY_MODULES: ${UNISTAY_MODULES:-}
   UNISTAY_CLAMAV: ${UNISTAY_CLAMAV:-}
+  # kunlik zaxira (worker yozadi, app faqat o'qiydi — «Zaxiralar» sahifasi): docs/unistay/UZCLOUD.md
+  UNISTAY_BACKUP_DIR: /data/backups
+  UNISTAY_BACKUP_COPY_DIR: /data/backups-copy
+  UNISTAY_BACKUP_PUBLIC_KEY: ${UNISTAY_BACKUP_PUBLIC_KEY:-}
+  UNISTAY_BACKUP_TIME: ${UNISTAY_BACKUP_TIME:-03:30}
+  UNISTAY_BACKUP_KEEP: ${UNISTAY_BACKUP_KEEP:-7d,4w,3m}
+  UNISTAY_BACKUP_ALERT_TO: ${UNISTAY_BACKUP_ALERT_TO:-}
 
 services:
   db:
@@ -68,6 +75,8 @@ services:
     environment: *app-env
     volumes:
       - files:/data/files
+      - backups:/data/backups:ro
+      - ${UNISTAY_BACKUP_COPY_PATH:-backups-copy}:/data/backups-copy:ro
     depends_on:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
@@ -79,6 +88,10 @@ services:
     restart: unless-stopped
     command: ['node', 'scripts/unistay-worker.mjs']
     environment: *app-env
+    volumes:
+      - files:/data/files:ro
+      - backups:/data/backups
+      - ${UNISTAY_BACKUP_COPY_PATH:-backups-copy}:/data/backups-copy
     healthcheck:
       disable: true
     depends_on:
@@ -113,5 +126,7 @@ networks:
 volumes:
   db-data:
   files:
+  backups:
+  backups-copy:
   caddy-data:
   caddy-config:
