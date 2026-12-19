@@ -29,6 +29,8 @@ import { useEffect, useState } from 'react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { TopicArt, CourseArt } from './topic-art';
+import { useShownSkin } from './skin';
+import { DaftarHome } from './daftar-home';
 import { PushInvite } from './push-toggle';
 import { SiteVisual } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
@@ -117,8 +119,16 @@ const sortedLessons = (d: Data, courseId = d.courses?.find((c) => !c.extra)?.id)
 /* ============================== BOSH SAHIFA ============================== */
 export function Dashboard() {
   const { data, legacy } = useApp();
+  // 🎨 Premium «Daftar» dizayni — server tasdiqlagan bo'lsa (yoki shu oynada ko'rib chiqilsa)
+  const skin = useShownSkin();
   if (!data?.user && !legacy) return <GuestHome />;
+  if (skin === 'daftar' && data?.user) return <DaftarEntry key={'daftar-' + data.user.id} />;
   return <LearnerHome key={data?.user?.id || legacy?.id} />;
+}
+function DaftarEntry() {
+  const { data } = useApp(),
+    open = useOpenLesson();
+  return <DaftarHome lessons={sortedLessons(data!)} open={open} />;
 }
 
 /** Bosh sahifadagi bo'lim kartalari: Kurslar, O'yinlar, Kitoblar, Pullik xizmatlar — nomi, bitta ikonka va

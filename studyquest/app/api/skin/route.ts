@@ -1,0 +1,43 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { actor, sameOrigin } from '@/lib/server/auth';
+import { failure } from '@/lib/server/http';
+import { jsonBody } from '@/lib/server/unistay/route';
+import { setSkin, setSkinConfig, skinView } from '@/lib/server/skins';
+import { z } from 'zod';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+/* 🎨 Dizayn tanlovi (lib/server/skins.ts). GET — o'z holati; PUT {skin, hero?} — talaba saqlaydi;
+   POST {mode, groups} — administrator modulni yopadi yoki ochadi. Javoblar shaxsiy: umumiy keshga tushmaydi. */
+const noStore = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' };
+
+export async function GET(req: NextRequest) {
+  try {
+    return NextResponse.json(await skinView(await actor(req, true)), { headers: noStore });
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+export async function PUT(req: NextRequest) {
+  try {
+    sameOrigin(req);
+    const a = await actor(req);
+    const body = await jsonBody(req, z.unknown(), 2_000);
+    return NextResponse.json(await setSkin(a, body), { headers: noStore });
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    sameOrigin(req);
+    const a = await actor(req);
+    const body = await jsonBody(req, z.unknown(), 4_000);
+    return NextResponse.json(await setSkinConfig(a, body), { headers: noStore });
+  } catch (e) {
+    return failure(e);
+  }
+}

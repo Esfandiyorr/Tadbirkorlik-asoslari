@@ -301,6 +301,8 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
     '/api/site/news',
     '/api/platform?view=leaderboard',
     '/api/platform?view=staff',
+    // 06: Premium dizaynlar — o'chiq holatda ro'yxatga olingan
+    '/api/skin',
   ]) {
     const r = await page.request.get(url);
     expect(r.status(), url).toBe(404);
@@ -310,6 +312,9 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
     data: { action: 'role', input: {} },
   });
   expect(action.status()).toBe(404);
+  await page.goto('/#dizaynlar');
+  await expect(page.locator('.feature-closed')).toContainText('yoqilmagan');
+  expect(await page.evaluate(() => document.documentElement.dataset.skin || '')).toBe('');
   expect((await page.request.get('/poyga')).status()).toBe(404);
 
   // tashqi xizmatlarga birorta ham so'rov yo'q

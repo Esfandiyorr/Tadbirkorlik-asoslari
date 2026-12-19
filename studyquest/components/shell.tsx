@@ -58,6 +58,9 @@ import { StandaloneAccounts } from './standalone-accounts';
 import { StandaloneBackups } from './standalone-backups';
 import { StandaloneImport } from './standalone-import';
 import { LegacyHistory } from './standalone-legacy';
+import { useShownSkin } from './skin';
+import { SkinSettings, SkinsPage } from './skin-settings';
+import { DaftarNav } from './daftar-home';
 import { Button } from './ui/button';
 import { t, roleLabel, type Key } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
@@ -117,6 +120,7 @@ function FeatureClosed({ f, lang }: { f: Feature; lang: Lang }) {
   );
 }
 export function StudyQuest() {
+  const skin = useShownSkin();
   const {
       data,
       lang,
@@ -342,6 +346,8 @@ export function StudyQuest() {
     content = <InstallApp prompt={install} onInstalled={() => setInstall(null)} />;
   else if (view === 'profile')
     content = signedIn ? <Profile key={user?.id || legacy?.id} /> : <AuthPanel />;
+  // 🎨 Kabinet → Sozlamalar → Dizaynlar (to'g'ridan-to'g'ri havola; yopiq bo'lsa — «yoqilmagan»)
+  else if (view === 'dizaynlar') content = signedIn ? <SkinsPage /> : <AuthPanel />;
   else content = <Dashboard />;
   if (content.type === AuthPanel) return content;
   // 🔑 1111 bilan kirgan talaba avval yangi parol qo'yadi (boshqa oynalar chiqmaydi)
@@ -471,6 +477,14 @@ export function StudyQuest() {
       </aside>
       <div className="app-workspace">
         <header className="app-header">
+          {/* 📓 Daftar: kompyuterda yuqori menyu (yon menyu o'rniga) — CSS faqat [data-skin="daftar"] da ko'rsatadi */}
+          {skin === 'daftar' && (
+            <DaftarNav
+              links={nav.map((n) => ({ id: n.id, label: t(lang, n.key) }))}
+              active={mainView === 'course' ? 'courses' : mainView}
+              cabinet={lang === 'ru' ? 'Кабинет' : lang === 'en' ? 'Account' : 'Kabinet'}
+            />
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -774,6 +788,7 @@ function Profile() {
           {/* 🕰 mustaqil rejim: eski platformadagi tarix (modul legacy-import; yo'q bo'lsa ko'rinmaydi) */}
           {standalone && <LegacyHistory />}
           {!standalone && u && <PremiumCard name={shown} {...subscription} />}
+          <SkinSettings />
           {!standalone && <ChangePassword />}
           {!standalone && <GoogleLinkCard />}
           {!standalone && (

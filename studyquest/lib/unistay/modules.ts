@@ -342,6 +342,18 @@ export const MODULES: UnistayModule[] = [
     features: ['premium'],
   },
   {
+    // 🎨 Premium dizaynlar: o'chiq holatda ro'yxatga olingan. Firebase/demo rejimida ham administrator
+    // «Rasmlar va stikerlar → Premium dizaynlar»da yopadi, sinov guruhlariga yoki hammaga ochadi (site/skinConfig);
+    // UNISTAY_MODULES=-skins — har qanday rejimda darhol o'chiradi (lib/server/skins.ts).
+    code: 'skins',
+    title: 'Premium dizaynlar (Daftar)',
+    roles: ['student', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '06',
+    api: ['/api/skin'],
+  },
+  {
     code: 'teacher-courses',
     title: 'O‘qituvchi kurs yaratadi va sotadi',
     roles: ['teacher', 'admin'],

@@ -31,6 +31,8 @@ import {
 } from 'lucide-react';
 import { SiteVisual, useSiteContent } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
+import { skinOf } from '@/lib/skins';
+import { useShownSkin } from './skin';
 
 /* Har mavzuning o'z rangi, belgisi va ikkita «jonli» emojisi — kartochka va dars sarlavhasida ishlatiladi. */
 export const topicThemes: Record<
@@ -93,6 +95,23 @@ export function TopicArt({
     coverKey = topicCoverKey(id),
     photo = images[coverKey],
     scene = compact ? '' : topicCover(id);
+  // 🎨 tanlangan dizaynning o'z muqovasi (masalan, Daftar): kaliti — dizayn rasmi yo'li, shuning uchun administrator
+  // tahrirlash rejimida faqat shu dizayndagi muqovani almashtiradi (asl dizayn muqovasi o'zgarmaydi)
+  const skinCover = skinOf(useShownSkin())?.covers[id];
+  if (skinCover)
+    return (
+      <div
+        className={'topic-art has-photo is-skin' + (compact ? ' compact' : '')}
+        aria-hidden="true"
+      >
+        <span className="topic-art-photo" data-se-visual={skinCover} data-se-original={skinCover}>
+          <img src={images[skinCover] || skinCover} alt="" loading="lazy" decoding="async" />
+        </span>
+        {number !== undefined && (
+          <span className="topic-art-number">{String(number).padStart(2, '0')}</span>
+        )}
+      </div>
+    );
   return (
     <div
       className={

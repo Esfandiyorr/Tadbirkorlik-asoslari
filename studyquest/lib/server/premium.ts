@@ -97,6 +97,20 @@ export async function premiumState(a: Actor, now = Date.now()): Promise<PremiumS
     ...(until > now ? { look: isLook(look) ? look : DEFAULT_LOOK } : {}),
   };
 }
+/** 🎨 Talabaning o'z (tasdiqlangan) obuna davri: dizayn tanlovi shu davrga bog'lanadi. Xodimning «hammasi ochiq»
+    holati obuna hisoblanmaydi; chek yuborilgani, brauzer vaqti yoki mijoz yuborgan ma'lumot ham. */
+export async function premiumPeriod(a: Actor, now = Date.now()) {
+  if (staff(a)) return { active: false, until: 0, since: 0 };
+  const [grant, claims] = await Promise.all([
+    siteGet<Grant>('premium/' + keyOf(a.id)),
+    siteGet<Record<string, Claim>>('premiumClaims/' + keyOf(a.id)),
+  ]);
+  const g = approvedGrant(grant, claims);
+  const until = Number(g?.until) || 0;
+  return until > now && g
+    ? { active: true, until, since: sinceOf(g) }
+    : { active: false, until: 0, since: 0 };
+}
 /** 💎 Obunachi profil bezagini tanlaydi (obuna amalda bo'lishi kerak). */
 export async function setPremiumLook(a: Actor, look: unknown, now = Date.now()) {
   check(isLook(look), 400, 'Bunday bezak yo‘q.');

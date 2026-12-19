@@ -385,6 +385,7 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 - `files` — yopiq fayllar (turi va hajmi tekshiriladi, ixtiyoriy ClamAV, 5 daqiqalik imzoli havola);
 - `backups` — administrator uchun «Zaxiralar» sahifasi (7-bo‘lim). Zaxiraning o‘zi modul yoqilmasa ham ishlaydi;
 - `legacy-import` — administrator uchun «Import»: eski akkauntlar va ballarni tekshirib ko‘chirish (10-bo‘lim). Talaba profilidagi «Eski platformadagi tarix» kartasi ham shu modul bilan.
+- `skins` — Premium dizaynlar («Daftar»). Ikki qadamda ochiladi: `.env` da `UNISTAY_MODULES=+skins`, keyin administrator «Matnlar va rasmlar» bo‘limidagi «Premium dizaynlar» blokida «Sinov guruhlari» yoki «Hammaga» ni tanlaydi. Darhol yopish: shu blokda «Yopiq» yoki `UNISTAY_MODULES=-skins`. Talabalar tanlovi o‘chmaydi, hamma asl dizaynni ko‘radi.
 
 Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`.
 
