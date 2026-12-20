@@ -10,15 +10,15 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-20, 07 jonli saytga chiqarildi.
+Oxirgi yangilanish: 2026-12-20, 07 va xabar (toast) tuzatishi jonli saytga chiqarildi, CI yashil.
 
 ## Joriy holat
 
-- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `6595e43` (2026-12-20, egasining «saytga chiqar» buyrug‘i bilan).
+- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `c35dc10` (2026-12-20, egasining «saytga chiqar» va «Ha» buyruqlari bilan).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - Sayt buni to‘g‘ri ko‘rsatadi: `/api/status` → `{"db":"down"}`.
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`.
-- **Saytga chiqarilgan yangi ish:** 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
+- **Saytga chiqarilgan yangi ish:** 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
@@ -290,6 +290,18 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 
 ## Jurnal
 
+### 2026-12-20 — Xabar (toast) tuzatishi jonli saytga chiqarildi
+
+- Egasining tasdig‘i bilan («Ha»).
+- Chiqarishdan oldin:
+  - jonli tarmoq (`6595e43`) ishchi tarmoq ichida, ziddiyat yo‘q;
+  - ishlab chiqarish yig‘ilmasi xatosiz;
+  - demo rejim brauzer to‘plami aynan shu kodda, yangi serverda: 165 tadan 162 o‘tdi, 0 yiqildi, 3 tasi emulyator talab qiladi.
+- Yuborildi: `6595e43` → `c35dc10` (force-push’siz).
+- Vercel: yangi deployment push’dan keyin yaratildi (05:13:46 UTC, push 05:13:40), 05:15:15 da tayyor.
+- Jonli sayt: bosh sahifa telefon va kompyuterda ochiladi, JS xatosi yo‘q; `/api/status` → `{"db":"down"}` (avvalgidek).
+- CI (jonli tarmoq, `c35dc10`): hamma bosqich yashil — «standalone», «sinovlar» va «verify» (brauzer: 162 o‘tdi, 3 tasi o‘tkazib yuborildi; kutubxona sinovi o‘tdi).
+
 ### 2026-12-20 — 07 jonli saytga chiqarildi
 
 - Egasining «saytga chiqar» buyrug‘i bilan.
@@ -308,7 +320,7 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 - CI (jonli tarmoq, `6595e43`): «standalone» va «sinovlar» yashil. «verify»da 2 ta sinov yiqildi:
   - `exam.spec.ts:184` — ma’lum beqaror sinov (07 dan oldin ham);
   - `illustrations.spec.ts:359` — yangi 07-sinovi saytdagi haqiqiy xatoni topdi. Ketma-ket ikki xabar (toast) chiqsa, birinchisining taymeri ikkinchisini erta o‘chirardi: 4,5 s o‘rniga 0,3–0,5 s ko‘rinardi. Xato butun saytga tegishli, 07 dan oldin ham bor edi.
-- Tuzatish (ishchi tarmoqda, jonli saytga hali chiqarilmagan):
+- Tuzatish:
   - `components/provider.tsx` — har yangi xabar oldingi taymerni bekor qiladi;
   - `illustrations.spec.ts` (5-sinov) — har bir xabar kamida 4 s ko‘rinishini o‘lchaydi. Eski kodda yiqiladi («O‘chirildi» 326 ms), yangisida o‘tadi;
   - demo rejim brauzer to‘plami (yangi server): 165 tadan 162 o‘tdi, 0 yiqildi, 3 tasi emulyator talab qiladi.
@@ -629,5 +641,4 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- Egasining qarori: xabar (toast) tuzatishini jonli saytga chiqarish — «saytga chiqar» buyrug‘i bilan.
 - Keyingi topshiriq: 08 — faqat egasining buyrug‘i bilan boshlanadi.
