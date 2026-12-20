@@ -1,0 +1,416 @@
+# Egasining prompti (o‘zgarishsiz nusxa). Manba: suhbat, 2026-12-20.
+
+10-PROMPT — UNISTAY ADMIN PANELI, BUGUNGI ISHLAR,
+XIZMATLAR VA KUTUBXONANI YANGILASH
+
+Sen tajribali Full-stack Developer, UI/UX Designer,
+boshqaruv tizimlari va ma’lumotlar xavfsizligi
+mutaxassisisan.
+
+Avval mavjud admin paneli, administrator vakolatlari,
+kutubxona, xizmatlar, buyurtmalar, aloqa, e’lonlar
+va ma’lumotlar bazasini tekshir.
+
+10-admin.txt mavjud bo‘lsa, mos talablarini saqla.
+
+01–09-bosqichlarda bajarilgan ishlarni buzma.
+
+Faqat 10-bosqichni bajar.
+
+Asosiy maqsad — administrator saytga kirgan zahoti
+bugun nima qilishi kerakligini tushunsin va kerakli
+amalni imkon qadar kam bosish bilan bajara olsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. ADMIN PANELINING YANGI BOSH SAHIFASI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Administrator kirganda birinchi bo‘lib
+«Bugungi ishlar» bo‘limi ochilsin.
+
+Yuqori qismda:
+
+- Administratorning ismi.
+- Bugungi sana.
+- Eng muhim vazifa.
+- Shoshilinch ogohlantirishlar.
+- Asosiy tezkor amallar.
+
+qulay joylashsin.
+
+Quyidagi ma’lumotlar mavjud tizimdan olinsin.
+
+- Bugungi vazifalar.
+- Muddati o‘tgan vazifalar.
+- Javobsiz murojaatlar.
+- Yangi buyurtmalar.
+- Tekshirilmagan topshiriqlar.
+- Tasdiq kutayotgan materiallar.
+- Muammoli fayllar.
+- Tizimdagi muhim xatolar.
+
+Har bir ko‘rsatkich bosilganda tegishli filtrlangan
+ro‘yxat ochilsin.
+
+Sun’iy statistika va soxta raqamlar ishlatilmasin.
+
+Ma’lumot olinmagan holatda «0» ko‘rsatilmasin.
+«Ma’lumot olinmadi» va «Qayta urinish» chiqsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. BUGUNGI ISHLAR TIZIMI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Vazifalarni quyidagi toifalarda ko‘rsat.
+
+- Shoshilinch.
+- Bugun bajarilishi kerak.
+- Muddati o‘tgan.
+- Rejalashtirilgan.
+- Bajarilgan.
+
+Har bir vazifada:
+
+- Qisqa nom.
+- Tegishli bo‘lim.
+- Mas’ul shaxs.
+- Muddat.
+- Holat.
+- Keyingi amal.
+
+ko‘rinsin.
+
+Amallar tushunarli bo‘lsin.
+
+«Javob berish»
+«Tekshirish»
+«Tasdiqlash»
+«Biriktirish»
+«Bajarildi»
+«Keyinga rejalashtirish»
+
+Vazifalar avtomatik va qo‘lda yaratilishi mumkin bo‘lsin.
+
+Bir hodisa bir nechta bo‘limga tegishli bo‘lsa,
+takroriy vazifa yaratmasin.
+
+Masalan, talabaning bitta savoli uchta bildirishnoma
+keltirib chiqarsa ham bitta murojaat sifatida hisoblansin.
+
+Vaqtni Asia/Tashkent bo‘yicha hisobla.
+
+Muddati belgilanmagan ishni kechikkan deb hisoblama.
+
+Filtrlash, qidiruv, saralash va sahifalashni qo‘sh.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. ADMINISTRATOR VAKOLATLARI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Mavjud rollarni o‘rgan.
+
+Quyidagi vazifalarni rollar bo‘yicha ajratish
+imkoniyatini yarat.
+
+- Bosh administrator.
+- Administrator.
+- O‘qituvchi.
+- Moderator.
+- Kutubxona mas’uli.
+- Xizmat ijrochisi.
+- Yordam xodimi.
+- Talaba.
+- Mustaqil foydalanuvchi.
+
+Mavjud funksiyalarga mos keladigan vakolatlardan
+foydalan, keraksiz rollarni majburan faollashtirma.
+
+O‘qituvchi o‘z kurslari va guruhlarini boshqarsin.
+Ijrochi faqat o‘ziga berilgan buyurtmalarni ko‘rsin.
+Kutubxona mas’uli tegishli materiallarni boshqarsin.
+
+Huquqlar serverda tekshirilsin.
+
+Muhim o‘zgarishlarda kim, qachon va nima
+o‘zgartirgani qayd etilsin.
+
+Parollar, maxfiy tokenlar, shaxsiy xabarlar va
+hujjatlar mazmuni jurnalga yozilmasin.
+
+Ikki administrator bir vaqtda bitta ma’lumotni
+o‘zgartirganda o‘zgarishlar yo‘qolib ketmasin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. TALABALAR MUROJAATLARI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+08-bosqichda yaratilgan aloqa tizimini
+«Bugungi ishlar» bilan bog‘la.
+
+Administrator va tegishli o‘qituvchi:
+
+- Javobsiz savollarni ko‘rsin.
+- Savol qaysi darsdan kelganini bilsin.
+- Tegishli slaydni ochsin.
+- Javob yozsin.
+- Boshqa vakolatli xodimga biriktirsin.
+- Murojaatni yakunlasin.
+- Zarur bo‘lsa qayta ochsin.
+
+Ichki xizmat izohlari talabaga ko‘rinmasin.
+
+09-bosqichdagi Arena muammolari bo‘yicha kelgan
+xabarlar ham tegishli bo‘limda ko‘rinsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. XIZMATLAR BO‘LIMI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Mavjud professional xizmatlarni saqla va
+boshqaruvini yaxshila.
+
+Administrator quyidagilarni boshqara olsin.
+
+- Xizmat nomi.
+- Professional ikonka yoki illustratsiya.
+- Qisqa tavsif.
+- Narxi yoki narx hisoblash tartibi.
+- Bajarilish muddati.
+- Ijrochi.
+- Xizmat holati.
+- Xizmatni vaqtincha to‘xtatish.
+- Xizmatni arxivlash.
+
+Talaba xizmat tanlashdan oldin uning narxi,
+muddati va qanday natija olishini tushunsin.
+
+Buyurtma qabul qilingan paytdagi narx va
+shartlar saqlansin.
+
+Keyinchalik xizmat narxi o‘zgarsa, eski buyurtmalar
+summasi avtomatik o‘zgarmasin.
+
+Buyurtma holatlari mavjud jarayonga moslashtirilsin.
+
+- Yangi.
+- Ko‘rib chiqilmoqda.
+- Qabul qilindi.
+- Bajarilmoqda.
+- Tekshirishga yuborildi.
+- Tayyor.
+- Yakunlandi.
+- Bekor qilindi.
+
+Talaba buyurtmasining qaysi bosqichda ekanini
+oson tushunsin.
+
+Fayllarni faqat ruxsat berilgan tomonlar ko‘rsin.
+
+Akademik xizmatlar quyidagi yo‘nalishlarda bo‘lsin.
+
+- Maslahat.
+- Tahrirlash.
+- Formatlash.
+- Tekshirish.
+- Tushuntirish.
+- Ilmiy va uslubiy yo‘l-yo‘riq.
+
+Talabaning baholanadigan ishini uning o‘rniga
+bajarib beradigan xizmatlar yaratilmasin.
+
+14 va 15-bosqichlarda Click, Payme, komissiya va
+ijrochilar reytingini qo‘shish uchun asos tayyorla.
+
+Hozir yangi haqiqiy to‘lov tizimini ishga tushirma.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. KUTUBXONANI YANGILASH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Kutubxona quyidagi materiallarni qo‘llab-quvvatlasin.
+
+- Kitoblar.
+- Darsliklar.
+- O‘quv qo‘llanmalar.
+- Taqdimotlar.
+- PDF materiallar.
+- Ilmiy maqolalar.
+- Videodarslar.
+- Foydali internet manbalari.
+- Shablonlar.
+
+Har bir materialda:
+
+- Muqova.
+- Nomi.
+- Muallifi yoki manbasi.
+- Tili.
+- Qisqa tavsifi.
+- Kursi.
+- Mavzusi.
+- Fayl turi.
+- Hajmi.
+- Foydalanish huquqi.
+
+mavjud bo‘lsin.
+
+Talaba quyidagilarni bajara olsin.
+
+- Qidirish.
+- Kurs bo‘yicha saralash.
+- Mavzu bo‘yicha saralash.
+- Til bo‘yicha saralash.
+- Sayt ichida ko‘rish.
+- Saqlanganlarga qo‘shish.
+- Oxirgi o‘qilgan joydan davom ettirish.
+- Ruxsat berilgan faylni yuklash.
+- Muammo haqida xabar berish.
+
+Administrator uchun:
+
+- Material qo‘shish.
+- Qoralama saqlash.
+- Tekshirish.
+- Nashr qilish.
+- Faylni yangilash.
+- Arxivlash.
+- Eskirgan materiallarni aniqlash.
+
+imkoniyatlari bo‘lsin.
+
+Yangi fayl versiyasi eski dars havolalarini
+buzib yubormasin.
+
+Yopiq materiallar bevosita havola orqali ham
+ruxsatsiz ochilmasin.
+
+Server faylning turi, haqiqiy tarkibi va
+hajmini tekshirsin.
+
+Mualliflik huquqi va foydalanish ruxsatlari
+hisobga olinsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. E’LONLAR VA BILDIRISHNOMALAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Administrator e’lonni quyidagi auditoriyalarga
+yo‘naltira olsin.
+
+- Barcha foydalanuvchilar.
+- Barcha talabalar.
+- Muayyan kurs.
+- Muayyan guruh.
+- O‘qituvchilar.
+- Premium obunachilar.
+- Tegishli foydalanuvchilar.
+
+E’lon yaratishda:
+
+- Sarlavha.
+- Qisqa matn.
+- Rasm.
+- Havola.
+- Boshlanish vaqti.
+- Tugash vaqti.
+- Muhimlik darajasi.
+
+boshqarilsin.
+
+Administrator nashrdan oldin e’lon qanday
+ko‘rinishini va kimlarga borishini tekshira olsin.
+
+E’lon talabaning «Bugun» sahifasida ko‘rinsin.
+
+Muddati tugagan e’lon avtomatik arxivlansin.
+
+Bir xil e’lon qayta-qayta bildirishnoma yubormasin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. TIZIM HOLATI VA ZAXIRA NAZORATI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Vakolatli administrator uchun alohida
+«Tizim holati» bo‘limini yarat.
+
+Mavjud monitoring ma’lumotlari asosida ko‘rsat:
+
+- Server holati.
+- Ma’lumotlar bazasi holati.
+- Fayllarni saqlash tizimi.
+- Oxirgi muvaffaqiyatli zaxira vaqti.
+- Zaxira hajmi.
+- Oxirgi tiklash sinovi.
+- Muhim xatolar.
+- Ishlamayotgan xizmatlar.
+
+Monitoring mavjud bo‘lmasa soxta raqam chiqarma.
+
+Bir xizmat ishlamay qolsa qolgan bo‘limlar
+ishlashda davom etsin.
+
+Administrator oddiy tilda muammo nima ekanini
+va qanday chora ko‘rish mumkinligini tushunsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. DIZAYN VA QULAYLIK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Admin paneli ham telefonda qulay ishlasin.
+
+- Kamroq yozuv.
+- Professional ikonka.
+- Aniq tugmalar.
+- Tushunarli ranglar.
+- Mobil qurilmaga mos jadvallar.
+- Qidiruv.
+- Filtrlar.
+- Yorug‘ va qorong‘i rejim.
+- Klaviatura yordamida boshqarish.
+
+Muhim amallar oson topilsin.
+
+Keraksiz bezak va ortiqcha animatsiyalardan
+foydalanma.
+
+Ma’lumotlarni ommaviy o‘zgartirish yoki o‘chirishdan
+oldin ta’sir qiladigan yozuvlar sonini ko‘rsat.
+
+Qaytarib bo‘lmaydigan amallarda aniq tasdiq so‘ra.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. UZCLOUD VA YAKUNIY SINOV
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Yangi funksiyalarni UZCLOUDga ko‘chirish uchun
+mos arxitekturada amalga oshir.
+
+Firebase’ga yangi majburiy bog‘liqlik yaratma.
+
+PostgreSQL, server API va mustaqil fayl
+saqlash tizimiga moslashish imkoniyatini saqla.
+
+Haqiqiy ma’lumotlar bilan xavfli sinov o‘tkazma.
+
+Quyidagilarni tekshir.
+
+- Ikki administratorning parallel ishlashi.
+- O‘qituvchi vakolatlari.
+- Talabaning shaxsiy ma’lumotlari himoyasi.
+- Murojaatlarning takrorlanmasligi.
+- Vazifa hisoblagichlari va ro‘yxat mosligi.
+- Muddati o‘tgan vazifalar.
+- Xizmat narxi o‘zgarishi.
+- Kutubxona fayllari.
+- Yopiq materiallarga kirish huquqi.
+- E’lonlarning to‘g‘ri guruhga yetib borishi.
+- Internet yoki server xatoligi.
+- Telefon va kompyuter.
+
+Yakunida bajarilgan ishlar, o‘zgargan fayllar,
+test natijalari, tekshirilmagan holatlar,
+rasmlar bo‘yicha ehtiyoj va tiklash tartibini yoz.
+
+Mening ruxsatimsiz jonli saytga joylashtirma.
+
+STATUS.md mavjud bo‘lsa yangila.

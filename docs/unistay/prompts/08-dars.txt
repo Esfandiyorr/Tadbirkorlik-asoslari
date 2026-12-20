@@ -1,0 +1,291 @@
+# Egasining prompti (o‘zgarishsiz nusxa). Manba: suhbat, 2026-12-20.
+
+08-PROMPT — UNISTAY DARSLAR, IMTIHON VA ALOQA TIZIMINI YANGILASH
+
+Sen tajribali Full-stack Developer, UI/UX Designer,
+ta’lim platformalari mutaxassisi va xavfsizlik muhandisisan.
+
+Loyiha — tadbirkorlik-asoslari.uz
+Brend — UniStay.
+
+Avval loyihaning mavjud kodlarini, ma’lumotlar bazasi
+tuzilishini, AGENTS.md, STATUS.md va oldingi bosqichlarni
+mavjud bo‘lsa tekshir.
+
+08-dars.txt mavjud bo‘lsa, undagi mos talablarni saqla.
+Ziddiyat bo‘lsa, ushbu prompt va foydalanuvchining
+06–07 bo‘yicha oxirgi qarorlariga amal qil.
+
+Qisqa ish rejasini tuz va amalga oshirishni boshla.
+
+FAQAT 08-BOSQICHNI BAJAR.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. AVVALGI DIZAYNNI SAQLASH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+06 va 07-bosqichdagi o‘zgarishlarni buzma.
+
+- Oddiy foydalanuvchilarda avvalgi dizayn saqlansin.
+- Premium foydalanuvchi «Daftar» dizaynini o‘zi
+  tanlay olsin.
+- Premium holati serverda tekshirilsin.
+- Qaymoqrang fon, to‘q yashil va jigarrang matnlar,
+  iliq ranglar va professional illustratsiyalar saqlansin.
+- Bosh sahifadagi yigit yoki qiz rasmini bosib turib
+  o‘ngga surish orqali almashtirish funksiyasi saqlansin.
+- Rasm foydalanuvchining o‘zi tanlagan holatda qolsin.
+- Ism yoki profil suratidan jins aniqlanmasin.
+- Darslar ikkala dizaynda ham ishlasin.
+- Asosiy ta’lim funksiyalari Premium obunaga
+  bog‘lanmasin.
+
+Sayt ko‘zni charchatmaydigan, kam yozuvli, tushunarli
+va telefonda foydalanishga qulay bo‘lsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. DARSLAR SAHIFASINI YANGILASH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Mavjud barcha kurslar, mavzular, materiallar,
+taqdimotlar va natijalarni saqla.
+
+Har bir kurs uchun quyidagi imkoniyatlarni yarat.
+
+- Kurs muqovasi.
+- Qisqa tavsif.
+- O‘qituvchi haqida ma’lumot.
+- Mavzular ro‘yxati.
+- O‘zlashtirish darajasi.
+- Tugatilgan mavzular.
+- Davom etayotgan mavzu.
+- Testlar va topshiriqlar.
+- Sertifikat olish shartlari.
+- «Davom etish» tugmasi.
+
+Har bir mavzuda mavjud materiallarga qarab quyidagi
+bo‘limlar bo‘lsin.
+
+1. Dars taqdimoti.
+2. Nazariy ma’lumot.
+3. Muhim tushunchalar.
+4. Atamalar lug‘ati.
+5. Amaliy misollar.
+6. Yechilgan masala namunasi.
+7. Mustaqil topshiriq.
+8. Mavzu testi.
+9. Qo‘shimcha materiallar.
+10. O‘qituvchiga savol berish.
+
+Hamma bo‘limni birdan ekranga chiqarma.
+
+Asosiy e’tibor dars materialiga qaratilsin.
+Qo‘shimcha bo‘limlar kerak bo‘lganda ochilsin.
+Material mavjud bo‘lmagan bo‘lim yashirilsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. DARSLARNI KO‘RISH INTERFEYSI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Taqdimot va PDF fayllarni sayt ichida ko‘rish
+imkoniyatini yaxshila.
+
+- Oldingi va keyingi sahifaga o‘tish.
+- Slayd raqamini ko‘rsatish.
+- Matnni kattalashtirish.
+- To‘liq ekran rejimi.
+- Chalg‘ituvchi elementlarni yashirish.
+- Belgilab qo‘yish.
+- Ruxsat berilgan fayllarni yuklab olish.
+- Telefonda qulay boshqarish.
+- Klaviatura yordamida boshqarish.
+- Yorug‘ va qorong‘i rejim.
+
+Fayl ochilmasa, butun sahifa ishlamay qolmasin.
+
+«Qayta urinish» va «Muammo haqida xabar berish»
+imkoniyati bo‘lsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. DARSNI DAVOM ETTIRISH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Talabaning oxirgi o‘qigan kursi, mavzusi va slaydi
+avtomatik saqlansin.
+
+Masalan, talaba 13-mavzuning 6-slaydida darsni
+to‘xtatgan bo‘lsa, keyingi kirishda «Davom etish»
+tugmasi aynan shu joyni ochsin.
+
+Bosh sahifadagi «Bugun» bo‘limi bilan bog‘la.
+
+Bir nechta kursi mavjud foydalanuvchiga oxirgi
+davom ettirgan kursini ko‘rsat.
+
+Hali kurs boshlamagan foydalanuvchiga o‘ziga ochiq
+kurslar tavsiya qilinsin.
+
+«G‘oyadan ilk biznesgacha» sarlavhasi tegishli
+tadbirkorlik kursining ichida qolsin.
+
+Bosh sahifa foydalanuvchining shaxsiy kundalik
+yordamchisi sifatida ishlashda davom etsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. HAR BIR MAVZU UCHUN MUQOVA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Har bir mavzu uchun alohida professional muqova
+qo‘yish imkoniyatini yarat.
+
+Muqovalar mavzu mazmuniga mos bo‘lsin.
+
+Mavjud rasmlardan foydalan.
+Tayyorlangan 15 ta mavzu muqovasi mavjud bo‘lsa,
+ularni tegishli mavzularga bog‘la.
+
+Boshqa kurslarning mavzulari bilan aralashib ketmasin.
+
+Muqovalarni kurs ID va mavzu ID orqali boshqar.
+
+Rasm mavjud bo‘lmasa, mavzu raqami, nomi va mos
+ranglardan vaqtinchalik sifatli muqova yarat.
+
+Administrator keyinchalik rasm almashtira olsin.
+
+Yangi rasm kerak bo‘lsa, yakunda fayl nomi,
+o‘lchami, mavzusi va joylashadigan papkasini yoz.
+
+Emoji o‘rniga professional ikonka va
+illustratsiyalardan foydalan.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. TEST VA IMTIHON TIZIMI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Mashq testi va rasmiy imtihonni alohida boshqar.
+
+Mashq testida talaba quyidagilarni ko‘rsin.
+
+- To‘g‘ri va noto‘g‘ri javoblar.
+- Javobning qisqa tushuntirishi.
+- Qaysi mavzuni takrorlash kerakligi.
+- Qayta mashq qilish imkoniyati.
+
+Rasmiy imtihonda quyidagilar server orqali
+nazorat qilinsin.
+
+- Imtihonga kirish huquqi.
+- Boshlanish va tugash vaqti.
+- Urinishlar soni.
+- Javoblarni qabul qilish.
+- Natijalarni hisoblash.
+- Ballarni yozish.
+
+To‘g‘ri javoblar imtihon tugashidan yoki ruxsat
+berilgan vaqtdan oldin qurilmaga yuborilmasin.
+
+Internet uzilib qaytsa, avvalgi urinish tiklansin.
+Imtihon vaqti qaytadan boshlanmasin.
+
+Bir javob yoki natija ikki marta yuborilganda
+ikki marta ball yozilmasin.
+
+Sahifani ochish yoki oxirgi slaydga o‘tish
+mavzuni to‘liq o‘zlashtirgan deb hisoblanmasin.
+
+XP, o‘quv ballari va rasmiy baholar alohida saqlansin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. O‘QITUVCHI BILAN ALOQA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Har bir darsda «Savol berish» tugmasi bo‘lsin.
+
+Talaba savol berganda avtomatik ravishda quyidagi
+ma’lumotlar biriktirilsin.
+
+- Kurs nomi.
+- Mavzu nomi.
+- Slayd yoki sahifa raqami.
+- Savol yuborilgan vaqt.
+
+Talaba yuborishdan oldin bu ma’lumotlarni ko‘rsin.
+
+Savol tegishli o‘qituvchiga yetib borsin.
+O‘qituvchi biriktirilmagan bo‘lsa, vakolatli
+yordam xodimiga yo‘naltirilsin.
+
+Murojaat holatlari:
+
+- Yuborildi.
+- Ko‘rib chiqilmoqda.
+- Javob berildi.
+- Yopildi.
+
+O‘qituvchi javob berganda talabaning «Bugun»
+sahifasiga bildirishnoma kelsin.
+
+Bildirishnoma bosilganda tegishli suhbat ochilsin.
+
+Suhbatdan «Darsga qaytish» orqali aynan savol
+berilgan sahifaga qaytish mumkin bo‘lsin.
+
+Boshqa talabalar shaxsiy yozishmalarni ko‘rmasin.
+
+Internet uzilganda yozilayotgan savol yo‘qolmasin.
+Qayta yuborish takroriy murojaat yaratmasin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. SERVER VA MA’LUMOTLAR XAVFSIZLIGI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Kelajakda UZCLOUD serveriga o‘tishimizni hisobga ol.
+
+Mavjud server API va ma’lumotlar qatlamidan foydalan.
+
+Yangi funksiyalarni Firebase’ga bevosita bog‘lama.
+
+PostgreSQL va alohida fayl saqlash tizimiga
+moslashish imkoniyatini saqla.
+
+Firebase javob bermasa sayt qotib qolmasin.
+
+Barcha ruxsatlar server tomonida tekshirilsin.
+
+Eski akkauntlar, ballar, sertifikatlar, progress,
+darslar va fayllarni saqla.
+
+Mening alohida ruxsatimsiz jonli serverni,
+DNS sozlamalarini va haqiqiy bazani o‘zgartirma.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. SINOV VA YAKUNIY HISOBOT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Quyidagilarni tekshir.
+
+- Oddiy va Premium foydalanuvchi.
+- Talaba va mustaqil foydalanuvchi.
+- O‘qituvchi.
+- Telefon va kompyuter.
+- Ikkala dizayn.
+- Ikki xil kurs.
+- Internet uzilishi.
+- PDF ochilmasligi.
+- Takroriy imtihon natijasi.
+- Boshqa foydalanuvchining yozishmasiga kirish rad etilishi.
+
+Avtomatik testlarni qo‘sh va mavjud tekshiruvlarni bajar.
+
+Yakunida menga o‘zbek tilida yoz.
+
+1. Nimalar o‘zgardi?
+2. Qaysi fayllar o‘zgardi?
+3. Qaysi funksiyalar ishlayapti?
+4. Qanday testlar bajarildi?
+5. Nimalar tekshirilmay qoldi?
+6. Mendan qanday rasmlar yoki ma’lumotlar kerak?
+7. Xatolik bo‘lsa qanday orqaga qaytariladi?
+
+STATUS.md mavjud bo‘lsa yangila.

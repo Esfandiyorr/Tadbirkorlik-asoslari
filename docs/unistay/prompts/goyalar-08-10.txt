@@ -1,0 +1,18 @@
+# Egasining prompti (o‘zgarishsiz nusxa). Manba: suhbat, 2026-12-20.
+
+3 ta promt yozdim lekin qo'shimcha fikrlarni ham yozaman ularni ham qil.
+
+1. «Xatolarim daftari»
+Talaba test yoki Arenada noto‘g‘ri javob bergan mavzular avtomatik saqlanadi.
+
+Keyingi kuni bosh sahifada:
+Bugun 5 daqiqa mashq qiling
+
+Kecha 3 ta savolda xato qilgansiz. Ularni takrorlab, bilimingizni mustahkamlang.
+
+Mashqni boshlash →
+
+Talabaga shu mavzu asosida yangi savollar beriladi. Rasmiy imtihon savollari himoyalangan holda qoladi.
+
+Bu talabaning saytga har kuni qaytishiga sabab bo‘ladi.
+2. Arenada Logotip topish oyni ham qolsin. Logotiplarni topishda guruh yoki istalgan odam kod bilan kirib musobaqa shaklida jonli testday topsin eng tez topganga koproq ball berilib ketaversin. jonli test logotip va poygani faqat admin emas talabalar ham ixtiyoriy kirib tashkil etsa talabalar kirib ishlasa boladi.

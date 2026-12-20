@@ -5,15 +5,18 @@ import { unknownPaymentText } from '@/lib/outcome';
 import { Button } from './ui/button';
 
 /* 💾 Javoblar holati (04-topshiriq): talaba javobi qayerda ekanini aniq ko'radi.
-   stored — brauzer xotirasiga yozildimi (null — hali yozilmagan); unsent — serverga yuborib bo'lmadi. */
+   stored — brauzer xotirasiga yozildimi (null — hali yozilmagan); unsent — serverga yuborib bo'lmadi;
+   server — (08, yakuniy sinov) javoblar serverda ham saqlandimi (null/undefined — hali ma'lum emas). */
 export function SaveStatus({
   lang,
   stored,
   unsent,
+  server,
 }: {
   lang: Lang;
   stored: boolean | null;
   unsent: boolean;
+  server?: boolean | null;
 }) {
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   if (unsent)
@@ -43,9 +46,11 @@ export function SaveStatus({
       className={'save-status' + (stored ? '' : ' is-warn')}
       role="status"
       data-save={stored ? 'device' : 'none'}
+      {...(server ? { 'data-server': '' } : {})}
     >
       {stored
-        ? L('💾 Qurilmada saqlandi', '💾 Saved on this device', '💾 Сохранено на устройстве')
+        ? L('💾 Qurilmada saqlandi', '💾 Saved on this device', '💾 Сохранено на устройстве') +
+          (server ? L(' · serverda ham', ' · and on the server', ' · и на сервере') : '')
         : L(
             '⚠️ Qurilmada saqlanmadi (brauzer xotirasi yopiq) — topshirguncha sahifani yopmang.',
             '⚠️ Not saved on this device (browser storage blocked) — keep the page open until you submit.',

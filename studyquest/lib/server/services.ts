@@ -620,18 +620,18 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
 
   if (v.op === 'buy') {
     check(isProduct(v.product) && !PRODUCTS[v.product].legacy, 404, 'Bunday xizmat yo‘q.');
+    // 08 dan yakuniy testga tayyorgarlik hamma uchun bepul — sotilmaydi (eski xaridlar tarixda qoladi)
+    check(
+      v.product !== 'yakuniy-test',
+      410,
+      'Yakuniy testga tayyorgarlik endi hamma uchun bepul — kurs ichida oching.',
+    );
     const product = PRODUCTS[v.product as ProductId];
     const mine = (await siteGet<Record<string, Stored>>('serviceOrders/' + me)) || {};
     const open = Object.entries(mine).find(
       ([id, s]) => ID.test(id) && s?.kind === product.id && statusOf(s) === 'work',
     );
     if (open) return { id: open[0], ...(await done()) };
-    if (product.id === 'yakuniy-test')
-      check(
-        !(await siteGet<{ at?: number }>('examAccess/' + me))?.at,
-        409,
-        'Bu bo‘lim sizda allaqachon ochiq.',
-      );
     check(
       Object.keys(mine).length < ORDERS_MAX,
       429,

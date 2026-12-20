@@ -1,5 +1,5 @@
-/* 🎯 Yakuniy testga tayyorgarlik («Tadbirkorlik asoslari»): 15 mavzu × 30 savol = 450 ta test. Bo'lim pullik xizmat
-   (lib/services.ts PRODUCTS['yakuniy-test']); savollarni administrator mavzu bo'yicha yuklaydi
+/* 🎯 Yakuniy testga tayyorgarlik («Tadbirkorlik asoslari»): 15 mavzu × 30 savol = 450 ta test. Bo'lim tizimga
+   kirgan hamma uchun bepul (08 dan; eski xaridlar tarixda qoladi); savollarni administrator mavzu bo'yicha yuklaydi
    (Sayt boshqaruvi → 🎯 Yakuniy test savollari). Talaba mavzu bo'yicha, aralash va xatolari ustida mashq qiladi;
    yakuniy sinovdan (har mavzudan FINAL.perTopic savol, FINAL.minutes daqiqa) FINAL.pass % va undan ko'p olsa —
    QR-kodli sertifikat oladi. Server — lib/server/exam.ts. Brauzer va server uchun umumiy turlar va savol o'qish shu yerda. */
@@ -21,7 +21,7 @@ export type ExamTopic = {
   id: string;
   n: number;
   title: string;
-  /** yuklangan savollar soni */
+  /** mashq uchun savollar soni («faqat imtihon» savollari kirmaydi) */
   count: number;
   /** talabaning natijasi: ishlagan, to'g'ri, oxirgi urinishda xato */
   seen: number;
@@ -49,7 +49,7 @@ export type ExamCert = {
   teacher: string;
 };
 export type ExamView = {
-  /** bo'lim ochiqmi (sotib olingan yoki o'qituvchi/administrator) */
+  /** bo'lim ochiqmi (tizimga kirgan har kim uchun) */
   access: boolean;
   staff: boolean;
   signedIn: boolean;
@@ -59,15 +59,17 @@ export type ExamView = {
   mistakes: number;
   final: { count: number; minutes: number; pass: number };
   runs: ExamRun[];
-  /** tugallanmagan yakuniy sinov (sahifa yangilansa davom etadi) */
-  open?: { id: string; end: number; items: ExamItem[] } | null;
+  /** tugallanmagan yakuniy sinov (sahifa yangilansa davom etadi; ans — serverda saqlangan javoblar) */
+  open?: { id: string; end: number; items: ExamItem[]; ans?: Record<string, number> } | null;
 };
 export type ExamAdminView = {
   topics: (Omit<ExamTopic, 'seen' | 'right' | 'wrong'> & {
-    items: (ExamQuestion & { id: string })[];
+    /** faqat yakuniy sinov uchun belgilangan savollar soni (mashqqa chiqmaydi) */
+    examOnly: number;
+    items: (ExamQuestion & { id: string; x?: boolean })[];
   })[];
   total: number;
-  /** bo'limi ochiq foydalanuvchilar (yangilari oldin) va berilgan sertifikatlar soni */
+  /** avval sotib olganlar (eski xaridlar tarixi, yangilari oldin) va berilgan sertifikatlar soni */
   buyers: { uid: string; name: string; at: number }[];
   certs: number;
 };

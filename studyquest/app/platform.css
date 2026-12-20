@@ -13021,6 +13021,17 @@ html {
   color: var(--muted);
   line-height: 1.45;
 }
+.ex-free {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ex-free p {
+  margin: 0;
+  font-weight: 600;
+}
 .ex-soon,
 .ex-soon-box p {
   margin: 0;
@@ -13648,6 +13659,15 @@ html {
   border: 0;
   background: none;
   cursor: pointer;
+}
+/* 08: «faqat imtihon uchun» savol — chap chiziq bilan ajraladi */
+.exa-list > li.is-exam {
+  padding-left: 10px;
+  border-left: 3px solid #b91c1c;
+}
+.exa-flag {
+  margin-top: 4px;
+  font-size: 13px;
 }
 
 /* 💎 Premium: obuna rejalari, profil kartasi va obunachi qatorining 5 xil bezagi (lib/premium-look.ts) */

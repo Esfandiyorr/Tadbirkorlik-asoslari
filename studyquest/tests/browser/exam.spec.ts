@@ -1,9 +1,9 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
-/* 🎯 Yakuniy testga tayyorgarlik: administrator savollarni yuklaydi → talaba istalgan summani kartaga to'lab chek
-   skrinshotini yuklaydi (narx belgilanmagan) → administrator chekni qabul qiladi → bo'lim o'zi ochiladi → mashq
-   (javob darhol tekshiriladi) → yakuniy sinov → 60 % va undan ko'p — QR-kodli sertifikat. 💎 Premium ham shu yo'l
-   bilan: administrator 1 oy yoki 1 yilga ochadi, obunachi profil bezagini tanlaydi va reytingda ajralib turadi. */
+/* 🎯 Yakuniy testga tayyorgarlik (08 dan hamma uchun bepul): administrator savollarni yuklaydi va ba'zisini «faqat
+   imtihon uchun» belgilaydi → talaba mashq qiladi (javob darhol tekshiriladi) → yakuniy sinov (javoblar serverda ham
+   saqlanadi, sahifa yangilansa vaqt qaytadan boshlanmaydi) → 60 % va undan ko'p — QR-kodli sertifikat. 💎 Premium:
+   istalgan summa + chek skrinshoti, administrator 1 oy yoki 1 yilga ochadi, obunachi profil bezagini tanlaydi. */
 async function as(page: Page, id: string) {
   await page.request.post('/api/auth/demo', { data: { id } });
 }
@@ -11,11 +11,14 @@ const exam = (page: Page, scope: 'me' | 'admin', input: unknown) =>
   page.request.post('/api/exam', { data: { scope, input } });
 const svc = (page: Page, scope: 'me' | 'admin', input: unknown) =>
   page.request.post('/api/services', { data: { scope, input } });
+/** Har ishga tushirishda yangi savol matni (kalitlari ham yangi) — oldingi natijalar aralashmasin. */
+const RUN = Date.now().toString(36).slice(-4);
 /** n ta savol (to'g'ri javob — B). */
 const block = (topic: number, n: number) =>
   Array.from(
     { length: n },
-    (_, i) => `${i + 1}. ${topic}-mavzu, ${i + 1}-savol?\nA) Yo‘q\n*B) Ha, to‘g‘ri\nC) Bilmayman`,
+    (_, i) =>
+      `${i + 1}. ${topic}-mavzu, ${i + 1}-savol (${RUN})?\nA) Yo‘q\n*B) Ha, to‘g‘ri\nC) Bilmayman`,
   ).join('\n\n');
 /** 1×1 PNG — to'lov cheki skrinshoti o'rnida */
 const RECEIPT = Buffer.from(
@@ -43,7 +46,7 @@ async function reset(page: Page) {
   for (const o of v.orders as { uk: string; id: string }[])
     await svc(page, 'admin', { op: 'remove', uk: o.uk, id: o.id });
 }
-test('final exam prep: upload questions, buy the section, practise, pass the final exam and get a certificate', async ({
+test('final exam prep is free: upload questions, mark one exam-only, practise, resume the final after a reload, pass and get a certificate', async ({
   page,
   browser,
 }) => {
@@ -55,13 +58,14 @@ test('final exam prep: upload questions, buy the section, practise, pass the fin
   ).newPage();
   await as(student, 'demo-student');
 
-  // savollar hali yo'q: bo'lim ko'rinadi, lekin sotuvda emas
+  // savollar hali yo'q: bo'lim ochiq (bepul), sotib olish yo'q
   await student.goto('/#course/tad-asoslari/exam', { waitUntil: 'domcontentloaded' });
   await expect(student.getByRole('tab', { name: 'Yakuniy test' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
-  await expect(student.locator('.ex-locked')).toContainText('Testlar tez orada yuklanadi');
+  await expect(student.locator('.ex-soon-box')).toContainText('Testlar tez orada yuklanadi');
+  await expect(student.locator('.ex-locked')).toHaveCount(0);
   await expect(student.getByRole('button', { name: /Chekni yuborish/ })).toHaveCount(0);
 
   // administrator: Sayt boshqaruvi → 🎯 Yakuniy test savollari — matnni qo'yib saqlaydi
@@ -70,6 +74,7 @@ test('final exam prep: upload questions, buy the section, practise, pass the fin
     .getByRole('button', { name: /Yakuniy test savollari/ })
     .first()
     .click();
+  await expect(page.locator('.exa')).toContainText('hamma uchun bepul');
   const box = page.locator('.exa-topic');
   await expect(box).toContainText('1. ');
   await box.getByRole('textbox').fill(block(1, 3) + '\n\n4. Javobsiz savol?\nA) bir\nB) ikki');
@@ -78,6 +83,12 @@ test('final exam prep: upload questions, buy the section, practise, pass the fin
   await box.getByRole('button', { name: /Saqlash/ }).click();
   await expect(page.getByText(/Saqlandi: 3 ta yangi/)).toBeVisible();
   await expect(page.locator('.exa-topics button').first()).toContainText('3');
+  // 1-savol «faqat imtihon uchun»: mashqqa chiqmaydi
+  await box.getByRole('button', { name: /Savollarni ko‘rish/ }).click();
+  // katakcha server javobidan keyin belgilanadi (holat serverdan keladi)
+  await page.locator('.exa-list > li').first().getByLabel('Faqat imtihon uchun').click();
+  await expect(page.locator('.exa-list > li.is-exam')).toHaveCount(1);
+  await expect(box.locator('h3')).toContainText('faqat imtihon: 1');
   for (const t of [2, 3])
     expect(
       (
@@ -90,59 +101,56 @@ test('final exam prep: upload questions, buy the section, practise, pass the fin
       ).ok(),
     ).toBe(true);
 
-  // talaba: bo'lim yopiq — nima borligi; narx belgilanmagan: karta, istalgan summa, chek skrinshoti
-  await student.reload({ waitUntil: 'domcontentloaded' });
-  const locked = student.locator('.ex-locked');
-  await expect(locked).toContainText('450 ta test');
-  await expect(locked).toContainText('Karta orqali to‘lang');
-  await expect(locked.locator('.pb-price')).toHaveCount(0);
-  await payForm(locked, '10000', 'chek 555');
-  // administrator qabul qilguncha kutadi
-  await expect(locked.locator('.pb.is-wait')).toContainText('Chekingiz yuborildi: 10 000 so‘m');
-  await expect(locked.locator('.pb.is-wait .receipts img')).toBeVisible();
+  // mehmon: nimalar borligi va «bepul — kiring»
+  const guest = await (
+    await browser.newContext({ baseURL: test.info().project.use.baseURL })
+  ).newPage();
+  await guest.goto('/#course/tad-asoslari/exam', { waitUntil: 'domcontentloaded' });
+  await expect(guest.locator('.ex-locked .ex-free')).toContainText('bepul');
+  await expect(guest.locator('.ex-locked').getByRole('button', { name: 'Kirish' })).toBeVisible();
+  await expect(guest.getByRole('button', { name: /Chekni yuborish/ })).toHaveCount(0);
 
-  // administrator yozishmada chekni ko'rib qabul qiladi — bo'lim o'zi ochiladi
-  await page.goto('/#services', { waitUntil: 'domcontentloaded' });
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Boshqarish' }).click();
-  await expect.poll(() => new URL(page.url()).hash).toBe('#admin');
-  const thread = page.locator('.svc-thread').filter({ hasText: 'Yakuniy testga tayyorgarlik' });
-  await expect(thread.locator('.svc-thread-flags')).toContainText('💳');
-  await thread.click();
-  const chat = page.locator('.svc-chat');
-  await expect(chat.locator('.svc-pay')).toContainText('Chek keldi — tekshiring: 10 000 so‘m');
-  await expect(chat.locator('.svc-pay')).toContainText('chek 555');
-  await expect(chat.locator('.svc-pay .receipts img')).toBeVisible();
-  await expect(chat.locator('.svc-deliver')).toHaveCount(0);
-  await expect(chat.getByRole('button', { name: /Soxta chek — bloklash/ })).toBeVisible();
-  await chat.getByRole('button', { name: /Qabul qilish — ochish/ }).click();
-  await expect(chat.locator('.svc-pay')).toContainText('To‘lov qabul qilingan');
-
-  // talaba: bo'lim ochiq — 1-mavzu bo'yicha mashq
+  // talaba: to'lovsiz ochiq — 1-mavzu bo'yicha mashq (faqat imtihon savolisiz: 2 ta)
   await student.reload({ waitUntil: 'domcontentloaded' });
-  await expect(student.locator('.ex-tiles')).toContainText('0/9');
+  await expect(student.locator('.ex-tiles')).toContainText('0/8');
   const topics = student.locator('.ex-topics li');
   await expect(topics).toHaveCount(15);
+  await expect(topics.first()).toContainText('2 ta savol');
   await topics.first().getByRole('button', { name: 'Mashq' }).click();
   const run = student.locator('.ex-run');
   await expect(run.locator('legend')).toContainText('1-mavzu');
+  await expect(run.locator('legend')).not.toContainText('1-savol');
   await run.getByRole('button', { name: /Yo‘q/ }).click();
   await expect(run.locator('.ex-feedback')).toContainText('To‘g‘ri javob: B) Ha, to‘g‘ri');
   await run.getByRole('button', { name: /Keyingi/ }).click();
+  await expect(run.locator('legend')).not.toContainText('1-savol');
   await run.getByRole('button', { name: /Ha, to‘g‘ri/ }).click();
   await expect(run.locator('.ex-feedback')).toContainText('To‘g‘ri!');
   await run.getByRole('button', { name: /Chiqish/ }).click();
-  await expect(student.locator('.ex-tiles')).toContainText('2/9');
+  await expect(student.locator('.ex-tiles')).toContainText('2/8');
   await expect(student.getByRole('button', { name: /Xatolar ustida ishlash/ })).toContainText(
     '1 ta savol',
   );
 
-  // yakuniy sinov: 9 savol, hammasiga to'g'ri javob → sertifikat
+  // yakuniy sinov: 9 savol (faqat imtihon savoli ham), javoblar serverda ham saqlanadi
   student.once('dialog', (d) => void d.accept());
   await student.getByRole('button', { name: /Yakuniy sinov/ }).click();
   const final = student.locator('.ex-run.is-final');
   await expect(final.locator('.ex-timer')).toContainText(/(59|60):\d\d/);
   await expect(final.locator('fieldset')).toHaveCount(9);
+  await expect(final.locator('legend').filter({ hasText: '1-mavzu, 1-savol' })).toHaveCount(1);
+  const qs = await final.locator('fieldset').all();
+  for (const q of qs.slice(0, 4)) await q.getByRole('button', { name: /Ha, to‘g‘ri/ }).click();
+  await expect(final.locator('.ex-run-head')).toContainText('4/9');
+  await expect(final.locator('[data-server]')).toContainText('serverda ham');
+  // qurilma xotirasi tozalanib sahifa yangilansa ham — o'sha sinov, vaqt qaytadan boshlanmaydi, 4 javob serverdan
+  await student.evaluate(() => {
+    for (const k of Object.keys(localStorage))
+      if (k.startsWith('sq-exam-')) localStorage.removeItem(k);
+  });
+  await student.reload({ waitUntil: 'domcontentloaded' });
+  await expect(final.locator('.ex-run-head')).toContainText('4/9');
+  await expect(final.locator('.ex-timer')).toContainText(/(59|60):\d\d/);
   for (const q of await final.locator('fieldset').all())
     await q.getByRole('button', { name: /Ha, to‘g‘ri/ }).click();
   await expect(final.locator('.ex-run-head')).toContainText('9/9');
@@ -161,9 +169,6 @@ test('final exam prep: upload questions, buy the section, practise, pass the fin
   await expect(cert.locator('.cert-qr svg')).toBeVisible();
   // QR-kod olib keladigan sahifa mehmonga ham ochiladi
   const url = student.url();
-  const guest = await (
-    await browser.newContext({ baseURL: test.info().project.use.baseURL })
-  ).newPage();
   await guest.goto(url, { waitUntil: 'domcontentloaded' });
   await expect(guest.locator('.cert-valid')).toContainText('Sertifikat haqiqiy');
   await guest.goto('/#sertifikat/TA-NOPE-0000', { waitUntil: 'domcontentloaded' });
@@ -196,6 +201,13 @@ test('Premium: a student submits payment, the administrator approves it, and the
   // 💳 administrator karta va narxlarni yozgan
   const premiumAct = (input: Record<string, unknown>) =>
     page.request.post('/api/platform', { data: { action: 'premiumAdmin', input } });
+  /** tekshirilmagan to'lovlarni rad etish — sinov shu serverda qayta ishga tushirilsa ham toza boshlanadi */
+  const rejectFresh = async () => {
+    const pm = await (await page.request.get('/api/platform?view=premiumAdmin')).json();
+    for (const c of (pm.fresh || []) as { uid: string; id: string }[])
+      await premiumAct({ op: 'reject', uid: c.uid, id: c.id });
+  };
+  await rejectFresh();
   expect(
     (
       await premiumAct({
@@ -397,6 +409,7 @@ test('Premium: a student submits payment, the administrator approves it, and the
   // tozalash: obunani olib tashlash, karta va narxlarni o'chirish
   const me = await (await page.request.get('/api/platform?view=premiumAdmin')).json();
   for (const g of me.grants as { uid: string }[]) await premiumAct({ op: 'revoke', uid: g.uid });
+  await rejectFresh();
   await premiumAct({ op: 'info', card: '', holder: '', how: '' });
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(student.locator('.hero-avatar:visible')).toBeVisible();
@@ -421,7 +434,7 @@ test('the logo assignment is closed: no upload page or grading tab, old links op
   await expect(page.getByText('Baholanmagan logotiplar')).toHaveCount(0);
 });
 
-test('a fake receipt: the administrator rejects and blocks — the section stays closed and paid services are refused', async ({
+test('a fake receipt: the administrator rejects and blocks — paid services are refused, free exam prep stays open', async ({
   page,
   browser,
 }) => {
@@ -433,36 +446,41 @@ test('a fake receipt: the administrator rejects and blocks — the section stays
     await browser.newContext({ baseURL: test.info().project.use.baseURL })
   ).newPage();
   await as(student, 'demo-student');
-  await student.goto('/#course/tad-asoslari/exam', { waitUntil: 'domcontentloaded' });
-  const locked = student.locator('.ex-locked');
-  await payForm(locked, '10000');
-  await expect(locked.locator('.pb.is-wait')).toBeVisible();
+  // 08 dan yakuniy test bepul — soxta chek Premium buyurtmasida («Buyurtmalarim»)
+  expect((await svc(student, 'me', { op: 'buy', product: 'premium' })).ok()).toBe(true);
+  expect((await svc(student, 'me', { op: 'buy', product: 'yakuniy-test' })).status()).toBe(410);
+  // «Pullik xizmatlar tez orada» oynasi (bo'lim hali ishga tushmagan) shaklni to'smasin
+  await student.addInitScript(() => localStorage.setItem('sq-svc-idea', '1'));
+  await student.goto('/#services/mine', { waitUntil: 'domcontentloaded' });
+  const mine = student.locator('.svc-mine');
+  await payForm(mine, '10000');
+  await expect(mine.locator('.pb.is-wait')).toBeVisible();
   // administrator: chek soxta (to'lov kelmagan) — rad etib bloklaydi
   await page.goto('/#admin/services', { waitUntil: 'domcontentloaded' });
-  await page.locator('.svc-thread').filter({ hasText: 'Yakuniy testga tayyorgarlik' }).click();
+  await page.locator('.svc-thread').filter({ hasText: 'Premium obuna' }).click();
   const chat = page.locator('.svc-chat');
   page.once('dialog', (d) => void d.accept());
   await chat.getByRole('button', { name: /Soxta chek — bloklash/ }).click();
   await expect(chat.locator('.svc-status')).toContainText('Bekor');
-  // talabada: bo'lim yana yopiq, sotib olish o'rniga — blok haqida xabar
+  // talabada: pullik xizmatlar yopiq
   await student.reload({ waitUntil: 'domcontentloaded' });
-  await expect(student.locator('.ex-locked .pb-note.is-banned')).toContainText(
-    'Sizga pullik xizmatlar yopilgan',
-  );
-  await student.goto('/#services/mine', { waitUntil: 'domcontentloaded' });
   await expect(student.locator('.svc-banned')).toBeVisible();
+  // bepul ta'lim (yakuniy testga tayyorgarlik) blokka bog'liq emas
+  await student.goto('/#course/tad-asoslari/exam', { waitUntil: 'domcontentloaded' });
+  await expect(student.locator('.ex-tiles')).toBeVisible();
+  await expect(student.locator('.ex-locked')).toHaveCount(0);
   // administrator «To'lov yo'riqnomasi» bo'limida blokdan chiqaradi
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.getByRole('tab', { name: /To‘lov yo‘riqnomasi/ }).click();
   const bans = page.locator('.svc-bans');
-  await expect(bans).toContainText('Yakuniy testga tayyorgarlik');
+  await expect(bans).toContainText('Premium obuna');
   page.once('dialog', (d) => void d.accept());
   await bans.getByRole('button', { name: 'Blokdan chiqarish' }).click();
   await expect(bans).toHaveCount(0);
-  await student.goto('/#course/tad-asoslari/exam', { waitUntil: 'domcontentloaded' });
-  await expect(
-    student.locator('.ex-locked').getByRole('button', { name: /Chekni yuborish/ }),
-  ).toBeVisible();
+  expect((await svc(student, 'me', { op: 'buy', product: 'premium' })).ok()).toBe(true);
+  await student.goto('/#services/mine', { waitUntil: 'domcontentloaded' });
+  await expect(student.locator('.svc-banned')).toHaveCount(0);
+  await expect(mine.getByRole('button', { name: /Chekni yuborish/ })).toBeVisible();
   await student.context().close();
   await reset(page);
 });

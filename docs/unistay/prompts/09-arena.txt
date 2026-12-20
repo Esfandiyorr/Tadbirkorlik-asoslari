@@ -1,0 +1,296 @@
+# Egasining prompti (o‘zgarishsiz nusxa). Manba: suhbat, 2026-12-20.
+
+09-PROMPT — UNISTAY ARENA TIZIMINI YANGILASH
+VA XAVFSIZLIGINI KUCHAYTIRISH
+
+Sen tajribali Full-stack Developer, real vaqt
+tizimlari mutaxassisi, UI/UX Designer va ta’lim
+texnologiyalari mutaxassisisan.
+
+Avval loyihadagi mavjud Arena kodlarini,
+ma’lumotlar bazasini, o‘yinlar ro‘yxatini,
+ball yozish tizimini va oldingi bosqichlarni tekshir.
+
+09-arena.txt mavjud bo‘lsa, mos talablarini saqla.
+
+Faqat 09-bosqichni bajar.
+
+06–08-bosqichlardagi dizayn, darslar, bosh sahifa,
+Premium va rasmlarni qo‘lda almashtirish
+funksiyalarini buzma.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. ARENANI SODDALASHTIRISH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Arenada faqat ikkita ta’limiy o‘yin qoldir.
+
+1. JONLI TEST.
+2. JAMOAVIY POYGA.
+
+Qolgan o‘yinlarni faol tizimdan olib tashla.
+
+- Menyudan olib tashla.
+- Qidiruvdan olib tashla.
+- Eski sahifalardagi havolalarni olib tashla.
+- Bosh sahifadagi tegishli tugmalarni olib tashla.
+- Eski o‘yinlarni server orqali boshlashni yop.
+- Eski o‘yinlardan yangi ball olishni yop.
+
+Avvalgi natijalar, qonuniy olingan ballar va
+hisobotlarni saqla.
+
+Boshqa funksiyalar foydalanayotgan umumiy kodni
+tasodifan o‘chirib yuborma.
+
+Yangi ko‘ngilochar o‘yinlar qo‘shma.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. ARENA BOSH SAHIFASI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Arena juda sodda ko‘rinishda bo‘lsin.
+
+Talaba uchun:
+
+- O‘yin kodini kiritish.
+- QR-kod orqali qo‘shilish.
+- Faol mashg‘ulotlar.
+- Oxirgi natijalar.
+- Takrorlash kerak bo‘lgan mavzular.
+
+O‘qituvchi uchun:
+
+- Yangi xona yaratish.
+- Jonli test boshlash.
+- Jamoaviy poyga boshlash.
+- Savollar banki.
+- Oldingi mashg‘ulotlar.
+- Natijalar va hisobotlar.
+
+Professional illustratsiyalar va yengil
+animatsiyalardan foydalan.
+
+Oddiy foydalanuvchining dizayni saqlansin.
+Premium «Daftar» dizayni ham to‘liq ishlasin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. JONLI TEST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+O‘qituvchi quyidagilarni tanlay olsin.
+
+- O‘ziga biriktirilgan kurs.
+- Mavzu.
+- Savollar.
+- Savollar soni.
+- Har bir savol uchun vaqt.
+- Ishtirokchilar guruhi.
+- Natijalarni ko‘rsatish tartibi.
+
+Xona yaratilganda vaqtinchalik kod va QR-kod
+hosil qilinsin.
+
+Talabalar kutish xonasiga qo‘shilsin.
+
+O‘qituvchi qatnashchilar sonini ko‘rsin va
+mashg‘ulotni boshlay olsin.
+
+Har bir savol alohida ko‘rsatilsin.
+
+Talaba javob yuborganda server tasdiqlaganidan
+keyin «Javob qabul qilindi» holati chiqsin.
+
+Savol yopilgach o‘qituvchi ruxsatiga qarab:
+
+- To‘g‘ri javob.
+- Qisqa tushuntirish.
+- Guruh natijasi.
+- Eng ko‘p uchragan xato.
+
+ko‘rsatilsin.
+
+Mashg‘ulot yakunida talaba shaxsiy natijasi va
+takrorlashi kerak bo‘lgan mavzularni ko‘rsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. JAMOAVIY POYGA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Talabalarni teng jamoalarga ajratish imkoniyatini yarat.
+
+O‘qituvchi jamoalar sonini tanlay olsin.
+Tizim avtomatik taqsimlash imkoniyatini ham bersin.
+
+Har bir jamoaning alohida nomi, rangi va
+professional tasviri bo‘lsin.
+
+Jamoalar savollarga to‘g‘ri javob berish orqali
+oldinga harakatlansin.
+
+Natija adolatli hisoblansin.
+
+Amaldagi tasdiqlangan baholash qoidasi bo‘lsa saqla.
+
+Qoida mavjud bo‘lmasa, sinov uchun quyidagi
+hisoblash usulini qo‘lla.
+
+Jamoa natijasi =
+to‘g‘ri javob berganlar soni /
+tur boshidagi jamoa a’zolari soni × 100.
+
+Misol:
+
+A jamoa — 4 talabadan 3 tasi to‘g‘ri javob berdi.
+Natija — 75%.
+
+B jamoa — 8 talabadan 6 tasi to‘g‘ri javob berdi.
+Natija — 75%.
+
+Ikkala jamoa bir xil masofaga siljiydi.
+
+Jamoa a’zosi savol davomida chiqib ketsa,
+tur boshidagi ishtirokchilar soni o‘zgarmasin.
+
+Bo‘sh jamoa bilan o‘yinni boshlama.
+
+Yakuniy natijani turlar bo‘yicha o‘rtacha
+o‘zlashtirish darajasidan hisobla.
+
+Teng natijada bir xil o‘rin ber.
+
+Internet tezligiga ortiqcha ustunlik berma.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. ARENA XAVFSIZLIGI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Quyidagi talablar majburiy.
+
+- Ball serverda hisoblansin.
+- Ishtirokchi yuborgan tayyor ball qabul qilinmasin.
+- Har bir javob foydalanuvchi, xona va savol bilan
+  bog‘langan bo‘lsin.
+- Bitta savol uchun bir marta ball berilsin.
+- Ikki qurilmadan kirilganda ball takrorlanmasin.
+- Vaqt server orqali boshqarilsin.
+- Xona kodi vaqtinchalik bo‘lsin.
+- Xona kodini kiritish urinishlari cheklansin.
+- Yopiq xonaga faqat ruxsat berilgan guruh kirsin.
+- Begona foydalanuvchi o‘yinni boshqara olmasin.
+- O‘qituvchi faqat o‘z vakolatidagi xonani boshqarsin.
+- To‘g‘ri javob va izohlar savol yopilguncha
+  talabaning qurilmasiga yuborilmasin.
+- Yakuniy natija takror hisoblanmasin.
+- Muhim boshqaruv amallari jurnalga yozilsin.
+
+Arena ochkolari, XP va rasmiy fan bahosi
+alohida saqlansin.
+
+Tasdiqlangan akademik qoidasiz Arena natijasini
+rasmiy bahoga qo‘shma.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. INTERNET UZILGANDA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Talabaning interneti uzilib qolsa:
+
+- Jamoasi saqlansin.
+- Oldingi qabul qilingan javoblari saqlansin.
+- Qayta ulanish imkoniyati bo‘lsin.
+- Amaldagi savol va qolgan vaqt tiklansin.
+- Vaqt qaytadan boshlanmasin.
+- Qayta ulanish yangi ishtirokchi yaratmasin.
+- Tasdiqlanmagan javob qabul qilindi deb ko‘rsatilmasin.
+
+O‘qituvchi interneti uzilganda xona holati
+serverda saqlansin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. SHAXSIY MA’LUMOTLARNI HIMOYALASH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Katta ekrandagi natijalarda:
+
+- Telefon raqami.
+- Email.
+- Talabaning ichki ID raqami.
+- Shaxsiy ma’lumotlar.
+
+ko‘rsatilmasin.
+
+Taxallus, qisqa ism yoki jamoa nomidan foydalan.
+
+Talabaning xatolari va shaxsiy tahlili faqat
+o‘ziga hamda vakolatli o‘qituvchiga ko‘rinsin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. O‘QITUVCHI UCHUN TAHLIL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Har bir mashg‘ulotdan keyin o‘qituvchi ko‘rsin:
+
+- Qatnashchilar soni.
+- O‘rtacha natija.
+- Savollar bo‘yicha to‘g‘ri javoblar foizi.
+- Eng qiyin savollar.
+- Ko‘p xato qilingan mavzular.
+- Qayta tushuntirish kerak bo‘lgan mavzular.
+- Jamoalar natijalari.
+
+Vakolat doirasida Excel yoki PDF hisobot
+olish imkoniyatini yarat.
+
+Talabaga natijadan tegishli dars mavzusiga
+qaytish tugmasini qo‘sh.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. UZCLOUD VA BARQAROR ISHLASH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Real vaqt funksiyalarini kelajakda UZCLOUD
+serverida mustaqil ishlay oladigan qilib qur.
+
+Mavjud server arxitekturasini hisobga ol.
+
+Firebase’ga yangi majburiy bog‘liqlik yaratma.
+
+Bir nechta xona bir vaqtda ishlaganda ma’lumotlar
+aralashib ketmasin.
+
+Keraksiz takroriy so‘rovlar va ma’lumotlar bazasiga
+ortiqcha yozishlarni kamaytir.
+
+Foydalanuvchilar soni oshishiga mos tuzilma yarat.
+
+Amalda sinovdan o‘tmagan foydalanuvchilar sonini
+kafolatlangan sig‘im deb ko‘rsatma.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. YAKUNIY SINOV
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Sun’iy test ma’lumotlari bilan quyidagilarni tekshir.
+
+- 2 ta parallel xona.
+- 40 nafar ishtirokchili mashg‘ulot.
+- Takror javob yuborish.
+- Ikki qurilmadan bir akkaunt bilan kirish.
+- Begona guruhdan kirish.
+- Internet uzilib qaytishi.
+- Muddati tugagan xona kodi.
+- O‘yin yakunini takror yuborish.
+- Jamoalar baholash formulasi.
+- Eski o‘yinlarning yopilganligi.
+- Oldingi ballarning saqlanganligi.
+
+Sinov natijalarini haqiqiy ko‘rsatkichlar bilan yoz.
+
+Mening ruxsatimsiz jonli serverga joylashtirma.
+
+Yakunida bajarilgan ishlar, o‘zgargan fayllar,
+xavfsizlik bo‘yicha tuzatishlar, test natijalari,
+qolgan kamchiliklar va tiklash tartibini yoz.
+
+STATUS.md mavjud bo‘lsa yangila.

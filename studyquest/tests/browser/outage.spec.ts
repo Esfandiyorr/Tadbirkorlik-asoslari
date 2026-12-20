@@ -190,16 +190,16 @@ test('to‘lov natijasi noma’lum — qayta yuborish o‘chadi, holat tekshiril
   };
   await clear();
   try {
-    const q = `1. Savol?\nA) Yo‘q\n*B) Ha\nC) Bilmayman`;
-    expect(
-      (await exam(page, 'admin', { op: 'import', topic: 'm1', text: q, replace: true })).ok(),
-    ).toBe(true);
     const student = await (
       await browser.newContext({ baseURL: test.info().project.use.baseURL })
     ).newPage();
     await as(student, 'demo-student');
-    await student.goto('/#course/tad-asoslari/exam', { waitUntil: 'domcontentloaded' });
-    const box = student.locator('.ex-locked');
+    // 08 dan yakuniy test bepul — to'lov shakli Premium buyurtmasida («Buyurtmalarim») sinaladi
+    expect((await svc(student, 'me', { op: 'buy', product: 'premium' })).ok()).toBe(true);
+    // «Pullik xizmatlar tez orada» oynasi (bo'lim hali ishga tushmagan) shaklni to'smasin
+    await student.addInitScript(() => localStorage.setItem('sq-svc-idea', '1'));
+    await student.goto('/#services/mine', { waitUntil: 'domcontentloaded' });
+    const box = student.locator('.svc-mine');
     // «to'landi» so'rovi serverga yetadi, javobi esa yo'qoladi; aloqa bir muddat tiklanmaydi
     let offline = false;
     await student.route('**/api/services**', async (route) => {

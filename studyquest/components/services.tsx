@@ -565,7 +565,7 @@ export function Services({ sub = '' }: { sub?: string }) {
                 </li>
               )}
               {(!group || group === 'study') && !needle && (
-                // 🎯 tayyor mahsulot: yakuniy testga tayyorgarlik (narxi belgilangan, kurs ichida ochiladi)
+                // 🎯 yakuniy testga tayyorgarlik: 08 dan hamma uchun bepul — karta kurs ichidagi bo'limga olib boradi
                 <li>
                   <a
                     className="svc-card is-product"
@@ -583,7 +583,7 @@ export function Services({ sub = '' }: { sub?: string }) {
                         imageKey={visualPath('services', 'yakuniy-test')}
                         icon="🎯"
                       />
-                      <span className="svc-card-tag">{L('Tayyor', 'Ready-made', 'Готово')}</span>
+                      <span className="svc-card-tag">{L('Bepul', 'Free', 'Бесплатно')}</span>
                     </span>
                     <b className="svc-card-name">{tr(lang, ...PRODUCTS['yakuniy-test'].name)}</b>
                     <span className="svc-card-text">
@@ -594,7 +594,9 @@ export function Services({ sub = '' }: { sub?: string }) {
                       )}
                     </span>
                     <span className="svc-card-meta">
-                      <em>💰 {L('Istalgan summa', 'Any amount', 'Любая сумма')}</em>
+                      <em>
+                        🆓 {L('Hamma uchun bepul', 'Free for everyone', 'Бесплатно для всех')}
+                      </em>
                     </span>
                     <span className="svc-card-go">{L('Ko‘rish', 'Open', 'Открыть')} →</span>
                   </a>

@@ -8,7 +8,9 @@ import { EXAM_PER_TOPIC, FINAL, parseQuestions, type ExamAdminView } from '@/lib
 
 /* 🎯 Sayt boshqaruvi → Yakuniy test savollari: mavzuni tanlab savollarni matn sifatida qo'yish (Word'dan nusxa) yoki
    .txt faylni yuklash. Ikki format: HEMIS («++++», «====», to'g'ri javob oldida «#») yoki raqamli («1. Savol»,
-   «A) …», to'g'ri javob oldida/oxirida «*» yoki «Javob: B»). Saqlashdan oldin nechta savol o'qilgani ko'rinadi. */
+   «A) …», to'g'ri javob oldida/oxirida «*» yoki «Javob: B»). Saqlashdan oldin nechta savol o'qilgani ko'rinadi.
+   08: bo'lim hamma uchun bepul. «Faqat imtihon uchun» belgilangan savollar mashqqa chiqmaydi, faqat yakuniy sinovda
+   beriladi va to'g'ri javobi talabaga hech qachon ko'rsatilmaydi (belgisiz savollar avvalgidek ishlaydi). */
 const SAMPLE = `1. Tadbirkorlik faoliyatining asosiy maqsadi nima?
 A) Davlat byudjetini to‘ldirish
 *B) Foyda olish
@@ -41,6 +43,7 @@ export function ExamAdmin() {
   const [topic, setTopic] = useState('');
   const [text, setText] = useState('');
   const [replace, setReplace] = useState(false);
+  const [examOnly, setExamOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showList, setShowList] = useState(false);
   const load = useCallback(async () => {
@@ -83,6 +86,7 @@ export function ExamAdmin() {
         topic: cur.id,
         text,
         replace,
+        ...(examOnly ? { exam: true } : {}),
       });
       setView(r.admin);
       setText('');
@@ -120,8 +124,8 @@ export function ExamAdmin() {
           </b>
         </li>
         <li className="is-blue">
-          <small>{L('Bo‘limi ochiq', 'Have access', 'С доступом')}</small>
-          <b>{view.buyers.length}</b>
+          <small>{L('Faqat imtihon uchun', 'Exam-only', 'Только для экзамена')}</small>
+          <b>{view.topics.reduce((n, t) => n + t.examOnly, 0)}</b>
         </li>
         <li className="is-green">
           <small>{L('Berilgan sertifikatlar', 'Certificates', 'Сертификатов')}</small>
@@ -136,15 +140,20 @@ export function ExamAdmin() {
       </ul>
       <p className="muted exa-note">
         {L(
-          'Bo‘lim «Pullik xizmatlar»da sotiladi (narxi — «To‘lov yo‘riqnomasi» bo‘limida). To‘lovni tasdiqlaganingizda talabaga o‘zi ochiladi. Savollar yuklanmaguncha talabalar «Testlar tez orada yuklanadi» yozuvini ko‘radi.',
-          'The section is sold in “Paid services” (price under “Payment instructions”). Confirming the payment opens it automatically. Until questions are uploaded, students see “Questions are coming soon”.',
-          'Раздел продаётся в «Платных услугах» (цена — в «Инструкции по оплате»). После подтверждения оплаты он откроется сам. Пока вопросов нет, студенты видят «Вопросы скоро появятся».',
+          'Bo‘lim tizimga kirgan hamma uchun bepul. «Faqat imtihon uchun» belgilangan savollar mashqda ko‘rinmaydi — faqat yakuniy sinovga tushadi va to‘g‘ri javobi talabaga ko‘rsatilmaydi. Belgisiz savollar mashqda ham, yakuniy sinovda ham chiqadi. Savollar yuklanmaguncha talabalar «Testlar tez orada yuklanadi» yozuvini ko‘radi.',
+          'The section is free for every signed-in user. Questions marked “Exam-only” never appear in practice — only in the final exam, and their correct answer is never shown to students. Unmarked questions appear in both. Until questions are uploaded, students see “Questions are coming soon”.',
+          'Раздел бесплатен для всех вошедших. Вопросы с пометкой «Только для экзамена» не попадают в практику — только в итоговый тест, и правильный ответ студенту не показывается. Вопросы без пометки — и в практике, и в тесте. Пока вопросов нет, студенты видят «Вопросы скоро появятся».',
         )}
       </p>
       {!!view.buyers.length && (
         <details className="exa-buyers">
           <summary>
-            🔓 {L('Bo‘limi ochiq foydalanuvchilar', 'Users with access', 'Пользователи с доступом')}{' '}
+            🧾{' '}
+            {L(
+              'Avval sotib olganlar (bo‘lim endi bepul)',
+              'Earlier buyers (the section is now free)',
+              'Купившие раньше (раздел теперь бесплатный)',
+            )}{' '}
             ({view.buyers.length})
           </summary>
           <ul>
@@ -201,6 +210,13 @@ export function ExamAdmin() {
             {cur.n}. {cur.title}{' '}
             <small className="muted">
               · {cur.count}/{EXAM_PER_TOPIC}
+              {!!cur.examOnly &&
+                ' · ' +
+                  L(
+                    `faqat imtihon: ${cur.examOnly}`,
+                    `exam-only: ${cur.examOnly}`,
+                    `только экзамен: ${cur.examOnly}`,
+                  )}
             </small>
           </h3>
           <label className="exa-text">
@@ -241,6 +257,18 @@ export function ExamAdmin() {
                 'Mavzudagi eski savollarni almashtirish',
                 'Replace the topic’s existing questions',
                 'Заменить имеющиеся вопросы темы',
+              )}
+            </label>
+            <label className="exa-check">
+              <input
+                type="checkbox"
+                checked={examOnly}
+                onChange={(e) => setExamOnly(e.target.checked)}
+              />
+              {L(
+                'Faqat imtihon uchun (mashqda ko‘rinmaydi)',
+                'Exam-only (hidden from practice)',
+                'Только для экзамена (не в практике)',
               )}
             </label>
           </div>
@@ -331,7 +359,7 @@ export function ExamAdmin() {
           {showList && (
             <ol className="exa-list">
               {cur.items.map((q) => (
-                <li key={q.id}>
+                <li key={q.id} className={q.x ? 'is-exam' : ''}>
                   <p>{q.q}</p>
                   <ul>
                     {q.o.map((o, i) => (
@@ -340,6 +368,17 @@ export function ExamAdmin() {
                       </li>
                     ))}
                   </ul>
+                  <label className="exa-check exa-flag">
+                    <input
+                      type="checkbox"
+                      checked={!!q.x}
+                      disabled={busy}
+                      onChange={(e) =>
+                        void act({ op: 'flag', topic: cur.id, id: q.id, exam: e.target.checked })
+                      }
+                    />
+                    {L('Faqat imtihon uchun', 'Exam-only', 'Только для экзамена')}
+                  </label>
                   <button
                     type="button"
                     className="exa-del"

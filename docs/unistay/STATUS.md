@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-20, 07 va xabar (toast) tuzatishi jonli saytga chiqarildi, CI yashil.
+Oxirgi yangilanish: 2026-12-20, 08 boshlandi: 08-1 (yakuniy test — bepul, server nazoratida) mahalliy sinovdan o‘tdi, saytga chiqarilmagan.
 
 ## Joriy holat
 
@@ -38,7 +38,7 @@ Oxirgi yangilanish: 2026-12-20, 07 va xabar (toast) tuzatishi jonli saytga chiqa
 | 05 | Eski akkauntlar va ballarni birlashtirish | **qisman** | Sun’iy eksportda qabul sinovi mahalliy o‘tdi (pastda). Haqiqiy eksport yo‘q (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan |
 | 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
-| 08 | Dars, imtihon va aloqa | qisman | Imtihon: 60% va undan ko‘p (qaror). Chat olib tashlangan, «Adminga xabar» bor |
+| 08 | Dars, imtihon va aloqa | **qisman** | Boshlandi. 08-1 (yakuniy test bepul va server nazoratida) mahalliy sinovdan o‘tdi. Qolgan qismlar — pastda, «08 — qismlar bo‘yicha». Saytga chiqarilmagan |
 | 09 | Arena faqat ta’lim uchun | rejada | Qaror: bitta «Jonli test» + turlar (klassik, Jamoaviy poyga, Brendni top). Qolgan o‘yinlar yopiladi, natijalar saqlanadi |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
@@ -288,7 +288,54 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
   - foydalanuvchi yozgan matn va emojilar;
   - asl dizayn — «Daftar» ikonkalari unda yuklanmaydi.
 
+## 08 — qismlar bo‘yicha
+
+Egasining qarorlari (2026-12-20):
+
+- **Imtihon savollari:** «Ajrat». Administrator savolni «faqat imtihon uchun» belgilaydi — u mashqqa chiqmaydi, faqat yakuniy sinovda beriladi. Belgilanmaguncha hammasi avvalgidek ishlaydi.
+- **Narx:** «Hammasi bepul». Yakuniy testga tayyorgarlik va yakuniy sinov (sertifikat bilan) tizimga kirgan hamma uchun bepul.
+- **Xatolarim daftari:** «Mavzu testlari». 15 mavzu testidagi xatolar yig‘iladi; mashqda o‘sha mavzuning boshqa savollari izoh bilan beriladi; imtihon savollari berilmaydi. Arena xatolari — 09 da.
+- **O‘tish chegarasi:** 60 % va undan ko‘p (avvalgi qaror).
+
+| Qism | Nima | Holat |
+|---|---|---|
+| 08-1 | Yakuniy test: bepul, «faqat imtihon» savollari, server nazorati | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL) |
+| 08-2 | Darsdan savol berish (murojaat) | rejada |
+| 08-3 | «Davom etish» va oxirgi joy | rejada |
+| 08-4 | Xatolarim daftari | rejada |
+| 08-5 | Kurs va mavzu sahifasi, ko‘ruvchi, muqovalar | rejada |
+| 08-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | rejada |
+
+**08-1 tafsiloti:**
+
+- Bo‘lim tizimga kirgan hamma uchun ochiq; mehmon nimalar borligini ko‘radi va «Kirish» tugmasini bosadi.
+- «Yakuniy testga tayyorgarlik» endi sotilmaydi (server 410 qaytaradi). Eski xaridlar tarixda qoladi; administrator ularni ko‘radi.
+- «Pullik xizmatlar» sahifasidagi karta «Bepul» deb ko‘rsatiladi va kurs ichidagi bo‘limga olib boradi.
+- «Faqat imtihon uchun» belgisi:
+  - administrator yuklashda hammasini yoki ro‘yxatda har bir savolni belgilaydi;
+  - bunday savol mashqqa, aralash mashqqa va «Xatolarim»ga tushmaydi;
+  - uning to‘g‘ri javobi talabaga hech qachon ko‘rsatilmaydi, natija tahlilida ham.
+- Yakuniy sinov server nazoratida:
+  - bir vaqtda bitta ochiq sinov — qayta kirilsa yoki boshqa qurilmadan ochilsa, o‘sha sinov, o‘sha savollar va o‘sha tugash vaqti qaytadi;
+  - javoblar qurilmada va serverda saqlanadi (tanlangandan 1,2 soniya keyin);
+  - vaqt tugagach yuborilgan javoblar olinmaydi — serverda vaqtida saqlanganlari hisoblanadi;
+  - topshirish tranzaksiyada: ikki marta yoki ikki oynadan bir vaqtda yuborilsa ham bitta natija, bitta sertifikat, ball bir marta;
+  - ochiq sinov savollarini mashq orqali tekshirib bo‘lmaydi, sinov tugaguncha mashq boshlanmaydi;
+  - o‘tish aniq hisoblanadi: 45 tadan 26 tasi — o‘tmaydi, 27 tasi (60 %) — o‘tadi. Foiz pastga yaxlitlanadi.
+  - administrator mavzuni tozalasa, eski ochiq sinov bo‘sh qaytmaydi — yangisi boshlanadi.
+- Ochiq savol: urinishlar soniga cheklov yo‘q (avvalgidek). Kerak bo‘lsa, kunlik cheklovni egasi belgilaydi.
+
 ## Jurnal
+
+### 2026-12-20 — 08-1. Yakuniy test: bepul va server nazoratida
+
+- Fayllar: `lib/server/exam.ts`, `lib/exam.ts`, `lib/server/services.ts`, `components/exam.tsx`, `components/backoffice/exam-admin.tsx`, `components/save-status.tsx`, `components/services.tsx`, `app/platform.css`.
+- Sinovlar:
+  - `tests/exam.test.ts` — 12/12 (yangi: aniq chegara 26/27/28 dan 45, bitta ochiq sinov va qayta tiklash, bir vaqtda ikki marta topshirish, javob sizmasligi, «faqat imtihon» savollari, tozalangan sinov);
+  - `tests/exam-postgres.test.ts` — 1/1 (PostgreSQL: javoblar bazada, «server qayta ishga tushgach» o‘sha sinov, bir vaqtda ikki topshirish — bitta natija);
+  - hamma unit sinovlar (PostgreSQL bilan): 81 fayl, 484 o‘tdi, 11 tasi emulyator talab qiladi;
+  - brauzer (demo, yangi server): `exam.spec.ts` va `outage.spec.ts` — 9/9. To‘lov holati noma’lum va soxta chek sinovlari endi Premium buyurtmasida.
+- Saytga chiqarilmadi.
 
 ### 2026-12-20 — Xabar (toast) tuzatishi jonli saytga chiqarildi
 
@@ -641,4 +688,4 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- Keyingi topshiriq: 08 — faqat egasining buyrug‘i bilan boshlanadi.
+- 08 davom etmoqda (08-2 … 08-6). 09 va 10 — faqat egasining buyrug‘i bilan.

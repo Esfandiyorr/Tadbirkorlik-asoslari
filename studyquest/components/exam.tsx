@@ -3,27 +3,37 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { useApp } from './provider';
 import { Button } from './ui/button';
-import { ProductBuy } from './product-buy';
 import { dueText, tr } from '@/lib/points';
 import type { ExamCert, ExamItem, ExamView } from '@/lib/exam';
 import { outage, responseError, type RequestError } from '@/lib/outcome';
 import { SaveStatus } from './save-status';
 
 /* 🎯 Yakuniy testga tayyorgarlik — kurs ichidagi bo'lim (#course/<id>/exam). Server — lib/server/exam.ts.
-   Bo'lim yopiq bo'lsa: nimalar borligi va «Sotib olish» (pullik xizmat, obunachiga 50 % arzon). Ochiq bo'lsa:
-   mavzu bo'yicha mashq, aralash mashq, xatolar ustida ishlash (har javobdan keyin tekshiriladi), vaqtli yakuniy
-   sinov (oxirida tekshiriladi) va o'tganlarga QR-kodli sertifikat (#sertifikat/<id>). */
+   08 dan bo'lim tizimga kirgan hamma uchun bepul (mehmon nimalar borligini ko'radi va «Kirish» ni bosadi).
+   Mavzu bo'yicha mashq, aralash mashq, xatolar ustida ishlash (har javobdan keyin tekshiriladi), vaqtli yakuniy
+   sinov (oxirida tekshiriladi; javoblar qurilmada va serverda saqlanadi, qayta kirilsa vaqt qaytadan
+   boshlanmaydi) va o'tganlarga QR-kodli sertifikat (#sertifikat/<id>). */
 
 type Session =
   | { kind: 'practice'; mode: string; title: string; items: ExamItem[] }
-  | { kind: 'final'; run: string; end: number; items: ExamItem[] };
+  | {
+      kind: 'final';
+      run: string;
+      end: number;
+      items: ExamItem[];
+      /** serverda saqlangan javoblar (boshqa qurilmadan yoki uzilishdan keyin) */
+      ans?: Record<string, number>;
+    };
 type Result = {
   score: number;
   total: number;
   pct: number;
   passed: boolean;
   cert?: string;
-  review: { id: string; choice: number | null; correct: number }[];
+  /** vaqt tugagach yuborildi — serverda vaqtida saqlangan javoblar hisoblandi */
+  late?: boolean;
+  /** faqat imtihon uchun savollarda to'g'ri javob (correct) berilmaydi */
+  review: { id: string; choice: number | null; ok?: boolean; correct?: number }[];
 };
 
 async function post<T>(request: (u: string, i?: RequestInit) => Promise<Response>, input: unknown) {
@@ -57,7 +67,14 @@ export function ExamPrep({ courseId }: { courseId: string }) {
       // tugallanmagan yakuniy sinov — davom ettiriladi
       if (v.open?.items?.length)
         setSession(
-          (s) => s || { kind: 'final', run: v.open.id, end: v.open.end, items: v.open.items },
+          (s) =>
+            s || {
+              kind: 'final',
+              run: v.open.id,
+              end: v.open.end,
+              items: v.open.items,
+              ans: v.open.ans,
+            },
         );
     } catch (e) {
       setError((e as Error).message);
@@ -80,17 +97,20 @@ export function ExamPrep({ courseId }: { courseId: string }) {
       return;
     setBusy(true);
     try {
-      const r = await post<{ mode: string; run?: string; end?: number; items: ExamItem[] }>(
-        request,
-        {
-          op: 'start',
-          mode,
-          ...(topic ? { topic } : {}),
-        },
-      );
+      const r = await post<{
+        mode: string;
+        run?: string;
+        end?: number;
+        items: ExamItem[];
+        ans?: Record<string, number>;
+      }>(request, {
+        op: 'start',
+        mode,
+        ...(topic ? { topic } : {}),
+      });
       setSession(
         mode === 'final'
-          ? { kind: 'final', run: r.run!, end: r.end!, items: r.items }
+          ? { kind: 'final', run: r.run!, end: r.end!, items: r.items, ans: r.ans }
           : { kind: 'practice', mode, title, items: r.items },
       );
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -194,19 +214,25 @@ export function ExamPrep({ courseId }: { courseId: string }) {
               </small>
             </li>
           </ul>
-          {view.total ? (
-            view.signedIn ? (
-              <ProductBuy product="yakuniy-test" />
-            ) : (
+          {view.total || view.final.count ? (
+            <div className="ex-free">
+              <p>
+                🆓{' '}
+                {L(
+                  'Bo‘lim hamma uchun bepul — boshlash uchun tizimga kiring.',
+                  'The section is free for everyone — sign in to start.',
+                  'Раздел бесплатный для всех — войдите, чтобы начать.',
+                )}
+              </p>
               <Button onClick={() => setLogin(true)}>{L('Kirish', 'Sign in', 'Войти')}</Button>
-            )
+            </div>
           ) : (
             <p className="ex-soon">
               ⏳{' '}
               {L(
-                'Testlar tez orada yuklanadi — bo‘lim shundan keyin sotuvga chiqadi.',
-                'Questions are coming soon — the section goes on sale after that.',
-                'Вопросы скоро появятся — после этого раздел станет доступен для покупки.',
+                'Testlar tez orada yuklanadi.',
+                'Questions are coming soon.',
+                'Вопросы скоро появятся.',
               )}
             </p>
           )}
@@ -218,7 +244,7 @@ export function ExamPrep({ courseId }: { courseId: string }) {
   return (
     <section className="ex-page" aria-label={L('Yakuniy test', 'Final exam', 'Итоговый тест')}>
       {head}
-      {!view.total ? (
+      {!view.total && !view.final.count ? (
         <div className="panel ex-soon-box">
           <span aria-hidden="true">⏳</span>
           <p>
@@ -229,9 +255,9 @@ export function ExamPrep({ courseId }: { courseId: string }) {
                   'Вопросов пока нет. Загрузка: Управление сайтом → 🎯 Вопросы итогового теста.',
                 )
               : L(
-                  'Testlar tez orada yuklanadi — bo‘lim sizda ochiq, kutib turing.',
-                  'Questions are coming soon — the section is open for you.',
-                  'Вопросы скоро появятся — раздел для вас уже открыт.',
+                  'Testlar tez orada yuklanadi — bo‘lim hamma uchun bepul, kutib turing.',
+                  'Questions are coming soon — the section is free for everyone.',
+                  'Вопросы скоро появятся — раздел бесплатный для всех.',
                 )}
           </p>
         </div>
@@ -604,15 +630,18 @@ function Final({
   const { lang, request, toast } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   // 💾 javoblar qurilmada (localStorage — oyna yopilsa ham qoladi; eski sessionStorage nusxasi ham o'qiladi)
+  // va serverda (boshqa qurilmadan kirilsa yoki qurilma xotirasi tozalansa ham tiklanadi; qurilmadagisi yangiroq)
   const [answers, setAnswers] = useState<Record<string, number>>(() => {
     for (const st of [() => localStorage, () => sessionStorage])
       try {
         const raw = st().getItem(ANS_KEY(session.run));
-        if (raw) return JSON.parse(raw);
+        if (raw) return { ...session.ans, ...JSON.parse(raw) };
       } catch {}
-    return {};
+    return { ...session.ans };
   });
   const [stored, setStored] = useState<boolean | null>(null);
+  const [server, setServer] = useState<boolean | null>(null);
+  const dirty = useRef(false);
   const [unsent, setUnsent] = useState(false);
   const [left, setLeft] = useState(() => Math.max(0, session.end - Date.now()));
   const [result, setResult] = useState<Result | null>(null);
@@ -673,6 +702,19 @@ function Final({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [answers, request, session.run],
   );
+  // javob tanlangach 1,2 soniyadan keyin serverga ham saqlanadi (har bosishda emas); uzilishda — qurilmada qoladi
+  useEffect(() => {
+    if (result || !dirty.current) return;
+    const t = setTimeout(async () => {
+      try {
+        await post(request, { op: 'save', run: session.run, answers });
+        setServer(true);
+      } catch {
+        setServer(false);
+      }
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [answers, request, result, session.run]);
   useEffect(() => {
     if (result) return;
     const t = setInterval(() => {
@@ -684,6 +726,8 @@ function Final({
   }, [result, session.end, submit]);
   const pick = (id: string, c: number) => {
     const next = { ...answers, [id]: c };
+    dirty.current = true;
+    setServer(null);
     setAnswers(next);
     try {
       localStorage.setItem(ANS_KEY(session.run), JSON.stringify(next));
@@ -695,7 +739,7 @@ function Final({
   const count = Object.keys(answers).length;
   const byId = useMemo(() => new Map(session.items.map((x) => [x.id, x])), [session.items]);
   if (result) {
-    const wrong = result.review.filter((r) => r.choice !== r.correct);
+    const wrong = result.review.filter((r) => !(r.ok ?? r.choice === r.correct));
     return (
       <section
         className={'panel ex-done ' + (result.passed ? 'is-pass' : 'is-fail')}
@@ -720,6 +764,16 @@ function Final({
                 'В этот раз не хватило — поработайте над ошибками и попробуйте снова.',
               )}
         </p>
+        {result.late && (
+          <p className="muted ex-late">
+            ⏰{' '}
+            {L(
+              'Javoblar vaqt tugaganidan keyin yetib keldi — serverda vaqtida saqlangan javoblaringiz hisoblandi.',
+              'Your answers arrived after the time limit — the answers saved on the server in time were graded.',
+              'Ответы пришли после окончания времени — засчитаны ответы, сохранённые на сервере вовремя.',
+            )}
+          </p>
+        )}
         <div className="ex-row">
           {result.cert && (
             <Button onClick={() => (location.hash = 'sertifikat/' + result.cert)}>
@@ -745,9 +799,20 @@ function Final({
                         ❌ {LETTER[w.choice]}) {q.o[w.choice]}
                       </small>
                     )}
-                    <small className="is-ok">
-                      ✅ {LETTER[w.correct]}) {q.o[w.correct]}
-                    </small>
+                    {w.correct === undefined ? (
+                      <small className="muted">
+                        🔒{' '}
+                        {L(
+                          'Imtihon savoli — to‘g‘ri javobi ko‘rsatilmaydi. Mavzuni qayta o‘qing.',
+                          'Exam question — its answer is not shown. Review the topic.',
+                          'Экзаменационный вопрос — ответ не показывается. Повторите тему.',
+                        )}
+                      </small>
+                    ) : (
+                      <small className="is-ok">
+                        ✅ {LETTER[w.correct]}) {q.o[w.correct]}
+                      </small>
+                    )}
                   </li>
                 );
               })}
@@ -787,7 +852,7 @@ function Final({
           onPick={(c) => pick(it.id, c)}
         />
       ))}
-      <SaveStatus lang={lang} stored={stored} unsent={unsent} />
+      <SaveStatus lang={lang} stored={stored} unsent={unsent} server={server} />
       <div className="ex-row ex-submit">
         <Button
           disabled={busy}
