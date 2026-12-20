@@ -305,6 +305,13 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
   - `/api/status` → `{"db":"down"}` (RTDB o‘chiq, avvalgidek);
   - `/api/skin` va `/api/illustrations` kirishsiz `401`.
 - CI (ishchi tarmoq, `6595e43`): «verify» bosqichida 2 ta beqaror sinov yiqildi — `exam.spec.ts:184` va `platform.spec.ts:361`. Ikkalasi 07 dan oldin ham yiqilgan (`77b5f45`, `d36174f`), mahalliy to‘plamda o‘tadi. Qolgan bosqichlar yashil.
+- CI (jonli tarmoq, `6595e43`): «standalone» va «sinovlar» yashil. «verify»da 2 ta sinov yiqildi:
+  - `exam.spec.ts:184` — ma’lum beqaror sinov (07 dan oldin ham);
+  - `illustrations.spec.ts:359` — yangi 07-sinovi saytdagi haqiqiy xatoni topdi. Ketma-ket ikki xabar (toast) chiqsa, birinchisining taymeri ikkinchisini erta o‘chirardi: 4,5 s o‘rniga 0,3–0,5 s ko‘rinardi. Xato butun saytga tegishli, 07 dan oldin ham bor edi.
+- Tuzatish (ishchi tarmoqda, jonli saytga hali chiqarilmagan):
+  - `components/provider.tsx` — har yangi xabar oldingi taymerni bekor qiladi;
+  - `illustrations.spec.ts` (5-sinov) — har bir xabar kamida 4 s ko‘rinishini o‘lchaydi. Eski kodda yiqiladi («O‘chirildi» 326 ms), yangisida o‘tadi;
+  - demo rejim brauzer to‘plami (yangi server): 165 tadan 162 o‘tdi, 0 yiqildi, 3 tasi emulyator talab qiladi.
 
 ### 2026-12-20 — 07. Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar
 
@@ -622,4 +629,5 @@ Ishlaydi demo, Firebase va mustaqil (PostgreSQL) rejimlarda. Ma’lumotlar sun�
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
+- Egasining qarori: xabar (toast) tuzatishini jonli saytga chiqarish — «saytga chiqar» buyrug‘i bilan.
 - Keyingi topshiriq: 08 — faqat egasining buyrug‘i bilan boshlanadi.

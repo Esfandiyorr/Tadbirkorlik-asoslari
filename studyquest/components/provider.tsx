@@ -80,9 +80,12 @@ export function Provider({
     [token, setToken] = useState(''),
     [preferLegacy, setPreferLegacy] = useState(false),
     [hold, setHold] = useState(false);
+  // har yangi xabar o'z 4,5 soniyasini oladi: oldingi xabar taymeri uni erta o'chirmaydi
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toast = useCallback((s: string) => {
     setMessage(s);
-    setTimeout(() => setMessage(''), 4500);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setMessage(''), 4500);
   }, []);
   const receivedSession = useRef('');
   const ownerAccess = useRef({ token: '', until: 0 });

@@ -363,6 +363,15 @@ test('the administrator uploads, crops, tries, replaces, reverts, archives and d
   await subscriber(browser, page);
   const a = await adminContext(browser);
   const admin = await a.newPage();
+  // har xabar qancha ko'ringanini yozib boramiz: yangi xabarni oldingisining taymeri erta o'chirmasligi kerak
+  await admin.addInitScript(() => {
+    const log: [number, string | null][] = [];
+    (window as unknown as { __toasts: typeof log }).__toasts = log;
+    new MutationObserver(() => {
+      const t = document.querySelector('.toast')?.textContent ?? null;
+      if (!log.length || log[log.length - 1][1] !== t) log.push([performance.now(), t]);
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
   await admin.goto('/#admin', { waitUntil: 'domcontentloaded' });
   await admin.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
   const lib = admin.locator('#dizayn-rasmlari');
@@ -473,6 +482,17 @@ test('the administrator uploads, crops, tries, replaces, reverts, archives and d
   await admin.setViewportSize({ width: 1366, height: 1100 });
   await lib.getByRole('tab', { name: 'Bosh sahifa' }).click();
   await lib.screenshot({ path: path.join(shots, 'admin-library-1366.png') });
+  // o'z-o'zidan yopilgan har bir xabar kamida 4 s ko'rindi (4,5 s; yangi xabar kelsa — almashadi)
+  const toasts = await admin.evaluate(
+    () => (window as unknown as { __toasts: [number, string | null][] }).__toasts,
+  );
+  const cut = toasts.flatMap(([t, s], i) =>
+    s && toasts[i + 1]?.[1] === null && toasts[i + 1][0] - t < 4000
+      ? [`${s} (${Math.round(toasts[i + 1][0] - t)} ms)`]
+      : [],
+  );
+  expect(toasts.filter(([, s]) => s).length).toBeGreaterThan(3);
+  expect(cut).toEqual([]);
   await a.close();
 });
 
