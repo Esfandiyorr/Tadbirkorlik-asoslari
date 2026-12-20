@@ -5,24 +5,28 @@ import { failure } from '@/lib/server/http';
 import { jsonBody } from '@/lib/server/unistay/route';
 import { learnConfig, setLearnConfig } from '@/lib/server/learn-config';
 import { askFeed } from '@/lib/server/lesson-questions';
+import { resumeFeed, savePlace } from '@/lib/server/resume';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /* 📚 08: dars bo'limlari uchun «Bugun» ma'lumoti va administrator sozlamasi (lib/server/learn-config.ts).
-   GET   — {ask} (javob kelgan savollar yoki javob kutayotganlar soni); administratorga — {config} ham
-   POST  — administrator: {part, mode, groups} — bo'limni yopadi, sinov guruhlariga yoki hammaga ochadi
+   GET   — {ask, resume}: javob kelgan savollar yoki javob kutayotganlar soni; oxirgi o'qilgan joy.
+           Administratorga — {config} ham
+   POST  — {op: 'place', lesson, slide}: dars ochiq turganda joriy slayd (lib/server/resume.ts);
+           administrator: {part, mode, groups} — bo'limni yopadi, sinov guruhlariga yoki hammaga ochadi
    Bitta bo'lim xatosi boshqasini to'xtatmaydi: xato bo'lsa o'sha qism bo'sh qaytadi. */
 const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' };
 
 export async function GET(req: NextRequest) {
   try {
     const a = await actor(req, true);
-    const [ask, config] = await Promise.all([
+    const [ask, resume, config] = await Promise.all([
       askFeed(a).catch(() => null),
+      resumeFeed(a).catch(() => null),
       a.role === 'admin' ? learnConfig().catch(() => null) : Promise.resolve(null),
     ]);
-    return NextResponse.json({ ask, ...(config ? { config } : {}) }, { headers });
+    return NextResponse.json({ ask, resume, ...(config ? { config } : {}) }, { headers });
   } catch (e) {
     return failure(e);
   }
@@ -31,8 +35,11 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     sameOrigin(req);
-    const a = await actor(req);
     const body = await jsonBody(req, z.unknown(), 4_000);
+    // joriy slayd tez-tez yuboriladi — tejamkor seans (faqat o'z yozuvi, rol kerak emas)
+    if ((body as { op?: unknown } | null)?.op === 'place')
+      return NextResponse.json(await savePlace(await actor(req, true), body), { headers });
+    const a = await actor(req);
     return NextResponse.json({ config: await setLearnConfig(a, body) }, { headers });
   } catch (e) {
     return failure(e);

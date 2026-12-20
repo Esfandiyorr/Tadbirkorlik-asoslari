@@ -1,6 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Bell, ClipboardCheck, Flag, Keyboard, MessageCircleQuestion, Radio } from 'lucide-react';
+import {
+  Bell,
+  ClipboardCheck,
+  Flag,
+  Keyboard,
+  MessageCircleQuestion,
+  PlayCircle,
+  Radio,
+} from 'lucide-react';
 import { tr } from '@/lib/points';
 import { REMINDER_ROTATE_MS } from '@/lib/reminders';
 import type { Lang } from '@/lib/types';
@@ -12,7 +20,7 @@ export type ReminderCard = {
   key: string;
   at: number;
   /** reply — 08: savolga javob keldi (talaba) yoki javob kutayotgan savollar (xodim) */
-  kind: 'topic' | 'quiz' | 'yz' | 'race' | 'note' | 'reply';
+  kind: 'topic' | 'quiz' | 'yz' | 'race' | 'note' | 'reply' | 'resume';
   title: string;
   /** «23:59 gacha» yoki «15:00 da» (administrator eslatmasida bo'lmaydi) */
   when?: string;
@@ -25,6 +33,7 @@ const ICON = {
   race: Flag,
   note: Bell,
   reply: MessageCircleQuestion,
+  resume: PlayCircle,
 } as const;
 
 /** Administrator eslatmasidagi havola: «#bo'lim», «/sahifa» yoki https:// (yangi oynada). */

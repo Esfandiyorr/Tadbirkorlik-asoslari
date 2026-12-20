@@ -34,6 +34,7 @@ import { NativeSurface } from './native-surface';
 import { ReadingTools } from './reading-tools';
 import { TopicVideoButton } from './topic-video';
 import { AskButton } from './lesson-ask';
+import { usePlaceSaver } from './resume';
 import { usePremium } from './premium';
 /** 8-mavzu: 25 ball — o'qituvchi baholagan logotip topshirig'i (yakunlangan; ball talabaning yozuvida). */
 const LOGO_TOPIC = 'm8';
@@ -134,6 +135,8 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
     courseLocked = (mainLocked && !extraCourse) || paidLocked,
     [detail, setDetail] = useState<LessonType | null>(null),
     [index, setIndex] = useState(0),
+    // ▶️ taqdimot o'z joyini bildirdimi (shundan keyingina «oxirgi joy» saqlanadi)
+    [reported, setReported] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [fit, setFit] = useState(false),
@@ -240,14 +243,18 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
       )
         return;
       setIndex(e.data.index);
+      setReported(true);
       if (!legacyMode && !data?.limited && !meta?.legacyFile)
         call('slide', { lessonId: id, index: e.data.index }).catch((e) => toast(e.message));
     };
     window.addEventListener('message', handle);
     return () => window.removeEventListener('message', handle);
   }, [id, legacyMode, data?.limited, meta?.legacyFile, call, toast]);
+  // ▶️ 08: oxirgi o'qilgan joy («Davom etish») — bo'lim yoqilgan bo'lsa serverga yoziladi
+  usePlaceSaver(id, index, reported);
   async function go(n: number) {
     if (!detail || n < 0 || n >= detail.slideCount) return;
+    setReported(true);
     if (detail.legacyFile) {
       frame.current?.contentWindow?.postMessage(
         { source: 'studyquest-parent', type: 'navigate', index: n },

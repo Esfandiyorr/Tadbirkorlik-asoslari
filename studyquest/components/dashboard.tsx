@@ -36,6 +36,7 @@ import { SiteVisual } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
 import { useAcademicBoard } from './avatars';
 import { HomeBanner } from './home-banner';
+import { ResumeCard } from './resume';
 import { PremiumSideCard, SubscriberMark } from './premium';
 import { Leaderboard } from './leaderboard';
 import { CourseGate, PaidCourseGate } from './course-gate';
@@ -274,6 +275,8 @@ function LearnerHome() {
       />
       <div className="dashboard-grid">
         <div className="dashboard-main">
+          {/* ▶️ 08: oxirgi o'qilgan joy yoki ochiq kurslar tavsiyasi */}
+          <ResumeCard />
           <QuickLinks />
           {/* 💎 telefonda obuna taklifi shu yerda (kompyuterda — chap menyuda) */}
           <PremiumSideCard className="is-home" />

@@ -10,14 +10,16 @@ import type { LearnConfig, LearnPart, PartConfig } from '../learn';
 
 /* 📚 08-bosqich: dars ichidagi yangi bo'limlarning holati. site/learnConfig = {ask, mistakes, at, by}:
      ask      — «Savol berish» (dars ichidan o'qituvchiga savol, lib/server/lesson-questions.ts)
+     resume   — «Davom etish» (oxirgi kurs, mavzu va slayd serverda, lib/server/resume.ts)
      mistakes — «Xatolarim daftari» (mavzu testidagi xatolar bo'yicha kunlik mashq)
    Har biri {mode, groups}: off (hammaga yopiq, standart) | pilot (faqat tanlangan guruhlar) | all (hamma).
-   Darhol ortga qaytarish: mode=off yoki UNISTAY_MODULES=-lesson-questions / -mistakes (har qanday rejimda).
+   Darhol ortga qaytarish: mode=off yoki UNISTAY_MODULES=-lesson-questions / -lesson-resume / -mistakes.
    Mustaqil (PostgreSQL) rejimda modul lib/unistay/modules.ts da yoqilmagan bo'lsa (UNISTAY_MODULES=+lesson-questions)
    bo'lim yopiq. Guruh — seansdagi profildan; mijozdan rol yoki guruh qabul qilinmaydi. */
 
 export const LEARN_PARTS: Record<LearnPart, string> = {
   ask: 'lesson-questions',
+  resume: 'lesson-resume',
   mistakes: 'mistakes',
 };
 
@@ -44,6 +46,7 @@ export async function learnConfig(): Promise<LearnConfig> {
   const raw = await siteGet<Record<string, unknown>>('learnConfig');
   return {
     ask: partOf(raw?.ask),
+    resume: partOf(raw?.resume),
     mistakes: partOf(raw?.mistakes),
     at: Number(raw?.at) || 0,
     by: typeof raw?.by === 'string' ? raw.by : '',
@@ -61,7 +64,7 @@ export function partOpenFor(cfg: LearnConfig, p: LearnPart, a: Pick<Actor, 'role
 
 const configInput = z
   .object({
-    part: z.enum(['ask', 'mistakes']),
+    part: z.enum(['ask', 'resume', 'mistakes']),
     mode: z.enum(['off', 'pilot', 'all']),
     groups: z.array(z.string().max(60)).max(30).default([]),
   })

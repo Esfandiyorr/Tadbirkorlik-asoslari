@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-20, 08 davom etmoqda: 08-1 (yakuniy test — bepul, server nazoratida) va 08-2 (darsdan o‘qituvchiga savol) mahalliy sinovdan o‘tdi, saytga chiqarilmagan.
+Oxirgi yangilanish: 2026-12-20, 08 davom etmoqda: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol) va 08-3 («Davom etish») mahalliy sinovdan o‘tdi, saytga chiqarilmagan.
 
 ## Joriy holat
 
@@ -38,7 +38,7 @@ Oxirgi yangilanish: 2026-12-20, 08 davom etmoqda: 08-1 (yakuniy test — bepul, 
 | 05 | Eski akkauntlar va ballarni birlashtirish | **qisman** | Sun’iy eksportda qabul sinovi mahalliy o‘tdi (pastda). Haqiqiy eksport yo‘q (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan |
 | 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
-| 08 | Dars, imtihon va aloqa | **qisman** | 08-1 (yakuniy test bepul va server nazoratida) va 08-2 (darsdan o‘qituvchiga savol, standart yopiq) mahalliy sinovdan o‘tdi. Qolgan qismlar — pastda, «08 — qismlar bo‘yicha». Saytga chiqarilmagan |
+| 08 | Dars, imtihon va aloqa | **qisman** | 08-1 (yakuniy test bepul va server nazoratida), 08-2 (darsdan o‘qituvchiga savol, standart yopiq) va 08-3 («Davom etish», standart yopiq) mahalliy sinovdan o‘tdi. Qolgan qismlar — pastda, «08 — qismlar bo‘yicha». Saytga chiqarilmagan |
 | 09 | Arena faqat ta’lim uchun | rejada | Qaror: bitta «Jonli test» + turlar (klassik, Jamoaviy poyga, Brendni top). Qolgan o‘yinlar yopiladi, natijalar saqlanadi |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
@@ -301,7 +301,7 @@ Egasining qarorlari (2026-12-20):
 |---|---|---|
 | 08-1 | Yakuniy test: bepul, «faqat imtihon» savollari, server nazorati | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL) |
 | 08-2 | Darsdan savol berish (murojaat) | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
-| 08-3 | «Davom etish» va oxirgi joy | rejada |
+| 08-3 | «Davom etish» va oxirgi joy | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
 | 08-4 | Xatolarim daftari | rejada |
 | 08-5 | Kurs va mavzu sahifasi, ko‘ruvchi, muqovalar | rejada |
 | 08-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | rejada |
@@ -353,7 +353,48 @@ Egasining qarorlari (2026-12-20):
 - Mavjud «Adminga xabar» o‘zgarmadi.
 - Ma’lum cheklov: «Bugun»dagi xodim kartasi tejamkor so‘rov bilan olinadi. Roli faqat Firestore’da yozilgan xodimda karta chiqmasligi mumkin; «Savollar» sahifasi va bildirishnoma baribir ishlaydi.
 
+**08-3 tafsiloti — «Davom etish»:**
+
+- Nima saqlanadi: dars ochiq turganda oxirgi kurs, mavzu va slayd.
+  - Slayd o‘zgargandan 1,5 soniya keyin va sahifadan chiqishda (boshqa sahifaga o‘tish, yopish, telefonni qulflash) yuboriladi.
+  - Taqdimot o‘z joyini bildirmaguncha yozilmaydi — dars ochilishi bilan eski joy 1-slayd bilan almashib qolmaydi.
+  - Har kurs uchun alohida joy va umumiy «oxirgi joy». Serverda saqlanadi, shuning uchun boshqa qurilmada ham o‘sha joy.
+- Server tekshiradi:
+  - faqat katalogdagi darslar (15 mavzu va nashr qilingan qo‘shimcha kurs darslari) — boshqa id 404;
+  - kurs, mavzu raqami va nomi serverda dars id bo‘yicha olinadi — brauzer o‘zgartira olmaydi;
+  - katalogda «yopiq» deb belgilangan kurs darsi talabaga yozilmaydi (403) va uning joyi ko‘rsatilmaydi. Hozir bunday kurs yo‘q, shuning uchun bu sinovda tekshirilmagan;
+  - pullik kursga ruxsat joy yozilayotganda alohida tekshirilmaydi: dars sahifasi o‘zi ruxsatsiz ochilmaydi, joyda esa faqat kurs nomi va slayd raqami bor. Tavsiyalar ro‘yxatida ruxsatsiz pullik kurs chiqmaydi;
+  - slayd raqami dars slaydlari sonidan oshmaydi.
+- Qayerda ko‘rinadi:
+  - asl dizayn — bosh sahifada birinchi karta: «Davom etish · kurs», «13-mavzu: nomi», «6-slayd / 18», progress chizig‘i va «Davom etish» tugmasi;
+  - «Daftar» — «Bugungi ishlar»da birinchi qator va asosiy «Davom etish» tugmasi;
+  - tugma aynan o‘sha slaydni ochadi (`#lesson/<mavzu>/<slayd>`).
+- Bir nechta kurs: oxirgi davom ettirilgan kurs ko‘rsatiladi. Kurs sahifasidagi har kurs bo‘yicha «Davom etish» — 08-5 da.
+- Hali boshlamagan foydalanuvchi: «Hali kurs boshlamadingiz — siz uchun ochiq kurslar» — 3 tagacha ochiq kurs, har biri «Boshlash» bilan (yopiq va ruxsatsiz pullik kurslar chiqmaydi).
+- «G‘oyadan ilk biznesgacha» kurs ichida qoladi — bosh sahifaga chiqarilmagan.
+- Pilot va ortga qaytarish:
+  - standart **yopiq**: hech narsa yozilmaydi, karta ko‘rinmaydi, API 404 `MODULE_DISABLED`; bosh sahifa avvalgidek;
+  - administrator: «Sayt boshqaruvi → O‘quv materiallari → 💬 Dars bo‘limlari (sinov)» → «Davom etish» — Yopiq / Sinov guruhlari / Hammaga;
+  - darhol o‘chirish: «Yopiq» yoki `UNISTAY_MODULES=-lesson-resume`; mustaqil rejimda `+lesson-resume` bilan yoqiladi;
+  - yopilganda saqlangan joylar o‘chirilmaydi — qayta ochilsa o‘sha joydan.
+- Saqlash: `site/lastPlace/<foydalanuvchi>` (Firebase rejimida RTDB, mustaqil rejimda PostgreSQL). Hisob o‘chirilsa — o‘chadi.
+- Mavjud «O‘qish tarixi» (o‘qilgan slaydlar, eslatmalar) o‘zgarmadi.
+
 ## Jurnal
+
+### 2026-12-20 — 08-3. «Davom etish»
+
+- Yangi fayllar: `lib/server/resume.ts`, `components/resume.tsx`.
+- O‘zgargan: `app/api/learn/route.ts` (joyni yozish), `lib/learn.ts` va `lib/server/learn-config.ts` (yangi bo‘lim `resume`), `lib/unistay/modules.ts` (modul `lesson-resume` — yopiq), `components/lesson.tsx` (joyni yozish), `components/dashboard.tsx` (karta), `components/daftar-home.tsx` («Bugungi ishlar» va asosiy tugma), `components/home-reminders.tsx`, `components/learn-feed.tsx` (joy yozilgach bosh sahifa darhol yangilanadi), `lib/server/app-store.ts` (hisob o‘chirilganda), `app/platform.css`.
+- Sinovlar:
+  - `tests/resume.test.ts` — 2/2: standart yopiq (hech narsa yozilmaydi), pilot guruh, `-lesson-resume` bilan o‘chirish; har kurs va oxirgi joy, nomlar serverda, ikki kurs, slayd chegarasi, noma’lum dars 404, ortiqcha maydon rad etiladi, boshqa foydalanuvchi ko‘rmaydi, hisob o‘chirilishi;
+  - `tests/resume-postgres.test.ts` — 1/1: mustaqil rejimda modul yoqilmaguncha yopiq, «server qayta ishga tushgach» ham o‘sha joy, boshqa foydalanuvchi ko‘rmaydi;
+  - hamma unit sinovlar (PostgreSQL bilan): 84 fayl, 495 o‘tdi, 11 tasi emulyator talab qiladi (keyin PostgreSQL sinovi qo‘shildi: 2/2 PostgreSQL sinovlari bilan birga o‘tdi);
+  - brauzer (demo): `resume.spec.ts` — 1/1 (yopiq holatda API 404 va karta yo‘q; o‘qituvchiga ochiq kurslar tavsiyasi; 13-mavzu 6-slayd boshqa qurilmada (telefon o‘lchami) ochiladi; «Daftar»da qator va tugma; ikki kurs — oxirgisi);
+  - ta’sir qilishi mumkin bo‘lgan brauzer sinovlari: `resume`, `lesson-questions`, `skins`, `learning-ux`, `learning-tools`, `mobile-layout`, `platform`, `reader`, `backoffice`, `illustrations`, `motion` — 63/63.
+- Topilgan va tuzatilgan: dars o‘qib bosh sahifaga qaytilganda karta 60 soniya eski joyni ko‘rsatardi — endi joy yozilishi bilan yangilanadi.
+- Tekshirilmagan: Firebase (RTDB) rejimida jonli bazada — baza hozir o‘chiq; haqiqiy telefonda sahifani yopishdagi yozuv (brauzer sinovida faqat slayd almashtirish orqali).
+- Saytga chiqarilmadi.
 
 ### 2026-12-20 — 08-2. Darsdan o‘qituvchiga savol
 
@@ -730,5 +771,5 @@ Egasining qarorlari (2026-12-20):
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- 08 davom etmoqda (08-3 … 08-6). 09 va 10 — faqat egasining buyrug‘i bilan.
-- Egasining qarori: «Savol berish»ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin mumkin.
+- 08 davom etmoqda (08-4 … 08-6). 09 va 10 — faqat egasining buyrug‘i bilan.
+- Egasining qarori: «Savol berish» va «Davom etish»ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin mumkin.

@@ -6,6 +6,8 @@ import { useSkin } from './skin';
 import { useNews } from './announcements';
 import { followLink, type ReminderCard } from './home-reminders';
 import { learnCards, useLearnFeed } from './learn-feed';
+import { openCourses, useResume } from './resume';
+import { lessonHref } from '@/lib/lesson-questions';
 import { homeReminders, todayLabel } from './home-banner';
 import { useAcademicBoard } from './avatars';
 import { DaftarHero, ArtPicture } from './home-art';
@@ -36,11 +38,41 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
   const { data: news, now } = useNews();
   const n = now();
   const { feed } = useLearnFeed();
+  // ▶️ 08: «Davom etish» — oxirgi o'qilgan kurs, mavzu va slayd (bo'lim yoqilgan bo'lsa); hali boshlamaganga —
+  // ochiq kurs tavsiyasi
+  const { open: resumeOn, place: spot } = useResume();
+  const rec = resumeOn && !spot ? openCourses(d)[0] : undefined;
+  const resumeCard: ReminderCard[] = spot
+    ? [
+        {
+          key: 'resume',
+          at: 0,
+          kind: 'resume',
+          title: `${spot.topic}-mavzu «${spot.lessonTitle}», ${spot.slide + 1}-slayd`,
+          go: () => {
+            location.hash = lessonHref(spot.lesson, spot.slide);
+          },
+        },
+      ]
+    : rec
+      ? [
+          {
+            key: 'resume-start',
+            at: 0,
+            kind: 'resume',
+            title: `Boshlash: ${rec.course.title} (${rec.count} ta mavzu)`,
+            go: () => {
+              location.hash = rec.first ? 'lesson/' + rec.first.id : 'course/' + rec.course.id;
+            },
+          },
+        ]
+      : [];
   const items = [
+    ...resumeCard,
     ...learnCards(feed, u.role),
     ...homeReminders(d, lessons, news?.live || null, news?.reminders, lang, open, n),
   ];
-  const plans = items.filter((x) => x.kind !== 'note' && x.kind !== 'reply');
+  const plans = items.filter((x) => x.kind !== 'note' && x.kind !== 'reply' && x.kind !== 'resume');
   const nearest = plans[0];
   const first = (u.name || '').trim().split(/\s+/)[0] || L('do‘st', 'friend', 'друг');
   const totals = courseTotals(d);
@@ -122,7 +154,11 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
               {L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня')}{' '}
               <ArrowRight size={18} aria-hidden="true" />
             </a>
-            {resume ? (
+            {spot ? (
+              <a className="dh-link" href={'#' + lessonHref(spot.lesson, spot.slide)}>
+                {L('Davom etish', 'Continue', 'Продолжить')}
+              </a>
+            ) : resume ? (
               <button type="button" className="dh-link" onClick={() => open(resume)}>
                 {L('Darsga qaytish', 'Back to the lesson', 'Вернуться к уроку')}
               </button>
@@ -240,13 +276,17 @@ function TaskRow({ item }: { item: ReminderCard }) {
     race: tr(lang, 'Poyga', 'Race', 'Гонка'),
     note: tr(lang, 'Eslatma', 'Reminder', 'Напоминание'),
     reply: tr(lang, 'Savol-javob', 'Questions', 'Вопросы'),
+    resume: tr(lang, 'Davom etish', 'Continue', 'Продолжить'),
   }[item.kind];
+  // ochiq kurs tavsiyasi (hali boshlamagan foydalanuvchiga)
+  const label =
+    item.key === 'resume-start' ? tr(lang, 'Tavsiya', 'Suggested', 'Рекомендуем') : kind;
   const inner = (
     <>
       <span className="dh-time">{item.when || '•'}</span>
       <span className="dh-task-text">
         <b>{item.title}</b>
-        <small>{kind}</small>
+        <small>{label}</small>
       </span>
       {item.go && <ArrowUpRight size={18} aria-hidden="true" />}
     </>

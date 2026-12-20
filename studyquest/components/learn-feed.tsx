@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useApp } from './provider';
-import type { LearnFeedView } from '@/lib/learn';
+import type { LearnFeedView, Place } from '@/lib/learn';
 import type { ReminderCard } from './home-reminders';
 
 /* 📚 08: GET /api/learn — «Savol berish» ochiqmi, javob kelgan savollar va javob kutayotganlar soni. Bir sahifada
@@ -48,6 +48,18 @@ export function useLearnFeed() {
     };
   }, [reload]);
   return { feed: uid && cache?.uid === uid ? feed : null, reload };
+}
+
+/** Dars sahifasi joyni saqlagach: keshdagi «Davom etish» darhol yangilanadi (bosh sahifa eski joyni ko'rsatmasin). */
+export function patchResume(uid: string, place: Place) {
+  const r = cache?.uid === uid ? cache.v.resume : null;
+  if (!cache || !r?.open) return;
+  const v: LearnFeedView = {
+    ...cache.v,
+    resume: { ...r, last: place, by: { ...r.by, [place.course]: place } },
+  };
+  cache = { ...cache, v };
+  for (const f of listeners) f(v);
 }
 
 /** «Bugun»dagi kartalar: talabaga — savoliga javob keldi (bosilsa yozishma ochiladi); xodimga — javob kutayotganlar. */

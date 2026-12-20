@@ -141,6 +141,16 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/lesson-questions'],
   },
   {
+    // 08: oxirgi o'qilgan kurs, mavzu va slayd («Davom etish»). Ma'lumot /api/learn orqali (kurslar moduli);
+    // bo'lim yoqilmaguncha saqlanmaydi va ko'rsatilmaydi. UNISTAY_MODULES=-lesson-resume — darhol o'chiradi.
+    code: 'lesson-resume',
+    title: '«Davom etish»: oxirgi o‘qilgan joy',
+    roles: ['student', 'independent', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '08',
+  },
+  {
     // 08: mavzu testidagi xatolar bo'yicha kunlik mashq (imtihon savollari ishlatilmaydi)
     code: 'mistakes',
     title: 'Xatolarim daftari (mavzu testlari bo‘yicha mashq)',

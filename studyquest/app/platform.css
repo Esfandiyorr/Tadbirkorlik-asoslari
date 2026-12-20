@@ -16369,3 +16369,119 @@ html {
     max-width: 100%;
   }
 }
+
+/* ▶️ 08: «Davom etish» — bosh sahifadagi oxirgi o'qilgan joy yoki ochiq kurslar tavsiyasi */
+.resume-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.resume-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--soft-violet);
+  color: var(--violet);
+}
+.resume-text {
+  display: grid;
+  flex: 1 1 240px;
+  gap: 4px;
+  min-width: 0;
+}
+.resume-text h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+.resume-text p {
+  margin: 0;
+}
+.resume-kicker {
+  color: var(--violet);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.resume-bar {
+  display: block;
+  height: 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-soft);
+}
+.resume-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--violet);
+}
+.resume-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--violet);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.resume-go:focus-visible {
+  outline: 3px solid var(--soft-violet);
+  outline-offset: 2px;
+}
+.resume-recs {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.resume-recs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.resume-recs li > svg {
+  flex: none;
+  color: var(--violet);
+}
+.resume-recs span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.resume-recs small {
+  color: var(--muted);
+}
+.resume-recs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--violet);
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .resume-go {
+    justify-content: center;
+    width: 100%;
+  }
+}
