@@ -5,6 +5,7 @@ import { useApp } from './provider';
 import { useSkin } from './skin';
 import { useNews } from './announcements';
 import { followLink, type ReminderCard } from './home-reminders';
+import { learnCards, useLearnFeed } from './learn-feed';
 import { homeReminders, todayLabel } from './home-banner';
 import { useAcademicBoard } from './avatars';
 import { DaftarHero, ArtPicture } from './home-art';
@@ -34,8 +35,12 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
     u = d.user!;
   const { data: news, now } = useNews();
   const n = now();
-  const items = homeReminders(d, lessons, news?.live || null, news?.reminders, lang, open, n);
-  const plans = items.filter((x) => x.kind !== 'note');
+  const { feed } = useLearnFeed();
+  const items = [
+    ...learnCards(feed, u.role),
+    ...homeReminders(d, lessons, news?.live || null, news?.reminders, lang, open, n),
+  ];
+  const plans = items.filter((x) => x.kind !== 'note' && x.kind !== 'reply');
   const nearest = plans[0];
   const first = (u.name || '').trim().split(/\s+/)[0] || L('do‘st', 'friend', 'друг');
   const totals = courseTotals(d);
@@ -234,6 +239,7 @@ function TaskRow({ item }: { item: ReminderCard }) {
     yz: tr(lang, 'Tez yozish', 'Typing race', 'Скоропечать'),
     race: tr(lang, 'Poyga', 'Race', 'Гонка'),
     note: tr(lang, 'Eslatma', 'Reminder', 'Напоминание'),
+    reply: tr(lang, 'Savol-javob', 'Questions', 'Вопросы'),
   }[item.kind];
   const inner = (
     <>

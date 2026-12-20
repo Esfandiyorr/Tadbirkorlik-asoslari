@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Bell, ClipboardCheck, Flag, Keyboard, Radio } from 'lucide-react';
+import { Bell, ClipboardCheck, Flag, Keyboard, MessageCircleQuestion, Radio } from 'lucide-react';
 import { tr } from '@/lib/points';
 import { REMINDER_ROTATE_MS } from '@/lib/reminders';
 import type { Lang } from '@/lib/types';
@@ -11,13 +11,21 @@ import type { Lang } from '@/lib/types';
 export type ReminderCard = {
   key: string;
   at: number;
-  kind: 'topic' | 'quiz' | 'yz' | 'race' | 'note';
+  /** reply — 08: savolga javob keldi (talaba) yoki javob kutayotgan savollar (xodim) */
+  kind: 'topic' | 'quiz' | 'yz' | 'race' | 'note' | 'reply';
   title: string;
   /** «23:59 gacha» yoki «15:00 da» (administrator eslatmasida bo'lmaydi) */
   when?: string;
   go?: () => void;
 };
-const ICON = { topic: ClipboardCheck, quiz: Radio, yz: Keyboard, race: Flag, note: Bell } as const;
+const ICON = {
+  topic: ClipboardCheck,
+  quiz: Radio,
+  yz: Keyboard,
+  race: Flag,
+  note: Bell,
+  reply: MessageCircleQuestion,
+} as const;
 
 /** Administrator eslatmasidagi havola: «#bo'lim», «/sahifa» yoki https:// (yangi oynada). */
 export function followLink(link: string) {
@@ -30,7 +38,10 @@ export function HomeReminders({ items, lang }: { items: ReminderCard[]; lang: La
   const [index, setIndex] = useState(0),
     [paused, setPaused] = useState(false);
   const n = items.length,
-    current = n ? index % n : 0;
+    current = n ? index % n : 0,
+    first = items[0]?.key;
+  // yangi muhim karta (masalan, savolga javob) boshiga qo'shilsa — darhol o'sha ko'rsatiladi
+  useEffect(() => setIndex(0), [first]);
   useEffect(() => {
     if (n < 2 || paused) return;
     const t = setInterval(() => setIndex((i) => (i + 1) % n), REMINDER_ROTATE_MS);

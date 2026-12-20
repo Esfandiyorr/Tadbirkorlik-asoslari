@@ -34,6 +34,7 @@ import { PromoBox } from './promo';
 import { Dashboard, CourseList, Badges, achievementsOf, navigate, ADMIN_TAB } from './dashboard';
 import { courseTotals, durationText, num, tr } from '@/lib/points';
 import { LessonView, QuizView } from './lesson';
+import { QuestionsNavLink, QuestionsPage } from './questions';
 import { AuthPanel } from './auth-panel';
 import { Leaderboard } from './leaderboard';
 import { Games } from './games';
@@ -253,7 +254,12 @@ export function StudyQuest() {
   else if (shut && closed.includes(shut)) content = <FeatureClosed f={shut} lang={lang} />;
   else if (mainView === 'lesson')
     content = user ? (
-      <LessonView key={id + (user?.id || legacy?.id || '')} id={id} />
+      // 🔗 #lesson/<id>/<slayd> — «Darsga qaytish» savol berilgan sahifani ochadi
+      <LessonView
+        key={id + (user?.id || legacy?.id || '')}
+        id={id}
+        at={Number(view.split('/')[2]) || undefined}
+      />
     ) : (
       <AuthPanel />
     );
@@ -278,6 +284,9 @@ export function StudyQuest() {
   else if (mainView === 'topshiriq')
     content = signedIn ? <LessonView key="m8" id="m8" /> : <AuthPanel />;
   else if (view === 'badges') content = <Badges />;
+  // 💬 08: dars ichidan berilgan savollar (talaba) va kelgan savollar (o'qituvchi, administrator)
+  else if (mainView === 'savollar')
+    content = signedIn ? <QuestionsPage sub={id || ''} /> : <AuthPanel />;
   // 🏆 Reyting endi kurs ichida (#course/<id>/ranking); eski #ranking havolalari o'sha yerga olib boradi
   else if (view === 'ranking')
     content = data.courses[0] ? (
@@ -415,6 +424,7 @@ export function StudyQuest() {
               )}
             </a>
           ))}
+          <QuestionsNavLink active={mainView === 'savollar'} />
           {(role === 'teacher' || role === 'admin') && teacherOn && (
             <a className={view === 'teacher' ? 'active' : ''} href="#teacher">
               <GraduationCap size={19} />

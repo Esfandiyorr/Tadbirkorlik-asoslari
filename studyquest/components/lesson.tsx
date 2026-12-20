@@ -33,18 +33,20 @@ import {
 import { NativeSurface } from './native-surface';
 import { ReadingTools } from './reading-tools';
 import { TopicVideoButton } from './topic-video';
+import { AskButton } from './lesson-ask';
 import { usePremium } from './premium';
 /** 8-mavzu: 25 ball — o'qituvchi baholagan logotip topshirig'i (yakunlangan; ball talabaning yozuvida). */
 const LOGO_TOPIC = 'm8';
 import { CourseGate, PaidCourseGate, useCourseLocked, usePaidLocked } from './course-gate';
 /** Taqdimotning PDF nusxasi: to'liq havola yoki asl fayllar (public/legacy/fayllar). */
 const pdfHref = (pdf: string) => (pdf.startsWith('https://') ? pdf : '/legacy/' + pdf);
-export function LessonView({ id }: { id: string }) {
+/** at — havoladagi slayd raqami (1 dan): «Darsga qaytish» savol berilgan sahifani ochadi. */
+export function LessonView({ id, at }: { id: string; at?: number }) {
   const { data } = useApp(),
     meta = data?.lessons.find((x) => x.id === id);
   // ⏳ hali tayyorlanayotgan dars (taqdimoti yo'q) — o'quv dasturidagi rejasi ko'rsatiladi
   if (meta?.draft) return <LessonPlanView lesson={meta} />;
-  return <OriginalLessonView key={id} id={id} />;
+  return <OriginalLessonView key={id} id={id} at={at} />;
 }
 
 /** 📋 Tayyorlanayotgan dars yoki imtihon: o'quv dasturidagi reja (soatlar, mazmun, amaliy mashq, natija dalili). */
@@ -121,7 +123,7 @@ function LessonPlanView({ lesson }: { lesson: LessonType }) {
     </section>
   );
 }
-function OriginalLessonView({ id }: { id: string }) {
+function OriginalLessonView({ id, at }: { id: string; at?: number }) {
   const { premium } = usePremium();
   const { data, lang, dark, call, toast, request } = useApp(),
     mainLocked = useCourseLocked(),
@@ -147,7 +149,11 @@ function OriginalLessonView({ id }: { id: string }) {
   const [slideTitle, setSlideTitle] = useState('');
   const progress = data?.progress?.find((p) => p.lessonId === id),
     legacyMode = data?.mode === 'legacy',
-    initialPosition = useRef(progress?.last ?? data?.user?.readingHistory?.[id]?.lastSlide ?? 0);
+    initialPosition = useRef(
+      at && at >= 1 && (!meta?.slideCount || at <= meta.slideCount)
+        ? at - 1
+        : (progress?.last ?? data?.user?.readingHistory?.[id]?.lastSlide ?? 0),
+    );
   useEffect(() => {
     setFit(false);
   }, []);
@@ -369,6 +375,14 @@ function OriginalLessonView({ id }: { id: string }) {
             data?.user?.role === 'admin' ||
             !!premium?.state.active
           }
+        />
+        {/* 💬 08: o'qituvchiga savol — kurs, mavzu va joriy slayd biriktiriladi */}
+        <AskButton
+          lesson={id}
+          slide={index}
+          lessonTitle={meta.title}
+          courseTitle={data!.courses.find((c) => c.id === meta.courseId)?.title || ''}
+          topic={Number(id.slice(1)) || meta.order + 1}
         />
         {lesson.legacyPdf && (data?.user?.role === 'teacher' || data?.user?.role === 'admin') && (
           // 📥 O'qituvchi va administrator taqdimotning PDF nusxasini bir bosishda yuklab oladi.

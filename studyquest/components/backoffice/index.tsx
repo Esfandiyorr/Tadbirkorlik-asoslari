@@ -19,6 +19,7 @@ import { PaymentsAdmin } from './payments-admin';
 import { CourseAccessAdmin } from './course-access-admin';
 import { ServicesAdmin } from './services-admin';
 import { ExamAdmin } from './exam-admin';
+import { LearnAdmin } from './learn-admin';
 import { RemindersAdmin } from './reminders-admin';
 import { EduAdmin } from './edu-admin';
 import { DbSecurityAdmin } from './db-security-admin';
@@ -45,6 +46,7 @@ export type BoSection =
   | 'courseAccess'
   | 'services'
   | 'exam'
+  | 'learn'
   | 'edu'
   | 'dbSecurity'
   | 'backup';
@@ -210,9 +212,19 @@ export function BackOffice({
       icon: '🎯',
       title: L('Yakuniy test savollari', 'Final exam questions', 'Вопросы итогового теста'),
       text: L(
-        '«Yakuniy testga tayyorgarlik» bo‘limi: 15 mavzuga 30 tadan savol yuklash (Word’dan nusxa yoki .txt), ko‘rish va o‘chirish. Bo‘lim pullik xizmat sifatida sotiladi; yakuniy sinovdan o‘tganlarga sertifikat.',
-        '“Final exam preparation”: upload 30 questions for each of the 15 topics (paste from Word or a .txt), view and delete them. Sold as a paid service; a certificate for passing the final exam.',
-        '«Подготовка к итоговому тесту»: загрузка 30 вопросов на каждую из 15 тем (из Word или .txt), просмотр и удаление. Продаётся как платная услуга; сертификат за сдачу итогового теста.',
+        '«Yakuniy testga tayyorgarlik» bo‘limi: 15 mavzuga 30 tadan savol yuklash (Word’dan nusxa yoki .txt), ko‘rish va o‘chirish, «faqat imtihon uchun» belgisi. Bo‘lim hamma uchun bepul; yakuniy sinovdan o‘tganlarga sertifikat.',
+        '“Final exam preparation”: upload 30 questions for each of the 15 topics (paste from Word or a .txt), view and delete them, mark exam-only ones. Free for everyone; a certificate for passing the final exam.',
+        '«Подготовка к итоговому тесту»: загрузка 30 вопросов на каждую из 15 тем (из Word или .txt), просмотр и удаление, пометка «только для экзамена». Бесплатно для всех; сертификат за сдачу итогового теста.',
+      ),
+    },
+    {
+      id: 'learn',
+      icon: '💬',
+      title: L('Dars bo‘limlari (sinov)', 'Lesson features (pilot)', 'Разделы урока (пилот)'),
+      text: L(
+        '«Savol berish» (talaba dars ichidan o‘qituvchiga yozadi) va «Xatolarim daftari»: yopish, sinov guruhlariga yoki hammaga ochish.',
+        '“Ask a question” (students write to the teacher from inside a lesson) and “My mistakes”: close, open for pilot groups or for everyone.',
+        '«Задать вопрос» (студент пишет преподавателю прямо из урока) и «Мои ошибки»: закрыть, открыть пилотным группам или всем.',
       ),
     },
     {
@@ -318,6 +330,14 @@ export function BackOffice({
         'Yakuniy test uchun savollar banki',
         'Final exam question bank',
         'Банк вопросов итогового теста',
+      ),
+    },
+    learn: {
+      art: 'chat',
+      short: L(
+        'Savol berish va Xatolarim daftari',
+        'Questions and mistakes notebook',
+        'Вопросы и тетрадь ошибок',
       ),
     },
     library: {
@@ -432,6 +452,7 @@ export function BackOffice({
     else if (section === 'courseAccess') body = <CourseAccessAdmin openTab={openTab} />;
     else if (section === 'services') body = <ServicesAdmin />;
     else if (section === 'exam') body = <ExamAdmin />;
+    else if (section === 'learn') body = <LearnAdmin />;
     else if (section === 'promo') body = <PromoAdmin />;
     else if (section === 'video') body = <VideoAdmin />;
     else if (section === 'edu') body = <EduAdmin />;
@@ -483,7 +504,7 @@ export function BackOffice({
         'Tests, videos, books and games',
         'Тесты, видео, книги и игры',
       ),
-      ids: ['quiz', 'video', 'exam', 'library', 'edu', 'live'],
+      ids: ['quiz', 'video', 'exam', 'learn', 'library', 'edu', 'live'],
     },
     {
       id: 'site',

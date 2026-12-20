@@ -8,6 +8,7 @@ import { accessOf, topicPoints, tr } from '@/lib/points';
 import { DEFAULT_REMINDERS, remindersFor, type Reminders } from '@/lib/reminders';
 import type { Data, Lang, Lesson } from '@/lib/types';
 import { followLink, HomeReminders, type ReminderCard } from './home-reminders';
+import { learnCards, useLearnFeed } from './learn-feed';
 
 /* 🏠 Bosh sahifa banneri (binafsha gradient): chapda — bugungi sana (Toshkent vaqti) kichik yozuvda, talabaning ismi
    katta yozuvda (faol Premium bo'lsa — oldida olmos) va «🔔 Eslatmalar» (bir nechta soniyada almashadi):
@@ -155,7 +156,11 @@ export function HomeBanner({
   const { data, lang } = useApp();
   const { data: news, now } = useNews();
   const n = now();
-  const items = homeReminders(data!, lessons, news?.live || null, news?.reminders, lang, open, n);
+  const { feed } = useLearnFeed();
+  const items = [
+    ...learnCards(feed, data?.user?.role),
+    ...homeReminders(data!, lessons, news?.live || null, news?.reminders, lang, open, n),
+  ];
   return (
     <section className={'home-banner' + (avatarSpot ? ' has-avatar-spot' : '')}>
       <div className="hb-main">

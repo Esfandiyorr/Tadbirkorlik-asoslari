@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-20, 08 boshlandi: 08-1 (yakuniy test — bepul, server nazoratida) mahalliy sinovdan o‘tdi, saytga chiqarilmagan.
+Oxirgi yangilanish: 2026-12-20, 08 davom etmoqda: 08-1 (yakuniy test — bepul, server nazoratida) va 08-2 (darsdan o‘qituvchiga savol) mahalliy sinovdan o‘tdi, saytga chiqarilmagan.
 
 ## Joriy holat
 
@@ -38,7 +38,7 @@ Oxirgi yangilanish: 2026-12-20, 08 boshlandi: 08-1 (yakuniy test — bepul, serv
 | 05 | Eski akkauntlar va ballarni birlashtirish | **qisman** | Sun’iy eksportda qabul sinovi mahalliy o‘tdi (pastda). Haqiqiy eksport yo‘q (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan |
 | 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
-| 08 | Dars, imtihon va aloqa | **qisman** | Boshlandi. 08-1 (yakuniy test bepul va server nazoratida) mahalliy sinovdan o‘tdi. Qolgan qismlar — pastda, «08 — qismlar bo‘yicha». Saytga chiqarilmagan |
+| 08 | Dars, imtihon va aloqa | **qisman** | 08-1 (yakuniy test bepul va server nazoratida) va 08-2 (darsdan o‘qituvchiga savol, standart yopiq) mahalliy sinovdan o‘tdi. Qolgan qismlar — pastda, «08 — qismlar bo‘yicha». Saytga chiqarilmagan |
 | 09 | Arena faqat ta’lim uchun | rejada | Qaror: bitta «Jonli test» + turlar (klassik, Jamoaviy poyga, Brendni top). Qolgan o‘yinlar yopiladi, natijalar saqlanadi |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
@@ -300,7 +300,7 @@ Egasining qarorlari (2026-12-20):
 | Qism | Nima | Holat |
 |---|---|---|
 | 08-1 | Yakuniy test: bepul, «faqat imtihon» savollari, server nazorati | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL) |
-| 08-2 | Darsdan savol berish (murojaat) | rejada |
+| 08-2 | Darsdan savol berish (murojaat) | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
 | 08-3 | «Davom etish» va oxirgi joy | rejada |
 | 08-4 | Xatolarim daftari | rejada |
 | 08-5 | Kurs va mavzu sahifasi, ko‘ruvchi, muqovalar | rejada |
@@ -325,7 +325,49 @@ Egasining qarorlari (2026-12-20):
   - administrator mavzuni tozalasa, eski ochiq sinov bo‘sh qaytmaydi — yangisi boshlanadi.
 - Ochiq savol: urinishlar soniga cheklov yo‘q (avvalgidek). Kerak bo‘lsa, kunlik cheklovni egasi belgilaydi.
 
+**08-2 tafsiloti — «Savol berish»:**
+
+- Qayerda: dars panelida «Savol berish» tugmasi (faqat talabaga). Telefonda faqat belgi ko‘rinadi.
+- Yuborishdan oldin nima biriktirilishi ko‘rsatiladi: kurs, mavzu raqami va nomi, slayd, vaqt.
+  - Bu ma’lumotlar serverda dars id bo‘yicha olinadi — brauzer o‘zgartira olmaydi.
+  - Dars talabaga ochilmagan bo‘lsa (yopiq yoki pullik kurs), savol ham qabul qilinmaydi.
+- Kimga boradi (serverda aniqlanadi):
+  1. kurs muallifi — haqiqiy o‘qituvchi bo‘lsa;
+  2. bo‘lmasa — talaba guruhining o‘qituvchisi;
+  3. bo‘lmasa yoki o‘qituvchi bloklangan bo‘lsa — administratorlar.
+- Kim ko‘radi: talaba — faqat o‘zinikini; o‘qituvchi — faqat o‘ziga yo‘naltirilganini; administrator — hammasini. Boshqaning savoli «topilmadi» (404) — borligi ham bildirilmaydi. Talabaga boshqa talaba haqida hech narsa berilmaydi.
+- Holatlar: Yuborildi → Ko‘rib chiqilmoqda (xodim ochdi) → Javob berildi → Yopildi. Talaba javobdan keyin yana yozsa — yana «Yuborildi».
+- «Bugun»: javob kelsa — asl dizaynda «Eslatmalar»da, «Daftar»da «Bugungi ishlar»da karta. Bosilsa yozishma ochiladi. Xodimga — «Javob kutayotgan savollar: N ta».
+- «Darsga qaytish» savol berilgan slaydni ochadi (`#lesson/<mavzu>/<slayd>` havolasi).
+- Internet uzilsa: matn qurilmada qoralama bo‘lib turadi, aloqa tiklanganda o‘zi yuboriladi. Qayta yuborish ikkinchi savol ochmaydi (qoralama kaliti), xabar ham ikki marta yozilmaydi.
+- Cheklovlar: matn 3–2000 belgi; bitta savolda 40 tagacha xabar; kuniga 10 ta yangi savol; bir talabada 60 tagacha saqlanadi (eng eski yopilganlari o‘chadi).
+- Bildirishnoma: xodimga yangi savol, talabaga javob (telefon bildirishnomasi yoqilgan bo‘lsa). Xatosi savolni to‘xtatmaydi.
+- Hisob o‘chirilsa — savollar ham o‘chadi.
+- Saqlash: `site/lessonQ/<talaba>/<id>` va javob kutish ro‘yxati `site/lessonQWait/…`. Firebase rejimida — RTDB (Firestore kvotasi sarflanmaydi), mustaqil rejimda — PostgreSQL. Firebase’ga to‘g‘ridan-to‘g‘ri bog‘lanmagan.
+- Pilot va ortga qaytarish:
+  - standart **yopiq**: menyu, «Bugun», dars paneli, to‘g‘ridan-to‘g‘ri havola (`#savollar`) va API (404 `MODULE_DISABLED`) — hammasi yopiq;
+  - administrator: «Sayt boshqaruvi → O‘quv materiallari → 💬 Dars bo‘limlari (sinov)» — Yopiq / Sinov guruhlari / Hammaga;
+  - darhol o‘chirish: «Yopiq» yoki server sozlamasi `UNISTAY_MODULES=-lesson-questions`;
+  - mustaqil rejimda modul `lesson-questions` ro‘yxatda yopiq: `UNISTAY_MODULES=+lesson-questions` bilan yoqiladi;
+  - yopilganda yozilgan savollar o‘chirilmaydi; administrator ularni ko‘rishda davom etadi.
+- Mavjud «Adminga xabar» o‘zgarmadi.
+- Ma’lum cheklov: «Bugun»dagi xodim kartasi tejamkor so‘rov bilan olinadi. Roli faqat Firestore’da yozilgan xodimda karta chiqmasligi mumkin; «Savollar» sahifasi va bildirishnoma baribir ishlaydi.
+
 ## Jurnal
+
+### 2026-12-20 — 08-2. Darsdan o‘qituvchiga savol
+
+- Yangi fayllar: `lib/server/lesson-questions.ts`, `lib/server/learn-config.ts`, `lib/lesson-questions.ts`, `lib/learn.ts`, `app/api/lesson-questions/route.ts`, `app/api/learn/route.ts`, `components/lesson-ask.tsx`, `components/questions.tsx`, `components/learn-feed.tsx`, `components/backoffice/learn-admin.tsx`.
+- O‘zgargan: `components/lesson.tsx` (tugma, slayd havolasi), `components/shell.tsx` (`#savollar`, menyu), `components/home-banner.tsx`, `components/home-reminders.tsx`, `components/daftar-home.tsx`, `components/backoffice/index.tsx`, `lib/unistay/modules.ts` (`lesson-questions`, `mistakes` — yopiq), `lib/server/app-store.ts` (hisob o‘chirilganda), `app/platform.css`.
+- Yo‘l-yo‘lakay: «Yakuniy test savollari» kartasidagi «pullik xizmat sifatida sotiladi» degan eski matn «hamma uchun bepul» deb tuzatildi. Eslatmalar boshiga yangi karta qo‘shilsa, darhol o‘sha ko‘rsatiladi.
+- Sinovlar:
+  - `tests/lesson-questions.test.ts` — 8/8: standart yopiq, pilot guruh, `-lesson-questions` bilan o‘chirish, kontekst serverda, qayta yuborish va bir vaqtda ikki marta yuborish — bitta savol, yo‘naltirish (guruh o‘qituvchisi, kurs muallifi, administratorlar), boshqa talaba va boshqa o‘qituvchi ko‘ra olmaydi, holatlar, o‘qilmaganlar, bildirishnomalar, kunlik cheklov, hisob o‘chirilishi;
+  - `tests/lesson-questions-postgres.test.ts` — 1/1: mustaqil rejimda modul yoqilmaguncha yopiq, «server qayta ishga tushgach» ham o‘sha yozishma, bir vaqtda ikki yuborish — bitta savol;
+  - hamma unit sinovlar (PostgreSQL bilan): 83 fayl, 493 o‘tdi, 11 tasi emulyator talab qiladi;
+  - brauzer (demo): `lesson-questions.spec.ts` — 1/1, ikki marta ketma-ket (yopiq holat menyu/havola/API/dars panelida; administrator sinov guruhiga ochadi; 3-slayddan savol; internet uzilganda qoralama va aloqa tiklanganda bir marta yuborish; boshqa o‘qituvchi ko‘ra olmaydi; administrator javobi; ikkala dizaynda «Bugun» kartasi; telefon o‘lchami; «Darsga qaytish» 3-slaydni ochadi; yopish);
+  - ta’sir qilishi mumkin bo‘lgan brauzer sinovlari: `backoffice`, `skins`, `reader`, `platform`, `learning-ux`, `mobile-layout`, `support` — 46/46.
+- Tekshirilmagan: Firebase (RTDB) rejimida jonli bazada — baza hozir o‘chiq. To‘liq brauzer to‘plami 08 oxirida (08-6) yangi serverda o‘tkaziladi.
+- Saytga chiqarilmadi.
 
 ### 2026-12-20 — 08-1. Yakuniy test: bepul va server nazoratida
 
@@ -688,4 +730,5 @@ Egasining qarorlari (2026-12-20):
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- 08 davom etmoqda (08-2 … 08-6). 09 va 10 — faqat egasining buyrug‘i bilan.
+- 08 davom etmoqda (08-3 … 08-6). 09 va 10 — faqat egasining buyrug‘i bilan.
+- Egasining qarori: «Savol berish»ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin mumkin.

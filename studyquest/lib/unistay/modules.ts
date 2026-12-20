@@ -103,7 +103,8 @@ export const MODULES: UnistayModule[] = [
     standalone: 'on',
     source: 'postgres',
     prompt: '02, 08',
-    api: ['/api/platform'],
+    // /api/learn — «Bugun» uchun dars bo'limlari ma'lumoti; yopiq bo'lim (savollar, xatolar) bo'sh qaytadi
+    api: ['/api/platform', '/api/learn'],
     views: ['', 'legacyLesson'],
     actions: ['enroll', 'getLesson', 'beginLesson', 'slide', 'completeLesson'],
     features: ['lessons'],
@@ -127,6 +128,27 @@ export const MODULES: UnistayModule[] = [
     prompt: '08',
     api: ['/api/exam'],
     views: ['academic'],
+  },
+  {
+    // 08: dars ichidan o'qituvchiga savol (murojaat). Administrator «Sayt boshqaruvi → Dars bo'limlari»da yopadi,
+    // sinov guruhlariga yoki hammaga ochadi (site/learnConfig); UNISTAY_MODULES=-lesson-questions — darhol o'chiradi.
+    code: 'lesson-questions',
+    title: 'Dars ichidan o‘qituvchiga savol (murojaat)',
+    roles: ['student', 'independent', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '08',
+    api: ['/api/lesson-questions'],
+  },
+  {
+    // 08: mavzu testidagi xatolar bo'yicha kunlik mashq (imtihon savollari ishlatilmaydi)
+    code: 'mistakes',
+    title: 'Xatolarim daftari (mavzu testlari bo‘yicha mashq)',
+    roles: ['student', 'independent'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '08',
+    api: ['/api/mistakes'],
   },
   {
     code: 'ranking',
