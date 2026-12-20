@@ -6,6 +6,7 @@ import {
   Flag,
   Keyboard,
   MessageCircleQuestion,
+  NotebookPen,
   PlayCircle,
   Radio,
 } from 'lucide-react';
@@ -20,7 +21,7 @@ export type ReminderCard = {
   key: string;
   at: number;
   /** reply — 08: savolga javob keldi (talaba) yoki javob kutayotgan savollar (xodim) */
-  kind: 'topic' | 'quiz' | 'yz' | 'race' | 'note' | 'reply' | 'resume';
+  kind: 'topic' | 'quiz' | 'yz' | 'race' | 'note' | 'reply' | 'resume' | 'practice';
   title: string;
   /** «23:59 gacha» yoki «15:00 da» (administrator eslatmasida bo'lmaydi) */
   when?: string;
@@ -34,6 +35,7 @@ const ICON = {
   note: Bell,
   reply: MessageCircleQuestion,
   resume: PlayCircle,
+  practice: NotebookPen,
 } as const;
 
 /** Administrator eslatmasidagi havola: «#bo'lim», «/sahifa» yoki https:// (yangi oynada). */

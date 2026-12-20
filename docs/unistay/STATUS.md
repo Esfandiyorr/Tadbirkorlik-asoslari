@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-20, 08 davom etmoqda: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol) va 08-3 («Davom etish») mahalliy sinovdan o‘tdi, saytga chiqarilmagan.
+Oxirgi yangilanish: 2026-12-20, 08 davom etmoqda: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish») va 08-4 («Xatolarim daftari») mahalliy sinovdan o‘tdi, saytga chiqarilmagan.
 
 ## Joriy holat
 
@@ -38,7 +38,7 @@ Oxirgi yangilanish: 2026-12-20, 08 davom etmoqda: 08-1 (yakuniy test — bepul, 
 | 05 | Eski akkauntlar va ballarni birlashtirish | **qisman** | Sun’iy eksportda qabul sinovi mahalliy o‘tdi (pastda). Haqiqiy eksport yo‘q (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan |
 | 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
-| 08 | Dars, imtihon va aloqa | **qisman** | 08-1 (yakuniy test bepul va server nazoratida), 08-2 (darsdan o‘qituvchiga savol, standart yopiq) va 08-3 («Davom etish», standart yopiq) mahalliy sinovdan o‘tdi. Qolgan qismlar — pastda, «08 — qismlar bo‘yicha». Saytga chiqarilmagan |
+| 08 | Dars, imtihon va aloqa | **qisman** | 08-1 (yakuniy test bepul va server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish») va 08-4 («Xatolarim daftari») mahalliy sinovdan o‘tdi; uchalasi standart yopiq. Qolgan qismlar — pastda, «08 — qismlar bo‘yicha». Saytga chiqarilmagan |
 | 09 | Arena faqat ta’lim uchun | rejada | Qaror: bitta «Jonli test» + turlar (klassik, Jamoaviy poyga, Brendni top). Qolgan o‘yinlar yopiladi, natijalar saqlanadi |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
@@ -302,7 +302,7 @@ Egasining qarorlari (2026-12-20):
 | 08-1 | Yakuniy test: bepul, «faqat imtihon» savollari, server nazorati | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL) |
 | 08-2 | Darsdan savol berish (murojaat) | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
 | 08-3 | «Davom etish» va oxirgi joy | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
-| 08-4 | Xatolarim daftari | rejada |
+| 08-4 | Xatolarim daftari | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
 | 08-5 | Kurs va mavzu sahifasi, ko‘ruvchi, muqovalar | rejada |
 | 08-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | rejada |
 
@@ -380,7 +380,57 @@ Egasining qarorlari (2026-12-20):
 - Saqlash: `site/lastPlace/<foydalanuvchi>` (Firebase rejimida RTDB, mustaqil rejimda PostgreSQL). Hisob o‘chirilsa — o‘chadi.
 - Mavjud «O‘qish tarixi» (o‘qilgan slaydlar, eslatmalar) o‘zgarmadi.
 
+**08-4 tafsiloti — «Xatolarim daftari»:**
+
+- Qayerdan yig‘iladi: taqdimot ichidagi mavzu testlari. Testi bor 13 mavzu: 1–3 va 6–15 (4- va 5-mavzuda test emas, krossvord va masala).
+  - Har javob saqlangach platformaga savol raqami va tanlangan variant yuboriladi. Buning uchun taqdimotning sayt nusxasiga bitta chaqiruv qo‘shiladi (`scripts/sync-legacy.mjs`). Asl fayllar va test dvigateli o‘zgarmadi.
+  - To‘g‘ri-noto‘g‘rini server o‘z bankidan tekshiradi. Administrator savollarni almashtirgan bo‘lsa — yangi savollardan; eski savollar bilan boshlangan test yozilmaydi.
+  - Yozma (ochiq) savolda — sahifaning o‘z tekshiruvi natijasi olinadi.
+  - Keyinroq testda o‘sha savolga to‘g‘ri javob berilsa — daftardan chiqadi.
+  - Internet uzilsa, javoblar qurilmada navbatda turadi va aloqa tiklanganda yuboriladi.
+- «Bugun» (ertasi kuni, Toshkent vaqti bilan):
+  - asl dizaynda karta: «Bugun 5 daqiqa mashq qiling» — «Kecha 3 ta savolda xato qilgansiz. Ularni takrorlab, bilimingizni mustahkamlang.» — «Mashqni boshlash →»;
+  - «Daftar»da «Bugungi ishlar» qatori («Mashq»);
+  - kechagidan oldingi xato bo‘lsa — «Oldingi kunlarda …»;
+  - bugun mashq yakunlansa, karta yangi xatogacha ko‘rinmaydi; boshlangan mashq bo‘lsa — «Boshlangan mashqni yakunlang».
+- Mashq (`#mashq`):
+  - 6 tagacha savol — o‘sha mavzularning **boshqa** test savollari, mavzular navbatma-navbat;
+  - xato qilingan savolning o‘z javobi ochilmaydi — talaba uni mavzu testida qayta ishlaydi;
+  - to‘g‘ri variant va izoh faqat javobdan keyin serverdan keladi;
+  - har savolga bitta javob (ikkinchisi olinmaydi); qayta yuklansa yoki boshqa qurilmada — o‘sha mashq;
+  - savollar faqat darsga ruxsati bor foydalanuvchiga beriladi (taqdimotning o‘zi kabi);
+  - ball, XP va baho berilmaydi; yakuniy imtihon banki ishlatilmaydi.
+- Pilot va ortga qaytarish:
+  - standart **yopiq**: javoblar yuborilmaydi, karta yo‘q, `#mashq` — «Bu bo‘lim hozircha yoqilmagan», API 404 `MODULE_DISABLED`;
+  - administrator: «Dars bo‘limlari (sinov)» → «Xatolarim daftari» — Yopiq / Sinov guruhlari / Hammaga;
+  - darhol o‘chirish: «Yopiq» yoki `UNISTAY_MODULES=-mistakes`; mustaqil rejimda `+mistakes` bilan yoqiladi;
+  - yopilganda daftar o‘chirilmaydi.
+- Saqlash: `site/mistakes/<foydalanuvchi>` (Firebase rejimida RTDB, mustaqil rejimda PostgreSQL). Bitta foydalanuvchida 150 tagacha xato (eng eskisi chiqadi). Hisob o‘chirilsa — o‘chadi.
+- Bilib qo‘yish kerak:
+  - mavzu testi savollari va javoblari eski dizayn bo‘yicha avvaldan brauzerga yuklanadi (darsga ruxsat bilan). Mashqdagi izohlar yangi ochiqlik yaratmaydi;
+  - «Restoran» kursi testlari qo‘shilmagan;
+  - menyuda alohida havola yo‘q: «Bugun» kartasi yoki `#mashq` orqali.
+
 ## Jurnal
+
+### 2026-12-20 — 08-4. «Xatolarim daftari»
+
+- Yangi fayllar: `lib/server/mistakes.ts`, `app/api/mistakes/route.ts`, `components/mistakes.tsx`.
+- O‘zgargan:
+  - `scripts/sync-legacy.mjs` — test javobi chaqiruvi va server uchun savollar banki `lib/topic-quiz.generated.json` (yig‘ishda yaratiladi, gitda yo‘q);
+  - `scripts/legacy-bridge.js` — javobni platformaga yuborish;
+  - `components/lesson.tsx`, `components/dashboard.tsx`, `components/daftar-home.tsx`, `components/home-reminders.tsx`, `components/shell.tsx` (`#mashq`);
+  - `lib/learn.ts`, `app/api/learn/route.ts` («Bugun» uchun holat), `lib/server/app-store.ts` (hisob o‘chirilganda), `app/platform.css`, `.gitignore`.
+- Sinovlar:
+  - `tests/mistakes.test.ts` — 4/4: standart yopiq, pilot guruh, `-mistakes`; javobni server tekshiradi, noto‘g‘ri yuborilgan javoblar rad etiladi; ertasi kungi taklif («kecha» / «oldingi kunlarda»); mashqda xato qilingan savol yo‘q, javob oldindan berilmaydi, qayta boshlash o‘sha mashq, ikkinchi javob olinmaydi, boshqa foydalanuvchi javob bera olmaydi; ball yoki XP yozilmaydi; administrator savollarni almashtirsa eski test yozilmaydi; darsga ruxsatsiz — savol berilmaydi; Toshkent vaqti bo‘yicha kun;
+  - `tests/mistakes-postgres.test.ts` — 1/1: mustaqil rejimda modul yoqilmaguncha yopiq, «server qayta ishga tushgach» ham o‘sha daftar va o‘sha mashq, javob bir marta;
+  - hamma unit sinovlar (PostgreSQL bilan): 86 fayl, 500 o‘tdi, 11 tasi emulyator talab qiladi (PostgreSQL sinovi keyin qo‘shildi va alohida o‘tdi);
+  - brauzer (demo): `mistakes.spec.ts` — 1/1, uch marta ketma-ket. Yopiq holat (API, havola, bosh sahifa); 1-mavzu testida 3 ta xato (bittasi internet uzilganda — keyin yuborildi) va 1 ta to‘g‘ri; bugun karta yo‘q; mashq: xato savollar yo‘q, izoh javobdan keyin, qayta yuklanganda o‘sha mashq, telefon o‘lchami; ertasi kun kartasi ikkala dizaynda (server javobida faqat sana siljitildi — kun hisobi unit sinovida); boshqa foydalanuvchi ko‘rmaydi;
+  - ta’sir qilishi mumkin bo‘lgan brauzer sinovlari: `mistakes`, `native`, `backoffice`, `resume`, `lesson-questions`, `skins`, `learning-ux`, `learning-tools`, `mobile-layout`, `platform`, `reader`, `restoran`, `topic-access`, `exam` — 73/73.
+- Topilgan: taqdimotdagi test dvigateli yopiq funksiya ichida — tashqaridan ulanib bo‘lmaydi, shuning uchun chaqiruv sayt nusxasiga qo‘shildi.
+- CI: 08 dagi PostgreSQL sinovlari (`exam`, `lesson-questions`, `resume`, `mistakes`) GitHub Actions’ning PostgreSQL qadamiga qo‘shildi — mahalliy o‘sha ro‘yxat 10/10 fayl, 54/54 o‘tdi.
+- Tekshirilmagan: Firebase (RTDB) rejimida jonli bazada — baza o‘chiq; testning inglizcha rejimi; haqiqiy telefon.
+- Saytga chiqarilmadi.
 
 ### 2026-12-20 — 08-3. «Davom etish»
 
@@ -771,5 +821,5 @@ Egasining qarorlari (2026-12-20):
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- 08 davom etmoqda (08-4 … 08-6). 09 va 10 — faqat egasining buyrug‘i bilan.
-- Egasining qarori: «Savol berish» va «Davom etish»ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin mumkin.
+- 08 davom etmoqda (08-5, 08-6). 09 va 10 — faqat egasining buyrug‘i bilan.
+- Egasining qarori: «Savol berish», «Davom etish» va «Xatolarim daftari»ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin mumkin.

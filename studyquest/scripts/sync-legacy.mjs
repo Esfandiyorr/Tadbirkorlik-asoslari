@@ -31,6 +31,8 @@ function secureRulesText(src) {
    <head> dagi /api/site/quiz skripti window.SQ_Q ni o'rnatadi, bo'lmasa asl savollar qoladi. */
 const topicByFile = Object.fromEntries(config.topics.map((t) => [t.file, t]));
 const testCount = {};
+/** 📕 08: «Xatolarim daftari» — server javobni o'zi tekshiradi va mashq savollarini shu banklardan oladi. */
+const banks = {};
 fs.mkdirSync(path.join(out, 'quiz'), { recursive: true });
 /** `[` dan boshlangan massiv matnini (qatorlar ichidagi qavslarni hisobga olmay) qaytaradi. */
 function arrayLiteral(src, start) {
@@ -61,6 +63,7 @@ function topicQuiz(entry, html) {
       ),
     );
   testCount[topic.id] = questions.length;
+  banks[topic.id] = questions;
   fs.writeFileSync(
     path.join(out, 'quiz', topic.id + '.json'),
     JSON.stringify({ id: topic.id, questions }),
@@ -73,6 +76,15 @@ function topicQuiz(entry, html) {
     ['\nvar Q=[', '\nvar Q=window.SQ_Q||['],
     ...(html.includes('\nvar QEN=[') ? [['\nvar QEN=[', '\nvar QEN=window.SQ_Q?null:[']] : []),
     ['+"_"+(s?s.id:"anon"); }', '+"_"+(s?s.id:"anon")+(window.SQ_QV?"_v"+window.SQ_QV:""); }'],
+    // 📕 08: «Xatolarim daftari» — javob saqlangach platformaga bildiriladi (bridge.js dagi window.SQ_QA)
+    ...(/^m\d+$/.test(topic.id)
+      ? [
+          [
+            'QS.pk[qi]=ai; qsSave();',
+            'QS.pk[qi]=ai; qsSave(); if(window.SQ_QA)try{window.SQ_QA(qi,ai,!!Q[qi].o,typeof qOk==="function"?qOk(qi,ai):ai===Q[qi].c)}catch(_){}',
+          ],
+        ]
+      : []),
   ];
   for (const [from, to] of swaps) {
     if (!html.includes(from))
@@ -241,6 +253,12 @@ const catalog = {
   projectId: config.fbWeb.projectId,
 };
 fs.writeFileSync(path.join(app, 'lib/catalog.generated.json'), JSON.stringify(catalog, null, 2));
+fs.writeFileSync(
+  path.join(app, 'lib/topic-quiz.generated.json'),
+  JSON.stringify(
+    Object.fromEntries(catalog.topics.filter((t) => banks[t.id]).map((t) => [t.id, banks[t.id]])),
+  ),
+);
 /* 📖 Kutubxona: PDF kitoblarni sayt ichida ko'rsatish uchun pdf.js (eski brauzerlar ham — «legacy» to'plami).
    Saytga alohida fayl bo'lib qo'yiladi va faqat kitob ochilganda yuklanadi (components/book-reader.tsx). */
 const pdfjs = path.join(app, 'node_modules/pdfjs-dist/legacy/build'),

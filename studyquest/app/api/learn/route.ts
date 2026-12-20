@@ -6,12 +6,14 @@ import { jsonBody } from '@/lib/server/unistay/route';
 import { learnConfig, setLearnConfig } from '@/lib/server/learn-config';
 import { askFeed } from '@/lib/server/lesson-questions';
 import { resumeFeed, savePlace } from '@/lib/server/resume';
+import { mistakesFeed } from '@/lib/server/mistakes';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /* 📚 08: dars bo'limlari uchun «Bugun» ma'lumoti va administrator sozlamasi (lib/server/learn-config.ts).
-   GET   — {ask, resume}: javob kelgan savollar yoki javob kutayotganlar soni; oxirgi o'qilgan joy.
+   GET   — {ask, resume, mistakes}: javob kelgan savollar yoki javob kutayotganlar soni; oxirgi o'qilgan joy;
+           «Xatolarim daftari» bo'yicha bugungi mashq taklifi.
            Administratorga — {config} ham
    POST  — {op: 'place', lesson, slide}: dars ochiq turganda joriy slayd (lib/server/resume.ts);
            administrator: {part, mode, groups} — bo'limni yopadi, sinov guruhlariga yoki hammaga ochadi
@@ -21,12 +23,13 @@ const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authoriza
 export async function GET(req: NextRequest) {
   try {
     const a = await actor(req, true);
-    const [ask, resume, config] = await Promise.all([
+    const [ask, resume, mistakes, config] = await Promise.all([
       askFeed(a).catch(() => null),
       resumeFeed(a).catch(() => null),
+      mistakesFeed(a).catch(() => null),
       a.role === 'admin' ? learnConfig().catch(() => null) : Promise.resolve(null),
     ]);
-    return NextResponse.json({ ask, resume, ...(config ? { config } : {}) }, { headers });
+    return NextResponse.json({ ask, resume, mistakes, ...(config ? { config } : {}) }, { headers });
   } catch (e) {
     return failure(e);
   }

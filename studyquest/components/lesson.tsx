@@ -35,6 +35,7 @@ import { ReadingTools } from './reading-tools';
 import { TopicVideoButton } from './topic-video';
 import { AskButton } from './lesson-ask';
 import { usePlaceSaver } from './resume';
+import { useMistakeRecorder } from './mistakes';
 import { usePremium } from './premium';
 /** 8-mavzu: 25 ball — o'qituvchi baholagan logotip topshirig'i (yakunlangan; ball talabaning yozuvida). */
 const LOGO_TOPIC = 'm8';
@@ -252,6 +253,8 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
   }, [id, legacyMode, data?.limited, meta?.legacyFile, call, toast]);
   // ▶️ 08: oxirgi o'qilgan joy («Davom etish») — bo'lim yoqilgan bo'lsa serverga yoziladi
   usePlaceSaver(id, index, reported);
+  // 📕 08: mavzu testidagi xatolar «Xatolarim daftari»ga (bo'lim yoqilgan bo'lsa)
+  useMistakeRecorder(id, frame);
   async function go(n: number) {
     if (!detail || n < 0 || n >= detail.slideCount) return;
     setReported(true);

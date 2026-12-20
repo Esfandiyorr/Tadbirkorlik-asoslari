@@ -35,6 +35,7 @@ import { Dashboard, CourseList, Badges, achievementsOf, navigate, ADMIN_TAB } fr
 import { courseTotals, durationText, num, tr } from '@/lib/points';
 import { LessonView, QuizView } from './lesson';
 import { QuestionsNavLink, QuestionsPage } from './questions';
+import { MistakesPage } from './mistakes';
 import { AuthPanel } from './auth-panel';
 import { Leaderboard } from './leaderboard';
 import { Games } from './games';
@@ -287,6 +288,8 @@ export function StudyQuest() {
   // 💬 08: dars ichidan berilgan savollar (talaba) va kelgan savollar (o'qituvchi, administrator)
   else if (mainView === 'savollar')
     content = signedIn ? <QuestionsPage sub={id || ''} /> : <AuthPanel />;
+  // 📕 08: «Xatolarim daftari» — mavzu testlaridagi xatolar bo'yicha mashq
+  else if (mainView === 'mashq') content = signedIn ? <MistakesPage /> : <AuthPanel />;
   // 🏆 Reyting endi kurs ichida (#course/<id>/ranking); eski #ranking havolalari o'sha yerga olib boradi
   else if (view === 'ranking')
     content = data.courses[0] ? (

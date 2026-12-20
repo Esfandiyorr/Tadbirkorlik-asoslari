@@ -6,6 +6,7 @@ import { useSkin } from './skin';
 import { useNews } from './announcements';
 import { followLink, type ReminderCard } from './home-reminders';
 import { learnCards, useLearnFeed } from './learn-feed';
+import { mistakesCards } from './mistakes';
 import { openCourses, useResume } from './resume';
 import { lessonHref } from '@/lib/lesson-questions';
 import { homeReminders, todayLabel } from './home-banner';
@@ -69,10 +70,13 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
       : [];
   const items = [
     ...resumeCard,
+    ...mistakesCards(feed),
     ...learnCards(feed, u.role),
     ...homeReminders(d, lessons, news?.live || null, news?.reminders, lang, open, n),
   ];
-  const plans = items.filter((x) => x.kind !== 'note' && x.kind !== 'reply' && x.kind !== 'resume');
+  const plans = items.filter(
+    (x) => x.kind !== 'note' && x.kind !== 'reply' && x.kind !== 'resume' && x.kind !== 'practice',
+  );
   const nearest = plans[0];
   const first = (u.name || '').trim().split(/\s+/)[0] || L('do‘st', 'friend', 'друг');
   const totals = courseTotals(d);
@@ -277,6 +281,7 @@ function TaskRow({ item }: { item: ReminderCard }) {
     note: tr(lang, 'Eslatma', 'Reminder', 'Напоминание'),
     reply: tr(lang, 'Savol-javob', 'Questions', 'Вопросы'),
     resume: tr(lang, 'Davom etish', 'Continue', 'Продолжить'),
+    practice: tr(lang, 'Mashq', 'Practice', 'Практика'),
   }[item.kind];
   // ochiq kurs tavsiyasi (hali boshlamagan foydalanuvchiga)
   const label =

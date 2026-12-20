@@ -50,6 +50,23 @@
     if (mode === 'account') RT.open('me');
     if (mode === 'teacher') RT.open('tc');
   }
+  /* 📕 08: «Xatolarim daftari». Taqdimotdagi mavzu testi har javobni saqlagach shu funksiyani chaqiradi
+     (scripts/sync-legacy.mjs qo'shadi): savol raqami va tanlangan variant platformaga yuboriladi. To'g'ri-noto'g'rini
+     server o'z bankidan tekshiradi; faqat yozma (ochiq) savolda sahifaning o'z tekshiruvi natijasi ketadi. */
+  window.SQ_QA = function (qi, ai, open, ok) {
+    parent.postMessage(
+      {
+        source: 'studyquest-legacy',
+        type: 'quiz',
+        topic: window.RT_CFG && RT_CFG.topic,
+        qi: qi,
+        ai: open ? -1 : ai,
+        open: open ? !!ok : null,
+        v: window.SQ_QV || '',
+      },
+      location.origin,
+    );
+  };
   bind();
   var ready = setInterval(function () {
     bind();

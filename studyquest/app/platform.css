@@ -16485,3 +16485,196 @@ html {
     width: 100%;
   }
 }
+/* 📕 08: «Xatolarim daftari» — bosh sahifa kartasi va #mashq sahifasi */
+.resume-card.is-practice .resume-icon {
+  background: #fff1dc;
+  color: #a34d00;
+}
+.resume-card.is-practice .resume-kicker {
+  color: #a34d00;
+}
+.dark .resume-card.is-practice .resume-icon {
+  background: #3d2a12;
+  color: #ffc27a;
+}
+.dark .resume-card.is-practice .resume-kicker {
+  color: #ffc27a;
+}
+.mx-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--violet);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.mx-summary {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.mx-topics {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mx-topics li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.mx-topics a {
+  min-width: 0;
+  color: var(--text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.mx-topics span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mx-summary .resume-go,
+.mx-session .resume-go {
+  border: 0;
+  cursor: pointer;
+}
+.mx-summary .resume-go:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.mx-session {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.mx-progress {
+  margin: 0;
+  font-weight: 700;
+}
+.mx-list {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mx-q {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.mx-q.is-ok {
+  border-color: #9bd9b1;
+}
+.mx-q.is-no {
+  border-color: #f0b3a8;
+}
+.mx-q p {
+  margin: 0;
+}
+.mx-topic {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.mx-text {
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mx-opts {
+  display: grid;
+  gap: 8px;
+}
+.mx-opt {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.mx-opt:hover:not(:disabled) {
+  border-color: var(--violet);
+}
+.mx-opt:focus-visible {
+  outline: 3px solid var(--soft-violet);
+  outline-offset: 2px;
+}
+.mx-opt:disabled {
+  cursor: default;
+}
+.mx-opt.is-right {
+  border-color: #1d6b3a;
+  background: #e3f7ea;
+  color: #14512b;
+}
+.mx-opt.is-wrong {
+  border-color: #b3261e;
+  background: #fde8e5;
+  color: #8a1c15;
+}
+.dark .mx-opt.is-right {
+  background: #183a26;
+  color: #a6e9bf;
+}
+.dark .mx-opt.is-wrong {
+  background: #3e1d1a;
+  color: #ffb4a8;
+}
+.mx-key {
+  flex: none;
+  font-weight: 700;
+}
+.mx-fb {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  line-height: 1.45;
+}
+.mx-fb > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.mx-fb.is-ok {
+  background: #e3f7ea;
+  color: #14512b;
+}
+.mx-fb.is-no {
+  background: #fde8e5;
+  color: #8a1c15;
+}
+.dark .mx-fb.is-ok {
+  background: #183a26;
+  color: #a6e9bf;
+}
+.dark .mx-fb.is-no {
+  background: #3e1d1a;
+  color: #ffb4a8;
+}

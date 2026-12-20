@@ -17,10 +17,49 @@ export type Place = {
   at: number;
 };
 export type ResumeFeed = { open: boolean; last?: Place; by: Record<string, Place> };
+/** 08: «Xatolarim daftari» — «Bugun» uchun qisqa holat. due — kecha va undan oldin qilingan, hali mashq
+    qilinmagan xatolar; when — eng yangisi kechami yoki oldinroqmi; today — bugun mashq yakunlangan. */
+export type MistakesFeed = {
+  open: boolean;
+  due: number;
+  when: 'kecha' | 'oldin' | null;
+  total: number;
+  today: boolean;
+  active: boolean;
+};
+/** Mashq savoli. c va e (to'g'ri javob va izoh) faqat javob berilgandan keyin keladi. */
+export type PracticeItem = {
+  i: number;
+  topic: number;
+  title: string;
+  q: string;
+  a: string[];
+  pick?: number;
+  ok?: boolean;
+  c?: number;
+  e?: string;
+  gone?: boolean;
+};
+export type PracticeView = {
+  id: string;
+  at: number;
+  items: PracticeItem[];
+  done: number | null;
+  right: number;
+  total: number;
+};
+/** GET /api/mistakes */
+export type MistakesView = {
+  open: true;
+  feed: MistakesFeed;
+  topics: { t: string; topic: number; title: string; n: number }[];
+  session: PracticeView | null;
+};
 /** GET /api/learn */
 export type LearnFeedView = {
   ask: AskFeed | null;
   resume?: ResumeFeed | null;
+  mistakes?: MistakesFeed | null;
   config?: LearnConfig;
 };
 
