@@ -514,7 +514,8 @@ Egasining qarorlari (2026-12-20):
 - CI (jonli tarmoq, `7b4fe62`):
   - «deploy», «build», «standalone» va «sinovlar» yashil;
   - «verify»: 172 tadan 168 o‘tdi, 3 tasi emulyator talab qiladi, 1 tasi yiqildi — `exam.spec.ts` Premium sinovi, administrator chek oynasini ochadigan qadam (rasm chiqmadi). Xuddi shu qadam `9a275a9` va `c3f0924` da ham yiqilgan, mahalliy to‘plamda o‘tadi, 07 dan oldin ham beqaror deb qayd etilgan. Sababi aniqlanmadi: CI artefaktlarini (ekran rasmi, trace) bu muhitdan yuklab bo‘lmadi. Navbatda — alohida qadam;
-  - vaqt chegarasi bilan bekor qilish endi yo‘q (ish 19 daqiqada tugadi).
+  - vaqt chegarasi bilan bekor qilish endi yo‘q (ish 19 daqiqada tugadi);
+  - o‘sha commit (`7b4fe62`) ishchi tarmoqdagi CI’da to‘liq yashil, «verify» ham (25 daqiqa) — bu sinov beqarorligini tasdiqlaydi.
 
 ### 2026-12-21 — 08-6. Qabul sinovi, ekran rasmlari, yakuniy hisobot
 
