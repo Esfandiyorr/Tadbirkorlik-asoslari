@@ -10,15 +10,15 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-21, 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi. Saytga chiqarilmagan.
+Oxirgi yangilanish: 2026-12-21, 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe62`). 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi.
 
 ## Joriy holat
 
-- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `c35dc10` (2026-12-20, egasining «saytga chiqar» va «Ha» buyruqlari bilan).
+- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `7b4fe62` (2026-12-21, egasining «saytga chiqar hammasini» buyrug‘i bilan).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - Sayt buni to‘g‘ri ko‘rsatadi: `/api/status` → `{"db":"down"}`.
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`.
-- **Saytga chiqarilgan yangi ish:** 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
+- **Saytga chiqarilgan yangi ish:** 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
@@ -38,7 +38,7 @@ Oxirgi yangilanish: 2026-12-21, 08 mahalliy yakunlandi: 08-1 (yakuniy test — b
 | 05 | Eski akkauntlar va ballarni birlashtirish | **qisman** | Sun’iy eksportda qabul sinovi mahalliy o‘tdi (pastda). Haqiqiy eksport yo‘q (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan |
 | 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
-| 08 | Dars, imtihon va aloqa | **qisman** | Barcha qismlar (08-1 … 08-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-08/` (pastda, «08 — qismlar bo‘yicha»). 08-2, 08-3 va 08-4 standart yopiq. Firebase rejimida jonli bazada va haqiqiy telefonda tekshirilmagan. Saytga chiqarilmagan |
+| 08 | Dars, imtihon va aloqa | **qisman** | Barcha qismlar (08-1 … 08-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-08/` (pastda, «08 — qismlar bo‘yicha»). 08-2, 08-3 va 08-4 standart yopiq. Kod jonli saytda (2026-12-21). RTDB o‘chiq ekan, u yerda kirish, imtihon, savol va «Davom etish» ishlamaydi. Firebase rejimida jonli bazada va haqiqiy telefonda tekshirilmagan |
 | 09 | Arena faqat ta’lim uchun | rejada | Qaror: bitta «Jonli test» + turlar (klassik, Jamoaviy poyga, Brendni top). Qolgan o‘yinlar yopiladi, natijalar saqlanadi |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
@@ -492,6 +492,29 @@ Egasining qarorlari (2026-12-20):
   - ortga qaytarish — 08-5 commitini `git revert`.
 
 ## Jurnal
+
+### 2026-12-21 — 08 jonli saytga chiqarildi
+
+- Egasining «saytga chiqar hammasini» buyrug‘i bilan.
+- Chiqarishdan oldin:
+  - jonli tarmoqda yangi o‘zgarish yo‘q edi (`c35dc10` ishchi tarmoq ichida), ziddiyat yo‘q;
+  - ishlab chiqarish yig‘ilmasi (`npm run build`, demo rejimisiz) xatosiz;
+  - demo rejim brauzer to‘plami yangi ishga tushirilgan serverda: 172 tadan 169 o‘tdi, 0 yiqildi, 3 tasi emulyator talab qiladi;
+  - unit sinovlar (PostgreSQL bilan): 89 fayl, 511 o‘tdi.
+- CI tuzatishi (`7b4fe62`): «verify» ishining vaqt chegarasi 25 → 40 daqiqa. Sinovlar ko‘paygani uchun brauzer bosqichi CI’da ~22 daqiqa davom etadi; `aa5cd55` da hamma 172 ta sinov o‘tgan (169 o‘tdi, 0 yiqildi), lekin ish build qadamida vaqt tugab bekor qilingan.
+- Ishchi tarmoqdagi oldingi «verify» xatolari (08-1, 08-3, 08-4, 08-5): har safar boshqa bitta sinov yiqilgan — `news.spec.ts:230`, `exam.spec.ts` (Premium, ikki marta), `platform.spec.ts:361`. Hammasi mahalliy to‘plamda o‘tadi; `exam.spec.ts` Premium va `platform.spec.ts:361` 07 dan oldin ham beqaror deb qayd etilgan.
+- Yuborildi: `c35dc10` → `7b4fe62` (force-push’siz).
+- Vercel: yangi production deployment push’dan keyin yaratildi (05:44:58 UTC, push 05:44:52), 05:46:30 da tayyor.
+- Jonli sayt tekshiruvi:
+  - bosh sahifa va kurs sahifasi telefon va kompyuterda ochiladi, brauzerda JS xatosi yo‘q, yonga surilish yo‘q;
+  - kurs sahifasida yangi «Kurs holati» bloki (keyingi mavzu, testlar, sertifikat shartlari);
+  - yangi CSS (mavzu tarkibi, «Material ochilmadi» oynasi, oq «Davom etish» tugmasi) yetkazilgan;
+  - `/api/status` → `{"db":"down"}` (RTDB o‘chiq, avvalgidek);
+  - `/api/learn`, `/api/lesson-questions`, `/api/mistakes` kirishsiz `401`; `/api/exam` `503` (baza yo‘q).
+- CI (jonli tarmoq, `7b4fe62`):
+  - «deploy», «build», «standalone» va «sinovlar» yashil;
+  - «verify»: 172 tadan 168 o‘tdi, 3 tasi emulyator talab qiladi, 1 tasi yiqildi — `exam.spec.ts` Premium sinovi, administrator chek oynasini ochadigan qadam (rasm chiqmadi). Xuddi shu qadam `9a275a9` va `c3f0924` da ham yiqilgan, mahalliy to‘plamda o‘tadi, 07 dan oldin ham beqaror deb qayd etilgan. Sababi aniqlanmadi: CI artefaktlarini (ekran rasmi, trace) bu muhitdan yuklab bo‘lmadi. Navbatda — alohida qadam;
+  - vaqt chegarasi bilan bekor qilish endi yo‘q (ish 19 daqiqada tugadi).
 
 ### 2026-12-21 — 08-6. Qabul sinovi, ekran rasmlari, yakuniy hisobot
 
@@ -951,6 +974,6 @@ Egasining qarorlari (2026-12-20):
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- 08 mahalliy yakunlandi. Saytga chiqarish — faqat egasining «saytga chiqar» buyrug‘i bilan. 09 va 10 — faqat egasining buyrug‘i bilan.
+- 08 jonli saytda (2026-12-21). Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan. 09 va 10 — faqat egasining buyrug‘i bilan.
 - Egasi tayyorlashi kerak: restoran kursining 12 ta «Daftar» muqovasi (`RASMLAR.md`, 8-bo‘lim).
 - Egasining qarori: «Savol berish», «Davom etish» va «Xatolarim daftari»ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin mumkin.
