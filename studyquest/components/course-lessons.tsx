@@ -1,16 +1,17 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { BookOpen, ChevronRight, Lock } from 'lucide-react';
+import { BadgeCheck, BookOpen, ChevronRight, Lock } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { TopicArt } from './topic-art';
 import { AccessChip, PointsBreakdown, PointsRing } from './points-ui';
 import { usePaidLocked } from './course-gate';
-import { accessOf, dueText, num, topicPoints, tr } from '@/lib/points';
+import { accessOf, dueText, num, topicMastery, topicPoints, tr } from '@/lib/points';
+import { TopicSections, useOutlines } from './topic-sections';
 import type { Course, Data, Lesson, Module } from '@/lib/types';
 import { EmoText } from './emo';
 
-type Status = 'all' | 'started' | 'read' | 'locked';
+type Status = 'all' | 'started' | 'read' | 'mastered' | 'locked';
 export function CourseLessons({
   data,
   course,
@@ -28,8 +29,12 @@ export function CourseLessons({
     paidLock = usePaidLocked(course.id),
     [moduleId, setModule] = useState(''),
     [status, setStatus] = useState<Status>('all'),
-    [expanded, setExpanded] = useState<Record<string, boolean>>({});
+    [expanded, setExpanded] = useState<Record<string, boolean>>({}),
+    outlines = useOutlines();
   const history = data.user?.readingHistory || {};
+  // 08: o'zlashtirilgan — faqat mavzu testida 60 % va undan ko'p (o'qib chiqish yetmaydi)
+  const tracked = !course.extra && !!data.user?.readingHistory;
+  const mastered = (l: Lesson) => tracked && topicMastery(history[l.id]).state === 'mastered';
   const state = (l: Lesson): Status => {
     if (l.draft || paidLock || accessOf(data, l.id)?.state === 'locked') return 'locked';
     if (
@@ -60,11 +65,21 @@ export function CourseLessons({
   const options: [Status, string, string, string][] = [
     ['all', 'Barcha holatlar', 'All statuses', 'Все статусы'],
     ['started', 'Davom etmoqda', 'In progress', 'В процессе'],
-    ['read', 'Tugallangan', 'Completed', 'Завершено'],
+    ['read', 'O‘qib chiqilgan', 'Read through', 'Прочитано'],
+    ...(tracked
+      ? ([['mastered', 'O‘zlashtirilgan', 'Mastered', 'Освоено']] as [
+          Status,
+          string,
+          string,
+          string,
+        ][])
+      : []),
     ['locked', 'Ochilish kutilmoqda', 'Awaiting access', 'Ожидает открытия'],
   ];
   const selected = lessons.filter(
-    (l) => (!moduleId || l.moduleId === moduleId) && (status === 'all' || state(l) === status),
+    (l) =>
+      (!moduleId || l.moduleId === moduleId) &&
+      (status === 'all' || (status === 'mastered' ? mastered(l) : state(l) === status)),
   );
   // Asosiy fan (Tadbirkorlik asoslari) mavzulari bo'limlarga bo'linmaydi — avvalgidek bitta katta ro'yxat.
   // Bo'limlar (yig'iladigan bloklar) faqat qo'shimcha fanlarda (masalan, restoran kursining 4 bloki).
@@ -127,6 +142,12 @@ export function CourseLessons({
                 : sectionTitle}
             </span>
             <AccessChip access={access} lang={lang} />
+            {mastered(l) && (
+              <span className="mastery-chip">
+                <BadgeCheck size={13} aria-hidden="true" />
+                {tr(lang, 'O‘zlashtirildi', 'Mastered', 'Освоено')}
+              </span>
+            )}
           </div>
           {academic ? (
             <>
@@ -177,6 +198,14 @@ export function CourseLessons({
             </div>
           </details>
         )}
+        <TopicSections
+          data={data}
+          lesson={l}
+          number={number}
+          courseTitle={course.title}
+          locked={locked}
+          outline={outlines?.[l.id]}
+        />
       </article>
     );
   };

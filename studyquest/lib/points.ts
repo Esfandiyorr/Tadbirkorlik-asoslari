@@ -22,6 +22,26 @@ export function topicPoints(h?: ReadingHistory): TopicPoints {
   return { ...p, total, remaining: Math.max(0, Math.round((100 - total) * 10) / 10) };
 }
 
+/** 08: mavzu o'zlashtirilgan hisoblanadigan chegara — mavzu testida 60 % va undan ko'p (yakuniy imtihon bilan
+ *  bir xil). Sahifani ochish, barcha slaydlarni ko'rish yoki o'qish vaqti o'zlashtirish hisoblanmaydi. */
+export const MASTERY_PCT = 60;
+export type Mastery = {
+  /** new — boshlanmagan; reading — o'qilmoqda (test ishlanmagan yoki 60 % dan kam); mastered — o'zlashtirilgan */
+  state: 'new' | 'reading' | 'mastered';
+  /** mavzu testidagi to'g'ri javoblar ulushi (0–100); test ishlanmagan bo'lsa — null */
+  pct: number | null;
+};
+export function topicMastery(h?: ReadingHistory): Mastery {
+  if (!h) return { state: 'new', pct: null };
+  const total = Math.max(1, h.quizTotal || 15),
+    correct = Math.max(0, h.correctAnswers || 0),
+    pct = correct ? Math.min(100, Math.floor((correct * 100) / total)) : null;
+  // aniq hisob (yaxlitlamasdan): 15 tadan 9 tasi (60 %) o'tadi, 8 tasi o'tmaydi
+  if (correct * 100 >= MASTERY_PCT * total) return { state: 'mastered', pct };
+  const started = h.status !== 'new' || h.seenSlides > 0 || h.seconds > 0 || correct > 0;
+  return { state: started ? 'reading' : 'new', pct };
+}
+
 /** 74.5 → «74,5»; butun sonlar o'zgarishsiz. */
 export const num = (n: number) =>
   Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');

@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-20, 08 davom etmoqda: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish») va 08-4 («Xatolarim daftari») mahalliy sinovdan o‘tdi, saytga chiqarilmagan.
+Oxirgi yangilanish: 2026-12-21, 08 davom etmoqda: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari») va 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) mahalliy sinovdan o‘tdi, saytga chiqarilmagan.
 
 ## Joriy holat
 
@@ -38,7 +38,7 @@ Oxirgi yangilanish: 2026-12-20, 08 davom etmoqda: 08-1 (yakuniy test — bepul, 
 | 05 | Eski akkauntlar va ballarni birlashtirish | **qisman** | Sun’iy eksportda qabul sinovi mahalliy o‘tdi (pastda). Haqiqiy eksport yo‘q (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan |
 | 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
-| 08 | Dars, imtihon va aloqa | **qisman** | 08-1 (yakuniy test bepul va server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish») va 08-4 («Xatolarim daftari») mahalliy sinovdan o‘tdi; uchalasi standart yopiq. Qolgan qismlar — pastda, «08 — qismlar bo‘yicha». Saytga chiqarilmagan |
+| 08 | Dars, imtihon va aloqa | **qisman** | 08-1 (yakuniy test bepul va server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari») va 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) mahalliy sinovdan o‘tdi; 08-2, 08-3 va 08-4 standart yopiq. Qolgan qismlar — pastda, «08 — qismlar bo‘yicha». Saytga chiqarilmagan |
 | 09 | Arena faqat ta’lim uchun | rejada | Qaror: bitta «Jonli test» + turlar (klassik, Jamoaviy poyga, Brendni top). Qolgan o‘yinlar yopiladi, natijalar saqlanadi |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
@@ -303,7 +303,7 @@ Egasining qarorlari (2026-12-20):
 | 08-2 | Darsdan savol berish (murojaat) | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
 | 08-3 | «Davom etish» va oxirgi joy | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
 | 08-4 | Xatolarim daftari | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
-| 08-5 | Kurs va mavzu sahifasi, ko‘ruvchi, muqovalar | rejada |
+| 08-5 | Kurs va mavzu sahifasi, ko‘ruvchi, muqovalar | **sinovdan o‘tdi** (mahalliy, demo). Alohida modul emas — mavjud kurs va dars sahifasining qismi |
 | 08-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | rejada |
 
 **08-1 tafsiloti:**
@@ -369,7 +369,7 @@ Egasining qarorlari (2026-12-20):
   - asl dizayn — bosh sahifada birinchi karta: «Davom etish · kurs», «13-mavzu: nomi», «6-slayd / 18», progress chizig‘i va «Davom etish» tugmasi;
   - «Daftar» — «Bugungi ishlar»da birinchi qator va asosiy «Davom etish» tugmasi;
   - tugma aynan o‘sha slaydni ochadi (`#lesson/<mavzu>/<slayd>`).
-- Bir nechta kurs: oxirgi davom ettirilgan kurs ko‘rsatiladi. Kurs sahifasidagi har kurs bo‘yicha «Davom etish» — 08-5 da.
+- Bir nechta kurs: oxirgi davom ettirilgan kurs ko‘rsatiladi. Har kurs sahifasida — o‘sha kursning «Davom etish»i (08-5).
 - Hali boshlamagan foydalanuvchi: «Hali kurs boshlamadingiz — siz uchun ochiq kurslar» — 3 tagacha ochiq kurs, har biri «Boshlash» bilan (yopiq va ruxsatsiz pullik kurslar chiqmaydi).
 - «G‘oyadan ilk biznesgacha» kurs ichida qoladi — bosh sahifaga chiqarilmagan.
 - Pilot va ortga qaytarish:
@@ -411,7 +411,101 @@ Egasining qarorlari (2026-12-20):
   - «Restoran» kursi testlari qo‘shilmagan;
   - menyuda alohida havola yo‘q: «Bugun» kartasi yoki `#mashq` orqali.
 
+**08-5 tafsiloti — kurs va mavzu sahifasi, dars oynasi, muqovalar:**
+
+- Kurs sahifasi («Mavzular»), yangi «Kurs holati» bloki. Ma’lumoti yo‘q band chiqmaydi.
+  - Fan o‘qituvchisi — asosiy fanda.
+  - O‘zlashtirish darajasi — mavzu testida 60 % va undan ko‘p olingan mavzular ulushi.
+    - Sahifani ochish, oxirgi slaydga o‘tish yoki o‘qish vaqti hisoblanmaydi.
+    - Kartochkada «O‘zlashtirildi» belgisi, filtrda «O‘zlashtirilgan».
+    - Eski «Tugallangan» filtri endi «O‘qib chiqilgan» (barcha slaydlar ko‘rilgan).
+  - Tugatilgan mavzular — o‘zlashtirilganlar; yonida alohida «o‘qib chiqilgan» soni.
+  - Davom etayotgan mavzu va «Davom etish». Joy shu tartibda tanlanadi:
+    1. shu kurs bo‘yicha serverdagi oxirgi joy (08-3 bo‘limi yoqilgan bo‘lsa);
+    2. o‘qish tarixidagi oxirgi slayd;
+    3. keyingi o‘zlashtirilmagan ochiq mavzu («Boshlash»).
+
+    Yopiq yoki to‘lanmagan mavzu tavsiya qilinmaydi.
+  - Testlar va topshiriqlar soni (restoran kursida — yakuniy imtihonlar ham).
+  - Sertifikat shartlari:
+    - asosiy fan: yakuniy test — har mavzudan 3 savol, 60 daqiqa, 60 % — QR-kodli sertifikat, bepul; testga havola bor;
+    - restoran kursi: kursning kirish sharti.
+  - Mehmon, o‘qituvchi va administratorga shaxsiy kartalar chiqmaydi.
+  - Restoran kursida test natijasi hisoblanmaydi. Shuning uchun o‘zlashtirish kartasi yo‘q, «tugatilgan» — barcha slaydlari ko‘rilgan mashg‘ulot.
+- Mavzu tarkibi — har mavzu kartochkasi ostida, yopiq turadi.
+  - Bo‘limlar 08-prompt tartibida. Faqat materiali borlari chiqadi; bir vaqtda bittasi ochiq.
+  - Manba — taqdimot slayd sarlavhalari:
+    - `lib/topic-outline.generated.json` — yig‘ishda `scripts/sync-legacy.mjs` yaratadi, gitda yo‘q;
+    - ajratish qoidasi — `lib/topic-outline.ts`;
+    - faylda faqat sarlavhalar: dars matni va test savollari yo‘q.
+  - Har band darsning o‘sha slaydini ochadi (masalan, `#lesson/m1/18`). Ruxsat dars ochilganda serverda tekshiriladi. Yopiq yoki to‘lanmagan mavzuda bandlar havolasiz.
+  - «Mustaqil topshiriq»: slaydlar, restoran rejasidagi amaliy topshiriq, 8-mavzuda «Topshiriqni yuborish».
+  - «Mavzu testi»: 60 % qoidasi va talabaning natijasi.
+  - «Qo‘shimcha materiallar»: video dars, faktlar, resurslar, PDF. PDF uchun avval darsga ruxsat olinadi.
+  - «O‘qituvchiga savol berish» — «Savol berish» bo‘limi (08-2) talabaga ochiq bo‘lsa.
+  - Bilib qo‘yish kerak:
+    - bo‘limga ajratish sarlavhadagi so‘zlarga qarab («Namuna», «Misol:», «Amaliy topshiriq» va h.k.). Yangi taqdimotda sarlavha boshqacha yozilsa, slayd «Nazariy ma’lumot»ga tushadi;
+    - sarlavhalar pullik kursda ham ko‘rinadi, mazmuni esa yopiq.
+- Dars oynasi.
+  - Avvaldan bor edi:
+    - oldingi va keyingi slayd, slayd raqami va tanlash;
+    - to‘liq ekran, slaydni ekranga sig‘dirish;
+    - xatcho‘p va qaydlar («Aa»);
+    - telefonda surish, ← →;
+    - video va PDF yuklab olish (ruxsat bo‘yicha), internetsiz o‘qish nusxasi.
+  - Qo‘shildi:
+    - «Chalg‘ituvchilarni yashirish» — qurilmada eslab qolinadi;
+    - tungi va kunduzgi rejim tugmasi;
+    - «Matn o‘lchami» endi slaydlarga ham qo‘llanadi;
+    - klaviaturada Home, End, PageUp, PageDown.
+  - Fayl ochilmasa, «Material ochilmadi» oynasi chiqadi:
+    - sababi yoziladi;
+    - «Qayta urinish» — sahifa yangilanmaydi;
+    - «Muammo haqida xabar berish» — «Adminga xabar»ga texnik murojaat: kurs, mavzu, slayd va xato matni.
+
+    Qachon chiqadi: taqdimot fayli kelmasa — 45 soniyadan keyin, server xato sahifasi qaytarsa — 15 soniyadan keyin. Boshqaruv tugmalari ishlayveradi. Internet yo‘q bo‘lsa xabar yuborilmaydi, ogohlantirish chiqadi.
+- Muqovalar.
+  - Kurs va mavzu ID bo‘yicha boshqariladi (07). Asosiy fanning 15 ta «Daftar» muqovasi bog‘langan.
+  - Rasmi yo‘q mavzuga vaqtinchalik muqova: kurs ranglari, raqam va nom; emoji yo‘q.
+  - Kerakli rasmlar ro‘yxati — `RASMLAR.md`, 8-bo‘lim (restoran kursining 12 ta «Daftar» muqovasi).
+- Yoqish va o‘chirish:
+  - bu qismlar alohida modul emas — mavjud kurs va dars sahifasining bir qismi;
+  - serverda yangi yozuv yo‘q (faqat qurilmada «chalg‘ituvchilarni yashirish» tanlovi);
+  - ortga qaytarish — 08-5 commitini `git revert`.
+
 ## Jurnal
+
+### 2026-12-21 — 08-5. Kurs va mavzu sahifasi, dars oynasi, muqovalar
+
+- Yangi fayllar: `lib/topic-outline.ts`, `lib/course-summary.ts`, `components/course-overview.tsx`, `components/topic-sections.tsx`, `components/load-failure.tsx`.
+- O‘zgargan:
+  - `scripts/sync-legacy.mjs` — slayd sarlavhalari;
+  - `lib/points.ts` — o‘zlashtirish qoidasi;
+  - `components/course-lessons.tsx`, `components/dashboard.tsx`;
+  - `components/lesson.tsx`, `components/native-surface.tsx`, `components/reading-tools.tsx`, `components/reader-controls.tsx`;
+  - `components/topic-art.tsx`, `app/learning-ux.css`, `.gitignore`, `docs/unistay/RASMLAR.md`.
+- Sinovlar:
+  - `tests/course-page.test.ts` — 8/8:
+    - har taqdimot slaydlari soni mos, muqovadan boshqa har slayd biror bo‘limda, bo‘sh bo‘lim yo‘q;
+    - 15 mavzuda test, amaliy imtihonda yo‘q;
+    - o‘zlashtirish faqat test bo‘yicha va aniq hisob (15 dan 9 — o‘tadi, 8 — yo‘q);
+    - hamma slayd va 1 soat o‘qish testsiz o‘zlashtirish emas;
+    - «Davom etish» tartibi; yopiq mavzu tavsiya qilinmaydi; qo‘shimcha kurs;
+  - hamma unit sinovlar (PostgreSQL bilan): 88 fayl, 509 o‘tdi, 11 tasi emulyator talab qiladi;
+  - brauzer (demo): `course-page.spec.ts` — 4/4, uch marta ketma-ket:
+    - talaba: xulosa; belgi va filtr soni o‘zlashtirishga teng; o‘qib chiqilgan alohida; bo‘limlar yopiq va bittadan ochiladi; materiali yo‘q bo‘lim yo‘q; band aniq slaydni ochadi; «Davom etish»; «Savol berish» bo‘limi yoqilganda;
+    - o‘qituvchi: shaxsiy kartasiz;
+    - ikkinchi (pullik) kurs: ruxsatsiz havolasiz, administratorda havolali; mehmon;
+    - telefon 390 px va «Daftar» dizayni: yonga surilish yo‘q; PDF ochilmasa sahifa ishlayveradi;
+    - dars oynasi: server xatosi → xabar berish va qayta urinish; taqdimot fayli xatosi → qayta urinish; internet yo‘q; chalg‘ituvchilarni yashirish (qayta yuklanganda ham); Home/End/PageDown; matn o‘lchami;
+  - ta’sir qilishi mumkin bo‘lgan brauzer sinovlari yangi ishga tushirilgan serverda — 25 fayl, 116 ta: 115 o‘tdi. 1 tasi (`learning-ux`) eski «Tugallangan» nomini kutgan — yangi nomga moslandi, fayl qayta 6/6.
+- Topilgan: dars so‘rovi 500 xatoda bir marta o‘zi qayta uriniladi. Bitta tasodifiy xato foydalanuvchiga ko‘rinmaydi.
+- Tekshirilmagan:
+  - Firebase (RTDB) rejimida jonli bazada;
+  - haqiqiy telefon;
+  - bo‘lim nomlarining inglizcha va ruscha ko‘rinishi (tarjima bor, sinov yo‘q);
+  - restoran kursiga ruxsati bor talaba bilan PDF.
+- Saytga chiqarilmadi.
 
 ### 2026-12-20 — 08-4. «Xatolarim daftari»
 
@@ -821,5 +915,6 @@ Egasining qarorlari (2026-12-20):
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- 08 davom etmoqda (08-5, 08-6). 09 va 10 — faqat egasining buyrug‘i bilan.
+- 08 davom etmoqda (08-6: to‘liq sinov, ekran rasmlari, yakuniy hisobot). 09 va 10 — faqat egasining buyrug‘i bilan.
+- Egasi tayyorlashi kerak: restoran kursining 12 ta «Daftar» muqovasi (`RASMLAR.md`, 8-bo‘lim).
 - Egasining qarori: «Savol berish», «Davom etish» va «Xatolarim daftari»ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin mumkin.

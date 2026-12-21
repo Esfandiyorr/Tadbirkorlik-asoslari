@@ -44,6 +44,7 @@ import { CourseGate, PaidCourseGate } from './course-gate';
 import { CourseLessons } from './course-lessons';
 import { ExamPrep } from './exam';
 import { SupportChat, SupportInbox } from './support-chat';
+import { CourseOverview } from './course-overview';
 import { PointsRing, PointsBreakdown } from './points-ui';
 import { t } from '@/lib/i18n';
 import { isPlayApp } from '@/lib/play-app';
@@ -1003,6 +1004,7 @@ export function CourseList({
       ) : (
         <>
           {course.paid ? <PaidCourseGate courseId={course.id} /> : !course.extra && <CourseGate />}
+          <CourseOverview data={d} course={course} lessons={courseLessons} />
           <CourseLessons
             key={course.id}
             data={d}

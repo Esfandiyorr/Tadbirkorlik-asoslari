@@ -7,6 +7,7 @@ import { uzQuotesDom } from '@/lib/uz-text';
 import { YT_ID, ytEmbed } from '@/lib/youtube';
 import { applySiteContent } from './site-content';
 import { Button } from './ui/button';
+import { LoadFailure } from './load-failure';
 
 type Action = Record<string, unknown>;
 type Dialog = { kind: 'confirm' | 'prompt'; text: string; value?: string; action: Action };
@@ -20,7 +21,13 @@ type Props = {
   contentLang?: 'uz' | 'en';
   /** faol slayd nomi (taqdimotdagi data-title) — dars oynasidagi «ball qatori» uchun */
   onTitle?: (title: string) => void;
+  /** 08: ochilmasa «Muammo haqida xabar berish» xabariga qo'shiladigan joy (kurs, mavzu, slayd) */
+  failureContext?: string;
 };
+/** Sahifa fayli kelib, lekin ichidagi matn shuncha vaqtda chiqmasa — ochilmadi deb hisoblanadi (masalan, server
+ *  xato sahifasi qaytardi); fayl umuman kelmasa — umumiy kutish muddati (sekin internetga ham yetadi). */
+const RENDER_WAIT = 15000,
+  LOAD_WAIT = 45000;
 const layoutProperties = new Set([
   'width',
   'height',
@@ -59,7 +66,7 @@ const layoutProperties = new Set([
 ]);
 
 export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function NativeSurface(
-  { src, title, id, className = '', onLoad, fit = false, onTitle, contentLang },
+  { src, title, id, className = '', onLoad, fit = false, onTitle, contentLang, failureContext },
   forwardedRef,
 ) {
   const frame = useRef<HTMLIFrameElement>(null),
@@ -73,9 +80,30 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
   onTitleRef.current = onTitle;
   const [loaded, setLoaded] = useState(false),
     [error, setError] = useState(''),
+    // 08: sahifa (taqdimot) ochilmadi — kutish muddati o'tdi; «Qayta urinish» iframe'ni qaytadan yuklaydi
+    [failed, setFailed] = useState(false),
+    [attempt, setAttempt] = useState(0),
     [dialog, setDialog] = useState<Dialog | null>(null),
     [answer, setAnswer] = useState('');
   const fileTarget = useRef('');
+  const frameAt = useRef(0);
+  useEffect(() => {
+    if (loaded) {
+      setFailed(false);
+      return;
+    }
+    setFailed(false);
+    frameAt.current = 0;
+    const started = Date.now();
+    const timer = setInterval(() => {
+      const now = Date.now();
+      if ((frameAt.current && now - frameAt.current > RENDER_WAIT) || now - started > LOAD_WAIT) {
+        setFailed(true);
+        clearInterval(timer);
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [src, attempt, loaded]);
   const pendingFocus = useRef<{ id: string; start?: number; end?: number } | null>(null);
   const pendingScroll = useRef<{ id: string; options?: ScrollIntoViewOptions } | null>(null);
   useImperativeHandle(forwardedRef, () => frame.current!);
@@ -421,7 +449,20 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
   }
   return (
     <div className={'native-surface ' + className + (fit ? ' native-fit' : '')} aria-label={title}>
-      {!loaded && !error && (
+      {failed && !loaded && !error && (
+        <LoadFailure
+          message={
+            lang === 'uz'
+              ? 'Taqdimot fayli yuklanmadi yoki juda sekin ochilmoqda.'
+              : lang === 'ru'
+                ? 'Файл презентации не загрузился или открывается слишком медленно.'
+                : 'The presentation file did not load or is opening too slowly.'
+          }
+          context={failureContext || title}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
+      )}
+      {!loaded && !error && !failed && (
         <div
           className="skeleton native-loading"
           aria-label={
@@ -445,6 +486,7 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
         }
       />
       <iframe
+        key={attempt}
         ref={frame}
         id={id}
         data-native-engine
@@ -463,6 +505,7 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
           .replace(/([?#])/, '$1')
           .replace(/(#.*)?$/, (match) => (src.includes('?') ? '&' : '?') + 'sqNative=1' + match)}
         onLoad={() => {
+          frameAt.current = Date.now();
           send({ type: 'snapshot' });
           send({ type: 'language', lang });
           onLoad?.();

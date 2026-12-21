@@ -1,6 +1,6 @@
 'use client';
 import { ReaderHeading, ReaderControls, useReaderGestures } from './reader-controls';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowLeft,
   Expand,
@@ -11,6 +11,10 @@ import {
   BookOpen,
   ZoomOut,
   ChartNoAxesColumn,
+  Eye,
+  EyeOff,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
@@ -37,6 +41,7 @@ import { AskButton } from './lesson-ask';
 import { usePlaceSaver } from './resume';
 import { useMistakeRecorder } from './mistakes';
 import { usePremium } from './premium';
+import { LoadFailure } from './load-failure';
 /** 8-mavzu: 25 ball — o'qituvchi baholagan logotip topshirig'i (yakunlangan; ball talabaning yozuvida). */
 const LOGO_TOPIC = 'm8';
 import { CourseGate, PaidCourseGate, useCourseLocked, usePaidLocked } from './course-gate';
@@ -127,7 +132,7 @@ function LessonPlanView({ lesson }: { lesson: LessonType }) {
 }
 function OriginalLessonView({ id, at }: { id: string; at?: number }) {
   const { premium } = usePremium();
-  const { data, lang, dark, call, toast, request } = useApp(),
+  const { data, lang, dark, setDark, call, toast, request } = useApp(),
     mainLocked = useCourseLocked(),
     meta = data!.lessons.find((x) => x.id === id),
     extraCourse = !!data!.courses.find((c) => c.id === meta?.courseId)?.extra,
@@ -140,6 +145,12 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
     [reported, setReported] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
+    // 08: «Qayta urinish» — dars qaytadan yuklanadi (sahifa yangilanmaydi)
+    [attempt, setAttempt] = useState(0),
+    // 08: chalg'ituvchilarni yashirish (ball qatori, o'qish asboblari, qo'shimcha tugmalar) — qurilmada eslab qolinadi
+    [zen, setZen] = useState(false),
+    // 08: slayd matni o'lchami («Aa» sozlamasi) — 1 = asl o'lcham
+    [zoom, setZoom] = useState(1),
     [fit, setFit] = useState(false),
     [details, setDetails] = useState(false),
     [continuous, setContinuous] = useState(false),
@@ -160,7 +171,16 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
     );
   useEffect(() => {
     setFit(false);
+    try {
+      setZen(localStorage.getItem('sq-reader-zen') === '1');
+    } catch {}
   }, []);
+  const toggleZen = () => {
+    setZen(!zen);
+    try {
+      localStorage.setItem('sq-reader-zen', zen ? '0' : '1');
+    } catch {}
+  };
   useEffect(() => {
     frame.current?.contentWindow?.postMessage(
       { source: 'studyquest-parent', type: 'fit', value: fit },
@@ -205,7 +225,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
       alive = false;
       loaded.current = '';
     };
-  }, [id, meta?.id, data?.limited, courseLocked, call, request]);
+  }, [id, meta?.id, data?.limited, courseLocked, call, request, attempt]);
   const refreshLessonAccess = !!detail?.legacyFile && !extraCourse && !courseLocked;
   useEffect(() => {
     if (!refreshLessonAccess) return;
@@ -342,12 +362,23 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
       </section>
     );
   const lesson = detail || meta,
+    failureContext =
+      (data!.courses.find((c) => c.id === meta.courseId)?.title || meta.courseId) +
+      ' · ' +
+      (Number(id.slice(1)) || meta.order + 1) +
+      '-mavzu «' +
+      meta.title +
+      '» · ' +
+      (index + 1) +
+      '-slayd',
     related = data!.quizzes.filter((q) => q.lessonId === id),
     history = data?.user?.readingHistory?.[id],
     access = accessOf(data!, id);
   return (
     <section
-      className={'focus-reader' + (continuous ? ' reader-continuous' : '')}
+      className={
+        'focus-reader' + (continuous ? ' reader-continuous' : '') + (zen ? ' reader-zen' : '')
+      }
       ref={viewer}
       aria-label={meta.title}
     >
@@ -438,6 +469,37 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
           </Button>
         )}
         <Button
+          variant={zen ? 'secondary' : 'ghost'}
+          size="icon"
+          className="reader-zen-toggle"
+          aria-pressed={zen}
+          aria-label={tr(
+            lang,
+            'Chalg‘ituvchilarni yashirish',
+            'Hide distractions',
+            'Скрыть отвлекающее',
+          )}
+          title={tr(
+            lang,
+            'Chalg‘ituvchilarni yashirish',
+            'Hide distractions',
+            'Скрыть отвлекающее',
+          )}
+          onClick={toggleZen}
+        >
+          {zen ? <Eye size={18} /> : <EyeOff size={18} />}
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={tr(lang, 'Tungi rejim', 'Dark mode', 'Тёмная тема')}
+          aria-pressed={dark}
+          title={tr(lang, 'Tungi rejim', 'Dark mode', 'Тёмная тема')}
+          onClick={() => setDark(!dark)}
+        >
+          {dark ? <Sun size={18} /> : <Moon size={18} />}
+        </Button>
+        <Button
           variant="ghost"
           size="icon"
           aria-label={
@@ -501,12 +563,18 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
           go={go}
           contentLanguage={contentLanguage}
           onMode={setContinuous}
+          onZoom={setZoom}
         />
       )}
       {error ? (
-        <div role="alert" className="error-state">
-          {error}
-        </div>
+        <LoadFailure
+          message={error}
+          context={failureContext}
+          onRetry={() => {
+            setError('');
+            setAttempt((n) => n + 1);
+          }}
+        />
       ) : !detail ? (
         <div
           className="skeleton reader-loading"
@@ -519,6 +587,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
             'presentation-viewer reader-viewer colorful-reader ' +
             (lesson.legacyFile ? 'native-viewer' : '')
           }
+          style={{ '--reader-zoom': zoom } as CSSProperties}
         >
           {lesson.legacyFile ? (
             <NativeSurface
@@ -538,6 +607,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
                 (initialPosition.current + 1)
               }
               onTitle={setSlideTitle}
+              failureContext={failureContext}
               onLoad={() => {
                 frame.current?.contentWindow?.postMessage(
                   { source: 'studyquest-parent', type: 'fit', value: fit },

@@ -105,8 +105,18 @@ export function useReaderGestures(
         (legacy && e.target instanceof Element && e.target.closest('.native-document'))
       )
         return;
-      const next = e.key === 'ArrowRight' ? index + 1 : e.key === 'ArrowLeft' ? index - 1 : null;
-      if (next !== null && next >= 0 && next < count) {
+      // ← → / PageUp PageDown — oldingi va keyingi slayd; Home / End — birinchi va oxirgi
+      const next =
+        e.key === 'ArrowRight' || e.key === 'PageDown'
+          ? index + 1
+          : e.key === 'ArrowLeft' || e.key === 'PageUp'
+            ? index - 1
+            : e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? count - 1
+                : null;
+      if (next !== null && next !== index && next >= 0 && next < count) {
         e.preventDefault();
         go(next);
       }

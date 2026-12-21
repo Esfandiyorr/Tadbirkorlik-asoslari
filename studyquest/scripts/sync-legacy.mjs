@@ -33,6 +33,23 @@ const topicByFile = Object.fromEntries(config.topics.map((t) => [t.file, t]));
 const testCount = {};
 /** 📕 08: «Xatolarim daftari» — server javobni o'zi tekshiradi va mashq savollarini shu banklardan oladi. */
 const banks = {};
+/** 🗂 08: mavzu tarkibi — taqdimotdagi slayd sarlavhalari (kurs sahifasidagi yig'iladigan bo'limlar uchun,
+    lib/topic-outline.ts). Faqat sarlavhalar: dars matni va test savollari bu faylga tushmaydi. */
+const outline = {};
+const titleEntities = { amp: '&', quot: '"', '#39': "'", apos: "'", lt: '<', gt: '>' };
+function slideTitles(entry, html) {
+  const topic = topicByFile[entry];
+  if (!topic) return;
+  const tags = [...html.matchAll(/<section[^>]*\bclass="slide\b[^"]*"[^>]*>/g)].map((m) => m[0]);
+  const read = (tag, name) =>
+    (new RegExp(' ' + name + '="([^"]*)"').exec(tag)?.[1] || '')
+      .replace(/&(amp|quot|#39|apos|lt|gt);/g, (_, e) => titleEntities[e])
+      .trim();
+  outline[topic.id] = {
+    uz: tags.map((tag) => read(tag, 'data-title')),
+    en: tags.map((tag) => read(tag, 'data-title-en')),
+  };
+}
 fs.mkdirSync(path.join(out, 'quiz'), { recursive: true });
 /** `[` dan boshlangan massiv matnini (qatorlar ichidagi qavslarni hisobga olmay) qaytaradi. */
 function arrayLiteral(src, start) {
@@ -116,6 +133,7 @@ for (const entry of fs.readdirSync(root))
             '<script src="bridge.js"></script><script src="native-engine.js"></script></body>',
           ),
       );
+    if (entry.endsWith('.html')) slideTitles(entry, data.toString());
     if (entry.endsWith('.html')) data = Buffer.from(topicQuiz(entry, data.toString()));
     if (entry === 'arena.html')
       data = Buffer.from(adaptPlatformLive(adaptArenaLiveJoin(data.toString())));
@@ -257,6 +275,17 @@ fs.writeFileSync(
   path.join(app, 'lib/topic-quiz.generated.json'),
   JSON.stringify(
     Object.fromEntries(catalog.topics.filter((t) => banks[t.id]).map((t) => [t.id, banks[t.id]])),
+  ),
+);
+fs.writeFileSync(
+  path.join(app, 'lib/topic-outline.generated.json'),
+  JSON.stringify(
+    Object.fromEntries(
+      Object.entries(outline).map(([id, t]) => [
+        id,
+        t.en.some(Boolean) ? { uz: t.uz.map(uzQuotes), en: t.en } : { uz: t.uz.map(uzQuotes) },
+      ]),
+    ),
   ),
 );
 /* 📖 Kutubxona: PDF kitoblarni sayt ichida ko'rsatish uchun pdf.js (eski brauzerlar ham — «legacy» to'plami).

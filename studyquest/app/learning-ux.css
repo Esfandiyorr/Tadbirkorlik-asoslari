@@ -476,3 +476,311 @@
     font-size: 13px;
   }
 }
+
+/* 📊 08: kurs sahifasidagi xulosa (components/course-overview.tsx) */
+.course-overview {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+.co-teacher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--violet);
+}
+.co-teacher span {
+  display: grid;
+  color: var(--text);
+}
+.co-teacher small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.co-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.co-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 14px 15px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.co-card > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--violet);
+}
+.co-card > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.co-card h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.co-card b {
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.co-card p,
+.co-card ul {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.co-card ul {
+  padding-left: 18px;
+}
+.co-card > div > a,
+.co-card .co-link {
+  justify-self: start;
+  margin-top: 4px;
+}
+.co-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--violet);
+}
+.co-mastery {
+  align-items: center;
+}
+
+/* 08: mavzu holati — faqat mavzu testida 60 % va undan ko'p */
+.mastery-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #166534;
+  background: #dcfce7;
+}
+.dark .mastery-chip {
+  color: #bbf7d0;
+  background: #14532d;
+}
+
+/* 🗂 08: mavzu tarkibi — yig'iladigan bo'limlar (components/topic-sections.tsx) */
+.topic-sections {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 6px;
+  background: var(--surface);
+}
+.topic-sections > summary,
+.topic-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.topic-sections > summary::-webkit-details-marker,
+.topic-section > summary::-webkit-details-marker {
+  display: none;
+}
+.topic-sections > summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--violet);
+}
+.topic-sections > summary small,
+.topic-section > summary small {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--muted);
+}
+.topic-sections > summary::after,
+.topic-section > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+  opacity: 0.6;
+}
+.topic-sections > summary:not(:has(small))::after,
+.topic-section > summary:not(:has(small))::after {
+  margin-left: auto;
+}
+.topic-sections[open] > summary::after,
+.topic-section[open] > summary::after {
+  transform: rotate(-135deg);
+}
+.topic-sections-body {
+  display: grid;
+  padding: 0 8px 8px;
+}
+.topic-section {
+  border-top: 1px solid var(--border);
+}
+.topic-section > summary {
+  font-size: 14px;
+  font-weight: 600;
+}
+.topic-section > summary svg {
+  flex-shrink: 0;
+  color: var(--violet);
+}
+.ts-no {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--violet);
+  background: var(--soft-violet);
+}
+.ts-title {
+  min-width: 0;
+}
+.topic-section-body {
+  display: grid;
+  gap: 6px;
+  padding: 0 14px 12px 44px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.topic-section-body p {
+  margin: 0;
+  color: var(--muted);
+}
+.ts-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ts-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: none;
+}
+a.ts-item:hover,
+button.ts-item:hover {
+  background: var(--soft-violet);
+}
+a.ts-item:focus-visible,
+button.ts-item:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+.ts-item.is-locked {
+  color: var(--muted);
+}
+.ts-item.is-action {
+  align-items: center;
+  font-weight: 700;
+  color: var(--violet);
+  cursor: pointer;
+}
+.ts-slide {
+  flex-shrink: 0;
+  min-width: 64px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ts-result b {
+  color: var(--text);
+}
+.ts-result.is-mastered {
+  color: #15803d;
+}
+.dark .ts-result.is-mastered {
+  color: #86efac;
+}
+@media (max-width: 640px) {
+  .topic-section-body {
+    padding-left: 14px;
+  }
+  .co-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 08: dars oynasi — chalg'ituvchilarni yashirish: ball qatori, o'qish asboblari va qo'shimcha tugmalar
+   yashiriladi; slayd, boshqaruv tugmalari va sarlavha qoladi */
+.reader-zen > .reader-points,
+.reader-zen > .reading-tools-bar,
+.reader-zen > .reading-preferences,
+.reader-zen > .reader-language-note,
+.reader-zen .reader-toolbar .reader-language,
+.reader-zen .reader-toolbar .reader-video-button,
+.reader-zen .reader-toolbar .reader-results-button {
+  display: none !important;
+}
+/* 08: «Aa → Matn o‘lchami» slaydlarga ham qo'llanadi (slaydni ekranga sig'dirish rejimida — asl o'lcham) */
+.reader-viewer .native-surface:not(.native-fit) .native-document > .inner {
+  zoom: var(--reader-zoom, 1);
+}
+
+/* 08: material ochilmadi — xabar, «Qayta urinish» va «Muammo haqida xabar berish» */
+.load-failure {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 560px;
+  margin: 24px auto;
+  padding: 24px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.load-failure > svg {
+  color: #d97706;
+}
+.load-failure h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.load-failure p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.load-failure-hint {
+  color: var(--muted);
+}
+.load-failure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}

@@ -9,6 +9,7 @@ studyquest/.next/
 studyquest/public/legacy/
 studyquest/lib/catalog.generated.json
 studyquest/lib/topic-quiz.generated.json
+studyquest/lib/topic-outline.generated.json
 studyquest/.studyquest-demo/
 studyquest/.env*
 !studyquest/.env.example

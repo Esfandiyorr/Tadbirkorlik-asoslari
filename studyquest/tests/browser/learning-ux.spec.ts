@@ -37,7 +37,8 @@ test('lesson status filters and public lesson plans work without granting course
 }) => {
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   await page.goto('/#course/tad-asoslari');
-  await page.getByRole('button', { name: 'Tugallangan', exact: true }).click();
+  // 08: «Tugallangan» endi «O‘qib chiqilgan» — o'zlashtirish (mavzu testi 60 %) alohida filtr
+  await page.getByRole('button', { name: 'O‘qib chiqilgan', exact: true }).click();
   await expect(page.locator('.lesson-card')).toHaveCount(1);
   await expect(page.locator('.lesson-card')).toContainText('Tadbirkorlik tafakkuri');
   await page.getByRole('button', { name: 'Davom etmoqda', exact: true }).click();

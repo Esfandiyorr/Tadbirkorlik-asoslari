@@ -44,6 +44,7 @@ export function ReadingTools({
   go,
   contentLanguage,
   onMode,
+  onZoom,
 }: {
   lesson: Lesson;
   engine: RefObject<HTMLIFrameElement | null>;
@@ -51,6 +52,8 @@ export function ReadingTools({
   go: (n: number) => void;
   contentLanguage: string;
   onMode: (mode: boolean) => void;
+  /** 08: slayd matni o'lchami (1 — asl): «Matn o'lchami» slaydlarga ham qo'llanadi */
+  onZoom?: (scale: number) => void;
 }) {
   const { lang, data, request } = useApp(),
     L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru),
@@ -86,6 +89,9 @@ export function ReadingTools({
       }
     } catch {}
   }, []);
+  useEffect(() => {
+    onZoom?.(Math.round((size / 18) * 100) / 100);
+  }, [size, onZoom]);
   const persistDraft = (value: Note) => {
     if (!storageKey) return;
     try {
@@ -334,9 +340,9 @@ export function ReadingTools({
           </select>
           <p>
             {L(
-              'Sozlamalar uzluksiz matn rejimiga qo‘llanadi.',
-              'Settings apply to continuous text.',
-              'Настройки применяются к сплошному тексту.',
+              'Matn o‘lchami slaydlarga ham, uzluksiz matnga ham qo‘llanadi; satr oralig‘i — uzluksiz matnga.',
+              'Text size applies to slides and continuous text; line spacing — to continuous text.',
+              'Размер текста применяется к слайдам и сплошному тексту; интервал — к сплошному тексту.',
             )}
           </p>
           {user ? (

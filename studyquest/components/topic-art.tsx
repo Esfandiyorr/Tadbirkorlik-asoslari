@@ -69,13 +69,25 @@ export const topicThemes: Record<
   r11: { icon: GraduationCap, from: '#1e3a8a', to: '#7c3aed', emoji: ['📝', '🎓'] },
   r12: { icon: Trophy, from: '#9d174d', to: '#f59e0b', emoji: ['🏆', '🍽️'] },
 };
-export const themeOf = (id: string) =>
-  topicThemes[id] || {
-    icon: BookOpen,
-    from: '#6d28d9',
-    to: '#2563eb',
-    emoji: ['📘', '✨'] as [string, string],
-  };
+/* 08: rasmi va tayyor sahnasi yo'q mavzu (masalan, administrator qo'shgan yangi kurs) — vaqtinchalik muqova: kurs
+   ranglari (kurs id sidan barqaror tanlanadi), kitob belgisi, ustida mavzu raqami va nomi (kartochka yozuvi).
+   Emoji ishlatilmaydi; administrator «Rasmlar kutubxonasi»da kurs va mavzu id bo'yicha haqiqiy muqova biriktiradi. */
+const coursePalette: [string, string][] = [
+  ['#6d28d9', '#2563eb'],
+  ['#0f766e', '#22c55e'],
+  ['#b45309', '#f59e0b'],
+  ['#be123c', '#fb7185'],
+  ['#1d4ed8', '#06b6d4'],
+  ['#4338ca', '#a855f7'],
+  ['#065f46', '#14b8a6'],
+  ['#9a3412', '#f97316'],
+];
+const stableHash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+export const themeOf = (id: string, course?: string) => {
+  if (topicThemes[id]) return topicThemes[id];
+  const [from, to] = coursePalette[stableHash(course || id) % coursePalette.length];
+  return { icon: BookOpen, from, to, emoji: ['📘', '✨'] as [string, string] };
+};
 
 /** Mavzuga mos chizilgan muqova sahnasi (public/covers, scripts/topic-covers.mjs); admin o'rniga foto yuklashi mumkin. */
 export const topicCover = (id: string) => (id in topicThemes ? `/covers/${id}.svg` : '');
@@ -96,7 +108,8 @@ export function TopicArt({
   number?: number;
   compact?: boolean;
 }) {
-  const t = themeOf(id),
+  const t = themeOf(id, course),
+    known = id in topicThemes,
     Icon = t.icon,
     images = useSiteContent().images,
     coverKey = topicCoverKey(id),
@@ -152,7 +165,7 @@ export function TopicArt({
       className={
         'topic-art' +
         (compact ? ' compact' : '') +
-        (photo ? ' has-photo' : scene ? ' has-scene' : '')
+        (photo ? ' has-photo' : scene ? ' has-scene' : known ? '' : ' is-placeholder')
       }
       style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})` }}
       aria-hidden="true"
@@ -178,10 +191,11 @@ export function TopicArt({
           >
             <Icon size={compact ? 26 : 38} strokeWidth={1.9} />
           </SiteVisual>
-          {/* chizilgan sahna bo'lsa, kichik stikerlar faqat admin o'z rasmini yuklagan bo'lsa chiqadi */}
+          {/* chizilgan sahna bo'lsa (yoki vaqtinchalik muqovada), kichik stikerlar faqat admin o'z rasmini
+              yuklagan bo'lsa chiqadi */}
           {t.emoji.map((icon, index) => {
             const key = visualPath('topics', id + '-' + (index + 1));
-            return scene && !images[key] ? null : (
+            return (scene || !known) && !images[key] ? null : (
               <SiteVisual
                 key={index}
                 className={'topic-art-emoji ' + (index ? 'b' : 'a')}

@@ -143,3 +143,56 @@ Yoki serverda `UNISTAY_MODULES=-skins`.
 
 - Bazada `site/illus/*` yozuvlari va yuklangan fayllar qoladi. 06 kodi ularni o‘qimaydi.
 - Talabaning saqlangan tanlovini (`girl`, `neutral` …) 06 kodi tanimaydi. Har foydalanuvchiga o‘zgarmas tasodifiy rasm chiqadi. Boshqa ma’lumot buzilmaydi.
+
+## 8. Mavzu muqovalari va kerakli rasmlar (08)
+
+**Muqova qanday tanlanadi.** Muqova kurs ID va mavzu ID bo‘yicha boshqariladi (masalan, `tad-asoslari/m3`, `restoran/r5`). Tartib (`components/topic-art.tsx`):
+
+1. Dizayn ichida — administrator kutubxonada shu kurs va mavzuga biriktirgan rasm.
+2. Dizaynning tayyor muqovasi.
+3. Asl dizayn: administrator yuklagan foto yoki chizilgan sahna (`public/covers/<mavzu>.svg`, 27 ta).
+4. Rasmi ham, sahnasi ham yo‘q mavzu (masalan, yangi kurs) — **vaqtinchalik muqova**:
+   - kurs ranglari (kurs ID dan barqaror tanlanadi);
+   - kitob belgisi;
+   - ustida mavzu raqami va nomi.
+
+   Emoji ishlatilmaydi.
+
+Rasm ochilmasa ham kartochka bosiladi va dars ochiladi.
+
+**Bog‘langan tayyor muqovalar.** «Daftar» dizaynida 15 ta: `tad-asoslari/m1` … `m15`, `public/skins/daftar/cover-*.webp`. Har biri AVIF, 360 px va 160 px nusxalari bilan.
+
+**Kerakli rasmlar.** Restoran kursining 12 mavzusida «Daftar» muqovasi yo‘q. Hozir u yerda asl dizayndagi chizilgan sahna chiqadi.
+
+Hamma rasm uchun umumiy talablar:
+
+- o‘lcham: 621×412 px (3:2), aniqroq bo‘lishi uchun 1242×824 px;
+- format: WebP yoki AVIF, 140 KB gacha;
+- uslub: «Daftar» chizmasi — qog‘oz fon, tinch ranglar;
+- matn, logotip, odam yuzi va emoji bo‘lmasin.
+
+Yuklash yo‘li: Boshqaruv → «Rasmlar kutubxonasi» → «Daftar» → «Mavzu muqovalari». Joyini tanlang (`restoran/r1` …). Server 360 px va 160 px nusxalarini o‘zi tayyorlaydi.
+
+Kodga qo‘shilsa: `studyquest/public/skins/daftar/` papkasiga. Shu fayl nomi bilan, `-360` va `-160` nusxalari hamda AVIF bilan. Keyin `lib/skins.ts` dagi `covers` ga qatordan yoziladi.
+
+| Fayl nomi | Kurs / mavzu ID | Mavzu | Rasmda nima bo‘lsin |
+|---|---|---|---|
+| `cover-restoran-r1.webp` | `restoran/r1` | Kasbiy etika va xizmat sikli | Ofitsiant mehmonni kutib olmoqda |
+| `cover-restoran-r2.webp` | `restoran/r2` | Sanitariya va xavfsiz xizmat | Qo‘l yuvish, toza idishlar |
+| `cover-restoran-r3.webp` | `restoran/r3` | Stol servirovkasi va taom uzatish | Servirovka qilingan stol |
+| `cover-restoran-r4.webp` | `restoran/r4` | Xorijiy mehmon bilan muloqot | Ikki tilli menyu, suhbat |
+| `cover-restoran-r5.webp` | `restoran/r5` | Menyu va allergenlar bilan ishlash | Menyu va allergen belgilari |
+| `cover-restoran-r6.webp` | `restoran/r6` | Xalqaro mezonlar va xizmat uslublari | Bufet va banket stoli |
+| `cover-restoran-r7.webp` | `restoran/r7` | Buyurtma va zal bilan oshxona hamkorligi | Buyurtma blankasi, oshxona chiptasi |
+| `cover-restoran-r8.webp` | `restoran/r8` | Tavsiya berish va to‘lovni rasmiylashtirish | Choy, chek va karta terminali |
+| `cover-restoran-r9.webp` | `restoran/r9` | Shikoyat va inklyuziv xizmat | Xotirjam suhbat, qulay o‘rin |
+| `cover-restoran-r10.webp` | `restoran/r10` | To‘liq smena bo‘yicha amaliy mashq | Smena jadvali, soat |
+| `cover-restoran-r11.webp` | `restoran/r11` | Yakuniy nazariy imtihon | Test blankasi va ruchka |
+| `cover-restoran-r12.webp` | `restoran/r12` | Yakuniy amaliy imtihon | Baholash kartasi, medal |
+
+**Ixtiyoriy.** Asl dizaynda 27 mavzuning chizilgan sahnasi bor, shuning uchun foto majburiy emas.
+
+Haqiqiy foto qo‘yilsa:
+
+- Boshqaruv → «Matnlar va rasmlar» → mavzu muqovasi (`topics/<mavzu>-cover`);
+- 1200×800 px, WebP yoki JPEG, 250 KB gacha.
