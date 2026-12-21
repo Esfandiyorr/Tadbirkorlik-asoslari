@@ -395,7 +395,7 @@ async function join(a: Actor, p: z.infer<typeof joinInput>, ip: string, now: num
     throw new ApiError(429, 'Juda ko‘p noto‘g‘ri urinish. 5 daqiqadan keyin qayta urinib ko‘ring.');
   }
   const code = p.code.replace(/\s+/g, '');
-  const id = CODE_RE.test(code) ? await store.roomIdByCode(code) : null;
+  const id = CODE_RE.test(code) ? await store.roomIdByCode(code, now) : null;
   const r = id ? await load(store, id, now) : null;
   if (!r || !alive(r, now) || r.code !== code) {
     noteMiss(keys, now);

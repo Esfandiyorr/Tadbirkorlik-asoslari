@@ -85,8 +85,8 @@ export interface ArenaStore {
   /** yangi xona; kod boshqa ochiq xonada band bo'lsa — false */
   insertRoom(r: RoomRec): Promise<boolean>;
   room(id: string): Promise<RoomRec | null>;
-  /** ochiq xona (kutish yoki savol) — kod bo'yicha */
-  roomIdByCode(code: string): Promise<string | null>;
+  /** ochiq xona (kutish yoki savol) — kod bo'yicha; muddat dvigatel vaqti (`now`) bilan tekshiriladi */
+  roomIdByCode(code: string, now: number): Promise<string | null>;
   /** xonani bitta tranzaksiyada o'zgartirish; f o'zgarmagan obyektni qaytarsa — yozilmaydi */
   mutateRoom(id: string, f: (r: RoomRec) => RoomRec | null): Promise<RoomRec | null>;
   /** xona tugadi: kod bo'shaydi */
@@ -141,9 +141,9 @@ export const siteStore: ArenaStore = {
   async room(id) {
     return siteGet<RoomRec>(P + 'rooms/' + id);
   },
-  async roomIdByCode(code) {
+  async roomIdByCode(code, now) {
     const c = await siteGet<{ id: string; until: number }>(P + 'codes/' + code);
-    return c && c.until > Date.now() ? c.id : null;
+    return c && c.until > now ? c.id : null;
   },
   async mutateRoom(id, f) {
     let out: RoomRec | null = null;

@@ -65,10 +65,11 @@ export const pgStore: ArenaStore = {
     );
     return rows[0] ? toRoom(rows[0]) : null;
   },
-  async roomIdByCode(code) {
+  async roomIdByCode(code, now) {
     const rows = await query<{ id: string }>(
-      `select id from arena_rooms where code = $1 and status in ('lobby', 'question') and expires_at > now()`,
-      [code],
+      `select id from arena_rooms where code = $1 and status in ('lobby', 'question')
+         and expires_at > to_timestamp($2 / 1000.0)`,
+      [code, now],
     );
     return rows[0]?.id || null;
   },
