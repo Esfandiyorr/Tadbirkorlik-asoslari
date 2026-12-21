@@ -25,6 +25,7 @@ import {
 import { LIVE_PACKS, samePackText } from '@/lib/live-packs';
 import type { LiveAdminView } from '@/lib/server/live-admin';
 import type { Lang } from '@/lib/types';
+import { oldGamesOpen } from '@/lib/arena/closed';
 
 type Q = LiveAdminView['bank'][number];
 type Draft = { id?: string; t: string; ok: string; wrong: [string, string, string]; tp: string };
@@ -39,10 +40,28 @@ export function LiveAdmin() {
   const { lang } = useApp();
   const L = useL();
   const { data, error, busy, act, load } = useAdminView<LiveAdminView>('liveAdmin', 'liveAdmin');
-  const [tab, setTab] = useState<'plan' | 'create' | 'bank' | 'results'>('plan');
+  const closed = !oldGamesOpen();
+  const [tab, setTab] = useState<'plan' | 'create' | 'bank' | 'results'>(
+    closed ? 'results' : 'plan',
+  );
   if (error) return <p className="error-state">{error}</p>;
   if (!data) return <div className="skeleton h-64" />;
   const next = data.games.find((g) => g.type === 'quiz');
+  // 🔒 09: kunlik jonli test va poyga yopilgan — faqat eski natijalar va savollar ko'rinadi (o'zgartirish 410)
+  if (closed)
+    return (
+      <div className="bo-live">
+        <p className="bo-warn" role="status">
+          🔒{' '}
+          {L(
+            'Kunlik jonli test va jamoaviy poyga yopilgan (09-bosqich). Yangi o‘yin tuzilmaydi, e’lon va eslatma yuborilmaydi. Eski natijalar saqlangan. Jonli testni endi Arena’da xona ochib o‘tkazing: Arena → Xona ochish.',
+            'The daily live quiz and team race are closed (stage 09). No new games, announcements or reminders. Past results are kept. Run live quizzes from Arena → Open a room.',
+            'Ежедневный тест и гонка закрыты (этап 09). Новых игр, анонсов и напоминаний нет. Прошлые результаты сохранены. Живой тест теперь — Арена → Открыть комнату.',
+          )}
+        </p>
+        <Results data={data} />
+      </div>
+    );
   return (
     <div className="bo-live">
       <div className="bo-status">

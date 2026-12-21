@@ -357,7 +357,11 @@ function DaftarLinks() {
       href: 'arena',
       slot: 'arena',
       name: L('Arena', 'Arena', 'Арена'),
-      hint: L('Jonli test va o‘yinlar', 'Live quiz and games', 'Живой тест и игры'),
+      hint: L(
+        'Jonli test va jamoaviy poyga',
+        'Live quiz and team race',
+        'Живой тест и командная гонка',
+      ),
       closed: shut.includes('arena'),
     },
     {

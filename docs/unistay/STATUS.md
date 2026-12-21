@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-21, 09 boshlandi: 09-2 (Arena server dvigateli) mahalliy sinovdan o‘tdi. Undan oldin 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe62`). 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi.
+Oxirgi yangilanish: 2026-12-21, 09 davom etmoqda: 09-2 (Arena server dvigateli) mahalliy sinovdan o‘tdi; 09-3/09-4/09-5 kodi yozildi, brauzer sinovi hali o‘tkazilmagan. Undan oldin 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe62`). 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi.
 
 ## Joriy holat
 
@@ -505,9 +505,9 @@ Egasining qarorlari (2026-12-21):
 |---|---|---|
 | 09-1 | Mavjud Arena kodi auditi va reja | **bajarildi** |
 | 09-2 | Server dvigateli: xona, kod, vaqt, ball, poyga, saqlash (xotira va PostgreSQL) | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq |
-| 09-3 | Eski o‘yinlarni yopish (menyu, qidiruv, havolalar, bosh sahifa, server), natijalarni saqlash | rejada |
-| 09-4 | Arena bosh sahifasi va xona interfeysi (asl va «Daftar» dizayni) | rejada |
-| 09-5 | O‘qituvchi hisoboti, Excel va PDF, «Xatolarim daftari» | qisman: server qismi 09-2 da |
+| 09-3 | Eski o‘yinlarni yopish (menyu, qidiruv, havolalar, bosh sahifa, server), natijalarni saqlash | qisman: kod yozildi (`lib/arena/closed.ts`, proxy, news, live-admin, Arena yo‘llari, «Dars vositalari»); brauzer sinovi — 09-6 da |
+| 09-4 | Arena bosh sahifasi va xona interfeysi (asl va «Daftar» dizayni) | qisman: sahifalar yozildi (`components/arena/*`, `app/arena.css`), demo serverda qo‘lda bir marta to‘liq o‘tildi; avtomatik brauzer sinovi — 09-6 da |
+| 09-5 | O‘qituvchi hisoboti, Excel va PDF, «Xatolarim daftari» | qisman: server qismi 09-2 da, hisobot sahifasi (Excel/CSV, PDF) va savollar to‘plami yozildi; sinov — 09-6 da |
 | 09-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | rejada |
 
 **09-1 tafsiloti (audit):**

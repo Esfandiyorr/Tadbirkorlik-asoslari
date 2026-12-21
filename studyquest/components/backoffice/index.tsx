@@ -142,9 +142,9 @@ export function BackOffice({
       icon: '⚡',
       title: L('Jonli test', 'Live quiz', 'Живой тест'),
       text: L(
-        'Kunlik jonli test vaqti, savollar banki, o‘yinni qo‘lda tuzish yoki to‘xtatish, natijalar.',
-        'Daily live quiz time, the question bank, creating or stopping a game, results.',
-        'Время ежедневного теста, банк вопросов, создание и остановка игры, результаты.',
+        'Eski kunlik jonli test natijalari (o‘yin yopilgan — jonli test endi Arena’da).',
+        'Results of the old daily live quiz (closed — live quizzes now run in Arena).',
+        'Результаты старого ежедневного теста (закрыт — живой тест теперь в Арене).',
       ),
     },
     {
@@ -358,11 +358,7 @@ export function BackOffice({
     },
     live: {
       art: 'trophy',
-      short: L(
-        'Kunlik jonli test va savollar banki',
-        'Daily live quiz and question bank',
-        'Ежедневный тест и банк вопросов',
-      ),
+      short: L('Eski kunlik test natijalari', 'Old daily quiz results', 'Результаты старого теста'),
     },
     content: {
       art: 'palette',

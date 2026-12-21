@@ -6,6 +6,7 @@ import { useApp } from '../provider';
 import { navigate } from '../dashboard';
 import { Button } from '../ui/button';
 import { T3, type EduItem } from '@/lib/edu/catalog';
+import { oldGamesOpen } from '@/lib/arena/closed';
 
 /* 🧰 EduMetod vositalari uchun umumiy qismlar: sarlavha, saqlash, ulashish havolasi va QR, chop etish,
    CSV (Excel) yuklab olish, natijalar tarixi (🥇 Jonli reyting shu yerdan o'qiydi). */
@@ -20,9 +21,14 @@ export function ToolHead({ item, children }: { item: EduItem; children?: ReactNo
   const L = useL();
   return (
     <header className={'edu-tool-head tone-' + item.tone}>
-      <Button variant="ghost" onClick={() => navigate('arena')}>
+      <Button
+        variant="ghost"
+        onClick={() => navigate(oldGamesOpen() ? 'arena' : 'arena/vositalar')}
+      >
         <ArrowLeft size={18} />
-        {L('O‘yin maydoni', 'Game arena', 'Игровая арена')}
+        {oldGamesOpen()
+          ? L('O‘yin maydoni', 'Game arena', 'Игровая арена')
+          : L('Dars vositalari', 'Class tools', 'Инструменты урока')}
       </Button>
       <div className="edu-tool-title">
         <span className="edu-tool-icon" aria-hidden="true">

@@ -2,7 +2,7 @@ import type { Lang } from './types';
 const words = {
   home: ['Bosh sahifa', 'Home', 'Главная'],
   courses: ['Kurslar', 'Courses', 'Курсы'],
-  arena: ['O‘yin maydoni', 'Game arena', 'Игровая арена'],
+  arena: ['Arena', 'Arena', 'Арена'],
   chat: ['Adminga xabar', 'Message the admin', 'Написать админу'],
   ranking: ['Reyting', 'Leaderboard', 'Рейтинг'],
   badges: ['Yutuqlar', 'Achievements', 'Достижения'],
@@ -44,7 +44,7 @@ const words = {
   install: ['Ilovani o‘rnatish', 'Install app', 'Установить приложение'],
   settings: ['Sozlamalar', 'Settings', 'Настройки'],
   navHome: ['Asosiy', 'Home', 'Главная'],
-  navArena: ['O‘yinlar', 'Games', 'Игры'],
+  navArena: ['Arena', 'Arena', 'Арена'],
   navBadges: ['Yutuqlar', 'Awards', 'Награды'],
   library: ['Kutubxona', 'Library', 'Библиотека'],
   navLibrary: ['Kitoblar', 'Library', 'Книги'],

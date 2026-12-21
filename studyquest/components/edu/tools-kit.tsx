@@ -35,6 +35,7 @@ import {
   useL,
 } from './ui';
 import { myQuizzes, type MyQuiz } from './live-quiz';
+import { oldGamesOpen } from '@/lib/arena/closed';
 
 /* 🎫 Imtihon biletlari, 🧪 universal test generatori, 🥇 natijalar reytingi. */
 
@@ -406,7 +407,8 @@ export function TestGenerator() {
     toast(
       '⚡ ' + L('«Mening testlarim»ga qo‘shildi', 'Added to My quizzes', 'Добавлено в Мои тесты'),
     );
-    navigate('arena/jonli');
+    // 🏟 09: eski jonli test yopilgan — yangi xona ochishda «Mening testlarim» manba sifatida chiqadi
+    navigate(oldGamesOpen() ? 'arena/jonli' : 'arena/yangi');
   };
   return (
     <div className="edu-method">

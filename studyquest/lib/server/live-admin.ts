@@ -1,7 +1,8 @@
 import 'server-only';
 import { z } from 'zod';
 import type { Actor } from '../types';
-import { administrator, check } from './auth';
+import { ApiError, administrator, check } from './auth';
+import { GAME_CLOSED, oldGamesOpen } from '../arena/closed';
 import { demo, legacyDb } from './repository';
 import { applyLivePrize } from './legacy-student';
 import {
@@ -448,6 +449,8 @@ export async function manageLive(
   rnd: () => number = Math.random,
 ) {
   administrator(a);
+  // 🔒 09: kunlik jonli test yopilgan — yangi o'yin tuzilmaydi (natijalar va sozlamalar o'chirilmaydi)
+  if (!oldGamesOpen()) throw new ApiError(410, GAME_CLOSED);
   const p = input.parse(raw),
     s = store(),
     st = await s.load(now);
@@ -646,6 +649,8 @@ export function liveNext(idx: Record<string, IdxEntry>, now: number) {
 }
 let minChecked = false;
 export async function liveTopUp(now = Date.now(), rnd: () => number = Math.random) {
+  // 🔒 09: eski kunlik o'yinlar avtomatik tuzilmaydi
+  if (!oldGamesOpen()) return;
   if (demo()) return;
   // har server nusxasida bir marta: kamida ishtirokchi soni (3) jadvaldagi o'yinlarga ham yetib borsin
   if (!minChecked) {

@@ -13,6 +13,7 @@ import { LiveQuizFrame } from './live-quiz-frame';
 import { SiteVisual } from './site-content';
 import { EduHub } from './edu/hub';
 import { ALL_BUILTIN, BUILTIN_CATS, EDU_IMAGE, type Tri } from '@/lib/edu/catalog';
+import { closedArenaRoute, oldGamesOpen } from '@/lib/arena/closed';
 
 /* 🎮 «O'yin maydoni» (EduMetod): katalog (o'yinlar, 50 ta interaktiv vosita, metodlar, talaba xizmatlari, foydali
    saytlar), talaba o'zi tuzadigan jonli test va jonli xonalar. Arenada qolgan o'yinlar (2026-11): Jamoaviy poyga,
@@ -36,6 +37,14 @@ const JoinRoom = dynamic(() => import('./edu/join').then((m) => m.JoinRoom), {
   loading: wait,
 });
 const HostRoom = dynamic(() => import('./edu/join').then((m) => m.HostRoom), {
+  ssr: false,
+  loading: wait,
+});
+const ArenaPage = dynamic(() => import('./arena/page').then((m) => m.ArenaPage), {
+  ssr: false,
+  loading: wait,
+});
+const ArenaClosed = dynamic(() => import('./arena/page').then((m) => m.ArenaClosed), {
   ssr: false,
   loading: wait,
 });
@@ -66,14 +75,69 @@ const LEGACY_TITLE: Record<string, [string, Tri]> = {
 };
 const T3 = (lang: string, x: Tri) => (lang === 'en' ? x[1] : lang === 'ru' ? x[2] : x[0]);
 
-export function Games({ sub = '' }: { sub?: string }) {
-  const { data, lang, legacy, setLogin } = useApp();
+/** Onlayn ro'yxat, vositalar va jonli xonalar uchun o'yinchi (talaba hisobi yoki o'qituvchi o'yinchisi). */
+function useArenaMe(): ArenaMe | null {
+  const { data, legacy } = useApp();
   const user = data?.user,
     staff = user?.role === 'teacher' || user?.role === 'admin',
     independent = user?.role === 'student' && user.learnerType === 'independent',
     canArena =
-      !independent && (staff || !!legacy || data?.mode === 'demo' || user?.role === 'student'),
+      !independent && (staff || !!legacy || data?.mode === 'demo' || user?.role === 'student');
+  const legacyPlayer =
+    !!legacy && legacy.learnerType !== 'independent' && (!legacy.status || legacy.status === 'ok');
+  const me: ArenaMe | null = !canArena
+    ? null
+    : legacyPlayer
+      ? {
+          id: legacy!.id,
+          name: legacy!.name || '',
+          surname: legacy!.surname || '',
+          group: legacy!.group || '',
+        }
+      : legacy
+        ? null
+        : staff && user
+          ? staffIdentity(user)
+          : data?.mode === 'demo' && user
+            ? {
+                id: user.id,
+                name: user.name.split(' ')[0],
+                surname: user.name.split(' ').slice(1).join(' '),
+                group: user.classId || '',
+              }
+            : null;
+  return me;
+}
+
+/* 🏟 09: Arena — «Jonli test» (klassik, Jamoaviy poyga, Brendni top: components/arena/*) va o'yin bo'lmagan dars
+   vositalari. Eski o'yinlar yopilgan (lib/arena/closed.ts): eski havola «yopildi» xabarini ko'rsatadi. */
+export function Games({ sub = '' }: { sub?: string }) {
+  return oldGamesOpen() ? <LegacyGames sub={sub} /> : <ArenaAndTools sub={sub} />;
+}
+
+function ArenaAndTools({ sub }: { sub: string }) {
+  const me = useArenaMe();
+  const [head, ...rest] = sub.split('/');
+  if (closedArenaRoute(sub)) return <ArenaClosed what={head === 'live' ? 'eski' : ''} />;
+  if (head === 't' && rest[0]) {
+    const [id, share] = rest.join('/').split('~');
+    return <EduTool id={id} share={share} me={me} />;
+  }
+  if (head === 'jonli' && rest[0] === 'mashq' && rest[1]) return <Practice id={rest[1]} />;
+  if (head === 'j') return <JoinRoom pin={rest[0] || ''} me={me} />;
+  if (head === 'h') return <HostRoom kind={rest[0] || ''} pin={rest[1] || ''} me={me} />;
+  if (head === 'c') return <EduHub me={null} cat={rest[0] || ''} tools />;
+  if (head === 'vositalar') return <EduHub me={null} tools />;
+  return <ArenaPage sub={sub} />;
+}
+
+/** Eski o'yin maydoni — faqat NEXT_PUBLIC_ARENA_OLD_GAMES=open bo'lsa (ortga qaytarish). */
+function LegacyGames({ sub = '' }: { sub?: string }) {
+  const { data, lang, legacy, setLogin } = useApp();
+  const user = data?.user,
+    staff = user?.role === 'teacher' || user?.role === 'admin',
     signedIn = !!user || !!legacy;
+  const me = useArenaMe();
   const L = (uz: string, en: string, ru: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const oldLink =
     sub === 'live' && typeof window !== 'undefined'
@@ -98,30 +162,6 @@ export function Games({ sub = '' }: { sub?: string }) {
             : 'arena',
     );
   }, [sub, oldLink]);
-  // Onlayn ro'yxat va takliflar uchun o'yinchi (eski arena kabi: talaba hisobi yoki o'qituvchi o'yinchisi).
-  const legacyPlayer =
-    !!legacy && legacy.learnerType !== 'independent' && (!legacy.status || legacy.status === 'ok');
-  const me: ArenaMe | null = !canArena
-    ? null
-    : legacyPlayer
-      ? {
-          id: legacy!.id,
-          name: legacy!.name || '',
-          surname: legacy!.surname || '',
-          group: legacy!.group || '',
-        }
-      : legacy
-        ? null
-        : staff && user
-          ? staffIdentity(user)
-          : data?.mode === 'demo' && user
-            ? {
-                id: user.id,
-                name: user.name.split(' ')[0],
-                surname: user.name.split(' ').slice(1).join(' '),
-                group: user.classId || '',
-              }
-            : null;
   const [head, ...rest] = sub.split('/');
   const back = (
     <Button variant="ghost" onClick={() => navigate('arena')}>

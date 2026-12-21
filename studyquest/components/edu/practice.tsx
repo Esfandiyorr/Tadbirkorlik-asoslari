@@ -5,6 +5,7 @@ import { navigate } from '../dashboard';
 import { Button } from '../ui/button';
 import { PracticeQuiz, quizById, type MyQuiz } from './live-quiz';
 import { useL } from './ui';
+import { oldGamesOpen } from '@/lib/arena/closed';
 
 /* 🎯 «Mening testlarim»dagi testni yolg'iz mashq qilish: #arena/jonli/mashq/<id>. */
 export function Practice({ id }: { id: string }) {
@@ -14,7 +15,7 @@ export function Practice({ id }: { id: string }) {
   return (
     <div className="edu-tool">
       <div className="arena-bar">
-        <Button variant="ghost" onClick={() => navigate('arena/jonli')}>
+        <Button variant="ghost" onClick={() => navigate(oldGamesOpen() ? 'arena/jonli' : 'arena')}>
           <ArrowLeft size={18} /> {L('Testlarim', 'My quizzes', 'Мои тесты')}
         </Button>
         <h1>🎯 {quiz?.title || L('Mashq', 'Practice', 'Тренировка')}</h1>
@@ -22,7 +23,10 @@ export function Practice({ id }: { id: string }) {
       {quiz === undefined ? (
         <div className="skeleton h-40" />
       ) : quiz ? (
-        <PracticeQuiz quiz={quiz} onExit={() => navigate('arena/jonli')} />
+        <PracticeQuiz
+          quiz={quiz}
+          onExit={() => navigate(oldGamesOpen() ? 'arena/jonli' : 'arena')}
+        />
       ) : (
         <p className="panel">{L('Test topilmadi.', 'Quiz not found.', 'Тест не найден.')}</p>
       )}

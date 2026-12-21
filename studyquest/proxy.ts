@@ -8,6 +8,7 @@ import {
 } from './lib/server/course-assets';
 import { standalone, moduleDisabledMessage } from './lib/server/unistay/mode';
 import { standaloneApiAllowed, standalonePageAllowed } from './lib/unistay/modules';
+import { GAME_CLOSED, closedGameApi, closedGamePage, oldGamesOpen } from './lib/arena/closed';
 
 const privateHeaders = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' };
 
@@ -57,6 +58,20 @@ export async function proxy(req: NextRequest) {
       return NextResponse.json(
         { error: 'So‘rov manbasi noto‘g‘ri', code: 'CSRF' },
         { status: 403, headers: privateHeaders },
+      );
+  }
+  // 🔒 09: eski o'yinlar yopilgan — sahifalari Arena'ga, yozuv so'rovlari rad etiladi (natijalarni o'qish ochiq)
+  if (!oldGamesOpen()) {
+    const page = closedGamePage(path);
+    if (page && req.method === 'GET')
+      return NextResponse.redirect(new URL('/#arena/yopiq/' + page, req.url), {
+        status: 307,
+        headers: privateHeaders,
+      });
+    if (closedGameApi(path, req.method))
+      return NextResponse.json(
+        { error: GAME_CLOSED, code: 'GAME_CLOSED' },
+        { status: 410, headers: privateHeaders },
       );
   }
   if (path === '/api/admin-access') return NextResponse.next();

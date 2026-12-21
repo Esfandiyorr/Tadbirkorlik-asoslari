@@ -180,9 +180,13 @@ function QuickLinks() {
       id: 'arena',
       icon: Gamepad2,
       emoji: '🎮',
-      name: L('O‘yinlar', 'Games', 'Игры'),
-      hint: L('Jonli test va bellashuv', 'Live quiz and duels', 'Живой тест и дуэли'),
-      go: L('O‘ynash', 'Play', 'Играть'),
+      name: L('Arena', 'Arena', 'Арена'),
+      hint: L(
+        'Jonli test va jamoaviy poyga',
+        'Live quiz and team race',
+        'Живой тест и командная гонка',
+      ),
+      go: L('Kirish', 'Open', 'Открыть'),
       extra: true,
     },
     {

@@ -16,6 +16,7 @@ import {
   type RoomMeta,
 } from './room';
 import { useL } from './ui';
+import { oldGamesOpen } from '@/lib/arena/closed';
 import { HostQuiz, PlayQuiz, TEAM_NAMES } from './live-quiz';
 import {
   HostBoard,
@@ -121,8 +122,11 @@ export function JoinRoom({ pin, me }: { pin: string; me: ArenaMe | null }) {
     }
   }
   const back = (
-    <Button variant="ghost" onClick={() => navigate('arena')}>
-      <ArrowLeft size={18} /> {L('O‘yin maydoni', 'Game arena', 'Игровая арена')}
+    <Button variant="ghost" onClick={() => navigate(oldGamesOpen() ? 'arena' : 'arena/vositalar')}>
+      <ArrowLeft size={18} />{' '}
+      {oldGamesOpen()
+        ? L('O‘yin maydoni', 'Game arena', 'Игровая арена')
+        : L('Dars vositalari', 'Class tools', 'Инструменты урока')}
     </Button>
   );
   if (!PIN_RE.test(pin) || meta === null || err)
@@ -151,7 +155,8 @@ export function JoinRoom({ pin, me }: { pin: string; me: ArenaMe | null }) {
       </div>
     );
   if (meta === undefined) return <div className="skeleton h-40" />;
-  if (meta.closed)
+  // 🔒 09: eski PIN'li jonli test yopilgan — Arena'dagi yangi «Jonli test» ishlatiladi (lib/arena/closed.ts)
+  if (meta.closed || (meta.k === 'quiz' && !oldGamesOpen()))
     return (
       <div className="edu-joinbox panel">
         {back}

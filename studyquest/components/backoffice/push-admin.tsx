@@ -19,10 +19,15 @@ const dmhm = (ms: number) => {
 };
 const LINKS: { u: string; uz: string; en: string; ru: string }[] = [
   { u: '/#home', uz: '🏠 Bosh sahifa', en: '🏠 Home', ru: '🏠 Главная' },
-  { u: '/#arena/play/live', uz: '⚡ Jonli test', en: '⚡ Live quiz', ru: '⚡ Живой тест' },
+  {
+    u: '/#arena',
+    uz: '⚡ Arena — Jonli test',
+    en: '⚡ Arena — Live quiz',
+    ru: '⚡ Арена — Живой тест',
+  },
   { u: '/#courses', uz: '📚 Mavzular', en: '📚 Topics', ru: '📚 Темы' },
   { u: '/#ranking', uz: '🏆 Reyting', en: '🏆 Ranking', ru: '🏆 Рейтинг' },
-  { u: '/#arena', uz: '🎮 O‘yin maydoni', en: '🎮 Arena', ru: '🎮 Арена' },
+  { u: '/#arena/vositalar', uz: '🧰 Dars vositalari', en: '🧰 Class tools', ru: '🧰 Инструменты' },
 ];
 
 export function PushAdmin() {

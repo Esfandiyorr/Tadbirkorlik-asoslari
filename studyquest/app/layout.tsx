@@ -6,6 +6,7 @@ import './learning-ux.css';
 import './unistay-ui.css';
 import './auth-login.css';
 import './edu.css';
+import './arena.css';
 import './motion.css';
 import './refresh.css';
 import './skins.css';

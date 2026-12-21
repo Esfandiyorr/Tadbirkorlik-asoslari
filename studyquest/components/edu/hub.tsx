@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, KeyRound, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, KeyRound, Search, X } from 'lucide-react';
 import { useApp } from '../provider';
 import { adminChatPath, navigate } from '../dashboard';
 import { SiteVisual } from '../site-content';
@@ -16,6 +16,7 @@ import {
   type EduTag,
 } from '@/lib/edu/catalog';
 import { Emo } from '../emo';
+import { CLOSED_CATS, closedItem } from '@/lib/arena/closed';
 
 /* 🎮 «O'yin maydoni» bosh sahifasi (EduMetod katalogi): katta banner, rangli bo'lim plitkalari, xizmatlar to'ri
    (tablar, qidiruv, bo'lim filtri, «Ko'proq ko'rsatish»). Katalog — kod ichidagi ro'yxat + administrator
@@ -66,11 +67,27 @@ export function openItem(x: EduItem) {
   else navigate(x.to);
 }
 
-export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?: string }) {
+export function EduHub({
+  me,
+  cat: initialCat = '',
+  tools: toolsOnly = false,
+}: {
+  me: ArenaMe | null;
+  cat?: string;
+  /** 🏟 09: faqat o'yin bo'lmagan dars vositalari (eski o'yinlar yopilgan — lib/arena/closed.ts) */
+  tools?: boolean;
+}) {
   const { lang, data: app } = useApp();
   const L = (uz: string, en: string, ru: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const { data } = useEduCatalog();
-  const { cats, items } = useMemo(() => mergeCatalog(data), [data]);
+  const { cats, items } = useMemo(() => {
+    const all = mergeCatalog(data);
+    if (!toolsOnly) return all;
+    return {
+      cats: all.cats.filter((c) => !CLOSED_CATS.includes(c.id)),
+      items: all.items.filter((x) => !closedItem(x)),
+    };
+  }, [data, toolsOnly]);
   const [tab, setTab] = useState<Tab>('all');
   const [cat, setCat] = useState(initialCat);
   const [q, setQ] = useState('');
@@ -113,47 +130,72 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
       <section className="edu-hero" aria-labelledby="edu-hero-h">
         <div className="edu-hero-text">
           <span className="edu-kicker">
-            EDUMETOD · {L('O‘YIN MAYDONI', 'GAME ARENA', 'ИГРОВАЯ АРЕНА')}
+            {toolsOnly
+              ? 'ARENA · ' + L('DARS VOSITALARI', 'CLASS TOOLS', 'ИНСТРУМЕНТЫ УРОКА')
+              : 'EDUMETOD · ' + L('O‘YIN MAYDONI', 'GAME ARENA', 'ИГРОВАЯ АРЕНА')}
           </span>
           <h1 id="edu-hero-h">
-            {L(
-              'Ta’limni interaktiv qiling',
-              'Make learning interactive',
-              'Сделайте учёбу интерактивной',
-            )}
+            {toolsOnly
+              ? L(
+                  'Darsda ishlatiladigan vositalar',
+                  'Tools for your lessons',
+                  'Инструменты для урока',
+                )
+              : L(
+                  'Ta’limni interaktiv qiling',
+                  'Make learning interactive',
+                  'Сделайте учёбу интерактивной',
+                )}
           </h1>
           <p>
-            {L(
-              `O‘yinlar, ${tools} ta interaktiv vosita, darsda ishlatiladigan metodlar va foydali saytlar — bir joyda. O‘z testingizni tuzing va kursdoshlaringizni PIN yoki havola orqali taklif qiling.`,
-              `Games, ${tools} interactive tools, teaching methods and useful sites — in one place. Build your own quiz and invite classmates by PIN or link.`,
-              `Игры, ${tools} интерактивных инструментов, методы для уроков и полезные сайты — в одном месте. Создайте свой тест и пригласите однокурсников по PIN или ссылке.`,
-            )}
+            {toolsOnly
+              ? L(
+                  `${tools} ta vosita: pedagogik metodlar, so‘rovnoma va so‘zlar buluti, talaba xizmatlari va foydali saytlar.`,
+                  `${tools} tools: teaching methods, polls and word clouds, student services and useful sites.`,
+                  `${tools} инструментов: методы, опросы и облако слов, сервисы студента и полезные сайты.`,
+                )
+              : L(
+                  `O‘yinlar, ${tools} ta interaktiv vosita, darsda ishlatiladigan metodlar va foydali saytlar — bir joyda. O‘z testingizni tuzing va kursdoshlaringizni PIN yoki havola orqali taklif qiling.`,
+                  `Games, ${tools} interactive tools, teaching methods and useful sites — in one place. Build your own quiz and invite classmates by PIN or link.`,
+                  `Игры, ${tools} интерактивных инструментов, методы для уроков и полезные сайты — в одном месте. Создайте свой тест и пригласите однокурсников по PIN или ссылке.`,
+                )}
           </p>
-          <div className="edu-hero-actions">
-            <button type="button" className="edu-pill" onClick={() => navigate('arena/jonli')}>
-              <Emo e="⚡" /> {L('Jonli test tuzish', 'Create a live quiz', 'Создать живой тест')}
-              <ArrowRight size={16} />
-            </button>
-            <form className="edu-pin" onSubmit={join}>
-              <KeyRound size={16} aria-hidden="true" />
-              <input
-                inputMode="numeric"
-                maxLength={7}
-                placeholder={L('PIN-kod', 'Game PIN', 'PIN-код')}
-                aria-label={L('O‘yin PIN-kodi', 'Game PIN', 'PIN-код игры')}
-                value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/[^\d ]/g, ''))}
-              />
-              <button type="submit" disabled={pin.replace(/\D/g, '').length !== 6}>
-                {L('Kirish', 'Join', 'Войти')}
+          {toolsOnly ? (
+            <div className="edu-hero-actions">
+              <button type="button" className="edu-pill" onClick={() => navigate('arena')}>
+                <ArrowLeft size={16} />{' '}
+                {L('Arena — Jonli test', 'Arena — Live quiz', 'Арена — Живой тест')}
               </button>
-            </form>
-          </div>
+            </div>
+          ) : (
+            <div className="edu-hero-actions">
+              <button type="button" className="edu-pill" onClick={() => navigate('arena/jonli')}>
+                <Emo e="⚡" /> {L('Jonli test tuzish', 'Create a live quiz', 'Создать живой тест')}
+                <ArrowRight size={16} />
+              </button>
+              <form className="edu-pin" onSubmit={join}>
+                <KeyRound size={16} aria-hidden="true" />
+                <input
+                  inputMode="numeric"
+                  maxLength={7}
+                  placeholder={L('PIN-kod', 'Game PIN', 'PIN-код')}
+                  aria-label={L('O‘yin PIN-kodi', 'Game PIN', 'PIN-код игры')}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value.replace(/[^\d ]/g, ''))}
+                />
+                <button type="submit" disabled={pin.replace(/\D/g, '').length !== 6}>
+                  {L('Kirish', 'Join', 'Войти')}
+                </button>
+              </form>
+            </div>
+          )}
           <ul className="edu-hero-stats">
-            <li>
-              <b>{items.filter((x) => x.cats.includes('games')).length}</b>
-              {L('o‘yin', 'games', 'игр')}
-            </li>
+            {!toolsOnly && (
+              <li>
+                <b>{items.filter((x) => x.cats.includes('games')).length}</b>
+                {L('o‘yin', 'games', 'игр')}
+              </li>
+            )}
             <li>
               <b>{tools}</b>
               {L('vosita', 'tools', 'инструментов')}
@@ -176,12 +218,14 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
             section="arena"
           >
             <span className="edu-hero-collage">
-              <i className="b1">🎮</i>
-              <i className="b2">🧩</i>
-              <i className="b3">⚡</i>
-              <i className="b4">🏆</i>
-              <i className="b5">🧠</i>
-              <i className="b6">💡</i>
+              {(toolsOnly
+                ? ['🧠', '📊', '💬', '🎓', '🗂️', '💡']
+                : ['🎮', '🧩', '⚡', '🏆', '🧠', '💡']
+              ).map((e, i) => (
+                <i key={i} className={'b' + (i + 1)}>
+                  {e}
+                </i>
+              ))}
             </span>
           </SiteVisual>
         </div>
@@ -231,7 +275,7 @@ export function EduHub({ me, cat: initialCat = '' }: { me: ArenaMe | null; cat?:
         )}
       </section>
 
-      {me && <ArenaOnline me={me} />}
+      {me && !toolsOnly && <ArenaOnline me={me} />}
 
       <section className="edu-all" id="edu-all" aria-labelledby="edu-all-h">
         <div className="edu-all-head">
