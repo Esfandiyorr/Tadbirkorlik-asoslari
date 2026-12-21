@@ -43,9 +43,9 @@ const SESSION_TTL = DAY;
 export const dayStart = (now: number) => Math.floor((now + TZ) / DAY) * DAY - TZ;
 const keyOf = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
 const pathOf = (a: Pick<Actor, 'id'>) => 'mistakes/' + keyOf(a.id);
-const qid = (t: string, q: TopicQuestion) =>
+export const qid = (t: string, q: TopicQuestion) =>
   t + '-' + crypto.createHash('sha256').update(String(q.q)).digest('hex').slice(0, 12);
-const isChoice = (
+export const isChoice = (
   q: TopicQuestion | undefined,
 ): q is Required<Pick<TopicQuestion, 'a' | 'c'>> & TopicQuestion =>
   !!q && Array.isArray(q.a) && q.a.length > 1 && Number.isInteger(q.c);
@@ -69,7 +69,7 @@ const topicOf = (t: string) => {
 };
 
 /** Taqdimotdagi test qaysi savollar bilan ishlayotgan bo'lsa — o'sha bank (app/api/site/quiz bilan bir xil qoida). */
-async function bankOf(t: string): Promise<Bank | null> {
+export async function bankOf(t: string): Promise<Bank | null> {
   const topic = quizTopics().find((x) => x.id === t);
   const base = (banks as Record<string, TopicQuestion[]>)[t];
   if (!topic?.count || !base) return null;
@@ -295,6 +295,37 @@ export async function mistakesAct(a: Actor, raw: unknown, now = Date.now()) {
     await startPractice(a, now);
   } else await pick(a, pickInput.parse(raw), now);
   return mistakesView(a, now);
+}
+
+/** 09: Arena xonasidagi javoblar (mavzu testidan olingan savollar) — daftarga: noto'g'risi yoziladi, to'g'risi
+    o'chadi (mavzu testidagi kabi). Bo'lim shu foydalanuvchiga yopiq bo'lsa — hech narsa yozilmaydi. */
+export async function noteArenaAnswers(
+  a: Pick<Actor, 'id' | 'role' | 'classId'>,
+  items: { t: string; k: string; ok: boolean }[],
+  now = Date.now(),
+) {
+  if (!items.length || !(await opened(a as Actor))) return false;
+  await siteTransaction<Book>(pathOf(a), (cur) => {
+    const b: Book = cur && typeof cur === 'object' ? cur : {};
+    const w = { ...(b.w || {}) };
+    let changed = false;
+    for (const x of items) {
+      if (!x.ok) {
+        w[x.k] = { t: x.t, at: now, n: (Number(w[x.k]?.n) || 0) + 1 };
+        changed = true;
+      } else if (w[x.k]) {
+        delete w[x.k];
+        changed = true;
+      }
+    }
+    if (!changed) return cur;
+    const keys = Object.keys(w);
+    if (keys.length > MAX_WRONG)
+      for (const k of keys.sort((x, y) => w[x].at - w[y].at).slice(0, keys.length - MAX_WRONG))
+        delete w[k];
+    return { ...b, w };
+  });
+  return true;
 }
 
 /** Hisob o'chirilganda. */

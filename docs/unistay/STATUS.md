@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-21, 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe62`). 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi.
+Oxirgi yangilanish: 2026-12-21, 09 boshlandi: 09-2 (Arena server dvigateli) mahalliy sinovdan o‘tdi. Undan oldin 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe62`). 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi.
 
 ## Joriy holat
 
@@ -39,7 +39,7 @@ Oxirgi yangilanish: 2026-12-21, 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe
 | 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
 | 08 | Dars, imtihon va aloqa | **qisman** | Barcha qismlar (08-1 … 08-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-08/` (pastda, «08 — qismlar bo‘yicha»). 08-2, 08-3 va 08-4 standart yopiq. Kod jonli saytda (2026-12-21). RTDB o‘chiq ekan, u yerda kirish, imtihon, savol va «Davom etish» ishlamaydi. Firebase rejimida jonli bazada va haqiqiy telefonda tekshirilmagan |
-| 09 | Arena faqat ta’lim uchun | rejada | Qaror: bitta «Jonli test» + turlar (klassik, Jamoaviy poyga, Brendni top). Qolgan o‘yinlar yopiladi, natijalar saqlanadi |
+| 09 | Arena faqat ta’lim uchun | **qisman** | Boshlandi (2026-12-21). 09-2 — server dvigateli mahalliy sinovdan o‘tdi (demo va PostgreSQL). Interfeys, eski o‘yinlarni yopish va hisobot — keyingi qismlar (pastda, «09 — qismlar bo‘yicha») |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
 | 12 | Talabaning shaxsiy kabineti | qisman | Ball va progress bor; muddatlar va tavsiyalar yo‘q |
@@ -491,7 +491,70 @@ Egasining qarorlari (2026-12-20):
   - serverda yangi yozuv yo‘q (faqat qurilmada «chalg‘ituvchilarni yashirish» tanlovi);
   - ortga qaytarish — 08-5 commitini `git revert`.
 
+## 09 — qismlar bo‘yicha
+
+Egasining qarorlari (2026-12-21):
+
+- **Arena tuzilishi** (avvalgi qaror): bitta «Jonli test», ichida turlar — klassik, Jamoaviy poyga, Brendni top. Qolgan o‘yinlar yopiladi, natijalar saqlanadi.
+- **Vositalar:** «Vositalar qolsin». EduMetod’ning o‘yin bo‘lmagan vositalari, metodlari va saytlari alohida «Vositalar» bo‘limida qoladi, ball berilmaydi.
+- **Tezlik bali:** «Kichik tezlik bonusi». To‘g‘ri javob — 100 ball, tezlik bonusi ko‘pi bilan +20 (20 %), vaqtni server o‘lchaydi.
+- **Talaba xonasi:** talaba ochiq xona ocha oladi; natija faqat xonada, Arena bali va reytingga qo‘shilmaydi.
+- **Poyga bali:** promptdagi formula — to‘g‘ri javob berganlar / raund boshidagi a’zolar × 100; yakuniy natija — raundlar o‘rtachasi; tezlik ustunlik bermaydi; teng natijada o‘rin bo‘linadi.
+
+| Qism | Nima | Holat |
+|---|---|---|
+| 09-1 | Mavjud Arena kodi auditi va reja | **bajarildi** |
+| 09-2 | Server dvigateli: xona, kod, vaqt, ball, poyga, saqlash (xotira va PostgreSQL) | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq |
+| 09-3 | Eski o‘yinlarni yopish (menyu, qidiruv, havolalar, bosh sahifa, server), natijalarni saqlash | rejada |
+| 09-4 | Arena bosh sahifasi va xona interfeysi (asl va «Daftar» dizayni) | rejada |
+| 09-5 | O‘qituvchi hisoboti, Excel va PDF, «Xatolarim daftari» | qisman: server qismi 09-2 da |
+| 09-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | rejada |
+
+**09-1 tafsiloti (audit):**
+
+- Eski Arena: `components/games.tsx` — EduMetod katalogi va 7 ta o‘yin (poyga, biznes, brendni top, puzzle, eski jonli test, yozuv marafoni, krossvord), «Interaktiv o‘yinlar» (12 ta), kunlik jonli test (`/api/live`, `kahoot/*`), eski `arena.html` (iframe).
+- Eski poyga (`lib/server/race.ts`) — bitta umumiy o‘yin (`site/race/current`), parallel xona yo‘q.
+- Eski jonli xonalar (`components/edu/room.ts`) brauzerdan to‘g‘ridan-to‘g‘ri Firebase RTDB’ga yozadi, to‘g‘ri javob boshlovchining brauzerida turadi. 09 talabiga (server nazorati, Firebase’ga yangi bog‘liqlik yo‘q) mos emas, shuning uchun yangi dvigatel yozildi. Eski kod o‘chirilmadi.
+- Mustaqil rejimda `site/*` — bitta umumiy JSON yozuv (qator qulfi bilan). 40 kishi bir vaqtda javob yozsa navbat bo‘lardi, shuning uchun Arena’ga alohida jadvallar kerak.
+
+**09-2 tafsiloti (server dvigateli):**
+
+- Kod:
+  - `lib/arena/core.ts` — qoidalar (bal, jamoalar, o‘rinlar, taxallus);
+  - `lib/server/arena/engine.ts` — dvigatel;
+  - `lib/server/arena/store.ts` — umumiy interfeys va xotira / `site/arenaLive` ombori;
+  - `lib/server/arena/pg-store.ts` va `db/migrations/0005_arena.sql` — PostgreSQL;
+  - `app/api/arena/route.ts` — API.
+- Yoqish: administrator → «Dars bo‘limlari» → «Arena: Jonli test» (yopiq / sinov guruhlari / hamma). Mustaqil rejimda qo‘shimcha `UNISTAY_MODULES=+arena`. Darhol o‘chirish: «Yopiq» yoki `UNISTAY_MODULES=-arena`.
+- Xavfsizlik:
+  - Ball faqat serverda; mijoz yuborgan ball rad etiladi (qat’iy sxema).
+  - Javob foydalanuvchi + xona + savolga bog‘langan, ikkinchisi yozilmaydi (PostgreSQL’da birlamchi kalit).
+  - Vaqt serverda: qayta ulanganda taymer qaytadan boshlanmaydi.
+  - To‘g‘ri javob va izoh savol yopilmaguncha yuborilmaydi.
+  - Kod vaqtinchalik (6 raqam), xona tugagach bo‘shaydi. 8 ta noto‘g‘ri urinishdan keyin 5 daqiqa kutish.
+  - Yopiq xonaga faqat tanlangan guruh kiradi. Xonani faqat egasi boshqaradi (administrator ko‘radi va bekor qiladi).
+  - Yakunlash ikki marta bosilsa ham ball bir marta yoziladi.
+  - Audit: ochish, boshlash, yakunlash, bekor qilish, boshqa guruh rad etilgani, kod urinishlari cheklovi.
+  - PostgreSQL’da ilova roli berilgan ballni va javobni o‘zgartira olmaydi.
+- Maxfiylik: ro‘yxatlarda va katta ekranda faqat taxallus («Madina E.» yoki o‘zi yozgan, telefon raqami qabul qilinmaydi). Shaxsiy natija faqat o‘ziga, to‘liq hisobot — xona egasi va administratorga.
+- Tejamkorlik: mijoz versiya raqamini yuboradi, o‘zgarmagan bo‘lsa javob qisqa. Sozlama 5 soniya, ishtirokchi va javoblar bir server nusxasida 1 soniya keshlanadi. Faollik belgisi 15 soniyada bir marta yoziladi.
+- Arena bali alohida (`arena_points`), XP va rasmiy bahoga qo‘shilmaydi. Mavzu testidan olingan savoldagi xato «Xatolarim daftari»ga yoziladi (bo‘lim ochiq bo‘lsa).
+- Sinovlar (sun’iy ma’lumot):
+  - `tests/arena.test.ts` — 11 ta: 40 ishtirokchi, ikki parallel xona, takroriy javob, ikki qurilma, boshqa guruh, kod taxmini, muddati o‘tgan kod, uzilib qaytish, poyga formulasi va bo‘sh jamoa, talaba xonasi, yopiq holat.
+  - `tests/arena-postgres.test.ts` — PostgreSQL: modul yoqilmaguncha yopiq; 40 kishi bir vaqtda — 42 ta qo‘shilish so‘rovi 50 ms, 80 ta javob (har kim ikki qurilmadan) 111 ms (bitta jarayon, mahalliy baza). Har kishidan 1 ta javob yozildi; ikki marta yakunlashda ball bir marta; qayta ishga tushgach holat saqlandi; ilova roli ballni o‘zgartira olmadi.
+  - Bu raqamlar mahalliy kompyuterdagi o‘lchov, kafolatlangan sig‘im emas.
+- Ma’lum cheklovlar:
+  - Kod urinishlari cheklovi bitta server jarayoni xotirasida (UZCLOUD’dagi bitta jarayon uchun yetarli, bir nechta nusxada umumiy emas).
+  - «Brendni top» belgilari ochiq `brands.json` faylida bor: belgini fayl bilan solishtirib javobni topish nazariy jihatdan mumkin.
+
 ## Jurnal
+
+### 2026-12-21 — 09-1 va 09-2. Arena auditi va server dvigateli
+
+- Egasining 4 ta qarori olindi (yuqorida, «09 — qismlar bo‘yicha»).
+- Server dvigateli yozildi va sinovdan o‘tdi: `tests/arena.test.ts` (11 ta), `tests/arena-postgres.test.ts` (1 ta).
+- Migratsiya ro‘yxati sinovlari yangilandi (`[1, 2, 3, 4, 5]`).
+- Arena standart yopiq. Interfeys hali yo‘q, eski o‘yinlar hali yopilmagan. Saytga chiqarilmagan.
 
 ### 2026-12-21 — 08 jonli saytga chiqarildi
 

@@ -122,9 +122,9 @@ describe.skipIf(!APP_URL || !OWNER_URL)('mustaqil rejim: PostgreSQL', () => {
 
   it('bo‘sh bazaga migratsiya qo‘llanadi, ikkinchi marta — o‘zgarishsiz', async () => {
     await owner(async (c) => {
-      expect(await migrate(c)).toEqual([1, 2, 3, 4]);
+      expect(await migrate(c)).toEqual([1, 2, 3, 4, 5]);
       expect(await migrate(c)).toEqual([]);
-      expect(await migrationStatus(c)).toMatchObject({ applied: [1, 2, 3, 4], pending: [] });
+      expect(await migrationStatus(c)).toMatchObject({ applied: [1, 2, 3, 4, 5], pending: [] });
     });
     expect(await health()).toMatchObject({ status: 'ok', db: 'ok', migrations: 'ok' });
   });

@@ -12,6 +12,7 @@ import type { LearnConfig, LearnPart, PartConfig } from '../learn';
      ask      — «Savol berish» (dars ichidan o'qituvchiga savol, lib/server/lesson-questions.ts)
      resume   — «Davom etish» (oxirgi kurs, mavzu va slayd serverda, lib/server/resume.ts)
      mistakes — «Xatolarim daftari» (mavzu testidagi xatolar bo'yicha kunlik mashq)
+     arena    — 09: Arena «Jonli test» (lib/server/arena/engine.ts)
    Har biri {mode, groups}: off (hammaga yopiq, standart) | pilot (faqat tanlangan guruhlar) | all (hamma).
    Darhol ortga qaytarish: mode=off yoki UNISTAY_MODULES=-lesson-questions / -lesson-resume / -mistakes.
    Mustaqil (PostgreSQL) rejimda modul lib/unistay/modules.ts da yoqilmagan bo'lsa (UNISTAY_MODULES=+lesson-questions)
@@ -21,6 +22,7 @@ export const LEARN_PARTS: Record<LearnPart, string> = {
   ask: 'lesson-questions',
   resume: 'lesson-resume',
   mistakes: 'mistakes',
+  arena: 'arena',
 };
 
 const isStaff = (a: Pick<Actor, 'role'>) => a.role === 'admin' || a.role === 'teacher';
@@ -48,6 +50,7 @@ export async function learnConfig(): Promise<LearnConfig> {
     ask: partOf(raw?.ask),
     resume: partOf(raw?.resume),
     mistakes: partOf(raw?.mistakes),
+    arena: partOf(raw?.arena),
     at: Number(raw?.at) || 0,
     by: typeof raw?.by === 'string' ? raw.by : '',
   };
@@ -64,7 +67,7 @@ export function partOpenFor(cfg: LearnConfig, p: LearnPart, a: Pick<Actor, 'role
 
 const configInput = z
   .object({
-    part: z.enum(['ask', 'resume', 'mistakes']),
+    part: z.enum(['ask', 'resume', 'mistakes', 'arena']),
     mode: z.enum(['off', 'pilot', 'all']),
     groups: z.array(z.string().max(60)).max(30).default([]),
   })

@@ -1,7 +1,7 @@
 /* 📚 08: dars ichidagi yangi bo'limlar — brauzer va server uchun umumiy turlar (server: lib/server/learn-config.ts). */
 import type { AskFeed } from './lesson-questions';
 
-export type LearnPart = 'ask' | 'resume' | 'mistakes';
+export type LearnPart = 'ask' | 'resume' | 'mistakes' | 'arena';
 export type LearnMode = 'off' | 'pilot' | 'all';
 export type PartConfig = { mode: LearnMode; groups: string[] };
 export type LearnConfig = Record<LearnPart, PartConfig> & { at: number; by: string };
@@ -78,5 +78,10 @@ export const LEARN_PART_INFO: Record<LearnPart, { title: string; about: string }
     title: 'Xatolarim daftari',
     about:
       'Mavzu testida xato qilingan savollar saqlanadi; ertasiga «Bugun» sahifasida 5 daqiqalik mashq taklif qilinadi (o‘sha mavzuning boshqa savollari, imtihon savollari ishlatilmaydi).',
+  },
+  arena: {
+    title: 'Arena: Jonli test',
+    about:
+      '09: yangi Arena — Jonli test (klassik, Jamoaviy poyga, Brendni top). Xona kodi va QR, vaqt va ball serverda. O‘qituvchi xonasi Arena bali beradi, talaba xonasi — ballsiz. Arena bali rasmiy bahoga qo‘shilmaydi. Eski o‘yinlar alohida yopilgan.',
   },
 };

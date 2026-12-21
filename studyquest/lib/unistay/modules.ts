@@ -270,7 +270,7 @@ export const MODULES: UnistayModule[] = [
     standalone: 'off',
     source: 'postgres',
     prompt: '09',
-    api: ['/api/race', '/api/live', '/api/rt-token'],
+    api: ['/api/arena', '/api/race', '/api/live', '/api/rt-token'],
     pages: ['/poyga', '/arena.html'],
     views: ['liveAdmin'],
     actions: ['liveAdmin'],
