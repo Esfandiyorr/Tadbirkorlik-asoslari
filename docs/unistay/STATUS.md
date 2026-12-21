@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-21, 08 davom etmoqda: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari») va 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) mahalliy sinovdan o‘tdi, saytga chiqarilmagan.
+Oxirgi yangilanish: 2026-12-21, 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi. Saytga chiqarilmagan.
 
 ## Joriy holat
 
@@ -38,7 +38,7 @@ Oxirgi yangilanish: 2026-12-21, 08 davom etmoqda: 08-1 (yakuniy test — bepul, 
 | 05 | Eski akkauntlar va ballarni birlashtirish | **qisman** | Sun’iy eksportda qabul sinovi mahalliy o‘tdi (pastda). Haqiqiy eksport yo‘q (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan |
 | 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
-| 08 | Dars, imtihon va aloqa | **qisman** | 08-1 (yakuniy test bepul va server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari») va 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) mahalliy sinovdan o‘tdi; 08-2, 08-3 va 08-4 standart yopiq. Qolgan qismlar — pastda, «08 — qismlar bo‘yicha». Saytga chiqarilmagan |
+| 08 | Dars, imtihon va aloqa | **qisman** | Barcha qismlar (08-1 … 08-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-08/` (pastda, «08 — qismlar bo‘yicha»). 08-2, 08-3 va 08-4 standart yopiq. Firebase rejimida jonli bazada va haqiqiy telefonda tekshirilmagan. Saytga chiqarilmagan |
 | 09 | Arena faqat ta’lim uchun | rejada | Qaror: bitta «Jonli test» + turlar (klassik, Jamoaviy poyga, Brendni top). Qolgan o‘yinlar yopiladi, natijalar saqlanadi |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
@@ -304,7 +304,7 @@ Egasining qarorlari (2026-12-20):
 | 08-3 | «Davom etish» va oxirgi joy | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
 | 08-4 | Xatolarim daftari | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq — administrator ochadi |
 | 08-5 | Kurs va mavzu sahifasi, ko‘ruvchi, muqovalar | **sinovdan o‘tdi** (mahalliy, demo). Alohida modul emas — mavjud kurs va dars sahifasining qismi |
-| 08-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | rejada |
+| 08-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). §9 ro‘yxati — pastda, «08-6 tafsiloti» |
 
 **08-1 tafsiloti:**
 
@@ -411,6 +411,24 @@ Egasining qarorlari (2026-12-20):
   - «Restoran» kursi testlari qo‘shilmagan;
   - menyuda alohida havola yo‘q: «Bugun» kartasi yoki `#mashq` orqali.
 
+**08-6 tafsiloti — qabul sinovi (08-prompt, 9-bo‘lim):**
+
+| Talab | Qayerda tekshiriladi |
+|---|---|
+| Oddiy va Premium foydalanuvchi | `acceptance-08.test.ts`: Premiumsiz talaba savol beradi, «Davom etish» va yakuniy imtihon ishlaydi; «Daftar» dizayni serverda rad etiladi (403), Premiumda ochiladi. Brauzerda: `exam.spec.ts` (bepul tayyorgarlik, Premium to‘lovi), `skins.spec.ts` |
+| Talaba va mustaqil foydalanuvchi | `acceptance-08.test.ts`: guruhsiz foydalanuvchi kursga ruxsatsiz savol bera olmaydi (403), imtihon bepul; ruxsat berilgach savol administratorlarga boradi, joy eslab qolinadi. `mistakes.test.ts` (kursga kirmagan mustaqil o‘quvchiga mashq yo‘q), `course-access.spec.ts` (kursga kirish so‘rovi) |
+| O‘qituvchi | `course-page.spec.ts` (shaxsiy kartasiz kurs sahifasi), `lesson-questions.spec.ts` (biriktirilmagan o‘qituvchi yozishmani ko‘rmaydi), `lesson-questions.test.ts` (yo‘naltirish: guruh o‘qituvchisi → kurs muallifi → administratorlar) |
+| Telefon va kompyuter | `course-page.spec.ts` (390 px), `resume.spec.ts`, `mobile-layout.spec.ts`; ekran rasmlari ikkalasida |
+| Ikkala dizayn | `course-page.spec.ts`, `resume.spec.ts`, `lesson-questions.spec.ts`, `mistakes.spec.ts` — asl va «Daftar» |
+| Ikki xil kurs | `course-page.spec.ts` va `course-page.test.ts` (asosiy fan va pullik restoran kursi), `resume.test.ts` |
+| Internet uzilishi | `lesson-questions.spec.ts` (savol qurilmada qoladi, bir marta yuboriladi), `course-page.spec.ts` (xabar yuborilmaydi, ogohlantirish), `mistakes.spec.ts` (xato keyinroq yuboriladi). Yakuniy imtihon javoblari serverda ham saqlanadi — `exam.spec.ts` (qurilma xotirasi tozalansa ham qaytadi) |
+| PDF ochilmasligi | `course-page.spec.ts`: PDF va taqdimot fayli xatosi — sahifa ishlayveradi, «Qayta urinish», «Muammo haqida xabar berish» |
+| Takroriy imtihon natijasi | `exam.test.ts` va `exam-postgres.test.ts` (ikki varaqdan bir vaqtda — bitta natija), `acceptance-08.test.ts` (mustaqil foydalanuvchi), brauzerda `exam.spec.ts`: o‘sha topshirish qayta yuborilsa — o‘sha natija, o‘sha sertifikat, natijalar soni o‘zgarmaydi |
+| Boshqa foydalanuvchining yozishmasi | `lesson-questions.test.ts` va `lesson-questions-postgres.test.ts` (boshqa talaba va biriktirilmagan o‘qituvchiga 404, soxta kalit bilan ham), `lesson-questions.spec.ts` (brauzerda o‘qituvchi), `support.test.ts` |
+
+- Topilgan va tuzatilgan: asl dizaynda kurs sahifasidagi «Davom etish» tugmasi binafsha fonda to‘q matn bilan chiqardi (umumiy `a { color: inherit }` qoidasi). Endi oq; `course-page.spec.ts` buni tekshiradi.
+- Ekran rasmlari: `docs/unistay/screenshots-08/` — 16 ta (kompyuter 1366×900, telefon 390 px ×2, ikkala dizayn). Demo o‘qituvchi ismi rasmlarda «O‘qituvchi» deb yashirilgan.
+
 **08-5 tafsiloti — kurs va mavzu sahifasi, dars oynasi, muqovalar:**
 
 - Kurs sahifasi («Mavzular»), yangi «Kurs holati» bloki. Ma’lumoti yo‘q band chiqmaydi.
@@ -474,6 +492,24 @@ Egasining qarorlari (2026-12-20):
   - ortga qaytarish — 08-5 commitini `git revert`.
 
 ## Jurnal
+
+### 2026-12-21 — 08-6. Qabul sinovi, ekran rasmlari, yakuniy hisobot
+
+- Yangi: `tests/acceptance-08.test.ts` — 2/2 (oddiy va Premium; mustaqil foydalanuvchi).
+- O‘zgargan:
+  - `tests/browser/exam.spec.ts` — o‘sha yakuniy topshirish qayta yuborilsa natija va sertifikat bitta;
+  - `tests/browser/course-page.spec.ts` — «Davom etish» tugmasi matni oq;
+  - `app/learning-ux.css` — o‘sha tugma rangi.
+- Sinovlar:
+  - hamma unit sinovlar (PostgreSQL bilan): 89 fayl, 511 o‘tdi, 11 tasi emulyator talab qiladi;
+  - tur tekshiruvi (`tsc`) — xatosiz;
+  - to‘liq brauzer to‘plami yangi ishga tushirilgan demo serverda: 42 fayl, 172 ta sinov: 169 o‘tdi, 3 tasi Firebase emulyatorini talab qiladi (o‘tkazib yuborildi), xato yo‘q (17,3 daqiqa).
+- Ekran rasmlari: `docs/unistay/screenshots-08/` (16 ta).
+- Tekshirilmagan:
+  - Firebase (RTDB) rejimida jonli bazada — baza o‘chiq;
+  - haqiqiy telefon va Safari;
+  - mustaqil foydalanuvchi brauzerda haqiqiy hisob bilan (demo rejimida faqat 3 ta hisob bor; server qoidalari unit sinovda).
+- Saytga chiqarilmadi.
 
 ### 2026-12-21 — 08-5. Kurs va mavzu sahifasi, dars oynasi, muqovalar
 
@@ -915,6 +951,6 @@ Egasining qarorlari (2026-12-20):
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- 08 davom etmoqda (08-6: to‘liq sinov, ekran rasmlari, yakuniy hisobot). 09 va 10 — faqat egasining buyrug‘i bilan.
+- 08 mahalliy yakunlandi. Saytga chiqarish — faqat egasining «saytga chiqar» buyrug‘i bilan. 09 va 10 — faqat egasining buyrug‘i bilan.
 - Egasi tayyorlashi kerak: restoran kursining 12 ta «Daftar» muqovasi (`RASMLAR.md`, 8-bo‘lim).
 - Egasining qarori: «Savol berish», «Davom etish» va «Xatolarim daftari»ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin mumkin.

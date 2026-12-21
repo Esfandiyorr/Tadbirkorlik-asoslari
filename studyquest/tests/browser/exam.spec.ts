@@ -154,12 +154,29 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
   for (const q of await final.locator('fieldset').all())
     await q.getByRole('button', { name: /Ha, to‘g‘ri/ }).click();
   await expect(final.locator('.ex-run-head')).toContainText('9/9');
+  const finishing = student.waitForRequest(
+    (r) =>
+      r.url().endsWith('/api/exam') &&
+      r.method() === 'POST' &&
+      (r.postData() || '').includes('"finish"'),
+  );
   await final.getByRole('button', { name: /Topshirish/ }).click();
   const done = student.locator('.ex-done');
   await expect(done).toContainText('9/9 · 100 %');
   await expect(done).toContainText('sertifikat oldingiz');
+  // 08: o'sha topshirish qayta yuborilsa (javob kelmay qolib yana bosilgan) — natija va sertifikat bitta
+  const runsNow = async () =>
+    ((await (await student.request.get('/api/exam')).json()) as { runs: unknown[] }).runs.length;
+  const before = await runsNow();
+  const resent = await student.request.post('/api/exam', {
+    data: (await finishing).postDataJSON(),
+  });
+  expect(resent.ok()).toBe(true);
+  const repeat = (await resent.json()) as { again?: boolean; cert?: string; score: number };
+  expect(repeat).toMatchObject({ again: true, score: 9, passed: true });
+  expect(await runsNow()).toBe(before);
   await done.getByRole('button', { name: /Sertifikatni ko‘rish/ }).click();
-  await expect.poll(() => new URL(student.url()).hash).toMatch(/^#sertifikat\/TA-/);
+  await expect.poll(() => new URL(student.url()).hash).toBe('#sertifikat/' + repeat.cert);
   const cert = student.locator('.cert');
   await expect(cert).toContainText('SERTIFIKAT');
   await expect(cert).toContainText(

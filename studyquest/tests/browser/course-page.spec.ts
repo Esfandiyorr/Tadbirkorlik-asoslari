@@ -94,6 +94,8 @@ test('course page: overview, mastery is the topic test, collapsible sections ope
   await expect(current).toBeVisible();
   const href = (await current.getByRole('link').getAttribute('href'))!;
   expect(href).toMatch(/^#lesson\/m\d+\/\d+$/);
+  // tugma matni binafsha fonda oq (umumiy `a { color: inherit }` bosib ketmasin)
+  await expect(current.getByRole('link')).toHaveCSS('color', 'rgb(255, 255, 255)');
   await current.getByRole('link').click();
   await expect(page.locator('.reader-counter')).toHaveText(
     new RegExp('^' + href.split('/').pop() + ' / \\d+$'),

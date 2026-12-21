@@ -552,6 +552,10 @@
   justify-self: start;
   margin-top: 4px;
 }
+/* «Davom etish» tugmasi havola (a) — umumiy `a { color: inherit }` qatlamsiz qoida text-white dan ustun */
+.co-card > div > a {
+  color: #fff;
+}
 .co-link {
   font-size: 13px;
   font-weight: 700;
