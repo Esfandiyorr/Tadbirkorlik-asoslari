@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-21, 09 mahalliy yakunlandi: Arena «Jonli test» (klassik, Jamoaviy poyga, Brendni top), eski o‘yinlar yopildi (natijalar saqlangan), o‘qituvchi hisoboti; unit, PostgreSQL va to‘liq brauzer sinovlari o‘tdi, ekran rasmlari `screenshots-09/`. Saytga chiqarilmagan. Undan oldin 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe62`). 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi.
+Oxirgi yangilanish: 2026-12-21, 09 jonli saytga chiqarildi (`7b4fe62` → `2f8bd44`). 09 mahalliy yakunlandi: Arena «Jonli test» (klassik, Jamoaviy poyga, Brendni top), eski o‘yinlar yopildi (natijalar saqlangan), o‘qituvchi hisoboti; unit, PostgreSQL va to‘liq brauzer sinovlari o‘tdi, ekran rasmlari `screenshots-09/`. Undan oldin 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe62`). 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi.
 
 ## Joriy holat
 
@@ -39,7 +39,7 @@ Oxirgi yangilanish: 2026-12-21, 09 mahalliy yakunlandi: Arena «Jonli test» (kl
 | 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
 | 08 | Dars, imtihon va aloqa | **qisman** | Barcha qismlar (08-1 … 08-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-08/` (pastda, «08 — qismlar bo‘yicha»). 08-2, 08-3 va 08-4 standart yopiq. Kod jonli saytda (2026-12-21). RTDB o‘chiq ekan, u yerda kirish, imtihon, savol va «Davom etish» ishlamaydi. Firebase rejimida jonli bazada va haqiqiy telefonda tekshirilmagan |
-| 09 | Arena faqat ta’lim uchun | **qisman** | Barcha qismlar (09-1 … 09-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-09/` (pastda, «09 — qismlar bo‘yicha»). Arena standart yopiq — administrator yoqadi. Eski o‘yinlar yopildi, natijalari saqlangan. Saytga chiqarilmagan; jonli bazada, haqiqiy sinfda va haqiqiy telefonlarda sinalmagan |
+| 09 | Arena faqat ta’lim uchun | **qisman** | Barcha qismlar (09-1 … 09-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-09/` (pastda, «09 — qismlar bo‘yicha»). Arena standart yopiq — administrator yoqadi. Eski o‘yinlar yopildi, natijalari saqlangan. Kod jonli saytda (2026-12-21): u yerda kunlik jonli test va poyga to‘xtadi. RTDB o‘chiq, shuning uchun Arena jonli saytda ochilsa ham ishlamaydi; jonli bazada, haqiqiy sinfda va haqiqiy telefonlarda sinalmagan |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
 | 12 | Talabaning shaxsiy kabineti | qisman | Ball va progress bor; muddatlar va tavsiyalar yo‘q |
@@ -508,7 +508,7 @@ Egasining qarorlari (2026-12-21):
 | 09-3 | Eski o‘yinlarni yopish (menyu, qidiruv, havolalar, bosh sahifa, server), natijalarni saqlash | **sinovdan o‘tdi** (mahalliy: unit va brauzer). Ortga qaytarish — `NEXT_PUBLIC_ARENA_OLD_GAMES=open` |
 | 09-4 | Arena bosh sahifasi va xona interfeysi (asl va «Daftar» dizayni) | **sinovdan o‘tdi** (mahalliy brauzer: kompyuter va telefon, asl va «Daftar»). Standart yopiq |
 | 09-5 | O‘qituvchi hisoboti, Excel va PDF, «Xatolarim daftari» | **sinovdan o‘tdi** (mahalliy: hisobot, CSV, talabaga 403). PDF — brauzerning chop etish oynasi orqali, avtomatik sinovda tekshirilmagan |
-| 09-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | **bajarildi** (mahalliy). Saytga chiqarilmagan |
+| 09-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | **bajarildi** (mahalliy). Jonli saytda (2026-12-21) |
 
 **09-1 tafsiloti (audit):**
 
@@ -636,6 +636,27 @@ Egasining qarorlari (2026-12-21):
   - kod: `git revert` — `dc84931`, `6295823`, `52c9d8f`, `ffbabff` (tarix o‘chirilmaydi). Migratsiya 0005 faqat yangi jadvallar qo‘shadi, eski ma’lumotga tegmaydi.
 
 ## Jurnal
+
+### 2026-12-21 — 09 jonli saytga chiqarildi
+
+- Egasining «saytga chiqar» buyrug‘i bilan.
+- Chiqarishdan oldin:
+  - jonli tarmoqda yangi o‘zgarish yo‘q edi (`7b4fe62` ishchi tarmoq ichida), ziddiyat yo‘q;
+  - ishlab chiqarish yig‘ilmasi (`npm run build`, demo rejimisiz) xatosiz;
+  - demo rejim brauzer to‘plami yangi ishga tushirilgan serverda: 179 tadan 151 o‘tdi, 0 yiqildi, 28 tasi o‘tkazib yuborildi (3 tasi emulyator, 25 tasi faqat ortga qaytarish rejimidagi eski o‘yin sinovlari).
+- Yuborildi: `7b4fe62` → `2934b2f`, keyin tuzatish bilan `2f8bd44` (force-push’siz).
+- `2934b2f` da CI «verify» yiqildi: `tests/arena.test.ts` da 7 ta sinov «Kod topilmadi». Sabab: sinovlar qat’iy vaqtdan (bugun 09:00 UTC) foydalanadi, xona kodi esa server soati bilan tekshirilardi (kod 3 soat amal qiladi, CI 12:06 da ishladi). Jonli saytda ikkalasi bir xil vaqt, ishlashga ta’sir yo‘q edi. Tuzatish (`2f8bd44`): kod muddati dvigatel vaqti bilan tekshiriladi (xotira va PostgreSQL omborida). Mahalliy kompyuterda tuzatishsiz xato takrorlandi (7 ta yiqildi). Tuzatish bilan unit sinovlar (PostgreSQL bilan) — 528 o‘tdi, 11 tasi emulyator talab qiladi; brauzer to‘plami yangi serverda — 151 o‘tdi, 0 yiqildi.
+- Vercel:
+  - `2934b2f`: yangi production deployment push’dan keyin yaratildi (12:05:19 UTC, push 12:05:12), 12:07:18 da tayyor;
+  - `2f8bd44`: yangi production deployment push’dan keyin yaratildi (12:31:35 UTC, push 12:31:30), 12:32:45 da tayyor.
+- Jonli sayt tekshiruvi (`2f8bd44`):
+  - bosh sahifa telefon va kompyuterda ochiladi, JS xatosi yo‘q, yonga surilish yo‘q; menyuda «Arena», Arena uslublari yetkazilgan;
+  - `/poyga` → `/#arena/yopiq/poyga`, `/arena.html` va `/legacy/arena.html` → `/#arena/yopiq/eski` (307), sahifada «Kunlik poyga yopildi» xabari;
+  - `POST /api/race` va `POST /api/live` → `410 GAME_CLOSED`; `/api/arena` kirishsiz `401`; `/api/status` → `{"db":"down"}` (RTDB o‘chiq, avvalgidek).
+- CI (`2f8bd44`):
+  - ishchi tarmoqda — hammasi yashil, «verify» ham;
+  - jonli tarmoqda — «deploy», «build», «standalone» va «sinovlar» yashil; «verify»: 179 tadan 150 o‘tdi, 28 tasi o‘tkazib yuborildi, 1 tasi yiqildi — `exam.spec.ts` Premium sinovi, administrator chek oynasini ochadigan qadam (rasm chiqmadi). Bu sinov 07 dan beri beqaror deb qayd etilgan; aynan shu commit ishchi tarmoqdagi CI’da o‘tdi. Arena’ga aloqasi yo‘q.
+- Jonli saytda kunlik jonli test va kunlik poyga to‘xtadi. Arena standart yopiq.
 
 ### 2026-12-21 — 09-3 … 09-6. Eski o‘yinlar yopildi, Arena sahifalari, hisobot, sinovlar
 
@@ -1142,7 +1163,8 @@ Egasining qarorlari (2026-12-21):
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- 08 jonli saytda (2026-12-21). 09 mahalliy tayyor, saytga chiqarilmagan — faqat egasining «saytga chiqar» buyrug‘i bilan. 10 — faqat egasining buyrug‘i bilan.
+- 08 va 09 jonli saytda (2026-12-21). Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan. 10 — faqat egasining buyrug‘i bilan.
+- Navbatda (alohida qadam): beqaror `exam.spec.ts` Premium sinovi (administrator chek oynasida rasm chiqmaydi) — CI’da vaqti-vaqti bilan yiqiladi, mahalliy to‘plamda o‘tadi.
 - Egasining qarori: Arena’ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin (yoki UZCLOUD’da) mumkin.
 - Egasi tayyorlashi kerak: restoran kursining 12 ta «Daftar» muqovasi (`RASMLAR.md`, 8-bo‘lim).
 - Egasining qarori: «Savol berish», «Davom etish» va «Xatolarim daftari»ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin mumkin.
