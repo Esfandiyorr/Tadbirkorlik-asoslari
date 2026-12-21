@@ -93,7 +93,7 @@ test('the home banner shows the date, the name and the reminders the administrat
   // bitta «Kurslar» kartasi (ikkinchisi — takror edi); guruh chati olib tashlangan
   await expect(page.locator('.home-sections .quick-link')).toHaveText([
     /Kurslar/,
-    /O‘yinlar/,
+    /Arena/,
     /Kitoblar/,
   ]);
 
@@ -175,7 +175,7 @@ test('the home banner shows the date, the name and the reminders the administrat
   }
 });
 
-/* 📱 Telefonda (va ilovada) asosiylari: pastki menyu — Asosiy, Kurslar, Kutubxona, Xizmatlar/O'yinlar, Profil;
+/* 📱 Telefonda (va ilovada) asosiylari: pastki menyu — Asosiy, Kurslar, Kutubxona, Xizmatlar/Arena, Profil;
    bosh sahifada faqat Kurslar (va Pullik xizmatlar) kartalari; statistika va o'ng ustun yo'q. */
 test('on a phone the app shows the essentials: topics, courses and paid services', async ({
   page,
@@ -184,8 +184,8 @@ test('on a phone the app shows the essentials: topics, courses and paid services
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
   await page.goto('/#home');
   const nav = page.locator('.bottom-nav a');
-  // pullik xizmatlar yopiq (demo) — o'rnida O'yinlar
-  await expect(nav).toHaveText(['Asosiy', 'Kurslar', 'Kutubxona', 'O‘yinlar', 'Profil']);
+  // pullik xizmatlar yopiq (demo) — o'rnida Arena (09: «O'yinlar» Arena bo'ldi)
+  await expect(nav).toHaveText(['Asosiy', 'Kurslar', 'Kutubxona', 'Arena', 'Profil']);
   await expect(page.locator('.home-sections .quick-link:visible')).toHaveText([
     /Kurslar.*15 ta mavzu/,
   ]);

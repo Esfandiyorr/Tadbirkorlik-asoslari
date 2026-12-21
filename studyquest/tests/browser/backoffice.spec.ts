@@ -12,6 +12,8 @@ const tashkent = (ms: number) => {
 };
 const live = (page: Page, input: unknown) =>
   page.request.post('/api/platform', { data: { action: 'liveAdmin', input } });
+/** 09: kunlik jonli test yopilgan; uning boshqaruvi faqat ortga qaytarish bayrog'i bilan sinaladi. */
+const OLD_GAMES = process.env.NEXT_PUBLIC_ARENA_OLD_GAMES === 'open';
 
 test.afterEach(async ({ page }) => {
   // Demo xotirasini tozalash — keyingi sinovlarda jonli test oynasi chiqmasin.
@@ -85,6 +87,7 @@ test('the site manager opens with clear cards and leads to every admin task', as
 test('the administrator fills the question bank, schedules daily games and creates a game', async ({
   page,
 }) => {
+  test.skip(!OLD_GAMES, 'Kunlik jonli test 09-bosqichda yopilgan');
   // E'lonlar oynasi javobi brauzerda 20 soniya keshlanadi — sinovda har safar yangisi olinsin.
   await page.route('**/api/platform?view=news', (route) => route.continue());
   await as(page, 'demo-admin');
@@ -187,6 +190,7 @@ test('the administrator fills the question bank, schedules daily games and creat
 test('the administrator adds the ready 15-question pack for topic 9 in one click', async ({
   page,
 }) => {
+  test.skip(!OLD_GAMES, 'Kunlik jonli test 09-bosqichda yopilgan');
   await as(page, 'demo-admin');
   await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Jonli test' }).click();
@@ -215,6 +219,28 @@ test('the administrator adds the ready 15-question pack for topic 9 in one click
     tp: string;
   }[];
   expect(after.filter((x) => x.tp === 'm11')).toHaveLength(10);
+});
+
+test('while the daily live quiz is closed the administrator sees a notice and past results only', async ({
+  page,
+}) => {
+  test.skip(OLD_GAMES, 'Eski o‘yinlar qayta ochilgan');
+  await as(page, 'demo-admin');
+  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.locator('.bo-card-btn').filter({ hasText: 'Jonli test' }).click();
+  await expect(page.locator('.bo-live .bo-warn')).toContainText('yopilgan');
+  await expect(page.locator('.bo-live .bo-warn')).toContainText('Eski natijalar saqlangan');
+  await expect(page.getByRole('tab', { name: /Savollar banki/ })).toHaveCount(0);
+  // server ham yangi o'yin tuzmaydi
+  const r = await live(page, {
+    op: 'settings',
+    on: true,
+    time: '20:00',
+    nq: 10,
+    qsec: 15,
+    off: [],
+  });
+  expect(r.status()).toBe(410);
 });
 
 test('the administrator edits a topic test and the presentation uses the new questions', async ({

@@ -135,7 +135,7 @@ function DaftarEntry() {
   return <DaftarHome lessons={sortedLessons(data!)} open={open} />;
 }
 
-/** Bosh sahifadagi bo'lim kartalari: Kurslar, O'yinlar, Kitoblar, Pullik xizmatlar — nomi, bitta ikonka va
+/** Bosh sahifadagi bo'lim kartalari: Kurslar, Arena, Kitoblar, Pullik xizmatlar — nomi, bitta ikonka va
     amal. Administrator «Sayt rasmlari»da ikonka o'rniga rasm qo'yishi mumkin (SiteVisual). */
 function QuickLinks() {
   const { lang, data } = useApp();
@@ -400,7 +400,7 @@ function LearnerHome() {
                       <BookOpen size={16} /> {t(lang, 'courses')}
                     </Button>
                     <Button variant="outline" onClick={() => navigate('arena')}>
-                      <Gamepad2 size={16} /> {tr(lang, 'O‘yinlar', 'Games', 'Игры')}
+                      <Gamepad2 size={16} /> {tr(lang, 'Arena', 'Arena', 'Арена')}
                     </Button>
                   </div>
                 </div>
