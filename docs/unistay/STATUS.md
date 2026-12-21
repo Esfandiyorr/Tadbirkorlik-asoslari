@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-21, 09 davom etmoqda: 09-2 (Arena server dvigateli) mahalliy sinovdan o‘tdi; 09-3/09-4/09-5 kodi yozildi, brauzer sinovi hali o‘tkazilmagan. Undan oldin 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe62`). 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi.
+Oxirgi yangilanish: 2026-12-21, 09 mahalliy yakunlandi: Arena «Jonli test» (klassik, Jamoaviy poyga, Brendni top), eski o‘yinlar yopildi (natijalar saqlangan), o‘qituvchi hisoboti; unit, PostgreSQL va to‘liq brauzer sinovlari o‘tdi, ekran rasmlari `screenshots-09/`. Saytga chiqarilmagan. Undan oldin 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe62`). 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi.
 
 ## Joriy holat
 
@@ -39,7 +39,7 @@ Oxirgi yangilanish: 2026-12-21, 09 davom etmoqda: 09-2 (Arena server dvigateli) 
 | 06 | Shaxsiy bosh sahifa va Premium dizaynlar kutubxonasi | **qisman** | «Daftar» dizayni mahalliy sinovdan o‘tdi (pastda), kod jonli saytda, modul yopiq. Talaba o‘z rasmini kutubxonadan tanlab qo‘yishi 07 da qo‘shildi (saytga chiqarilmagan). `tender-dijkstra` dizayni ishlatilmadi |
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
 | 08 | Dars, imtihon va aloqa | **qisman** | Barcha qismlar (08-1 … 08-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-08/` (pastda, «08 — qismlar bo‘yicha»). 08-2, 08-3 va 08-4 standart yopiq. Kod jonli saytda (2026-12-21). RTDB o‘chiq ekan, u yerda kirish, imtihon, savol va «Davom etish» ishlamaydi. Firebase rejimida jonli bazada va haqiqiy telefonda tekshirilmagan |
-| 09 | Arena faqat ta’lim uchun | **qisman** | Boshlandi (2026-12-21). 09-2 — server dvigateli mahalliy sinovdan o‘tdi (demo va PostgreSQL). Interfeys, eski o‘yinlarni yopish va hisobot — keyingi qismlar (pastda, «09 — qismlar bo‘yicha») |
+| 09 | Arena faqat ta’lim uchun | **qisman** | Barcha qismlar (09-1 … 09-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-09/` (pastda, «09 — qismlar bo‘yicha»). Arena standart yopiq — administrator yoqadi. Eski o‘yinlar yopildi, natijalari saqlangan. Saytga chiqarilmagan; jonli bazada, haqiqiy sinfda va haqiqiy telefonlarda sinalmagan |
 | 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
 | 12 | Talabaning shaxsiy kabineti | qisman | Ball va progress bor; muddatlar va tavsiyalar yo‘q |
@@ -505,10 +505,10 @@ Egasining qarorlari (2026-12-21):
 |---|---|---|
 | 09-1 | Mavjud Arena kodi auditi va reja | **bajarildi** |
 | 09-2 | Server dvigateli: xona, kod, vaqt, ball, poyga, saqlash (xotira va PostgreSQL) | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Standart yopiq |
-| 09-3 | Eski o‘yinlarni yopish (menyu, qidiruv, havolalar, bosh sahifa, server), natijalarni saqlash | qisman: kod yozildi (`lib/arena/closed.ts`, proxy, news, live-admin, Arena yo‘llari, «Dars vositalari»); brauzer sinovi — 09-6 da |
-| 09-4 | Arena bosh sahifasi va xona interfeysi (asl va «Daftar» dizayni) | qisman: sahifalar yozildi (`components/arena/*`, `app/arena.css`), demo serverda qo‘lda bir marta to‘liq o‘tildi; avtomatik brauzer sinovi — 09-6 da |
-| 09-5 | O‘qituvchi hisoboti, Excel va PDF, «Xatolarim daftari» | qisman: server qismi 09-2 da, hisobot sahifasi (Excel/CSV, PDF) va savollar to‘plami yozildi; sinov — 09-6 da |
-| 09-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | rejada |
+| 09-3 | Eski o‘yinlarni yopish (menyu, qidiruv, havolalar, bosh sahifa, server), natijalarni saqlash | **sinovdan o‘tdi** (mahalliy: unit va brauzer). Ortga qaytarish — `NEXT_PUBLIC_ARENA_OLD_GAMES=open` |
+| 09-4 | Arena bosh sahifasi va xona interfeysi (asl va «Daftar» dizayni) | **sinovdan o‘tdi** (mahalliy brauzer: kompyuter va telefon, asl va «Daftar»). Standart yopiq |
+| 09-5 | O‘qituvchi hisoboti, Excel va PDF, «Xatolarim daftari» | **sinovdan o‘tdi** (mahalliy: hisobot, CSV, talabaga 403). PDF — brauzerning chop etish oynasi orqali, avtomatik sinovda tekshirilmagan |
+| 09-6 | Sinovlar, ekran rasmlari, yakuniy hisobot | **bajarildi** (mahalliy). Saytga chiqarilmagan |
 
 **09-1 tafsiloti (audit):**
 
@@ -547,7 +547,111 @@ Egasining qarorlari (2026-12-21):
   - Kod urinishlari cheklovi bitta server jarayoni xotirasida (UZCLOUD’dagi bitta jarayon uchun yetarli, bir nechta nusxada umumiy emas).
   - «Brendni top» belgilari ochiq `brands.json` faylida bor: belgini fayl bilan solishtirib javobni topish nazariy jihatdan mumkin.
 
+**09-3 tafsiloti (eski o‘yinlar yopildi):**
+
+- Yopildi:
+  - 7 ta eski o‘yin: poyga, biznes, eski «Brendni top», puzzle, eski jonli test (PIN), yozuv marafoni, krossvord;
+  - «Interaktiv o‘yinlar» va «Boshqa o‘yinlar» bo‘limlari, boshqa bo‘limlardagi o‘yin ko‘rinishidagi bandlar (millioner, bingo, qutilar, escape, battle, leaderboard);
+  - kunlik avtomatik jonli test va kunlik poyga (e’lon, eslatma, avtomatik tuzish);
+  - eski `arena.html`.
+- Qayerda yopildi:
+  - menyu va qidiruv (katalogdan olib tashlanadi), bosh sahifa («O‘yinlar» → «Arena»);
+  - eski havolalar (`#arena/t/<o‘yin>`, `#arena/play/live`, `#arena/jonli`, `/poyga`, `/legacy/arena.html`) → «Bu o‘yin yopildi» xabari;
+  - server: `proxy.ts` va `/api/race`, `/api/live` route’lari — yozish so‘rovi `410 GAME_CLOSED` (ikki qatlam); `liveGame` → yo‘q, `manageLive` → 410, `liveTopUp` hech narsa qilmaydi;
+  - Sayt boshqaruvi → Jonli test — ogohlantirish va eski natijalar.
+- Saqlandi:
+  - eski natijalar va ballar o‘chirilmadi, o‘qish (GET) ochiq; umumiy kod o‘chirilmadi;
+  - o‘yin bo‘lmagan vositalar — «Arena → Dars vositalari» (metodlar, so‘rovnoma, so‘zlar buluti, savol-javob, talaba xizmatlari, foydali saytlar), ball berilmaydi;
+  - jonli auditoriya vositalari (`#arena/j/<PIN>`, `#arena/h/poll|cloud|qa…`) va o‘z testini yolg‘iz mashq qilish.
+- Ortga qaytarish: `NEXT_PUBLIC_ARENA_OLD_GAMES=open` va qayta yig‘ish — eski o‘yinlar avvalgidek ochiladi.
+
+**09-4 tafsiloti (Arena sahifalari):**
+
+- `#arena`, talaba: kod va ixtiyoriy taxallus, QR havola (`#arena/kod/<kod>`), faol sessiyalar, oxirgi natijalar, takrorlash kerak mavzular (darsga havola), Arena bali («XP va bahoga qo‘shilmaydi»).
+- `#arena`, o‘qituvchi: xona ochish (Jonli test, Jamoaviy poyga, Brendni top), oldingi sessiyalar va hisobotlar, savollar to‘plami, dars vositalari.
+- Xona ochish (`#arena/yangi`): mavzular, o‘z to‘plami yoki «Mening testlarim (shu qurilmada)»; savollar soni; vaqt; guruhlar (yopiq xona); natijani ko‘rsatish (har savoldan keyin / oxirida / faqat o‘ziga); poyga uchun jamoalar soni.
+- Xona (`#arena/xona/<id>`):
+  - kutish xonasi: kod, QR, havolani nusxalash, taxalluslar;
+  - savollar birma-bir, taymer server vaqti bilan;
+  - «Javob qabul qilindi» faqat server tasdiqlagandan keyin; aloqa uzilsa «hali qabul qilinmadi» va «Qayta yuborish», internet qaytganda bir marta avtomatik yuboriladi;
+  - savol yopilgach (sozlamaga ko‘ra): to‘g‘ri javob, qisqa izoh, guruh natijasi, eng ko‘p tanlangan xato;
+  - oxirida shaxsiy natija va takrorlash kerak mavzular;
+  - «Katta ekran» rejimi (Esc bilan chiqiladi), jamoa belgisi (nom, rang, ikonka).
+- Dizayn: asl va «Daftar», 320–1440 px, qorong‘i rejim; «harakatni kamaytirish» sozlamasida animatsiya yo‘q.
+
+**09-5 tafsiloti (o‘qituvchi hisoboti):**
+
+- `#arena/hisobot/<id>` — faqat xona egasi va administrator (talabaga 403).
+- Ichida: ishtirokchilar soni, o‘rtacha natija va ball, savollar bo‘yicha to‘g‘ri foiz va eng ko‘p xato, eng qiyin savollar, qayta tushuntirish kerak mavzular, jamoalar, ishtirokchilar (taxallus bilan).
+- Eksport: Excel (CSV, UTF-8) — ishtirokchilar va savollar; PDF — brauzerning chop etish oynasi.
+- Mavzu testidan olingan savoldagi xato «Xatolarim daftari»ga yoziladi (bo‘lim ochiq bo‘lsa, 09-2).
+
+**09-6 tafsiloti (sinovlar, sun’iy ma’lumot):**
+
+- Unit (PostgreSQL bilan): 94 fayl — 92 o‘tdi, 2 tasi o‘tkazib yuborildi; 539 ta sinov — 528 o‘tdi, 11 tasi emulyator talab qiladi (o‘tkazib yuborildi), xato yo‘q.
+  - `tests/arena.test.ts` (11 ta) va `tests/arena-postgres.test.ts` — 09-2 da (40 ishtirokchi, ikki parallel xona, takroriy javob, ikki qurilma, boshqa guruh, kod taxmini, muddati o‘tgan kod, uzilib qaytish, poyga formulasi, ikki marta yakunlash).
+  - Yangi `tests/arena-closed.test.ts` (5 ta): yopiq ro‘yxat, proxy yo‘naltirishi va 410, route’dagi ikkinchi qatlam, kunlik o‘yin e’lon qilinmasligi, eski poyga natijasi yopilgandan keyin ham o‘qilishi.
+  - Eski jonli test va poyga sinovlari (`race`, `live-admin`, `news`, `push`, `live-player`) ortga qaytarish bayrog‘i bilan ishlaydi.
+- Tur tekshiruvi (`tsc`) — xatosiz.
+- Brauzer:
+  - yangi `tests/browser/arena.spec.ts` (6 ta): QR havola bilan kirish, aloqa uzilganda javob «qabul qilindi» deb ko‘rsatilmasligi, ochiq savolda to‘g‘ri javob yuborilmasligi, hisobot va CSV’da ism-familiya yo‘qligi, poyga formulasi, offlayn va qaytish (taymer qayta boshlanmaydi, yangi ishtirokchi qo‘shilmaydi), eski o‘yinlar yopilgani (10 ta yo‘l, API, menyu), «Daftar» va telefon (yonga surilish yo‘q), Arena o‘chiq holati;
+  - `backoffice.spec.ts` — yopiq holatda ogohlantirish va 410;
+  - eski o‘yin sinovlari (games, race, live-player, arena-online, biznes, native’dagi 3 tasi, edu’dagi PIN, backoffice’dagi 2 tasi) faqat ortga qaytarish bayrog‘i bilan ishlaydi;
+  - to‘liq brauzer to‘plami yangi ishga tushirilgan demo serverda: 43 fayl, 179 ta sinov: 151 o‘tdi, 0 yiqildi, 28 tasi o‘tkazib yuborildi — 3 tasi Firebase emulyatorini talab qiladi, 25 tasi eski o‘yin sinovlari (faqat ortga qaytarish rejimida ishlaydi) (14,3 daqiqa);
+  - ortga qaytarish rejimi (`NEXT_PUBLIC_ARENA_OLD_GAMES=open`, server shu bayroq bilan qayta ishga tushirildi): eski o‘yin sinovlari bor 11 fayl, 67 ta sinov: 59 o‘tdi, 7 tasi o‘tkazib yuborildi (yopiq holat sinovlari), 1 tasi yiqildi — `platform.spec.ts:366` (eski talaba tizimiga kirish, «Google kirish serveriga ulanib bo‘lmadi»; Arena’ga aloqasi yo‘q), alohida ikki marta qayta yurgizilganda ikkalasida o‘tdi.
+- Ekran rasmlari: `docs/unistay/screenshots-09/` — 19 ta (kompyuter 1366×900, telefon 390 px ×2; asl va «Daftar»). Demo o‘qituvchi ismi «O‘qituvchi» deb yashirilgan.
+
+**09 — yakuniy hisobot:**
+
+- Bajarildi:
+  - Arena’da faqat «Jonli test» qoldi, ichida 3 tur: klassik, Jamoaviy poyga, Brendni top. Boshqa o‘yinlar yopildi, yangi o‘yin qo‘shilmadi;
+  - ball, vaqt, javob va natija faqat serverda; xona kodi vaqtinchalik, QR bilan;
+  - o‘qituvchi hisoboti, Excel (CSV) va PDF;
+  - talaba ham xona ochadi — natija faqat xonada, Arena bali va reytingga qo‘shilmaydi;
+  - Arena bali alohida: XP va rasmiy bahoga qo‘shilmaydi (tasdiqlangan akademik qoida yo‘q).
+- O‘zgargan fayllar (`studyquest/`):
+  - yangi: `lib/arena/core.ts`, `lib/arena/types.ts`, `lib/arena/closed.ts`, `lib/server/arena/engine.ts`, `lib/server/arena/store.ts`, `lib/server/arena/pg-store.ts`, `db/migrations/0005_arena.sql`, `app/api/arena/route.ts`, `components/arena/*` (api, art, home, room, create, report, bank, page), `app/arena.css`;
+  - o‘zgargan: `proxy.ts`, `app/api/race/route.ts`, `app/api/live/route.ts`, `lib/server/news.ts`, `lib/server/live-admin.ts`, `lib/server/mistakes.ts`, `lib/learn.ts`, `lib/server/learn-config.ts`, `lib/unistay/modules.ts`, `lib/i18n.ts`, `app/layout.tsx`, `components/games.tsx`, `components/dashboard.tsx`, `components/daftar-home.tsx`, `components/edu/*` (hub, ui, join, practice, tools-kit), `components/backoffice/*` (index, live-admin, push-admin);
+  - sinovlar: `tests/arena*.test.ts`, `tests/browser/arena.spec.ts` va yuqorida aytilgan eski sinovlar.
+- Xavfsizlik:
+  - mijoz yuborgan ball rad etiladi (qat’iy sxema); javob foydalanuvchi + xona + savolga bog‘langan, bittadan ortiq yozilmaydi (ikki qurilmadan ham);
+  - to‘g‘ri javob va izoh savol yopilmaguncha yuborilmaydi;
+  - kod taxminlari cheklangan (8 ta xato → 5 daqiqa), muddati o‘tgan kod ishlamaydi;
+  - yopiq xonaga faqat tanlangan guruh; xonani faqat egasi boshqaradi; hisobot faqat egasi va administratorga;
+  - yakunlash ikki marta bosilsa ham ball bir marta; audit yozuvi;
+  - katta ekranda va CSV’da faqat taxallus; xatolar faqat talabaning o‘ziga va o‘qituvchiga;
+  - eski o‘yinlar ikki qatlamda yopilgan (proxy va route).
+- Qolgan bo‘shliqlar:
+  - jonli serverda, jonli bazada, haqiqiy sinfda va haqiqiy telefonlarda sinalmagan. Jonli saytda RTDB o‘chiq — Firebase rejimida Arena u yerda ishlamaydi; asosiy yo‘l — UZCLOUD (PostgreSQL);
+  - sig‘im raqamlari (40 kishi: 42 qo‘shilish 50 ms, 80 javob 111 ms) — mahalliy o‘lchov, kafolat emas;
+  - kod taxmini cheklovi bitta server jarayoni xotirasida;
+  - Arena sozlamasi server nusxasida 5 soniya keshlanadi — o‘chirish 5 soniyagacha kechikadi;
+  - administrator xonaga ishtirokchi sifatida kira oladi (sinovda ishlatilgan);
+  - «Brendni top» belgilari ochiq `brands.json` faylida;
+  - Excel — CSV fayl (.xlsx emas), PDF — chop etish oynasi orqali;
+  - eski o‘yinlar ortga qaytarilsa, yopiq holat sinovlari o‘tkazib yuboriladi (va aksincha).
+- Ortga qaytarish:
+  - Arena: administrator → «Dars bo‘limlari» → «Arena: Jonli test» → «Yopiq» (5 soniyagacha); mustaqil rejimda `UNISTAY_MODULES=-arena`;
+  - eski o‘yinlar: `NEXT_PUBLIC_ARENA_OLD_GAMES=open` va qayta yig‘ish;
+  - kod: `git revert` — `dc84931`, `6295823`, `52c9d8f`, `ffbabff` (tarix o‘chirilmaydi). Migratsiya 0005 faqat yangi jadvallar qo‘shadi, eski ma’lumotga tegmaydi.
+
 ## Jurnal
+
+### 2026-12-21 — 09-3 … 09-6. Eski o‘yinlar yopildi, Arena sahifalari, hisobot, sinovlar
+
+- Commitlar: `52c9d8f` (09-3/09-4), `6295823` (sinovlar, ikkinchi qatlam), `dc84931` (bosh sahifa tugmasi, sinovlar), shu STATUS yangilanishi.
+- Tuzatildi (sinov paytida topildi):
+  - javobni qayta yuborish aloqa qaytmaganda ham cheksiz takrorlanardi — endi faqat internet qaytganda bir marta;
+  - telefonda uzun mavzu nomi xonani kengaytirardi;
+  - bosh sahifadagi «O‘yinlar» tugmasi — «Arena».
+- Sinovlar:
+  - unit (PostgreSQL bilan): 94 fayl, 528 o‘tdi, 11 tasi emulyator talab qiladi, xato yo‘q;
+  - tur tekshiruvi (`tsc`) — xatosiz;
+  - to‘liq brauzer to‘plami yangi ishga tushirilgan demo serverda: 43 fayl, 179 ta sinov: 151 o‘tdi, 0 yiqildi, 28 tasi o‘tkazib yuborildi — 3 tasi Firebase emulyatorini talab qiladi, 25 tasi eski o‘yin sinovlari (faqat ortga qaytarish rejimida ishlaydi) (14,3 daqiqa);
+  - ortga qaytarish rejimi (`NEXT_PUBLIC_ARENA_OLD_GAMES=open`, server shu bayroq bilan qayta ishga tushirildi): eski o‘yin sinovlari bor 11 fayl, 67 ta sinov: 59 o‘tdi, 7 tasi o‘tkazib yuborildi (yopiq holat sinovlari), 1 tasi yiqildi — `platform.spec.ts:366` (eski talaba tizimiga kirish, «Google kirish serveriga ulanib bo‘lmadi»; Arena’ga aloqasi yo‘q), alohida ikki marta qayta yurgizilganda ikkalasida o‘tdi.
+- Birinchi to‘liq brauzer yugurishida 4 ta sinov yiqildi — hammasi kutilgan o‘zgarish: «O‘yinlar» nomi «Arena» bo‘ldi (2 ta) va yopilgan kunlik jonli test boshqaruvi (2 ta). Sinovlar yangilandi, yopiq holat uchun yangi sinov qo‘shildi.
+- Ekran rasmlari: `docs/unistay/screenshots-09/` (19 ta).
+- Saytga chiqarilmadi. 10-bosqich boshlanmadi.
 
 ### 2026-12-21 — 09-1 va 09-2. Arena auditi va server dvigateli
 
@@ -1038,6 +1142,7 @@ Egasining qarorlari (2026-12-21):
 - Egasining so‘rovi (navbatda): qo‘lda chek yuborish olib tashlanadi — to‘lov tasdiqlangach kurs yoki obuna avtomatik ochiladi. Buning uchun Click yoki Payme ulanadi (15-topshiriq): egasining merchant hisobi va tasdig‘i kerak.
 - Egasining tasdig‘i kerak: haqiqiy eksport bilan import. Firebase ochilgach yoki eski «Zaxira» fayli topilsa — avval sinov bazasida (`UZCLOUD.md`, 10-bo‘lim).
 - Egasining qarori: «Daftar»ni sinov guruhiga ochish (administrator «Matnlar va rasmlar» bo‘limida). Jonli saytda baza ishlagandan keyin mumkin.
-- 08 jonli saytda (2026-12-21). Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan. 09 va 10 — faqat egasining buyrug‘i bilan.
+- 08 jonli saytda (2026-12-21). 09 mahalliy tayyor, saytga chiqarilmagan — faqat egasining «saytga chiqar» buyrug‘i bilan. 10 — faqat egasining buyrug‘i bilan.
+- Egasining qarori: Arena’ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin (yoki UZCLOUD’da) mumkin.
 - Egasi tayyorlashi kerak: restoran kursining 12 ta «Daftar» muqovasi (`RASMLAR.md`, 8-bo‘lim).
 - Egasining qarori: «Savol berish», «Davom etish» va «Xatolarim daftari»ni sinov guruhiga yoki hammaga ochish (administrator «Dars bo‘limlari»da). Jonli saytda baza ishlagandan keyin mumkin.
