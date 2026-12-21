@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import type { Actor } from '../lib/types';
 import {
   LIVE_ANNOUNCE_MS,
@@ -45,6 +45,12 @@ const te = new TextEncoder();
 
 beforeAll(() => {
   process.env.STUDYQUEST_DEMO = 'true';
+  // 09: eski jonli test/poyga yopilgan; bu fayl ortga qaytarish (rollback) bayrog'i bilan eski dvigatelni tekshiradi.
+  // Yopiq holat — tests/arena-closed.test.ts
+  process.env.NEXT_PUBLIC_ARENA_OLD_GAMES = 'open';
+});
+afterAll(() => {
+  delete process.env.NEXT_PUBLIC_ARENA_OLD_GAMES;
 });
 beforeEach(() => {
   resetSiteMemory();

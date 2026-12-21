@@ -426,11 +426,17 @@ export function ArenaRoom({ id }: { id: string }) {
     },
     [id, post, toast],
   );
-  // aloqa qaytdi — yuborilmagan javob qayta yuboriladi (savol hali ochiq bo'lsa)
+  // aloqa qaytdi (uzilgan → ulangan) — yuborilmagan javob bir marta o'zi qayta yuboriladi (savol hali ochiq bo'lsa).
+  // Faqat o'tishda: aks holda faqat yuborish uzilganda to'xtovsiz qayta urinib serverni band qilardi.
+  const wasOffline = useRef(false);
+  const latest = useRef({ pending, view });
+  latest.current = { pending, view };
   useEffect(() => {
-    if (!offline && pending?.state === 'retry' && view?.open && view.qi === pending.qi)
-      void send(pending.qi, pending.choice);
-  }, [offline, pending, view?.open, view?.qi, send]);
+    const back = wasOffline.current && !offline;
+    wasOffline.current = offline;
+    const { pending: p, view: v } = latest.current;
+    if (back && p?.state === 'retry' && v?.open && v.qi === p.qi) void send(p.qi, p.choice);
+  }, [offline, send]);
 
   const act = async (op: string, ask?: string) => {
     if (busy || (ask && !confirm(ask))) return;

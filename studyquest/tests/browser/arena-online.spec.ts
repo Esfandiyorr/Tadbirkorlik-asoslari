@@ -1,5 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 
+// 🔒 09: eski o'yinlar yopilgan (lib/arena/closed.ts). Bu sinovlar faqat ortga qaytarilganda
+// (NEXT_PUBLIC_ARENA_OLD_GAMES=open) ishlaydi; yopiq holat — tests/browser/arena.spec.ts.
+test.skip(process.env.NEXT_PUBLIC_ARENA_OLD_GAMES !== 'open', 'Eski o‘yin 09-bosqichda yopilgan');
+
 /* «Hozir arenada onlayn»: yangi sahifa eski arena bilan bir xil yozuvlardan foydalanadi (arena/on, arena/inv, arena/rooms).
    Jonli baza o'rniga sinov bazasi: https://arena.test (faqat demo rejimida window.__sqArenaBase orqali). */
 type Tree = Record<string, any>;

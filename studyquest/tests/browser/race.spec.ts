@@ -1,6 +1,10 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import BANK from '../../lib/race-questions.json';
 
+// 🔒 09: eski o'yinlar yopilgan (lib/arena/closed.ts). Bu sinovlar faqat ortga qaytarilganda
+// (NEXT_PUBLIC_ARENA_OLD_GAMES=open) ishlaydi; yopiq holat — tests/browser/arena.spec.ts.
+test.skip(process.env.NEXT_PUBLIC_ARENA_OLD_GAMES !== 'open', 'Eski o‘yin 09-bosqichda yopilgan');
+
 /* 🏁 Jamoaviy poyga (/poyga): talabalar havola bilan kirib ismini yozadi — boshlanganda 2–5 kishilik jamoalarga
    avtomatik bo'linadi (yoki o'zlari tanlaydi); javoblar mashinalarni yuritadi; administrator bugungi jonli testni
    poyga bilan almashtiradi — u o'sha vaqtda o'zi boshlanadi. */

@@ -236,9 +236,14 @@ export function ArenaHomePage() {
             'Раздел живого теста открывает администратор. Уроки и тесты курса работают как обычно.',
           )}
         </p>
-        <Button variant="outline" onClick={() => navigate('home')}>
-          {L('Bosh sahifa', 'Home', 'Главная')}
-        </Button>
+        <div className="ar-actions">
+          <Button variant="outline" onClick={() => navigate('arena/vositalar')}>
+            <Wrench size={16} /> {L('Dars vositalari', 'Class tools', 'Инструменты урока')}
+          </Button>
+          <Button variant="ghost" onClick={() => navigate('home')}>
+            {L('Bosh sahifa', 'Home', 'Главная')}
+          </Button>
+        </div>
       </section>
     );
   const modes: ArenaMode[] = ['classic', 'race', 'brand'];

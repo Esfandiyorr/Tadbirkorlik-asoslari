@@ -11,6 +11,10 @@ import {
   type Setup,
 } from '../../lib/biznes';
 
+// 🔒 09: eski o'yinlar yopilgan (lib/arena/closed.ts). Bu sinovlar faqat ortga qaytarilganda
+// (NEXT_PUBLIC_ARENA_OLD_GAMES=open) ishlaydi; yopiq holat — tests/browser/arena.spec.ts.
+test.skip(process.env.NEXT_PUBLIC_ARENA_OLD_GAMES !== 'open', 'Eski o‘yin 09-bosqichda yopilgan');
+
 /* 💼 «Biznes» o'yini: biznes-reja va bot bilan 12 oy, kursdosh bilan jonli bellashuv (ikki brauzer, bitta sinov
    bazasi), arena ro'yxatidan taklif va raqib chiqib ketganda bot. Jonli baza o'rniga https://arena.test (demo
    rejimida window.__sqArenaBase orqali) — arena-online.spec.ts dagi kabi, lekin bir nechta sahifa bitta bazani ko'radi. */

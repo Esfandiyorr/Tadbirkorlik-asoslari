@@ -76,6 +76,8 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.stubEnv('STUDYQUEST_DEMO', 'true');
   vi.stubEnv('PLATFORM_MAINTENANCE', 'false');
+  // 09: eski jonli test yopilgan; bu fayl ortga qaytarish bayrog'i bilan eski dvigatelni tekshiradi
+  vi.stubEnv('NEXT_PUBLIC_ARENA_OLD_GAMES', 'open');
   resetSiteMemory();
   mocks.records.clear();
   mocks.verify.mockReset();

@@ -55,6 +55,8 @@ async function fakeArena(page: Page, db: Tree) {
   });
 }
 const hash = (page: Page) => new URL(page.url()).hash;
+/** 🔒 09: eski o'yinlar (talaba tuzgan PIN'li jonli test ham) yopilgan — lib/arena/closed.ts. */
+const OLD_GAMES = process.env.NEXT_PUBLIC_ARENA_OLD_GAMES === 'open';
 async function phone(browser: Browser, db: Tree) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
   const page = await ctx.newPage();
@@ -66,6 +68,10 @@ test('a student builds a quiz, hosts it live and classmates play by PIN on their
   page,
   browser,
 }) => {
+  test.skip(
+    !OLD_GAMES,
+    'Eski PIN’li jonli test 09-bosqichda yopilgan (yangi Arena — arena.spec.ts)',
+  );
   test.setTimeout(150000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -202,7 +208,7 @@ test('the administrator adds a category and a useful site with a link; students 
   expect(api.status()).toBe(400);
   // talaba ko'radi
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
-  await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
+  await page.goto(OLD_GAMES ? '/#arena' : '/#arena/vositalar', { waitUntil: 'domcontentloaded' });
   await page
     .locator('.edu-cats')
     .getByRole('button', { name: /Barcha bo‘limlar/ })
@@ -250,29 +256,39 @@ test('students cannot change the catalog', async ({ page }) => {
 test('solo tools work without an account: matching, word search, calculators and Latin–Cyrillic', async ({
   page,
 }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem(
-      'sq-edu-pairs',
-      JSON.stringify([
-        { a: 'Foyda', b: 'Tushum minus xarajat' },
-        { a: 'Tannarx', b: 'Mahsulotga ketgan xarajatlar' },
-        { a: 'Soliq', b: 'Majburiy to‘lov' },
-      ]),
-    ),
-  );
-  await page.goto('/#arena/t/matching', { waitUntil: 'domcontentloaded' });
-  for (const [term, def] of [
-    ['Foyda', 'Tushum minus xarajat'],
-    ['Tannarx', 'Mahsulotga ketgan xarajatlar'],
-    ['Soliq', 'Majburiy to‘lov'],
-  ]) {
-    await page.locator('.edu-match-term', { hasText: term }).click();
-    await page.locator('.edu-match-def', { hasText: def }).click();
+  if (!OLD_GAMES) {
+    // 09: o'yin ko'rinishidagi vositalar (mosini topish, so'z qidirish) yopilgan; hisoblash vositalari qoladi
+    for (const r of ['arena/t/matching', 'arena/t/wordsearch']) {
+      await page.goto('/#' + r, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('.ar-closed'), r).toBeVisible();
+    }
   }
-  await expect(page.locator('.edu-win')).toContainText('Barchasi topildi');
-  await page.goto('/#arena/t/wordsearch', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.edu-ws-grid span')).toHaveCount(144);
-  await expect(page.locator('.edu-ws-words li')).toHaveCount(3);
+  if (OLD_GAMES)
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'sq-edu-pairs',
+        JSON.stringify([
+          { a: 'Foyda', b: 'Tushum minus xarajat' },
+          { a: 'Tannarx', b: 'Mahsulotga ketgan xarajatlar' },
+          { a: 'Soliq', b: 'Majburiy to‘lov' },
+        ]),
+      ),
+    );
+  if (OLD_GAMES) {
+    await page.goto('/#arena/t/matching', { waitUntil: 'domcontentloaded' });
+    for (const [term, def] of [
+      ['Foyda', 'Tushum minus xarajat'],
+      ['Tannarx', 'Mahsulotga ketgan xarajatlar'],
+      ['Soliq', 'Majburiy to‘lov'],
+    ]) {
+      await page.locator('.edu-match-term', { hasText: term }).click();
+      await page.locator('.edu-match-def', { hasText: def }).click();
+    }
+    await expect(page.locator('.edu-win')).toContainText('Barchasi topildi');
+    await page.goto('/#arena/t/wordsearch', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.edu-ws-grid span')).toHaveCount(144);
+    await expect(page.locator('.edu-ws-words li')).toHaveCount(3);
+  }
   await page.goto('/#arena/t/calc', { waitUntil: 'domcontentloaded' });
   // 30 mln ÷ (50 000 − 30 000) = 1 500 dona
   await expect(page.locator('.edu-calc-out')).toContainText('1 500 dona');
@@ -284,7 +300,9 @@ test('solo tools work without an account: matching, word search, calculators and
 test('the arena fits a phone screen without sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 760 });
   await page.request.post('/api/auth/demo', { data: { id: 'demo-student' } });
-  for (const r of ['arena', 'arena/jonli', 'arena/t/jeopardy', 'arena/t/swot', 'arena/t/timer']) {
+  for (const r of OLD_GAMES
+    ? ['arena', 'arena/jonli', 'arena/t/jeopardy', 'arena/t/swot', 'arena/t/timer']
+    : ['arena', 'arena/vositalar', 'arena/yangi', 'arena/t/swot', 'arena/t/timer']) {
     await page.goto('/#' + r, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(600);
     expect(
@@ -292,7 +310,7 @@ test('the arena fits a phone screen without sideways scrolling', async ({ page }
       r,
     ).toBe(true);
   }
-  await page.goto('/#arena', { waitUntil: 'domcontentloaded' });
+  await page.goto(OLD_GAMES ? '/#arena' : '/#arena/vositalar', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.edu-hero')).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'tests/artifacts/edu-arena-mobile.png', fullPage: true });

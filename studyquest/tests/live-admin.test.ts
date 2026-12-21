@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -51,6 +51,12 @@ const legacyCall = (fn: string, ...args: unknown[]) =>
 
 beforeAll(() => {
   process.env.STUDYQUEST_DEMO = 'true';
+  // 09: eski jonli test/poyga yopilgan; bu fayl ortga qaytarish (rollback) bayrog'i bilan eski dvigatelni tekshiradi.
+  // Yopiq holat — tests/arena-closed.test.ts
+  process.env.NEXT_PUBLIC_ARENA_OLD_GAMES = 'open';
+});
+afterAll(() => {
+  delete process.env.NEXT_PUBLIC_ARENA_OLD_GAMES;
 });
 beforeEach(() => {
   Object.assign(demoKahoot, {

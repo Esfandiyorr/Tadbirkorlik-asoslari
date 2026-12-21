@@ -307,11 +307,16 @@ test('the original arena stays inside the game page and the new app can be insta
 }) => {
   await login(page.request, 'student');
   await page.goto('/#arena/puzzle', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /Yolg‘iz puzzle/ }).click();
-  await expect(page.locator('.native-arena .native-document')).toBeVisible();
-  await expect(page.locator('.native-arena .native-document').locator('.topbar')).toBeHidden();
+  if (process.env.NEXT_PUBLIC_ARENA_OLD_GAMES === 'open') {
+    await page.getByRole('button', { name: /Yolg‘iz puzzle/ }).click();
+    await expect(page.locator('.native-arena .native-document')).toBeVisible();
+    await expect(page.locator('.native-arena .native-document').locator('.topbar')).toBeHidden();
+    expect(new URL(page.url()).hash).toBe('#arena/play/puzzle');
+  } else {
+    // 🔒 09: puzzle yopilgan — sahifa ichida «yopildi» xabari, menyu joyida
+    await expect(page.locator('.ar-closed')).toBeVisible();
+  }
   await expect(page.locator('.sidebar')).toBeVisible();
-  expect(new URL(page.url()).hash).toBe('#arena/play/puzzle');
   await page.evaluate(() => {
     const event = new Event('beforeinstallprompt');
     Object.assign(event, {
@@ -632,9 +637,15 @@ test('standalone copied lesson and game links return to the new application', as
   await expect.poll(() => new URL(page.url()).hash).toBe('#lesson/m7');
   await expect(page.locator('.focus-reader')).toBeVisible();
   await page.goto('/legacy/arena.html#/room/ABCD', { waitUntil: 'domcontentloaded' });
-  await expect.poll(() => new URL(page.url()).hash).toBe('#arena/room/ABCD');
-  expect(new URL(page.url()).searchParams.get('arena')).toBeNull();
-  await expect(page.locator('.native-arena .native-document')).toBeVisible();
+  if (process.env.NEXT_PUBLIC_ARENA_OLD_GAMES === 'open') {
+    await expect.poll(() => new URL(page.url()).hash).toBe('#arena/room/ABCD');
+    expect(new URL(page.url()).searchParams.get('arena')).toBeNull();
+    await expect(page.locator('.native-arena .native-document')).toBeVisible();
+  } else {
+    // 🔒 09: eski arena sahifasi yopilgan — Arena'dagi xabarga
+    await expect.poll(() => new URL(page.url()).hash).toBe('#arena/yopiq/eski');
+    await expect(page.locator('.ar-closed')).toBeVisible();
+  }
 });
 
 test('quota fallback preserves academic points and opens original slides without XP writes', async ({

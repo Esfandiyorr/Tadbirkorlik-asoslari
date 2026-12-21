@@ -3,6 +3,7 @@ import { actor, check, sameOrigin } from '@/lib/server/auth';
 import { failure } from '@/lib/server/http';
 import { requireFeature } from '@/lib/server/student-limits';
 import { HOST_OPS, raceAct, raceView } from '@/lib/server/race';
+import { GAME_CLOSED, oldGamesOpen } from '@/lib/arena/closed';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,6 +25,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // 🔒 09: eski poyga yopilgan (proxy.ts ham rad etadi; bu — ikkinchi himoya qatlami)
+  if (!oldGamesOpen())
+    return NextResponse.json({ error: GAME_CLOSED, code: 'GAME_CLOSED' }, { status: 410, headers });
   try {
     sameOrigin(req);
     const text = await req.text();

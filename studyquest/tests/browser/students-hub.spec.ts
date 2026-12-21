@@ -45,14 +45,16 @@ test('a group gets “reading only”: the student keeps only the presentations,
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
   const nav = student.locator('.sidebar nav');
   await expect(nav).toContainText('Kurslar');
-  await expect(nav).not.toContainText('O‘yin maydoni');
+  await expect(nav).not.toContainText('Arena');
   await expect(nav).not.toContainText('Kutubxona');
   await student.goto('/#arena', { waitUntil: 'domcontentloaded' });
   await expect(student.locator('.feature-closed')).toContainText('siz uchun yopilgan');
   await student.goto('/#library', { waitUntil: 'domcontentloaded' });
   await expect(student.locator('.feature-closed')).toContainText('Kutubxona');
-  // server ham ochmaydi: jonli test, kutubxona, obuna
-  expect((await student.request.post('/api/live', { data: {} })).status()).toBe(403);
+  // server ham ochmaydi: jonli test, kutubxona, obuna (09: eski jonli test butunlay yopilgan — 410)
+  expect((await student.request.post('/api/live', { data: {} })).status()).toBe(
+    process.env.NEXT_PUBLIC_ARENA_OLD_GAMES === 'open' ? 403 : 410,
+  );
   expect((await student.request.get('/api/platform?view=library')).status()).toBe(403);
   expect(
     (await student.request.post('/api/premium', { data: { op: 'subscribe', days: 30 } })).status(),
@@ -78,7 +80,7 @@ test('a group gets “reading only”: the student keeps only the presentations,
   await expect(page.locator('.toast')).toContainText('Talaba bo‘limlari saqlandi');
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
   await student.reload({ waitUntil: 'domcontentloaded' });
-  await expect(nav).toContainText('O‘yin maydoni');
+  await expect(nav).toContainText('Arena');
   await expect(nav).not.toContainText('Kutubxona');
 
   // asl holatga

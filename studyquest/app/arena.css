@@ -580,6 +580,17 @@ a.ar-room-card:hover,
   align-items: center;
   gap: 8px 10px;
 }
+.ar-q-top .ar-chip {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ar-q > *,
+.ar-options > li {
+  min-width: 0;
+}
 .ar-q-n {
   font-weight: 800;
   color: var(--muted);
@@ -1308,5 +1319,18 @@ a.ar-room-card:hover,
   to {
     transform: scale(1);
     opacity: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .ar-opt {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .ar-opt-shape {
+    display: none;
+  }
+  .ar-opt-share {
+    min-width: 40px;
   }
 }

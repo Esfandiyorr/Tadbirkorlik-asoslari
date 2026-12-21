@@ -1,10 +1,16 @@
-import { beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { Actor } from '../lib/types';
 import { manageNews, nextGame, readNews } from '../lib/server/news';
 
 /* 📢 E'lonlar va ⚡ keyingi jonli test (asl dvigateldagi khNext bilan bir xil qoida). */
 beforeAll(() => {
   process.env.STUDYQUEST_DEMO = 'true';
+  // 09: eski jonli test/poyga yopilgan; bu fayl ortga qaytarish (rollback) bayrog'i bilan eski dvigatelni tekshiradi.
+  // Yopiq holat — tests/arena-closed.test.ts
+  process.env.NEXT_PUBLIC_ARENA_OLD_GAMES = 'open';
+});
+afterAll(() => {
+  delete process.env.NEXT_PUBLIC_ARENA_OLD_GAMES;
 });
 const admin = { id: 'owner', role: 'admin', name: 'Admin' } as unknown as Actor;
 const teacher = { id: 'tc', role: 'teacher', name: 'Ustoz' } as unknown as Actor;

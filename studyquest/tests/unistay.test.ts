@@ -125,7 +125,16 @@ describe('proxy: mustaqil rejimda yopiq modul', () => {
   it('Firebase rejimiga ta’sir qilmaydi', async () => {
     delete process.env.UNISTAY_BACKEND;
     expect((await proxy(new NextRequest('https://example.test/api/exam'))).status).toBe(200);
-    expect((await proxy(new NextRequest('https://example.test/poyga'))).status).toBe(200);
+    // 09: eski poyga sahifasi yopilgan (Arena'ga yo'naltiriladi); ortga qaytarish bayrog'i bilan yana ochiladi
+    const closed = await proxy(new NextRequest('https://example.test/poyga'));
+    expect(closed.status).toBe(307);
+    expect(closed.headers.get('location')).toBe('https://example.test/#arena/yopiq/poyga');
+    process.env.NEXT_PUBLIC_ARENA_OLD_GAMES = 'open';
+    try {
+      expect((await proxy(new NextRequest('https://example.test/poyga'))).status).toBe(200);
+    } finally {
+      delete process.env.NEXT_PUBLIC_ARENA_OLD_GAMES;
+    }
   });
 });
 

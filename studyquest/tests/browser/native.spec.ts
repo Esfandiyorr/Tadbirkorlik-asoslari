@@ -108,6 +108,11 @@ test('answering a question lower in the quiz keeps the page where it was', async
 });
 
 test('the kept arena games are rendered in the new native design', async ({ page }) => {
+  // 🔒 09: eski o'yinlar yopilgan (lib/arena/closed.ts) — faqat ortga qaytarilganda
+  test.skip(
+    process.env.NEXT_PUBLIC_ARENA_OLD_GAMES !== 'open',
+    'Eski o‘yinlar 09-bosqichda yopilgan',
+  );
   await student(page);
   // Arena universitet talabalari uchun (mustaqil o'quvchiga «Mustaqil ta'lim» ekrani chiqadi) — demo talaba universitetdan.
   await scoredDemo(page);
@@ -122,6 +127,10 @@ test('the kept arena games are rendered in the new native design', async ({ page
 });
 
 test('live quiz opens in its own styled arena frame, not the copied surface', async ({ page }) => {
+  test.skip(
+    process.env.NEXT_PUBLIC_ARENA_OLD_GAMES !== 'open',
+    'Kunlik jonli test 09-bosqichda yopilgan',
+  );
   await student(page);
   await scoredDemo(page);
   // Sekin internetni taqlid qilish: arena sahifasi kech kelsa — yarim yuklangan sahifa emas, yuklanish ekrani ko'rinadi.
@@ -157,6 +166,7 @@ test('live quiz opens in its own styled arena frame, not the copied surface', as
 });
 
 test('picture puzzle retains images and playable tiles in the native arena', async ({ page }) => {
+  test.skip(process.env.NEXT_PUBLIC_ARENA_OLD_GAMES !== 'open', 'Puzzle 09-bosqichda yopilgan');
   await student(page);
   await scoredDemo(page);
   await page.goto('/?arena=%23%2Fpuzzle#arena/live');

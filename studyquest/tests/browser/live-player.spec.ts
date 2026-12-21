@@ -1,6 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { khDay, khHM, makeGame, type Game } from '../../lib/live-quiz';
 
+// 🔒 09: eski o'yinlar yopilgan (lib/arena/closed.ts). Bu sinovlar faqat ortga qaytarilganda
+// (NEXT_PUBLIC_ARENA_OLD_GAMES=open) ishlaydi; yopiq holat — tests/browser/arena.spec.ts.
+test.skip(process.env.NEXT_PUBLIC_ARENA_OLD_GAMES !== 'open', 'Eski o‘yin 09-bosqichda yopilgan');
+
 test('a guest joins through the real server API and keeps the same place after reloading', async ({
   page,
   playwright,

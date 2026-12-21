@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Actor } from '../lib/types';
 import BANK from '../lib/race-questions.json';
 import {
@@ -23,6 +23,12 @@ import { khDay, makeGame } from '../lib/live-quiz';
    va jonli test o'rniga poyga. */
 beforeAll(() => {
   process.env.STUDYQUEST_DEMO = 'true';
+  // 09: eski jonli test/poyga yopilgan; bu fayl ortga qaytarish (rollback) bayrog'i bilan eski dvigatelni tekshiradi.
+  // Yopiq holat — tests/arena-closed.test.ts
+  process.env.NEXT_PUBLIC_ARENA_OLD_GAMES = 'open';
+});
+afterAll(() => {
+  delete process.env.NEXT_PUBLIC_ARENA_OLD_GAMES;
 });
 beforeEach(() => {
   resetSiteMemory();
