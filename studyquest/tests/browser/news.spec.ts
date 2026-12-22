@@ -27,7 +27,7 @@ test('the administrator posts announcements and the side box rotates them every 
   page,
 }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   // Boshqaruv → 🛠 Sayt boshqaruvi → «📢 E'lonlar» kartochkasi.
   await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
   const panel = page.locator('.news-manage');
@@ -70,7 +70,7 @@ test('a long announcement is shortened in the box and opens in full when the stu
   browser,
 }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
   const panel = page.locator('.news-manage');
   const long =
@@ -119,7 +119,7 @@ test('a new announcement opens big for everyone until they press “Read”', as
   browser,
 }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
   const panel = page.locator('.news-manage');
   await expect(panel.getByRole('checkbox', { name: /katta oynada ko‘rsatish/ })).toBeChecked();
@@ -171,7 +171,7 @@ test('a new announcement opens big for everyone until they press “Read”', as
   await teacher.context().close();
 
   // Tozalash: «Sayt boshqaruvi» oxirgi ochilgan bo'limni eslab qoladi — e'lonlar bo'limi darhol ochiladi.
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await expect(panel).toBeVisible();
   await panel
     .getByRole('button', { name: /O‘chirish/ })
@@ -285,7 +285,7 @@ test('the administrator fills the second box with offers and students see them u
   const side = page.locator('.sidebar-promo');
   await expect(side).toContainText('2-E’LON OYNASI');
   await side.getByRole('button', { name: 'Reklama qo‘shish' }).click();
-  await expect.poll(() => new URL(page.url()).hash).toBe('#admin');
+  await expect.poll(() => new URL(page.url()).hash).toMatch(/^#admin(\/site)?$/);
   const panel = page.locator('.promo-manage');
   await expect(panel).toBeVisible();
   await panel.getByRole('radio', { name: /Grant dasturi/ }).click();
@@ -386,7 +386,7 @@ test('on phones announcements stay above the bottom navigation while scrolling',
   browser,
 }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   const panel = page.locator('.news-manage');
   if (!(await panel.isVisible()))
     await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();

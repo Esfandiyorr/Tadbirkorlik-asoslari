@@ -372,7 +372,7 @@ test('the administrator uploads, crops, tries, replaces, reverts, archives and d
       if (!log.length || log[log.length - 1][1] !== t) log.push([performance.now(), t]);
     }).observe(document, { subtree: true, childList: true, characterData: true });
   });
-  await admin.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await admin.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await admin.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
   const lib = admin.locator('#dizayn-rasmlari');
   await expect(lib.getByRole('heading', { name: 'Rasmlar kutubxonasi' })).toBeVisible();

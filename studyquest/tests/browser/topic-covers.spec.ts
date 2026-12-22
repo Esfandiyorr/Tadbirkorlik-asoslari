@@ -7,7 +7,7 @@ async function as(page: Page, id: string) {
 }
 /** «Matnlar va rasmlar» bo'limidagi rasmlar ro'yxati (bo'lim allaqachon ochiq bo'lishi ham mumkin). */
 async function pictures(page: Page) {
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   const directory = page.getByRole('region', { name: 'Rasmlar va stikerlar' }),
     card = page.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' });
   await expect(directory.or(card).first()).toBeVisible();

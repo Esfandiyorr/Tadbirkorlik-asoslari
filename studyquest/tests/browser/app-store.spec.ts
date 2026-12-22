@@ -37,7 +37,7 @@ test('the administrator fills in the app details and the site publishes asset li
 }) => {
   expect(await (await page.request.get('/.well-known/assetlinks.json')).json()).toEqual([]);
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-hub').getByText('Texnik sozlamalar').click(); // yig'ilgan guruh
   await page.locator('.bo-card-btn').filter({ hasText: 'Ilova (Play Market)' }).click();
   const sec = page.locator('.bo-app');
@@ -91,8 +91,9 @@ test('a student asks to delete the account from the profile and the administrato
   await admin.goto('/#admin', { waitUntil: 'domcontentloaded' });
   // so'rov «Bugungi ishlar»da ko'rinadi va to'g'ridan-to'g'ri bo'limni ochadi
   await admin
-    .locator('.staff-tasks')
-    .getByRole('button', { name: /Hisobni o‘chirish so‘rovlari/ })
+    .locator('.dk-row')
+    .filter({ hasText: 'Hisobni o‘chirish so‘rovi' })
+    .getByRole('link', { name: 'Tekshirish' })
     .click();
   const req = admin.locator('.bo-app-requests li');
   await expect(req).toHaveCount(1);

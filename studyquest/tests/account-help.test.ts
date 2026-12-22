@@ -1,7 +1,11 @@
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import { MemoryRepository } from '../lib/server/repository';
 import { AccountHelp } from '../lib/server/account-help';
 import type { Actor } from '../lib/types';
+// 10: ruxsat «Yordam xodimi» vakolatini ham tekshiradi — vakolatlar sayt bazasidan o'qiladi (bu yerda xotirada)
+beforeEach(() => {
+  process.env.STUDYQUEST_DEMO = 'true';
+});
 const student = { id: 'student', role: 'student' } as Actor,
   teacher = { id: 'teacher', role: 'teacher' } as Actor;
 const input = {

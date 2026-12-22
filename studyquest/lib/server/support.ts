@@ -2,13 +2,17 @@ import 'server-only';
 import { z } from 'zod';
 import { ApiError, check } from './auth';
 import { demo, legacyDb } from './repository';
+import { hasDuty } from './admin/duties';
+import { siteGet, siteUpdate } from './site-content';
+import { standalone } from './unistay/mode';
+import type { Actor } from '../types';
 import type { SupportMessage, SupportThread } from '../types';
 
 /* «Adminga xabar» — Telegramdek suhbat: talaba (yoki o'qituvchi) va administrator bir-biriga yozadi, istalgan
    xabarga javob (iqtibos bilan) qaytarish mumkin. Asosiy (Realtime) bazada: support/<suhbat egasi>/<xabar>;
    har bir xabar — alohida yozuv, «from» — kim yozgani. Xabarlar 7 kundan keyin avtomatik o'chiriladi (o'qishda
    eskilari bazadan ham olib tashlanadi). Eski yozuvlardagi «reply» (xabar ichidagi javob) alohida xabar bo'lib
-   ko'rsatiladi. Demo muhitda — xotirada. */
+   ko'rsatiladi. Demo muhitda — xotirada; mustaqil rejimda — PostgreSQL'dagi sayt daraxtida (support/…). */
 export const supportCategories = [
   'tech',
   'grade',
@@ -24,13 +28,16 @@ type Raw = Record<string, SupportMessage>;
 
 const memory = ((globalThis as { __sqSupport?: Map<string, Raw> }).__sqSupport ??= new Map());
 const keyOf = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
-const staff = (a: Who) => a.role === 'admin' || a.role === 'teacher';
+/** Suhbatlarni ko'radigan xodim: administrator, o'qituvchi yoki 10: «Yordam xodimi» vakolati bor. */
+const staff = async (a: Who) =>
+  a.role === 'admin' || a.role === 'teacher' || hasDuty(a as Actor, 'support');
 const snippet = (t: string) => (t.length > 140 ? t.slice(0, 139) + '…' : t);
 const newId = (now: number) => 'm' + now.toString(36) + Math.random().toString(36).slice(2, 6);
 /** Yozuvning eng so'nggi vaqti (eski yozuvda javob keyinroq yozilgan bo'lishi mumkin). */
 const lastAt = (m: SupportMessage) => Math.max(m.at || 0, m.reply?.at || 0);
 
 async function readUser(uid: string): Promise<Raw> {
+  if (standalone()) return (await siteGet<Raw>('support/' + uid)) || {};
   if (demo()) return { ...(memory.get(uid) || {}) };
   return ((
     await legacyDb()
@@ -39,6 +46,7 @@ async function readUser(uid: string): Promise<Raw> {
   ).val() || {}) as Raw;
 }
 async function readAll(): Promise<Record<string, Raw>> {
+  if (standalone()) return (await siteGet<Record<string, Raw>>('support')) || {};
   if (demo()) return Object.fromEntries([...memory].map(([k, v]) => [k, { ...v }]));
   return ((await legacyDb().ref('support').limitToLast(300).get()).val() || {}) as Record<
     string,
@@ -48,6 +56,10 @@ async function readAll(): Promise<Record<string, Raw>> {
 /** Bir nechta xabarni birdan yozish yoki o'chirish (null). */
 async function update(uid: string, patch: Record<string, SupportMessage | null>) {
   if (!Object.keys(patch).length) return;
+  if (standalone())
+    return siteUpdate(
+      Object.fromEntries(Object.entries(patch).map(([id, v]) => [`support/${uid}/${id}`, v])),
+    );
   if (demo()) {
     const cur = { ...(memory.get(uid) || {}) };
     for (const [id, v] of Object.entries(patch))
@@ -113,7 +125,7 @@ function thread(uid: string, list: SupportMessage[]): SupportThread | null {
 /** Foydalanuvchi o'z suhbatini; administrator/o'qituvchi — suhbatlar ro'yxatini yoki bitta suhbatni ko'radi. */
 export async function supportList(a: Who, inbox: boolean, uid?: string, now = Date.now()) {
   if (inbox) {
-    check(staff(a), 403, 'Bu bo‘lim faqat administrator uchun.');
+    check(await staff(a), 403, 'Bu bo‘lim faqat administrator uchun.');
     if (uid) {
       check(/^[A-Za-z0-9_-]{1,120}$/.test(uid), 400, 'Suhbat topilmadi');
       return { messages: expand(await fresh(uid, await readUser(uid), now), now) };
@@ -188,7 +200,7 @@ export async function supportAct(a: Who, action: string, input: unknown, now = D
     await update(uid, { [id]: message });
     return { message };
   }
-  check(staff(a), 403, 'Javobni faqat administrator yozadi.');
+  check(await staff(a), 403, 'Javobni faqat administrator yozadi.');
   if (action === 'reply') {
     const v = replySchema.parse(input);
     const raw = await fresh(v.uid, await readUser(v.uid), now),

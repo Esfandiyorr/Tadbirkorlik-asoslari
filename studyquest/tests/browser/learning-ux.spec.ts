@@ -99,7 +99,7 @@ test('the home banner shows the date, the name and the reminders the administrat
 
   // administrator: Sayt boshqaruvi → 📢 E'lonlar → 🔔 eslatmalar (guruhga, havola bilan)
   try {
-    await admin.goto('/#admin', { waitUntil: 'domcontentloaded' });
+    await admin.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
     await admin.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).first().click();
     const rem = admin.locator('.reminders-admin');
     await expect(rem).toContainText('Hozircha o‘zingiz yozgan eslatma yo‘q.');

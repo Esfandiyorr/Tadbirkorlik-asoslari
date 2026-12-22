@@ -99,7 +99,7 @@ test('a student turns notifications on from the home page, tests them and turns 
 
 test('the administrator can send an announcement to phones as well', async ({ page }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
   const push = page.getByLabel(/Telefonlarga ham yuborilsin/);
   await expect(push).toBeChecked();
@@ -131,7 +131,7 @@ test('the administrator sends a notification from its own section and controls a
 }) => {
   await page.addInitScript(FAKE_PUSH);
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Bildirishnomalar' }).click();
   const sec = page.locator('.bo-push');
   await expect(sec.locator('.bo-status').first()).toContainText('ilovada');

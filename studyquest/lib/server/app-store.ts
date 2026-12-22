@@ -11,6 +11,7 @@ import { forgetServiceUser } from './services';
 import { forgetExamUser } from './exam';
 import { forgetLessonQuestions } from './lesson-questions';
 import { forgetDuties } from './admin/duties';
+import { forgetTasks } from './admin/tasks';
 import { forgetPlaces } from './resume';
 import { forgetMistakes } from './mistakes';
 import { forgetPremiumMark } from './premium';
@@ -162,6 +163,7 @@ async function eraseAccount(by: Actor, r: DeleteRequest, read: Read, update: Upd
   Object.assign(site, await forgetExamUser(key));
   // 💬 dars ichidan berilgan savollar va javob kutish yozuvlari
   Object.assign(site, await forgetLessonQuestions(key), forgetDuties(key));
+  Object.assign(site, await forgetTasks(r.uid, key));
   // ▶️ oxirgi o'qilgan joy («Davom etish»)
   Object.assign(site, forgetPlaces(key), forgetMistakes(key));
   // 🔗 Google hisobi bilan bog'lanish

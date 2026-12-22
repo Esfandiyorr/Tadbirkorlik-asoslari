@@ -394,7 +394,7 @@ test('the administrator opens designs to a pilot group and changes pictures only
   const adminPage = await a.newPage();
   let extra: string[] = [];
   try {
-    await adminPage.goto('/#admin', { waitUntil: 'domcontentloaded' });
+    await adminPage.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
     await adminPage.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
     const card = adminPage.getByRole('region', { name: 'Dizaynlar', exact: true });
     await expect(card.getByRole('radio', { name: /Yopiq/ })).toBeChecked();
@@ -492,7 +492,7 @@ test('the administrator opens Daftar to everyone without Premium and makes it th
     await page.goto('/#home', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.app-main')).toBeVisible();
     expect(await skinOf(page)).toBe('');
-    await adminPage.goto('/#admin', { waitUntil: 'domcontentloaded' });
+    await adminPage.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
     await adminPage.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
     const card = adminPage.getByRole('region', { name: 'Dizaynlar', exact: true });
     await card.getByRole('radio', { name: /Hammaga/ }).check();

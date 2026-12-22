@@ -19,6 +19,7 @@ import {
   PencilRuler,
   KeyRound,
   Settings,
+  ListChecks,
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './provider';
@@ -30,6 +31,7 @@ import { NativeSurface } from './native-surface';
 import { TopicAccessPanel } from './topic-access';
 import { BackOffice, openBackOffice, type BoSection } from './backoffice';
 import { StaffTasks } from './staff-tasks';
+import { DeskHome } from './admin/desk';
 import { AccountHelpAdmin } from './account-help';
 import { t, badgeLabel } from '@/lib/i18n';
 import type { Data, Lesson, Question, Quiz, Progress, Attempt } from '@/lib/types';
@@ -41,11 +43,26 @@ const blankQuestion = (): Question => ({
   answer: '',
   explanation: '',
 });
+/** openBackOffice() yoki yon menyudagi «📢 E'lonlar» oynasidagi «+» Sayt boshqaruvini so'raganmi (bir marta o'qiladi). */
+function wantedSite() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const wanted = sessionStorage.getItem('sq-staff-tab');
+    sessionStorage.removeItem('sq-staff-tab');
+    if (wanted === 'news') sessionStorage.setItem('sq-bo-section', 'news');
+    return !!wanted;
+  } catch {
+    return false;
+  }
+}
 export function Staff({
   admin = false,
+  site = false,
   initialSection,
 }: {
   admin?: boolean;
+  /** #admin/site — Sayt boshqaruvi bo'limlari ro'yxati */
+  site?: boolean;
   initialSection?: BoSection;
 }) {
   const { data, lang, call, toast, request, refresh } = useApp();
@@ -94,18 +111,19 @@ export function Staff({
   const [boRevision, setBoRevision] = useState(0);
   // Sayt boshqaruvida qaysi bo'lim ochilsin (#admin/payments kabi manzil yoki «Bugungi ishlar»dagi tugma).
   const [boStart, setBoStart] = useState<BoSection | undefined>(initialSection);
-  // Standart tab: administratorga — «🛠 Sayt boshqaruvi», o'qituvchiga — «Talabalar va baholar»
-  // (ikkalasi ham asl bazadan, Firestore kvotasini sarflamaydi).
-  const [tab, setTab] = useState(() => {
-      if (admin && typeof window !== 'undefined')
-        try {
-          // Yon menyudagi «📢 E'lonlar» oynasidagi «+» — Sayt boshqaruvining «E'lonlar» bo'limiga.
-          const wanted = sessionStorage.getItem('sq-staff-tab');
-          sessionStorage.removeItem('sq-staff-tab');
-          if (wanted === 'news') sessionStorage.setItem('sq-bo-section', 'news');
-        } catch {}
-      return admin ? 'site' : 'academic';
-    }),
+  // 10: standart tab — «Bugungi ishlar». Aniq bo'lim so'ralgan bo'lsa (#admin/<bo'lim>, openBackOffice) — o'sha.
+  // «Bugungi ishlar» moduli o'chirilgan bo'lsa (deskOff) — avvalgi ko'rinish.
+  const [deskOff, setDeskOff] = useState(false);
+  const desk = !deskOff && (admin || data?.user?.role === 'teacher');
+  const [tab, setTab] = useState(() =>
+      admin && (site || initialSection || wantedSite())
+        ? 'site'
+        : desk
+          ? 'today'
+          : admin
+            ? 'site'
+            : 'academic',
+    ),
     [selected, setSelected] = useState(d.courses[0]?.id || ''),
     [busy, setBusy] = useState(false);
   const [course, setCourse] = useState({
@@ -147,6 +165,28 @@ export function Staff({
     if (!selected && d.courses[0]) setSelected(d.courses[0].id);
     if (!quiz.lessonId && d.lessons[0]) setQuiz((q) => ({ ...q, lessonId: d.lessons[0].id }));
   }, [d.courses, d.lessons, selected, quiz.lessonId]);
+  // menyudagi «Boshqaruv» (#admin) bosilsa — «Bugungi ishlar»; Sayt boshqaruvi ochiq turganda manzil #admin/site bo'ladi,
+  // shuning uchun sahifa yangilansa ham ish joyi yo'qolmaydi
+  useEffect(() => {
+    if (!admin || initialSection) return;
+    const want = tab === 'site' ? '#admin/site' : '#admin';
+    if (/^#admin(\/site)?$/.test(location.hash) && location.hash !== want)
+      history.replaceState(history.state, '', want);
+    const back = () => {
+      if (location.hash !== '#admin') return;
+      if (wantedSite()) {
+        setBoStart(undefined);
+        setBoRevision((n) => n + 1);
+        setTab('site');
+      } else setTab('today');
+    };
+    window.addEventListener('hashchange', back);
+    return () => window.removeEventListener('hashchange', back);
+  }, [admin, initialSection, tab]);
+  const noDesk = useCallback(() => {
+    setDeskOff(true);
+    setTab((x) => (x === 'today' ? (admin ? 'site' : 'academic') : x));
+  }, [admin]);
   const allowed = admin
     ? d.user?.role === 'admin'
     : d.user?.role === 'teacher' || d.user?.role === 'admin';
@@ -245,6 +285,16 @@ export function Staff({
   }, [tab]);
   // Yuqoridagi bo'limlar: kam va tushunarli. Bir-biriga yaqin ishlar bitta tugma ostida (ichida kichik tugmalar).
   const tabGroups: { id: string; label: string; Icon: LucideIcon; tabs: [string, string][] }[] = [
+    ...(!desk
+      ? []
+      : [
+          {
+            id: 'today',
+            label: L('Bugungi ishlar', 'Today', 'Дела на сегодня'),
+            Icon: ListChecks,
+            tabs: [['today', '']] as [string, string][],
+          },
+        ]),
     ...(admin
       ? [
           {
@@ -312,43 +362,51 @@ export function Staff({
     });
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">
-            {admin
-              ? L('PLATFORMA BOSHQARUVI', 'PLATFORM CONTROL', 'УПРАВЛЕНИЕ ПЛАТФОРМОЙ')
-              : L('O‘RGATING. ILHOMLANTIRING.', 'TEACH. INSPIRE. SUPPORT.', 'УЧИТЕ. ВДОХНОВЛЯЙТЕ.')}
-          </span>
-          <h1>{t(lang, admin ? 'adminPanel' : 'teacherPanel')}</h1>
-          <p>
-            {L(
-              'Kurslar va o‘quv jarayonini bir joydan boshqaring.',
-              'Manage courses and learning in one place.',
-              'Управляйте курсами и обучением в одном месте.',
-            )}
-          </p>
+      {tab !== 'today' && (
+        <div className="page-heading">
+          <div>
+            <span className="eyebrow">
+              {admin
+                ? L('PLATFORMA BOSHQARUVI', 'PLATFORM CONTROL', 'УПРАВЛЕНИЕ ПЛАТФОРМОЙ')
+                : L(
+                    'O‘RGATING. ILHOMLANTIRING.',
+                    'TEACH. INSPIRE. SUPPORT.',
+                    'УЧИТЕ. ВДОХНОВЛЯЙТЕ.',
+                  )}
+            </span>
+            <h1>{t(lang, admin ? 'adminPanel' : 'teacherPanel')}</h1>
+            <p>
+              {L(
+                'Kurslar va o‘quv jarayonini bir joydan boshqaring.',
+                'Manage courses and learning in one place.',
+                'Управляйте курсами и обучением в одном месте.',
+              )}
+            </p>
+          </div>
+          <div className="row-actions">
+            <Button variant="outline" asChild>
+              <a href={'#' + adminChatPath(data)}>
+                <Inbox size={16} />
+                {L('Kelgan xabarlar', 'Inbox', 'Входящие')}
+              </a>
+            </Button>
+          </div>
         </div>
-        <div className="row-actions">
-          <Button variant="outline" asChild>
-            <a href={'#' + adminChatPath(data)}>
-              <Inbox size={16} />
-              {L('Kelgan xabarlar', 'Inbox', 'Входящие')}
-            </a>
-          </Button>
-        </div>
-      </div>
-      <StaffTasks
-        admin={admin}
-        open={(id) => {
-          if (id === 'courseRequests' || id === 'deletions') {
-            const to: BoSection = id === 'deletions' ? 'app' : 'courseAccess';
-            openBackOffice(to);
-            setBoStart(to);
-            setBoRevision((n) => n + 1);
-            setTab('site');
-          } else setTab(id);
-        }}
-      />
+      )}
+      {deskOff && (
+        <StaffTasks
+          admin={admin}
+          open={(id) => {
+            if (id === 'courseRequests' || id === 'deletions') {
+              const to: BoSection = id === 'deletions' ? 'app' : 'courseAccess';
+              openBackOffice(to);
+              setBoStart(to);
+              setBoRevision((n) => n + 1);
+              setTab('site');
+            } else setTab(id);
+          }}
+        />
+      )}
       <nav
         className="filter-row staff-tabs"
         ref={tabRow}
@@ -445,6 +503,7 @@ export function Staff({
           )}
         </div>
       )}
+      {tab === 'today' && <DeskHome onOff={noDesk} />}
       {tab === 'access' && <TopicAccessPanel />}
       {tab === 'academic' && <StudentsHub />}
       {tab === 'accountHelp' && <AccountHelpAdmin />}

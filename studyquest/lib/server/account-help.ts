@@ -3,7 +3,9 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Actor } from '../types';
 import type { Repository } from './repository';
-import { check, staff } from './auth';
+import { check } from './auth';
+import { hasDuty } from './admin/duties';
+import { journal } from './admin/journal';
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 const form = z
   .object({
@@ -24,6 +26,14 @@ export type HelpRow = {
   at: number;
   updatedAt: number;
 };
+/** Administrator, o'qituvchi yoki 10: «Yordam xodimi» vakolati bor xodim. */
+async function helper(a: Actor) {
+  check(
+    a.role === 'teacher' || a.role === 'admin' || (await hasDuty(a, 'support')),
+    403,
+    'Bu bo‘limga ruxsat yo‘q.',
+  );
+}
 const KEEP = 30 * 86400000;
 /** Faqat yordam so'rovi. Parol, hisob egasi, ball yoki ruxsat avtomatik o'zgarmaydi. */
 export class AccountHelp {
@@ -64,7 +74,7 @@ export class AccountHelp {
     return { status: row!.status, reply: row!.reply, at: row!.at, updatedAt: row!.updatedAt };
   }
   async list(a: Actor): Promise<HelpRow[]> {
-    staff(a);
+    await helper(a);
     const rows = await this.db.list('accountHelp');
     return rows
       .filter((r) => r.expiresAt > this.now())
@@ -73,7 +83,7 @@ export class AccountHelp {
       .map(({ receiptHash, expiresAt, ...r }) => r as HelpRow);
   }
   async update(a: Actor, input: unknown) {
-    staff(a);
+    await helper(a);
     const p = z
       .object({
         id: z.string().uuid(),
@@ -87,6 +97,8 @@ export class AccountHelp {
       check(row && row.expiresAt > this.now(), 404, 'So‘rov topilmadi.');
       tx.set('accountHelp', p.id, { ...row, ...p, updatedAt: this.now(), by: a.id });
     });
+    // jurnalda faqat holat o'zgargani — xabar va javob matnisiz
+    await journal(a, 'accounts', 'help:' + p.status, p.id, [], this.now());
     return { ok: true };
   }
 }

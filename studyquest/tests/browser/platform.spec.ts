@@ -230,8 +230,9 @@ test('teacher editing, upload validation and administrator controls are real ser
 }) => {
   await login(page.request, 'teacher');
   await page.goto('/#teacher', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('h1')).toHaveText('O‘qituvchi paneli');
+  await expect(page.locator('h1')).toContainText('Xayrli'); // «Bugungi ishlar» birinchi ochiladi
   await page.getByRole('button', { name: 'Kurs muharriri', exact: true }).click();
+  await expect(page.locator('h1')).toHaveText('O‘qituvchi paneli');
   await page.getByRole('button', { name: 'Testlar', exact: true }).click();
   await expect(page.locator('.question-editor')).toBeVisible();
   const student = await page.context().browser()!.newContext();
@@ -262,8 +263,9 @@ test('teacher editing, upload validation and administrator controls are real ser
   await page.selectOption('.demo-banner select', 'admin');
   await expect(page.locator('.sidebar a[href="#admin"]')).toBeVisible();
   await page.locator('.sidebar a[href="#admin"]').click();
-  await expect(page.locator('h1')).toHaveText('Administrator paneli');
+  await expect(page.locator('h1')).toContainText('Xayrli'); // «Bugungi ishlar» birinchi ochiladi
   await page.getByRole('button', { name: 'Platforma', exact: true }).click();
+  await expect(page.locator('h1')).toHaveText('Administrator paneli');
   await expect(page.locator('form')).toBeVisible();
 });
 
@@ -695,7 +697,7 @@ test('class reports load only on request or for CSV and are reused between tabs'
     const url = new URL(request.url());
     if (url.pathname === '/api/platform' && url.searchParams.get('reports') === '1') reports++;
   });
-  await page.goto('/#admin');
+  await page.goto('/#admin/site');
   await expect(
     page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }),
   ).toBeVisible();

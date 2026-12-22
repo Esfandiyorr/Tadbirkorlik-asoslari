@@ -152,7 +152,7 @@ test('someone without an assigned group requests approval and can check the resu
 
 test('the administrator can approve and revoke course access', async ({ page }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Kursga ruxsat' }).click();
   const sec = page.locator('.bo-course-access');
   await expect(sec.locator('.bo-status .bo-pill')).toContainText('Kirish cheklangan');
@@ -228,7 +228,7 @@ test('the administrator publishes the main-course price and grouped students can
   baseURL,
 }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Kursga ruxsat' }).click();
   const panel = page.locator('.bo-course-access');
   const price = '179 000 so‘m';

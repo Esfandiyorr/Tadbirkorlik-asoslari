@@ -55,7 +55,7 @@ test('a student asks from a lesson: closed by default, pilot, offline draft sent
   await expect(page.locator('.reader-toolbar .ask-button')).toHaveCount(0);
 
   // administrator: Sayt boshqaruvi → 💬 Dars bo'limlari → sinov guruhi
-  await admin.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await admin.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await admin
     .getByRole('button', { name: /Dars bo‘limlari/ })
     .first()

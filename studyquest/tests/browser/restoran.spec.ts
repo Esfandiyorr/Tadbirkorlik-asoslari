@@ -123,7 +123,7 @@ test('a student asks to join, the administrator approves in «Kursga ruxsat» an
   await expect(gate.locator('.course-gate-pending')).toContainText('So‘rov yuborilgan');
 
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.reload();
   await page.locator('.bo-card-btn').filter({ hasText: 'Kursga ruxsat' }).click();
   await page.getByRole('tab', { name: /Restoran xodimlari/ }).click();

@@ -94,7 +94,7 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   // administrator: buyurtma yozishma bo'lib kelgan — qaysi xizmat, nima yozilgan, fayl, aloqa
   await page.goto('/#services', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Boshqarish' }).click();
-  await expect.poll(() => new URL(page.url()).hash).toBe('#admin');
+  await expect.poll(() => new URL(page.url()).hash).toMatch(/^#admin(\/site)?$/);
   const thread = page.locator('.svc-thread').filter({ hasText: 'Kichik biznesda marketing' });
   await expect(thread).toHaveClass(/is-unread/);
   await expect(thread).toContainText('Taqdimot');

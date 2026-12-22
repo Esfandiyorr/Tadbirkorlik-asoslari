@@ -39,7 +39,7 @@ test.afterEach(async ({ page }) => {
 
 test('the site manager opens with clear cards and leads to every admin task', async ({ page }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   const hub = page.locator('.bo-hub');
   await expect(hub.getByRole('heading', { name: /Sayt boshqaruvi/ })).toBeVisible();
   for (const name of ['To‘lovlar', 'Jonli test', 'Avatarlar', 'E’lonlar', 'Matnlar va rasmlar'])
@@ -91,7 +91,7 @@ test('the administrator fills the question bank, schedules daily games and creat
   // E'lonlar oynasi javobi brauzerda 20 soniya keshlanadi — sinovda har safar yangisi olinsin.
   await page.route('**/api/platform?view=news', (route) => route.continue());
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Jonli test' }).click();
   await expect(page.locator('.bo-status')).toContainText('O‘chiq');
 
@@ -179,7 +179,7 @@ test('the administrator fills the question bank, schedules daily games and creat
 
   // ⛔ To'xtatish.
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.locator('.bo-status')).toBeVisible(); // bo'lim eslab qolingan
   page.once('dialog', (d) => d.accept());
@@ -192,7 +192,7 @@ test('the administrator adds the ready 15-question pack for topic 9 in one click
 }) => {
   test.skip(!OLD_GAMES, 'Kunlik jonli test 09-bosqichda yopilgan');
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Jonli test' }).click();
   await page.getByRole('tab', { name: /Savollar banki/ }).click();
   const pack = page.locator('.bo-packs').getByRole('button', { name: /9-mavzu/ });
@@ -226,7 +226,7 @@ test('while the daily live quiz is closed the administrator sees a notice and pa
 }) => {
   test.skip(OLD_GAMES, 'Eski o‘yinlar qayta ochilgan');
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Jonli test' }).click();
   await expect(page.locator('.bo-live .bo-warn')).toContainText('yopilgan');
   await expect(page.locator('.bo-live .bo-warn')).toContainText('Eski natijalar saqlangan');
@@ -247,7 +247,7 @@ test('the administrator edits a topic test and the presentation uses the new que
   page,
 }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Mavzu testlari' }).click();
   const topics = page.locator('.bo-topic');
   await expect(topics.filter({ hasText: 'krossvord' })).toHaveCount(2); // 4 va 5-mavzu
@@ -307,7 +307,7 @@ test('the administrator edits a topic test and the presentation uses the new que
 
   // Asl holiga qaytarish.
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('.bo-topic').filter({ hasText: 'M1 ·' }).click();
   page.once('dialog', (d) => d.accept());
@@ -324,7 +324,7 @@ test('in edit mode the administrator clicks any text or picture and everyone see
   test.setTimeout(120000);
   await page.route('**/api/site/content', (route) => route.continue()); // brauzer keshisiz
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page
     .locator('.bo-cards li')
     .filter({ hasText: 'Matnlar va rasmlar' })
@@ -394,7 +394,7 @@ test('in edit mode the administrator clicks any text or picture and everyone see
 
   // Administrator ro'yxatdan asl holiga qaytaradi.
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
   const texts = page.locator('.bo-texts li');
@@ -427,7 +427,7 @@ test('the administrator adds a new avatar and hides another; top students see th
     data: { action: 'avatarPick', input: { avatar: null } },
   });
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Avatarlar' }).click();
   const grid = page.locator('.bo-avatar-grid li');
   await expect(grid).toHaveCount(10);
@@ -506,7 +506,7 @@ test('catalog pictures and home stickers can be changed in the shared image edit
     viewport: { width: 390, height: 844 },
   });
   try {
-    await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+    await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
     await page.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
     const directory = page.getByRole('region', { name: 'Rasmlar va stikerlar' });
     const picker = directory.getByRole('combobox');

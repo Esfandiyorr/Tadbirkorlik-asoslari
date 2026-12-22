@@ -31,27 +31,31 @@ import { artSrc } from '@/lib/emoji-art';
 /* 🛠 Sayt boshqaruvi (administrator): saytdagi matn, rasm, avatar, test va jonli testni dasturchiga yozmasdan
    o'zgartirish uchun yagona joy. Har bir ish — alohida kartochka; ichida qisqa izoh va oddiy shakllar. */
 
-export type BoSection =
-  | 'live'
-  | 'quiz'
-  | 'content'
-  | 'avatars'
-  | 'news'
-  | 'push'
-  | 'promo'
-  | 'video'
-  | 'app'
-  | 'library'
-  | 'premium'
-  | 'payments'
-  | 'courseAccess'
-  | 'services'
-  | 'exam'
-  | 'learn'
-  | 'staff'
-  | 'edu'
-  | 'dbSecurity'
-  | 'backup';
+export const BO_SECTIONS = [
+  'live',
+  'quiz',
+  'content',
+  'avatars',
+  'news',
+  'push',
+  'promo',
+  'video',
+  'app',
+  'library',
+  'premium',
+  'payments',
+  'courseAccess',
+  'services',
+  'exam',
+  'learn',
+  'staff',
+  'edu',
+  'dbSecurity',
+  'backup',
+] as const;
+export type BoSection = (typeof BO_SECTIONS)[number];
+export const isBoSection = (v: string | undefined): v is BoSection =>
+  (BO_SECTIONS as readonly string[]).includes(v || '');
 const KEY = 'sq-bo-section';
 
 export function BackOffice({

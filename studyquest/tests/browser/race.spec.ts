@@ -206,7 +206,7 @@ test('the administrator replaces today’s live quiz with a race: it is announce
   expect(
     (await live({ op: 'create', date: at.d, time: at.t, qsec: 15, note: '', ids: bankIds })).ok(),
   ).toBe(true);
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Jonli test' }).click();
   const row = page.locator('.bo-list li').filter({ hasText: at.t }).first();
   await expect(row).toContainText('Siz tuzgan o‘yin');

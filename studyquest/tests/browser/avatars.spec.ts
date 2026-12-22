@@ -143,7 +143,7 @@ test('the administrator chooses an avatar without a subscription and manages stu
   await expect(page.locator('.hero-avatar:visible img')).toHaveAttribute('src', '/avatars/po.webp');
   await expect(page.locator('.home-banner .subscriber-mark')).toHaveCount(0);
   // «Boshqaruv» → 🛠 Sayt boshqaruvi → «🎭 Avatarlar» kartochkasi
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Avatarlar' }).click();
   const panel = page.locator('.avatar-admin');
   const po = panel.locator('.avatar-admin-grid li').filter({ hasText: 'Po' });
@@ -236,7 +236,7 @@ test('places 11+ see why the avatar was freed and the ways to get one: Premium o
 test('the administrator sets the avatar price and manages bought passes', async ({ page }) => {
   await reset(page);
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-card-btn').filter({ hasText: 'Avatarlar' }).click();
   const shop = page.locator('.avatar-admin-shop');
   await expect(shop).toContainText('Yangi so‘rov yo‘q.');

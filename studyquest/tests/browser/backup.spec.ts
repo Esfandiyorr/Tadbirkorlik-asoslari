@@ -7,7 +7,7 @@ test('the administrator downloads a full backup and sees how to turn on daily co
   page,
 }) => {
   await page.request.post('/api/auth/demo', { data: { id: 'demo-admin' } });
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-hub').getByText('Texnik sozlamalar').click();
   await page.locator('.bo-card-btn').filter({ hasText: 'Zaxira nusxalar' }).click();
   const box = page.locator('.bo-backup');

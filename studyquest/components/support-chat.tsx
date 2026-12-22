@@ -376,7 +376,7 @@ const initials = (name: string) =>
 const hue = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
 
 /** Administrator/o'qituvchi: chapda suhbatlar, o'ngda tanlangan suhbat. */
-export function SupportInbox() {
+export function SupportInbox({ initial }: { initial?: string } = {}) {
   const { request, lang, toast } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const [threads, setThreads] = useState<SupportThread[] | null>(null),
@@ -418,6 +418,13 @@ export function SupportInbox() {
   useEffect(() => {
     void loadThreads();
   }, [loadThreads]);
+  // «Bugungi ishlar»dan kelganda aynan shu suhbat ochiladi
+  useEffect(() => {
+    if (!initial) return;
+    setSel(initial);
+    setMsgs(null);
+    void loadThread(initial);
+  }, [initial, loadThread]);
   usePoll(() => {
     void loadThreads();
     if (sel) void loadThread(sel);

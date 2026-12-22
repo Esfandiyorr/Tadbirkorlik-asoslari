@@ -162,18 +162,31 @@ test('guest can request sign-in help, staff can reply, and student cannot open t
 
 test('staff overview links to real tasks and administrator cards are grouped', async ({ page }) => {
   await page.request.post('/api/auth/demo', { data: { id: 'demo-admin' } });
+  const help = await page.request.post('/api/account-help', {
+    data: {
+      name: 'Sinov Talaba',
+      group: '',
+      contact: 'sinov@example.uz',
+      message: 'Hisobga kira olmayapman',
+    },
+  });
+  expect(help.ok()).toBe(true);
   await page.goto('/#admin');
-  await expect(page.locator('.staff-tasks')).toContainText('Bugungi ishlar');
-  await expect(page.locator('.bo-category')).toHaveCount(4);
+  const tabs = page.getByRole('navigation', { name: 'Panel bo‘limlari' });
+  await expect(tabs.getByRole('button', { name: 'Bugungi ishlar' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await page
-    .locator('.staff-tasks')
-    .getByRole('button', { name: /Kirish bo‘yicha so‘rovlar/ })
+    .locator('.dk-row')
+    .filter({ hasText: 'Sinov Talaba' })
+    .first()
+    .getByRole('link', { name: 'Javob berish' })
     .click();
   await expect(page.locator('.account-help-inbox')).toBeVisible();
-  await page
-    .locator('.staff-tasks')
-    .getByRole('button', { name: /Kursga kirish so‘rovlari/ })
-    .click();
+  await page.goto('/#admin/site');
+  await expect(page.locator('.bo-category')).toHaveCount(4);
+  await page.goto('/#admin/courseAccess');
   await expect(page.locator('.bo-section')).toContainText('Kursga ruxsat');
   await page.setViewportSize({ width: 320, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

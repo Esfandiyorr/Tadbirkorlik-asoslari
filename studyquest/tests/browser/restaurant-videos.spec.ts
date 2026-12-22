@@ -20,7 +20,7 @@ test('administrator chooses the restaurant course and its YouTube player opens o
     route.fulfill({ contentType: 'text/html', body: '<p>Isolated test player</p>' }),
   );
   await as(page.request, 'demo-admin');
-  await page.goto('/#admin');
+  await page.goto('/#admin/site');
   await page.locator('.bo-card-btn').filter({ hasText: 'Mavzu videolari' }).click();
   await expect(page.locator('.bo-topics li')).toHaveCount(15);
   await page.getByLabel('Video kursi', { exact: true }).selectOption('restoran');

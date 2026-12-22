@@ -69,7 +69,7 @@ const admissionPath = (w: CourseTable, uid: string) => w.requests + '/' + keyOf(
 const accepted = (g: CourseGrant | null | undefined, uid: string) =>
   g?.uid === uid && g.by !== 'student';
 
-const accessCourses = [
+export const accessCourses = [
   { id: MAIN_COURSE, title: mainCourse.title, paid: false },
   ...extraCourses.filter((c) => c.paid).map((c) => ({ id: c.id, title: c.title, paid: true })),
 ];

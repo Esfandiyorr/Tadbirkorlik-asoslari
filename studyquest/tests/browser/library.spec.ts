@@ -67,7 +67,7 @@ test('the administrator fills the library; premium resources open only with Prem
   await expect(page.locator('.lib-sheet')).toContainText('Mutolaa’da eng ko‘p o‘qilgan');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Kitob qo‘shish' }).click();
-  await expect.poll(() => new URL(page.url()).hash).toBe('#admin');
+  await expect.poll(() => new URL(page.url()).hash).toMatch(/^#admin(\/site)?$/);
   const form = page.locator('.bo-section .bo-form');
   await form.getByLabel('Turi').selectOption('guide');
   await form.getByLabel('Muallif yoki manba').fill('TerDU');
@@ -209,7 +209,7 @@ test('a PDF book is uploaded, read inside the site and the reading shows up in t
 }) => {
   test.setTimeout(90_000);
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page
     .locator('.bo-card-btn')
     .filter({ has: page.locator('b', { hasText: /^Kutubxona$/ }) })

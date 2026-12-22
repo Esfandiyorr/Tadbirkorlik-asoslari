@@ -219,6 +219,16 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/admin/staff'],
   },
   {
+    // 10: «Bugungi ishlar». UNISTAY_MODULES=-admin-tasks — panel eski «Bugungi ishlar» ko'rinishiga qaytadi.
+    code: 'admin-tasks',
+    title: 'Bugungi ishlar',
+    roles: ['admin', 'teacher'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '10',
+    api: ['/api/admin/tasks'],
+  },
+  {
     code: 'legacy-accounts',
     title: 'Eski talaba hisoblari (Firebase)',
     roles: ['student', 'admin'],

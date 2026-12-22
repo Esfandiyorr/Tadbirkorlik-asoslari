@@ -69,7 +69,7 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
   await expect(student.getByRole('button', { name: /Chekni yuborish/ })).toHaveCount(0);
 
   // administrator: Sayt boshqaruvi → 🎯 Yakuniy test savollari — matnni qo'yib saqlaydi
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page
     .getByRole('button', { name: /Yakuniy test savollari/ })
     .first()
@@ -409,7 +409,7 @@ test('Premium: a student submits payment, the administrator approves it, and the
   await again.getByLabel(/Qancha to‘ladingiz/).fill('5000');
   await again.getByRole('button', { name: /So‘rov yuborish/ }).click();
   await expect(student.getByText('💎 To‘lov tekshiruvga yuborildi.')).toBeVisible();
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('button', { name: 'Sayt boshqaruvi', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -444,7 +444,7 @@ test('the logo assignment is closed: no upload page or grading tab, old links op
   await expect(page.getByRole('button', { name: 'Logotip topshirig‘i' })).toHaveCount(0);
   expect((await page.request.get('/api/task')).status()).toBe(404);
   await as(page, 'demo-admin');
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('button', { name: /Yakuniy test savollari/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /Logotip topshirig/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Logotiplar/ })).toHaveCount(0);

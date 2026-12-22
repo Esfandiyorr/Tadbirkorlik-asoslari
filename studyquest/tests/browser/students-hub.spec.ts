@@ -13,7 +13,7 @@ test('a group gets “reading only”: the student keeps only the presentations,
   await as(page, 'demo-admin');
   await limits(page, { op: 'clear', scope: 'g', key: 'AP-223' });
   await limits(page, { op: 'clear', scope: 'u', key: 'demo-student' });
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
   const hub = page.locator('.students-hub');
   await expect(hub.getByRole('heading', { name: /Talabalar bilan ishlash/ })).toBeVisible();
@@ -126,7 +126,7 @@ test('grades, second attempts, status and Premium for a group in one place', asy
     if (body.input.topic) marks = { ...marks, [body.input.topic]: body.input.mark };
     await route.fulfill({ json: { ok: true } });
   });
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
   const hub = page.locator('.students-hub');
   // 📝 Baholar: kunlik mavzuga amaliy baho (5 → +10 ball) va 🔁 ikkinchi urinish
@@ -177,7 +177,7 @@ test('a personal reminder from the student card reaches only that student, never
   const remind = (input: Record<string, unknown>) =>
     page.request.post('/api/platform', { data: { action: 'reminders', input } });
   try {
-    await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+    await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
     const hub = page.locator('.students-hub');
     // guruhga — «🔔 Eslatma» tabidan
@@ -251,7 +251,7 @@ test('a student who opened an independent account by mistake is moved into a gro
     moved = body.input.group;
     await route.fulfill({ json: { ok: true } });
   });
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
   const hub = page.locator('.students-hub');
   await hub.locator('select').first().selectOption({ label: 'Mustaqil o‘quvchilar' });

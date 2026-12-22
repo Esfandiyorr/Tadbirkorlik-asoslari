@@ -35,11 +35,13 @@ import { Dashboard, CourseList, Badges, achievementsOf, navigate, ADMIN_TAB } fr
 import { courseTotals, durationText, num, tr } from '@/lib/points';
 import { LessonView, QuizView } from './lesson';
 import { QuestionsNavLink, QuestionsPage } from './questions';
+import { DeskNavLink, DeskPage, useDeskFirst } from './admin/desk-page';
 import { MistakesPage } from './mistakes';
 import { AuthPanel } from './auth-panel';
 import { Leaderboard } from './leaderboard';
 import { Games } from './games';
 import { Staff } from './staff';
+import { isBoSection } from './backoffice';
 import { InstallApp } from './install-app';
 import { NativeSurface } from './native-surface';
 import { ChangePassword } from './change-password';
@@ -171,6 +173,17 @@ export function StudyQuest() {
       window.removeEventListener('beforeinstallprompt', installEvent);
     };
   }, []);
+  // ✅ 10: administrator kirganda birinchi bo'lib «Bugungi ishlar»
+  useDeskFirst(
+    !data || (login && data.user)
+      ? 'loading'
+      : !data.user
+        ? 'out'
+        : data.user.role === 'admin' &&
+            (!data.enabledModules || data.enabledModules.includes('admin'))
+          ? 'admin'
+          : 'other',
+  );
   // 🔗 mustaqil rejim: bir martalik taklif/tiklash/e-pochta havolasi (kalit manzildan darhol olinadi)
   if (standalone && (LINK_HASH.test(view) || view === 'havola')) return <StandaloneLink />;
   if ((loading && !data) || !settled)
@@ -315,20 +328,18 @@ export function StudyQuest() {
     content = <ModuleOff lang={lang} />;
   else if (view === 'teacher')
     content = role === 'teacher' || role === 'admin' ? <Staff /> : <AuthPanel />;
-  else if (
-    view === 'admin' ||
-    view === 'admin/services' ||
-    view === 'admin/content' ||
-    view === 'admin/payments'
-  )
+  // 🗂 10: xodimlarning ish joyi (vakolat berilganlar ham): #ishlar, #ishlar/<bo'lim>/<yozuv>
+  else if (mainView === 'ishlar')
+    content = signedIn ? <DeskPage sub={view.split('/').slice(1).join('/')} /> : <AuthPanel />;
+  // #admin — «Bugungi ishlar»; #admin/<bo'lim> — Sayt boshqaruvining shu bo'limi; #admin/site — ro'yxati
+  else if (mainView === 'admin' && (!id || id === 'site' || isBoSection(id)))
     content =
       role === 'admin' ? (
         <Staff
           admin
           key={view}
-          initialSection={
-            id === 'services' || id === 'content' || id === 'payments' ? id : undefined
-          }
+          site={id === 'site'}
+          initialSection={isBoSection(id) ? id : undefined}
         />
       ) : (
         <AuthPanel />
@@ -428,6 +439,7 @@ export function StudyQuest() {
             </a>
           ))}
           <QuestionsNavLink active={mainView === 'savollar'} />
+          <DeskNavLink active={mainView === 'ishlar'} />
           {(role === 'teacher' || role === 'admin') && teacherOn && (
             <a className={view === 'teacher' ? 'active' : ''} href="#teacher">
               <GraduationCap size={19} />
@@ -453,7 +465,7 @@ export function StudyQuest() {
             </a>
           )}
           {role === 'admin' && adminOn && (
-            <a className={view === 'admin' ? 'active' : ''} href="#admin">
+            <a className={mainView === 'admin' ? 'active' : ''} href="#admin">
               <Shield size={19} />
               {t(lang, 'admin')}
             </a>

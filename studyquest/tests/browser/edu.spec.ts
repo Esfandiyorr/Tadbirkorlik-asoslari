@@ -184,7 +184,7 @@ test('the administrator adds a category and a useful site with a link; students 
   page,
 }) => {
   await page.request.post('/api/auth/demo', { data: { id: 'demo-admin' } });
-  await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   await page.locator('.bo-hub .bo-card-btn').filter({ hasText: 'O‘yin maydoni katalogi' }).click();
   await expect(page.locator('.edu-admin')).toBeVisible();
   await page.getByRole('button', { name: /Yangi bo‘lim/ }).click();

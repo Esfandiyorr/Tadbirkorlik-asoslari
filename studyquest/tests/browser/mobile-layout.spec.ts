@@ -19,7 +19,7 @@ for (const width of [320, 390, 768, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await demoTeacher(page);
-    await page.goto('/#admin');
+    await page.goto('/#admin/site');
     await page.getByRole('button', { name: 'Kurs muharriri', exact: true }).click();
     await page.getByRole('button', { name: 'Kursni boshqarish', exact: true }).click();
     await expect(page.locator('.native-document #rtCsv')).toBeAttached();
