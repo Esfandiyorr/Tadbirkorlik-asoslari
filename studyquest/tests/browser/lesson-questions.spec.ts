@@ -14,7 +14,15 @@ async function learn(admin: Page, mode: 'off' | 'pilot' | 'all') {
   });
   expect(r.ok()).toBe(true);
 }
-type Item = { ref: string; last: string; status: string; slide?: number; topic: number };
+type Item = {
+  ref: string;
+  last: string;
+  status: string;
+  slide?: number;
+  topic: number;
+  /** muammo xabari (10): dars savoli emas */
+  kind?: string;
+};
 const mine = async (page: Page) =>
   ((await (await page.request.get('/api/lesson-questions')).json()).items as Item[]).filter((i) =>
     i.last.includes(RUN),
@@ -31,15 +39,26 @@ test('a student asks from a lesson: closed by default, pilot, offline draft sent
   await as(page, 'demo-student');
   // oldingi ishga tushirishdan qolgan savollar yopiladi (javob sanog'iga aralashmasin)
   await learn(admin, 'pilot');
-  for (const i of (await (await page.request.get('/api/lesson-questions')).json()).items as Item[])
+  const before = (await (await page.request.get('/api/lesson-questions')).json()).items as Item[];
+  // 10: shu talaba oldinroq muammo xabari yuborgan bo'lsa (admin-questions.spec), uni bo'lim yopiq paytda ham ko'radi
+  const reports = before.filter((i) => i.kind).map((i) => i.ref);
+  for (const i of before)
     if (i.status !== 'closed')
       await page.request.post('/api/lesson-questions', { data: { op: 'close', ref: i.ref } });
   await learn(admin, 'off');
 
   // yopiq: API, to'g'ridan-to'g'ri havola, menyu va dars paneli
   const closed = await page.request.get('/api/lesson-questions');
-  expect(closed.status()).toBe(404);
-  expect((await closed.json()).code).toBe('MODULE_DISABLED');
+  if (reports.length) {
+    // faqat o'z muammo xabarlari, dars savollari emas
+    expect(closed.status()).toBe(200);
+    const own = (await closed.json()) as { open: boolean; items: Item[] };
+    expect(own.open).toBe(false);
+    expect(own.items.map((i) => i.ref).sort()).toEqual([...reports].sort());
+  } else {
+    expect(closed.status()).toBe(404);
+    expect((await closed.json()).code).toBe('MODULE_DISABLED');
+  }
   expect(
     (
       await page.request.post('/api/lesson-questions', {
@@ -48,7 +67,8 @@ test('a student asks from a lesson: closed by default, pilot, offline draft sent
     ).status(),
   ).toBe(404);
   await page.goto('/#savollar', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('Bu bo‘lim hozircha yoqilmagan')).toBeVisible();
+  if (reports.length) await expect(page.locator('.ask-list > li')).toHaveCount(reports.length);
+  else await expect(page.getByText('Bu bo‘lim hozircha yoqilmagan')).toBeVisible();
   await expect(page.locator('a[href="#savollar"]')).toHaveCount(0);
   await page.goto('/#lesson/m1', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.native-document > .inner')).toBeVisible();
