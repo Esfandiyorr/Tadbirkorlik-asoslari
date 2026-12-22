@@ -44,6 +44,10 @@ export type User = Actor & {
   reopened?: Record<string, number>;
   /** 🎚 guruh yoki talabaga yopilgan bo'limlar («Talabalar bilan ishlash» → «Bo'limlar», lib/student-limits.ts) */
   closed?: import('./student-limits').Feature[];
+  /** 🛡 10: administrator bergan vakolatlar (faqat seans javobida; lib/admin/duties.ts) */
+  duties?: import('./admin/duties').Duty[];
+  /** 🛡 10: bosh administrator — boshqa administratorlarni tayinlaydi */
+  chief?: boolean;
   xp: number;
   streak: number;
   lastStudyDay?: string;

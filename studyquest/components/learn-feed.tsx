@@ -65,7 +65,7 @@ export function patchResume(uid: string, place: Place) {
 /** «Bugun»dagi kartalar: talabaga — savoliga javob keldi (bosilsa yozishma ochiladi); xodimga — javob kutayotganlar. */
 export function learnCards(feed: LearnFeedView | null, role?: string): ReminderCard[] {
   const ask = feed?.ask;
-  if (!ask?.open) return [];
+  if (!ask) return [];
   const go = (hash: string) => () => {
     location.hash = hash;
   };

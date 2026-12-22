@@ -10,6 +10,14 @@ export const ASK_STATUS_LABEL: Record<AskStatus, string> = {
   closed: 'Yopildi',
 };
 
+/** 10: muammo xabari (dars savolidan boshqa murojaat) — Arena yoki kutubxona haqida. */
+export const REPORT_KINDS = ['arena', 'library'] as const;
+export type ReportKind = (typeof REPORT_KINDS)[number];
+export const REPORT_LABEL: Record<ReportKind, string> = {
+  arena: 'Arena muammosi',
+  library: 'Kutubxona materiali',
+};
+
 export type AskSummary = {
   /** «<talaba kaliti>~<id>» — havola va so'rovlar uchun */
   ref: string;
@@ -29,14 +37,35 @@ export type AskSummary = {
   last: string;
   lastBy: 'student' | 'staff';
   toName: string;
-  route: 'course' | 'group' | 'admins';
+  route: 'course' | 'group' | 'admins' | 'assigned';
+  /** muammo xabari bo'lsa — turi; `about` — material yoki xona havolasi */
+  kind?: ReportKind;
+  about?: string;
+  /** shu foydalanuvchi bu murojaatda kim: egasi yoki xodim */
+  side: 'student' | 'staff';
+  /** xodimga: qayta ochilgan, hali javob berilmagan */
+  reopened?: true;
+  /** xodimga: hozirgi mas'ul (biriktirishda «kim o'zgartirgan»ni solishtirish uchun); '' — administratorlar */
+  to?: string;
   /** faqat xodimga: kim so'ragani */
   name?: string;
   group?: string;
 };
 export type AskMsg = { by: 'student' | 'staff'; name: string; text: string; at: number };
-export type AskThread = AskSummary & { msgs: AskMsg[] };
-export type AskView = { open: boolean; staff: boolean; items: AskSummary[]; waiting: number };
+export type AskNote = { id: string; by: string; text: string; at: number };
+export type AskThread = AskSummary & {
+  msgs: AskMsg[];
+  /** 🔒 ichki xizmat izohlari — faqat xodimga, talabaga umuman yuborilmaydi */
+  notes?: AskNote[];
+};
+export type AskView = {
+  open: boolean;
+  staff: boolean;
+  items: AskSummary[];
+  waiting: number;
+  /** vakolatli xodim (rol talaba): o'z savollari ham, xizmat qutisi ham bor */
+  both?: boolean;
+};
 export type AskFeed = {
   open: boolean;
   /** talaba: javob kelgan (o'qilmagan) savollar soni */
@@ -55,8 +84,10 @@ export const lessonHref = (lesson: string, slide?: number) =>
   `lesson/${lesson}${typeof slide === 'number' ? '/' + (slide + 1) : ''}`;
 
 export const routeLabel = (r: AskSummary['route'], toName: string) =>
-  r === 'admins'
-    ? 'Platforma xodimlari'
-    : r === 'group'
-      ? `Guruh o‘qituvchisi: ${toName}`
-      : `Kurs o‘qituvchisi: ${toName}`;
+  r === 'assigned'
+    ? `Mas’ul: ${toName}`
+    : r === 'admins'
+      ? 'Platforma xodimlari'
+      : r === 'group'
+        ? `Guruh o‘qituvchisi: ${toName}`
+        : `Kurs o‘qituvchisi: ${toName}`;

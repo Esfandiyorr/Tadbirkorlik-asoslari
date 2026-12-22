@@ -58,6 +58,8 @@ export type MistakesView = {
 /** GET /api/learn */
 export type LearnFeedView = {
   ask: AskFeed | null;
+  /** 10: «Muammo haqida xabar» yuborish mumkin (savol bo'limi yopiq bo'lsa ham) */
+  reports?: boolean;
   resume?: ResumeFeed | null;
   mistakes?: MistakesFeed | null;
   config?: LearnConfig;

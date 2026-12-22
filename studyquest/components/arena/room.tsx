@@ -19,6 +19,7 @@ import {
 import { useApp } from '../provider';
 import { navigate } from '../dashboard';
 import { Button } from '../ui/button';
+import { ReportProblem } from '../report-problem';
 import { QR, siteUrl } from '../edu/ui';
 import { BrandLogo, TeamBadge } from './art';
 import { JoinForm, MODE_INFO } from './home';
@@ -836,6 +837,7 @@ export function ArenaRoom({ id }: { id: string }) {
           <Button variant="outline" onClick={() => navigate('arena')}>
             {L('Arena bosh sahifasi', 'Arena home', 'Главная Арены')}
           </Button>
+          <ReportProblem kind="arena" about={view.id} subject={view.title} />
         </div>
       </section>
     </div>

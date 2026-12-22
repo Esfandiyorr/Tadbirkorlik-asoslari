@@ -272,3 +272,77 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* 💬 murojaat oynasidagi xodim qismi */
+.ask-desk {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  background: var(--surface-soft);
+}
+.ask-desk h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1rem;
+}
+.ask-desk > p {
+  margin: 0;
+}
+.ask-desk form {
+  display: grid;
+  gap: 8px;
+}
+.ask-desk label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.ask-assign {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+.ask-assign select {
+  width: 100%;
+  min-width: 0;
+}
+.ask-notes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ask-notes li {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ad-amber-soft);
+}
+.ask-notes p {
+  margin: 3px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ask-closed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ask-closed p {
+  margin: 0;
+}
+.report-button {
+  justify-self: start;
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .ask-assign {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

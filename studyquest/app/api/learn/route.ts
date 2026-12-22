@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { actor, sameOrigin } from '@/lib/server/auth';
 import { failure } from '@/lib/server/http';
 import { jsonBody } from '@/lib/server/unistay/route';
-import { learnConfig, setLearnConfig } from '@/lib/server/learn-config';
+import { learnConfig, learnKilled, setLearnConfig } from '@/lib/server/learn-config';
 import { askFeed } from '@/lib/server/lesson-questions';
 import { resumeFeed, savePlace } from '@/lib/server/resume';
 import { mistakesFeed } from '@/lib/server/mistakes';
@@ -29,7 +29,10 @@ export async function GET(req: NextRequest) {
       mistakesFeed(a).catch(() => null),
       a.role === 'admin' ? learnConfig().catch(() => null) : Promise.resolve(null),
     ]);
-    return NextResponse.json({ ask, resume, mistakes, ...(config ? { config } : {}) }, { headers });
+    return NextResponse.json(
+      { ask, resume, mistakes, reports: !learnKilled('ask'), ...(config ? { config } : {}) },
+      { headers },
+    );
   } catch (e) {
     return failure(e);
   }

@@ -84,6 +84,12 @@ async function findItem(id: string): Promise<Stored | null> {
   return b;
 }
 
+/** 🐞 Muammo xabari uchun material nomi (faqat ro'yxatda ko'rinadigan material). */
+export async function itemForReport(_a: Actor, id: string) {
+  const it = await findItem(id);
+  return it ? { title: it.h } : null;
+}
+
 export async function readLibrary(premium: boolean): Promise<LibraryItem[]> {
   const [raw, stats] = await Promise.all([
     allItems(),

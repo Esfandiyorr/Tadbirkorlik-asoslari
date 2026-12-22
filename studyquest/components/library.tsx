@@ -24,6 +24,7 @@ import { useApp } from './provider';
 import { SitePicture, SiteVisual } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
 import { Button } from './ui/button';
+import { ReportProblem } from './report-problem';
 import { navigate } from './dashboard';
 import { openBackOffice } from './backoffice';
 import { PremiumBadge, PremiumOffer } from './premium';
@@ -1185,6 +1186,7 @@ function BookSheet({
                 </a>
               </Button>
             )}
+            <ReportProblem kind="library" about={x.id} subject={x.h} />
           </div>
         </div>
       </section>

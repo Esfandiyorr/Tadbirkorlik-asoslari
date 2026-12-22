@@ -153,6 +153,16 @@ async function load(store: ArenaStore, id: string, now: number) {
   return r!;
 }
 
+/** 🐞 Muammo xabari uchun: xona nomi va (egasi o'qituvchi bo'lsa) mas'uli. Faqat xona egasi yoki ishtirokchisiga. */
+export async function roomForReport(a: Actor, id: string) {
+  const store = await arenaStore();
+  const r = /^r[a-f0-9]{16}$/.test(id) ? await store.room(id) : null;
+  if (!r) return null;
+  if (r.owner !== a.id && !(await store.players(r.id)).some((p) => p.uid === a.id)) return null;
+  const teacher = r.official && r.owner !== a.id ? { id: r.owner, name: r.ownerName } : null;
+  return { title: r.title.slice(0, 200), teacher };
+}
+
 /** Ishtirokchilar va javoblar: bitta server nusxasida 1 soniyalik kesh (har so'rov bazaga bormaydi). */
 async function roomData(store: ArenaStore, id: string, now: number, fresh = false) {
   const c = dataCache.get(id);

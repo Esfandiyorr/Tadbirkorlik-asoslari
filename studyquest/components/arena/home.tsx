@@ -15,6 +15,7 @@ import {
 import { useApp } from '../provider';
 import { navigate } from '../dashboard';
 import { Button } from '../ui/button';
+import { ReportProblem } from '../report-problem';
 import { ArenaHeroArt, ModeArt } from './art';
 import { tri, useArenaApi } from './api';
 import { CODE_RE, type ArenaMode } from '@/lib/arena/core';
@@ -432,6 +433,7 @@ export function ArenaHomePage() {
           </span>
         </button>
       </section>
+      <ReportProblem kind="arena" subject={L('Arena', 'Arena', 'Арена')} />
     </div>
   );
 }
