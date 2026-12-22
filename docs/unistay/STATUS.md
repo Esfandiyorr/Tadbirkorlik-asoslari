@@ -41,6 +41,7 @@ Oxirgi yangilanish: 2026-12-22, 10 jonli saytga chiqarildi (`2f8bd44` → `ffd90
 | 08 | Dars, imtihon va aloqa | **qisman** | Barcha qismlar (08-1 … 08-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-08/` (pastda, «08 — qismlar bo‘yicha»). 08-2, 08-3 va 08-4 standart yopiq. Kod jonli saytda (2026-12-21). RTDB o‘chiq ekan, u yerda kirish, imtihon, savol va «Davom etish» ishlamaydi. Firebase rejimida jonli bazada va haqiqiy telefonda tekshirilmagan |
 | 09 | Arena faqat ta’lim uchun | **qisman** | Barcha qismlar (09-1 … 09-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-09/` (pastda, «09 — qismlar bo‘yicha»). Arena standart yopiq — administrator yoqadi. Eski o‘yinlar yopildi, natijalari saqlangan. Kod jonli saytda (2026-12-21): u yerda kunlik jonli test va poyga to‘xtadi. RTDB o‘chiq, shuning uchun Arena jonli saytda ochilsa ham ishlamaydi; jonli bazada, haqiqiy sinfda va haqiqiy telefonlarda sinalmagan |
 | 10 | Bugungi ishlar va kutubxona | **qisman** | Barcha qismlar (10-1 … 10-9) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10/` (pastda, «10 — qismlar bo‘yicha»). Kod jonli saytda (2026-12-22), lekin RTDB o‘chiq ekan u yerda ishlamaydi. Haqiqiy baza, haqiqiy telefon va haqiqiy bildirishnoma bilan tekshirilmagan |
+| 10.1–10.3 | Kontent boshqaruvi, vizual muharrir, dizayn konstruktori | **ish ketmoqda** | Reja pastda. Hali tayyor emas |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
 | 12 | Talabaning shaxsiy kabineti | qisman | Ball va progress bor; muddatlar va tavsiyalar yo‘q |
 | 13 | Bitta aqlli qidiruv | yo‘q | `dazzling-dijkstra` tarmog‘ida bo‘lim qidiruvi bor |
@@ -742,6 +743,27 @@ Egasining 10-prompti: `docs/unistay/prompts/10-admin.txt`. Ish 2026-12-22 da bos
 - bo‘lim bo‘yicha: `UNISTAY_MODULES=-admin-tasks`, `-staff-duties`, `-announcements`, `-system-status` (vergul bilan birga yoziladi). Eski «Bugungi ishlar» va eski e’lonlar oynasi qaytadi, yozilgan ma’lumot o‘chmaydi;
 - pullik xizmatlar: «Pullik xizmatlar» bo‘limida «Yopish»;
 - kod: `git revert` — `ffd90a3`, `939faee`, `76162fa`, `5456acf`, `a6b10a6`, `281edfc`, `7b35dd5`, `1624715`, `92cee13`, `6613249` (shu tartibda). Ma’lumotlar bazasi tuzilmasi o‘zgarmagan, yangi migratsiya yo‘q.
+
+## 10.1–10.3 — yagona kontent boshqaruvi, vizual muharrir va dizayn konstruktori
+
+Prompt matni: `prompts/10.1-10.3-cms.txt`. Uchala bosqich bitta ma’lumot manbai, bitta API, bitta media kutubxonasi, bitta ruxsatlar tizimi va bitta tarix ustida quriladi. Jonli saytga chiqarilmaydi, 11-bosqichga o‘tilmaydi.
+
+### Boshlanishdagi holat (audit)
+
+- Eski mexanizm (`components/site-content.tsx`): kalit — ko‘rinib turgan matnning o‘zi, sahifadagi hamma matn qidirib almashtiriladi. Bir xil matn hamma joyda birga o‘zgaradi, qoralama va tarix yo‘q, saqlansa darhol hammaga chiqadi.
+- Matnlar kodda: `tr/L/t(lang, uz, en, ru)`, 3 500 dan ortiq joy, kalitsiz.
+- Rasmlar: 06–07 dagi dizayn rasmlari kutubxonasi (`lib/server/illustrations.ts`) va yo‘l bo‘yicha almashtirish.
+- Dizaynlar: kodda ikkita (`asl`, `daftar`), tanlov hisobda saqlanadi, Premium serverda tekshiriladi.
+
+### Texnik reja
+
+1. **Kalitlar.** Matnning o‘zi kalit bo‘lmaydi: har chaqiruvga barqaror kalit beriladi (`home.continue.label`). Kalitlar ro‘yxati koddan avtomatik yig‘iladi (`lib/cms/texts.generated.json`), sinov ro‘yxat bilan kod mosligini tekshiradi.
+2. **Saqlash.** `CmsStore`: demo va Firebase rejimida `site/cms`, mustaqil rejimda alohida PostgreSQL jadvallari (migratsiya `0006`). Rasm baytlari mavjud fayl omborida.
+3. **Qoralama → nashr.** Hamma o‘zgarish avval qoralama. Nashr bitta tranzaksiyada, ikki administrator bir-birining ishini bosib ketmaydi (yozuv versiyasi). Har nashr tarixga eski va yangi qiymat bilan yoziladi; tiklash — yangi versiya.
+4. **Eski tahrirlar.** O‘chirilmaydi. Kalitli matnda ular manbaning o‘zida qo‘llanadi, kalitsiz joylarda (dars slaydlari, katalog) eski mexanizm qoladi. Bir matn ikki marta almashtirilmaydi.
+5. **Muharrir.** Faqat ruxsati bor administrator bosganda yuklanadi. Element ko‘rinmas belgi orqali aniq kalitiga bog‘lanadi. Sinov ko‘rinishi sun’iy ma’lumot bilan, hech qanday amal bajarilmaydi.
+6. **Dizaynlar.** Yangi dizayn = tekshirilgan qiymatlar (ranglar, shriftlar, shakllar, bo‘limlar tartibi, animatsiya, ruxsat). HTML, CSS va JavaScript qabul qilinmaydi. `asl` va `daftar` o‘zgarmaydi — ulardan nusxa olinadi.
+7. **Xavfsizlik.** 8 ta alohida ruxsat, tekshiruv serverda. Boshlang‘ich holat — sinov rejimi: nashr qilingan o‘zgarishni faqat ruxsati bor xodimlar ko‘radi, hammaga ochish alohida tugma. Baza ishlamasa — oxirgi xavfsiz nashr yoki standart dizayn.
 
 ## Jurnal
 

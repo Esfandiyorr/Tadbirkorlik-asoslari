@@ -1,0 +1,1365 @@
+# Egasining prompti (o‘zgarishsiz nusxa). Manba: suhbat, 2026-12-22.
+
+UNISTAY — 10.1, 10.2 VA 10.3 BOSQICHLAR
+YAGONA KONTENT BOSHQARUVI, VIZUAL MUHARRIR
+VA DIZAYN KONSTRUKTORI
+
+Loyiha — tadbirkorlik-asoslari.uz
+Brend — UniStay
+Repository — Esfandiyorr/Tadbirkorlik-asoslari
+Kelajakdagi hosting — UZCLOUD, O‘zbekiston.
+
+Sen Senior Full-stack Developer, Software Architect,
+UI/UX Designer, CMS mutaxassisi, Database Architect
+va ma’lumotlar xavfsizligi muhandisi sifatida ishla.
+
+Ushbu topshiriq uchta ichki bosqichdan iborat.
+
+10.1 — Content Management System.
+10.2 — Visual Site Editor.
+10.3 — Theme Builder va Design Library.
+
+Uchala bosqichni yagona arxitektura asosida
+ketma-ket amalga oshir.
+
+Har bir ichki bosqichni tugatgach tegishli
+testlarni bajar va keyingisiga o‘t.
+
+Har bosqich orasida mendan qayta tasdiq so‘rama.
+
+Avvalgi alohida 10.1 va 10.2 promptlaridagi
+keyingi bosqichga o‘tmaslik talabi ushbu
+birlashtirilgan topshiriqda almashtirildi.
+
+Barcha uchta bosqichni yakunlagach to‘xta.
+
+11-bosqichga o‘tma.
+
+══════════════════════════════════════
+ASOSIY MAQSAD
+══════════════════════════════════════
+
+UniStay platformasi uchun administrator mustaqil
+boshqara oladigan professional tizim yarat.
+
+Men administrator sifatida dasturlash tilini
+bilmasdan quyidagilarni bajara olishim kerak.
+
+- Saytdagi tahrirlanadigan yozuvlarni o‘zgartirish.
+- Rasmlarni almashtirish.
+- Yangi rasmlar yuklash.
+- Logotipni o‘zgartirish.
+- Kurs va mavzu muqovalarini boshqarish.
+- Tugmalar yozuvlarini o‘zgartirish.
+- Fon ranglarini o‘zgartirish.
+- Shriftlarni tanlash.
+- Tugmalar shaklini sozlash.
+- Bo‘limlar joylashuvini o‘zgartirish.
+- Kerakli bo‘limni vaqtincha yashirish.
+- Yangi dizayn yaratish.
+- Dizaynlarni nusxalash.
+- Dizaynlarni Premium foydalanuvchilarga taqdim etish.
+- Bayram dizaynlarini rejalashtirish.
+- O‘zgarishlarni oldindan ko‘rish.
+- Xatolik bo‘lsa avvalgi holatga qaytish.
+
+Buning uchun kelajakda har safar kodni ochish,
+GitHubga kirish, dasturchiga murojaat qilish yoki
+saytni qayta build qilish talab qilinmasin.
+
+Boshqaruv tizimidan foydalanish Canva yoki Word
+kabi tushunarli bo‘lsin.
+
+══════════════════════════════════════
+0. MAVJUD LOYIHANI TEKSHIRISH
+══════════════════════════════════════
+
+Avval quyidagilarni tekshir.
+
+- AGENTS.md.
+- docs/unistay/STATUS.md.
+- 00-bosh prompt.
+- 01–10-bosqichlar.
+- Joriy Git tarmog‘i va saqlanmagan o‘zgarishlar.
+- studyquest ilovasi.
+- Mavjud bo‘lsa vps arxitekturasi.
+- Ma’lumotlar bazasi.
+- Admin paneli.
+- Premium tizimi.
+- Mavjud dizaynlar.
+- Fayllarni saqlash tizimi.
+- Amaldagi Next.js versiyasi va loyiha qo‘llanmasi.
+
+Ayniqsa quyidagi fayllar va funksiyalarni o‘rgan.
+
+- components/site-content.tsx
+- components/backoffice/content-admin.tsx
+- components/backoffice/site-images.tsx
+- components/provider.tsx
+- components/dashboard.tsx
+- lib/site-visuals.ts
+- lib/server/site-content.ts
+- app/api/platform
+- app/api/site/content
+- tests/site-content.test.ts
+
+Mavjud funksiyalar:
+
+- SiteContentLayer.
+- ContentAdmin.
+- SiteImages.
+- SiteVisual.
+- SitePicture.
+- EditMode.
+- Editor.
+- startEditMode.
+
+Fayllar o‘zgargan bo‘lsa joriy muqobillarini top.
+
+Saytda matn va rasmlarni boshqarish tizimining
+boshlang‘ich imkoniyatlari mavjud.
+
+Ularni chuqur tekshir va takomillashtir.
+
+Ishlayotgan tizimni sababsiz qayta yozma.
+
+Takroriy CMS, takroriy admin paneli yoki
+bir-biridan mustaqil uchta tizim yaratma.
+
+10.1, 10.2 va 10.3 bir xil ma’lumotlar manbasi,
+ruxsatlar, API, rasmlar kutubxonasi va
+versiyalar tarixidan foydalansin.
+
+Mening ilgari bajargan o‘zgarishlarimni saqla.
+
+Qisqa texnik reja tuz va kodda amalga oshirishni
+boshla.
+
+══════════════════════════════════════
+AVVALGI BOSQICHLARNI HIMOYA QILISH
+══════════════════════════════════════
+
+01–10-bosqichlarda bajarilgan ishlarni buzma.
+
+Quyidagilar o‘z holicha ishlashda davom etsin.
+
+- Login va ro‘yxatdan o‘tish.
+- Talaba akkauntlari.
+- Mustaqil foydalanuvchilar.
+- O‘qituvchi kabineti.
+- Bosh sahifa — Bugun.
+- Shaxsiy kabinet.
+- Kurslar.
+- Darslar.
+- Test va imtihonlar.
+- Ballar va XP.
+- Reyting.
+- Sertifikatlar.
+- QR-kodlar.
+- Xizmatlar.
+- Buyurtmalar.
+- Kutubxona.
+- To‘lovlar.
+- E’lonlar.
+- Bildirishnomalar.
+- Arena.
+- Bugungi ishlar.
+- Zaxiralash.
+- Premium obuna.
+
+Arena bo‘limida avvalgi talab bo‘yicha faqat
+Jonli test va Jamoaviy poyga faol qolsin.
+
+Saytning bosh sahifasi talabaning kundalik
+shaxsiy yordamchisi bo‘lib qolsin.
+
+Tadbirkorlik asoslari kursining reklama sahifasiga
+aylanib qolmasin.
+
+Premium va oddiy foydalanuvchilar huquqlari
+saqlansin.
+
+══════════════════════════════════════
+10.1-BOSQICH
+KONTENTNI BOSHQARISH TIZIMI — CMS
+══════════════════════════════════════
+
+1. UNISTAY DESIGN STUDIO
+
+Admin panelida mavjud boshqaruv tizimi tarkibida
+«Dizayn va kontent» bo‘limini yarat.
+
+Ichki nomi UniStay Design Studio bo‘lishi mumkin.
+
+Unda quyidagi bo‘limlar bo‘lsin.
+
+1. Umumiy ko‘rinish.
+2. Sayt matnlari.
+3. Rasmlar kutubxonasi.
+4. Logotip va brend.
+5. Kurs muqovalari.
+6. Sahifalarni tahrirlash.
+7. Dizaynlar kutubxonasi.
+8. Yangi dizayn yaratish.
+9. Qoralamalar.
+10. Rejalashtirilgan o‘zgarishlar.
+11. O‘zgarishlar tarixi.
+12. Tiklash va zaxira.
+
+Barcha bo‘limlarni birdan ekranga chiqarib,
+admin panelni murakkablashtirma.
+
+Asosiy sahifada eng ko‘p ishlatiladigan amallar
+ko‘rinsin.
+
+«Matnni o‘zgartirish»
+«Rasmni almashtirish»
+«Saytni tahrirlash»
+«Dizaynlarim»
+
+Administratorning asosiy bosh sahifasi avvalgidek
+«Bugungi ishlar» bo‘lib qolsin.
+
+──────────────────────────────────────
+2. SAYTDAGI MATNLARNI BOSHQARISH
+──────────────────────────────────────
+
+Quyidagi sahifalardagi tahrirlanadigan matnlarni
+ro‘yxatga ol va CMSga bog‘la.
+
+- Login.
+- Ro‘yxatdan o‘tish.
+- Mehmon sahifasi.
+- Bosh sahifa.
+- Shaxsiy kabinet.
+- Menyular.
+- Navigatsiya.
+- Tugmalar.
+- Kurslar.
+- Mavzular.
+- Darslar.
+- Arena.
+- Xizmatlar.
+- Kutubxona.
+- Yordam.
+- Aloqa.
+- Premium.
+- E’lonlar.
+- Bildirishnoma shablonlari.
+- Tushuntirish matnlari.
+- Xatolik xabarlari.
+- Bo‘sh sahifalardagi yozuvlar.
+- Sahifa pastki qismi.
+
+Har bir matnda quyidagi ma’lumotlar bo‘lsin.
+
+- Matnning tushunarli nomi.
+- Qaysi sahifada joylashgani.
+- Qaysi bo‘limga tegishliligi.
+- Asl standart matn.
+- Hozirgi faol matn.
+- Yangi matn.
+- Tili.
+- Dizayni.
+- Oxirgi o‘zgartirilgan vaqti.
+- Kim o‘zgartirgani.
+- Tahrirlash.
+- Oldindan ko‘rish.
+- Tiklash.
+
+Administrator yozuvlarni qidiruv orqali topa olsin.
+
+Misol uchun «Davom etish» deb qidirsam,
+saytning qaysi joylarida shu yozuv ishlatilgani
+ko‘rsatilsin.
+
+──────────────────────────────────────
+3. HAR BIR ELEMENTNING MUSTAQIL KALITI
+──────────────────────────────────────
+
+Bu tizimning eng muhim talablaridan biri.
+
+Bir xil matn saytning bir nechta joyida
+ishlatilishi mumkin.
+
+Masalan:
+
+Bosh sahifa — Davom etish.
+Kurs sahifasi — Davom etish.
+Test sahifasi — Davom etish.
+
+Men bosh sahifadagi yozuvni o‘zgartirsam,
+qolgan ikkita yozuv o‘zgarmasin.
+
+Har bir tahrirlanadigan element uchun barqaror
+va mustaqil identifikator yarat.
+
+Masalan:
+
+home.continue.label
+course.continue.label
+test.continue.label
+home.greeting.title
+services.order.button
+library.search.placeholder
+
+Matnning o‘zi identifikator vazifasini bajarmasin.
+
+Administrator texnik kalitlarni yodlashi
+talab qilinmasin.
+
+Tahrirlashda quyidagi tanlovlar bo‘lsin.
+
+- Faqat shu joyda.
+- Barcha bog‘langan joylarda.
+
+Dastlabki tanlov «Faqat shu joyda» bo‘lsin.
+
+Umumiy o‘zgarishdan oldin qaysi sahifalarga
+ta’sir qilishi va nechta element o‘zgarishini
+ko‘rsat.
+
+Mavjud eski tahrirlarni yangi kalit tizimiga
+yo‘qotishsiz moslashtir.
+
+Avvalgi mexanizm yangi boshqariladigan elementlarga
+ikkinchi marta o‘zgarish kiritmasin.
+
+──────────────────────────────────────
+4. RASMLAR KUTUBXONASI
+──────────────────────────────────────
+
+Yagona professional media kutubxonasi yarat.
+
+Toifalar:
+
+- UniStay logotiplari.
+- Bosh sahifa rasmlari.
+- Yigit talaba illustratsiyalari.
+- Qiz talaba illustratsiyalari.
+- Kurs muqovalari.
+- Mavzu muqovalari.
+- Xizmatlar.
+- Kutubxona.
+- Arena.
+- Fon rasmlari.
+- Professional ikonkalar.
+- Premium dizaynlar.
+- Bayram illustratsiyalari.
+- Bannerlar.
+
+Quyidagi funksiyalarni qo‘sh.
+
+- Rasm yuklash.
+- Bir nechta rasmni birgalikda yuklash.
+- Mavjud rasmni tanlash.
+- Rasmni almashtirish.
+- Kesish.
+- O‘lchamini moslashtirish.
+- Aylantirish.
+- Markaziy nuqtasini belgilash.
+- Qidirish.
+- Saralash.
+- Toifalarga ajratish.
+- Muqobil matn qo‘shish.
+- Rasm qayerlarda ishlatilayotganini ko‘rish.
+- Oldingi versiyaga qaytish.
+
+Har bir rasm uchun tavsiya etilgan o‘lcham,
+tomonlar nisbati va formatni ko‘rsat.
+
+Administrator telefonidan ham rasm yuklay olsin.
+
+Rasmlarni avtomatik optimallashtir.
+
+- Mos rasmlarni WebP formatiga o‘tkazish.
+- Kichik ekranlar uchun mos nusxalar yaratish.
+- Keraksiz metama’lumotlarni tozalash.
+- Shaffof fonni saqlash.
+- Tasvir sifatini imkon qadar saqlash.
+- Takroriy fayllarni aniqlash.
+- Keraksiz katta hajmni kamaytirish.
+
+Server haqiqiy fayl turi, hajmi va rasm
+o‘lchamlarini tekshirsin.
+
+Bir rasm beshta joyda ishlatilayotgan bo‘lsa,
+bitta joydagi rasmni almashtirish qolgan
+to‘rtta joyga ta’sir qilmasin.
+
+Ishlatilayotgan yoki tiklanishi mumkin bo‘lgan
+rasmni tasodifan o‘chirishdan himoya qil.
+
+──────────────────────────────────────
+5. LOGOTIP VA BREND ELEMENTLARI
+──────────────────────────────────────
+
+Administrator quyidagilarni boshqara olsin.
+
+- UniStay asosiy logotipi.
+- Yorug‘ rejim logotipi.
+- Qorong‘i rejim logotipi.
+- Mobil logotip.
+- Brauzer belgisi — favicon.
+- PWA ilovasi ikonkalari.
+- Sayt nomi.
+- Qisqa tavsifi.
+- Bosh sahifa banneri.
+- Kirish sahifasi illustratsiyasi.
+
+Har biriga oldindan ko‘rish qo‘sh.
+
+Logotip o‘zgarganda uning havolasi, navigatsiyasi
+va tugmalarning ishlashi buzilmasin.
+
+PWA va brauzer keshidagi eski logotiplarni
+versiyalar orqali xavfsiz yangila.
+
+──────────────────────────────────────
+6. TILLARNI BOSHQARISH
+──────────────────────────────────────
+
+Mavjud tillarni saqla.
+
+- O‘zbek tili.
+- Rus tili.
+- Ingliz tili.
+
+Har bir til uchun matnlarni alohida boshqarish
+mumkin bo‘lsin.
+
+O‘zbek tilidagi matnni o‘zgartirish boshqa
+tillardagi matnlarga ta’sir qilmasin.
+
+Tarjima mavjud bo‘lmasa mavjud zaxira til
+qoidalaridan foydalan.
+
+Dinamik qiymatlarni himoya qil.
+
+Masalan:
+
+Salom, {name}!
+Sizda {count} ta topshiriq mavjud.
+
+Administrator matnni o‘zgartirganda zarur
+o‘zgaruvchilar yo‘qolmasin.
+
+Ism, ball va boshqa shaxsiy qiymatlarning
+o‘zi CMSga saqlanmasin.
+
+──────────────────────────────────────
+7. QORALAMA VA VERSIYALAR TARIXI
+──────────────────────────────────────
+
+Har bir o‘zgarishda quyidagi imkoniyatlar bo‘lsin.
+
+- Qoralama saqlash.
+- Oldindan ko‘rish.
+- Nashr qilish.
+- Bekor qilish.
+- Oldingi versiyani tiklash.
+- Standart holatga qaytarish.
+
+O‘zgarishlar tarixida saqla.
+
+- Kim o‘zgartirdi.
+- Sana va vaqt.
+- Sahifa.
+- Element nomi.
+- Eski qiymat.
+- Yangi qiymat.
+- Dizayn.
+- Til.
+- O‘zgarish holati.
+
+Ikki administrator bir vaqtda ishlaganda
+birining o‘zgarishi ikkinchisinikini
+yo‘qotib yubormasin.
+
+Versiyalarni solishtirish imkoniyati bo‘lsin.
+
+Oldingi holatni tiklash yangi versiya sifatida
+saqlansin va tarix yo‘qolmasin.
+
+«Oldingi versiyani tiklash» va
+«Standartga qaytarish» alohida amallar bo‘lsin.
+
+══════════════════════════════════════
+10.2-BOSQICH
+VIZUAL TAHRIRLASH TIZIMI
+══════════════════════════════════════
+
+8. SAYTNING O‘ZIDA TAHRIRLASH
+──────────────────────────────────────
+
+Faqat vakolatli administrator uchun
+«Saytni tahrirlash» tugmasini yarat.
+
+Administrator saytning istalgan sahifasiga
+kirib, tahrirlash rejimini yoqa olsin.
+
+Oddiy foydalanuvchilarga ushbu tugma ko‘rinmasin.
+
+Tahrirlash rejimi yoqilganda ixcham boshqaruv
+paneli paydo bo‘lsin.
+
+Unda quyidagilar bo‘lsin.
+
+- Sahifani ko‘rish.
+- Tahrirlash.
+- Oldindan ko‘rish.
+- Bekor qilish.
+- Qayta bajarish.
+- Qoralamani saqlash.
+- Nashr qilish.
+- Tahrirlashdan chiqish.
+
+Kompyuterda yon panel.
+Telefonda pastki boshqaruv paneli.
+
+Panel sahifadagi asosiy ma’lumotlarni to‘smasin.
+
+──────────────────────────────────────
+9. MATN USTIGA BOSIB TAHRIRLASH
+──────────────────────────────────────
+
+Administrator sichqonchani tahrirlanadigan
+element ustiga olib borganda nozik chegara
+paydo bo‘lsin.
+
+Telefonda element ustiga bosilganda tanlansin.
+
+Matn tanlanganda muharrir ochilsin.
+
+Unda:
+
+- Hozirgi matn.
+- Yangi matn.
+- Til.
+- Joriy dizayn.
+- Matnning joylashuvi.
+- Ta’sir qiladigan sahifalar.
+- Asl holiga qaytarish.
+
+ko‘rsatilsin.
+
+Administrator matn yozayotganda sahifa
+ko‘rinishi darhol yangilansin.
+
+Bu dastlab faqat administratorga ko‘rinsin.
+
+«Nashr qilish» bosilgandan keyin
+foydalanuvchilar yangi holatni ko‘rsin.
+
+Uzun matn dizaynni buzishi mumkin bo‘lsa
+ogohlantir.
+
+Har bir harfni yozganda serverga yangi
+so‘rov yuborilmasin.
+
+──────────────────────────────────────
+10. TUGMALARNI TAHRIRLASH
+──────────────────────────────────────
+
+Tahrirlash rejimida tugma bosilganda uning
+tahrirlash oynasi ochilsin.
+
+Masalan:
+
+«Davom etish»
+↓
+«Darsni davom ettirish»
+
+Tugmaning asl funksiyasi, manzili,
+ruxsatlari va ishlash tartibi saqlansin.
+
+Tahrirlash vaqtida asl tugma tasodifan
+ishga tushmasin.
+
+Oddiy rejimga qaytilganda barcha tugmalar
+avvalgidek ishlasin.
+
+──────────────────────────────────────
+11. RASM USTIGA BOSIB ALMASHTIRISH
+──────────────────────────────────────
+
+Administrator rasm ustiga bosganda quyidagilar
+ochilsin.
+
+- Rasmni almashtirish.
+- Kutubxonadan tanlash.
+- Qurilmadan yuklash.
+- Kesish.
+- Kattalashtirish.
+- Kichraytirish.
+- Joylashuvini sozlash.
+- Asl rasmni tiklash.
+
+Telefon va kompyuterda rasm qanday
+ko‘rinishini oldindan ko‘rsat.
+
+10.1-bosqichdagi rasmlar kutubxonasidan foydalan.
+
+Rasm yuklanmasa eski rasm saqlansin.
+
+PDF yoki rasmning ichiga yozib qo‘yilgan
+matnni avtomatik o‘zgartirish mumkin deb ko‘rsatma.
+Bunday fayllarni yangi versiya bilan almashtirish
+imkonini ber.
+
+──────────────────────────────────────
+12. YIGIT VA QIZ TALABA RASMLARI
+──────────────────────────────────────
+
+06 va 07-bosqichlardagi ushbu talabni
+alohida himoya qil.
+
+Bosh sahifadagi talaba illustratsiyasini
+foydalanuvchining o‘zi tanlaydi.
+
+Foydalanuvchi rasm ustiga bosib turib,
+o‘ngga surganda yigit yoki qiz rasmi almashadi.
+
+Bu funksiya to‘liq saqlansin.
+
+Administrator tahrirlash rejimida ushbu
+rasm ustiga bosganda:
+
+- Yigit talaba rasmini almashtirish.
+- Qiz talaba rasmini almashtirish.
+- Mavjud bo‘lsa neytral rasmini almashtirish.
+
+imkoniyatlari ko‘rinsin.
+
+Administrator yigit rasmini yangilaganda
+yigit variantini tanlagan foydalanuvchilarda
+yangi rasm ko‘rinsin.
+
+Qiz rasmini tanlagan foydalanuvchilarning
+tanlovi o‘zgarmasin.
+
+Foydalanuvchining tanlovi akkauntida saqlansin.
+
+Profil avatari alohida boshqarilsin.
+
+Foydalanuvchining ismi, rasmi yoki boshqa
+ma’lumotlaridan jinsini taxmin qilma.
+
+Tahrirlash rejimidan chiqqanda rasmni
+bosib turib o‘ngga surish funksiyasi
+avvalgidek ishlasin.
+
+──────────────────────────────────────
+13. OLDINDAN KO‘RISH
+──────────────────────────────────────
+
+Administrator saytni quyidagi holatlarda
+oldindan tekshira olsin.
+
+Qurilmalar:
+
+- Telefon.
+- Planshet.
+- Noutbuk.
+- Katta kompyuter ekrani.
+
+Foydalanuvchi turlari:
+
+- Mehmon.
+- Talaba.
+- Mustaqil foydalanuvchi.
+- Premium foydalanuvchi.
+- O‘qituvchi.
+
+Rejimlar:
+
+- Yorug‘.
+- Qorong‘i.
+- Standart dizayn.
+- Daftar dizayni.
+- Boshqa yaratilgan dizaynlar.
+
+Haqiqiy shaxsiy ma’lumotlardan foydalanma.
+
+Oldindan ko‘rishda sun’iy namunaviy
+ma’lumotlar ishlatilsin.
+
+Haqiqiy to‘lov, buyurtma, imtihon,
+ball berish yoki profilni o‘zgartirish
+amalga oshmasin.
+
+──────────────────────────────────────
+14. SAQLASH VA NASHR QILISH
+──────────────────────────────────────
+
+Administrator tahrirlashdan chiqayotganda
+saqlanmagan o‘zgarishlar mavjud bo‘lsa:
+
+- Qoralamani saqlash.
+- Saqlamasdan chiqish.
+- Tahrirlashni davom ettirish.
+
+tanlovlarini ko‘rsat.
+
+Nashr qilishdan oldin umumiy xulosa chiqar.
+
+Masalan:
+
+5 ta matn o‘zgartirildi.
+3 ta rasm almashtirildi.
+2 ta bo‘lim joyi o‘zgartirildi.
+1 ta fon yangilandi.
+
+Administrator aynan qaysi o‘zgarishlarni
+nashr qilishni tanlay olsin.
+
+Eski va yangi holatni solishtirish imkoniyati
+bo‘lsin.
+
+Nashr muvaffaqiyatsiz tugasa oldingi ishlayotgan
+versiya saqlansin.
+
+══════════════════════════════════════
+10.3-BOSQICH
+DIZAYN KONSTRUKTORI VA DIZAYNLAR BAZASI
+══════════════════════════════════════
+
+15. DIZAYNLAR KUTUBXONASI
+──────────────────────────────────────
+
+UniStay uchun professional Theme Library
+tizimini yarat.
+
+Kelajakda bir nechta mustaqil dizaynlarni
+yaratish, saqlash, tahrirlash va
+foydalanuvchilarga taqdim etish mumkin bo‘lsin.
+
+Hozir mavjud dizaynlarni saqla.
+
+1. Standart dizayn.
+2. Daftar — Qaymoqrang Premium dizayn.
+
+Kelajakda yangi dizaynlarni qo‘shish imkoniyati
+bo‘lsin.
+
+Masalan:
+
+- Minimal.
+- Business.
+- Academic.
+- Nature.
+- Dark Premium.
+- Milliy.
+- Navro‘z.
+- Yangi yil.
+
+Bu nomlar kelajakdagi namunalar.
+
+Hozir barcha yangi dizaynlarni yaratib,
+ishga tushirish talab qilinmaydi.
+
+Asosiy vazifa — yangi dizaynlarni keyinchalik
+kod arxitekturasini qayta yozmasdan qo‘shish
+imkoniyatini yaratish.
+
+──────────────────────────────────────
+16. HAR BIR DIZAYNNING SOZLAMALARI
+──────────────────────────────────────
+
+Har bir dizayn uchun alohida karta bo‘lsin.
+
+- Dizayn nomi.
+- Muqova rasmi.
+- Qisqa tavsif.
+- Jonli namuna.
+- Yaratuvchi.
+- Yaratilgan sana.
+- Yangilangan sana.
+- Versiya.
+- Foydalanuvchilar soni.
+- Bepul yoki Premium.
+- Faol yoki nofaol.
+- Qoralama yoki nashr qilingan.
+
+Administrator quyidagilarni bajara olsin.
+
+- Dizayn yaratish.
+- Tahrirlash.
+- Nusxalash.
+- Nomini o‘zgartirish.
+- Oldindan ko‘rish.
+- Nashr qilish.
+- Vaqtincha o‘chirish.
+- Arxivlash.
+- Oldingi versiyasini tiklash.
+
+Mavjud dizayndan nusxa olinganda asl dizayn
+o‘zgarmasin.
+
+──────────────────────────────────────
+17. RANGLARNI BOSHQARISH
+──────────────────────────────────────
+
+Administrator uchun vizual rang tanlagich yarat.
+
+Quyidagilarni sozlash mumkin bo‘lsin.
+
+- Asosiy fon rangi.
+- Ikkinchi fon rangi.
+- Kartochkalar foni.
+- Asosiy matn rangi.
+- Ikkinchi darajali matn rangi.
+- Sarlavha rangi.
+- Tugma rangi.
+- Tugma matni rangi.
+- Havolalar rangi.
+- Menyu rangi.
+- Chegaralar rangi.
+- Progress rangi.
+- Muvaffaqiyat rangi.
+- Ogohlantirish rangi.
+- Xatolik rangi.
+
+HEX va vizual rang tanlash imkoniyati bo‘lsin.
+
+Rang o‘zgarganda jonli namuna yangilansin.
+
+Matn bilan fon orasida kontrast yetarli
+bo‘lmasa ogohlantir.
+
+O‘qib bo‘lmaydigan rang kombinatsiyalarini
+nashr qilishdan himoya qil.
+
+WCAG AA talablarini hisobga ol.
+
+Yorug‘ va qorong‘i rejimlar uchun alohida
+ranglar belgilash mumkin bo‘lsin.
+
+──────────────────────────────────────
+18. SHRIFTLARNI BOSHQARISH
+──────────────────────────────────────
+
+Administrator quyidagi elementlar uchun
+shriftlarni tanlay olsin.
+
+- Asosiy sarlavhalar.
+- Kichik sarlavhalar.
+- Oddiy matn.
+- Tugmalar.
+- Menyular.
+- Raqamlar.
+- Dekorativ yozuvlar.
+
+Quyidagilarni sozlash mumkin bo‘lsin.
+
+- Shrift turi.
+- O‘lchami.
+- Qalinligi.
+- Qatorlar oralig‘i.
+- Harflar oralig‘i.
+- Matnning joylashuvi.
+
+O‘zbek tilidagi O‘, G‘, Sh, Ch va boshqa
+belgilar to‘g‘ri ko‘rinsin.
+
+Mavjud rus va ingliz tillarini ham qo‘llab-quvvatla.
+
+Shriftlarni imkon qadar o‘z serverimizdan yukla.
+
+Litsenziyasi ruxsat bergan shriftlardan foydalan.
+
+Dekorativ shriftlarni uzun o‘quv matnlarida
+qo‘llashni chekla.
+
+Telefon va kompyuter uchun o‘qishga qulay
+o‘lchamlar saqlansin.
+
+──────────────────────────────────────
+19. TUGMA VA KARTOCHKALAR DIZAYNI
+──────────────────────────────────────
+
+Administrator quyidagilarni sozlay olsin.
+
+- Tugmalar shakli.
+- Burchaklarning yumaloqligi.
+- Tugma balandligi.
+- Tugma rangi.
+- Tugma chegarasi.
+- Soyalar.
+- Kartochkalar shakli.
+- Kartochkalar oralig‘i.
+- Ichki bo‘shliqlar.
+- Ikonkalar o‘lchami.
+- Muqovalar tomonlar nisbati.
+
+Barcha sozlamalar xavfsiz chegaralarda bo‘lsin.
+
+Tugmalar telefonda bosishga qulay hajmda qolsin.
+
+Dizayn o‘zgarsa ham tugmalarning funksiyasi,
+vakolatlari va ishlash tartibi saqlansin.
+
+──────────────────────────────────────
+20. BO‘LIMLAR JOYLASHUVINI BOSHQARISH
+──────────────────────────────────────
+
+Administrator mavjud sahifa bloklarini
+drag-and-drop orqali tartiblay olsin.
+
+Masalan, shaxsiy «Bugun» sahifasida:
+
+- Salomlashuv.
+- Talaba illustratsiyasi.
+- Bugungi vazifalar.
+- Darsni davom ettirish.
+- Eslatmalar.
+- E’lonlar.
+- Ball va reyting.
+- Kurslar.
+- Xizmatlar.
+- Kutubxona.
+- Arena.
+- Shaxsiy tavsiyalar.
+- Buyurtmalar holati.
+
+Har bir mos bo‘limni:
+
+- Yuqoriga ko‘tarish.
+- Pastga tushirish.
+- Joyini almashtirish.
+- Vaqtincha yashirish.
+- Qayta ko‘rsatish.
+
+imkoniyatlarini yarat.
+
+Telefonda drag-and-drop bilan birga
+«Yuqoriga» va «Pastga» tugmalari ham bo‘lsin.
+
+Mobil va kompyuter ko‘rinishlarini alohida
+sozlash imkoniyatini hisobga ol.
+
+Muhim xavfsizlik, majburiy ta’lim, imtihon
+ogohlantirishlari va zarur navigatsiyani
+tasodifan yashirib bo‘lmasin.
+
+Administrator yashirgan bo‘limdagi ma’lumotlar
+o‘chib ketmasin.
+
+Faqat mavjud va oldindan ruxsat berilgan
+komponentlardan foydalan.
+
+──────────────────────────────────────
+21. ANIMATSIYALARNI BOSHQARISH
+──────────────────────────────────────
+
+Administrator quyidagi tayyor animatsiyalarni
+tanlay olsin.
+
+- Sekin paydo bo‘lish.
+- Pastdan yengil chiqish.
+- Yumshoq siljish.
+- Tugma bosilgandagi animatsiya.
+- Sahifalar almashinuvi.
+- Progress animatsiyasi.
+- Illustratsiyalarning yengil harakati.
+
+Animatsiya darajalari:
+
+- O‘chirilgan.
+- Minimal.
+- Oddiy.
+- Faol.
+
+Animatsiyalar saytni sekinlashtirmasin.
+
+Harakatni kamaytirish sozlamasini hurmat qil.
+
+Dars o‘qish va imtihon topshirish vaqtida
+chalg‘ituvchi animatsiyalar bo‘lmasin.
+
+Administratorga ixtiyoriy JavaScript yoki
+bajariladigan kod kiritish imkoniyatini berma.
+
+──────────────────────────────────────
+22. PREMIUM DIZAYNLARNI BOSHQARISH
+──────────────────────────────────────
+
+Har bir dizaynga alohida foydalanish huquqi
+belgilash mumkin bo‘lsin.
+
+- Barcha foydalanuvchilar uchun bepul.
+- Faqat Premium obunachilar uchun.
+- Faqat administrator sinovi uchun.
+- Belgilangan sinov guruhi uchun.
+- Muayyan muddat uchun.
+
+Standart dizayn barcha foydalanuvchilarda
+mavjud bo‘lsin.
+
+Premium obuna sotib olgan odamga yangi
+dizayn majburan o‘rnatilmasin.
+
+Foydalanuvchi «Dizaynlar» bo‘limiga kirib:
+
+- Dizaynlarni ko‘rishi.
+- Oldindan sinab ko‘rishi.
+- O‘ziga yoqqan dizaynni tanlashi.
+- Standart dizaynga qaytishi.
+
+mumkin bo‘lsin.
+
+Tanlangan dizayn akkauntda saqlansin va
+boshqa qurilmada ham tiklansin.
+
+Premium obuna tugaganda standart dizayn
+avtomatik qaytsin.
+
+Oldingi Premium dizayn tanlovi saqlanib qolsin.
+
+Obuna qayta faollashganda avvalgi tanlovni
+tiklash imkoniyati berilsin.
+
+Premium huquqlarini server tekshirsin.
+
+Brauzerdagi qiymatlarni o‘zgartirish orqali
+Premium dizaynni faollashtirib bo‘lmasin.
+
+Majburiy ta’lim funksiyalari barcha dizaynlarda
+bir xil mavjud bo‘lsin.
+
+──────────────────────────────────────
+23. BAYRAM VA MAVSUMIY DIZAYNLAR
+──────────────────────────────────────
+
+Administrator uchun dizaynlarni rejalashtirish
+tizimini yarat.
+
+Masalan:
+
+- Navro‘z.
+- Yangi yil.
+- Mustaqillik bayrami.
+- Talabalar kuni.
+- Yangi o‘quv yili.
+- Bitiruv mavsumi.
+
+Administrator quyidagilarni tanlay olsin.
+
+- Dizayn.
+- Boshlanish sanasi va vaqti.
+- Tugash sanasi va vaqti.
+- Qaysi foydalanuvchilarga ko‘rsatilishi.
+- Ixtiyoriy yoki standart mavsumiy ko‘rinish.
+- Bayram banneri.
+- Maxsus illustratsiya.
+
+Masalan, Navro‘z dizaynini 20-martdan
+25-mart kuni oxirigacha rejalashtirish.
+
+Vaqt Asia/Tashkent bo‘yicha boshqarilsin.
+
+Belgilangan vaqt tugaganda foydalanuvchining
+oldingi dizayni qaytsin.
+
+Foydalanuvchining shaxsiy dizayn tanlovi
+yo‘qolmasin.
+
+Mavsumiy dizaynni o‘chirish imkoniyati bo‘lsin.
+
+Bir nechta rejalashtirilgan dizaynning vaqti
+to‘qnashsa administratorga oldindan ogohlantir.
+
+Server qayta ishga tushganda ham rejalashtirilgan
+vaqtlar to‘g‘ri ishlasin.
+
+──────────────────────────────────────
+24. DIZAYNNI EKSPORT VA IMPORT QILISH
+──────────────────────────────────────
+
+Administrator o‘zi yaratgan dizaynni alohida
+paket sifatida saqlay olsin.
+
+Paket tarkibi:
+
+- Dizayn identifikatori.
+- Ranglar.
+- Shrift sozlamalari.
+- Tugma va kartochka sozlamalari.
+- Sahifa bloklari tartibi.
+- Ruxsat etilgan rasmlar.
+- Dizayn versiyasi.
+- Moslik ma’lumotlari.
+
+Dizaynni nusxalash, eksport qilish va
+qayta import qilish imkoniyatini yarat.
+
+Import qilingan dizaynni avval tekshir.
+
+Mos kelmaydigan sozlamalar, noma’lum fayllar,
+bajariladigan kod va xavfli tarkibni qabul qilma.
+
+Import avtomatik ravishda faol dizaynni
+almashtirmasin.
+
+Avval qoralama sifatida ochilsin.
+
+Bu tizim kelajakda men boshqa dizayn namunalarini
+berganda ularni yangi dizayn sifatida qo‘shishni
+osonlashtirsin.
+
+══════════════════════════════════════
+UMUMIY TEXNIK TALABLAR
+══════════════════════════════════════
+
+25. XAVFSIZLIK
+
+CMS va Theme Builder orqali quyidagilarni
+o‘zgartirish mumkin bo‘lmasin.
+
+- Server kodi.
+- JavaScript.
+- Ixtiyoriy HTML va CSS kodi.
+- Ma’lumotlar bazasi so‘rovlari.
+- Autentifikatsiya.
+- Xavfsizlik qoidalari.
+- Maxfiy kalitlar.
+- Administrator vakolatlari.
+- Talabalarning shaxsiy ma’lumotlari.
+- Ballar va XP.
+- To‘lov hisob-kitoblari.
+- Imtihon javoblari.
+
+Dizayn sozlamalari qat’iy belgilangan
+xavfsiz qiymatlar asosida ishlasin.
+
+Barcha amallar serverda tekshirilsin.
+
+Quyidagi vakolatlarni ajratish imkoniyati bo‘lsin.
+
+- Kontentni ko‘rish.
+- Matnni tahrirlash.
+- Rasm yuklash.
+- Dizayn yaratish.
+- Dizaynni tahrirlash.
+- Nashr qilish.
+- Versiyani tiklash.
+- Arxivlash.
+
+Faqat vakolatli administrator umumiy sayt
+dizaynini nashr qila olsin.
+
+──────────────────────────────────────
+26. SAYT TEZLIGI VA OPTIMALLASHTIRISH
+──────────────────────────────────────
+
+CMS va dizayn konstruktori oddiy foydalanuvchi
+uchun ortiqcha yuk yaratmasin.
+
+Quyidagi tamoyillarga amal qil.
+
+- Tahrirlash vositalarini faqat administrator
+  kerak bo‘lganda yuklash.
+- Har bir matn uchun alohida API so‘rovi yubormaslik.
+- Faqat tanlangan dizayn resurslarini yuklash.
+- Barcha dizaynlarning rasmlarini birdan yuklamaslik.
+- Rasmlarni optimallashtirish.
+- Keraksiz qayta chizishlarni kamaytirish.
+- O‘zgarmagan fayllarni keshlash.
+- Versiyalangan statik fayllardan foydalanish.
+- Nashr qilinganda tegishli keshni yangilash.
+- Ma’lumotlar bazasida kerakli indekslardan foydalanish.
+- Katta ro‘yxatlarda sahifalashni qo‘llash.
+
+Butun sahifadagi barcha elementlarni doimiy
+ravishda qidirib almashtirish mexanizmini
+yangi tizimning asosiy usuli sifatida ishlatma.
+
+Elementlarni mustaqil kalitlar orqali boshqar.
+
+Baza vaqtincha ishlamay qolsa oxirgi xavfsiz
+nashr yoki standart dizayn ochilsin.
+
+Sayt qotib qolmasin.
+
+Dizayn yuklanmagan holatda ham login, darslar
+va asosiy funksiyalar ishlasin.
+
+Shaxsiy ma’lumotlar va qoralamalar umumiy
+keshga tushmasin.
+
+──────────────────────────────────────
+27. UZCLOUDGA MOS ARXITEKTURA
+──────────────────────────────────────
+
+Kelajakda sayt O‘zbekistondagi UZCLOUD
+serveriga ko‘chirilishini hisobga ol.
+
+Yangi tizimni quyidagilarga mos yarat.
+
+- PostgreSQL.
+- Mustaqil server API.
+- Mahalliy yoki S3-compatible fayl ombori.
+- Konfiguratsiya orqali boshqariladigan manzillar.
+- Docker orqali joylash imkoniyati.
+- Alohida zaxiralash.
+- Ma’lumotlar migratsiyasi.
+
+Yangi funksiyalar Firebase yoki Vercel
+ishlashiga majburiy bog‘lanmasin.
+
+Mavjud Firebase ma’lumotlarini yo‘qotma.
+
+Firebase kelajakda ochilsa eski matnlar,
+rasmlar, akkauntlar va sozlamalarni yangi
+tizimga ko‘chirish imkoniyati saqlansin.
+
+Administrator kiritgan o‘zgarishlar server
+qayta ishga tushganda yoki dastur kodi
+yangilanganda saqlanib qolsin.
+
+──────────────────────────────────────
+28. AVTOMATIK ZAXIRALASH
+──────────────────────────────────────
+
+Quyidagilarni mavjud zaxiralash tizimiga qo‘sh.
+
+- Sayt matnlari.
+- Rasmlar.
+- Logotiplar.
+- Dizaynlar.
+- Ranglar.
+- Shrift sozlamalari.
+- Qoralamalar.
+- Dizayn versiyalari.
+- O‘zgarishlar tarixi.
+- Foydalanuvchilarning dizayn tanlovi.
+- Rejalashtirilgan dizaynlar.
+
+Muhim nashrdan oldin tiklash mumkin bo‘lgan
+versiya saqlansin.
+
+Faqat zaxira yaratilganini tekshirish bilan
+cheklanma.
+
+Mahalliy sinov muhitida zaxiradan matnlar,
+dizaynlar va rasmlarni tiklashni amalda tekshir.
+
+Xato dizayn sabab sayt ochilmay qolsa,
+administrator standart xavfsiz dizaynga
+qaytara oladigan tiklash imkoniyatini yarat.
+
+══════════════════════════════════════
+29. YAKUNIY QABUL SINOVLARI
+══════════════════════════════════════
+
+Quyidagi barcha imkoniyatlarni mahalliy
+sinov muhitida tekshir.
+
+1. Bitta yozuvni o‘zgartirish.
+2. Bir xil boshqa yozuvlarning saqlanishi.
+3. Tugma funksiyasining buzilmasligi.
+4. Rasmni almashtirish.
+5. Bir rasmning boshqa joylarda saqlanishi.
+6. Logotipni yangilash.
+7. Qoralamani saqlash.
+8. Nashr qilish.
+9. Oldingi versiyani tiklash.
+10. Standart holatga qaytarish.
+11. Sahifaning o‘zida matnni tahrirlash.
+12. Sahifaning o‘zida rasmni almashtirish.
+13. Yangi dizayn yaratish.
+14. Mavjud dizaynni nusxalash.
+15. Fon rangini o‘zgartirish.
+16. Shriftni almashtirish.
+17. Tugma shaklini o‘zgartirish.
+18. Bo‘limlar tartibini o‘zgartirish.
+19. Premium dizaynni tanlash.
+20. Oddiy foydalanuvchi huquqlarini tekshirish.
+21. Obuna tugaganda standart dizaynga qaytish.
+22. Yigit va qiz rasmlarini alohida yangilash.
+23. Rasmni bosib turib o‘ngga surish.
+24. Telefon va kompyuter ko‘rinishi.
+25. Yorug‘ va qorong‘i rejim.
+26. Dizaynni rejalashtirish.
+27. Bayram tugaganda oldingi dizaynga qaytish.
+28. Internet uzilishi.
+29. Ma’lumotlar bazasi ishlamay qolishi.
+30. Ikki administratorning parallel ishlashi.
+31. Ruxsatsiz foydalanuvchining kirishi rad etilishi.
+32. Server qayta ishga tushganda ma’lumot saqlanishi.
+33. Zaxiradan tiklash.
+34. Dizayn import va eksporti.
+35. Oddiy foydalanuvchidagi sayt tezligi.
+36. Admin muharriridan chiqqanda barcha tugmalar
+    avvalgidek ishlashi.
+37. Login va asosiy darslar ochilishi.
+38. Arena va ball hisobining saqlanishi.
+39. Eski foydalanuvchi sozlamalarining saqlanishi.
+40. Yangi kod joylashtirilganda CMS o‘zgarishlari
+    yo‘qolmasligi.
+
+Sun’iy test ma’lumotlaridan foydalan.
+
+Haqiqiy foydalanuvchilarning akkauntlari,
+ballari, to‘lovlari yoki fayllarida sinov o‘tkazma.
+
+══════════════════════════════════════
+30. YAKUNIY HISOBOT
+══════════════════════════════════════
+
+Barcha uchta bosqichni yakunlagach menga
+sodda o‘zbek tilida hisobot ber.
+
+1. Nimalar yaratildi?
+2. Mavjud qaysi funksiyalar takomillashtirildi?
+3. Qaysi fayllar o‘zgardi?
+4. Qaysi sahifalarni tahrirlash mumkin?
+5. Qaysi elementlar hali CMSga ulanmagan?
+6. Ma’lumotlar qayerda saqlanmoqda?
+7. UZCLOUDga ko‘chirishga qanchalik tayyor?
+8. Qanday xavfsizlik choralari qo‘shildi?
+9. Sayt tezligiga qanday ta’sir qildi?
+10. Qaysi testlar muvaffaqiyatli o‘tdi?
+11. Qaysi testlar bajarilmadi yoki xato berdi?
+12. Qanday kamchiliklar qoldi?
+13. Mendan qanday rasmlar va materiallar kerak?
+14. Xatolik bo‘lsa qanday ortga qaytariladi?
+
+Bundan tashqari administrator uchun alohida
+o‘zbekcha foydalanish yo‘riqnomasini tayyorla.
+
+- Matnni qanday o‘zgartiraman?
+- Rasmni qanday almashtiraman?
+- Logotipni qanday yangilayman?
+- Yangi dizaynni qanday yarataman?
+- Mavjud dizayndan qanday nusxa olaman?
+- Premium dizaynni qanday faollashtiraman?
+- Bayram dizaynini qanday rejalashtiraman?
+- Oldingi holatni qanday tiklayman?
+- Zaxira nusxasini qanday boshqaraman?
+
+Telefon va kompyuterda ishlayotgan interfeysning
+haqiqiy ekran tasvirlarini ko‘rsat.
+
+Faqat maket yoki ishlamaydigan tugmalar
+yaratish bilan cheklanma.
+
+Amalda bajarilmagan funksiyani tayyor deb yozma.
+
+docs/unistay/STATUS.md faylini yangila.
+
+Yangi modullarni avval yopiq sinov rejimida saqla.
+
+Mening alohida ruxsatimsiz:
+
+- Jonli saytga joylashtirma.
+- Haqiqiy ma’lumotlar bazasini ko‘chirma.
+- DNS sozlamalarini o‘zgartirma.
+- Haqiqiy ma’lumotlarni o‘chirma.
+- Pullik xizmatlarni sotib olma.
+- Tashqi xizmatlarga shaxsiy ma’lumot yuborma.
+
+10.1, 10.2 va 10.3 bosqichlarini imkon qadar
+to‘liq amalga oshir, tekshir va yakuniy hisobot ber.
+
+11-bosqichga o‘tma.
