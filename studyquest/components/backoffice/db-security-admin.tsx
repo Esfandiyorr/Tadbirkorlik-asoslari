@@ -156,13 +156,27 @@ export function DbSecurityAdmin() {
         <Button
           variant="secondary"
           disabled={!!busy || !!data.error}
-          onClick={() =>
+          onClick={() => {
+            // qaytarib bo'lmaydi: nechta yozuvga tegishi oldindan aytiladi
+            const chat = remove.reduce((n, x) => n + x.children, 0),
+              arena = data.arenaUnknown.length,
+              hidden = data.privateInStudents;
+            if (
+              !window.confirm(
+                L(
+                  `Baza tozalansinmi?\n\n• eski chat: ${chat} ta yozuv o‘chadi\n• noma’lum arena bo‘limlari: ${arena} ta o‘chadi\n• yopiq bo‘limga ko‘chadi: ${hidden} ta talaba yozuvi\n• eski so‘rovnoma ovozlari o‘chadi\n\nOrtga qaytarib bo‘lmaydi. Avval zaxira oling.`,
+                  `Clean the database?\n\n• old chat: ${chat} records deleted\n• unknown arena sections: ${arena} deleted\n• moved to closed sections: ${hidden} student records\n• old poll votes deleted\n\nThis cannot be undone. Take a backup first.`,
+                  `Очистить базу?\n\n• старый чат: удалится записей — ${chat}\n• неизвестные разделы арены: ${arena}\n• перенесётся в закрытые разделы: ${hidden}\n• старые голоса опросов удалятся\n\nОтменить нельзя. Сначала сделайте резервную копию.`,
+                ),
+              )
+            )
+              return;
             void act(
               { op: 'clean' },
               'clean',
               L('Baza tozalandi', 'Database cleaned', 'База очищена'),
-            ).catch(() => {})
-          }
+            ).catch(() => {});
+          }}
         >
           <Sparkles size={16} />
           {L('Tozalash', 'Clean', 'Очистить')}

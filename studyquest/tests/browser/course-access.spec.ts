@@ -244,6 +244,8 @@ test('the administrator publishes the main-course price and grouped students can
     await expect(visitor.locator('.course-gate .paid-gate-price')).toContainText(how);
     await as(visitor, 'demo-student');
     await visitor.reload();
+    // avval sahifa to'liq ochilsin: yuklanish paytida almashtirilgan manzilni Next eski holatiga qaytaradi
+    await expect(visitor.getByRole('tab', { name: 'Mavzular' })).toBeVisible();
     await expect(visitor.locator('.course-gate')).toHaveCount(0);
     await visitor.goto('/#lesson/m1');
     await expect(visitor.locator('.native-viewer')).toBeVisible();

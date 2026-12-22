@@ -415,11 +415,12 @@ test('Premium: a student submits payment, the administrator approves it, and the
     'true',
   );
   await page.goto('/#admin/payments', { waitUntil: 'domcontentloaded' });
+  // «Sayt boshqaruvi» oxirgi bo'limni (To'lovlar) eslab qoladi: manzil almashganda eski sahifadagi ro'yxat bir zum
+  // ko'rinib turadi va chek oynasi u bilan birga yo'qoladi — shuning uchun yangi sahifa alohida yuklanadi
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(fresh).toHaveCount(1);
   await expect(fresh).toContainText('5 000');
   await expect(fresh).not.toContainText('To‘langan vaqti');
-  // sahifa ma'lumoti yangilanib bo'lsin (aks holda chek oynasi ochilishi bilan ro'yxat qayta chiziladi)
-  await page.waitForLoadState('networkidle');
   await fresh.getByRole('button', { name: /Chekni ko‘rish/ }).click();
   await expect(page.getByRole('dialog').getByRole('img', { name: 'To‘lov cheki' })).toBeVisible();
   await page.keyboard.press('Escape');

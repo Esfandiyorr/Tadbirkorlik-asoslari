@@ -318,9 +318,9 @@ export function ExamAdmin() {
                   if (
                     window.confirm(
                       L(
-                        `${cur.n}-mavzuning barcha savollari o‘chirilsinmi?`,
-                        `Delete all questions of topic ${cur.n}?`,
-                        `Удалить все вопросы темы ${cur.n}?`,
+                        `${cur.n}-mavzuning ${cur.count} ta savoli o‘chirilsinmi? Ortga qaytarib bo‘lmaydi.`,
+                        `Delete ${cur.count} questions of topic ${cur.n}? This cannot be undone.`,
+                        `Удалить вопросы темы ${cur.n} (${cur.count})? Отменить нельзя.`,
                       ),
                     )
                   )

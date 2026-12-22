@@ -39,6 +39,17 @@ test('the admin secures the database from the site: rules, cleanup, unknown sect
   // 2. tozalash: chat, rasmlar, begona o'yin bo'limi, talaba yozuvidagi email va PIN izi
   await expect(box.locator('.bo-dbsec-list')).toContainText('chat (1), media (1)');
   await expect(box.locator('.bo-dbsec-list')).toContainText('evil');
+  // qaytarib bo'lmaydigan amal: avval nechta yozuvga tegishi aytiladi; rad etilsa hech narsa o'chmaydi
+  let asked = '';
+  page.once('dialog', (d) => {
+    asked = d.message();
+    void d.dismiss();
+  });
+  await box.getByRole('button', { name: 'Tozalash' }).click();
+  expect(asked).toContain('eski chat: 2 ta yozuv');
+  expect(asked).toContain('Ortga qaytarib bo‘lmaydi');
+  await expect(box.locator('.bo-dbsec-list')).toContainText('chat (1), media (1)');
+  page.once('dialog', (d) => void d.accept());
   await box.getByRole('button', { name: 'Tozalash' }).click();
   await expect(box.getByRole('status')).toContainText('Tozalandi: chat, media, arena/evil');
   await expect(steps.nth(1)).toHaveClass(/is-ok/);
