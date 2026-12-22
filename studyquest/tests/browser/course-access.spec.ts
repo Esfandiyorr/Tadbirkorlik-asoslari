@@ -208,6 +208,9 @@ test('course files require a signed lesson access cookie and are cleared at sign
   await expect.poll(() => new URL(page.url()).pathname).toBe('/');
   await expect.poll(() => new URL(page.url()).hash).toBe('#lesson/m1');
   expect((await page.request.get(pdf)).status()).toBe(403);
+  // ochiq dars sahifasi kirgan talaba uchun ruxsatni o'zi ham so'raydi va o'chirilgan kukini qaytarib qo'yardi —
+  // quyida faqat serverning javoblari tekshiriladi
+  await page.goto('about:blank');
   await as(page, 'demo-student');
   expect((await page.request.get(directLesson)).status()).toBe(403);
   const entry = await page.request.get('/api/platform?view=legacyLesson&lesson=m1');
