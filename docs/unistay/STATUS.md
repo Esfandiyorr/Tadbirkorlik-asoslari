@@ -10,11 +10,11 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-22, 10 jonli saytga chiqarildi (`2f8bd44` → `ffd90a3`): «Bugungi ishlar», xodim vakolatlari, murojaatlarni boshqarish, xizmatlar, kutubxona, e’lonlar va «Tizim holati». Unit, PostgreSQL va to‘liq brauzer sinovlari o‘tdi, ekran rasmlari `screenshots-10/`. RTDB o‘chiq ekan, bu bo‘limlar jonli saytda hali ishlamaydi. Undan oldin 09 chiqarildi (`7b4fe62` → `2f8bd44`).
+Oxirgi yangilanish: 2026-12-22, 10 jonli saytga chiqarildi (`2f8bd44` → `ffd90a3`, keyin ikki tuzatish bilan `9e4d00e`): «Bugungi ishlar», xodim vakolatlari, murojaatlarni boshqarish, xizmatlar, kutubxona, e’lonlar va «Tizim holati». Unit, PostgreSQL va to‘liq brauzer sinovlari o‘tdi, ekran rasmlari `screenshots-10/`. RTDB o‘chiq ekan, bu bo‘limlar jonli saytda hali ishlamaydi. Undan oldin 09 chiqarildi (`7b4fe62` → `2f8bd44`).
 
 ## Joriy holat
 
-- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `ffd90a3` (10, 2026-12-22, egasining «saytga chiqar» buyrug‘i bilan).
+- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `9e4d00e` (10 va ikki kichik tuzatish, 2026-12-22, egasining «saytga chiqar» buyrug‘i bilan).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - Sayt buni to‘g‘ri ko‘rsatadi: `/api/status` → `{"db":"down"}`.
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`.
@@ -750,7 +750,10 @@ Egasining 10-prompti: `docs/unistay/prompts/10-admin.txt`. Ish 2026-12-22 da bos
 - Mehmon bosh sahifasidagi karta: «O‘yin arenasi — shashka, shaxmat…» o‘rniga «Arena — Jonli test, jamoaviy poyga va «Brendni top»» (uch tilda). Administrator rasmlar ro‘yxatidagi nomi ham «Mehmon · Arena».
 - «Texnik ishlar» yo‘lagi kompyuter va planshetda yon menyudan keyin boshlanadi, logotipni yopmaydi. Telefon, «Daftar», dars va kirish sahifalarida ko‘rinish o‘zgarmadi.
 - Tekshirildi: 7 xil ekran o‘lchami, tungi rejim, «Daftar»; `db-notice` sinoviga ikkala tuzatish bo‘yicha tekshiruv qo‘shildi; ko‘rinishga aloqador 7 ta brauzer fayli — 29 o‘tdi, 0 yiqildi.
-- Jonli saytga chiqarilmagan — egasining buyrug‘i kutilmoqda.
+- Chiqarishdan oldin: yig‘ilma xatosiz; to‘liq brauzer to‘plami — 196 tadan 168 o‘tdi, 0 yiqildi, 28 tasi o‘tkazib yuborildi.
+- Egasining «saytga chiqar» buyrug‘i bilan chiqarildi: `ffd90a3` → `9e4d00e`, push 06:29:59 UTC, yangi joylashtirish 06:30:04 da yaratildi, 06:31:23 da tayyor.
+- Jonli saytda 1366, 1024 va 390 px da ko‘rildi: yo‘lak logotipni yopmaydi, karta yangilangan, JS xatosi yo‘q. Joylashtirishdan keyingi birinchi tekshiruvda (uch oyna bir vaqtda) 3 ta kichik rasm yuklanmagan va bir oynada yo‘lak chiqmagan edi; qayta tekshiruvda takrorlanmadi, sababi aniqlanmagan.
+- 10 (`ffd90a3`) bo‘yicha jonli tarmoqdagi CI: «verify», «standalone», «sinovlar» — yashil.
 
 ### 2026-12-22 — 10 jonli saytga chiqarildi
 
