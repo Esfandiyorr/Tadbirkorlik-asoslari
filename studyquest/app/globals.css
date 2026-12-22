@@ -291,8 +291,12 @@ a:focus-visible {
   font-size: 12px;
   color: var(--muted);
 }
+/* yon menyu egallagan kenglik: ish maydoni va tepadagi xabar yo'lagi (.db-notice) shu qiymatdan foydalanadi */
+:root {
+  --side-w: 244px;
+}
 .app-workspace {
-  margin-left: 244px;
+  margin-left: var(--side-w);
   min-height: 100dvh;
 }
 .app-header {
@@ -2103,8 +2107,8 @@ td .input {
   .sidebar {
     width: 260px;
   }
-  .app-workspace {
-    margin-left: 260px;
+  :root {
+    --side-w: 260px;
   }
   .sq-brand {
     margin-bottom: 55px;
@@ -2131,8 +2135,8 @@ td .input {
   .sq-brand {
     margin-left: 5px;
   }
-  .app-workspace {
-    margin-left: 215px;
+  :root {
+    --side-w: 215px;
   }
   .app-main {
     padding: 27px 25px;
@@ -2290,8 +2294,8 @@ td .input {
     z-index: 75;
     border: 0;
   }
-  .app-workspace {
-    margin-left: 0;
+  :root {
+    --side-w: 0px;
   }
   .mobile-menu {
     display: inline-flex;

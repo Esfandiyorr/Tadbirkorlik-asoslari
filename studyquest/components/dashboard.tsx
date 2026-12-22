@@ -571,12 +571,12 @@ function GuestHome() {
     ],
     [
       '🎮',
-      tr(lang, 'O‘yin arenasi', 'Game arena', 'Игровая арена'),
+      tr(lang, 'Arena', 'Arena', 'Арена'),
       tr(
         lang,
-        'Shashka, shaxmat, puzzle, sudoku va boshqalar',
-        'Draughts, chess, puzzles, sudoku and more',
-        'Шашки, шахматы, пазлы, судоку и другое',
+        'Jonli test, jamoaviy poyga va «Brendni top»',
+        'Live quiz, team race and “Guess the brand”',
+        'Живой тест, командная гонка и «Угадай бренд»',
       ),
     ],
   ];

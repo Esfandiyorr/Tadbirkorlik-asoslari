@@ -151,8 +151,8 @@
   [data-skin='daftar'] .app-header .header-profile {
     display: none !important;
   }
-  [data-skin='daftar'] .app-workspace {
-    margin-left: 0;
+  :root[data-skin='daftar'] {
+    --side-w: 0px;
   }
   [data-skin='daftar'] .app-header {
     height: 76px;

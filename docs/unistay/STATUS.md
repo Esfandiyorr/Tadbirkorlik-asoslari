@@ -745,6 +745,13 @@ Egasining 10-prompti: `docs/unistay/prompts/10-admin.txt`. Ish 2026-12-22 da bos
 
 ## Jurnal
 
+### 2026-12-22 — chiqarishdan keyingi ikki tuzatish
+
+- Mehmon bosh sahifasidagi karta: «O‘yin arenasi — shashka, shaxmat…» o‘rniga «Arena — Jonli test, jamoaviy poyga va «Brendni top»» (uch tilda). Administrator rasmlar ro‘yxatidagi nomi ham «Mehmon · Arena».
+- «Texnik ishlar» yo‘lagi kompyuter va planshetda yon menyudan keyin boshlanadi, logotipni yopmaydi. Telefon, «Daftar», dars va kirish sahifalarida ko‘rinish o‘zgarmadi.
+- Tekshirildi: 7 xil ekran o‘lchami, tungi rejim, «Daftar»; `db-notice` sinoviga ikkala tuzatish bo‘yicha tekshiruv qo‘shildi; ko‘rinishga aloqador 7 ta brauzer fayli — 29 o‘tdi, 0 yiqildi.
+- Jonli saytga chiqarilmagan — egasining buyrug‘i kutilmoqda.
+
 ### 2026-12-22 — 10 jonli saytga chiqarildi
 
 - Egasining «saytga chiqar» buyrug‘i bilan.
@@ -754,7 +761,7 @@ Egasining 10-prompti: `docs/unistay/prompts/10-admin.txt`. Ish 2026-12-22 da bos
   - bosh sahifa, kutubxona, xizmatlar va Arena telefon va kompyuterda ochiladi, JS xatosi va yonga surilish yo‘q, 10 uslublari yetkazilgan;
   - `/api/admin/tasks`, `/api/admin/staff`, `/api/admin/system`, `/api/announcements` kirishsiz `401`;
   - `POST /api/race` va `/api/live` → `410 GAME_CLOSED`; `/api/status` → `{"db":"down"}` (avvalgidek).
-- Ko‘zga tashlangan eski qoldiq (10 ga aloqasi yo‘q, tuzatilmagan): mehmon bosh sahifasidagi «O‘yin arenasi» kartasida hali «Shashka, shaxmat, puzzle, sudoku» yozilgan, bu o‘yinlar 09 da yopilgan; kompyuterda «Texnik ishlar» yo‘lagi yon menyudagi logotipning tepasini yopib turadi.
+- Ko‘zga tashlangan eski qoldiq (10 ga aloqasi yo‘q; keyin ishchi tarmoqda tuzatildi, yuqoridagi yozuvga qarang): mehmon bosh sahifasidagi «O‘yin arenasi» kartasida hali «Shashka, shaxmat, puzzle, sudoku» yozilgan, bu o‘yinlar 09 da yopilgan; kompyuterda «Texnik ishlar» yo‘lagi yon menyudagi logotipning tepasini yopib turadi.
 
 ### 2026-12-22 — 10. «Bugungi ishlar», rollar, xizmatlar, kutubxona, e’lonlar, tizim holati
 

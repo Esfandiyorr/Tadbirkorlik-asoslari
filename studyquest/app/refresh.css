@@ -1050,6 +1050,10 @@
   position: relative;
   z-index: 60;
 }
+/* yon menyu ekranga mahkamlangan — yo'lak uning ustini yopmasin, ish maydonidan boshlansin */
+body:has(.app-shell) .db-notice {
+  margin-left: var(--side-w);
+}
 .db-notice svg {
   flex: 0 0 auto;
   margin-top: 2px;

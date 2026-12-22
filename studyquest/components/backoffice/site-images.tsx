@@ -31,7 +31,7 @@ const home: [string, string, Tri][] = [
   ['guest-1', '📑', ['Mehmon · Mavzular', 'Guest · Topics', 'Гость · Темы']],
   ['guest-2', '🧪', ['Mehmon · Testlar', 'Guest · Tests', 'Гость · Тесты']],
   ['guest-3', '🏆', ['Mehmon · Reyting', 'Guest · Ranking', 'Гость · Рейтинг']],
-  ['guest-4', '🎮', ['Mehmon · O‘yinlar', 'Guest · Games', 'Гость · Игры']],
+  ['guest-4', '🎮', ['Mehmon · Arena', 'Guest · Arena', 'Гость · Арена']],
 ];
 
 export function SiteImages({ openSection }: { openSection: (section: ImageSection) => void }) {
