@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { actor, check, sameOrigin } from '@/lib/server/auth';
+import { staffActor, check, sameOrigin } from '@/lib/server/auth';
 import { failure } from '@/lib/server/http';
 import { cronAllowed, freshBackup, runBackup, storedBackup } from '@/lib/server/backup';
 import { standalone } from '@/lib/server/unistay/mode';
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     sameOrigin(req);
     const body = (await req.json().catch(() => ({}))) as { op?: string; url?: unknown };
     check(body.op === 'download', 400, 'So‘rov noto‘g‘ri.');
-    const a = await actor(req, true);
+    const a = await staffActor(req);
     const stored = typeof body.url === 'string' && body.url;
     const fresh = stored ? null : await freshBackup(a);
     const file = fresh || (await storedBackup(a, body.url as string));

@@ -1,0 +1,110 @@
+/* 🧑‍💼 10: vakolatlar — asosiy rolga (talaba, o'qituvchi, administrator …) qo'shimcha beriladigan aniq vazifalar.
+   Yangi rol majburan yoqilmaydi: bosh administrator kerak bo'lgan odamga kerakli vakolatni beradi, xolos.
+   Tekshiruv doim serverda — lib/server/admin/duties.ts; brauzer faqat nima ko'rsatishni shu yerdan biladi. */
+
+export const DUTIES = ['library', 'executor', 'support', 'moderator'] as const;
+export type Duty = (typeof DUTIES)[number];
+
+export const DUTY_INFO: Record<Duty, { title: string; text: string }> = {
+  library: {
+    title: 'Kutubxona mas’uli',
+    text: 'Faqat kutubxona materiallari: qo‘shish, yangilash, nashr, arxiv va ular bo‘yicha xabarlar.',
+  },
+  executor: {
+    title: 'Xizmat ijrochisi',
+    text: 'Faqat o‘ziga biriktirilgan buyurtmalar: yozishma va fayllar. To‘lov va aloqa ma’lumoti ko‘rinmaydi.',
+  },
+  support: {
+    title: 'Yordam xodimi',
+    text: 'Administratorlarga kelgan savol va xabarlar hamda o‘ziga biriktirilganlari. Baho va to‘lovga kira olmaydi.',
+  },
+  moderator: {
+    title: 'Moderator',
+    text: 'Tekshiruvga yuborilgan materiallarni tasdiqlash va muammo xabarlarini ko‘rib chiqish.',
+  },
+};
+
+/** Vazifalar bo'limlari — «Bugungi ishlar»dagi har bir ish aynan bittasiga tegishli. */
+export const SECTIONS = [
+  'questions',
+  'messages',
+  'reports',
+  'orders',
+  'payments',
+  'access',
+  'accounts',
+  'library',
+  'files',
+  'system',
+  'manual',
+] as const;
+export type Section = (typeof SECTIONS)[number];
+export const SECTION_TITLE: Record<Section, string> = {
+  questions: 'Dars savollari',
+  messages: 'Adminga xabarlar',
+  reports: 'Muammo xabarlari',
+  orders: 'Xizmat buyurtmalari',
+  payments: 'To‘lovlar',
+  access: 'Kursga ruxsat',
+  accounts: 'Hisoblar',
+  library: 'Kutubxona',
+  files: 'Muammoli fayllar',
+  system: 'Tizim',
+  manual: 'Qo‘lda qo‘shilgan',
+};
+
+/** Kim qaysi bo'lim ishlarini ko'radi. Administrator — hammasini. «manual» — har kim faqat o'ziga biriktirilganini. */
+export const DUTY_SECTIONS: Record<Duty, Section[]> = {
+  library: ['library', 'files', 'reports', 'manual'],
+  executor: ['orders', 'manual'],
+  support: ['questions', 'messages', 'reports', 'accounts', 'manual'],
+  moderator: ['library', 'reports', 'manual'],
+};
+export const TEACHER_SECTIONS: Section[] = [
+  'questions',
+  'messages',
+  'reports',
+  'accounts',
+  'manual',
+];
+
+export function sectionsFor(role: string, duties: Duty[]): Section[] {
+  if (role === 'admin') return [...SECTIONS];
+  const own = new Set<Section>(role === 'teacher' ? TEACHER_SECTIONS : []);
+  for (const d of duties) for (const s of DUTY_SECTIONS[d]) own.add(s);
+  return SECTIONS.filter((s) => own.has(s));
+}
+
+/** Boshqaruv sahifasi kimga ochiladi. */
+export const isStaffLike = (role: string | undefined, duties: readonly string[] | undefined) =>
+  role === 'admin' || role === 'teacher' || !!duties?.length;
+
+export type StaffPerson = {
+  id: string;
+  name: string;
+  /** asosiy rol */
+  role: string;
+  duties: Duty[];
+  chief: boolean;
+  /** yozuv versiyasi — boshqa administrator o'zgartirganini bilish uchun */
+  v: number;
+};
+export type StaffView = {
+  chief: boolean;
+  people: StaffPerson[];
+  me: string;
+};
+/** Rol nomi: bosh administrator va administrator ajratiladi. */
+export function roleTitle(p: Pick<StaffPerson, 'role' | 'chief'>) {
+  if (p.role === 'admin') return p.chief ? 'Bosh administrator' : 'Administrator';
+  const names: Record<string, string> = {
+    teacher: 'O‘qituvchi',
+    mentor: 'Mentor',
+    executor: 'Xizmat ijrochisi',
+    moderator: 'Moderator',
+    partner: 'Hamkor',
+    independent: 'Mustaqil foydalanuvchi',
+    student: 'Talaba',
+  };
+  return names[p.role] || 'Foydalanuvchi';
+}

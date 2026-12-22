@@ -208,6 +208,17 @@ export const MODULES: UnistayModule[] = [
     actions: ['role', 'settings', 'appAdmin', 'deletion', 'dbSecurity', 'siteSettings'],
   },
   {
+    // 10: vakolatlar (kutubxona mas'uli, ijrochi, yordam xodimi, moderator) — bosh administrator beradi.
+    // UNISTAY_MODULES=-staff-duties — bo'lim yopiladi; berilgan vakolatlar o'chmaydi.
+    code: 'staff-duties',
+    title: 'Xodimlar va vakolatlar',
+    roles: ['admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '10',
+    api: ['/api/admin/staff'],
+  },
+  {
     code: 'legacy-accounts',
     title: 'Eski talaba hisoblari (Firebase)',
     roles: ['student', 'admin'],

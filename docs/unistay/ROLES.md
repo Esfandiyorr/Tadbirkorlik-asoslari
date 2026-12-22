@@ -62,6 +62,23 @@ Zaxira arxivini yuklab olish uchun administrator parolini va ikki bosqichli kiri
 
 Eski akkauntlar importida ham shunday: yozishni tasdiqlash va partiyani bekor qilish uchun parol va ikki bosqichli kirish kodi qayta so‘raladi. Har qaror audit jurnaliga yoziladi (`import.*`). Talaba o‘zining eski tarixini profilida ko‘radi («Baho, ball, urinish» — `read:own`).
 
+## Vakolatlar (10)
+
+Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat o‘z-o‘zidan yoqilmaydi: uni bosh administrator «Sayt boshqaruvi → Xodimlar va vakolatlar»da beradi yoki oladi.
+
+| Vakolat | Nimaga kiradi | Nimaga kira olmaydi |
+| --- | --- | --- |
+| Kutubxona mas’uli | Kutubxona materiallari: qo‘shish, yangilash, nashr, arxiv, material bo‘yicha muammo xabarlari | Talabalar, baholar, to‘lovlar, buyurtmalar |
+| Xizmat ijrochisi | Faqat o‘ziga biriktirilgan buyurtma: yozishma, fayl, holat | Boshqa buyurtmalar, to‘lov cheki, mijoz telefoni va e-pochtasi |
+| Yordam xodimi | Administratorlarga kelgan yoki o‘ziga biriktirilgan savol va xabarlar | Baholar, to‘lovlar, buyurtmalar |
+| Moderator | Tekshiruvga yuborilgan material va muammo xabarlari | Baholar, to‘lovlar, buyurtmalar, yozishmalar |
+
+- **Bosh administrator** — sayt egasi. Firebase rejimida tasdiqlangan kirish bo‘yicha aniqlanadi. Mustaqil rejimda `STUDYQUEST_ADMIN_UIDS` dagi hisob, u bo‘sh bo‘lsa — birinchi yaratilgan administrator.
+- Administrator rolini berish yoki olish ham faqat bosh administratorda. Oddiy administrator qolgan boshqaruv ishlarini bajaradi.
+- Vakolat har so‘rovda bazadan tekshiriladi. Olinsa, keyingi so‘rovdayoq yopiladi.
+- Mustaqil rejimda vakolat faqat xodim roliga beriladi va ikki bosqichli kirish shart. «Ijrochi» va «Moderator» rollari shu nomdagi vakolatni o‘zi beradi.
+- Kod: `studyquest/lib/admin/duties.ts`, `studyquest/lib/server/admin/duties.ts`. Sinov: `studyquest/tests/admin-duties.test.ts`.
+
 ## Hali yo‘q yoki keyingi topshiriqlarda
 
 - **Mentor qamrovi (`assigned`).** Mentor–shogird bog‘lanishi 18-topshiriqda yaratiladi. Hozir mentor faqat o‘z hisobini ko‘radi.

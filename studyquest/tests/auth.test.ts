@@ -13,7 +13,7 @@ vi.mock('../lib/server/repository', () => ({
   authAdmin: () => ({ verifyIdToken: mocks.verify }),
   legacyDb: () => ({ ref: (path: string) => ({ get: () => mocks.original(path) }) }),
 }));
-import { actor } from '../lib/server/auth';
+import { actor, staffActor } from '../lib/server/auth';
 const request = (legacy = false) =>
   new NextRequest('https://example.test/api/platform', {
     headers: {
@@ -125,4 +125,26 @@ it('an arena database token (sq claim) is not a platform account', async () => {
   mocks.verify.mockResolvedValue({ uid: 'sq-abc', sq: 'u' });
   await expect(actor(request())).rejects.toMatchObject({ status: 401 });
   expect(mocks.get).not.toHaveBeenCalled();
+});
+
+it('10: tayinlangan ikkinchi administrator boshqaruv so‘rovlarida ham administrator', async () => {
+  const stored = {
+    id: 'test-uid',
+    uid: 'test-uid',
+    name: 'Test Student',
+    role: 'admin',
+    classId: '',
+    learnerType: 'independent',
+    authLinkedUid: 'test-uid',
+  };
+  mocks.get.mockResolvedValue(stored);
+  expect(await staffActor(request())).toMatchObject({ role: 'admin' });
+  // bosh administrator belgisi faqat tasdiqlangan egaga beriladi — bazadagi yozuvdan emas
+  expect((await staffActor(request())).owner).toBeUndefined();
+  // rol bazada olib tashlansa — keyingi so'rovdayoq yopiladi
+  mocks.get.mockResolvedValue({ ...stored, role: 'student' });
+  expect(await staffActor(request())).toMatchObject({ role: 'student' });
+  // kvota tugagan: rolni tekshirib bo'lmaydi — ruxsat qo'shilmaydi
+  mocks.get.mockRejectedValue({ code: 8 });
+  expect(await staffActor(request())).toMatchObject({ role: 'student' });
 });

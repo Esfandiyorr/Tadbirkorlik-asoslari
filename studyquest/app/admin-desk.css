@@ -1,0 +1,274 @@
+/* 🧰 10: admin bo'limlari (Bugungi ishlar, xodimlar, xizmatlar, kutubxona, e'lonlar, tizim holati).
+   Rang holati har doim matn yoki ikonka bilan birga. Telefon — birinchi navbatda. */
+:root {
+  --ad-red: #b42318;
+  --ad-red-soft: #fdecea;
+  --ad-amber: #92580a;
+  --ad-amber-soft: #fdf3dc;
+  --ad-green: #1c6b3f;
+  --ad-green-soft: #e4f5eb;
+  --ad-blue: #1f4fa8;
+  --ad-blue-soft: #e6eefc;
+}
+.dark {
+  --ad-red: #ff9d94;
+  --ad-red-soft: #3f1d1d;
+  --ad-amber: #f5c469;
+  --ad-amber-soft: #3a2d14;
+  --ad-green: #7bd9a2;
+  --ad-green-soft: #173425;
+  --ad-blue: #9dbffa;
+  --ad-blue-soft: #1b2b4a;
+}
+.ad-fail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--ad-amber);
+  border-radius: 14px;
+  background: var(--ad-amber-soft);
+  color: var(--ad-amber);
+}
+.ad-fail > span {
+  display: grid;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.ad-fail small {
+  color: var(--text);
+}
+.ad-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ad-icon:hover {
+  background: var(--soft-violet);
+  color: var(--text);
+}
+.ad-icon:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: -2px;
+}
+.ad-sheet {
+  width: min(560px, calc(100vw - 24px));
+  max-width: none;
+  max-height: min(88dvh, 860px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  overflow: auto;
+}
+.ad-sheet.is-wide {
+  width: min(860px, calc(100vw - 24px));
+}
+.ad-sheet::backdrop {
+  background: #11111d99;
+}
+.ad-sheet-in {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 18px 20px;
+}
+.ad-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ad-sheet h3 {
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .ad-sheet,
+  .ad-sheet.is-wide {
+    width: 100vw;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+}
+.ad-text {
+  margin: 0;
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+.ad-count {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ad-amber-soft);
+  color: var(--ad-amber);
+}
+.ad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ad-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.ad-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.ad-field small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.ad-field input,
+.ad-field select,
+.ad-field textarea,
+.ad-filters input,
+.ad-filters select,
+.ad-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-weight: 400;
+  /* iOS 16 px dan kichik maydonda sahifani kattalashtiradi */
+  font-size: 16px;
+}
+.ad-field textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.ad-field input:focus-visible,
+.ad-field select:focus-visible,
+.ad-field textarea:focus-visible,
+.ad-filters input:focus-visible,
+.ad-filters select:focus-visible,
+.ad-search input:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+.ad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+}
+.ad-search,
+.ad-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ad-search input,
+.ad-filters > label {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+.ad-people,
+.ad-journal {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ad-people > li {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.ad-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.ad-person > svg {
+  flex: none;
+  color: var(--violet);
+}
+.ad-person > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ad-person small,
+.ad-duties small,
+.ad-journal small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ad-duties {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+}
+.ad-duties label {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 14px;
+}
+.ad-duties label > span {
+  display: grid;
+  gap: 2px;
+}
+.ad-duties small {
+  font-weight: 400;
+}
+.ad-duties input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--violet);
+}
+.ad-journal li {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.ad-journal time {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ad-journal span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

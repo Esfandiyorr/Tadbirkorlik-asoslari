@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { actor, check, sameOrigin } from '@/lib/server/auth';
+import { staffActor, check, sameOrigin } from '@/lib/server/auth';
 import { manageEdu, readEdu } from '@/lib/server/edu-catalog';
 import { failure } from '@/lib/server/http';
 
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     sameOrigin(req);
     const text = await req.text();
     check(text.length < 20000, 413, 'So‘rov juda katta.');
-    const a = await actor(req, true);
+    const a = await staffActor(req);
     return NextResponse.json(await manageEdu(a, JSON.parse(text)));
   } catch (e) {
     return failure(e);

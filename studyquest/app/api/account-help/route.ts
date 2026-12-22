@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { actor, check, sameOrigin } from '@/lib/server/auth';
+import { actor, staffActor, check, sameOrigin } from '@/lib/server/auth';
 import { repository } from '@/lib/server/repository';
 import { AccountHelp } from '@/lib/server/account-help';
 import { failure } from '@/lib/server/http';
@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
     const help = new AccountHelp(await repository());
     return NextResponse.json(
       req.nextUrl.searchParams.get('view') === 'inbox'
-        ? { rows: await help.list(await actor(req, true)) }
+        ? { rows: await help.list(await staffActor(req)) }
         : await help.status(req.nextUrl.searchParams.get('receipt') || ''),
       { headers },
     );

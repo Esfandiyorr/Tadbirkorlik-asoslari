@@ -40,7 +40,7 @@ Oxirgi yangilanish: 2026-12-21, 09 jonli saytga chiqarildi (`7b4fe62` → `2f8bd
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
 | 08 | Dars, imtihon va aloqa | **qisman** | Barcha qismlar (08-1 … 08-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-08/` (pastda, «08 — qismlar bo‘yicha»). 08-2, 08-3 va 08-4 standart yopiq. Kod jonli saytda (2026-12-21). RTDB o‘chiq ekan, u yerda kirish, imtihon, savol va «Davom etish» ishlamaydi. Firebase rejimida jonli bazada va haqiqiy telefonda tekshirilmagan |
 | 09 | Arena faqat ta’lim uchun | **qisman** | Barcha qismlar (09-1 … 09-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-09/` (pastda, «09 — qismlar bo‘yicha»). Arena standart yopiq — administrator yoqadi. Eski o‘yinlar yopildi, natijalari saqlangan. Kod jonli saytda (2026-12-21): u yerda kunlik jonli test va poyga to‘xtadi. RTDB o‘chiq, shuning uchun Arena jonli saytda ochilsa ham ishlamaydi; jonli bazada, haqiqiy sinfda va haqiqiy telefonlarda sinalmagan |
-| 10 | Bugungi ishlar va kutubxona | qisman | To‘lov, buyurtma va zaxira xatosi yo‘q |
+| 10 | Bugungi ishlar va kutubxona | **qisman** | Ish boshlandi (2026-12-22): audit va reja pastda, «10 — qismlar bo‘yicha» |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
 | 12 | Talabaning shaxsiy kabineti | qisman | Ball va progress bor; muddatlar va tavsiyalar yo‘q |
 | 13 | Bitta aqlli qidiruv | yo‘q | `dazzling-dijkstra` tarmog‘ida bo‘lim qidiruvi bor |
@@ -634,6 +634,46 @@ Egasining qarorlari (2026-12-21):
   - Arena: administrator → «Dars bo‘limlari» → «Arena: Jonli test» → «Yopiq» (5 soniyagacha); mustaqil rejimda `UNISTAY_MODULES=-arena`;
   - eski o‘yinlar: `NEXT_PUBLIC_ARENA_OLD_GAMES=open` va qayta yig‘ish;
   - kod: `git revert` — `dc84931`, `6295823`, `52c9d8f`, `ffbabff` (tarix o‘chirilmaydi). Migratsiya 0005 faqat yangi jadvallar qo‘shadi, eski ma’lumotga tegmaydi.
+
+## 10 — qismlar bo‘yicha
+
+Egasining 10-prompti: `docs/unistay/prompts/10-admin.txt`. Ish 2026-12-22 da boshlandi. Jonli saytga chiqarilmagan.
+
+### Audit (boshlanish holati)
+
+| Bo‘lim | Bor edi | Yetishmayotgani |
+|---|---|---|
+| Admin paneli | «Sayt boshqaruvi» kartochkalari, ustida 3–4 ta sonli «Bugungi ishlar» | Ro‘yxat, holat, mas’ul, muddat, qo‘lda vazifa, filtr yo‘q edi. Uzilgan manba «—» bo‘lib chiqardi |
+| Rollar | Talaba, o‘qituvchi, administrator; mustaqil rejimda yana ijrochi, mentor, moderator | Kutubxona mas’uli, yordam xodimi, bosh administrator farqi yo‘q edi |
+| O‘zgarishlar jurnali | Oxirgi 50 amal: mavzu, kurs ruxsati, to‘lov | Qolgan boshqaruv amallari yozilmasdi |
+| Parallel tahrir | Buyurtma va savollar tranzaksiyada | Kutubxona, xizmat sozlamasi, e’londa oxirgi yozgan ustun kelardi |
+| Murojaatlar (08) | Savol, javob, yopish | Boshqa xodimga biriktirish, qayta ochish, ichki izoh yo‘q edi. Arena bo‘yicha xabar yuborish joyi umuman yo‘q edi |
+| Xizmatlar | 13 yo‘nalish, yozishma, fayl, chek | Narx, natija, ijrochi, shartlar nusxasi yo‘q edi. Hamma buyurtma «Sun’iy intellekt yordamida tayyorlanmoqda» deb turardi |
+| Kutubxona | PDF, havola, muqova, Premium, o‘qish joyi, sevimlilar | Qoralama, tekshirish, arxiv, fayl versiyasi, kurs va mavzu, huquq turi, muammo xabari yo‘q edi |
+| E’lonlar | Hammaga bitta oyna, tugash vaqti | Auditoriya, boshlanish vaqti, muhimlik, oldindan ko‘rish yo‘q edi |
+| Tizim holati | Zaxira va baza alohida sahifalarda | Bitta umumiy sahifa yo‘q edi |
+| Talaba topshirig‘ini tekshirish | — | Talaba ish yuklaydigan tizim saytda umuman yo‘q. «Tekshirilmagan topshiriqlar» ko‘rsatkichi buni ochiq aytadi, son chiqarmaydi |
+
+### Reja
+
+| Qism | Mazmuni |
+|---|---|
+| 10-1 | Audit va reja |
+| 10-2 | Vakolatlar, o‘zgarishlar jurnali, parallel tahrirdan himoya |
+| 10-3 | Murojaatlar: biriktirish, qayta ochish, ichki izoh, Arena va kutubxona muammolari |
+| 10-4 | «Bugungi ishlar» |
+| 10-5 | Xizmatlar |
+| 10-6 | Kutubxona |
+| 10-7 | E’lonlar |
+| 10-8 | «Tizim holati» |
+| 10-9 | Yakuniy sinov, ekran rasmlari, hisobot |
+
+### Arxitektura qarorlari
+
+- Yangi ma’lumot faqat server API orqali yoziladi va o‘qiladi. Brauzer bazaga ulanmaydi.
+- Kam o‘zgaradigan admin yozuvlari `site/*` omborida: Firebase, demo va PostgreSQL rejimida bitta kod ishlaydi. Yangi Firebase kutubxonasi yoki qoidasi qo‘shilmadi.
+- Vazifalar ro‘yxati nusxalanmaydi. U har safar manbaning o‘zidan (savol, buyurtma, to‘lov, material) yig‘iladi, shuning uchun hisoblagich va ro‘yxat bir-biridan farq qilmaydi.
+- Har bir tahrirlanadigan yozuvda versiya bor. Eski versiya ustiga saqlash rad etiladi (409) va yangi holat ko‘rsatiladi.
 
 ## Jurnal
 

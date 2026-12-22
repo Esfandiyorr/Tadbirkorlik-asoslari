@@ -1,9 +1,19 @@
 import { failure } from '@/lib/server/http';
 import { recordStaffActivity } from '@/lib/server/staff-activity';
+import { journalPlatform } from '@/lib/server/admin/journal';
+import { dutiesOf, isChief } from '@/lib/server/admin/duties';
 import { decidePayment, paymentReview } from '@/lib/server/payment-review';
 import { NextRequest, NextResponse, after } from 'next/server';
 import { z } from 'zod';
-import { actor, ApiError, check, sameOrigin, staff, administrator } from '@/lib/server/auth';
+import {
+  actor,
+  ApiError,
+  check,
+  sameOrigin,
+  staff,
+  staffActor as staffActorOf,
+  administrator,
+} from '@/lib/server/auth';
 import { repository, demo, configured, legacyDb } from '@/lib/server/repository';
 import { standalone, ModuleDisabled } from '@/lib/server/unistay/mode';
 import { redactSecrets } from '@/lib/server/unistay/redact';
@@ -284,14 +294,14 @@ export async function GET(req: NextRequest) {
     if (standalone() && !standaloneViewAllowed(req.nextUrl.searchParams.get('view')))
       throw new ModuleDisabled(req.nextUrl.searchParams.get('view') || '');
     if (req.nextUrl.searchParams.get('view') === 'topicAccess') {
-      const a = await actor(req, true);
+      const a = await staffActorOf(req);
       staff(a);
       return NextResponse.json(await topicAccessList(), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'siteSettings') {
-      const a = await actor(req, true);
+      const a = await staffActorOf(req);
       administrator(a);
       return NextResponse.json(
         normalizePolicy(demo() ? null : (await legacyDb().ref('meta/platformPolicy').get()).val()),
@@ -343,13 +353,13 @@ export async function GET(req: NextRequest) {
     }
     if (req.nextUrl.searchParams.get('view') === 'libraryStats') {
       // 📊 Sayt boshqaruvi → Kutubxona: kitoblar bo'yicha o'qish statistikasi
-      return NextResponse.json(await libraryStats(await actor(req, true)), {
+      return NextResponse.json(await libraryStats(await staffActorOf(req)), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'reminderTargets') {
       // 🔔 eslatma kimga: guruhlar va talabalar ro'yxati (administrator)
-      const a = await actor(req, true);
+      const a = await staffActorOf(req);
       administrator(a);
       const roster = demo()
         ? await demoRoster()
@@ -392,12 +402,12 @@ export async function GET(req: NextRequest) {
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'liveAdmin') {
-      return NextResponse.json(await liveAdmin(await actor(req, true)), {
+      return NextResponse.json(await liveAdmin(await staffActorOf(req)), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'topicQuizzes') {
-      const a = await actor(req, true);
+      const a = await staffActorOf(req);
       administrator(a);
       const t = req.nextUrl.searchParams.get('t');
       if (t) {
@@ -441,7 +451,7 @@ export async function GET(req: NextRequest) {
     if (req.nextUrl.searchParams.get('view') === 'courseAccessAdmin') {
       return NextResponse.json(
         await courseAccessAdmin(
-          await actor(req, true),
+          await staffActorOf(req),
           req.nextUrl.searchParams.get('course') || undefined,
         ),
         {
@@ -450,7 +460,7 @@ export async function GET(req: NextRequest) {
       );
     }
     if (req.nextUrl.searchParams.get('view') === 'premiumAdmin') {
-      return NextResponse.json(await premiumAdmin(await actor(req, true)), {
+      return NextResponse.json(await premiumAdmin(await staffActorOf(req)), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
@@ -461,18 +471,18 @@ export async function GET(req: NextRequest) {
     }
     if (req.nextUrl.searchParams.get('view') === 'backup') {
       // 💾 Sayt boshqaruvi → Zaxira nusxalar (lib/server/backup.ts)
-      return NextResponse.json(await backupView(await actor(req, true)), {
+      return NextResponse.json(await backupView(await staffActorOf(req)), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'dbSecurity') {
       // 🔐 Sayt boshqaruvi → Baza xavfsizligi (lib/server/db-security.ts)
-      return NextResponse.json(await dbSecurityView(await actor(req, true)), {
+      return NextResponse.json(await dbSecurityView(await staffActorOf(req)), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'appAdmin') {
-      return NextResponse.json(await appAdmin(await actor(req, true)), {
+      return NextResponse.json(await appAdmin(await staffActorOf(req)), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
@@ -483,23 +493,23 @@ export async function GET(req: NextRequest) {
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'pushAdmin') {
-      return NextResponse.json(await pushAdmin(await actor(req, true)), {
+      return NextResponse.json(await pushAdmin(await staffActorOf(req)), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'videos') {
-      administrator(await actor(req, true));
+      administrator(await staffActorOf(req));
       return NextResponse.json(await allVideos(), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'siteContent') {
-      return NextResponse.json(await siteContentAdmin(await actor(req, true)), {
+      return NextResponse.json(await siteContentAdmin(await staffActorOf(req)), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'avatarAdmin') {
-      const a = await actor(req, true);
+      const a = await staffActorOf(req);
       administrator(a);
       const [board, stored, catalog] = await Promise.all([
         academicBoard(),
@@ -739,6 +749,13 @@ export async function GET(req: NextRequest) {
     (state as { paid?: unknown }).paid = await paidView(a).catch(() => ({}));
     // 💼 pullik xizmatlar vaqtincha yopiq bo'lsa — menyuda ko'rinmaydi
     (state as { servicesShown?: boolean }).servicesShown = await servicesShown().catch(() => false);
+    // 🧑‍💼 qo'shimcha vakolatlar (menyuda «Boshqaruv» shu bo'yicha chiqadi; ruxsat har so'rovda serverda tekshiriladi)
+    if (state.user) {
+      const duties = await dutiesOf(a).catch(() => []);
+      if (duties.length) (state.user as { duties?: string[] }).duties = duties;
+      if (a.role === 'admin' && (await isChief(a).catch(() => false)))
+        (state.user as { chief?: boolean }).chief = true;
+    }
     // 🎉 tayyor ishlar (natija yuborilgan, yakunlanmagan) — saytga har kirganda oyna chiqadi
     const ready = await servicesReady(a).catch(() => []);
     if (ready.length) (state as { servicesReady?: unknown }).servicesReady = ready;
@@ -828,16 +845,31 @@ export async function GET(req: NextRequest) {
     return failure(e);
   }
 }
+/** 🧾 Boshqaruv amali muvaffaqiyatli bo'lsa — jurnalga kim, qachon, qaysi maydonlarni o'zgartirgani yoziladi
+    (qiymat, matn va shaxsiy ma'lumot yozilmaydi — lib/server/admin/journal.ts). */
 export async function POST(req: NextRequest) {
+  const seen: { action?: string; input?: unknown; actor?: Actor } = {};
+  const res = await perform(req, seen);
+  if (res.ok && seen.actor && seen.action)
+    await journalPlatform(seen.actor, seen.action, seen.input).catch(() => {});
+  return res;
+}
+async function perform(
+  req: NextRequest,
+  seen: { action?: string; input?: unknown; actor?: Actor },
+): Promise<NextResponse> {
+  const staffActor = async (r: NextRequest) => (seen.actor = await staffActorOf(r));
   try {
     sameOrigin(req);
     check(Number(req.headers.get('content-length') || 0) < 128000, 413, 'So‘rov juda katta');
     const input = await req.text();
     check(input.length < 128000, 413, 'So‘rov juda katta');
     const p = z.object({ action: z.string().max(40), input: z.unknown() }).parse(JSON.parse(input));
+    seen.action = p.action;
+    seen.input = p.input;
     if (standalone() && !standaloneActionAllowed(p.action)) throw new ModuleDisabled(p.action);
     if (p.action === 'siteSettings') {
-      const a = await actor(req, true);
+      const a = await staffActor(req);
       administrator(a);
       check(!demo(), 409, 'Demo sozlamalari jonli bazani o‘zgartirmaydi.');
       const policy = normalizePolicy(
@@ -855,7 +887,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
     if (p.action === 'news') {
-      const a = await actor(req, true);
+      const a = await staffActor(req);
       // 📲 «Telefonlarga ham yuborilsin» — e'lon yozilgach, javobni kutmasdan obuna bo'lganlarga bildirishnoma
       // (belgi yuborilmagan bo'lsa — «🔔 Bildirishnomalar»dagi «Yangi e'lon» sozlamasi hal qiladi)
       const raw = (p.input || {}) as Record<string, unknown>;
@@ -870,10 +902,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(await markNewsSeen(await actor(req, true), p.input));
     }
     if (p.action === 'promo') {
-      return NextResponse.json(await managePromo(await actor(req, true), p.input));
+      return NextResponse.json(await managePromo(await staffActor(req), p.input));
     }
     if (p.action === 'videos') {
-      const a = await actor(req, true);
+      const a = await staffActor(req);
       const r = await manageVideos(a, p.input);
       // 📺 yangi video — talabalarga bildirishnoma (sozlamada yoqilgan bo'lsa)
       const v = (p.input || {}) as { op?: string; t?: string; title?: string };
@@ -887,7 +919,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(r);
     }
     if (p.action === 'library') {
-      return NextResponse.json(await manageLibraryItems(await actor(req, true), p.input));
+      return NextResponse.json(await manageLibraryItems(await staffActor(req), p.input));
     }
     if (p.action === 'libraryFavorite') {
       // ❤️ sevimli kitoblar
@@ -902,7 +934,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(await saveProgress(a, p.input));
     }
     if (p.action === 'premiumAdmin') {
-      return NextResponse.json(await managePremium(await actor(req, true), p.input));
+      return NextResponse.json(await managePremium(await staffActor(req), p.input));
     }
     if (p.action === 'paymentReview') {
       const a = await actor(req);
@@ -924,7 +956,7 @@ export async function POST(req: NextRequest) {
       );
     }
     if (p.action === 'courseAccessAdmin') {
-      const a = await actor(req, true),
+      const a = await staffActor(req),
         result = await manageCourseAccess(a, p.input);
       const input = p.input as { op: string; uid?: string };
       await recordStaffActivity(
@@ -956,13 +988,13 @@ export async function POST(req: NextRequest) {
       );
     }
     if (p.action === 'backup') {
-      return NextResponse.json(await manageBackup(await actor(req, true), p.input));
+      return NextResponse.json(await manageBackup(await staffActor(req), p.input));
     }
     if (p.action === 'dbSecurity') {
-      return NextResponse.json(await manageDbSecurity(await actor(req, true), p.input));
+      return NextResponse.json(await manageDbSecurity(await staffActor(req), p.input));
     }
     if (p.action === 'appAdmin') {
-      return NextResponse.json(await manageApp(await actor(req, true), p.input));
+      return NextResponse.json(await manageApp(await staffActor(req), p.input));
     }
     if (p.action === 'deletion') {
       // 🗑 foydalanuvchi hisobini o'chirishni so'raydi yoki so'rovni bekor qiladi
@@ -978,19 +1010,19 @@ export async function POST(req: NextRequest) {
       );
     }
     if (p.action === 'pushAdmin') {
-      return NextResponse.json(await managePush(await actor(req, true), p.input));
+      return NextResponse.json(await managePush(await staffActor(req), p.input));
     }
     if (p.action === 'avatarLibrary') {
-      return NextResponse.json({ catalog: await manageLibrary(await actor(req, true), p.input) });
+      return NextResponse.json({ catalog: await manageLibrary(await staffActor(req), p.input) });
     }
     if (p.action === 'siteText') {
-      return NextResponse.json(await manageSiteText(await actor(req, true), p.input));
+      return NextResponse.json(await manageSiteText(await staffActor(req), p.input));
     }
     if (p.action === 'topicQuiz') {
-      return NextResponse.json(await manageTopicQuiz(await actor(req, true), p.input));
+      return NextResponse.json(await manageTopicQuiz(await staffActor(req), p.input));
     }
     if (p.action === 'liveAdmin') {
-      const r = await manageLive(await actor(req, true), p.input);
+      const r = await manageLive(await staffActor(req), p.input);
       // 📅 o'yin tuzilsa yoki ko'chirilsa — e'lon (vaqti kelgan bo'lsa) darhol ketadi
       after(() => pushTick().catch(() => {}));
       return NextResponse.json(r);
@@ -1008,7 +1040,7 @@ export async function POST(req: NextRequest) {
       );
     }
     if (p.action === 'topicMode') {
-      const a = await actor(req, true);
+      const a = await staffActor(req);
       staff(a);
       const id = String((p.input as { topic?: unknown } | null)?.topic ?? '');
       const before = (await topicAccessList()).topics.find((x) => x.id === id);
@@ -1032,11 +1064,11 @@ export async function POST(req: NextRequest) {
     }
     if (p.action === 'reminders') {
       // 🔔 bosh sahifadagi eslatmalarni qo'shish, o'chirish, avtomatik eslatmalarni yoqish/o'chirish
-      return NextResponse.json(await manageReminders(await actor(req, true), p.input));
+      return NextResponse.json(await manageReminders(await staffActor(req), p.input));
     }
     if (p.action === 'studentLimits') {
       // 🎚 guruh yoki talabaga bo'limlarni ochish/yopish (o'qituvchi yoki administrator)
-      const a = await actor(req, true);
+      const a = await staffActor(req);
       const r = await manageLimits(a, p.input);
       const input = (p.input || {}) as { scope?: string; key?: string; op?: string };
       await recordStaffActivity(
@@ -1052,7 +1084,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(await changeStudentPassword(a, p.input));
     }
     if (['initializeStudentPasswords', 'legacyDeleteStudent'].includes(p.action)) {
-      const a = await actor(req, true);
+      const a = await staffActor(req);
       administrator(a);
       check(!demo(), 409, 'Demo muhit jonli hisoblarni o‘zgartirmaydi.');
       if (p.action === 'initializeStudentPasswords')
@@ -1067,7 +1099,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(await unlinkGoogle(a, p.input));
     }
     if (p.action === 'legacyResetPassword') {
-      const a = await actor(req, true);
+      const a = await staffActor(req);
       administrator(a);
       check(!demo(), 409, 'Demo muhit jonli parollarni o‘zgartirmaydi.');
       return NextResponse.json(await resetStudentPassword(a, p.input));
@@ -1082,6 +1114,7 @@ export async function POST(req: NextRequest) {
       staff(a);
       legacyOnly = true;
     }
+    seen.actor = a;
     if (p.action === 'legacyStudent') {
       if (!legacyOnly) await new Platform(await repository()).manage(a, course.id);
       check(!demo(), 409, 'Demo muhit jonli bazani o‘zgartirmaydi.');

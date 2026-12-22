@@ -10,6 +10,7 @@ import { SERVICE_KINDS } from '../services';
 import { forgetServiceUser } from './services';
 import { forgetExamUser } from './exam';
 import { forgetLessonQuestions } from './lesson-questions';
+import { forgetDuties } from './admin/duties';
 import { forgetPlaces } from './resume';
 import { forgetMistakes } from './mistakes';
 import { forgetPremiumMark } from './premium';
@@ -160,7 +161,7 @@ async function eraseAccount(by: Actor, r: DeleteRequest, read: Read, update: Upd
   // 🎯 yakuniy test: bo'lim huquqi, natijalar, sinovlar va sertifikatlar
   Object.assign(site, await forgetExamUser(key));
   // 💬 dars ichidan berilgan savollar va javob kutish yozuvlari
-  Object.assign(site, await forgetLessonQuestions(key));
+  Object.assign(site, await forgetLessonQuestions(key), forgetDuties(key));
   // ▶️ oxirgi o'qilgan joy («Davom etish»)
   Object.assign(site, forgetPlaces(key), forgetMistakes(key));
   // 🔗 Google hisobi bilan bog'lanish

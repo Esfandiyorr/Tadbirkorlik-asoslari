@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { actor, administrator, check, sameOrigin } from '@/lib/server/auth';
+import { staffActor, administrator, check, sameOrigin } from '@/lib/server/auth';
 import { failure } from '@/lib/server/http';
 import { jsonBody } from '@/lib/server/unistay/route';
 import {
@@ -30,7 +30,7 @@ const open = () => {
 export async function GET(req: NextRequest) {
   try {
     open();
-    return NextResponse.json(await illustrationsAdmin(await actor(req, true)), {
+    return NextResponse.json(await illustrationsAdmin(await staffActor(req)), {
       headers: noStore,
     });
   } catch (e) {
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   try {
     open();
     sameOrigin(req);
-    const a = await actor(req, true);
+    const a = await staffActor(req);
     const body = await jsonBody(req, z.unknown(), 4_000);
     return NextResponse.json(await manageIllustration(a, body), { headers: noStore });
   } catch (e) {
@@ -59,7 +59,7 @@ export async function PUT(req: NextRequest) {
       413,
       'Rasm 4 MB dan oshmasin.',
     );
-    const a = await actor(req, true);
+    const a = await staffActor(req);
     administrator(a);
     const form = await req.formData();
     const file = form.get('file');

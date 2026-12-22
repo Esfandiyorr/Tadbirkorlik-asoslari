@@ -25,6 +25,7 @@ import { EduAdmin } from './edu-admin';
 import { DbSecurityAdmin } from './db-security-admin';
 import { BackupAdmin } from './backup-admin';
 import { startEditMode } from '../site-content';
+import { StaffDuties } from '../admin/staff-duties';
 import { artSrc } from '@/lib/emoji-art';
 
 /* 🛠 Sayt boshqaruvi (administrator): saytdagi matn, rasm, avatar, test va jonli testni dasturchiga yozmasdan
@@ -47,6 +48,7 @@ export type BoSection =
   | 'services'
   | 'exam'
   | 'learn'
+  | 'staff'
   | 'edu'
   | 'dbSecurity'
   | 'backup';
@@ -268,6 +270,16 @@ export function BackOffice({
       ),
     },
     {
+      id: 'staff',
+      icon: '🧑‍💼',
+      title: L('Xodimlar va vakolatlar', 'Staff and duties', 'Сотрудники и полномочия'),
+      text: L(
+        'Kutubxona mas’uli, xizmat ijrochisi, yordam xodimi va moderatorni belgilash; kim nimani o‘zgartirgani.',
+        'Assign the librarian, service executor, support person and moderator; see who changed what.',
+        'Назначайте ответственного за библиотеку, исполнителя, сотрудника поддержки и модератора; журнал изменений.',
+      ),
+    },
+    {
       id: 'backup',
       icon: '💾',
       title: L('Zaxira nusxalar', 'Backups', 'Резервные копии'),
@@ -408,6 +420,14 @@ export function BackOffice({
         'Настройки приложения',
       ),
     },
+    staff: {
+      art: 'people',
+      short: L(
+        'Kim nimani boshqaradi va jurnal',
+        'Who manages what, change log',
+        'Кто чем управляет, журнал',
+      ),
+    },
     backup: {
       art: 'folders',
       short: L(
@@ -454,6 +474,7 @@ export function BackOffice({
     else if (section === 'edu') body = <EduAdmin />;
     else if (section === 'dbSecurity') body = <DbSecurityAdmin />;
     else if (section === 'backup') body = <BackupAdmin />;
+    else if (section === 'staff') body = <StaffDuties />;
     return (
       <section className="bo-section" aria-labelledby="bo-title" data-se-ui>
         <div className="bo-head">
@@ -490,7 +511,7 @@ export function BackOffice({
         'Things to check every day',
         'То, что проверяется каждый день',
       ),
-      ids: ['payments', 'services', 'courseAccess', 'premium'],
+      ids: ['payments', 'services', 'courseAccess', 'premium', 'staff'],
     },
     {
       id: 'learning',

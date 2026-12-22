@@ -10,6 +10,8 @@ const variants = cva(
     variants: {
       variant: {
         default: 'bg-violet-600 text-white hover:bg-violet-700 shadow-sm',
+        // qaytarib bo'lmaydigan amal (o'chirish, bekor qilish)
+        danger: 'bg-red-700 text-white hover:bg-red-800 shadow-sm',
         secondary:
           'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950 dark:text-violet-200',
         outline:

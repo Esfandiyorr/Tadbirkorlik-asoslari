@@ -26,6 +26,8 @@ vi.mock('../lib/server/repository', () => ({
 vi.mock('../lib/server/auth', async (original) => ({
   ...(await original<typeof import('../lib/server/auth')>()),
   actor: mocks.actor,
+  // haqiqiy staffActor avval tejamkor seansni oladi (tests/auth.test.ts)
+  staffActor: (req: unknown) => mocks.actor(req, true),
 }));
 vi.mock('../lib/server/student-password', () => ({ resetStudentPassword: mocks.reset }));
 vi.mock('../lib/server/legacy-access', async (original) => ({

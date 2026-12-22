@@ -6,6 +6,7 @@ import { catalog, demoUsers } from '../seed';
 import type { Actor, User } from '../types';
 import { isOwnerIdentity, ownerName } from './admin-access';
 import { sitePolicy } from './site-policy';
+import { quotaExceeded } from './quota';
 import { standalone } from './unistay/mode';
 export class ApiError extends Error {
   constructor(
@@ -179,7 +180,24 @@ export async function actor(
       });
       tx.set('authLinks', decoded.uid, { id: decoded.uid, actorId: id });
     });
-  return { ...u, ...(academicPoints !== undefined ? { academicPoints } : {}) };
+  return {
+    ...u,
+    ...(academicPoints !== undefined ? { academicPoints } : {}),
+    ...(owner ? { owner: true as const } : {}),
+  };
+}
+/** Boshqaruv so'rovlari uchun: tejamkor seansda (readOnly) bazada berilgan xodim roli ko'rinmaydi — sayt egasidan
+    boshqa administrator va o'qituvchi uchun rol to'liq tekshiriladi. Shu bilan ikkinchi administrator ham ishlaydi. */
+export async function staffActor(req: NextRequest): Promise<Actor> {
+  const a = await actor(req, true);
+  if (a.role === 'admin' || demo() || standalone()) return a;
+  try {
+    return await actor(req);
+  } catch (e) {
+    // kvota tugagan: berilgan rolni tekshirib bo'lmaydi — ruxsat qo'shilmaydi, tasdiqlangan tejamkor seans qoladi
+    if (quotaExceeded(e)) return a;
+    throw e;
+  }
 }
 export function staff(a: Actor) {
   check(a.role === 'teacher' || a.role === 'admin', 403, 'O‘qituvchi ruxsati talab qilinadi');

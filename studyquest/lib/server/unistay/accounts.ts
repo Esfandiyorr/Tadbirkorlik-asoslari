@@ -12,6 +12,7 @@ import { mailEnabled } from './mail';
 import { mfaStatus } from './mfa';
 import { revokeUserSessions } from './sessions';
 import { conflict } from './mode';
+import { requireChief } from '../admin/duties';
 
 /* 👤 Hisoblar: foydalanuvchining o'z hisobi (ko'rinish, e-pochta, o'chirish so'rovi) va xodim amallari
    (talaba yaratish, kirish havolasi, guruh, rol, holat, baho tuzatish, o'chirish so'rovini hal qilish).
@@ -331,6 +332,8 @@ export async function changeRole(a: Actor, userId: string, role: string, reason:
     [userId],
   );
   if (!u) throw notFound();
+  // administratorni tayinlash yoki tushirish — faqat bosh administrator
+  if (role === 'admin' || u.role === 'admin') await requireChief(a);
   await transaction(async (c) => {
     await c.query(
       `update users set role = $2, data = data || jsonb_build_object('role', $2::text), updated_at = now()

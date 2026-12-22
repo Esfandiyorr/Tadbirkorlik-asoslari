@@ -5,6 +5,7 @@ import type { Actor, Course, Lesson, Quiz, Question, Settings, User } from '../t
 import type { Repository, Tx, Row } from './repository';
 import { standalone } from './unistay/mode';
 import { ApiError, check, staff, administrator } from './auth';
+import { requireChief } from './admin/duties';
 import {
   settings as defaults,
   badges,
@@ -712,6 +713,9 @@ export class Platform {
         409,
         'O‘z administrator huquqingizni shu yerda o‘zgartirib bo‘lmaydi',
       );
+      // administratorni tayinlash yoki tushirish — faqat bosh administrator (sayt egasi)
+      const target = await this.db.get('users', p.userId);
+      if (p.role === 'admin' || target?.role === 'admin') await requireChief(a);
       return this.db.transaction(async (tx) => {
         const u = await tx.get('users', p.userId);
         check(u, 404, 'Hisob topilmadi');

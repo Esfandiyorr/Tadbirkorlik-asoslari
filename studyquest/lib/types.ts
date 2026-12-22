@@ -29,6 +29,8 @@ export type Actor = {
   classId: string;
   academicPoints?: number;
   learnerType: 'university' | 'independent';
+  /** sayt egasi (bosh administrator) — faqat serverda, tasdiqlangan kirishdan */
+  owner?: true;
 };
 export type User = Actor & {
   mustChangePassword?: boolean;
