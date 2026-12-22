@@ -5,13 +5,15 @@ import { useApp } from './provider';
 import { Button } from './ui/button';
 import { dueText, tr } from '@/lib/points';
 import { Emo } from './emo';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🗑 Profil → «Hisobni o'chirish» (Google Play talabi: hisob ochish mumkin bo'lgan ilovada uni o'chirishni ilova
    ichidan so'rash imkoni bo'lishi shart). So'rov administratorga boradi; u tasdiqlaguncha hisob ishlayveradi va
    so'rovni bekor qilish mumkin. Ochiq yo'riqnoma — /delete-account. */
 export function AccountDelete() {
   const { data, lang, request, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const u = data?.user;
   const [pending, setPending] = useState<number | null | undefined>(undefined),
     [open, setOpen] = useState(false),
@@ -54,8 +56,14 @@ export function AccountDelete() {
               'So‘rov yuborildi. Hisobingiz 30 kun ichida o‘chiriladi.',
               'Request sent. Your account will be deleted within 30 days.',
               'Запрос отправлен. Аккаунт будет удалён в течение 30 дней.',
+              'cabinet.request-sent-account-will.message',
             )
-          : L('So‘rov bekor qilindi.', 'Request cancelled.', 'Запрос отменён.'),
+          : L(
+              'So‘rov bekor qilindi.',
+              'Request cancelled.',
+              'Запрос отменён.',
+              'cabinet.request-cancelled.message',
+            ),
       );
     } catch (e) {
       toast((e as Error).message);
@@ -66,19 +74,32 @@ export function AccountDelete() {
   return (
     <section className="panel profile-card account-delete">
       <h2>
-        <Emo e="🗑" /> {L('Hisobni o‘chirish', 'Delete account', 'Удалить аккаунт')}
+        <Emo e="🗑" />{' '}
+        {L(
+          'Hisobni o‘chirish',
+          'Delete account',
+          'Удалить аккаунт',
+          'cabinet.delete-account-2.title',
+        )}
       </h2>
       {pending ? (
         <>
           <p className="account-delete-pending" role="status">
             {L(
-              `O‘chirish so‘rovi yuborilgan (${dueText(pending, lang, Date.now()).date}). Administrator tasdiqlagach hisobingiz va ma’lumotlaringiz o‘chiriladi.`,
-              `Deletion requested (${dueText(pending, lang, Date.now()).date}). Your account and data will be deleted once the administrator confirms.`,
-              `Запрос на удаление отправлен (${dueText(pending, lang, Date.now()).date}). После подтверждения администратором аккаунт и данные будут удалены.`,
+              'O‘chirish so‘rovi yuborilgan ({date}). Administrator tasdiqlagach hisobingiz va ma’lumotlaringiz o‘chiriladi.',
+              'Deletion requested ({date}). Your account and data will be deleted once the administrator confirms.',
+              'Запрос на удаление отправлен ({date}). После подтверждения администратором аккаунт и данные будут удалены.',
+              'cabinet.deletion-requested-account-data.text',
+              { date: dueText(pending, lang, Date.now()).date },
             )}
           </p>
           <Button variant="outline" disabled={busy} onClick={() => void act('cancel')}>
-            {L('So‘rovni bekor qilish', 'Cancel the request', 'Отменить запрос')}
+            {L(
+              'So‘rovni bekor qilish',
+              'Cancel the request',
+              'Отменить запрос',
+              'cabinet.cancel-request-2.button',
+            )}
           </Button>
         </>
       ) : open ? (
@@ -93,10 +114,16 @@ export function AccountDelete() {
               'Hisobingiz, ism-familiyangiz, o‘qish tarixi, ballar, yutuqlar va yozishmalaringiz o‘chiriladi. Buni ortga qaytarib bo‘lmaydi.',
               'Your account, name, reading history, points, achievements and messages will be deleted. This cannot be undone.',
               'Аккаунт, имя, история чтения, баллы, достижения и переписка будут удалены. Это нельзя отменить.',
+              'cabinet.account-name-reading-history.text',
             )}
           </p>
           <label>
-            {L('Sabab (ixtiyoriy)', 'Reason (optional)', 'Причина (необязательно)')}
+            {L(
+              'Sabab (ixtiyoriy)',
+              'Reason (optional)',
+              'Причина (необязательно)',
+              'cabinet.reason-optional.label',
+            )}
             <textarea
               className="input"
               rows={2}
@@ -111,15 +138,21 @@ export function AccountDelete() {
               'Tushundim, hisobim va ma’lumotlarim o‘chirilsin',
               'I understand — delete my account and data',
               'Понимаю — удалите мой аккаунт и данные',
+              'cabinet.i-understand-delete-my.label',
             )}
           </label>
           <div className="account-delete-actions">
             <Button type="submit" variant="outline" className="danger" disabled={!sure || busy}>
               <Trash2 size={15} />
-              {L('O‘chirishni so‘rash', 'Request deletion', 'Запросить удаление')}
+              {L(
+                'O‘chirishni so‘rash',
+                'Request deletion',
+                'Запросить удаление',
+                'cabinet.request-deletion-2.button',
+              )}
             </Button>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              {L('Bekor', 'Cancel', 'Отмена')}
+              {L('Bekor', 'Cancel', 'Отмена', 'cabinet.cancel.button')}
             </Button>
           </div>
         </form>
@@ -130,14 +163,25 @@ export function AccountDelete() {
               'Hisobingiz va barcha shaxsiy ma’lumotlaringizni o‘chirishni so‘rashingiz mumkin.',
               'You can ask for your account and all personal data to be deleted.',
               'Вы можете запросить удаление аккаунта и всех личных данных.',
+              'cabinet.can-ask-for-account.text',
             )}{' '}
             <a href={'/privacy?lang=' + lang} target="_blank" rel="noopener">
-              {L('Maxfiylik siyosati', 'Privacy Policy', 'Политика конфиденциальности')}
+              {L(
+                'Maxfiylik siyosati',
+                'Privacy Policy',
+                'Политика конфиденциальности',
+                'cabinet.privacy-policy.label',
+              )}
             </a>
           </p>
           <Button variant="outline" disabled={pending === undefined} onClick={() => setOpen(true)}>
             <Trash2 size={15} />
-            {L('Hisobni o‘chirish', 'Delete account', 'Удалить аккаунт')}
+            {L(
+              'Hisobni o‘chirish',
+              'Delete account',
+              'Удалить аккаунт',
+              'cabinet.delete-account.button',
+            )}
           </Button>
         </>
       )}

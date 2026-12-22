@@ -19,6 +19,7 @@ import {
   type Illustration,
 } from '@/lib/illustrations';
 import type { Lang } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🖼 Shaxsiy bosh sahifa rasmi («Daftar» dizayni). Rasmni almashtirish — faqat ataylab qilingan harakat bilan:
      telefon va planshet: barmoqni rasm ustida ~300 ms ushlab turish → rasm sal kichrayadi (tayyor) → o'ngga
@@ -259,7 +260,8 @@ export function DaftarHero() {
   const current = resolveHero(items, skin, hero, uid, view?.art?.hero[skin]);
   const rotation = heroRotation(items, skin);
   const [picker, setPicker] = useState(false);
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   // saqlanadi faqat Daftar haqiqatan qo'llangan bo'lsa (ko'rib chiqishda — faqat shu oynada)
   const keep = !!view?.open && !preview && view.skin === skin;
   const choose = useCallback(
@@ -274,6 +276,7 @@ export function DaftarHero() {
                 'Internet yo‘q: rasm shu qurilmada saqlandi, internet qaytganda hisobingizga yoziladi.',
                 'Offline: the picture is kept on this device and saved to your account when you are back online.',
                 'Нет интернета: картинка сохранена на устройстве и попадёт в аккаунт, когда связь вернётся.',
+                'home.offline-picture-kept-on.message',
               )
             : (e as Error).message,
         ),
@@ -298,9 +301,11 @@ export function DaftarHero() {
     else choose(target);
   };
   const label = L(
-    `Bosh sahifa rasmi: ${heroName(current, lang)}. Almashtirish uchun bosib turib o‘ngga suring yoki ← → tugmalarini bosing.`,
-    `Home picture: ${heroName(current, lang)}. Press and hold, then swipe right, or use the ← → keys to change it.`,
-    `Картинка главной: ${heroName(current, lang)}. Удерживайте и проведите вправо или нажмите ← →, чтобы сменить.`,
+    'Bosh sahifa rasmi: {heroName}. Almashtirish uchun bosib turib o‘ngga suring yoki ← → tugmalarini bosing.',
+    'Home picture: {heroName}. Press and hold, then swipe right, or use the ← → keys to change it.',
+    'Картинка главной: {heroName}. Удерживайте и проведите вправо или нажмите ← →, чтобы сменить.',
+    'home.home-picture-press-hold.text',
+    { heroName: heroName(current, lang) },
   );
   return (
     <figure className="dh-pic">
@@ -309,7 +314,12 @@ export function DaftarHero() {
         className={'dh-pic-stage hs-' + phase}
         tabIndex={0}
         role="group"
-        aria-roledescription={L('almashadigan rasm', 'changeable picture', 'сменяемая картинка')}
+        aria-roledescription={L(
+          'almashadigan rasm',
+          'changeable picture',
+          'сменяемая картинка',
+          'home.changeable-picture.aria',
+        )}
         aria-label={label}
         data-hero={heroKey(current)}
         onKeyDown={(e) => {
@@ -330,8 +340,18 @@ export function DaftarHero() {
           <button
             type="button"
             className="dh-pic-tool"
-            aria-label={L('Keyingi rasm', 'Next picture', 'Следующая картинка')}
-            title={L('Keyingi rasm', 'Next picture', 'Следующая картинка')}
+            aria-label={L(
+              'Keyingi rasm',
+              'Next picture',
+              'Следующая картинка',
+              'home.next-picture.aria',
+            )}
+            title={L(
+              'Keyingi rasm',
+              'Next picture',
+              'Следующая картинка',
+              'home.next-picture-2.aria',
+            )}
             onClick={() => step(1)}
           >
             <ArrowLeftRight size={18} aria-hidden="true" />
@@ -349,8 +369,18 @@ export function DaftarHero() {
             type="button"
             className="dh-pic-tool"
             aria-haspopup="dialog"
-            aria-label={L('Rasm tanlash', 'Choose a picture', 'Выбрать картинку')}
-            title={L('Rasm tanlash', 'Choose a picture', 'Выбрать картинку')}
+            aria-label={L(
+              'Rasm tanlash',
+              'Choose a picture',
+              'Выбрать картинку',
+              'home.choose-picture.aria',
+            )}
+            title={L(
+              'Rasm tanlash',
+              'Choose a picture',
+              'Выбрать картинку',
+              'home.choose-picture-2.aria',
+            )}
             onClick={() => setPicker(true)}
           >
             <Images size={18} aria-hidden="true" />
@@ -387,12 +417,19 @@ function SwipeHint({ onClose }: { onClose: () => void }) {
           'Rasmni bosib turib o‘ngga suring',
           'Press and hold the picture, then swipe right',
           'Удерживайте картинку и проведите вправо',
+          'home.press-hold-picture-then.text',
         )}
       </span>
       <button
         type="button"
         className="dh-hint-close"
-        aria-label={tr(lang, 'Ko‘rsatmani yopish', 'Close the tip', 'Закрыть подсказку')}
+        aria-label={tr(
+          lang,
+          'Ko‘rsatmani yopish',
+          'Close the tip',
+          'Закрыть подсказку',
+          'home.close-tip.aria',
+        )}
         onClick={onClose}
       >
         <X size={16} aria-hidden="true" />
@@ -427,12 +464,18 @@ function HeroDialog({
     >
       <header>
         <h2 id="dh-dialog-title">
-          {tr(lang, 'Bosh sahifa rasmi', 'Home picture', 'Картинка главной')}
+          {tr(
+            lang,
+            'Bosh sahifa rasmi',
+            'Home picture',
+            'Картинка главной',
+            'home.home-picture.title',
+          )}
         </h2>
         <button
           type="button"
           className="dh-hint-close"
-          aria-label={tr(lang, 'Yopish', 'Close', 'Закрыть')}
+          aria-label={tr(lang, 'Yopish', 'Close', 'Закрыть', 'home.close.aria')}
           onClick={onClose}
         >
           <X size={18} aria-hidden="true" />
@@ -460,7 +503,13 @@ export function HeroOptions({
     <div
       className="hero-options"
       role="radiogroup"
-      aria-label={tr(lang, 'Bosh sahifa rasmi', 'Home picture', 'Картинка главной')}
+      aria-label={tr(
+        lang,
+        'Bosh sahifa rasmi',
+        'Home picture',
+        'Картинка главной',
+        'home.home-picture.aria',
+      )}
     >
       {items.map((x) => {
         const on = current?.id === x.id;
@@ -512,7 +561,13 @@ export function HomeArtSettings() {
   return (
     <section className="home-art-settings" aria-labelledby="home-art-title" id="bosh-sahifa-rasmi">
       <h3 id="home-art-title">
-        {tr(lang, 'Bosh sahifa rasmi', 'Home picture', 'Картинка главной')}
+        {tr(
+          lang,
+          'Bosh sahifa rasmi',
+          'Home picture',
+          'Картинка главной',
+          'designs.home-picture.title',
+        )}
       </h3>
       <p className="muted">
         {tr(
@@ -520,6 +575,7 @@ export function HomeArtSettings() {
           'Bosh sahifadagi rasm. Uni bosh sahifada bosib turib o‘ngga surib ham almashtirasiz. Profil, ball va reyting o‘zgarmaydi.',
           'The picture on your home page. You can also change it there by pressing and swiping right. Your profile, points and rank do not change.',
           'Картинка на главной. Её можно сменить и там: удерживайте и проведите вправо. Профиль, баллы и рейтинг не меняются.',
+          'designs.picture-on-home-page.text',
         )}
       </p>
       <HeroOptions
@@ -529,7 +585,15 @@ export function HomeArtSettings() {
           setBusy(true);
           try {
             await saveHero(heroKey(x));
-            toast(tr(lang, 'Rasm saqlandi', 'Picture saved', 'Картинка сохранена'));
+            toast(
+              tr(
+                lang,
+                'Rasm saqlandi',
+                'Picture saved',
+                'Картинка сохранена',
+                'designs.picture-saved.message',
+              ),
+            );
           } catch (e) {
             toast(
               e instanceof OfflineSaved
@@ -538,6 +602,7 @@ export function HomeArtSettings() {
                     'Internet yo‘q: rasm shu qurilmada saqlandi, internet qaytganda hisobingizga yoziladi.',
                     'Offline: kept on this device, saved to your account when you are back online.',
                     'Нет интернета: сохранено на устройстве, попадёт в аккаунт при подключении.',
+                    'designs.offline-kept-on-this.message',
                   )
                 : (e as Error).message,
             );

@@ -4,6 +4,7 @@ import { ImagePlus, X } from 'lucide-react';
 import { useApp } from './provider';
 import { shrink } from './site-content';
 import { tr } from '@/lib/points';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🖼 Rasm biriktirish (e'lon, bildirishnoma, kutubxona muqovasi): rasm tanlanadi, brauzerda kichraytiriladi (eng uzun
    tomoni `max` px — odatda 1200; kichik kartochkada ko'rinadigan muqova uchun 600, shunda bazada ~4 baravar kam joy
@@ -26,7 +27,8 @@ export function ImagePick({
   accept?: string;
 }) {
   const { lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const url = useMemo(() => (value ? URL.createObjectURL(value) : ''), [value]);
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
   return (
@@ -37,13 +39,23 @@ export function ImagePick({
             loading="lazy"
             decoding="async"
             src={url}
-            alt={L('Tanlangan rasm', 'Chosen picture', 'Выбранная картинка')}
+            alt={L(
+              'Tanlangan rasm',
+              'Chosen picture',
+              'Выбранная картинка',
+              'common.chosen-picture.alt',
+            )}
           />
           <button
             type="button"
             className="image-pick-x"
             onClick={() => onChange(null)}
-            aria-label={L('Rasmni olib tashlash', 'Remove picture', 'Убрать картинку')}
+            aria-label={L(
+              'Rasmni olib tashlash',
+              'Remove picture',
+              'Убрать картинку',
+              'common.remove-picture.aria',
+            )}
           >
             <X size={14} />
           </button>
@@ -53,13 +65,24 @@ export function ImagePick({
         <ImagePlus size={16} aria-hidden="true" />
         <span>
           {value
-            ? L('Boshqa rasm tanlash', 'Choose another picture', 'Выбрать другую')
-            : label || L('🖼 Rasm biriktirish', '🖼 Attach a picture', '🖼 Прикрепить картинку')}
+            ? L(
+                'Boshqa rasm tanlash',
+                'Choose another picture',
+                'Выбрать другую',
+                'common.choose-another-picture.label',
+              )
+            : label ||
+              L(
+                '🖼 Rasm biriktirish',
+                '🖼 Attach a picture',
+                '🖼 Прикрепить картинку',
+                'common.attach-picture.label',
+              )}
         </span>
         <input
           type="file"
           accept={accept}
-          aria-label={L('Rasm', 'Picture', 'Картинка')}
+          aria-label={L('Rasm', 'Picture', 'Картинка', 'common.picture.aria')}
           onChange={async (e) => {
             const f = e.target.files?.[0];
             e.target.value = '';

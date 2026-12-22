@@ -7,6 +7,7 @@ import { dueText, tr } from '@/lib/points';
 import type { ExamCert, ExamItem, ExamView } from '@/lib/exam';
 import { outage, responseError, type RequestError } from '@/lib/outcome';
 import { SaveStatus } from './save-status';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🎯 Yakuniy testga tayyorgarlik — kurs ichidagi bo'lim (#course/<id>/exam). Server — lib/server/exam.ts.
    08 dan bo'lim tizimga kirgan hamma uchun bepul (mehmon nimalar borligini ko'radi va «Kirish» ni bosadi).
@@ -51,7 +52,8 @@ const ANS_KEY = (run: string) => 'sq-exam-' + run;
 
 export function ExamPrep({ courseId }: { courseId: string }) {
   const { lang, request, toast, data, setLogin } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [view, setView] = useState<ExamView | null>(null);
   const [error, setError] = useState('');
   const [session, setSession] = useState<Session | null>(null);
@@ -88,9 +90,11 @@ export function ExamPrep({ courseId }: { courseId: string }) {
       mode === 'final' &&
       !window.confirm(
         L(
-          `Yakuniy sinov boshlansinmi? ${view?.final.count} ta savol, ${view?.final.minutes} daqiqa. Vaqt tugasa, javoblar o‘zi topshiriladi.`,
-          `Start the final exam? ${view?.final.count} questions, ${view?.final.minutes} minutes. Answers are submitted when time runs out.`,
-          `Начать итоговый тест? ${view?.final.count} вопросов, ${view?.final.minutes} минут. По окончании времени ответы отправятся сами.`,
+          'Yakuniy sinov boshlansinmi? {count} ta savol, {minutes} daqiqa. Vaqt tugasa, javoblar o‘zi topshiriladi.',
+          'Start the final exam? {count} questions, {minutes} minutes. Answers are submitted when time runs out.',
+          'Начать итоговый тест? {count} вопросов, {minutes} минут. По окончании времени ответы отправятся сами.',
+          'exam.start-final-exam-questions.message',
+          { count: view?.final.count, minutes: view?.final.minutes },
         ),
       )
     )
@@ -139,20 +143,24 @@ export function ExamPrep({ courseId }: { courseId: string }) {
     <header className="ex-hero">
       <div>
         <span className="eyebrow">
-          🎯 {L('IMTIHONGA TAYYORGARLIK', 'EXAM PREP', 'ПОДГОТОВКА К ЭКЗАМЕНУ')}
+          🎯{' '}
+          {L('IMTIHONGA TAYYORGARLIK', 'EXAM PREP', 'ПОДГОТОВКА К ЭКЗАМЕНУ', 'exam.exam-prep.text')}
         </span>
         <h2>
           {L(
             'Yakuniy testga tayyorgarlik',
             'Final exam preparation',
             'Подготовка к итоговому тесту',
+            'exam.final-exam-preparation.title',
           )}
         </h2>
         <p>
           {L(
-            `15 mavzu bo‘yicha ${view.total || 450} ta test, xatolar tahlili va yakuniy sinov. ${view.final.pass} % va undan ko‘p to‘plaganlarga QR-kodli sertifikat beriladi.`,
-            `${view.total || 450} questions on 15 topics, mistake review and a final exam. Score ${view.final.pass}% or more to get a certificate with a QR code.`,
-            `${view.total || 450} вопросов по 15 темам, разбор ошибок и итоговый тест. Набравшим ${view.final.pass}% и больше — сертификат с QR-кодом.`,
+            '15 mavzu bo‘yicha {total} ta test, xatolar tahlili va yakuniy sinov. {pass} % va undan ko‘p to‘plaganlarga QR-kodli sertifikat beriladi.',
+            '{total} questions on 15 topics, mistake review and a final exam. Score {pass}% or more to get a certificate with a QR code.',
+            '{total} вопросов по 15 темам, разбор ошибок и итоговый тест. Набравшим {pass}% и больше — сертификат с QR-кодом.',
+            'exam.questions-on-15-topics.text',
+            { total: view.total || 450, pass: view.final.pass },
           )}
         </p>
       </div>
@@ -164,52 +172,70 @@ export function ExamPrep({ courseId }: { courseId: string }) {
 
   if (!view.access)
     return (
-      <section className="ex-page" aria-label={L('Yakuniy test', 'Final exam', 'Итоговый тест')}>
+      <section
+        className="ex-page"
+        aria-label={L('Yakuniy test', 'Final exam', 'Итоговый тест', 'exam.final-exam.aria')}
+      >
         {head}
         <div className="panel ex-locked">
           <ul className="ex-perks">
             <li>
-              📚 <b>{L('450 ta test', '450 questions', '450 вопросов')}</b>
+              📚{' '}
+              <b>{L('450 ta test', '450 questions', '450 вопросов', 'exam.450-questions.text')}</b>
               <small>
                 {L(
                   'Har mavzudan 30 tadan — mavzu bo‘yicha yoki aralash ishlaysiz',
                   '30 per topic — practise by topic or mixed',
                   'По 30 на тему — по темам или вперемешку',
+                  'exam.30-per-topic-practise.text',
                 )}
               </small>
             </li>
             <li>
-              🔁 <b>{L('Xatolar tahlili', 'Mistake review', 'Разбор ошибок')}</b>
+              🔁{' '}
+              <b>
+                {L(
+                  'Xatolar tahlili',
+                  'Mistake review',
+                  'Разбор ошибок',
+                  'exam.mistake-review.text',
+                )}
+              </b>
               <small>
                 {L(
                   'Har javobdan keyin to‘g‘risi ko‘rsatiladi, xatolaringiz alohida yig‘iladi',
                   'Each answer is checked at once; your mistakes are collected for practice',
                   'Правильный ответ сразу; ошибки собираются для повторения',
+                  'exam.each-answer-checked-at.text',
                 )}
               </small>
             </li>
             <li>
               🏁{' '}
               <b>
-                {L('Yakuniy sinov', 'Final exam', 'Итоговый тест')} · {view.final.count || 45}{' '}
-                {L('savol', 'questions', 'вопросов')} · {view.final.minutes}{' '}
-                {L('daqiqa', 'min', 'мин')}
+                {L('Yakuniy sinov', 'Final exam', 'Итоговый тест', 'exam.final-exam.text')} ·{' '}
+                {view.final.count || 45}{' '}
+                {L('savol', 'questions', 'вопросов', 'exam.questions.text')} · {view.final.minutes}{' '}
+                {L('daqiqa', 'min', 'мин', 'exam.min.text')}
               </b>
               <small>
                 {L(
                   'Har mavzudan savollar — haqiqiy imtihondagidek',
                   'Questions from every topic — like the real exam',
                   'Вопросы по всем темам — как на настоящем экзамене',
+                  'exam.questions-from-every-topic.text',
                 )}
               </small>
             </li>
             <li>
-              🎓 <b>{L('Sertifikat', 'Certificate', 'Сертификат')}</b>
+              🎓 <b>{L('Sertifikat', 'Certificate', 'Сертификат', 'exam.certificate.text')}</b>
               <small>
                 {L(
-                  `${view.final.pass} % va undan ko‘p to‘plaganlarga — QR-kod bilan tekshiriladi`,
-                  `For ${view.final.pass}% or more — verifiable by QR code`,
-                  `За ${view.final.pass}% и больше — проверяется по QR-коду`,
+                  '{pass} % va undan ko‘p to‘plaganlarga — QR-kod bilan tekshiriladi',
+                  'For {pass}% or more — verifiable by QR code',
+                  'За {pass}% и больше — проверяется по QR-коду',
+                  'exam.for-more-verifiable-by.text',
+                  { pass: view.final.pass },
                 )}
               </small>
             </li>
@@ -222,9 +248,12 @@ export function ExamPrep({ courseId }: { courseId: string }) {
                   'Bo‘lim hamma uchun bepul — boshlash uchun tizimga kiring.',
                   'The section is free for everyone — sign in to start.',
                   'Раздел бесплатный для всех — войдите, чтобы начать.',
+                  'exam.section-free-for-everyone.text',
                 )}
               </p>
-              <Button onClick={() => setLogin(true)}>{L('Kirish', 'Sign in', 'Войти')}</Button>
+              <Button onClick={() => setLogin(true)}>
+                {L('Kirish', 'Sign in', 'Войти', 'exam.sign-in.button')}
+              </Button>
             </div>
           ) : (
             <p className="ex-soon">
@@ -233,6 +262,7 @@ export function ExamPrep({ courseId }: { courseId: string }) {
                 'Testlar tez orada yuklanadi.',
                 'Questions are coming soon.',
                 'Вопросы скоро появятся.',
+                'exam.questions-coming-soon.text',
               )}
             </p>
           )}
@@ -242,7 +272,10 @@ export function ExamPrep({ courseId }: { courseId: string }) {
     );
 
   return (
-    <section className="ex-page" aria-label={L('Yakuniy test', 'Final exam', 'Итоговый тест')}>
+    <section
+      className="ex-page"
+      aria-label={L('Yakuniy test', 'Final exam', 'Итоговый тест', 'exam.final-exam-2.aria')}
+    >
       {head}
       {!view.total && !view.final.count ? (
         <div className="panel ex-soon-box">
@@ -253,11 +286,13 @@ export function ExamPrep({ courseId }: { courseId: string }) {
                   'Savollar hali yuklanmagan. Yuklash: Sayt boshqaruvi → 🎯 Yakuniy test savollari.',
                   'No questions yet. Upload them in Site manager → 🎯 Final exam questions.',
                   'Вопросов пока нет. Загрузка: Управление сайтом → 🎯 Вопросы итогового теста.',
+                  'exam.no-questions-yet-upload.text',
                 )
               : L(
                   'Testlar tez orada yuklanadi — bo‘lim hamma uchun bepul, kutib turing.',
                   'Questions are coming soon — the section is free for everyone.',
                   'Вопросы скоро появятся — раздел бесплатный для всех.',
+                  'exam.questions-coming-soon-section.text',
                 )}
           </p>
         </div>
@@ -265,21 +300,35 @@ export function ExamPrep({ courseId }: { courseId: string }) {
         <>
           <ul className="mk-tiles ex-tiles">
             <li className="is-violet">
-              <small>{L('Ishlangan savollar', 'Questions done', 'Решено вопросов')}</small>
+              <small>
+                {L(
+                  'Ishlangan savollar',
+                  'Questions done',
+                  'Решено вопросов',
+                  'exam.questions-done.text',
+                )}
+              </small>
               <b>
                 {seen}/{view.total}
               </b>
             </li>
             <li className="is-green">
-              <small>{L('To‘g‘ri javoblar', 'Correct', 'Верно')}</small>
+              <small>{L('To‘g‘ri javoblar', 'Correct', 'Верно', 'exam.correct.text')}</small>
               <b>{seen ? Math.round((right / seen) * 100) : 0} %</b>
             </li>
             <li className="is-amber">
-              <small>{L('Xatolarim', 'My mistakes', 'Мои ошибки')}</small>
+              <small>{L('Xatolarim', 'My mistakes', 'Мои ошибки', 'exam.my-mistakes.text')}</small>
               <b>{view.mistakes}</b>
             </li>
             <li className="is-blue">
-              <small>{L('Yakuniy sinovda eng yaxshi', 'Best final score', 'Лучший итог')}</small>
+              <small>
+                {L(
+                  'Yakuniy sinovda eng yaxshi',
+                  'Best final score',
+                  'Лучший итог',
+                  'exam.best-final-score.text',
+                )}
+              </small>
               <b>{view.runs.length ? best + ' %' : '—'}</b>
             </li>
           </ul>
@@ -291,11 +340,12 @@ export function ExamPrep({ courseId }: { courseId: string }) {
               onClick={() => void start('final')}
             >
               <span aria-hidden="true">🏁</span>
-              <b>{L('Yakuniy sinov', 'Final exam', 'Итоговый тест')}</b>
+              <b>{L('Yakuniy sinov', 'Final exam', 'Итоговый тест', 'exam.final-exam.button')}</b>
               <small>
-                {view.final.count} {L('savol', 'questions', 'вопросов')} · {view.final.minutes}{' '}
-                {L('daqiqa', 'min', 'мин')} · {view.final.pass} % —{' '}
-                {L('sertifikat', 'certificate', 'сертификат')}
+                {view.final.count} {L('savol', 'questions', 'вопросов', 'exam.questions-2.text')} ·{' '}
+                {view.final.minutes} {L('daqiqa', 'min', 'мин', 'exam.min-2.text')} ·{' '}
+                {view.final.pass} % —{' '}
+                {L('sertifikat', 'certificate', 'сертификат', 'exam.certificate-2.text')}
               </small>
             </button>
             <button
@@ -306,17 +356,30 @@ export function ExamPrep({ courseId }: { courseId: string }) {
                 void start(
                   'mix',
                   undefined,
-                  L('Aralash mashq', 'Mixed practice', 'Смешанная практика'),
+                  L(
+                    'Aralash mashq',
+                    'Mixed practice',
+                    'Смешанная практика',
+                    'exam.mixed-practice.text',
+                  ),
                 )
               }
             >
               <span aria-hidden="true">🔀</span>
-              <b>{L('Aralash mashq', 'Mixed practice', 'Смешанная практика')}</b>
+              <b>
+                {L(
+                  'Aralash mashq',
+                  'Mixed practice',
+                  'Смешанная практика',
+                  'exam.mixed-practice.button',
+                )}
+              </b>
               <small>
                 {L(
                   'Barcha mavzulardan 30 ta savol',
                   '30 questions from all topics',
                   '30 вопросов по всем темам',
+                  'exam.30-questions-from-all.text',
                 )}
               </small>
             </button>
@@ -325,25 +388,45 @@ export function ExamPrep({ courseId }: { courseId: string }) {
               className="ex-action"
               disabled={busy || !view.mistakes}
               onClick={() =>
-                void start('mistakes', undefined, L('Xatolarim', 'My mistakes', 'Мои ошибки'))
+                void start(
+                  'mistakes',
+                  undefined,
+                  L('Xatolarim', 'My mistakes', 'Мои ошибки', 'exam.my-mistakes-2.text'),
+                )
               }
             >
               <span aria-hidden="true">🔁</span>
-              <b>{L('Xatolar ustida ishlash', 'Work on mistakes', 'Работа над ошибками')}</b>
+              <b>
+                {L(
+                  'Xatolar ustida ishlash',
+                  'Work on mistakes',
+                  'Работа над ошибками',
+                  'exam.work-on-mistakes.button',
+                )}
+              </b>
               <small>
                 {view.mistakes
                   ? L(
-                      `${view.mistakes} ta savol`,
-                      `${view.mistakes} questions`,
-                      `${view.mistakes} вопросов`,
+                      '{mistakes} ta savol',
+                      '{mistakes} questions',
+                      '{mistakes} вопросов',
+                      'exam.questions-3.text',
+                      { mistakes: view.mistakes },
                     )
-                  : L('Hozircha xato yo‘q', 'No mistakes yet', 'Ошибок пока нет')}
+                  : L(
+                      'Hozircha xato yo‘q',
+                      'No mistakes yet',
+                      'Ошибок пока нет',
+                      'exam.no-mistakes-yet.text',
+                    )}
               </small>
             </button>
           </div>
           {cert?.cert && (
             <a className="ex-cert-link" href={'#sertifikat/' + cert.cert}>
-              🎓 {L('Sertifikatingiz', 'Your certificate', 'Ваш сертификат')} · {cert.pct} % →
+              🎓{' '}
+              {L('Sertifikatingiz', 'Your certificate', 'Ваш сертификат', 'exam.certificate.label')}{' '}
+              · {cert.pct} % →
             </a>
           )}
         </>
@@ -356,7 +439,13 @@ export function ExamPrep({ courseId }: { courseId: string }) {
       {!!view.runs.length && (
         <section className="panel ex-runs" aria-labelledby="ex-runs-h">
           <h3 id="ex-runs-h">
-            🏁 {L('Yakuniy sinovlarim', 'My final exams', 'Мои итоговые тесты')}
+            🏁{' '}
+            {L(
+              'Yakuniy sinovlarim',
+              'My final exams',
+              'Мои итоговые тесты',
+              'exam.my-final-exams.title',
+            )}
           </h3>
           <ul>
             {view.runs.map((r) => (
@@ -367,10 +456,14 @@ export function ExamPrep({ courseId }: { courseId: string }) {
                 </b>
                 {r.cert ? (
                   <a href={'#sertifikat/' + r.cert}>
-                    🎓 {L('Sertifikat', 'Certificate', 'Сертификат')}
+                    🎓 {L('Sertifikat', 'Certificate', 'Сертификат', 'exam.certificate-2.label')}
                   </a>
                 ) : (
-                  <small>{r.passed ? '✅' : L('o‘tmadi', 'not passed', 'не сдан')}</small>
+                  <small>
+                    {r.passed
+                      ? '✅'
+                      : L('o‘tmadi', 'not passed', 'не сдан', 'exam.not-passed.text')}
+                  </small>
                 )}
               </li>
             ))}
@@ -382,6 +475,7 @@ export function ExamPrep({ courseId }: { courseId: string }) {
           'Savollar mavzular bo‘yicha: natijangiz har javobdan keyin saqlanadi.',
           'Questions are grouped by topic; your progress is saved after every answer.',
           'Вопросы сгруппированы по темам; прогресс сохраняется после каждого ответа.',
+          'exam.questions-grouped-by-topic.text',
         )}
       </p>
     </section>
@@ -399,10 +493,13 @@ function TopicList({
   busy?: boolean;
 }) {
   const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   return (
     <section className="panel ex-topics" aria-labelledby="ex-topics-h">
-      <h3 id="ex-topics-h">📊 {L('Mavzular bo‘yicha', 'By topic', 'По темам')}</h3>
+      <h3 id="ex-topics-h">
+        📊 {L('Mavzular bo‘yicha', 'By topic', 'По темам', 'exam.by-topic.title')}
+      </h3>
       <ol>
         {view.topics.map((t) => {
           const pct = t.seen ? Math.round((t.right / t.seen) * 100) : 0;
@@ -412,13 +509,21 @@ function TopicList({
               <span className="ex-topic-main">
                 <b>{t.title}</b>
                 <small>
-                  {L(`${t.count} ta savol`, `${t.count} questions`, `${t.count} вопросов`)}
+                  {L(
+                    '{count} ta savol',
+                    '{count} questions',
+                    '{count} вопросов',
+                    'exam.questions-4.text',
+                    { count: t.count },
+                  )}
                   {view.access && t.seen
                     ? ' · ' +
                       L(
-                        `ishlangan ${t.seen}, to‘g‘ri ${pct} %, xato ${t.wrong}`,
-                        `done ${t.seen}, correct ${pct}%, wrong ${t.wrong}`,
-                        `решено ${t.seen}, верно ${pct}%, ошибок ${t.wrong}`,
+                        'ishlangan {seen}, to‘g‘ri {pct} %, xato {wrong}',
+                        'done {seen}, correct {pct}%, wrong {wrong}',
+                        'решено {seen}, верно {pct}%, ошибок {wrong}',
+                        'exam.done-correct-wrong.text',
+                        { seen: t.seen, pct, wrong: t.wrong },
                       )
                     : ''}
                 </small>
@@ -439,7 +544,7 @@ function TopicList({
                   disabled={busy || !t.count}
                   onClick={() => onPractice(t.id, t.n + '. ' + t.title)}
                 >
-                  {L('Mashq', 'Practise', 'Практика')}
+                  {L('Mashq', 'Practise', 'Практика', 'exam.practise.button')}
                 </Button>
               )}
             </li>
@@ -461,7 +566,8 @@ function Practice({
   onRetry: () => void;
 }) {
   const { lang, request, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [correct, setCorrect] = useState<number | null>(null);
@@ -508,7 +614,15 @@ function Practice({
         <p className="muted">{session.title}</p>
         {!!wrong.length && (
           <div className="ex-wrong">
-            <b>🔁 {L('Xato qilgan savollaringiz', 'Questions you missed', 'Вопросы с ошибками')}</b>
+            <b>
+              🔁{' '}
+              {L(
+                'Xato qilgan savollaringiz',
+                'Questions you missed',
+                'Вопросы с ошибками',
+                'exam.questions-missed.text',
+              )}
+            </b>
             <ol>
               {wrong.map((w) => (
                 <li key={w.id}>{w.q}</li>
@@ -519,11 +633,17 @@ function Practice({
         <div className="ex-row">
           {!!wrong.length && (
             <Button onClick={onRetry}>
-              🔁 {L('Xatolarni qayta ishlash', 'Retry mistakes', 'Повторить ошибки')}
+              🔁{' '}
+              {L(
+                'Xatolarni qayta ishlash',
+                'Retry mistakes',
+                'Повторить ошибки',
+                'exam.retry-mistakes.button',
+              )}
             </Button>
           )}
           <Button variant="outline" onClick={onClose}>
-            {L('Bo‘limga qaytish', 'Back', 'Назад')}
+            {L('Bo‘limga qaytish', 'Back', 'Назад', 'exam.back.button')}
           </Button>
         </div>
       </section>
@@ -532,7 +652,7 @@ function Practice({
     <section className="panel ex-run" aria-label={session.title}>
       <header className="ex-run-head">
         <button type="button" className="ex-back" onClick={onClose}>
-          ← {L('Chiqish', 'Exit', 'Выйти')}
+          ← {L('Chiqish', 'Exit', 'Выйти', 'exam.exit.button')}
         </button>
         <b>{session.title}</b>
         <span>
@@ -552,17 +672,17 @@ function Practice({
       {correct !== null && (
         <div className={'ex-feedback ' + (picked === correct ? 'is-ok' : 'is-bad')} role="status">
           {picked === correct
-            ? '✅ ' + L('To‘g‘ri!', 'Correct!', 'Верно!')
+            ? '✅ ' + L('To‘g‘ri!', 'Correct!', 'Верно!', 'exam.correct-2.text')
             : '❌ ' +
-              L('To‘g‘ri javob', 'Correct answer', 'Правильный ответ') +
+              L('To‘g‘ri javob', 'Correct answer', 'Правильный ответ', 'exam.correct-answer.text') +
               ': ' +
               LETTER[correct] +
               ') ' +
               item.o[correct]}
           <Button size="sm" onClick={next}>
             {i + 1 < items.length
-              ? L('Keyingi →', 'Next →', 'Далее →')
-              : L('Natija', 'Result', 'Результат')}
+              ? L('Keyingi →', 'Next →', 'Далее →', 'exam.next.button')
+              : L('Natija', 'Result', 'Результат', 'exam.result.button')}
           </Button>
         </div>
       )}
@@ -628,7 +748,8 @@ function Final({
   onClose: () => void;
 }) {
   const { lang, request, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   // 💾 javoblar qurilmada (localStorage — oyna yopilsa ham qoladi; eski sessionStorage nusxasi ham o'qiladi)
   // va serverda (boshqa qurilmadan kirilsa yoki qurilma xotirasi tozalansa ham tiklanadi; qurilmadagisi yangiroq)
   const [answers, setAnswers] = useState<Record<string, number>>(() => {
@@ -670,6 +791,7 @@ function Final({
               '⏰ Vaqt tugadi — javoblar topshirildi.',
               '⏰ Time is up — answers submitted.',
               '⏰ Время вышло — ответы отправлены.',
+              'exam.time-up-answers-submitted.message',
             ),
           );
       } catch (e) {
@@ -688,6 +810,7 @@ function Final({
               '✅ Javoblaringiz avval qabul qilingan.',
               '✅ Your answers were already accepted.',
               '✅ Ваши ответы уже приняты.',
+              'exam.answers-were-already-accepted.message',
             ),
           );
           onClose();
@@ -757,11 +880,13 @@ function Final({
                 'Tabriklaymiz! Siz yakuniy sinovdan o‘tdingiz va sertifikat oldingiz.',
                 'Congratulations! You passed the final exam and earned a certificate.',
                 'Поздравляем! Вы сдали итоговый тест и получили сертификат.',
+                'exam.congratulations-passed-final-exam.text',
               )
             : L(
                 'Bu safar yetmadi — xatolaringiz ustida ishlab, yana urinib ko‘ring.',
                 'Not this time — work on your mistakes and try again.',
                 'В этот раз не хватило — поработайте над ошибками и попробуйте снова.',
+                'exam.not-this-time-work.text',
               )}
         </p>
         {result.late && (
@@ -771,22 +896,37 @@ function Final({
               'Javoblar vaqt tugaganidan keyin yetib keldi — serverda vaqtida saqlangan javoblaringiz hisoblandi.',
               'Your answers arrived after the time limit — the answers saved on the server in time were graded.',
               'Ответы пришли после окончания времени — засчитаны ответы, сохранённые на сервере вовремя.',
+              'exam.answers-arrived-after-time.text',
             )}
           </p>
         )}
         <div className="ex-row">
           {result.cert && (
             <Button onClick={() => (location.hash = 'sertifikat/' + result.cert)}>
-              🎓 {L('Sertifikatni ko‘rish', 'View the certificate', 'Открыть сертификат')}
+              🎓{' '}
+              {L(
+                'Sertifikatni ko‘rish',
+                'View the certificate',
+                'Открыть сертификат',
+                'exam.view-certificate.button',
+              )}
             </Button>
           )}
           <Button variant="outline" onClick={onClose}>
-            {L('Bo‘limga qaytish', 'Back', 'Назад')}
+            {L('Bo‘limga qaytish', 'Back', 'Назад', 'exam.back-2.button')}
           </Button>
         </div>
         {!!wrong.length && (
           <div className="ex-wrong">
-            <b>🔁 {L('Xatolar tahlili', 'Mistake review', 'Разбор ошибок')}</b>
+            <b>
+              🔁{' '}
+              {L(
+                'Xatolar tahlili',
+                'Mistake review',
+                'Разбор ошибок',
+                'exam.mistake-review-2.text',
+              )}
+            </b>
             <ol>
               {wrong.map((w) => {
                 const q = byId.get(w.id);
@@ -806,6 +946,7 @@ function Final({
                           'Imtihon savoli — to‘g‘ri javobi ko‘rsatilmaydi. Mavzuni qayta o‘qing.',
                           'Exam question — its answer is not shown. Review the topic.',
                           'Экзаменационный вопрос — ответ не показывается. Повторите тему.',
+                          'exam.exam-question-its-answer.text',
                         )}
                       </small>
                     ) : (
@@ -827,10 +968,10 @@ function Final({
   return (
     <section
       className="panel ex-run is-final"
-      aria-label={L('Yakuniy sinov', 'Final exam', 'Итоговый тест')}
+      aria-label={L('Yakuniy sinov', 'Final exam', 'Итоговый тест', 'exam.final-exam-3.aria')}
     >
       <header className="ex-run-head is-sticky">
-        <b>🏁 {L('Yakuniy sinov', 'Final exam', 'Итоговый тест')}</b>
+        <b>🏁 {L('Yakuniy sinov', 'Final exam', 'Итоговый тест', 'exam.final-exam-2.text')}</b>
         <span
           className={'ex-timer' + (left < 5 * 60000 ? ' is-low' : '')}
           role="timer"
@@ -866,9 +1007,11 @@ function Final({
               count < session.items.length &&
               !window.confirm(
                 L(
-                  `${session.items.length - count} ta savolga javob bermadingiz. Topshirasizmi?`,
-                  `${session.items.length - count} questions are unanswered. Submit anyway?`,
-                  `Без ответа: ${session.items.length - count}. Отправить?`,
+                  '{count} ta savolga javob bermadingiz. Topshirasizmi?',
+                  '{count} questions are unanswered. Submit anyway?',
+                  'Без ответа: {count}. Отправить?',
+                  'exam.questions-unanswered-submit-anyway.message',
+                  { count: session.items.length - count },
                 ),
               )
             )
@@ -878,8 +1021,8 @@ function Final({
         >
           ✅{' '}
           {unsent
-            ? L('Qayta yuborish', 'Send again', 'Отправить снова')
-            : L('Topshirish', 'Submit', 'Отправить')}
+            ? L('Qayta yuborish', 'Send again', 'Отправить снова', 'exam.send-again.button')
+            : L('Topshirish', 'Submit', 'Отправить', 'exam.submit.button')}
         </Button>
       </div>
     </section>
@@ -908,7 +1051,8 @@ function QR({ text, size = 120 }: { text: string; size?: number }) {
 
 export function CertificatePage({ id }: { id: string }) {
   const { lang, request } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [cert, setCert] = useState<ExamCert | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -936,6 +1080,7 @@ export function CertificatePage({ id }: { id: string }) {
             'Sertifikat topilmadi yoki o‘chirilgan.',
             'Certificate not found.',
             'Сертификат не найден.',
+            'exam.certificate-not-found.empty',
           )}
         </p>
       </div>
@@ -953,34 +1098,59 @@ export function CertificatePage({ id }: { id: string }) {
     <>
       <div className="cert-toolbar">
         <span className="cert-valid" role="status">
-          ✅ {L('Sertifikat haqiqiy', 'Certificate is valid', 'Сертификат действителен')} · №{' '}
-          {cert.id}
+          ✅{' '}
+          {L(
+            'Sertifikat haqiqiy',
+            'Certificate is valid',
+            'Сертификат действителен',
+            'exam.certificate-valid.text',
+          )}{' '}
+          · № {cert.id}
         </span>
         <Button onClick={() => window.print()}>
-          🖨 {L('Chop etish / PDF', 'Print / PDF', 'Печать / PDF')}
+          🖨 {L('Chop etish / PDF', 'Print / PDF', 'Печать / PDF', 'exam.print-pdf.button')}
         </Button>
       </div>
       <div className="cert-print-root">
-        <article className="cert" aria-label={L('Sertifikat', 'Certificate', 'Сертификат')}>
+        <article
+          className="cert"
+          aria-label={L('Sertifikat', 'Certificate', 'Сертификат', 'exam.certificate.aria')}
+        >
           <div className="cert-frame">
             <p className="cert-site">www.tadbirkorlik-asoslari.uz</p>
-            <h1>SERTIFIKAT</h1>
-            <p className="cert-lead">Ushbu sertifikat</p>
+            <h1>{L('SERTIFIKAT', 'SERTIFIKAT', 'SERTIFIKAT', 'exam.cert-heading.title')}</h1>
+            <p className="cert-lead">
+              {L('Ushbu sertifikat', 'Ushbu sertifikat', 'Ushbu sertifikat', 'exam.cert-lead.text')}
+            </p>
             <p className="cert-name">{cert.name}</p>
             {cert.group && <p className="cert-group">{cert.group}</p>}
             <p className="cert-text">
-              «{cert.course}» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.
+              {L(
+                '«{course}» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.',
+                '«{course}» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.',
+                '«{course}» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.',
+                'exam.cert-reason.text',
+                { course: cert.course },
+              )}
             </p>
             <p className="cert-score">
-              Natija: <b>{cert.score}</b> / {cert.total} · <b>{cert.pct} %</b>
+              {L('Natija:', 'Natija:', 'Natija:', 'exam.cert-result.label')} <b>{cert.score}</b> /{' '}
+              {cert.total} · <b>{cert.pct} %</b>
             </p>
             <footer className="cert-foot">
               <div>
-                <small>Sana</small>
+                <small>{L('Sana', 'Sana', 'Sana', 'exam.cert-date.label')}</small>
                 <b>{date}</b>
               </div>
               <div>
-                <small>Fan o‘qituvchisi</small>
+                <small>
+                  {L(
+                    'Fan o‘qituvchisi',
+                    'Fan o‘qituvchisi',
+                    'Fan o‘qituvchisi',
+                    'exam.cert-teacher.label',
+                  )}
+                </small>
                 <b>{cert.teacher || '—'}</b>
               </div>
               <div className="cert-check">
@@ -999,6 +1169,7 @@ export function CertificatePage({ id }: { id: string }) {
           'QR-kodni skanerlab, sertifikat haqiqiyligini shu sahifada tekshirish mumkin.',
           'Scan the QR code to verify the certificate on this page.',
           'Отсканируйте QR-код, чтобы проверить сертификат на этой странице.',
+          'exam.scan-qr-code-verify.text',
         )}
       </p>
     </>

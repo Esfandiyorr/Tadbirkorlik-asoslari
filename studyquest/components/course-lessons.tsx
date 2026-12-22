@@ -124,8 +124,21 @@ export function CourseLessons({
             <div className="mini-cover-caption">
               <span className="mini-cover-kicker">
                 {l.exam
-                  ? tr(lang, 'Yakuniy imtihon', 'Final exam', 'Итоговый экзамен')
-                  : tr(lang, `${number}-mavzu`, `Topic ${number}`, `Тема ${number}`)}
+                  ? tr(
+                      lang,
+                      'Yakuniy imtihon',
+                      'Final exam',
+                      'Итоговый экзамен',
+                      'topics.final-exam.button',
+                    )
+                  : tr(
+                      lang,
+                      '{number}-mavzu',
+                      'Topic {number}',
+                      'Тема {number}',
+                      'topics.topic.button',
+                      { number },
+                    )}
               </span>
               <h3>{l.title}</h3>
             </div>
@@ -138,14 +151,20 @@ export function CourseLessons({
           <div className="lesson-card-top">
             <span className="course-level">
               {l.exam
-                ? tr(lang, 'Yakuniy imtihon', 'Final exam', 'Итоговый экзамен')
+                ? tr(
+                    lang,
+                    'Yakuniy imtihon',
+                    'Final exam',
+                    'Итоговый экзамен',
+                    'topics.final-exam-2.button',
+                  )
                 : sectionTitle}
             </span>
             <AccessChip access={access} lang={lang} />
             {mastered(l) && (
               <span className="mastery-chip">
                 <BadgeCheck size={13} aria-hidden="true" />
-                {tr(lang, 'O‘zlashtirildi', 'Mastered', 'Освоено')}
+                {tr(lang, 'O‘zlashtirildi', 'Mastered', 'Освоено', 'topics.mastered.button')}
               </span>
             )}
           </div>
@@ -153,7 +172,7 @@ export function CourseLessons({
             <>
               {grouped && (
                 <span className="lesson-compact-score">
-                  {num(pts.total)} / 100 {tr(lang, 'ball', 'pts', 'баллов')}
+                  {num(pts.total)} / 100 {tr(lang, 'ball', 'pts', 'баллов', 'topics.pts.button')}
                 </span>
               )}
               <div className={'lesson-points' + (grouped ? '' : ' is-compact')}>
@@ -163,37 +182,59 @@ export function CourseLessons({
             </>
           ) : (
             <p className="lesson-reading-count">
-              {l.plan?.hours || `${seen}/${l.slideCount} ${tr(lang, 'slayd', 'slides', 'слайдов')}`}
+              {l.plan?.hours ||
+                `${seen}/${l.slideCount} ${tr(lang, 'slayd', 'slides', 'слайдов', 'topics.slides.text')}`}
             </p>
           )}
           <span className="lesson-link">
             {l.draft ? (
-              tr(lang, 'Tayyorlanmoqda', 'In preparation', 'Готовится')
+              tr(
+                lang,
+                'Tayyorlanmoqda',
+                'In preparation',
+                'Готовится',
+                'topics.in-preparation.button',
+              )
             ) : paidLock ? (
-              <EmoText text={'💳 ' + tr(lang, 'Pullik kurs', 'Paid course', 'Платный курс')} />
+              <EmoText
+                text={
+                  '💳 ' +
+                  tr(lang, 'Pullik kurs', 'Paid course', 'Платный курс', 'topics.paid-course.text')
+                }
+              />
             ) : locked ? (
-              tr(lang, 'Hali ochilmagan', 'Not open yet', 'Пока закрыто')
+              tr(
+                lang,
+                'Hali ochilmagan',
+                'Not open yet',
+                'Пока закрыто',
+                'topics.not-open-yet.button',
+              )
             ) : access?.state === 'score' && access.due ? (
               <EmoText text={'⏳ ' + dueText(access.due, lang).date} />
             ) : state(l) === 'started' ? (
-              tr(lang, 'Davom etish', 'Continue', 'Продолжить')
+              tr(lang, 'Davom etish', 'Continue', 'Продолжить', 'topics.continue.button')
             ) : (
-              tr(lang, 'Boshlash', 'Start', 'Начать')
+              tr(lang, 'Boshlash', 'Start', 'Начать', 'topics.start.button')
             )}
             <ChevronRight size={15} />
           </span>
         </button>
         {l.plan && (
           <details className="lesson-plan-preview">
-            <summary>{tr(lang, 'Dars rejasi', 'Lesson plan', 'План урока')}</summary>
+            <summary>
+              {tr(lang, 'Dars rejasi', 'Lesson plan', 'План урока', 'topics.lesson-plan.button')}
+            </summary>
             <div>
               <p>
                 <b>{l.plan.hours}</b>
               </p>
               <p>{l.plan.about}</p>
-              <h4>{tr(lang, 'Amaliy topshiriq', 'Practice', 'Практика')}</h4>
+              <h4>
+                {tr(lang, 'Amaliy topshiriq', 'Practice', 'Практика', 'topics.practice.title')}
+              </h4>
               <p>{l.plan.task}</p>
-              <h4>{tr(lang, 'Natija', 'Outcome', 'Результат')}</h4>
+              <h4>{tr(lang, 'Natija', 'Outcome', 'Результат', 'topics.outcome.title')}</h4>
               <p>{l.plan.result}</p>
             </div>
           </details>
@@ -213,10 +254,16 @@ export function CourseLessons({
     <div className="course-learning-list">
       <div
         className="filter-row"
-        aria-label={tr(lang, 'Kurs bo‘limlari', 'Course modules', 'Разделы курса')}
+        aria-label={tr(
+          lang,
+          'Kurs bo‘limlari',
+          'Course modules',
+          'Разделы курса',
+          'topics.course-modules.aria',
+        )}
       >
         <Button size="sm" variant={!moduleId ? 'default' : 'outline'} onClick={() => setModule('')}>
-          {tr(lang, 'Hammasi', 'All', 'Все')}
+          {tr(lang, 'Hammasi', 'All', 'Все', 'topics.all.button')}
         </Button>
         {modules.map((m) => (
           <Button
@@ -235,7 +282,13 @@ export function CourseLessons({
       <div
         className="lesson-status-filter"
         role="group"
-        aria-label={tr(lang, 'Dars holati', 'Lesson status', 'Статус урока')}
+        aria-label={tr(
+          lang,
+          'Dars holati',
+          'Lesson status',
+          'Статус урока',
+          'topics.lesson-status.aria',
+        )}
       >
         {options.map(([value, uz, en, ru]) => (
           <button
@@ -257,6 +310,7 @@ export function CourseLessons({
             'Bu holatdagi darslar yo‘q. Boshqa filtrni tanlang.',
             'No lessons match. Choose another filter.',
             'Подходящих уроков нет. Выберите другой фильтр.',
+            'topics.no-lessons-match-choose.empty',
           )}
         </p>
       )}
@@ -282,7 +336,7 @@ export function CourseLessons({
                   <BookOpen size={18} />
                   <span>{m.title}</span>
                   <small>
-                    {rows.length} {tr(lang, 'dars', 'lessons', 'уроков')}
+                    {rows.length} {tr(lang, 'dars', 'lessons', 'уроков', 'topics.lessons.text')}
                   </small>
                 </summary>
                 <div className="lesson-grid">{rows.map((l) => card(l, m.title))}</div>

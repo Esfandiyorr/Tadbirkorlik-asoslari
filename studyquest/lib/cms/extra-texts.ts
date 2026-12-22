@@ -1,0 +1,124 @@
+/* 🔑 10.1: qo'lda ro'yxatga olingan matnlar. Bular kodda jadval ko'rinishida turadi yoki kaliti hisoblanadi
+   (masalan, 'status.feature.' + bo'lim), shuning uchun scripts/cms-keys.mjs ularni o'zi topa olmaydi.
+   Bildirishnomalar faqat o'zbekcha yuboriladi: en va ru — null (muharrirda faqat bitta til ko'rinadi).
+   Standart matn shu yerda bir marta yoziladi, bildirishnoma kodi uni kalit bo'yicha oladi. */
+import { CLOSED_TEXT, FEATURES, FEATURE_INFO } from '../student-limits';
+import { BADGE_NAMES, LEVEL_NAMES, ROLE_NAMES } from '../i18n';
+
+export type TextKind =
+  | 'button'
+  | 'label'
+  | 'title'
+  | 'text'
+  | 'placeholder'
+  | 'aria'
+  | 'alt'
+  | 'message'
+  | 'error'
+  | 'empty';
+export type TextDef = {
+  key: string;
+  /** sahifa (lib/cms/texts.generated.json → pages) */
+  p: string;
+  /** sahifadagi bo'lim nomi */
+  s: string;
+  k: TextKind;
+  /** standart matn: o'zbekcha, inglizcha, ruscha (null — bu tilda ishlatilmaydi) */
+  d: readonly [string, string | null, string | null];
+  /** matndagi o'zgaruvchilar */
+  v?: string[];
+};
+
+type Three = readonly string[];
+const three = (key: string, p: string, s: string, k: TextKind, d: Three): TextDef => ({
+  key,
+  p,
+  s,
+  k,
+  d: [d[0], d[1], d[2]],
+});
+
+/** Bildirishnoma shablonlari: [kalit, bo'lim, matn]. */
+const NOTIFY: [string, string, string][] = [
+  ['topic-open.title', 'Mavzu ochilganda', '🟢 {number}-mavzu ochildi'],
+  ['topic-open.text', 'Mavzu ochilganda', '{topic}'],
+  ['topic-due.text', 'Mavzu ochilganda', '{topic} · Ball yig‘ish muddati: {date} gacha.'],
+  ['topic-read.title', 'Mavzu o‘qish uchun ochilganda', '📖 {number}-mavzu o‘qish uchun ochildi'],
+  ['topic-read.text', 'Mavzu o‘qish uchun ochilganda', '{topic}'],
+  ['video.title', 'Yangi video', '📺 Yangi video: {video}'],
+  ['video.text', 'Yangi video', 'Videoni sayt ichida ko‘rasiz.'],
+  ['race-soon.title', 'Jamoaviy poyga', '🏁 Jamoaviy poyga {time} da boshlanadi'],
+  [
+    'race-soon.text',
+    'Jamoaviy poyga',
+    'Bugungi jonli test o‘rniga — jamoaviy poyga! Havolani oching va ismingizni yozing: jamoalarga avtomatik bo‘linasiz (2–5 kishidan). Savollar 1–10-mavzulardan.',
+  ],
+  ['live-soon.title', 'Jonli test', '⚡ Jonli test {time} da boshlanadi'],
+  [
+    'live-soon.text',
+    'Jonli test',
+    'Qo‘shilish {open} da ochiladi{questions}. Kechikmang — o‘yin boshlangach qo‘shilib bo‘lmaydi!',
+  ],
+  ['live-new.title', 'Jonli test', '📅 {day} {time} da jonli test'],
+  ['order-price.title', 'Buyurtma', 'Buyurtma narxi: {sum}'],
+  [
+    'order-price.text',
+    'Buyurtma',
+    '{order} — narxni tasdiqlang, keyin ish boshlanadi. Rozi bo‘lmasangiz, bekor qiling.',
+  ],
+  ['order-accepted.title', 'Buyurtma', 'Buyurtma qabul qilindi'],
+  ['order-ready.title', 'Buyurtma', '📥 Buyurtmangiz tayyor'],
+  ['order-ready.text', 'Buyurtma', '{order} — yuklab oling va tekshiring.'],
+  [
+    'order-ready-link.text',
+    'Buyurtma',
+    '{order} — havola orqali ko‘ring; yuklab olish to‘lovdan keyin ochiladi.',
+  ],
+  ['order-done.title', 'Buyurtma', '✅ Buyurtma yakunlandi'],
+  ['order-download.title', 'Buyurtma', '📥 Yuklab olish ochildi'],
+  ['order-download.text', 'Buyurtma', '{order} — tayyor ishni yuklab oling.'],
+  ['order-cancelled.title', 'Buyurtma', '✖ Buyurtma bekor qilindi'],
+  ['order-file.title', 'Buyurtma', '📎 Yangi fayl qo‘shildi'],
+  ['order-message.title', 'Buyurtma', '💬 Administratordan xabar'],
+  ['question-answered.title', 'Savolga javob', 'Savolingizga javob berildi'],
+  ['question-answered.text', 'Savolga javob', '{topic} — javobni o‘qing'],
+  ['premium-on.title', 'Premium', '💎 To‘lov tasdiqlandi'],
+  ['premium-on.text', 'Premium', 'Premium obunangiz faollashtirildi.'],
+  ['premium-off.title', 'Premium', '💎 To‘lov tasdiqlanmadi'],
+  ['premium-off.text', 'Premium', 'Savol bo‘lsa, «Adminga xabar» orqali yozing.'],
+];
+
+export const EXTRA_TEXTS: TextDef[] = [
+  ...FEATURES.map((f) =>
+    three('status.feature-' + f + '.title', 'status', 'Bo‘lim yopilganda', 'title', [
+      FEATURE_INFO[f].uz,
+      FEATURE_INFO[f].en,
+      FEATURE_INFO[f].ru,
+    ]),
+  ),
+  three('status.feature-closed.text', 'status', 'Bo‘lim yopilganda', 'text', [
+    CLOSED_TEXT.uz,
+    CLOSED_TEXT.en,
+    CLOSED_TEXT.ru,
+  ]),
+  ...Object.entries(LEVEL_NAMES).map(([id, d]) =>
+    three('points.level-' + id.toLowerCase() + '.label', 'points', 'Daraja nomlari', 'label', d),
+  ),
+  ...Object.entries(ROLE_NAMES).map(([id, d]) =>
+    three('common.role-' + id + '.label', 'common', 'Rol nomlari', 'label', d),
+  ),
+  ...Object.entries(BADGE_NAMES).map(([id, d]) =>
+    three('points.badge-' + id + '.label', 'points', 'Yutuq nomlari', 'label', d),
+  ),
+  ...NOTIFY.map(([key, s, uz]): TextDef => {
+    const v = [...new Set([...uz.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))];
+    return {
+      key: 'notify.' + key,
+      p: 'notify',
+      s: 'Bildirishnoma: ' + s,
+      k: key.endsWith('.title') ? 'title' : 'text',
+      d: [uz, null, null],
+      ...(v.length ? { v } : {}),
+    };
+  }),
+];

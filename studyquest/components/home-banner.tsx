@@ -86,8 +86,10 @@ export function todayPlans(
       key: 'topic-' + l.id,
       at: a.due,
       kind: 'topic',
-      title: `${l.order + 1}-${tr(lang, 'mavzu', 'topic', 'тема')}: ${l.title}`,
-      when: tr(lang, `${clock(a.due)} gacha`, `until ${clock(a.due)}`, `до ${clock(a.due)}`),
+      title: `${l.order + 1}-${tr(lang, 'mavzu', 'topic', 'тема', 'home.topic.label')}: ${l.title}`,
+      when: tr(lang, '{due} gacha', 'until {due}', 'до {due}', 'home.until.text', {
+        due: clock(a.due),
+      }),
       go: () => open(l),
     });
   }
@@ -104,13 +106,10 @@ export function todayPlans(
       title: gameName(live, lang),
       when:
         live.start <= now
-          ? tr(lang, 'hozir', 'now', 'сейчас')
-          : tr(
-              lang,
-              `${clock(live.start)} da`,
-              `at ${clock(live.start)}`,
-              `в ${clock(live.start)}`,
-            ),
+          ? tr(lang, 'hozir', 'now', 'сейчас', 'home.now.text')
+          : tr(lang, '{start} da', 'at {start}', 'в {start}', 'home.at.text', {
+              start: clock(live.start),
+            }),
       go: () => navigate(gamePath(live)),
     });
   return plans.sort((x, y) => x.at - y.at);
@@ -170,7 +169,7 @@ export function HomeBanner({
   const posted = newsCards(news?.news, setReading);
   const items = [
     ...posted.first,
-    ...learnCards(feed, data?.user?.role),
+    ...learnCards(feed, data?.user?.role, lang),
     ...homeReminders(data!, lessons, news?.live || null, news?.reminders, lang, open, n),
     ...posted.rest,
   ];

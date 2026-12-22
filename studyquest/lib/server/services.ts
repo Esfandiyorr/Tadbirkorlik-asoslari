@@ -53,6 +53,7 @@ import { ApiError, administrator, check } from './auth';
 import { demo, legacyDb, repository } from './repository';
 import { siteGet, siteTransaction, siteUpdate } from './site-content';
 import { sendPush } from './push';
+import { notifyTexts } from './cms/notify';
 import { supportAct } from './support';
 import { grantPremium, premiumInfo, premiumKey } from './premium';
 import { grantExamAccess } from './exam';
@@ -1409,6 +1410,7 @@ export async function workServices(a: Actor, raw: unknown, now = Date.now()) {
 export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
   administrator(a);
   const v = adminInput.parse(raw);
+  const T = await notifyTexts();
   const done = async () => ({ admin: await servicesAdmin(a, now) });
   if (v.op === 'service') {
     await saveService(a, v, now);
@@ -1526,11 +1528,11 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     if (total && total !== before.total)
       await notify(
         [s.uid],
-        'Buyurtma narxi: ' + formatSum(total),
-        s.title + ' — narxni tasdiqlang, keyin ish boshlanadi. Rozi bo‘lmasangiz, bekor qiling.',
+        T('order-price.title', { sum: formatSum(total) }),
+        T('order-price.text', { order: s.title }),
       );
     else if (v.op === 'stage' && v.to === 'accepted')
-      await notify([s.uid], 'Buyurtma qabul qilindi', s.title);
+      await notify([s.uid], T('order-accepted.title'), s.title);
   } else if (v.op === 'assign') {
     check(!isProduct(s.kind), 400, 'Bu buyurtmaga ijrochi kerak emas.');
     const to = v.to ? await execOf(v.to) : null;
@@ -1573,13 +1575,12 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     if (v.status === 'review')
       await notify(
         [s.uid],
-        '📥 Buyurtmangiz tayyor',
-        s.title +
-          (canDownload(s)
-            ? ' — yuklab oling va tekshiring.'
-            : ' — havola orqali ko‘ring; yuklab olish to‘lovdan keyin ochiladi.'),
+        T('order-ready.title'),
+        canDownload(s)
+          ? T('order-ready.text', { order: s.title })
+          : T('order-ready-link.text', { order: s.title }),
       );
-    if (v.status === 'done') await notify([s.uid], '✅ Buyurtma yakunlandi', s.title);
+    if (v.status === 'done') await notify([s.uid], T('order-done.title'), s.title);
     if (v.status === 'work') await notifyExec(s, 'Buyurtma ishga qaytarildi', s.title);
     await journal(a, 'services', 'order:' + v.status, v.id, [], now);
   } else if (v.op === 'link') {
@@ -1590,7 +1591,11 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     Object.assign(patch, { [path + '/dlOpen']: v.open, [path + '/upd']: now });
     await siteUpdate(patch);
     if (v.open)
-      await notify([s.uid], '📥 Yuklab olish ochildi', s.title + ' — tayyor ishni yuklab oling.');
+      await notify(
+        [s.uid],
+        T('order-download.title'),
+        T('order-download.text', { order: s.title }),
+      );
   } else if (v.op === 'cancel') {
     await editOrder(path, (current) => {
       check(statusOf(current) !== 'cancel', 409, 'Buyurtma allaqachon bekor qilingan.');
@@ -1603,13 +1608,13 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
       return { ...current, status: 'cancel', reason: v.reason, upd: now };
     });
     await journal(a, 'services', 'order:cancel', v.id, [], now);
-    await notify([s.uid], '✖ Buyurtma bekor qilindi', s.title + ': ' + v.reason);
+    await notify([s.uid], T('order-cancelled.title'), s.title + ': ' + v.reason);
     await notifyExec(s, 'Buyurtma bekor qilindi', s.title);
   } else if (v.op === 'msg') {
     addMsg(patch, v.uk, v.id, s, 'team', v.text, now);
     patch[path + '/upd'] = now;
     await siteUpdate(patch);
-    await notify([s.uid], '💬 Administratordan xabar', s.title + ': ' + v.text);
+    await notify([s.uid], T('order-message.title'), s.title + ': ' + v.text);
   } else if (v.op === 'remove') {
     await removeOrder(v.uk, v.id, true);
   } else {
@@ -1620,7 +1625,7 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
       const patch: Record<string, unknown> = { [path + '/upd']: now };
       addMsg(patch, v.uk, v.id, s, 'team', '📎 Yangi fayl qo‘shildi: ' + added.name, now);
       await siteUpdate(patch);
-      await notify([s.uid], '📎 Yangi fayl qo‘shildi', s.title + ': ' + added.name);
+      await notify([s.uid], T('order-file.title'), s.title + ': ' + added.name);
     }
     return 'fid' in r ? r : done();
   }

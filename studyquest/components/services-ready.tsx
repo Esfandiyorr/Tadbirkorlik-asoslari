@@ -6,6 +6,7 @@ import { useApp } from './provider';
 import { tr } from '@/lib/points';
 import { serviceKind } from '@/lib/services';
 import { isPlayApp } from '@/lib/play-app';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🎉 «Xizmatingiz tayyor bo'ldi»: natijasi yuborilgan buyurtma bor ekan — saytga har kirganda (har seansda bir
    marta) katta oyna chiqadi. Buyurtmachi ishni qabul qilsa (yakunlansa) yoki administrator buyurtmani o'chirsa —
@@ -27,7 +28,8 @@ const remember = (ids: string[]) => {
 
 export function ServicesReadyPopup() {
   const { data, lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const ready = data?.servicesReady || [];
   const ids = ready.map((r) => r.id);
   const key = ids.join(',');
@@ -82,14 +84,20 @@ export function ServicesReadyPopup() {
         <header>
           <span className="news-pop-kicker">
             <i className="news-ping" aria-hidden="true" />
-            💼 {L('PULLIK XIZMATLAR', 'PAID SERVICES', 'ПЛАТНЫЕ УСЛУГИ')}
+            💼{' '}
+            {L(
+              'PULLIK XIZMATLAR',
+              'PAID SERVICES',
+              'ПЛАТНЫЕ УСЛУГИ',
+              'services.paid-services.text',
+            )}
             {many && <em>{ready.length}</em>}
           </span>
           <button
             type="button"
             className="news-pop-x"
-            aria-label={L('Yopish', 'Close', 'Закрыть')}
-            title={L('Yopish', 'Close', 'Закрыть')}
+            aria-label={L('Yopish', 'Close', 'Закрыть', 'services.close-3.aria')}
+            title={L('Yopish', 'Close', 'Закрыть', 'services.close-4.aria')}
             onClick={close}
           >
             <X size={20} />
@@ -101,11 +109,18 @@ export function ServicesReadyPopup() {
         <h2 id="svc-ready-h">
           {many
             ? L(
-                `${ready.length} ta xizmatingiz tayyor bo‘ldi!`,
-                `${ready.length} of your orders are ready!`,
-                `Готово заказов: ${ready.length}!`,
+                '{count} ta xizmatingiz tayyor bo‘ldi!',
+                '{count} of your orders are ready!',
+                'Готово заказов: {count}!',
+                'services.orders-ready.title',
+                { count: ready.length },
               )
-            : L('Sizning xizmatingiz tayyor bo‘ldi!', 'Your order is ready!', 'Ваш заказ готов!')}
+            : L(
+                'Sizning xizmatingiz tayyor bo‘ldi!',
+                'Your order is ready!',
+                'Ваш заказ готов!',
+                'services.order-ready.title',
+              )}
         </h2>
         <ul className="svc-ready-list">
           {ready.map((r) => (
@@ -113,7 +128,15 @@ export function ServicesReadyPopup() {
               <span aria-hidden="true">{serviceKind(r.kind)?.icon || '📦'}</span>
               <b>{r.title}</b>
               {r.paid && (
-                <small>✅ {L('to‘lov qabul qilingan', 'payment accepted', 'оплата принята')}</small>
+                <small>
+                  ✅{' '}
+                  {L(
+                    'to‘lov qabul qilingan',
+                    'payment accepted',
+                    'оплата принята',
+                    'services.payment-accepted-2.text',
+                  )}
+                </small>
               )}
             </li>
           ))}
@@ -124,11 +147,13 @@ export function ServicesReadyPopup() {
                 'To‘lovingiz qabul qilingan — tayyor fayllarni yuklab oling va hammasi to‘g‘ri bo‘lsa «Qabul qilish»ni bosing.',
                 'Your payment is accepted — download the finished files and press “Accept” if everything is right.',
                 'Оплата принята — скачайте готовые файлы и, если всё верно, нажмите «Принять».',
+                'services.payment-accepted-download-finished.text',
               )
             : L(
                 'Ishni ko‘rib chiqing: hammasi to‘g‘ri bo‘lsa — to‘lov qilib, «Qabul qilish»ni bosing. Tuzatish kerak bo‘lsa — «Tuzatish kerak»ni bosing.',
                 'Check the work: if everything is right, pay and press “Accept”. If something needs fixing, press “Needs changes”.',
                 'Проверьте работу: если всё верно — оплатите и нажмите «Принять». Если нужно исправить — нажмите «Нужны исправления».',
+                'services.check-work-if-everything.text',
               )}
         </p>
         <div className="news-pop-actions">
@@ -141,10 +166,12 @@ export function ServicesReadyPopup() {
               location.hash = 'services/mine';
             }}
           >
-            📥 {L('Ishni ko‘rish', 'View the work', 'Посмотреть работу')} →
+            📥{' '}
+            {L('Ishni ko‘rish', 'View the work', 'Посмотреть работу', 'services.view-work.button')}{' '}
+            →
           </button>
           <button type="button" className="news-pop-link" onClick={close}>
-            {L('Keyinroq', 'Later', 'Позже')}
+            {L('Keyinroq', 'Later', 'Позже', 'services.later-3.button')}
           </button>
         </div>
         <small className="news-pop-hint">
@@ -152,6 +179,7 @@ export function ServicesReadyPopup() {
             'Bu oyna ishni qabul qilmaguningizcha saytga har kirganingizda chiqadi.',
             'This window appears each time you open the site until you accept the work.',
             'Это окно появляется при каждом входе на сайт, пока вы не примете работу.',
+            'services.this-window-appears-each.text',
           )}
         </small>
       </section>

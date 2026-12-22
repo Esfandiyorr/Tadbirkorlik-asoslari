@@ -7,6 +7,7 @@ import { useSkin } from './skin';
 import { HomeArtSettings } from './home-art';
 import { tr } from '@/lib/points';
 import { DEFAULT_SKIN, skinName, skinNote, skinOf } from '@/lib/skins';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🎨 «Kabinet → Sozlamalar → Dizaynlar»: faol Premium obunachi (yoki administrator hammaga ochgan bo'lsa — har bir
    foydalanuvchi) «Asl dizayn» va «Daftar» orasidan tanlaydi.
@@ -17,7 +18,8 @@ import { DEFAULT_SKIN, skinName, skinNote, skinOf } from '@/lib/skins';
 
 export function SkinSettings({ page = false }: { page?: boolean }) {
   const { lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { view, preview, setPreview, save } = useSkin();
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,8 +35,13 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
       setPicked(null);
       toast(
         key === DEFAULT_SKIN
-          ? L('Asl dizayn qaytarildi', 'Original design restored', 'Исходный дизайн возвращён')
-          : L('Dizayn saqlandi', 'Design saved', 'Дизайн сохранён'),
+          ? L(
+              'Asl dizayn qaytarildi',
+              'Original design restored',
+              'Исходный дизайн возвращён',
+              'designs.original-design-restored.message',
+            )
+          : L('Dizayn saqlandi', 'Design saved', 'Дизайн сохранён', 'designs.design-saved.message'),
       );
     } catch (e) {
       // saqlanmadi — ko'rinish va tanlov o'zgarmaydi
@@ -50,7 +57,8 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
       aria-labelledby="skin-settings-title"
     >
       <h2 id="skin-settings-title">
-        <Palette size={20} aria-hidden="true" /> {L('Dizaynlar', 'Designs', 'Дизайны')}
+        <Palette size={20} aria-hidden="true" />{' '}
+        {L('Dizaynlar', 'Designs', 'Дизайны', 'designs.designs.title')}
       </h2>
       <p className="muted">
         {!canSave
@@ -58,11 +66,13 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
               'Xodimlar dizaynni faqat ko‘rib chiqadi — rasmlarni tekshirish uchun. Saqlash faol Premium obunachilarga.',
               'Staff can only preview a design to check its pictures. Saving is for active Premium subscribers.',
               'Сотрудники только просматривают дизайн, чтобы проверить картинки. Сохранять могут активные подписчики Premium.',
+              'designs.staff-can-only-preview.text',
             )
           : L(
               'Bosh sahifa va menyu ko‘rinishini tanlang. Darslar, ballar va javoblaringiz o‘zgarmaydi.',
               'Choose how the home page and menu look. Your lessons, points and answers stay the same.',
               'Выберите вид главной страницы и меню. Уроки, баллы и ответы не меняются.',
+              'designs.choose-how-home-page.text',
             )}
       </p>
       {view.renew && (
@@ -71,10 +81,15 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
             'Obunangiz yangilandi. «Daftar» dizaynini qayta yoqishingiz mumkin.',
             'Your subscription was renewed. You can switch the Notebook design on again.',
             'Подписка продлена. Дизайн «Тетрадь» можно включить снова.',
+            'designs.subscription-was-renewed-can.text',
           )}
         </p>
       )}
-      <div className="skin-options" role="radiogroup" aria-label={L('Dizayn', 'Design', 'Дизайн')}>
+      <div
+        className="skin-options"
+        role="radiogroup"
+        aria-label={L('Dizayn', 'Design', 'Дизайн', 'designs.design.aria')}
+      >
         {view.skins.map((key) => {
           const def = skinOf(key);
           if (!def) return null;
@@ -101,7 +116,9 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
                 <b>
                   {skinName(def, lang)}
                   {key === current && (
-                    <em className="skin-current">{L('Hozirgi', 'Current', 'Текущий')}</em>
+                    <em className="skin-current">
+                      {L('Hozirgi', 'Current', 'Текущий', 'designs.current.button')}
+                    </em>
                   )}
                   {def.access === 'premium' && !view.free && <em className="skin-tag">Premium</em>}
                 </b>
@@ -114,12 +131,13 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
       <div className="row-actions skin-actions">
         {selected !== current && selected !== preview && (
           <Button variant="outline" disabled={busy} onClick={() => setPreview(selected)}>
-            <Eye size={16} /> {L('Ko‘rib chiqish', 'Preview', 'Предпросмотр')}
+            <Eye size={16} />{' '}
+            {L('Ko‘rib chiqish', 'Preview', 'Предпросмотр', 'designs.preview.button')}
           </Button>
         )}
         {canSave && selected !== current && (
           <Button disabled={busy} onClick={() => void run(selected)}>
-            <Check size={16} /> {L('Qo‘llash', 'Apply', 'Применить')}
+            <Check size={16} /> {L('Qo‘llash', 'Apply', 'Применить', 'designs.apply.button')}
           </Button>
         )}
         {(preview || picked) && (
@@ -131,13 +149,18 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
               setPicked(null);
             }}
           >
-            <X size={16} /> {L('Bekor qilish', 'Cancel', 'Отмена')}
+            <X size={16} /> {L('Bekor qilish', 'Cancel', 'Отмена', 'designs.cancel.button')}
           </Button>
         )}
         {canSave && current !== DEFAULT_SKIN && (
           <Button variant="secondary" disabled={busy} onClick={() => void run(DEFAULT_SKIN)}>
             <RotateCcw size={16} />{' '}
-            {L('Asl dizaynga qaytish', 'Back to original', 'Вернуть исходный')}
+            {L(
+              'Asl dizaynga qaytish',
+              'Back to original',
+              'Вернуть исходный',
+              'designs.back-original.button',
+            )}
           </Button>
         )}
       </div>
@@ -149,7 +172,8 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
 /** Ko'rib chiqilayotganda pastdagi kichik panel: istalgan sahifada «Qo'llash» yoki «Bekor qilish». */
 export function SkinPreviewBar() {
   const { lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { view, preview, setPreview, save } = useSkin();
   const [busy, setBusy] = useState(false);
   const def = skinOf(preview);
@@ -158,10 +182,16 @@ export function SkinPreviewBar() {
     <div
       className="skin-preview-bar"
       role="region"
-      aria-label={L('Dizaynni ko‘rib chiqish', 'Design preview', 'Предпросмотр дизайна')}
+      aria-label={L(
+        'Dizaynni ko‘rib chiqish',
+        'Design preview',
+        'Предпросмотр дизайна',
+        'designs.design-preview.aria',
+      )}
     >
       <span>
-        <Eye size={16} aria-hidden="true" /> {L('Ko‘rib chiqilmoqda', 'Previewing', 'Просмотр')}:{' '}
+        <Eye size={16} aria-hidden="true" />{' '}
+        {L('Ko‘rib chiqilmoqda', 'Previewing', 'Просмотр', 'designs.previewing.text')}:{' '}
         <b>{skinName(def, lang)}</b>
       </span>
       {view.open && (
@@ -172,7 +202,14 @@ export function SkinPreviewBar() {
             setBusy(true);
             try {
               await save(preview);
-              toast(L('Dizayn saqlandi', 'Design saved', 'Дизайн сохранён'));
+              toast(
+                L(
+                  'Dizayn saqlandi',
+                  'Design saved',
+                  'Дизайн сохранён',
+                  'designs.design-saved-2.message',
+                ),
+              );
             } catch (e) {
               toast((e as Error).message);
             } finally {
@@ -180,11 +217,11 @@ export function SkinPreviewBar() {
             }
           }}
         >
-          <Check size={15} /> {L('Qo‘llash', 'Apply', 'Применить')}
+          <Check size={15} /> {L('Qo‘llash', 'Apply', 'Применить', 'designs.apply-2.button')}
         </Button>
       )}
       <Button size="sm" variant="outline" disabled={busy} onClick={() => setPreview(null)}>
-        <X size={15} /> {L('Bekor qilish', 'Cancel', 'Отмена')}
+        <X size={15} /> {L('Bekor qilish', 'Cancel', 'Отмена', 'designs.cancel-2.button')}
       </Button>
     </div>
   );
@@ -200,11 +237,13 @@ export function SkinsPage() {
       <section className="panel feature-closed" role="status">
         <span aria-hidden="true">🔒</span>
         <h1>
-          {lang === 'ru'
-            ? 'Раздел пока не включён'
-            : lang === 'en'
-              ? 'This section is not enabled yet'
-              : 'Bu bo‘lim hozircha yoqilmagan'}
+          {tr(
+            lang,
+            'Bu bo‘lim hozircha yoqilmagan',
+            'This section is not enabled yet',
+            'Раздел пока не включён',
+            'designs.this-section-not-enabled.title',
+          )}
         </h1>
       </section>
     );
@@ -213,9 +252,15 @@ export function SkinsPage() {
       <div className="page-heading">
         <div>
           <span className="eyebrow">
-            {tr(lang, 'KABINET · SOZLAMALAR', 'ACCOUNT · SETTINGS', 'КАБИНЕТ · НАСТРОЙКИ')}
+            {tr(
+              lang,
+              'KABINET · SOZLAMALAR',
+              'ACCOUNT · SETTINGS',
+              'КАБИНЕТ · НАСТРОЙКИ',
+              'designs.account-settings.text',
+            )}
           </span>
-          <h1>{tr(lang, 'Dizaynlar', 'Designs', 'Дизайны')}</h1>
+          <h1>{tr(lang, 'Dizaynlar', 'Designs', 'Дизайны', 'designs.designs-2.title')}</h1>
         </div>
       </div>
       <SkinSettings page />

@@ -4,9 +4,11 @@ import { useApp } from './provider';
 import { Button } from './ui/button';
 import { tr } from '@/lib/points';
 import type { HelpRow } from '@/lib/server/account-help';
+import type { Vars } from '@/lib/cms/runtime';
 export function AccountHelpForm() {
   const { lang } = useApp(),
-    L = (a: string, b: string, c: string) => tr(lang, a, b, c),
+    L = (a: string, b: string, c: string, key?: string, vars?: Vars) =>
+      tr(lang, a, b, c, key, vars),
     [open, setOpen] = useState(false),
     [receipt, setReceipt] = useState(''),
     [status, setStatus] = useState<{ status: string; reply: string } | null>(null),
@@ -38,31 +40,47 @@ export function AccountHelpForm() {
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary>
-        {L('Hisobga kira olmayapsizmi?', 'Need help signing in?', 'Не удаётся войти?')}
+        {L(
+          'Hisobga kira olmayapsizmi?',
+          'Need help signing in?',
+          'Не удаётся войти?',
+          'help.need-help-signing-in.button',
+        )}
       </summary>
       <p>
         {L(
           'Ism, familiya va aloqa ma’lumotingizni yozing. O‘qituvchi yoki administrator tekshirib, shu yerda javob beradi. Parolingizni yubormang.',
           'Send your name and contact. A teacher or administrator will review and reply here. Do not send your password.',
           'Укажите имя и контакт. Преподаватель или администратор проверит запрос и ответит здесь. Пароль не отправляйте.',
+          'help.send-name-contact-teacher.text',
         )}
       </p>
       {receipt ? (
         <>
           <p>
-            {L('So‘rovingiz saqlangan.', 'Your request has been saved.', 'Ваш запрос сохранён.')}
+            {L(
+              'So‘rovingiz saqlangan.',
+              'Your request has been saved.',
+              'Ваш запрос сохранён.',
+              'help.request-has-been-saved.text',
+            )}
           </p>
           <Button disabled={busy} variant="outline" onClick={checkStatus}>
-            {L('So‘rov holatini tekshirish', 'Check request status', 'Проверить статус')}
+            {L(
+              'So‘rov holatini tekshirish',
+              'Check request status',
+              'Проверить статус',
+              'help.check-request-status.button',
+            )}
           </Button>
           {status && (
             <div role="status">
               <b>
                 {status.status === 'resolved'
-                  ? L('Javob berilgan', 'Answered', 'Есть ответ')
+                  ? L('Javob berilgan', 'Answered', 'Есть ответ', 'help.answered.text')
                   : status.status === 'reviewing'
-                    ? L('Tekshirilmoqda', 'Under review', 'На проверке')
-                    : L('Navbatda', 'In queue', 'В очереди')}
+                    ? L('Tekshirilmoqda', 'Under review', 'На проверке', 'help.under-review.text')
+                    : L('Navbatda', 'In queue', 'В очереди', 'help.in-queue.text')}
               </b>
               <p>{status.reply}</p>
             </div>
@@ -80,7 +98,12 @@ export function AccountHelpForm() {
                 } catch {}
               }}
             >
-              {L('Yangi yordam so‘rovi', 'New help request', 'Новый запрос помощи')}
+              {L(
+                'Yangi yordam so‘rovi',
+                'New help request',
+                'Новый запрос помощи',
+                'help.new-help-request.button',
+              )}
             </Button>
           )}
         </>
@@ -111,7 +134,7 @@ export function AccountHelpForm() {
           }}
         >
           <label>
-            {L('Ism va familiya', 'Full name', 'Имя и фамилия')}
+            {L('Ism va familiya', 'Full name', 'Имя и фамилия', 'help.full-name.label')}
             <input
               className="input"
               name="name"
@@ -122,11 +145,16 @@ export function AccountHelpForm() {
             />
           </label>
           <label>
-            {L('Guruh (bo‘lsa)', 'Group (if any)', 'Группа (если есть)')}
+            {L('Guruh (bo‘lsa)', 'Group (if any)', 'Группа (если есть)', 'help.group-if-any.label')}
             <input className="input" name="group" maxLength={60} />
           </label>
           <label>
-            {L('Email yoki telefon', 'Email or phone', 'Email или телефон')}
+            {L(
+              'Email yoki telefon',
+              'Email or phone',
+              'Email или телефон',
+              'help.email-phone.label',
+            )}
             <input
               className="input"
               name="contact"
@@ -137,7 +165,12 @@ export function AccountHelpForm() {
             />
           </label>
           <label>
-            {L('Nima yordam kerak?', 'What help do you need?', 'Какая помощь нужна?')}
+            {L(
+              'Nima yordam kerak?',
+              'What help do you need?',
+              'Какая помощь нужна?',
+              'help.what-help-do-need.label',
+            )}
             <textarea
               className="input"
               name="message"
@@ -148,7 +181,7 @@ export function AccountHelpForm() {
             />
           </label>
           <Button type="submit" disabled={busy}>
-            {L('Yordam so‘rash', 'Request help', 'Запросить помощь')}
+            {L('Yordam so‘rash', 'Request help', 'Запросить помощь', 'help.request-help.button')}
           </Button>
         </form>
       )}
@@ -158,7 +191,8 @@ export function AccountHelpForm() {
 }
 export function AccountHelpAdmin() {
   const { request, lang } = useApp(),
-    L = (a: string, b: string, c: string) => tr(lang, a, b, c),
+    L = (a: string, b: string, c: string, key?: string, vars?: Vars) =>
+      tr(lang, a, b, c, key, vars),
     [rows, setRows] = useState<HelpRow[] | null>(null),
     [message, setMessage] = useState(''),
     [busy, setBusy] = useState('');

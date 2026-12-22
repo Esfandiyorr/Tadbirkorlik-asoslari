@@ -107,18 +107,20 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
           <ArrowLeft size={18} /> Arena
         </Button>
         <div className="ar-room-title">
-          <h1>{L('Xona ochish', 'Open a room', 'Открыть комнату')}</h1>
+          <h1>{L('Xona ochish', 'Open a room', 'Открыть комнату', 'arena.open-room-2.title')}</h1>
           <small>
             {home && !home.official
               ? L(
                   'Talaba xonasi: natija Arena reytingiga qo‘shilmaydi.',
                   'Student room: results are not added to the Arena ranking.',
                   'Комната студента: результаты не идут в рейтинг.',
+                  'arena.student-room-results-not.text',
                 )
               : L(
                   'Rasmiy xona: Arena bali yoziladi (XP va bahodan alohida).',
                   'Official room: Arena points are recorded (separate from XP and grades).',
                   'Официальная комната: баллы Арены записываются (отдельно от XP и оценок).',
+                  'arena.official-room-arena-points.text',
                 )}
           </small>
         </div>
@@ -126,13 +128,18 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
       {!home && !err && <div className="skeleton h-40" />}
       {home && !home.canHost && (
         <p className="panel ar-panel">
-          {L('Xona ochish yopiq.', 'Opening rooms is closed.', 'Открытие комнат закрыто.')}
+          {L(
+            'Xona ochish yopiq.',
+            'Opening rooms is closed.',
+            'Открытие комнат закрыто.',
+            'arena.opening-rooms-closed.text',
+          )}
         </p>
       )}
       {home?.canHost && (
         <form className="ar-form panel" onSubmit={submit}>
           <fieldset className="ar-field">
-            <legend>{L('Tur', 'Mode', 'Режим')}</legend>
+            <legend>{L('Tur', 'Mode', 'Режим', 'arena.mode.label')}</legend>
             <div className="ar-seg ar-seg-modes" role="radiogroup">
               {modes.map((m) => (
                 <label key={m} className={'ar-seg-opt' + (mode === m ? ' is-on' : '')}>
@@ -152,7 +159,14 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
           </fieldset>
 
           <label className="ar-field">
-            <span>{L('Sarlavha (ixtiyoriy)', 'Title (optional)', 'Название (необязательно)')}</span>
+            <span>
+              {L(
+                'Sarlavha (ixtiyoriy)',
+                'Title (optional)',
+                'Название (необязательно)',
+                'arena.title-optional.label',
+              )}
+            </span>
             <input
               value={title}
               maxLength={80}
@@ -161,18 +175,42 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
                 'Masalan: 3-mavzu takrori',
                 'e.g. Topic 3 review',
                 'Напр.: повтор темы 3',
+                'arena.e-g-topic-3.placeholder',
               )}
             />
           </label>
 
           {mode !== 'brand' && (
             <fieldset className="ar-field">
-              <legend>{L('Savollar manbai', 'Question source', 'Источник вопросов')}</legend>
+              <legend>
+                {L(
+                  'Savollar manbai',
+                  'Question source',
+                  'Источник вопросов',
+                  'arena.question-source.label',
+                )}
+              </legend>
               <div className="ar-seg" role="radiogroup">
                 {(
                   [
-                    ['topics', L('Kurs mavzulari', 'Course topics', 'Темы курса')],
-                    ['set', L('Savollar to‘plamim', 'My question sets', 'Мои наборы')],
+                    [
+                      'topics',
+                      L(
+                        'Kurs mavzulari',
+                        'Course topics',
+                        'Темы курса',
+                        'arena.course-topics.text',
+                      ),
+                    ],
+                    [
+                      'set',
+                      L(
+                        'Savollar to‘plamim',
+                        'My question sets',
+                        'Мои наборы',
+                        'arena.my-question-sets.text',
+                      ),
+                    ],
                     ...(local.length
                       ? [
                           [
@@ -181,6 +219,7 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
                               'Mening testlarim (shu qurilmada)',
                               'My quizzes (this device)',
                               'Мои тесты (на устройстве)',
+                              'arena.my-quizzes-this-device.text',
                             ),
                           ],
                         ]
@@ -227,6 +266,7 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
                         'Savolli mavzu topilmadi.',
                         'No topics with questions.',
                         'Нет тем с вопросами.',
+                        'arena.no-topics-with-questions.empty',
                       )}
                     </li>
                   )}
@@ -237,10 +277,15 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
                   <select
                     value={setId}
                     onChange={(e) => setSetId(e.target.value)}
-                    aria-label={L('To‘plam', 'Set', 'Набор')}
+                    aria-label={L('To‘plam', 'Set', 'Набор', 'arena.set.aria')}
                   >
                     <option value="">
-                      {L('— to‘plamni tanlang —', '— pick a set —', '— выберите набор —')}
+                      {L(
+                        '— to‘plamni tanlang —',
+                        '— pick a set —',
+                        '— выберите набор —',
+                        'arena.pick-set.label',
+                      )}
                     </option>
                     {home.sets.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -254,7 +299,7 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
                     size="sm"
                     onClick={() => navigate('arena/toplam/yangi')}
                   >
-                    {L('Yangi to‘plam', 'New set', 'Новый набор')}
+                    {L('Yangi to‘plam', 'New set', 'Новый набор', 'arena.new-set.button')}
                   </Button>
                 </div>
               )}
@@ -262,10 +307,15 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
                 <select
                   value={localId}
                   onChange={(e) => setLocalId(e.target.value)}
-                  aria-label={L('Test', 'Quiz', 'Тест')}
+                  aria-label={L('Test', 'Quiz', 'Тест', 'arena.quiz.aria')}
                 >
                   <option value="">
-                    {L('— testni tanlang —', '— pick a quiz —', '— выберите тест —')}
+                    {L(
+                      '— testni tanlang —',
+                      '— pick a quiz —',
+                      '— выберите тест —',
+                      'arena.pick-quiz.label',
+                    )}
                   </option>
                   {local.map((x) => (
                     <option key={x.id} value={x.id}>
@@ -280,9 +330,13 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
           <div className="ar-grid2">
             <label className="ar-field">
               <span>
-                {L('Savollar soni', 'Questions', 'Вопросов')}
+                {L('Savollar soni', 'Questions', 'Вопросов', 'arena.questions.label')}
                 {ready && mode !== 'brand'
-                  ? ' (' + L('mavjud', 'available', 'есть') + ': ' + available + ')'
+                  ? ' (' +
+                    L('mavjud', 'available', 'есть', 'arena.available.label') +
+                    ': ' +
+                    available +
+                    ')'
                   : ''}
               </span>
               <input
@@ -296,11 +350,18 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
               />
             </label>
             <label className="ar-field">
-              <span>{L('Har savolga vaqt', 'Time per question', 'Время на вопрос')}</span>
+              <span>
+                {L(
+                  'Har savolga vaqt',
+                  'Time per question',
+                  'Время на вопрос',
+                  'arena.time-per-question.label',
+                )}
+              </span>
               <select value={perQ} onChange={(e) => setPerQ(Number(e.target.value))}>
                 {ARENA.perQ.map((s) => (
                   <option key={s} value={s}>
-                    {s} {L('soniya', 'sec', 'сек')}
+                    {s} {L('soniya', 'sec', 'сек', 'arena.sec.label')}
                   </option>
                 ))}
               </select>
@@ -309,13 +370,14 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
 
           {mode === 'race' && (
             <label className="ar-field">
-              <span>{L('Jamoalar soni', 'Teams', 'Команд')}</span>
+              <span>{L('Jamoalar soni', 'Teams', 'Команд', 'arena.teams.label')}</span>
               <select value={teams} onChange={(e) => setTeams(Number(e.target.value))}>
                 <option value={0}>
                   {L(
                     'Avtomatik (ishtirokchilar soniga qarab)',
                     'Automatic (by player count)',
                     'Авто (по числу участников)',
+                    'arena.automatic-by-player-count.label',
                   )}
                 </option>
                 {Array.from(
@@ -332,13 +394,21 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
                   'Jamoalar teng bo‘linadi. Raund natijasi = to‘g‘ri javob berganlar / raund boshidagi a’zolar × 100. Yakuniy natija — raundlar o‘rtachasi.',
                   'Teams are split evenly. Round score = right answers / members at round start × 100. Final = average of rounds.',
                   'Команды равные. Раунд = верные ответы / участники на старте раунда × 100. Итог — среднее раундов.',
+                  'arena.teams-split-evenly-round.text',
                 )}
               </small>
             </label>
           )}
 
           <label className="ar-field">
-            <span>{L('Ishtirokchi guruh(lar)', 'Allowed group(s)', 'Группы участников')}</span>
+            <span>
+              {L(
+                'Ishtirokchi guruh(lar)',
+                'Allowed group(s)',
+                'Группы участников',
+                'arena.allowed-group-s.label',
+              )}
+            </span>
             <input
               value={groups}
               onChange={(e) => setGroups(e.target.value)}
@@ -348,37 +418,58 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
                       'Masalan: AP-223, AP-224 (bo‘sh — hamma)',
                       'e.g. AP-223, AP-224 (empty — anyone)',
                       'Напр.: AP-223 (пусто — все)',
+                      'arena.e-g-ap-223.placeholder',
                     )
                   : L(
                       'Faqat o‘z guruhingiz (bo‘sh — hamma)',
                       'Only your own group (empty — anyone)',
                       'Только ваша группа (пусто — все)',
+                      'arena.only-own-group-empty.placeholder',
                     )
               }
             />
           </label>
 
           <fieldset className="ar-field">
-            <legend>{L('Natijani ko‘rsatish', 'Show results', 'Показ результатов')}</legend>
+            <legend>
+              {L(
+                'Natijani ko‘rsatish',
+                'Show results',
+                'Показ результатов',
+                'arena.show-results.label',
+              )}
+            </legend>
             <div className="ar-seg ar-seg-col" role="radiogroup">
               {(
                 [
                   [
                     'each',
-                    L('Har savoldan keyin', 'After each question', 'После каждого вопроса'),
+                    L(
+                      'Har savoldan keyin',
+                      'After each question',
+                      'После каждого вопроса',
+                      'arena.after-each-question.text',
+                    ),
                     L(
                       'To‘g‘ri javob, izoh, guruh natijasi va eng ko‘p xato hammaga ko‘rinadi.',
                       'Right answer, explanation, group result and most common mistake for everyone.',
                       'Верный ответ, пояснение, итог группы и частая ошибка — всем.',
+                      'arena.right-answer-explanation-group.text',
                     ),
                   ],
                   [
                     'end',
-                    L('Faqat oxirida', 'Only at the end', 'Только в конце'),
+                    L(
+                      'Faqat oxirida',
+                      'Only at the end',
+                      'Только в конце',
+                      'arena.only-at-end.text',
+                    ),
                     L(
                       'Savollar davomida natija yashirin.',
                       'Results stay hidden during the quiz.',
                       'Во время теста результаты скрыты.',
+                      'arena.results-stay-hidden-during.text',
                     ),
                   ],
                   [
@@ -387,11 +478,13 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
                       'Har kim faqat o‘zinikini',
                       'Each sees only their own',
                       'Каждый видит только своё',
+                      'arena.each-sees-only-their.text',
                     ),
                     L(
                       'Umumiy reyting ko‘rsatilmaydi; oxirida shaxsiy natija.',
                       'No shared ranking; a personal result at the end.',
                       'Без общего рейтинга; в конце — личный результат.',
+                      'arena.no-shared-ranking-personal.text',
                     ),
                   ],
                 ] as [ArenaShow, string, string][]
@@ -419,9 +512,11 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
           {ready && !minOk && mode !== 'brand' && (
             <p className="ar-err" role="status">
               {L(
-                `Kamida ${ARENA.minQ} ta savol kerak.`,
-                `At least ${ARENA.minQ} questions are needed.`,
-                `Нужно минимум ${ARENA.minQ} вопроса.`,
+                'Kamida {minQ} ta savol kerak.',
+                'At least {minQ} questions are needed.',
+                'Нужно минимум {minQ} вопроса.',
+                'arena.at-least-questions-needed.text',
+                { minQ: ARENA.minQ },
               )}
             </p>
           )}
@@ -433,8 +528,8 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
             >
               <Play size={18} />{' '}
               {busy
-                ? L('Ochilmoqda…', 'Opening…', 'Открытие…')
-                : L('Xonani ochish', 'Open room', 'Открыть комнату')}
+                ? L('Ochilmoqda…', 'Opening…', 'Открытие…', 'arena.opening.button')
+                : L('Xonani ochish', 'Open room', 'Открыть комнату', 'arena.open-room-2.button')}
             </Button>
           </div>
         </form>

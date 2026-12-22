@@ -10,6 +10,7 @@ import {
   UserRoundCheck,
 } from 'lucide-react';
 import { useApp } from './provider';
+import { tr } from '@/lib/points';
 import { Button } from './ui/button';
 import { useLearnFeed } from './learn-feed';
 import { outage, responseError } from '@/lib/outcome';
@@ -23,6 +24,7 @@ import {
   type AskThread,
   type AskView,
 } from '@/lib/lesson-questions';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 💬 08: «Savollar» (#savollar, #savollar/<ref>). Talaba — o'z savollari va javoblar; o'qituvchi — o'ziga kelgan
    savollar; administrator — hammasi. Ochilganda «ko'rildi» deb belgilanadi (xodim ochsa — «Ko'rib chiqilmoqda»).
@@ -58,7 +60,9 @@ function Chip({ s }: { s: AskSummary }) {
 }
 
 export function QuestionsPage({ sub }: { sub: string }) {
-  const { request, data } = useApp();
+  const { request, data, lang } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const duties = !!data?.user?.duties?.length;
   const [box, setBox] = useState<'staff' | 'mine'>('staff');
   const [view, setView] = useState<AskView | null>(null);
@@ -77,7 +81,12 @@ export function QuestionsPage({ sub }: { sub: string }) {
     } catch (e) {
       setError(
         outage(e)
-          ? 'Internet yoki server javob bermadi — birozdan keyin «Qayta urinish»ni bosing.'
+          ? L(
+              'Internet yoki server javob bermadi — birozdan keyin «Qayta urinish»ni bosing.',
+              'No answer from the internet or the server — press “Try again” a little later.',
+              'Интернет или сервер не ответил — нажмите «Повторить» чуть позже.',
+              'help.no-answer-from-internet.error',
+            )
           : (e as Error).message,
       );
     }
@@ -89,7 +98,14 @@ export function QuestionsPage({ sub }: { sub: string }) {
     return (
       <section className="panel feature-closed" role="status">
         <span aria-hidden="true">🔒</span>
-        <h1>Bu bo‘lim hozircha yoqilmagan</h1>
+        <h1>
+          {L(
+            'Bu bo‘lim hozircha yoqilmagan',
+            'This section is not enabled yet',
+            'Раздел пока не включён',
+            'help.this-section-not-enabled.title',
+          )}
+        </h1>
       </section>
     );
   if (sub) return <Thread key={sub} refId={sub} onChange={load} />;
@@ -98,11 +114,30 @@ export function QuestionsPage({ sub }: { sub: string }) {
       <header className="ask-head">
         <MessageCircleQuestion size={22} aria-hidden="true" />
         <div>
-          <h1 id="ask-page-h">{view?.staff ? 'Talabalar savollari' : 'Savollarim'}</h1>
+          <h1 id="ask-page-h">
+            {view?.staff
+              ? L(
+                  'Talabalar savollari',
+                  'Student questions',
+                  'Вопросы студентов',
+                  'help.student-questions.title',
+                )
+              : L('Savollarim', 'My questions', 'Мои вопросы', 'help.my-questions.title')}
+          </h1>
           <p className="muted">
             {view?.staff
-              ? 'Darsdan kelgan savollar va muammo xabarlari. Javob talabaning «Bugun» sahifasida ko‘rinadi.'
-              : 'Dars ichidagi «Savol berish» tugmasi bilan yuborgan savollaringiz va o‘qituvchi javoblari.'}
+              ? L(
+                  'Darsdan kelgan savollar va muammo xabarlari. Javob talabaning «Bugun» sahifasida ko‘rinadi.',
+                  'Questions and problem reports from lessons. The answer appears on the student’s “Today” page.',
+                  'Вопросы и сообщения о проблемах из уроков. Ответ виден студенту на странице «Сегодня».',
+                  'help.questions-problem-reports-from.text',
+                )
+              : L(
+                  'Dars ichidagi «Savol berish» tugmasi bilan yuborgan savollaringiz va o‘qituvchi javoblari.',
+                  'Questions you sent with “Ask a question” inside a lesson, and the teacher’s answers.',
+                  'Вопросы, отправленные кнопкой «Задать вопрос» в уроке, и ответы преподавателя.',
+                  'help.questions-sent-with-ask.text',
+                )}
           </p>
         </div>
       </header>
@@ -110,38 +145,62 @@ export function QuestionsPage({ sub }: { sub: string }) {
         <div className="ask-note is-error" role="alert">
           {error}{' '}
           <Button size="sm" variant="outline" onClick={() => void load()}>
-            Qayta urinish
+            {L('Qayta urinish', 'Try again', 'Повторить', 'help.try-again.button')}
           </Button>
         </div>
       )}
       {(duties || view?.both) && (
-        <div className="ask-tabs" role="group" aria-label="Qaysi murojaatlar">
+        <div
+          className="ask-tabs"
+          role="group"
+          aria-label={L(
+            'Qaysi murojaatlar',
+            'Which requests',
+            'Какие обращения',
+            'help.which-requests.aria',
+          )}
+        >
           <button type="button" aria-pressed={box === 'staff'} onClick={() => setBox('staff')}>
-            Menga kelgan
+            {L('Menga kelgan', 'Sent to me', 'Мне', 'help.sent-me.button')}
           </button>
           <button type="button" aria-pressed={box === 'mine'} onClick={() => setBox('mine')}>
-            O‘zim yuborgan
+            {L('O‘zim yuborgan', 'Sent by me', 'Мои', 'help.sent-by-me.button')}
           </button>
         </div>
       )}
-      {!view && !error && <p className="muted">Yuklanmoqda…</p>}
+      {!view && !error && (
+        <p className="muted">{L('Yuklanmoqda…', 'Loading…', 'Загрузка…', 'help.loading.text')}</p>
+      )}
       {view && <List key={String(view.staff)} view={view} />}
     </section>
   );
 }
 
 function List({ view }: { view: AskView }) {
+  const { lang } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [only, setOnly] = useState(view.staff);
   const items = only ? view.items.filter(waits) : view.items;
   return (
     <>
       {view.staff && (
-        <div className="ask-tabs" role="group" aria-label="Saralash">
+        <div
+          className="ask-tabs"
+          role="group"
+          aria-label={L('Saralash', 'Filter', 'Фильтр', 'help.filter.aria')}
+        >
           <button type="button" aria-pressed={only} onClick={() => setOnly(true)}>
-            Javob kutmoqda ({view.waiting})
+            {L(
+              'Javob kutmoqda',
+              'Waiting for an answer',
+              'Ждут ответа',
+              'help.waiting-for-answer.button',
+            )}{' '}
+            ({view.waiting})
           </button>
           <button type="button" aria-pressed={!only} onClick={() => setOnly(false)}>
-            Hammasi ({view.items.length})
+            {L('Hammasi', 'All', 'Все', 'help.all.button')} ({view.items.length})
           </button>
         </div>
       )}
@@ -149,9 +208,24 @@ function List({ view }: { view: AskView }) {
         <p className="ask-empty muted">
           {view.staff
             ? only
-              ? 'Javob kutayotgan savol yo‘q.'
-              : 'Hali savol kelmagan.'
-            : 'Hali savol bermagansiz. Dars ichidagi «Savol berish» tugmasini bosing — savol o‘qituvchiga boradi.'}
+              ? L(
+                  'Javob kutayotgan savol yo‘q.',
+                  'No questions are waiting.',
+                  'Нет вопросов без ответа.',
+                  'help.no-questions-waiting.empty',
+                )
+              : L(
+                  'Hali savol kelmagan.',
+                  'No questions yet.',
+                  'Вопросов пока нет.',
+                  'help.no-questions-yet.empty',
+                )
+            : L(
+                'Hali savol bermagansiz. Dars ichidagi «Savol berish» tugmasini bosing — savol o‘qituvchiga boradi.',
+                'You have not asked anything yet. Press “Ask a question” inside a lesson — it goes to the teacher.',
+                'Вы ещё не задавали вопросов. Нажмите «Задать вопрос» в уроке — он придёт преподавателю.',
+                'help.have-not-asked-anything.empty',
+              )}
         </p>
       ) : (
         <ul className="ask-list">
@@ -161,7 +235,16 @@ function List({ view }: { view: AskView }) {
                 <span className="ask-row-top">
                   <Chip s={s} />
                   {s.unread > 0 && (
-                    <span className="ask-unread" aria-label={`${s.unread} ta yangi xabar`}>
+                    <span
+                      className="ask-unread"
+                      aria-label={L(
+                        '{unread} ta yangi xabar',
+                        'New messages: {unread}',
+                        'Новых сообщений: {unread}',
+                        'help.new-messages.aria',
+                        { unread: s.unread },
+                      )}
+                    >
                       {s.unread}
                     </span>
                   )}
@@ -174,7 +257,9 @@ function List({ view }: { view: AskView }) {
                 </span>
                 {s.last && (
                   <span className="ask-last">
-                    {s.lastBy === 'staff' ? 'Javob: ' : ''}
+                    {s.lastBy === 'staff'
+                      ? L('Javob:', 'Answer:', 'Ответ:', 'help.answer.label') + ' '
+                      : ''}
                     {s.last}
                   </span>
                 )}
@@ -188,7 +273,9 @@ function List({ view }: { view: AskView }) {
 }
 
 function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
-  const { request, toast } = useApp();
+  const { request, toast, lang } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { reload } = useLearnFeed();
   const [item, setItem] = useState<AskThread | null>(null);
   const [error, setError] = useState('');
@@ -206,7 +293,12 @@ function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
     } catch (e) {
       setError(
         outage(e)
-          ? 'Internet yoki server javob bermadi — birozdan keyin qayta urinib ko‘ring.'
+          ? L(
+              'Internet yoki server javob bermadi — birozdan keyin qayta urinib ko‘ring.',
+              'No answer from the internet or the server — try again a little later.',
+              'Интернет или сервер не ответил — попробуйте чуть позже.',
+              'help.no-answer-from-internet-2.error',
+            )
           : (e as Error).message,
       );
     }
@@ -234,7 +326,12 @@ function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
     } catch (err) {
       toast(
         outage(err)
-          ? 'Yuborilmadi: internet yoki server javob bermadi. Matn saqlanib turibdi — yana «Yuborish»ni bosing.'
+          ? L(
+              'Yuborilmadi: internet yoki server javob bermadi. Matn saqlanib turibdi — yana «Yuborish»ni bosing.',
+              'Not sent: no answer from the internet or the server. Your text is kept — press “Send” again.',
+              'Не отправлено: интернет или сервер не ответил. Текст сохранён — нажмите «Отправить» ещё раз.',
+              'help.not-sent-no-answer.message',
+            )
           : (err as Error).message,
       );
     } finally {
@@ -254,7 +351,12 @@ function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
     } catch (err) {
       toast(
         outage(err)
-          ? 'Bajarilmadi: internet yoki server javob bermadi. Qayta urinib ko‘ring.'
+          ? L(
+              'Bajarilmadi: internet yoki server javob bermadi. Qayta urinib ko‘ring.',
+              'Not done: no answer from the internet or the server. Try again.',
+              'Не выполнено: интернет или сервер не ответил. Повторите.',
+              'help.not-done-no-answer.message',
+            )
           : (err as Error).message,
       );
       if ((err as { code?: string }).code === 'STALE') void load();
@@ -266,17 +368,22 @@ function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
   return (
     <section className="ask-page ask-thread" aria-labelledby="ask-thread-h">
       <a className="ask-back" href="#savollar">
-        <ArrowLeft size={16} /> {staff ? 'Barcha savollar' : 'Savollarim'}
+        <ArrowLeft size={16} />{' '}
+        {staff
+          ? L('Barcha savollar', 'All questions', 'Все вопросы', 'help.all-questions.label')
+          : L('Savollarim', 'My questions', 'Мои вопросы', 'help.my-questions.label')}
       </a>
       {error && (
         <div className="ask-note is-error" role="alert">
           {error}{' '}
           <Button size="sm" variant="outline" onClick={() => void load()}>
-            Qayta urinish
+            {L('Qayta urinish', 'Try again', 'Повторить', 'help.try-again-2.button')}
           </Button>
         </div>
       )}
-      {!item && !error && <p className="muted">Yuklanmoqda…</p>}
+      {!item && !error && (
+        <p className="muted">{L('Yuklanmoqda…', 'Loading…', 'Загрузка…', 'help.loading-2.text')}</p>
+      )}
       {item && (
         <>
           <header className="ask-head">
@@ -304,17 +411,40 @@ function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
                 >
                   <BookOpen size={16} />{' '}
                   {staff && typeof item.slide === 'number'
-                    ? `${item.slide + 1}-slaydni ochish`
+                    ? L(
+                        '{slide}-slaydni ochish',
+                        'Open slide {slide}',
+                        'Открыть слайд {slide}',
+                        'help.open-slide.label',
+                        { slide: item.slide + 1 },
+                      )
                     : staff
-                      ? 'Darsni ochish'
-                      : 'Darsga qaytish'}
+                      ? L(
+                          'Darsni ochish',
+                          'Open the lesson',
+                          'Открыть урок',
+                          'help.open-lesson.label',
+                        )
+                      : L(
+                          'Darsga qaytish',
+                          'Back to the lesson',
+                          'Вернуться к уроку',
+                          'help.back-lesson.label',
+                        )}
                 </a>
               </Button>
             ) : item.about && (staff || item.kind === 'library') ? (
               <Button asChild variant="outline">
                 <a href={(item.kind === 'arena' ? '#arena/hisobot/' : '#library/') + item.about}>
                   {item.kind === 'arena' ? <Trophy size={16} /> : <BookOpen size={16} />}{' '}
-                  {item.kind === 'arena' ? 'Xona hisoboti' : 'Materialni ochish'}
+                  {item.kind === 'arena'
+                    ? L('Xona hisoboti', 'Room report', 'Отчёт комнаты', 'help.room-report.label')
+                    : L(
+                        'Materialni ochish',
+                        'Open the item',
+                        'Открыть материал',
+                        'help.open-item.label',
+                      )}
                 </a>
               </Button>
             ) : null}
@@ -323,7 +453,11 @@ function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
             {item.msgs.map((m, i) => (
               <li key={i} className={'is-' + m.by}>
                 <span className="ask-who">
-                  {m.by === 'staff' ? m.name || 'O‘qituvchi' : staff ? m.name : 'Siz'}
+                  {m.by === 'staff'
+                    ? m.name || L('O‘qituvchi', 'Teacher', 'Преподаватель', 'help.teacher.text')
+                    : staff
+                      ? m.name
+                      : L('Siz', 'You', 'Вы', 'help.you.text')}
                   <time dateTime={new Date(m.at).toISOString()}>{when(m.at)}</time>
                 </span>
                 <p>{m.text}</p>
@@ -334,23 +468,51 @@ function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
             <div className="ask-closed">
               <p className="muted">
                 {staff
-                  ? 'Murojaat yopilgan.'
-                  : 'Murojaat yopilgan. Yangi savolni dars ichidan bering.'}
+                  ? L(
+                      'Murojaat yopilgan.',
+                      'This request is closed.',
+                      'Обращение закрыто.',
+                      'help.this-request-closed.text',
+                    )
+                  : L(
+                      'Murojaat yopilgan. Yangi savolni dars ichidan bering.',
+                      'This request is closed. Ask a new question from the lesson.',
+                      'Обращение закрыто. Новый вопрос задайте из урока.',
+                      'help.this-request-closed-ask.text',
+                    )}
               </p>
               {staff && (
                 <Button
                   variant="outline"
                   disabled={busy}
-                  onClick={() => void run({ op: 'reopen' }, 'Murojaat qayta ochildi')}
+                  onClick={() =>
+                    void run(
+                      { op: 'reopen' },
+                      L(
+                        'Murojaat qayta ochildi',
+                        'Request reopened',
+                        'Обращение открыто снова',
+                        'help.request-reopened.text',
+                      ),
+                    )
+                  }
                 >
-                  <RotateCcw size={16} /> Qayta ochish
+                  <RotateCcw size={16} />{' '}
+                  {L('Qayta ochish', 'Reopen', 'Открыть снова', 'help.reopen.button')}
                 </Button>
               )}
             </div>
           ) : (
             <form className="ask-reply" onSubmit={(e) => void send(e)}>
               <label>
-                {staff ? 'Javobingiz' : 'Qo‘shimcha savol yoki izoh'}
+                {staff
+                  ? L('Javobingiz', 'Your answer', 'Ваш ответ', 'help.answer-2.label')
+                  : L(
+                      'Qo‘shimcha savol yoki izoh',
+                      'A follow-up question or note',
+                      'Дополнительный вопрос или комментарий',
+                      'help.follow-up-question-note.label',
+                    )}
                 <textarea
                   className="input"
                   rows={3}
@@ -366,10 +528,26 @@ function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
                   disabled={busy}
                   onClick={() => void run({ op: 'close' })}
                 >
-                  {item.kind ? 'Murojaatni yopish' : 'Savolni yopish'}
+                  {item.kind
+                    ? L(
+                        'Murojaatni yopish',
+                        'Close the request',
+                        'Закрыть обращение',
+                        'help.close-request.button',
+                      )
+                    : L(
+                        'Savolni yopish',
+                        'Close the question',
+                        'Закрыть вопрос',
+                        'help.close-question.button',
+                      )}
                 </Button>
                 <Button type="submit" disabled={busy || text.trim().length < 3}>
-                  {busy ? 'Yuborilmoqda…' : staff ? 'Javob berish' : 'Yuborish'}
+                  {busy
+                    ? L('Yuborilmoqda…', 'Sending…', 'Отправка…', 'help.sending.button')
+                    : staff
+                      ? L('Javob berish', 'Answer', 'Ответить', 'help.answer.button')
+                      : L('Yuborish', 'Send', 'Отправить', 'help.send.button')}
                 </Button>
               </div>
             </form>
@@ -500,7 +678,9 @@ function Desk({
 
 /** Menyu bandi: bo'lim ochiq bo'lsa — talabaga «Savollarim» (javoblar soni), xodimga «Savollar» (kutayotganlar). */
 export function QuestionsNavLink({ active }: { active: boolean }) {
-  const { data } = useApp();
+  const { data, lang } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { feed } = useLearnFeed();
   const ask = feed?.ask;
   if (!data?.user || !ask || !(ask.open || ask.replies)) return null;
@@ -509,11 +689,29 @@ export function QuestionsNavLink({ active }: { active: boolean }) {
   return (
     <a className={active ? 'active' : ''} href="#savollar">
       <MessageCircleQuestion size={19} />
-      {staff ? 'Savollar' : 'Savollarim'}
+      {staff
+        ? L('Savollar', 'Questions', 'Вопросы', 'help.questions.label')
+        : L('Savollarim', 'My questions', 'Мои вопросы', 'help.my-questions-2.label')}
       {n > 0 && (
         <span
           className="nav-badge"
-          aria-label={staff ? `${n} ta savol javob kutmoqda` : `${n} ta yangi javob`}
+          aria-label={
+            staff
+              ? L(
+                  '{count} ta savol javob kutmoqda',
+                  'Questions waiting: {count}',
+                  'Ждут ответа: {count}',
+                  'help.questions-waiting.aria',
+                  { count: n },
+                )
+              : L(
+                  '{count} ta yangi javob',
+                  'New answers: {count}',
+                  'Новых ответов: {count}',
+                  'help.new-answers.aria',
+                  { count: n },
+                )
+          }
         >
           {n}
         </span>

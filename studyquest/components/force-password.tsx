@@ -6,13 +6,15 @@ import { useApp } from './provider';
 import { Button } from './ui/button';
 import { tr } from '@/lib/points';
 import { keepLegacySession, reloadWithMessage } from '@/lib/legacy-session';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🔑 1111 bilan kirgan talaba (yoki paroli hali 1111) — majburiy «Parolni almashtiring» oynasi. Yopib bo'lmaydi:
    yangi parol qo'yadi yoki hisobdan chiqadi. Yangi paroldan keyin 1111 bilan kirib bo'lmaydi (server
    lib/server/shared-login.ts tekshiradi); administrator «1111 ga tiklash» qilsa — yana shu oyna chiqadi. */
 export function ForcePasswordChange() {
   const { data, request, toast, logout, lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [next, setNext] = useState(''),
     [confirm, setConfirm] = useState(''),
     [busy, setBusy] = useState(false),
@@ -41,6 +43,7 @@ export function ForcePasswordChange() {
           'Yangi parol kamida 8 belgidan iborat bo‘lsin.',
           'Use at least 8 characters.',
           'Не менее 8 символов.',
+          'cabinet.use-at-least-8.error',
         ),
       );
     if (next === '1111' || next.trim() === '1111')
@@ -49,6 +52,7 @@ export function ForcePasswordChange() {
           '1111 dan boshqa parol tanlang.',
           'Choose a password other than 1111.',
           'Выберите пароль, отличный от 1111.',
+          'cabinet.choose-password-other-than.error',
         ),
       );
     if (next !== confirm)
@@ -57,6 +61,7 @@ export function ForcePasswordChange() {
           'Yangi parollar mos kelmadi.',
           'The new passwords do not match.',
           'Новые пароли не совпадают.',
+          'cabinet.new-passwords-do-not-2.error',
         ),
       );
     setBusy(true);
@@ -78,6 +83,7 @@ export function ForcePasswordChange() {
             '🔑 Yangi parol saqlandi. Keyingi safar ism-familiyangiz va shu parol bilan kirasiz — 1111 endi ishlamaydi.',
             '🔑 New password saved. Next time log in with your name and this password — 1111 no longer works.',
             '🔑 Новый пароль сохранён. В следующий раз входите с именем и этим паролем — 1111 больше не работает.',
+            'cabinet.new-password-saved-next.text',
           ),
         );
       await logout();
@@ -87,6 +93,7 @@ export function ForcePasswordChange() {
           '🔑 Parol o‘zgartirildi. Endi ism-familiyangiz va yangi parolingiz bilan kiring — 1111 endi ishlamaydi.',
           '🔑 Password changed. Log in with your name and the new password — 1111 no longer works.',
           '🔑 Пароль изменён. Войдите с именем и новым паролем — 1111 больше не работает.',
+          'cabinet.password-changed-log-in.message',
         ),
       );
     } catch (err) {
@@ -111,16 +118,24 @@ export function ForcePasswordChange() {
         <span className="force-password-ic" aria-hidden="true">
           <KeyRound size={26} />
         </span>
-        <h2 id="fp-h">{L('Parolni almashtiring', 'Change your password', 'Смените пароль')}</h2>
+        <h2 id="fp-h">
+          {L(
+            'Parolni almashtiring',
+            'Change your password',
+            'Смените пароль',
+            'cabinet.change-password.title',
+          )}
+        </h2>
         <p>
           {L(
             'Siz boshlang‘ich 1111 paroli bilan kirdingiz. Davom etish uchun o‘zingizga yangi parol qo‘ying. Shundan keyin 1111 bilan kirib bo‘lmaydi.',
             'You logged in with the starting password 1111. Set your own password to continue. After that, 1111 will no longer work.',
             'Вы вошли с начальным паролем 1111. Чтобы продолжить, задайте свой пароль. После этого 1111 перестанет работать.',
+            'cabinet.logged-in-with-starting.text',
           )}
         </p>
         <label>
-          {L('Yangi parol', 'New password', 'Новый пароль')}
+          {L('Yangi parol', 'New password', 'Новый пароль', 'cabinet.new-password.label')}
           <input
             ref={first}
             className="input"
@@ -134,7 +149,12 @@ export function ForcePasswordChange() {
           />
         </label>
         <label>
-          {L('Yangi parolni takrorlang', 'Repeat the new password', 'Повторите новый пароль')}
+          {L(
+            'Yangi parolni takrorlang',
+            'Repeat the new password',
+            'Повторите новый пароль',
+            'cabinet.repeat-new-password-2.label',
+          )}
           <input
             className="input"
             type="password"
@@ -151,6 +171,7 @@ export function ForcePasswordChange() {
             'Kamida 8 belgi. Parolni eslab qoling yoki yozib qo‘ying. Ballaringiz va bajarilgan ishlaringiz saqlanadi.',
             'At least 8 characters. Remember it or write it down. Your points and completed work are kept.',
             'Не менее 8 символов. Запомните или запишите пароль. Баллы и выполненные работы сохранятся.',
+            'cabinet.at-least-8-characters.text',
           )}
         </p>
         {error && (
@@ -160,8 +181,13 @@ export function ForcePasswordChange() {
         )}
         <Button type="submit" disabled={busy}>
           {busy
-            ? L('Saqlanmoqda…', 'Saving…', 'Сохранение…')
-            : L('Yangi parolni saqlash', 'Save the new password', 'Сохранить пароль')}
+            ? L('Saqlanmoqda…', 'Saving…', 'Сохранение…', 'cabinet.saving.button')
+            : L(
+                'Yangi parolni saqlash',
+                'Save the new password',
+                'Сохранить пароль',
+                'cabinet.save-new-password.button',
+              )}
         </Button>
         <button
           type="button"
@@ -169,7 +195,7 @@ export function ForcePasswordChange() {
           disabled={busy}
           onClick={() => void logout().then(() => (location.hash = 'login'))}
         >
-          {L('Hisobdan chiqish', 'Log out', 'Выйти')}
+          {L('Hisobdan chiqish', 'Log out', 'Выйти', 'cabinet.log-out-2.button')}
         </button>
       </form>
     </div>,

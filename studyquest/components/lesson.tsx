@@ -45,6 +45,7 @@ import { LoadFailure } from './load-failure';
 /** 8-mavzu: 25 ball — o'qituvchi baholagan logotip topshirig'i (yakunlangan; ball talabaning yozuvida). */
 const LOGO_TOPIC = 'm8';
 import { CourseGate, PaidCourseGate, useCourseLocked, usePaidLocked } from './course-gate';
+import type { Vars } from '@/lib/cms/runtime';
 /** Taqdimotning PDF nusxasi: to'liq havola yoki asl fayllar (public/legacy/fayllar). */
 const pdfHref = (pdf: string) => (pdf.startsWith('https://') ? pdf : '/legacy/' + pdf);
 /** at — havoladagi slayd raqami (1 dan): «Darsga qaytish» savol berilgan sahifani ochadi. */
@@ -59,7 +60,8 @@ export function LessonView({ id, at }: { id: string; at?: number }) {
 /** 📋 Tayyorlanayotgan dars yoki imtihon: o'quv dasturidagi reja (soatlar, mazmun, amaliy mashq, natija dalili). */
 function LessonPlanView({ lesson }: { lesson: LessonType }) {
   const { data, lang } = useApp(),
-    L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru),
+    L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+      tr(lang, uz, en, ru, key, vars),
     course = data!.courses.find((c) => c.id === lesson.courseId),
     total = data!.lessons.filter((l) => l.courseId === lesson.courseId).length,
     plan = lesson.plan;
@@ -69,7 +71,12 @@ function LessonPlanView({ lesson }: { lesson: LessonType }) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={L('Kursga qaytish', 'Back to course', 'Назад к курсу')}
+          aria-label={L(
+            'Kursga qaytish',
+            'Back to course',
+            'Назад к курсу',
+            'lesson.back-course.aria',
+          )}
           onClick={() => navigate('course/' + lesson.courseId)}
         >
           <ArrowLeft size={18} />
@@ -84,9 +91,11 @@ function LessonPlanView({ lesson }: { lesson: LessonType }) {
       <div className="lesson-plan-body panel">
         <span className={'draft-chip' + (lesson.exam ? ' is-exam' : '')}>
           {lesson.exam
-            ? '🎓 ' + L('Yakuniy imtihon', 'Final exam', 'Итоговый экзамен') + ' · '
+            ? '🎓 ' +
+              L('Yakuniy imtihon', 'Final exam', 'Итоговый экзамен', 'lesson.final-exam.text') +
+              ' · '
             : '⏳ '}
-          {L('Tayyorlanmoqda', 'In preparation', 'Готовится')}
+          {L('Tayyorlanmoqda', 'In preparation', 'Готовится', 'lesson.in-preparation.text')}
         </span>
         <h1>
           {lesson.order + 1}. {lesson.title}
@@ -98,22 +107,41 @@ function LessonPlanView({ lesson }: { lesson: LessonType }) {
         {plan && (
           <div className="lesson-plan-grid">
             <article>
-              <h2>📚 {L('Mazmuni', 'Content', 'Содержание')}</h2>
+              <h2>📚 {L('Mazmuni', 'Content', 'Содержание', 'lesson.content.title')}</h2>
               <p>{plan.about}</p>
             </article>
             <article>
               <h2>
                 {lesson.exam
-                  ? '📝 ' + L('Shartlar va baholash', 'Rules and grading', 'Условия и оценка')
-                  : '🛠 ' + L('Amaliy mashq', 'Practical exercise', 'Практическое задание')}
+                  ? '📝 ' +
+                    L(
+                      'Shartlar va baholash',
+                      'Rules and grading',
+                      'Условия и оценка',
+                      'lesson.rules-grading.title',
+                    )
+                  : '🛠 ' +
+                    L(
+                      'Amaliy mashq',
+                      'Practical exercise',
+                      'Практическое задание',
+                      'lesson.practical-exercise.title',
+                    )}
               </h2>
               <p>{plan.task}</p>
             </article>
             <article>
               <h2>
                 {lesson.exam
-                  ? '🎯 ' + L('O‘tish sharti', 'Pass mark', 'Проходной балл')
-                  : '✅ ' + L('Natija dalili', 'Evidence of result', 'Подтверждение результата')}
+                  ? '🎯 ' +
+                    L('O‘tish sharti', 'Pass mark', 'Проходной балл', 'lesson.pass-mark.title')
+                  : '✅ ' +
+                    L(
+                      'Natija dalili',
+                      'Evidence of result',
+                      'Подтверждение результата',
+                      'lesson.evidence-result.title',
+                    )}
               </h2>
               <p>{plan.result}</p>
             </article>
@@ -124,6 +152,7 @@ function LessonPlanView({ lesson }: { lesson: LessonType }) {
             'Bu mashg‘ulot hali tayyorlanmoqda: taqdimot, test va animatsion video tayyor bo‘lgach shu yerda ochiladi.',
             'This session is still being prepared: the slides, test and animated video will open here when ready.',
             'Занятие ещё готовится: презентация, тест и анимационное видео появятся здесь, когда будут готовы.',
+            'lesson.this-session-still-being.text',
           )}
         </p>
       </div>
@@ -242,6 +271,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
                   'Darsga ruxsat talab qilinadi.',
                   'Lesson access is required.',
                   'Требуется доступ к уроку.',
+                  'lesson.lesson-access-required.error',
                 ),
               );
             }
@@ -304,11 +334,13 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
     try {
       await call('completeLesson', { lessonId: id });
       toast(
-        lang === 'uz'
-          ? '✅ Dars yakunlandi'
-          : lang === 'ru'
-            ? '✅ Урок завершён'
-            : '✅ Lesson completed',
+        tr(
+          lang,
+          '✅ Dars yakunlandi',
+          '✅ Lesson completed',
+          '✅ Урок завершён',
+          'lesson.lesson-completed.message',
+        ),
       );
     } catch (e) {
       toast((e as Error).message);
@@ -334,8 +366,16 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
   if (!meta)
     return (
       <div className="empty-state">
-        {lang === 'uz' ? 'Dars topilmadi' : lang === 'ru' ? 'Урок не найден' : 'Lesson not found'}
-        <Button onClick={() => navigate('courses')}>{t(lang, 'courses')}</Button>
+        {tr(
+          lang,
+          'Dars topilmadi',
+          'Lesson not found',
+          'Урок не найден',
+          'lesson.lesson-not-found.empty',
+        )}
+        <Button onClick={() => navigate('courses')}>
+          {t(lang, 'courses', 'lesson.courses.button')}
+        </Button>
       </div>
     );
   // Ruxsat bo‘lmasa dars o‘rnida so‘rov oynasini ko‘rsatish.
@@ -346,7 +386,13 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={tr(lang, 'Kursga qaytish', 'Back to course', 'Назад к курсу')}
+            aria-label={tr(
+              lang,
+              'Kursga qaytish',
+              'Back to course',
+              'Назад к курсу',
+              'lesson.back-course-2.aria',
+            )}
             onClick={() => navigate('course/' + meta.courseId)}
           >
             <ArrowLeft size={18} />
@@ -386,7 +432,13 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={tr(lang, 'Kursga qaytish', 'Back to course', 'Назад к курсу')}
+          aria-label={tr(
+            lang,
+            'Kursga qaytish',
+            'Back to course',
+            'Назад к курсу',
+            'lesson.back-course-3.aria',
+          )}
           onClick={() => navigate('course/' + meta.courseId)}
         >
           <ArrowLeft size={18} />
@@ -399,7 +451,13 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
         />
         <select
           className="reader-language"
-          aria-label={tr(lang, 'Dars tili', 'Lesson language', 'Язык урока')}
+          aria-label={tr(
+            lang,
+            'Dars tili',
+            'Lesson language',
+            'Язык урока',
+            'lesson.lesson-language.aria',
+          )}
           value={contentLanguage}
           onChange={(e) => setContentLanguage(e.target.value as 'uz' | 'en')}
         >
@@ -436,6 +494,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
               'Taqdimotni PDF qilib yuklab olish',
               'Download the presentation as PDF',
               'Скачать презентацию в PDF',
+              'lesson.download-presentation-as-pdf.aria',
             )}
           >
             <a href={pdfHref(lesson.legacyPdf)} download>
@@ -448,21 +507,21 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
           <Button
             variant={fit ? 'secondary' : 'ghost'}
             size="icon"
-            aria-label={
-              lang === 'uz'
-                ? 'Slaydni ekranga sig‘dirish'
-                : lang === 'ru'
-                  ? 'Вместить слайд'
-                  : 'Fit slide'
-            }
+            aria-label={tr(
+              lang,
+              'Slaydni ekranga sig‘dirish',
+              'Fit slide',
+              'Вместить слайд',
+              'lesson.fit-slide.aria',
+            )}
             aria-pressed={fit}
-            title={
-              lang === 'uz'
-                ? 'Slaydni ekranga sig‘dirish'
-                : lang === 'ru'
-                  ? 'Вместить слайд'
-                  : 'Fit slide'
-            }
+            title={tr(
+              lang,
+              'Slaydni ekranga sig‘dirish',
+              'Fit slide',
+              'Вместить слайд',
+              'lesson.fit-slide-2.aria',
+            )}
             onClick={() => setFit(!fit)}
           >
             <ZoomOut size={18} />
@@ -478,12 +537,14 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
             'Chalg‘ituvchilarni yashirish',
             'Hide distractions',
             'Скрыть отвлекающее',
+            'lesson.hide-distractions.aria',
           )}
           title={tr(
             lang,
             'Chalg‘ituvchilarni yashirish',
             'Hide distractions',
             'Скрыть отвлекающее',
+            'lesson.hide-distractions-2.aria',
           )}
           onClick={toggleZen}
         >
@@ -492,9 +553,9 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={tr(lang, 'Tungi rejim', 'Dark mode', 'Тёмная тема')}
+          aria-label={tr(lang, 'Tungi rejim', 'Dark mode', 'Тёмная тема', 'lesson.dark-mode.aria')}
           aria-pressed={dark}
-          title={tr(lang, 'Tungi rejim', 'Dark mode', 'Тёмная тема')}
+          title={tr(lang, 'Tungi rejim', 'Dark mode', 'Тёмная тема', 'lesson.dark-mode-2.aria')}
           onClick={() => setDark(!dark)}
         >
           {dark ? <Sun size={18} /> : <Moon size={18} />}
@@ -502,10 +563,20 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={
-            lang === 'uz' ? 'To‘liq ekran' : lang === 'ru' ? 'Во весь экран' : 'Fullscreen'
-          }
-          title={lang === 'uz' ? 'To‘liq ekran' : lang === 'ru' ? 'Во весь экран' : 'Fullscreen'}
+          aria-label={tr(
+            lang,
+            'To‘liq ekran',
+            'Fullscreen',
+            'Во весь экран',
+            'lesson.fullscreen.aria',
+          )}
+          title={tr(
+            lang,
+            'To‘liq ekran',
+            'Fullscreen',
+            'Во весь экран',
+            'lesson.fullscreen-2.aria',
+          )}
           onClick={() => {
             const action = document.fullscreenElement
               ? document.exitFullscreen()
@@ -517,6 +588,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
                   'To‘liq ekran mavjud emas',
                   'Fullscreen unavailable',
                   'Полный экран недоступен',
+                  'lesson.fullscreen-unavailable.message',
                 ),
               ),
             );
@@ -529,8 +601,8 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
           className="reader-results-button"
           aria-label={
             extraCourse
-              ? tr(lang, 'Dars haqida', 'About lesson', 'Об уроке')
-              : tr(lang, 'Mening ballim', 'My points', 'Мои баллы')
+              ? tr(lang, 'Dars haqida', 'About lesson', 'Об уроке', 'lesson.about-lesson.aria')
+              : tr(lang, 'Mening ballim', 'My points', 'Мои баллы', 'lesson.my-points.aria')
           }
           aria-expanded={details}
           onClick={() => setDetails(!details)}
@@ -538,8 +610,8 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
           <ChartNoAxesColumn size={17} />
           <span>
             {extraCourse
-              ? tr(lang, 'Dars haqida', 'About lesson', 'Об уроке')
-              : tr(lang, 'Ballim', 'Points', 'Баллы')}
+              ? tr(lang, 'Dars haqida', 'About lesson', 'Об уроке', 'lesson.about-lesson.button')
+              : tr(lang, 'Ballim', 'Points', 'Баллы', 'lesson.points.button')}
           </span>
         </Button>
       </header>
@@ -550,7 +622,9 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
             lang,
             '',
             '',
-            'Язык интерфейса: RU. Текст урока доступен: ' + (extraCourse ? 'UZ' : 'UZ / EN') + '.',
+            'Язык интерфейса: RU. Текст урока доступен: {langs}.',
+            'lesson.language-note.text',
+            { langs: extraCourse ? 'UZ' : 'UZ / EN' },
           )}
         </p>
       )}
@@ -578,7 +652,13 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
       ) : !detail ? (
         <div
           className="skeleton reader-loading"
-          aria-label={tr(lang, 'Dars yuklanmoqda', 'Loading lesson', 'Загрузка урока')}
+          aria-label={tr(
+            lang,
+            'Dars yuklanmoqda',
+            'Loading lesson',
+            'Загрузка урока',
+            'lesson.loading-lesson.aria',
+          )}
         />
       ) : (
         <div
@@ -643,7 +723,9 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
         <aside className="reader-details panel">
           {extraCourse ? (
             <>
-              <h2>{tr(lang, 'Dars haqida', 'About lesson', 'Об уроке')}</h2>
+              <h2>
+                {tr(lang, 'Dars haqida', 'About lesson', 'Об уроке', 'lesson.about-lesson.title')}
+              </h2>
               <p>{meta.plan?.hours}</p>
               <p>{meta.plan?.about}</p>
               <p>{meta.plan?.task}</p>
@@ -653,11 +735,11 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
             <>
               <div className="reader-details-head">
                 <h2>
-                  🎯 {tr(lang, 'Mening ballim', 'My points', 'Мои баллы')}
+                  🎯 {tr(lang, 'Mening ballim', 'My points', 'Мои баллы', 'lesson.my-points.title')}
                   <small>
                     {(Number(id.slice(1)) || meta.order + 1) +
                       '-' +
-                      tr(lang, 'mavzu', 'topic', 'тема')}
+                      tr(lang, 'mavzu', 'topic', 'тема', 'lesson.topic-2.text')}
                   </small>
                 </h2>
                 <AccessChip access={access} lang={lang} />
@@ -666,8 +748,14 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
                 <p className={'sidebar-due' + (dueText(access.due, lang).urgent ? ' urgent' : '')}>
                   <Clock size={15} />
                   <span>
-                    {tr(lang, 'Ball beriladi', 'Points until', 'Баллы до')}:{' '}
-                    <b>{dueText(access.due, lang).date}</b>
+                    {tr(
+                      lang,
+                      'Ball beriladi',
+                      'Points until',
+                      'Баллы до',
+                      'lesson.points-until.text',
+                    )}
+                    : <b>{dueText(access.due, lang).date}</b>
                     <em>{dueText(access.due, lang).left}</em>
                   </span>
                 </p>
@@ -679,6 +767,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
                     'Bu mavzu o‘qish rejimida: o‘qishingiz mumkin, lekin yangi ball qo‘shilmaydi.',
                     'This topic is in reading mode: you can read it, but no new points are added.',
                     'Тема в режиме чтения: читать можно, новые баллы не начисляются.',
+                    'lesson.this-topic-in-reading.text',
                   )}
                 </p>
               )}
@@ -695,12 +784,14 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
                         'Bu mavzu 100 ball: 30 — barcha slaydlarni ochish, 20 — 1 soat o‘qish, 25 — yakuniy test, 25 — 🎨 logotip topshirig‘i (o‘qituvchi baholaydi).',
                         'This topic is worth 100: 30 for every slide, 20 for one hour of reading, 25 for the final test, 25 for the 🎨 logo assignment (graded by the teacher).',
                         'Тема — 100 баллов: 30 за слайды, 20 за час чтения, 25 за тест, 25 за 🎨 логотип (оценивает преподаватель).',
+                        'lesson.this-topic-worth-100.text',
                       )
                     : tr(
                         lang,
                         'Har mavzu 100 ball: 30 — barcha slaydlarni ochish, 20 — 1 soat o‘qish, 50 — yakuniy test.',
                         'Each topic is worth 100: 30 for opening every slide, 20 for one hour of reading, 50 for the final test.',
                         'Каждая тема — 100 баллов: 30 за все слайды, 20 за час чтения, 50 за итоговый тест.',
+                        'lesson.each-topic-worth-100.text',
                       )}
                 </p>
               )}
@@ -708,8 +799,8 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
                 <Button disabled={busy || progress?.completed} onClick={complete}>
                   <Check size={16} />
                   {progress?.completed
-                    ? tr(lang, 'Yakunlangan', 'Completed', 'Завершено')
-                    : t(lang, 'complete')}
+                    ? tr(lang, 'Yakunlangan', 'Completed', 'Завершено', 'lesson.completed.button')
+                    : t(lang, 'complete', 'lesson.complete-lesson.button')}
                 </Button>
               )}
             </>
@@ -848,6 +939,7 @@ export function QuizView({ id }: { id: string }) {
             '✅ Javoblaringiz avval qabul qilingan. Natija — urinishlar tarixida.',
             '✅ Your answers were already accepted. See the attempt history.',
             '✅ Ваши ответы уже приняты. Результат — в истории попыток.',
+            'lesson.answers-were-already-accepted.message',
           ),
         );
         void refresh();
@@ -874,7 +966,13 @@ export function QuizView({ id }: { id: string }) {
   if (!q)
     return (
       <div className="empty-state">
-        {lang === 'uz' ? 'Test topilmadi' : lang === 'ru' ? 'Тест не найден' : 'Quiz not found'}
+        {tr(
+          lang,
+          'Test topilmadi',
+          'Quiz not found',
+          'Тест не найден',
+          'lesson.quiz-not-found.empty',
+        )}
       </div>
     );
   return (
@@ -882,7 +980,13 @@ export function QuizView({ id }: { id: string }) {
       <div className="page-heading">
         <div>
           <span className="eyebrow">
-            {tr(lang, 'BILIMNI TEKSHIRISH', 'KNOWLEDGE CHECK', 'ПРОВЕРКА ЗНАНИЙ')}
+            {tr(
+              lang,
+              'BILIMNI TEKSHIRISH',
+              'KNOWLEDGE CHECK',
+              'ПРОВЕРКА ЗНАНИЙ',
+              'lesson.knowledge-check.text',
+            )}
           </span>
           <h1>{q.title}</h1>
         </div>
@@ -909,29 +1013,37 @@ export function QuizView({ id }: { id: string }) {
             </div>
           ))}
           <Button onClick={start} disabled={busy}>
-            {lang === 'uz' ? 'Qayta urinish' : lang === 'en' ? 'Try again' : 'Ещё раз'}
+            {tr(lang, 'Qayta urinish', 'Try again', 'Ещё раз', 'lesson.try-again-2.button')}
           </Button>
         </div>
       ) : !attempt ? (
         <div className="quiz-start panel">
           {lost && <LostAnswers lang={lang} />}
           <BookOpen size={46} />
-          <h2>{t(lang, 'quiz')}</h2>
+          <h2>{t(lang, 'quiz', 'lesson.check-knowledge.title')}</h2>
           <p>
             {q.timeLimit / 60} min ·{' '}
-            {lang === 'uz' ? 'O‘tish bali' : lang === 'en' ? 'Passing score' : 'Проходной балл'}:{' '}
-            {q.passingScore}% · {q.attempts}{' '}
-            {lang === 'uz' ? 'urinish' : lang === 'ru' ? 'попыток' : 'attempts'}
+            {tr(
+              lang,
+              'O‘tish bali',
+              'Passing score',
+              'Проходной балл',
+              'lesson.passing-score.text',
+            )}
+            : {q.passingScore}% · {q.attempts}{' '}
+            {tr(lang, 'urinish', 'attempts', 'попыток', 'lesson.attempts.text')}
           </p>
           <p className="muted">
-            {lang === 'uz'
-              ? 'Javoblar serverda tekshiriladi.'
-              : lang === 'en'
-                ? 'Answers are graded on the server.'
-                : 'Ответы проверяются сервером.'}
+            {tr(
+              lang,
+              'Javoblar serverda tekshiriladi.',
+              'Answers are graded on the server.',
+              'Ответы проверяются сервером.',
+              'lesson.answers-graded-on-server.text',
+            )}
           </p>
           <Button onClick={start} disabled={busy}>
-            {t(lang, 'begin')}
+            {t(lang, 'begin', 'lesson.start-learning.button')}
             <Play size={16} />
           </Button>
         </div>
@@ -969,16 +1081,8 @@ export function QuizView({ id }: { id: string }) {
                         onChange={() => setAnswers({ ...answers, [x.id]: v })}
                       />
                       {v
-                        ? lang === 'uz'
-                          ? 'To‘g‘ri'
-                          : lang === 'ru'
-                            ? 'Верно'
-                            : 'True'
-                        : lang === 'uz'
-                          ? 'Noto‘g‘ri'
-                          : lang === 'ru'
-                            ? 'Неверно'
-                            : 'False'}
+                        ? tr(lang, 'To‘g‘ri', 'True', 'Верно', 'lesson.true.label')
+                        : tr(lang, 'Noto‘g‘ri', 'False', 'Неверно', 'lesson.false.label')}
                     </label>
                   ))}
                 {x.type === 'short' && (
@@ -1019,12 +1123,20 @@ export function QuizView({ id }: { id: string }) {
           <SaveStatus lang={lang} stored={stored} unsent={unsent} />
           <Button disabled={busy} onClick={submit}>
             {unsent
-              ? tr(lang, 'Qayta yuborish', 'Send again', 'Отправить снова')
-              : lang === 'uz'
-                ? 'Javoblarni topshirish'
-                : lang === 'en'
-                  ? 'Submit answers'
-                  : 'Отправить ответы'}
+              ? tr(
+                  lang,
+                  'Qayta yuborish',
+                  'Send again',
+                  'Отправить снова',
+                  'lesson.send-again.button',
+                )
+              : tr(
+                  lang,
+                  'Javoblarni topshirish',
+                  'Submit answers',
+                  'Отправить ответы',
+                  'lesson.submit-answers.button',
+                )}
             <Check size={17} />
           </Button>
         </>
@@ -1032,11 +1144,13 @@ export function QuizView({ id }: { id: string }) {
       {!!data?.attempts?.filter((a) => a.quizId === id && a.submittedAt).length && (
         <section className="panel attempt-history">
           <h3>
-            {lang === 'uz'
-              ? 'Urinishlar tarixi'
-              : lang === 'en'
-                ? 'Attempt history'
-                : 'История попыток'}
+            {tr(
+              lang,
+              'Urinishlar tarixi',
+              'Attempt history',
+              'История попыток',
+              'lesson.attempt-history.title',
+            )}
           </h3>
           {data.attempts
             .filter((a) => a.quizId === id && a.submittedAt)
@@ -1067,7 +1181,8 @@ function ReaderPoints({
   lang: Lang;
   openTask: () => void;
 }) {
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   if (mode === 'read' || mode === 'locked')
     return (
       <p className="reader-points is-read" role="note">
@@ -1076,27 +1191,38 @@ function ReaderPoints({
           'O‘qish rejimi — bu mavzuda endi ball berilmaydi.',
           'Reading mode — this topic no longer gives points.',
           'Режим чтения — баллы по этой теме больше не начисляются.',
+          'lesson.reading-mode-this-topic.text',
         )}
       </p>
     );
-  const ball = L('ball', 'pts', 'б.');
+  const ball = L('ball', 'pts', 'б.', 'lesson.pts.text');
   const testName =
     sp.testKind === 'crossword'
-      ? L('Krossvord', 'Crossword', 'Кроссворд')
+      ? L('Krossvord', 'Crossword', 'Кроссворд', 'lesson.crossword.text')
       : sp.testKind === 'tasks'
-        ? L('Masalalar', 'Problems', 'Задачи')
-        : L('Test', 'Test', 'Тест');
+        ? L('Masalalar', 'Problems', 'Задачи', 'lesson.problems.text')
+        : L('Test', 'Test', 'Тест', 'lesson.test.text');
   const unit =
     sp.testKind === 'crossword'
-      ? L('har topilgan so‘z', 'each word found', 'каждое слово')
+      ? L('har topilgan so‘z', 'each word found', 'каждое слово', 'lesson.each-word-found.text')
       : sp.testKind === 'tasks'
-        ? L('har yechilgan masala', 'each problem solved', 'каждая задача')
-        : L('har to‘g‘ri javob', 'each correct answer', 'каждый верный ответ');
+        ? L(
+            'har yechilgan masala',
+            'each problem solved',
+            'каждая задача',
+            'lesson.each-problem-solved.text',
+          )
+        : L(
+            'har to‘g‘ri javob',
+            'each correct answer',
+            'каждый верный ответ',
+            'lesson.each-correct-answer.text',
+          );
   return (
     <div
       className={'reader-points is-' + sp.kind}
       role="note"
-      aria-label={L('Ballar', 'Points', 'Баллы')}
+      aria-label={L('Ballar', 'Points', 'Баллы', 'lesson.points.aria')}
     >
       {sp.kind === 'test' ? (
         <b className="rp-main">
@@ -1104,26 +1230,41 @@ function ReaderPoints({
         </b>
       ) : sp.kind === 'task' ? (
         <b className="rp-main">
-          🎨 {L('Logotip topshirig‘i', 'Logo assignment', 'Задание «Логотип»')}: {sp.task} {ball} ·{' '}
-          {L('o‘qituvchi baholaydi', 'graded by the teacher', 'оценивает преподаватель')}
+          🎨{' '}
+          {L(
+            'Logotip topshirig‘i',
+            'Logo assignment',
+            'Задание «Логотип»',
+            'lesson.logo-assignment.text',
+          )}
+          : {sp.task} {ball} ·{' '}
+          {L(
+            'o‘qituvchi baholaydi',
+            'graded by the teacher',
+            'оценивает преподаватель',
+            'lesson.graded-by-teacher.text',
+          )}
           <button type="button" onClick={openTask}>
-            {L('Ochish →', 'Open →', 'Открыть →')}
+            {L('Ochish →', 'Open →', 'Открыть →', 'lesson.open.button')}
           </button>
         </b>
       ) : (
         <b className="rp-main">
-          📑 {L('Bu slayd', 'This slide', 'Этот слайд')}: +{num2(sp.slide)} {ball}
+          📑 {L('Bu slayd', 'This slide', 'Этот слайд', 'lesson.this-slide.text')}: +
+          {num2(sp.slide)} {ball}
         </b>
       )}
       <span className="rp-all">
-        <span>📑 {L('slaydlar', 'slides', 'слайды')} 30</span>
-        <span>⏱ {L('1 soat o‘qish', '1 hour reading', '1 час чтения')} 20</span>
+        <span>📑 {L('slaydlar', 'slides', 'слайды', 'lesson.slides.text')} 30</span>
+        <span>
+          ⏱ {L('1 soat o‘qish', '1 hour reading', '1 час чтения', 'lesson.1-hour-reading.text')} 20
+        </span>
         <span>
           🧪 {testName.toLowerCase()} {sp.test}
         </span>
         {sp.task > 0 && (
           <span>
-            🎨 {L('logotip', 'logo', 'логотип')} {sp.task}
+            🎨 {L('logotip', 'logo', 'логотип', 'lesson.logo.text')} {sp.task}
           </span>
         )}
         <span>= 100</span>

@@ -2,6 +2,7 @@ node_modules/
 .next/
 public/legacy/
 lib/catalog.generated.json
+lib/cms/texts.generated.json
 .studyquest-demo/
 tests/artifacts/
 test-results/

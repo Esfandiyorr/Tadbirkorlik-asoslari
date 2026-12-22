@@ -37,9 +37,11 @@ function SetList() {
     if (
       !confirm(
         L(
-          '«' + s.title + '» o‘chirilsinmi?',
-          'Delete “' + s.title + '”?',
-          'Удалить «' + s.title + '»?',
+          '«{title}» o‘chirilsinmi?',
+          'Delete “{title}”?',
+          'Удалить «{title}»?',
+          'arena.delete.message',
+          { title: s.title },
         ),
       )
     )
@@ -58,12 +60,15 @@ function SetList() {
           <ArrowLeft size={18} /> Arena
         </Button>
         <div className="ar-room-title">
-          <h1>{L('Savollar to‘plami', 'Question bank', 'Банк вопросов')}</h1>
+          <h1>
+            {L('Savollar to‘plami', 'Question bank', 'Банк вопросов', 'arena.question-bank.title')}
+          </h1>
           <small>
             {L(
               'O‘z savollaringiz — faqat sizga ko‘rinadi. Xona ochishda «Savollar to‘plamim» manbasini tanlang.',
               'Your own questions — visible only to you. Pick “My question sets” when opening a room.',
               'Ваши вопросы — видны только вам. Выберите «Мои наборы» при открытии комнаты.',
+              'arena.own-questions-visible-only.text',
             )}
           </small>
         </div>
@@ -71,7 +76,8 @@ function SetList() {
           onClick={() => navigate('arena/toplam/yangi')}
           disabled={!!sets && sets.length >= 20}
         >
-          <Plus size={16} /> {L('Yangi to‘plam', 'New set', 'Новый набор')}
+          <Plus size={16} />{' '}
+          {L('Yangi to‘plam', 'New set', 'Новый набор', 'arena.new-set-2.button')}
         </Button>
       </header>
       {err && (
@@ -87,17 +93,17 @@ function SetList() {
               <span className="ar-room-main">
                 <b>{s.title}</b>
                 <small>
-                  {s.n} {L('ta savol', 'questions', 'вопросов')}
+                  {s.n} {L('ta savol', 'questions', 'вопросов', 'arena.questions.text')}
                 </small>
               </span>
               <Button variant="outline" size="sm" onClick={() => navigate('arena/toplam/' + s.id)}>
-                <Pencil size={14} /> {L('Tahrirlash', 'Edit', 'Изменить')}
+                <Pencil size={14} /> {L('Tahrirlash', 'Edit', 'Изменить', 'arena.edit.button')}
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => drop(s)}
-                aria-label={L('O‘chirish', 'Delete', 'Удалить')}
+                aria-label={L('O‘chirish', 'Delete', 'Удалить', 'arena.delete.aria')}
               >
                 <Trash2 size={14} />
               </Button>
@@ -105,7 +111,12 @@ function SetList() {
           ))}
           {!sets.length && (
             <li className="ar-empty">
-              {L('Hali to‘plam yo‘q.', 'No sets yet.', 'Наборов пока нет.')}
+              {L(
+                'Hali to‘plam yo‘q.',
+                'No sets yet.',
+                'Наборов пока нет.',
+                'arena.no-sets-yet.empty',
+              )}
             </li>
           )}
         </ul>
@@ -153,7 +164,7 @@ function SetEditor({ id }: { id: string }) {
     setErr('');
     try {
       await post({ op: 'saveSet', ...(id ? { id } : {}), title: title.trim(), qs: clean });
-      toast(L('Saqlandi', 'Saved', 'Сохранено'));
+      toast(L('Saqlandi', 'Saved', 'Сохранено', 'arena.saved.message'));
       navigate('arena/toplam');
     } catch (e) {
       setErr((e as Error).message);
@@ -166,28 +177,35 @@ function SetEditor({ id }: { id: string }) {
     <div className="ar-bank">
       <header className="ar-room-head">
         <Button variant="ghost" onClick={() => navigate('arena/toplam')}>
-          <ArrowLeft size={18} /> {L('To‘plamlar', 'Sets', 'Наборы')}
+          <ArrowLeft size={18} /> {L('To‘plamlar', 'Sets', 'Наборы', 'arena.sets.button')}
         </Button>
         <div className="ar-room-title">
           <h1>
             {id
-              ? L('To‘plamni tahrirlash', 'Edit set', 'Изменить набор')
-              : L('Yangi to‘plam', 'New set', 'Новый набор')}
+              ? L('To‘plamni tahrirlash', 'Edit set', 'Изменить набор', 'arena.edit-set.title')
+              : L('Yangi to‘plam', 'New set', 'Новый набор', 'arena.new-set.title')}
           </h1>
           <small>
             {clean.length}/{qs.length}{' '}
-            {L('ta savol to‘liq', 'questions complete', 'вопросов заполнено')} ·{' '}
+            {L(
+              'ta savol to‘liq',
+              'questions complete',
+              'вопросов заполнено',
+              'arena.questions-complete.text',
+            )}{' '}
+            ·{' '}
             {L(
               'to‘g‘ri javobni doira bilan belgilang',
               'mark the right answer',
               'отметьте верный ответ',
+              'arena.mark-right-answer.text',
             )}
           </small>
         </div>
       </header>
       <div className="ar-form panel">
         <label className="ar-field">
-          <span>{L('To‘plam nomi', 'Set title', 'Название набора')}</span>
+          <span>{L('To‘plam nomi', 'Set title', 'Название набора', 'arena.set-title.label')}</span>
           <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
         </label>
         {!id && local.length > 0 && (
@@ -198,6 +216,7 @@ function SetEditor({ id }: { id: string }) {
                 'Mening testlarimdan olish',
                 'Import from My quizzes',
                 'Импорт из Моих тестов',
+                'arena.import-from-my-quizzes.aria',
               )}
               value=""
               onChange={(e) => {
@@ -214,6 +233,7 @@ function SetEditor({ id }: { id: string }) {
                   '«Mening testlarim»dan olish…',
                   'Import from “My quizzes”…',
                   'Импорт из «Моих тестов»…',
+                  'arena.import-from-my-quizzes.label',
                 )}
               </option>
               {local.map((x) => (
@@ -233,14 +253,28 @@ function SetEditor({ id }: { id: string }) {
                   rows={2}
                   maxLength={300}
                   value={q.q}
-                  aria-label={L('Savol matni', 'Question text', 'Текст вопроса') + ' ' + (i + 1)}
-                  placeholder={L('Savol matni', 'Question text', 'Текст вопроса')}
+                  aria-label={
+                    L('Savol matni', 'Question text', 'Текст вопроса', 'arena.question-text.aria') +
+                    ' ' +
+                    (i + 1)
+                  }
+                  placeholder={L(
+                    'Savol matni',
+                    'Question text',
+                    'Текст вопроса',
+                    'arena.question-text.placeholder',
+                  )}
                   onChange={(e) => upd(i, (x) => ({ ...x, q: e.target.value }))}
                 />
                 <Button
                   variant="ghost"
                   size="sm"
-                  aria-label={L('Savolni o‘chirish', 'Remove question', 'Удалить вопрос')}
+                  aria-label={L(
+                    'Savolni o‘chirish',
+                    'Remove question',
+                    'Удалить вопрос',
+                    'arena.remove-question.aria',
+                  )}
                   onClick={() => setQs((xs) => xs.filter((_, k) => k !== i))}
                 >
                   <Trash2 size={14} />
@@ -255,14 +289,25 @@ function SetEditor({ id }: { id: string }) {
                       checked={q.c === k}
                       onChange={() => upd(i, (x) => ({ ...x, c: k }))}
                       aria-label={
-                        L('To‘g‘ri javob', 'Right answer', 'Верный ответ') + ' ' + 'ABCD'[k]
+                        L(
+                          'To‘g‘ri javob',
+                          'Right answer',
+                          'Верный ответ',
+                          'arena.right-answer.aria',
+                        ) +
+                        ' ' +
+                        'ABCD'[k]
                       }
                     />
                     <span>{'ABCD'[k]}</span>
                     <input
                       value={a}
                       maxLength={120}
-                      placeholder={L('Variant', 'Option', 'Вариант') + ' ' + 'ABCD'[k]}
+                      placeholder={
+                        L('Variant', 'Option', 'Вариант', 'arena.option.placeholder') +
+                        ' ' +
+                        'ABCD'[k]
+                      }
                       onChange={(e) =>
                         upd(i, (x) => ({
                           ...x,
@@ -281,6 +326,7 @@ function SetEditor({ id }: { id: string }) {
                   'Qisqa izoh (ixtiyoriy)',
                   'Short explanation (optional)',
                   'Пояснение (необязательно)',
+                  'arena.short-explanation-optional.placeholder',
                 )}
                 onChange={(e) => upd(i, (x) => ({ ...x, e: e.target.value }))}
               />
@@ -293,10 +339,11 @@ function SetEditor({ id }: { id: string }) {
             disabled={qs.length >= ARENA.maxQ}
             onClick={() => setQs((xs) => [...xs, blank()])}
           >
-            <Plus size={16} /> {L('Savol qo‘shish', 'Add question', 'Добавить вопрос')}
+            <Plus size={16} />{' '}
+            {L('Savol qo‘shish', 'Add question', 'Добавить вопрос', 'arena.add-question.button')}
           </Button>
           <Button disabled={busy || !title.trim() || !clean.length} onClick={save}>
-            <Save size={16} /> {L('Saqlash', 'Save', 'Сохранить')}
+            <Save size={16} /> {L('Saqlash', 'Save', 'Сохранить', 'arena.save.button')}
           </Button>
         </div>
         {err && (

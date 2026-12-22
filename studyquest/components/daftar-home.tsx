@@ -17,6 +17,7 @@ import { accessOf, courseTotals, num, tr } from '@/lib/points';
 import { sectionArt } from '@/lib/illustrations';
 import { levelRank } from '@/lib/announce';
 import type { Lesson } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 📓 «Daftar» dizaynidagi bosh sahifa — faqat kunlik ishlar oynasi: sana, «Salom, {ism}!», bugungi vazifalar soni
    va eng yaqin muddat, bitta asosiy tugma («Bugungi ishlar»), kichik «Darsga qaytish» havolasi, ko'pi bilan 3 ta
@@ -34,7 +35,8 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
   useEffect(() => {
     entered = true;
   }, []);
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const d = data!,
     u = d.user!;
   const { data: news, now } = useNews();
@@ -50,7 +52,13 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
           key: 'resume',
           at: 0,
           kind: 'resume',
-          title: `${spot.topic}-mavzu «${spot.lessonTitle}», ${spot.slide + 1}-slayd`,
+          title: L(
+            '{topic}-mavzu «{lessonTitle}», {slide}-slayd',
+            'Topic {topic} “{lessonTitle}”, slide {slide}',
+            'Тема {topic} «{lessonTitle}», слайд {slide}',
+            'home.topic-slide.label',
+            { topic: spot.topic, lessonTitle: spot.lessonTitle, slide: spot.slide + 1 },
+          ),
           go: () => {
             location.hash = lessonHref(spot.lesson, spot.slide);
           },
@@ -62,7 +70,13 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
             key: 'resume-start',
             at: 0,
             kind: 'resume',
-            title: `Boshlash: ${rec.course.title} (${rec.count} ta mavzu)`,
+            title: L(
+              'Boshlash: {title} ({count} ta mavzu)',
+              'Start: {title} ({count} topics)',
+              'Начать: {title} (тем: {count})',
+              'home.start-topics.label',
+              { title: rec.course.title, count: rec.count },
+            ),
             go: () => {
               location.hash = rec.first ? 'lesson/' + rec.first.id : 'course/' + rec.course.id;
             },
@@ -71,15 +85,16 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
       : [];
   const items = [
     ...resumeCard,
-    ...mistakesCards(feed),
-    ...learnCards(feed, u.role),
+    ...mistakesCards(feed, lang),
+    ...learnCards(feed, u.role, lang),
     ...homeReminders(d, lessons, news?.live || null, news?.reminders, lang, open, n),
   ];
   const plans = items.filter(
     (x) => x.kind !== 'note' && x.kind !== 'reply' && x.kind !== 'resume' && x.kind !== 'practice',
   );
   const nearest = plans[0];
-  const first = (u.name || '').trim().split(/\s+/)[0] || L('do‘st', 'friend', 'друг');
+  const first =
+    (u.name || '').trim().split(/\s+/)[0] || L('do‘st', 'friend', 'друг', 'home.friend.text');
   const totals = courseTotals(d);
   const shut = u.closed || [];
   const university = u.learnerType !== 'independent' && !!u.classId;
@@ -101,38 +116,49 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
     {
       key: 'points',
       value: num(u.academicPoints ?? totals.points),
-      label: L('Umumiy ball', 'Total points', 'Общий балл'),
-      of: L('Barcha kurslar', 'All courses', 'Все курсы'),
+      label: L('Umumiy ball', 'Total points', 'Общий балл', 'home.total-points.label'),
+      of: L('Barcha kurslar', 'All courses', 'Все курсы', 'home.all-courses.text'),
     },
     ...(ranking && place
       ? [
           {
             key: 'rank',
-            value: L(`${place}-o‘rin`, `#${place}`, `${place}-е место`),
-            label: L('Guruh reytingi', 'Group rank', 'Место в группе'),
-            of: L(`${u.classId} guruhi`, `Group ${u.classId}`, `Группа ${u.classId}`),
+            value: L('{place}-o‘rin', '#{place}', '{place}-е место', 'home.orin.text', { place }),
+            label: L('Guruh reytingi', 'Group rank', 'Место в группе', 'home.group-rank.label'),
+            of: L('{group} guruhi', 'Group {group}', 'Группа {group}', 'home.group.text', {
+              group: u.classId,
+            }),
           },
         ]
       : []),
     {
       key: 'read',
       value: `${readCount}/${lessons.length}`,
-      label: L('O‘qilgan mavzu', 'Topics read', 'Прочитано тем'),
+      label: L('O‘qilgan mavzu', 'Topics read', 'Прочитано тем', 'home.topics-read.label'),
       of: course?.title || '',
     },
   ].slice(0, 3);
   const lead = items.length
     ? L(
-        `Bugun ${items.length} ta vazifangiz bor.`,
-        `You have ${items.length} ${items.length === 1 ? 'task' : 'tasks'} today.`,
-        `Сегодня задач: ${items.length}.`,
+        'Bugun {count} ta vazifangiz bor.',
+        'Tasks for today: {count}.',
+        'Сегодня задач: {count}.',
+        'home.tasks-for-today.text',
+        { count: items.length },
       )
-    : L('Bugun shoshilinch vazifa yo‘q.', 'Nothing urgent today.', 'Сегодня срочных задач нет.');
+    : L(
+        'Bugun shoshilinch vazifa yo‘q.',
+        'Nothing urgent today.',
+        'Сегодня срочных задач нет.',
+        'home.nothing-urgent-today.text',
+      );
   const near = nearest
     ? L(
-        `Eng yaqini: ${nearest.title} — ${nearest.when}.`,
-        `Next: ${nearest.title} — ${nearest.when}.`,
-        `Ближайшее: ${nearest.title} — ${nearest.when}.`,
+        'Eng yaqini: {title} — {when}.',
+        'Next: {title} — {when}.',
+        'Ближайшее: {title} — {when}.',
+        'home.next-2.text',
+        { title: nearest.title, when: nearest.when },
       )
     : '';
   const [reading, setReading] = useState<NewsItem | null>(null);
@@ -146,7 +172,8 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
         <div className="dh-hero-text">
           <p className="dh-date">{todayLabel(lang, n)}</p>
           <h1 id="dh-hello" className="dh-hello">
-            {L('Salom', 'Hello', 'Привет')}, <span className="dh-name">{first}</span>!
+            {L('Salom', 'Hello', 'Привет', 'home.hello.title')},{' '}
+            <span className="dh-name">{first}</span>!
           </h1>
           <p className="dh-lead">
             {lead} {near && <span className="dh-near">{near}</span>}
@@ -157,20 +184,25 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
               href="#bugungi-ishlar"
               onClick={(e) => scrollTo(e, 'bugungi-ishlar')}
             >
-              {L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня')}{' '}
+              {L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня', 'home.todays-tasks.label')}{' '}
               <ArrowRight size={18} aria-hidden="true" />
             </a>
             {spot ? (
               <a className="dh-link" href={'#' + lessonHref(spot.lesson, spot.slide)}>
-                {L('Davom etish', 'Continue', 'Продолжить')}
+                {L('Davom etish', 'Continue', 'Продолжить', 'home.continue.label')}
               </a>
             ) : resume ? (
               <button type="button" className="dh-link" onClick={() => open(resume)}>
-                {L('Darsga qaytish', 'Back to the lesson', 'Вернуться к уроку')}
+                {L(
+                  'Darsga qaytish',
+                  'Back to the lesson',
+                  'Вернуться к уроку',
+                  'home.back-lesson.button',
+                )}
               </button>
             ) : (
               <a className="dh-link" href={course ? '#course/' + course.id : '#courses'}>
-                {L('Kurslar', 'Courses', 'Курсы')}
+                {L('Kurslar', 'Courses', 'Курсы', 'home.courses-3.label')}
               </a>
             )}
           </div>
@@ -196,9 +228,11 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
           tabIndex={-1}
         >
           <header>
-            <h2 id="dh-tasks-title">{L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня')}</h2>
+            <h2 id="dh-tasks-title">
+              {L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня', 'home.todays-tasks.title')}
+            </h2>
             <span className="dh-count">
-              {L(`${items.length} ta`, String(items.length), String(items.length))}
+              {L('{count} ta', '{count}', '{count}', 'home.ta.text', { count: items.length })}
             </span>
           </header>
           {items.length ? (
@@ -213,13 +247,16 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
                 'Bugun muddati tugaydigan ish yo‘q. Xohlasangiz, keyingi mavzuni o‘qing.',
                 'Nothing is due today. You can read the next topic.',
                 'Сегодня сроков нет. Можно прочитать следующую тему.',
+                'home.nothing-due-today-can.empty',
               )}
             </p>
           )}
         </section>
         <section className="dh-card dh-news" aria-labelledby="dh-news-title">
           <header>
-            <h2 id="dh-news-title">{L('E’lonlar', 'Announcements', 'Объявления')}</h2>
+            <h2 id="dh-news-title">
+              {L('E’lonlar', 'Announcements', 'Объявления', 'home.announcements.title')}
+            </h2>
           </header>
           {latest.length ? (
             <ul className="dh-news-list">
@@ -231,8 +268,8 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
                       {!!levelRank(x.level) && (
                         <em className={'news-level is-' + x.level}>
                           {x.level === 'urgent'
-                            ? L('Shoshilinch', 'Urgent', 'Срочно')
-                            : L('Muhim', 'Important', 'Важно')}
+                            ? L('Shoshilinch', 'Urgent', 'Срочно', 'home.urgent.text')
+                            : L('Muhim', 'Important', 'Важно', 'home.important.text')}
                         </em>
                       )}
                       <b>{x.h || x.t}</b>
@@ -252,7 +289,12 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
             </ul>
           ) : (
             <p className="dh-empty">
-              {L('Hozircha e’lon yo‘q.', 'No announcements yet.', 'Пока объявлений нет.')}
+              {L(
+                'Hozircha e’lon yo‘q.',
+                'No announcements yet.',
+                'Пока объявлений нет.',
+                'home.no-announcements-yet.empty',
+              )}
             </p>
           )}
         </section>
@@ -280,19 +322,21 @@ const shortDate = (t: number) =>
 function TaskRow({ item }: { item: ReminderCard }) {
   const { lang } = useApp();
   const kind = {
-    topic: tr(lang, 'Mavzu testi', 'Topic test', 'Тест по теме'),
-    quiz: tr(lang, 'Jonli test', 'Live quiz', 'Живой тест'),
-    yz: tr(lang, 'Tez yozish', 'Typing race', 'Скоропечать'),
-    race: tr(lang, 'Poyga', 'Race', 'Гонка'),
-    note: tr(lang, 'Eslatma', 'Reminder', 'Напоминание'),
-    reply: tr(lang, 'Savol-javob', 'Questions', 'Вопросы'),
-    resume: tr(lang, 'Davom etish', 'Continue', 'Продолжить'),
-    practice: tr(lang, 'Mashq', 'Practice', 'Практика'),
-    news: tr(lang, 'E’lon', 'News', 'Объявление'),
+    topic: tr(lang, 'Mavzu testi', 'Topic test', 'Тест по теме', 'home.topic-test.text'),
+    quiz: tr(lang, 'Jonli test', 'Live quiz', 'Живой тест', 'home.live-quiz.text'),
+    yz: tr(lang, 'Tez yozish', 'Typing race', 'Скоропечать', 'home.typing-race.text'),
+    race: tr(lang, 'Poyga', 'Race', 'Гонка', 'home.race.text'),
+    note: tr(lang, 'Eslatma', 'Reminder', 'Напоминание', 'home.reminder.text'),
+    reply: tr(lang, 'Savol-javob', 'Questions', 'Вопросы', 'home.questions.text'),
+    resume: tr(lang, 'Davom etish', 'Continue', 'Продолжить', 'home.continue-2.text'),
+    practice: tr(lang, 'Mashq', 'Practice', 'Практика', 'home.practice.text'),
+    news: tr(lang, 'E’lon', 'News', 'Объявление', 'home.news.text'),
   }[item.kind];
   // ochiq kurs tavsiyasi (hali boshlamagan foydalanuvchiga)
   const label =
-    item.key === 'resume-start' ? tr(lang, 'Tavsiya', 'Suggested', 'Рекомендуем') : kind;
+    item.key === 'resume-start'
+      ? tr(lang, 'Tavsiya', 'Suggested', 'Рекомендуем', 'home.suggested.text')
+      : kind;
   const inner = (
     <>
       <span className="dh-time">{item.when || '•'}</span>
@@ -323,7 +367,8 @@ function DaftarLinks() {
   const [play, setPlay] = useState(false);
   useEffect(() => setPlay(isPlayApp()), []);
   if (!def) return null;
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const shut = data?.user?.closed || [];
   const main = data?.courses.find((c) => !c.extra)?.id;
   const items = view?.art?.items || [];
@@ -335,27 +380,33 @@ function DaftarLinks() {
       id: 'courses',
       href: main ? 'course/' + main : 'courses',
       slot: 'courses',
-      name: L('Kurslar', 'Courses', 'Курсы'),
-      hint: L('Mavzular va testlar', 'Topics and tests', 'Темы и тесты'),
+      name: L('Kurslar', 'Courses', 'Курсы', 'home.courses-4.label'),
+      hint: L('Mavzular va testlar', 'Topics and tests', 'Темы и тесты', 'home.topics-tests.text'),
       closed: shut.includes('lessons'),
     },
     {
       id: 'library',
       href: 'library',
       slot: 'library',
-      name: L('Kutubxona', 'Library', 'Библиотека'),
-      hint: L('Qo‘llanma va namunalar', 'Guides and templates', 'Пособия и шаблоны'),
+      name: L('Kutubxona', 'Library', 'Библиотека', 'home.library.label'),
+      hint: L(
+        'Qo‘llanma va namunalar',
+        'Guides and templates',
+        'Пособия и шаблоны',
+        'home.guides-templates-2.text',
+      ),
       closed: shut.includes('library'),
     },
     {
       id: 'services',
       href: 'services',
       slot: 'services',
-      name: L('Xizmatlar', 'Services', 'Услуги'),
+      name: L('Xizmatlar', 'Services', 'Услуги', 'home.services.label'),
       hint: L(
         'Taqdimot, dizayn, tarjima',
         'Slides, design, translation',
         'Слайды, дизайн, перевод',
+        'home.slides-design-translation-2.text',
       ),
       closed: play || !data?.servicesShown || shut.includes('services'),
     },
@@ -363,11 +414,12 @@ function DaftarLinks() {
       id: 'arena',
       href: 'arena',
       slot: 'arena',
-      name: L('Arena', 'Arena', 'Арена'),
+      name: L('Arena', 'Arena', 'Арена', 'home.arena-2.label'),
       hint: L(
         'Jonli test va jamoaviy poyga',
         'Live quiz and team race',
         'Живой тест и командная гонка',
+        'home.live-quiz-team-race-2.text',
       ),
       closed: shut.includes('arena'),
     },
@@ -375,14 +427,21 @@ function DaftarLinks() {
       id: 'team',
       href: 'ranking',
       slot: 'team',
-      name: L('Birga o‘rganish', 'Learning together', 'Учимся вместе'),
-      hint: L('Guruh reytingi', 'Group ranking', 'Рейтинг группы'),
+      name: L(
+        'Birga o‘rganish',
+        'Learning together',
+        'Учимся вместе',
+        'home.learning-together.label',
+      ),
+      hint: L('Guruh reytingi', 'Group ranking', 'Рейтинг группы', 'home.group-ranking.text'),
       closed: !ranking,
     },
   ].filter((x) => !x.closed);
   return (
     <section className="dh-links" aria-labelledby="dh-links-title">
-      <h2 id="dh-links-title">{L('Tezkor havolalar', 'Quick links', 'Быстрые ссылки')}</h2>
+      <h2 id="dh-links-title">
+        {L('Tezkor havolalar', 'Quick links', 'Быстрые ссылки', 'home.quick-links.title')}
+      </h2>
       <nav>
         {links.map((x) => (
           <a key={x.id} href={'#' + x.href} className={'dh-link-card is-' + x.id}>

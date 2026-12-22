@@ -9,6 +9,7 @@ import { NewsReader, ROTATE_MS, markLocalSeen, useClamped, useNews } from './ann
 import { dueText, tr } from '@/lib/points';
 import { FRESH_MS, PROMO_KIND, PROMO_KINDS, type PromoItem, type PromoKind } from '@/lib/promo';
 import type { Lang } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🛍 2-e'lon oynasi — yon menyu pastida (telefonda bosh sahifada): mahsulotlar, kurslar va grant dasturlari
    reklamasi. Har 10 soniyada almashadi; e'lon ustiga bosilsa — to'liq matni ochiladi. Ma'lumot e'lonlar bilan bitta
@@ -42,7 +43,9 @@ export function PromoSlide({
       />
       <span className="promo-kind">
         <span aria-hidden="true">{k.icon}</span> {tr(lang, ...k.name)}
-        {now - item.at < FRESH_MS && <em>{tr(lang, 'YANGI', 'NEW', 'НОВОЕ')}</em>}
+        {now - item.at < FRESH_MS && (
+          <em>{tr(lang, 'YANGI', 'NEW', 'НОВОЕ', 'news.new-4.text')}</em>
+        )}
       </span>
       <b>{item.h}</b>
       {item.t && (
@@ -52,7 +55,7 @@ export function PromoSlide({
       )}
       {clamped && onOpen && (
         <span className="promo-more">
-          {tr(lang, 'To‘liq o‘qish', 'Read all', 'Читать полностью')} →
+          {tr(lang, 'To‘liq o‘qish', 'Read all', 'Читать полностью', 'news.read-all.text')} →
         </span>
       )}
     </>
@@ -68,7 +71,7 @@ export function PromoSlide({
       )}
       {item.link && (
         <a className="promo-cta" href={item.link} {...external(item.link)}>
-          {item.cta || tr(lang, 'Batafsil', 'Learn more', 'Подробнее')} →
+          {item.cta || tr(lang, 'Batafsil', 'Learn more', 'Подробнее', 'news.learn-more-5.label')} →
         </a>
       )}
     </div>
@@ -78,7 +81,8 @@ export function PromoSlide({
 /** Yon menyudagi (yoki telefonda bosh sahifadagi) 2-e'lon oynasi. E'lon bo'lmasa — faqat administratorga ko'rinadi. */
 export function PromoBox({ className = '' }: { className?: string }) {
   const { lang, data } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { data: d, now } = useNews();
   const items = d?.promo || [];
   const admin = data?.user?.role === 'admin';
@@ -98,7 +102,12 @@ export function PromoBox({ className = '' }: { className?: string }) {
     <section
       className={'promo-box ' + className}
       aria-roledescription="carousel"
-      aria-label={L('Takliflar va imkoniyatlar', 'Offers and opportunities', 'Предложения')}
+      aria-label={L(
+        'Takliflar va imkoniyatlar',
+        'Offers and opportunities',
+        'Предложения',
+        'news.offers-opportunities.aria',
+      )}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onFocus={() => setHover(true)}
@@ -114,12 +123,15 @@ export function PromoBox({ className = '' }: { className?: string }) {
           />
         ) : (
           <div className="promo-slide promo-empty">
-            <span className="promo-kind">🛍️ {L('2-E’LON OYNASI', 'SECOND BOX', '2-Е ОКНО')}</span>
+            <span className="promo-kind">
+              🛍️ {L('2-E’LON OYNASI', 'SECOND BOX', '2-Е ОКНО', 'news.second-box.empty')}
+            </span>
             <p>
               {L(
                 'Bu yerda mahsulotlar, kurslar va grant dasturlari reklamasi chiqadi. Hozircha bo‘sh — talabalar bu oynani ko‘rmaydi.',
                 'Ads for products, courses and grant programmes appear here. Empty for now — students do not see this box.',
                 'Здесь будет реклама товаров, курсов и грантов. Пока пусто — студенты это окно не видят.',
+                'news.ads-for-products-courses.empty',
               )}
             </p>
           </div>
@@ -132,7 +144,7 @@ export function PromoBox({ className = '' }: { className?: string }) {
               <div
                 className="promo-dots"
                 role="tablist"
-                aria-label={L('Takliflar', 'Offers', 'Предложения')}
+                aria-label={L('Takliflar', 'Offers', 'Предложения', 'news.offers.aria')}
               >
                 {items.map((x, i) => (
                   <button
@@ -151,8 +163,8 @@ export function PromoBox({ className = '' }: { className?: string }) {
                 className="promo-btn"
                 aria-label={
                   paused
-                    ? L('Davom ettirish', 'Play', 'Продолжить')
-                    : L('To‘xtatish', 'Pause', 'Пауза')
+                    ? L('Davom ettirish', 'Play', 'Продолжить', 'news.play-2.aria')
+                    : L('To‘xtatish', 'Pause', 'Пауза', 'news.pause-2.aria')
                 }
                 onClick={() => setPaused(!paused)}
               >
@@ -172,8 +184,18 @@ export function PromoBox({ className = '' }: { className?: string }) {
                 } catch {}
                 location.hash = 'admin';
               }}
-              aria-label={L('Reklama qo‘shish', 'Add an offer', 'Добавить предложение')}
-              title={L('Reklama qo‘shish', 'Add an offer', 'Добавить предложение')}
+              aria-label={L(
+                'Reklama qo‘shish',
+                'Add an offer',
+                'Добавить предложение',
+                'news.add-offer.aria',
+              )}
+              title={L(
+                'Reklama qo‘shish',
+                'Add an offer',
+                'Добавить предложение',
+                'news.add-offer-2.aria',
+              )}
             >
               <Plus size={14} />
             </button>
@@ -196,7 +218,7 @@ export function PromoBox({ className = '' }: { className?: string }) {
           cta={reading.cta}
           meta={
             reading.until
-              ? L('Amal qiladi', 'Valid until', 'Действует до') +
+              ? L('Amal qiladi', 'Valid until', 'Действует до', 'news.valid-until.text') +
                 ': ' +
                 dueText(reading.until, lang, now()).date
               : undefined
@@ -222,7 +244,8 @@ const EMPTY: Form = { kind: 'course', h: '', t: '', link: '', cta: '', until: ''
 /** Administrator → «🛍 2-e'lon oynasi»: reklama e'lonini (rasm bilan) qo'shish va o'chirish. */
 export function PromoAdmin() {
   const { request, lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { data: d, now, setPromo } = useNews();
   const [form, setForm] = useState<Form>(EMPTY),
     [image, setImage] = useState<Blob | null>(null),

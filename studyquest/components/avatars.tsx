@@ -20,6 +20,7 @@ import { dueText, tr } from '@/lib/points';
 import { isPlayApp } from '@/lib/play-app';
 import { PremiumOffer, usePremium } from './premium';
 import type { Lang } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🎭 Avatarlar: kutubxona (tanlash oynasi), bosh sahifadagi avatar kartochkasi va umumiy reyting ma'lumoti. */
 
@@ -137,7 +138,13 @@ export const avatarName = (id: string, lang: Lang) => {
 function eligibility(me: AvatarMe | null, lang: Lang) {
   if (!me) return '';
   if (me.via === 'admin')
-    return tr(lang, 'Avatar tanlang.', 'Choose an avatar.', 'Выберите аватар.');
+    return tr(
+      lang,
+      'Avatar tanlang.',
+      'Choose an avatar.',
+      'Выберите аватар.',
+      'avatars.choose-avatar.text',
+    );
   if (me.can && (me.via === 'premium' || me.via === 'pass'))
     return me.via === 'premium'
       ? tr(
@@ -145,49 +152,69 @@ function eligibility(me: AvatarMe | null, lang: Lang) {
           '💎 Obunangiz bor — avatar tanlashingiz mumkin! Obuna tugasa, avatar bo‘shatiladi.',
           '💎 You have Premium — pick your avatar! When Premium ends, the avatar is freed.',
           '💎 У вас подписка — выберите аватар! Когда подписка закончится, аватар освободится.',
+          'avatars.have-premium-pick-avatar.text',
         )
       : tr(
           lang,
-          `💳 Avatar huquqingiz ${dueText(me.pass || 0, lang, Date.now()).date} gacha. Muddat tugasa, avatar bo‘shatiladi.`,
-          `💳 Your avatar pass lasts until ${dueText(me.pass || 0, lang, Date.now()).date}. Then the avatar is freed.`,
-          `💳 Право на аватар до ${dueText(me.pass || 0, lang, Date.now()).date}. Потом аватар освободится.`,
+          '💳 Avatar huquqingiz {date} gacha. Muddat tugasa, avatar bo‘shatiladi.',
+          '💳 Your avatar pass lasts until {date}. Then the avatar is freed.',
+          '💳 Право на аватар до {date}. Потом аватар освободится.',
+          'avatars.avatar-pass-lasts-until.text',
+          { date: dueText(me.pass || 0, lang, Date.now()).date },
         );
   if (me.can)
     return me.top
       ? tr(
           lang,
-          `Siz umumiy reytingda ${me.place}-o‘rindasiz — avatar tanlashingiz mumkin! 🎉`,
-          `You are #${me.place} in the overall ranking — pick your avatar! 🎉`,
-          `Вы на ${me.place}-м месте общего рейтинга — выберите аватар! 🎉`,
+          'Siz umumiy reytingda {place}-o‘rindasiz — avatar tanlashingiz mumkin! 🎉',
+          'You are #{place} in the overall ranking — pick your avatar! 🎉',
+          'Вы на {place}-м месте общего рейтинга — выберите аватар! 🎉',
+          'avatars.in-overall-ranking-pick.text',
+          { place: me.place },
         )
       : tr(
           lang,
           'Administrator sizga avatar tanlashga ruxsat bergan. 🎉',
           'The administrator has allowed you to choose an avatar. 🎉',
           'Администратор разрешил вам выбрать аватар. 🎉',
+          'avatars.administrator-has-allowed-choose.text',
         );
-  return tr(
+  const rule = tr(
     lang,
-    `Avatar umumiy reytingning 1–${AVATAR_TOP}-o‘rinlaridagi talabalarga beriladi.` +
-      (me.place ? ` Siz hozir ${me.place}-o‘rindasiz.` : ''),
-    `Avatars go to students in places 1–${AVATAR_TOP} of the overall ranking.` +
-      (me.place ? ` You are #${me.place} now.` : ''),
-    `Аватары получают студенты на 1–${AVATAR_TOP}-м местах общего рейтинга.` +
-      (me.place ? ` Сейчас вы на ${me.place}-м месте.` : ''),
+    'Avatar umumiy reytingning 1–{top}-o‘rinlaridagi talabalarga beriladi.',
+    'Avatars go to students in places 1–{top} of the overall ranking.',
+    'Аватары получают студенты на 1–{top}-м местах общего рейтинга.',
+    'avatars.avatars-go-students-in.text',
+    { top: AVATAR_TOP },
   );
+  return me.place
+    ? rule +
+        ' ' +
+        tr(
+          lang,
+          'Siz hozir {place}-o‘rindasiz.',
+          'You are #{place} now.',
+          'Сейчас вы на {place}-м месте.',
+          'avatars.now.text',
+          { place: me.place },
+        )
+    : rule;
 }
 
 /** 📜 Avatar qo'yish shartlari — avatar bosilganda (qo'yishdan oldin) ko'rsatiladi. */
 function AvatarRules({ lang }: { lang: Lang }) {
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   return (
     <ul className="av-rules">
       <li>
         🏆{' '}
         {L(
-          `Umumiy reytingning 1–${AVATAR_TOP}-o‘rinlaridagi talabalar avatarni bepul qo‘yadi.`,
-          `Students in places 1–${AVATAR_TOP} of the overall ranking set an avatar for free.`,
-          `Студенты на 1–${AVATAR_TOP}-м местах общего рейтинга ставят аватар бесплатно.`,
+          'Umumiy reytingning 1–{top}-o‘rinlaridagi talabalar avatarni bepul qo‘yadi.',
+          'Students in places 1–{top} of the overall ranking set an avatar for free.',
+          'Студенты на 1–{top}-м местах общего рейтинга ставят аватар бесплатно.',
+          'avatars.students-in-places-1.text',
+          { top: AVATAR_TOP },
         )}
       </li>
       <li>
@@ -196,6 +223,7 @@ function AvatarRules({ lang }: { lang: Lang }) {
           'Obuna davomida (yoki avatar huquqi sotib olingan muddatda) ham qo‘yish mumkin; administrator alohida ruxsat ham berishi mumkin.',
           'You can also set one while subscribed (or during a bought avatar pass); the administrator may allow it too.',
           'Также можно по подписке (или на оплаченный срок); администратор может разрешить отдельно.',
+          'avatars.can-also-set-one.text',
         )}
       </li>
       <li>
@@ -204,14 +232,17 @@ function AvatarRules({ lang }: { lang: Lang }) {
           'Bitta avatar faqat bitta talabada bo‘ladi — siz qo‘ygan avatar boshqalarga «band» bo‘lib ko‘rinadi.',
           'Each avatar belongs to one student only — yours shows as “taken” to others.',
           'Один аватар — у одного студента: ваш будет «занят» для других.',
+          'avatars.each-avatar-belongs-one.text',
         )}
       </li>
       <li>
         📉{' '}
         {L(
-          `Top-${AVATAR_TOP} dan tushsangiz yoki obuna/muddat tugasa, avatar avtomatik bo‘shatiladi.`,
-          `If you leave the top ${AVATAR_TOP} or Premium/your pass ends, the avatar is freed automatically.`,
-          `Если вы выйдете из топ-${AVATAR_TOP} или закончится подписка/срок, аватар освободится.`,
+          'Top-{top} dan tushsangiz yoki obuna/muddat tugasa, avatar avtomatik bo‘shatiladi.',
+          'If you leave the top {top} or Premium/your pass ends, the avatar is freed automatically.',
+          'Если вы выйдете из топ-{top} или закончится подписка/срок, аватар освободится.',
+          'avatars.if-leave-top-premium.text',
+          { top: AVATAR_TOP },
         )}
       </li>
       <li>
@@ -220,6 +251,7 @@ function AvatarRules({ lang }: { lang: Lang }) {
           'Avatarni istalgan vaqtda almashtirish yoki olib tashlash mumkin.',
           'You can change or remove your avatar at any time.',
           'Аватар можно сменить или убрать в любой момент.',
+          'avatars.can-change-remove-avatar.text',
         )}
       </li>
     </ul>
@@ -230,7 +262,8 @@ function AvatarRules({ lang }: { lang: Lang }) {
     bo'lmasa — avatar olish yo'llari. Olib tashlash va yangi avatar taklif qilish ham shu yerda. */
 export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose: () => void }) {
   const { request, lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const me = board.avatars.me,
     owners = board.avatars.owners,
     names = Object.fromEntries(board.rows.map((r) => [r.id, r.name]));
@@ -263,11 +296,18 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
         id
           ? '🎭 ' +
               L(
-                `${avatarName(id, lang)} — endi sizning avataringiz!`,
-                `${avatarName(id, lang)} is your avatar now!`,
-                `${avatarName(id, lang)} — теперь ваш аватар!`,
+                '{avatarName} — endi sizning avataringiz!',
+                '{avatarName} is your avatar now!',
+                '{avatarName} — теперь ваш аватар!',
+                'avatars.avatar-now.message',
+                { avatarName: avatarName(id, lang) },
               )
-          : L('Avatar olib tashlandi', 'Avatar removed', 'Аватар убран'),
+          : L(
+              'Avatar olib tashlandi',
+              'Avatar removed',
+              'Аватар убран',
+              'avatars.avatar-removed.message',
+            ),
       );
       if (id) onClose();
     } catch (e) {
@@ -280,9 +320,18 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
   async function suggest(e: React.FormEvent) {
     e.preventDefault();
     const text = [
-      L('Avatar taklifi', 'Avatar suggestion', 'Предложение аватара') + ': ' + idea.hero.trim(),
-      idea.link.trim() && L('Rasm', 'Picture', 'Картинка') + ': ' + idea.link.trim(),
-      idea.note.trim() && L('Izoh', 'Note', 'Комментарий') + ': ' + idea.note.trim(),
+      L(
+        'Avatar taklifi',
+        'Avatar suggestion',
+        'Предложение аватара',
+        'avatars.avatar-suggestion.text',
+      ) +
+        ': ' +
+        idea.hero.trim(),
+      idea.link.trim() &&
+        L('Rasm', 'Picture', 'Картинка', 'avatars.picture.text') + ': ' + idea.link.trim(),
+      idea.note.trim() &&
+        L('Izoh', 'Note', 'Комментарий', 'avatars.note.text') + ': ' + idea.note.trim(),
     ]
       .filter(Boolean)
       .join('\n');
@@ -303,6 +352,7 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
             'Taklifingiz administratorga yuborildi',
             'Your suggestion was sent to the administrator',
             'Предложение отправлено администратору',
+            'avatars.suggestion-was-sent-administrator.message',
           ),
       );
     } catch (e) {
@@ -326,14 +376,20 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
         <header className="av-picker-head">
           <div>
             <h2 id="av-picker-h">
-              🎭 {L('Avatarlar kutubxonasi', 'Avatar library', 'Библиотека аватаров')}
+              🎭{' '}
+              {L(
+                'Avatarlar kutubxonasi',
+                'Avatar library',
+                'Библиотека аватаров',
+                'avatars.avatar-library.title',
+              )}
             </h2>
             {!sel && <p className={me?.can ? 'ok' : ''}>{eligibility(me, lang)}</p>}
           </div>
           <button
             type="button"
             className="av-close"
-            aria-label={L('Yopish', 'Close', 'Закрыть')}
+            aria-label={L('Yopish', 'Close', 'Закрыть', 'avatars.close.aria')}
             onClick={onClose}
           >
             <X size={20} />
@@ -343,9 +399,11 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
           <p className="av-lost" role="status">
             📉{' '}
             {L(
-              `Avatar olish huquqingiz tugadi (top-${AVATAR_TOP} dan tushdingiz yoki obuna/sotib olingan muddat tugadi), shuning uchun «${avatarName(me.lost.a, lang)}» avatari bo‘shatildi.`,
-              `Your avatar right ended (you left the top ${AVATAR_TOP} or Premium/your pass expired), so “${avatarName(me.lost.a, lang)}” was freed.`,
-              `Право на аватар закончилось (вы вышли из топ-${AVATAR_TOP} или закончилась подписка/оплаченный срок), поэтому «${avatarName(me.lost.a, lang)}» освобождён.`,
+              'Avatar olish huquqingiz tugadi (top-{top} dan tushdingiz yoki obuna/sotib olingan muddat tugadi), shuning uchun «{avatarName}» avatari bo‘shatildi.',
+              'Your avatar right ended (you left the top {top} or Premium/your pass expired), so “{avatarName}” was freed.',
+              'Право на аватар закончилось (вы вышли из топ-{top} или закончилась подписка/оплаченный срок), поэтому «{avatarName}» освобождён.',
+              'avatars.avatar-right-ended-left.text',
+              { top: AVATAR_TOP, avatarName: avatarName(me.lost.a, lang) },
             )}
           </p>
         )}
@@ -360,7 +418,13 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
               {me?.via !== 'admin' && (
                 <>
                   <b className="av-detail-h">
-                    📜 {L('Avatar qo‘yish shartlari', 'Avatar rules', 'Условия аватара')}
+                    📜{' '}
+                    {L(
+                      'Avatar qo‘yish shartlari',
+                      'Avatar rules',
+                      'Условия аватара',
+                      'avatars.avatar-rules.text',
+                    )}
                   </b>
                   <AvatarRules lang={lang} />
                 </>
@@ -375,6 +439,7 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
                     'Avatar qo‘yish uchun hisobingizga kiring.',
                     'Sign in to set an avatar.',
                     'Войдите, чтобы поставить аватар.',
+                    'avatars.sign-in-set-avatar.text',
                   )}
                 </p>
               )}
@@ -385,11 +450,22 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
                     <Sparkles size={16} />{' '}
                     {busy === sel
                       ? '…'
-                      : L('Shu avatarni qo‘yish', 'Set this avatar', 'Поставить этот аватар')}
+                      : L(
+                          'Shu avatarni qo‘yish',
+                          'Set this avatar',
+                          'Поставить этот аватар',
+                          'avatars.set-this-avatar.button',
+                        )}
                   </Button>
                 )}
                 <Button variant="outline" disabled={!!busy} onClick={() => setSel(null)}>
-                  ← {L('Boshqa avatarlar', 'Other avatars', 'Другие аватары')}
+                  ←{' '}
+                  {L(
+                    'Boshqa avatarlar',
+                    'Other avatars',
+                    'Другие аватары',
+                    'avatars.other-avatars.button',
+                  )}
                 </Button>
               </div>
             </div>
@@ -412,12 +488,22 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
                       avatarName(id, lang) +
                       ' — ' +
                       (mine
-                        ? L('sizning avataringiz', 'your avatar', 'ваш аватар')
+                        ? L(
+                            'sizning avataringiz',
+                            'your avatar',
+                            'ваш аватар',
+                            'avatars.avatar.aria',
+                          )
                         : taken
-                          ? L('band', 'taken', 'занят')
+                          ? L('band', 'taken', 'занят', 'avatars.taken.aria')
                           : me?.can
-                            ? L('tanlash', 'choose', 'выбрать')
-                            : L('qo‘yish shartlari', 'how to get it', 'как получить'))
+                            ? L('tanlash', 'choose', 'выбрать', 'avatars.choose.aria')
+                            : L(
+                                'qo‘yish shartlari',
+                                'how to get it',
+                                'как получить',
+                                'avatars.how-get-it.aria',
+                              ))
                     }
                   >
                     <span className="av-stage">
@@ -427,20 +513,22 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
                     <small>
                       {mine ? (
                         <>
-                          <Check size={13} /> {L('Sizniki', 'Yours', 'Ваш')}
+                          <Check size={13} /> {L('Sizniki', 'Yours', 'Ваш', 'avatars.yours.text')}
                         </>
                       ) : taken ? (
                         <>
-                          <Lock size={12} /> {L('Band', 'Taken', 'Занят')}
+                          <Lock size={12} /> {L('Band', 'Taken', 'Занят', 'avatars.taken.text')}
                           {owner && names[owner] ? ' · ' + names[owner] : ''}
                         </>
                       ) : me?.can ? (
                         <>
-                          <Sparkles size={13} /> {L('Tanlash', 'Choose', 'Выбрать')}
+                          <Sparkles size={13} />{' '}
+                          {L('Tanlash', 'Choose', 'Выбрать', 'avatars.choose.text')}
                         </>
                       ) : (
                         <>
-                          <Lock size={12} /> {L('Shartlari', 'How to get', 'Условия')}
+                          <Lock size={12} />{' '}
+                          {L('Shartlari', 'How to get', 'Условия', 'avatars.how-get.text')}
                         </>
                       )}
                     </small>
@@ -453,19 +541,31 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
         {me?.avatar && !sel && (
           <div className="av-remove">
             <Button variant="outline" disabled={!!busy} onClick={() => void choose(null)}>
-              {L('Avatarni olib tashlash', 'Remove my avatar', 'Убрать аватар')}
+              {L(
+                'Avatarni olib tashlash',
+                'Remove my avatar',
+                'Убрать аватар',
+                'avatars.remove-my-avatar.button',
+              )}
             </Button>
           </div>
         )}
         <form className="av-idea" onSubmit={(e) => void suggest(e)}>
           <h3>
-            💡 {L('Yangi avatar taklif qiling', 'Suggest a new avatar', 'Предложите новый аватар')}
+            💡{' '}
+            {L(
+              'Yangi avatar taklif qiling',
+              'Suggest a new avatar',
+              'Предложите новый аватар',
+              'avatars.suggest-new-avatar.title',
+            )}
           </h3>
           <p>
             {L(
               'Qaysi qahramon kutubxonada bo‘lishini xohlaysiz? Taklifingiz administratorga boradi.',
               'Which character would you like in the library? Your idea goes to the administrator.',
               'Какого героя добавить в библиотеку? Предложение получит администратор.',
+              'avatars.which-character-would-like.text',
             )}
           </p>
           <input
@@ -475,11 +575,17 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
             maxLength={80}
             value={idea.hero}
             onChange={(e) => setIdea({ ...idea, hero: e.target.value })}
-            aria-label={L('Qahramon nomi', 'Character name', 'Имя героя')}
+            aria-label={L(
+              'Qahramon nomi',
+              'Character name',
+              'Имя героя',
+              'avatars.character-name.aria',
+            )}
             placeholder={L(
               'Qahramon va multfilm/o‘yin nomi',
               'Character and cartoon/game',
               'Герой и мультфильм/игра',
+              'avatars.character-cartoon-game.placeholder',
             )}
           />
           <input
@@ -488,11 +594,17 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
             maxLength={500}
             value={idea.link}
             onChange={(e) => setIdea({ ...idea, link: e.target.value })}
-            aria-label={L('Rasm havolasi', 'Picture link', 'Ссылка на картинку')}
+            aria-label={L(
+              'Rasm havolasi',
+              'Picture link',
+              'Ссылка на картинку',
+              'avatars.picture-link.aria',
+            )}
             placeholder={L(
               'Rasm havolasi (ixtiyoriy)',
               'Picture link (optional)',
               'Ссылка на картинку (необязательно)',
+              'avatars.picture-link-optional.placeholder',
             )}
           />
           <textarea
@@ -501,11 +613,17 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
             rows={2}
             value={idea.note}
             onChange={(e) => setIdea({ ...idea, note: e.target.value })}
-            aria-label={L('Izoh', 'Note', 'Комментарий')}
-            placeholder={L('Izoh (ixtiyoriy)', 'Note (optional)', 'Комментарий (необязательно)')}
+            aria-label={L('Izoh', 'Note', 'Комментарий', 'avatars.note.aria')}
+            placeholder={L(
+              'Izoh (ixtiyoriy)',
+              'Note (optional)',
+              'Комментарий (необязательно)',
+              'avatars.note-optional.placeholder',
+            )}
           />
           <Button type="submit" disabled={busy === 'idea' || idea.hero.trim().length < 2}>
-            <Send size={15} /> {L('Taklif yuborish', 'Send suggestion', 'Отправить')}
+            <Send size={15} />{' '}
+            {L('Taklif yuborish', 'Send suggestion', 'Отправить', 'avatars.send-suggestion.button')}
           </Button>
           {sent && (
             <small className="av-sent">
@@ -514,6 +632,7 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
                 'Yuborildi. Javobni «Kurs → Adminga xabar» bo‘limida ko‘rasiz.',
                 'Sent. You will see the reply in “Course → Message the admin”.',
                 'Отправлено. Ответ появится в «Курс → Написать админу».',
+                'avatars.sent-will-see-reply.text',
               )}
             </small>
           )}
@@ -523,6 +642,7 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
             'Qahramonlar tasvirlari ularning mualliflik huquqi egalariga tegishli; saytda faqat o‘quv maqsadida ishlatiladi.',
             'Character images belong to their copyright holders and are used here for education only.',
             'Изображения героев принадлежат правообладателям и используются только в учебных целях.',
+            'avatars.character-images-belong-their.text',
           )}
         </p>
       </section>
@@ -535,7 +655,8 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
    Click ulanganda — avtomatik). Play Market ilovasida narx va to'lov yo'riqnomasi ko'rsatilmaydi (Google qoidasi). */
 function AvatarWays({ board }: { board: AcademicBoard }) {
   const { request, lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const me = board.avatars.me!,
     shop = board.avatars.shop;
   const { premium } = usePremium();
@@ -568,8 +689,14 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
                 'So‘rov yuborildi. Administrator to‘lovni tekshirib avatarni ochadi.',
                 'Request sent. The administrator will check the payment and unlock the avatar.',
                 'Запрос отправлен. Администратор проверит оплату и откроет аватар.',
+                'avatars.request-sent-administrator-will.message',
               )
-          : L('So‘rov bekor qilindi.', 'Request cancelled.', 'Запрос отменён.'),
+          : L(
+              'So‘rov bekor qilindi.',
+              'Request cancelled.',
+              'Запрос отменён.',
+              'avatars.request-cancelled.message',
+            ),
       );
     } catch (e) {
       toast((e as Error).message);
@@ -580,7 +707,15 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
   const buyable = !!me.canBuy && !play;
   return (
     <div className="av-ways">
-      <h3>🎁 {L('Avatar olish yo‘llari', 'Ways to get an avatar', 'Как получить аватар')}</h3>
+      <h3>
+        🎁{' '}
+        {L(
+          'Avatar olish yo‘llari',
+          'Ways to get an avatar',
+          'Как получить аватар',
+          'avatars.ways-get-avatar.title',
+        )}
+      </h3>
       <div className="av-way">
         <span className="av-way-ico" aria-hidden="true">
           <Trophy size={18} />
@@ -588,19 +723,23 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
         <div>
           <b>
             {L(
-              `Umumiy reytingda top-${AVATAR_TOP} ga chiqing`,
-              `Reach the overall top ${AVATAR_TOP}`,
-              `Войдите в топ-${AVATAR_TOP} общего рейтинга`,
+              'Umumiy reytingda top-{top} ga chiqing',
+              'Reach the overall top {top}',
+              'Войдите в топ-{top} общего рейтинга',
+              'avatars.reach-overall-top.text',
+              { top: AVATAR_TOP },
             )}
           </b>
           <small>
-            {L('Bepul', 'Free', 'Бесплатно')}
+            {L('Bepul', 'Free', 'Бесплатно', 'avatars.free.text')}
             {me.place
               ? ' · ' +
                 L(
-                  `hozir ${me.place}-o‘rindasiz`,
-                  `you are #${me.place} now`,
-                  `сейчас ${me.place}-е место`,
+                  'hozir {place}-o‘rindasiz',
+                  'you are #{place} now',
+                  'сейчас {place}-е место',
+                  'avatars.now-2.text',
+                  { place: me.place },
                 )
               : ''}
           </small>
@@ -611,17 +750,25 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
           <Crown size={18} />
         </span>
         <div>
-          <b>{L('💎 Obuna bo‘ling', '💎 Get Premium', '💎 Оформите подписку')}</b>
+          <b>
+            {L(
+              '💎 Obuna bo‘ling',
+              '💎 Get Premium',
+              '💎 Оформите подписку',
+              'avatars.get-premium.text',
+            )}
+          </b>
           <small>
             {L(
               'Obuna davomida avatar sizda turadi (taqdimot, kutubxona va boshqalar ham ochiladi)',
               'You keep an avatar while subscribed (plus presentations, the library and more)',
               'Аватар ваш, пока действует подписка (а ещё презентации, библиотека и другое)',
+              'avatars.keep-avatar-while-subscribed.text',
             )}
           </small>
         </div>
         <Button size="sm" variant="outline" onClick={() => setOffer(true)}>
-          {L('Obuna', 'Premium', 'Подписка')}
+          {L('Obuna', 'Premium', 'Подписка', 'avatars.premium.button')}
         </Button>
       </div>
       {buyable && (
@@ -630,19 +777,24 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
             <CreditCard size={18} />
           </span>
           <div>
-            <b>{L('💳 Avatarni sotib oling', '💳 Buy an avatar', '💳 Купите аватар')}</b>
+            <b>
+              {L(
+                '💳 Avatarni sotib oling',
+                '💳 Buy an avatar',
+                '💳 Купите аватар',
+                'avatars.buy-avatar.text',
+              )}
+            </b>
             <small>
               {(shop?.price ? shop.price + ' · ' : '') +
-                L(
-                  `${shop?.days || 30} kunga`,
-                  `for ${shop?.days || 30} days`,
-                  `на ${shop?.days || 30} дней`,
-                )}
+                L('{days} kunga', 'for {days} days', 'на {days} дней', 'avatars.for-days.text', {
+                  days: shop?.days || 30,
+                })}
             </small>
           </div>
           {!me.order && !buy && (
             <Button size="sm" onClick={() => setBuy(true)}>
-              {L('Sotib olish', 'Buy', 'Купить')}
+              {L('Sotib olish', 'Buy', 'Купить', 'avatars.buy.button')}
             </Button>
           )}
         </div>
@@ -652,13 +804,15 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
           <span>
             ⏳{' '}
             {L(
-              `So‘rovingiz yuborilgan (${dueText(me.order, lang, Date.now()).date}). Administrator to‘lovni tekshirib avatarni ochadi.`,
-              `Request sent (${dueText(me.order, lang, Date.now()).date}). The administrator will check the payment and unlock the avatar.`,
-              `Запрос отправлен (${dueText(me.order, lang, Date.now()).date}). Администратор проверит оплату и откроет аватар.`,
+              'So‘rovingiz yuborilgan ({date}). Administrator to‘lovni tekshirib avatarni ochadi.',
+              'Request sent ({date}). The administrator will check the payment and unlock the avatar.',
+              'Запрос отправлен ({date}). Администратор проверит оплату и откроет аватар.',
+              'avatars.request-sent-administrator-will.text',
+              { date: dueText(me.order, lang, Date.now()).date },
             )}
           </span>
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => void order('cancel')}>
-            {L('Bekor qilish', 'Cancel', 'Отменить')}
+            {L('Bekor qilish', 'Cancel', 'Отменить', 'avatars.cancel.button')}
           </Button>
         </div>
       ) : buyable && buy ? (
@@ -675,6 +829,7 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
                 'To‘lov usulini bilish uchun «Kurs → Adminga xabar» orqali administratorga yozing. To‘lagach, shu yerdan so‘rov yuboring.',
                 'Write to the administrator in “Course → Message the admin” to learn how to pay. After paying, send the request here.',
                 'Напишите администратору в «Курс → Написать админу», чтобы узнать способ оплаты. После оплаты отправьте запрос здесь.',
+                'avatars.write-administrator-in-course.text',
               )}
           </p>
           <label>
@@ -682,6 +837,7 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
               'Izoh (ixtiyoriy): chek raqami, to‘lov vaqti',
               'Note (optional): receipt number, payment time',
               'Комментарий (необязательно): номер чека, время оплаты',
+              'avatars.note-optional-receipt-number.label',
             )}
             <input
               className="input"
@@ -697,10 +853,11 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
                 'To‘lov qildim — so‘rov yuborish',
                 'I paid — send request',
                 'Я оплатил — отправить',
+                'avatars.i-paid-send-request.button',
               )}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setBuy(false)}>
-              {L('Orqaga', 'Back', 'Назад')}
+              {L('Orqaga', 'Back', 'Назад', 'avatars.back.button')}
             </Button>
           </div>
         </form>
@@ -719,7 +876,8 @@ export function HeroAvatar({
   compact?: boolean;
 }) {
   const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [open, setOpen] = useState(false);
   const me = board.avatars.me,
     id = me?.avatar;
@@ -732,12 +890,12 @@ export function HeroAvatar({
         onClick={() => setOpen(true)}
         aria-label={
           id
-            ? L('Avatarim', 'My avatar', 'Мой аватар') +
+            ? L('Avatarim', 'My avatar', 'Мой аватар', 'home.my-avatar.aria') +
               ': ' +
               avatarName(id, lang) +
               ' — ' +
-              L('almashtirish', 'change', 'сменить')
-            : L('Avatar qo‘yish', 'Set an avatar', 'Поставить аватар')
+              L('almashtirish', 'change', 'сменить', 'home.change.aria')
+            : L('Avatar qo‘yish', 'Set an avatar', 'Поставить аватар', 'home.set-avatar.aria')
         }
       >
         {id ? (
@@ -756,9 +914,18 @@ export function HeroAvatar({
               <Plus size={34} strokeWidth={2.4} />
             </span>
             <span className="hero-avatar-label">
-              <b>{L('Avatar qo‘yish', 'Set an avatar', 'Поставить аватар')}</b>
+              <b>
+                {L('Avatar qo‘yish', 'Set an avatar', 'Поставить аватар', 'home.set-avatar.button')}
+              </b>
               {me?.lost && (
-                <small>{L('Avatar bo‘shatildi', 'Avatar freed', 'Аватар освобождён')}</small>
+                <small>
+                  {L(
+                    'Avatar bo‘shatildi',
+                    'Avatar freed',
+                    'Аватар освобождён',
+                    'home.avatar-freed.text',
+                  )}
+                </small>
               )}
             </span>
           </>

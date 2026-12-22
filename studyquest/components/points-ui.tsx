@@ -19,21 +19,27 @@ export function AccessChip({
     return (
       <span className="access-chip locked">
         <Lock size={13} />
-        {tr(lang, 'Hali yopiq', 'Not open yet', 'Пока закрыта')}
+        {tr(lang, 'Hali yopiq', 'Not open yet', 'Пока закрыта', 'points.not-open-yet.text')}
       </span>
     );
   if (access.state === 'read')
     return (
       <span className="access-chip read">
         <BookOpen size={13} />
-        {tr(lang, 'O‘qish rejimi', 'Reading mode', 'Режим чтения')}
+        {tr(lang, 'O‘qish rejimi', 'Reading mode', 'Режим чтения', 'points.reading-mode.text')}
       </span>
     );
   const due = access.due ? dueText(access.due, lang) : null;
   return (
     <span className={'access-chip score' + (due?.urgent ? ' urgent' : '')}>
       <span className="live-dot" />
-      {tr(lang, 'Ball beriladi', 'Earning points', 'Начисляются баллы')}
+      {tr(
+        lang,
+        'Ball beriladi',
+        'Earning points',
+        'Начисляются баллы',
+        'points.earning-points.text',
+      )}
       {due && showCountdown && (
         <>
           {' · '}
@@ -109,24 +115,30 @@ export function PointsBreakdown({
     rows = [
       {
         key: 'slides',
-        label: tr(lang, 'Slaydlar', 'Slides', 'Слайды'),
-        short: tr(lang, 'Slayd', 'Slides', 'Слайды'),
+        label: tr(lang, 'Slaydlar', 'Slides', 'Слайды', 'points.slides.label'),
+        short: tr(lang, 'Slayd', 'Slides', 'Слайды', 'points.slides.text'),
         value: p.slides,
         max: 30,
         emoji: '📑',
       },
       {
         key: 'time',
-        label: tr(lang, 'O‘qish vaqti', 'Reading time', 'Время чтения'),
-        short: tr(lang, 'Vaqt', 'Time', 'Время'),
+        label: tr(
+          lang,
+          'O‘qish vaqti',
+          'Reading time',
+          'Время чтения',
+          'points.reading-time.label',
+        ),
+        short: tr(lang, 'Vaqt', 'Time', 'Время', 'points.time.text'),
         value: p.time,
         max: 20,
         emoji: '⏱️',
       },
       {
         key: 'test',
-        label: tr(lang, 'Test', 'Test', 'Тест'),
-        short: tr(lang, 'Test', 'Test', 'Тест'),
+        label: tr(lang, 'Test', 'Test', 'Тест', 'points.test.label'),
+        short: tr(lang, 'Test', 'Test', 'Тест', 'points.test.text'),
         value: p.test,
         max: history?.testMax ?? 50,
         emoji: '🧪',
@@ -135,8 +147,14 @@ export function PointsBreakdown({
         ? [
             {
               key: 'task',
-              label: tr(lang, 'Logotip (o‘qituvchi)', 'Logo (teacher)', 'Логотип (преподаватель)'),
-              short: tr(lang, 'Logo', 'Logo', 'Лого'),
+              label: tr(
+                lang,
+                'Logotip (o‘qituvchi)',
+                'Logo (teacher)',
+                'Логотип (преподаватель)',
+                'points.logo-teacher.label',
+              ),
+              short: tr(lang, 'Logo', 'Logo', 'Лого', 'points.logo.text'),
               value: p.task || 0,
               max: history.taskMax,
               emoji: '🎨',
@@ -174,13 +192,10 @@ export function PointsBreakdown({
               </span>
               <small className={'pb-rest' + (rest(r) ? '' : ' is-full')}>
                 {rest(r)
-                  ? tr(
-                      lang,
-                      `${num(rest(r))} qoldi`,
-                      `${num(rest(r))} left`,
-                      `ост. ${num(rest(r))}`,
-                    )
-                  : '✓ ' + tr(lang, 'to‘liq', 'full', 'всё')}
+                  ? tr(lang, '{rest} qoldi', '{rest} left', 'ост. {rest}', 'points.left.text', {
+                      rest: num(rest(r)),
+                    })
+                  : '✓ ' + tr(lang, 'to‘liq', 'full', 'всё', 'points.full.text')}
               </small>
             </div>
           ))}
@@ -191,12 +206,20 @@ export function PointsBreakdown({
               left
                 ? tr(
                     lang,
-                    `🎯 Jami qolgan: ${num(left)} ball`,
-                    `🎯 Left in total: ${num(left)} pts`,
-                    `🎯 Всего осталось: ${num(left)} баллов`,
+                    '🎯 Jami qolgan: {left} ball',
+                    '🎯 Left in total: {left} pts',
+                    '🎯 Всего осталось: {left} баллов',
+                    'points.left-in-total-pts.text',
+                    { left: num(left) },
                   )
                 : '🎉 ' +
-                  tr(lang, 'To‘liq ball olingan', 'Full points earned', 'Получены все баллы')
+                  tr(
+                    lang,
+                    'To‘liq ball olingan',
+                    'Full points earned',
+                    'Получены все баллы',
+                    'points.full-points-earned.text',
+                  )
             }
           />
         </p>
@@ -223,11 +246,13 @@ export function PointsBreakdown({
             {rest(r)
               ? tr(
                   lang,
-                  `${num(rest(r))} ball qoldi`,
-                  `${num(rest(r))} pts left`,
-                  `осталось ${num(rest(r))}`,
+                  '{rest} ball qoldi',
+                  '{rest} pts left',
+                  'осталось {rest}',
+                  'points.pts-left.text',
+                  { rest: num(rest(r)) },
                 )
-              : '✓ ' + tr(lang, 'to‘liq', 'full', 'полностью')}
+              : '✓ ' + tr(lang, 'to‘liq', 'full', 'полностью', 'points.full-2.text')}
           </small>
         </div>
       ))}
@@ -238,12 +263,20 @@ export function PointsBreakdown({
               left
                 ? tr(
                     lang,
-                    `🎯 Jami qolgan: ${num(left)} ball`,
-                    `🎯 Left in total: ${num(left)} pts`,
-                    `🎯 Всего осталось: ${num(left)} баллов`,
+                    '🎯 Jami qolgan: {left} ball',
+                    '🎯 Left in total: {left} pts',
+                    '🎯 Всего осталось: {left} баллов',
+                    'points.left-in-total-pts-2.text',
+                    { left: num(left) },
                   )
                 : '🎉 ' +
-                  tr(lang, 'To‘liq ball olingan', 'Full points earned', 'Получены все баллы')
+                  tr(
+                    lang,
+                    'To‘liq ball olingan',
+                    'Full points earned',
+                    'Получены все баллы',
+                    'points.full-points-earned-2.text',
+                  )
             }
           />
         </p>
@@ -266,6 +299,7 @@ export function PointsBreakdown({
               'Bu mavzudan to‘liq 100 ball oldingiz!',
               'You earned the full 100 points!',
               'Вы получили все 100 баллов!',
+              'points.earned-full-100-points.text',
             )}
           </p>
         ) : null)}

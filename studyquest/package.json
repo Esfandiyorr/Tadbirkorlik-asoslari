@@ -17,7 +17,8 @@
     "pretypecheck": "node scripts/sync-legacy.mjs",
     "pretest": "node scripts/sync-legacy.mjs",
     "format:check": "prettier --check app components lib scripts tests *.ts *.json docs README.md public/*.js public/*.html public/*.webmanifest",
-    "test:maintenance": "playwright test --config playwright.maintenance.config.ts"
+    "test:maintenance": "playwright test --config playwright.maintenance.config.ts",
+    "cms:keys": "node scripts/cms-keys.mjs --write && prettier --write components lib/points.ts --log-level warn && node scripts/cms-keys.mjs --registry"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

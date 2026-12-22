@@ -3,9 +3,12 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowRight, CheckCircle2, NotebookPen, XCircle } from 'lucide-react';
 import { useApp } from './provider';
 import { useLearnFeed } from './learn-feed';
+import { tr } from '@/lib/points';
+import type { Lang } from '@/lib/types';
 import { outage, responseError } from '@/lib/outcome';
 import type { MistakesFeed, MistakesView, PracticeItem } from '@/lib/learn';
 import type { ReminderCard } from './home-reminders';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 📕 08: «Xatolarim daftari». Taqdimotdagi mavzu testida har javob serverga yuboriladi (server o'zi tekshiradi va
    xatolarni yozadi). Ertasi kuni «Bugun»da: «Bugun 5 daqiqa mashq qiling». Mashq (#mashq) — o'sha mavzuning boshqa
@@ -104,11 +107,30 @@ export function useMistakeRecorder(lesson: string, frame: RefObject<HTMLIFrameEl
 
 const due = (m: MistakesFeed | null | undefined) =>
   !!m?.open && (m.active || (m.due > 0 && !m.today));
-const dueText = (m: MistakesFeed) =>
-  `${m.when === 'kecha' ? 'Kecha' : 'Oldingi kunlarda'} ${m.due} ta savolda xato qilgansiz.`;
+const dueText = (m: MistakesFeed, lang: Lang) =>
+  m.when === 'kecha'
+    ? tr(
+        lang,
+        'Kecha {due} ta savolda xato qilgansiz.',
+        'Yesterday you got {due} questions wrong.',
+        'Вчера вы ошиблись в вопросах: {due}.',
+        'lesson.yesterday-got-questions-wrong.text',
+        { due: m.due },
+      )
+    : tr(
+        lang,
+        'Oldingi kunlarda {due} ta savolda xato qilgansiz.',
+        'Earlier you got {due} questions wrong.',
+        'Ранее вы ошиблись в вопросах: {due}.',
+        'lesson.earlier-got-questions-wrong.text',
+        { due: m.due },
+      );
 
 /** «Daftar» dizaynidagi «Bugungi ishlar» qatori. */
-export function mistakesCards(feed: { mistakes?: MistakesFeed | null } | null): ReminderCard[] {
+export function mistakesCards(
+  feed: { mistakes?: MistakesFeed | null } | null,
+  lang: Lang = 'uz',
+): ReminderCard[] {
   const m = feed?.mistakes;
   if (!m || !due(m)) return [];
   return [
@@ -117,8 +139,22 @@ export function mistakesCards(feed: { mistakes?: MistakesFeed | null } | null): 
       at: 0,
       kind: 'practice',
       title: m.active
-        ? 'Boshlangan mashqni yakunlang'
-        : `Bugun 5 daqiqa mashq qiling — ${dueText(m).replace(/\.$/, '')}`,
+        ? tr(
+            lang,
+            'Boshlangan mashqni yakunlang',
+            'Finish the practice you started',
+            'Завершите начатую тренировку',
+            'lesson.finish-practice-started.label',
+          )
+        : tr(
+            lang,
+            'Bugun 5 daqiqa mashq qiling',
+            'Practise for 5 minutes today',
+            'Потренируйтесь сегодня 5 минут',
+            'lesson.practise-for-5-minutes.label',
+          ) +
+          ' — ' +
+          dueText(m, lang).replace(/\.$/, ''),
       go: () => {
         location.hash = 'mashq';
       },
@@ -128,6 +164,9 @@ export function mistakesCards(feed: { mistakes?: MistakesFeed | null } | null): 
 
 /** Asl dizayndagi bosh sahifa kartasi. */
 export function MistakesCard() {
+  const { lang } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { feed } = useLearnFeed();
   const m = feed?.mistakes;
   if (!m || !due(m)) return null;
@@ -141,16 +180,46 @@ export function MistakesCard() {
         <NotebookPen size={24} />
       </span>
       <div className="resume-text">
-        <p className="resume-kicker">Xatolarim daftari</p>
+        <p className="resume-kicker">
+          {L('Xatolarim daftari', 'My mistakes', 'Мои ошибки', 'lesson.my-mistakes.text')}
+        </p>
         <h2 id="practice-h">
-          {m.active ? 'Boshlangan mashqni yakunlang' : 'Bugun 5 daqiqa mashq qiling'}
+          {m.active
+            ? L(
+                'Boshlangan mashqni yakunlang',
+                'Finish the practice you started',
+                'Завершите начатую тренировку',
+                'lesson.finish-practice-started.title',
+              )
+            : L(
+                'Bugun 5 daqiqa mashq qiling',
+                'Practise for 5 minutes today',
+                'Потренируйтесь сегодня 5 минут',
+                'lesson.practise-for-5-minutes.title',
+              )}
         </h2>
         {!m.active && (
-          <p className="muted">{dueText(m)} Ularni takrorlab, bilimingizni mustahkamlang.</p>
+          <p className="muted">
+            {dueText(m, lang)}{' '}
+            {L(
+              'Ularni takrorlab, bilimingizni mustahkamlang.',
+              'Go over them to make it stick.',
+              'Повторите их, чтобы закрепить знания.',
+              'lesson.go-over-them-make.text',
+            )}
+          </p>
         )}
       </div>
       <a className="resume-go" href="#mashq">
-        {m.active ? 'Davom etish' : 'Mashqni boshlash'} <ArrowRight size={17} aria-hidden="true" />
+        {m.active
+          ? L('Davom etish', 'Continue', 'Продолжить', 'lesson.continue.label')
+          : L(
+              'Mashqni boshlash',
+              'Start practice',
+              'Начать тренировку',
+              'lesson.start-practice.label',
+            )}{' '}
+        <ArrowRight size={17} aria-hidden="true" />
       </a>
     </section>
   );
@@ -158,7 +227,9 @@ export function MistakesCard() {
 
 /** #mashq — xatolar mavzular bo'yicha va mashq. */
 export function MistakesPage() {
-  const { request } = useApp();
+  const { request, lang } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { reload } = useLearnFeed();
   const [view, setView] = useState<MistakesView | null>(null);
   const [closed, setClosed] = useState(false);
@@ -167,7 +238,12 @@ export function MistakesPage() {
   const fail = (e: unknown) =>
     setError(
       outage(e)
-        ? 'Internet yoki server javob bermadi — birozdan keyin qayta urinib ko‘ring.'
+        ? L(
+            'Internet yoki server javob bermadi — birozdan keyin qayta urinib ko‘ring.',
+            'No answer from the internet or the server — try again a little later.',
+            'Интернет или сервер не ответил — попробуйте чуть позже.',
+            'lesson.no-answer-from-internet.error',
+          )
         : (e as Error).message,
     );
   const load = useCallback(async () => {
@@ -206,20 +282,34 @@ export function MistakesPage() {
     return (
       <section className="panel feature-closed" role="status">
         <span aria-hidden="true">🔒</span>
-        <h1>Bu bo‘lim hozircha yoqilmagan</h1>
+        <h1>
+          {L(
+            'Bu bo‘lim hozircha yoqilmagan',
+            'This section is not enabled yet',
+            'Раздел пока не включён',
+            'lesson.this-section-not-enabled.title',
+          )}
+        </h1>
       </section>
     );
   const s = view?.session;
   const live = s && !s.done ? s : null;
+  const answered = s ? s.items.filter((x) => x.pick !== undefined).length : 0;
   return (
     <section className="ask-page mx-page" aria-labelledby="mx-h">
       <header className="ask-head">
         <NotebookPen size={26} aria-hidden="true" />
         <div>
-          <h1 id="mx-h">Xatolarim daftari</h1>
+          <h1 id="mx-h">
+            {L('Xatolarim daftari', 'My mistakes', 'Мои ошибки', 'lesson.my-mistakes.title')}
+          </h1>
           <p className="muted">
-            Mavzu testlarida xato qilgan savollaringiz shu yerda yig‘iladi. Mashqda o‘sha mavzuning
-            boshqa savollari beriladi — har javobdan keyin to‘g‘ri variant va izoh. Ball berilmaydi.
+            {L(
+              'Mavzu testlarida xato qilgan savollaringiz shu yerda yig‘iladi. Mashqda o‘sha mavzuning boshqa savollari beriladi — har javobdan keyin to‘g‘ri variant va izoh. Ball berilmaydi.',
+              'Questions you got wrong in topic tests are collected here. Practice gives you other questions from the same topic, with the right answer and a note after each one. No points are given.',
+              'Здесь собираются вопросы, в которых вы ошиблись. В тренировке — другие вопросы той же темы, после каждого ответа показан верный вариант и пояснение. Баллы не начисляются.',
+              'lesson.questions-got-wrong-in.text',
+            )}
           </p>
         </div>
       </header>
@@ -227,15 +317,21 @@ export function MistakesPage() {
         <div className="ask-note is-error" role="alert">
           {error}{' '}
           <button type="button" className="mx-link" onClick={() => void load()}>
-            Qayta urinish
+            {L('Qayta urinish', 'Try again', 'Повторить', 'lesson.try-again.button')}
           </button>
         </div>
       )}
-      {!view && !error && <p className="muted">Yuklanmoqda…</p>}
+      {!view && !error && (
+        <p className="muted">{L('Yuklanmoqda…', 'Loading…', 'Загрузка…', 'lesson.loading.text')}</p>
+      )}
       {view && !s && !view.topics.length && (
         <p className="ask-empty muted">
-          Hozircha xato yo‘q. Mavzu ichidagi testni ishlang — xato qilgan savollaringiz shu yerga
-          tushadi.
+          {L(
+            'Hozircha xato yo‘q. Mavzu ichidagi testni ishlang — xato qilgan savollaringiz shu yerga tushadi.',
+            'No mistakes yet. Take the test inside a topic — questions you get wrong will appear here.',
+            'Ошибок пока нет. Пройдите тест в теме — вопросы с ошибками появятся здесь.',
+            'lesson.no-mistakes-yet-take.empty',
+          )}
         </p>
       )}
       {view && !!view.topics.length && !live && (
@@ -244,9 +340,20 @@ export function MistakesPage() {
             {view.topics.map((t) => (
               <li key={t.t}>
                 <a href={'#lesson/' + t.t}>
-                  {t.topic}-mavzu: {t.title}
+                  {L('{topic}-mavzu', 'Topic {topic}', 'Тема {topic}', 'lesson.topic.label', {
+                    topic: t.topic,
+                  })}
+                  : {t.title}
                 </a>
-                <span>{t.n} ta xato</span>
+                <span>
+                  {L(
+                    '{count} ta xato',
+                    'Mistakes: {count}',
+                    'Ошибок: {count}',
+                    'lesson.mistakes.text',
+                    { count: t.n },
+                  )}
+                </span>
               </li>
             ))}
           </ul>
@@ -256,7 +363,14 @@ export function MistakesPage() {
             disabled={busy}
             onClick={() => void act({ op: 'start' })}
           >
-            {s?.done ? 'Yana mashq qilish' : 'Mashqni boshlash'}{' '}
+            {s?.done
+              ? L('Yana mashq qilish', 'Practise again', 'Ещё раз', 'lesson.practise-again.button')
+              : L(
+                  'Mashqni boshlash',
+                  'Start practice',
+                  'Начать тренировку',
+                  'lesson.start-practice.button',
+                )}{' '}
             <ArrowRight size={17} aria-hidden="true" />
           </button>
         </div>
@@ -265,8 +379,20 @@ export function MistakesPage() {
         <div className="mx-session" data-testid="practice">
           <p className="mx-progress" aria-live="polite">
             {s.done
-              ? `Mashq yakunlandi: ${s.right} / ${s.total} to‘g‘ri. Ball berilmaydi — bu faqat mashq.`
-              : `${s.items.filter((x) => x.pick !== undefined).length} / ${s.total} savol`}
+              ? L(
+                  'Mashq yakunlandi: {right} / {total} to‘g‘ri. Ball berilmaydi — bu faqat mashq.',
+                  'Practice finished: {right} / {total} correct. No points — this is only practice.',
+                  'Тренировка завершена: верно {right} / {total}. Баллы не начисляются — это только тренировка.',
+                  'lesson.practice-finished-correct-no.text',
+                  { right: s.right, total: s.total },
+                )
+              : L(
+                  '{answered} / {total} savol',
+                  'Question {answered} / {total}',
+                  'Вопрос {answered} / {total}',
+                  'lesson.question.text',
+                  { answered, total: s.total },
+                )}
           </p>
           <ol className="mx-list">
             {s.items.map((it) => (
@@ -280,7 +406,8 @@ export function MistakesPage() {
           </ol>
           {s.done && (
             <a className="resume-go" href="#home">
-              Bosh sahifaga <ArrowRight size={17} aria-hidden="true" />
+              {L('Bosh sahifaga', 'Back to home', 'На главную', 'lesson.back-home.label')}{' '}
+              <ArrowRight size={17} aria-hidden="true" />
             </a>
           )}
         </div>
@@ -298,15 +425,24 @@ function Question({
   busy: boolean;
   onPick: (ai: number) => void;
 }) {
+  const { lang } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const answered = item.pick !== undefined;
   if (item.gone)
     return (
       <li className="mx-q is-gone">
         <p className="muted">
-          {item.topic}-mavzu: bu savol o‘zgartirilgan.{' '}
+          {L(
+            '{topic}-mavzu: bu savol o‘zgartirilgan.',
+            'Topic {topic}: this question has changed.',
+            'Тема {topic}: вопрос изменён.',
+            'lesson.topic-this-question-has.text',
+            { topic: item.topic },
+          )}{' '}
           {!answered && (
             <button type="button" className="mx-link" disabled={busy} onClick={() => onPick(0)}>
-              O‘tkazib yuborish
+              {L('O‘tkazib yuborish', 'Skip', 'Пропустить', 'lesson.skip.button')}
             </button>
           )}
         </p>
@@ -315,10 +451,22 @@ function Question({
   return (
     <li className={'mx-q' + (answered ? (item.ok ? ' is-ok' : ' is-no') : '')}>
       <p className="mx-topic">
-        {item.topic}-mavzu · {item.title}
+        {L('{topic}-mavzu', 'Topic {topic}', 'Тема {topic}', 'lesson.topic.text', {
+          topic: item.topic,
+        })}{' '}
+        · {item.title}
       </p>
       <p className="mx-text">{item.q}</p>
-      <div className="mx-opts" role="group" aria-label="Javob variantlari">
+      <div
+        className="mx-opts"
+        role="group"
+        aria-label={L(
+          'Javob variantlari',
+          'Answer options',
+          'Варианты ответа',
+          'lesson.answer-options.aria',
+        )}
+      >
         {item.a.map((a, ai) => {
           const mark = !answered
             ? ''
@@ -349,7 +497,12 @@ function Question({
             <XCircle size={17} aria-hidden="true" />
           )}
           <span>
-            <b>{item.ok ? 'To‘g‘ri.' : 'Noto‘g‘ri.'}</b> {item.e}
+            <b>
+              {item.ok
+                ? L('To‘g‘ri.', 'Correct.', 'Верно.', 'lesson.correct.text')
+                : L('Noto‘g‘ri.', 'Wrong.', 'Неверно.', 'lesson.wrong.text')}
+            </b>{' '}
+            {item.e}
           </span>
         </p>
       )}

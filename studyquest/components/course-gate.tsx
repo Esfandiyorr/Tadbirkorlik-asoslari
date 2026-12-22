@@ -17,6 +17,7 @@ import {
 } from '@/lib/course-access';
 import { formatSum, priceAmount } from '@/lib/services';
 import { EmoText } from './emo';
+import type { Vars } from '@/lib/cms/runtime';
 
 function useCoursePayments() {
   const [show, setShow] = useState(false);
@@ -37,7 +38,8 @@ function CoursePrice({ shop }: { shop?: CourseShop }) {
 
 function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry }) {
   const { lang, request, refresh, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [open, setOpen] = useState(false);
   const [receipt, setReceipt] = useState<Blob | null>(null);
   const [note, setNote] = useState('');
@@ -54,6 +56,7 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
           'Chek rasmi 1 MB gacha bo‘lsin.',
           'Choose a receipt up to 1 MB.',
           'Загрузите чек размером до 1 МБ.',
+          'courses.choose-receipt-up-1.error',
         ),
       );
       return;
@@ -78,6 +81,7 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
             'Chek tekshiruvga yuborildi.',
             'Receipt submitted for review.',
             'Чек отправлен на проверку.',
+            'courses.receipt-submitted-for-review.message',
           ),
         );
       setOpen(false);
@@ -100,10 +104,16 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
             'Chek yuborildi. Administrator to‘lovni tasdiqlagach, darslar ochiladi.',
             'Receipt submitted. Lessons open after the administrator confirms the payment.',
             'Чек отправлен. Уроки откроются после подтверждения оплаты администратором.',
+            'courses.receipt-submitted-lessons-open.text',
           )}
         </span>
         <Button size="sm" variant="outline" onClick={() => void refresh()}>
-          {L('Holatni tekshirish', 'Check status', 'Проверить статус')}
+          {L(
+            'Holatni tekshirish',
+            'Check status',
+            'Проверить статус',
+            'courses.check-status.button',
+          )}
         </Button>
       </div>
     );
@@ -117,12 +127,14 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
               'Chek qabul qilinmadi. To‘lov ma’lumotlarini tekshirib, chekni qayta yuborishingiz mumkin.',
               'The receipt was not accepted. Check the payment details and resubmit the receipt.',
               'Чек не принят. Проверьте данные оплаты и отправьте чек снова.',
+              'courses.receipt-was-not-accepted.text',
             )}
           </p>
         )}
         <div className="course-gate-actions">
           <Button onClick={() => setOpen(true)}>
-            <ReceiptText size={16} /> {L('To‘lov qildim', 'I paid', 'Я оплатил')}
+            <ReceiptText size={16} />{' '}
+            {L('To‘lov qildim', 'I paid', 'Я оплатил', 'courses.i-paid.button')}
           </Button>
         </div>
       </>
@@ -146,7 +158,12 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
         }}
       />
       <label>
-        {L('Izoh (ixtiyoriy)', 'Note (optional)', 'Комментарий (необязательно)')}
+        {L(
+          'Izoh (ixtiyoriy)',
+          'Note (optional)',
+          'Комментарий (необязательно)',
+          'courses.note-optional.label',
+        )}
         <input
           className="input"
           maxLength={300}
@@ -174,11 +191,16 @@ function CourseCheckout({ course, entry }: { course: string; entry?: CourseEntry
       <div className="course-gate-actions">
         <Button type="submit" disabled={!receipt || busy || unknown}>
           {busy
-            ? L('Yuborilmoqda…', 'Submitting…', 'Отправляем…')
-            : L('Chekni yuborish', 'Submit receipt', 'Отправить чек')}
+            ? L('Yuborilmoqda…', 'Submitting…', 'Отправляем…', 'courses.submitting.button')
+            : L(
+                'Chekni yuborish',
+                'Submit receipt',
+                'Отправить чек',
+                'courses.submit-receipt.button',
+              )}
         </Button>
         <Button type="button" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
-          {L('Orqaga', 'Back', 'Назад')}
+          {L('Orqaga', 'Back', 'Назад', 'courses.back.button')}
         </Button>
       </div>
     </form>
@@ -202,17 +224,28 @@ export function CourseGate({ compact }: { compact?: boolean }) {
         <Lock size={26} />
       </span>
       <div className="course-gate-body">
-        <h2>{tr(lang, 'Kursga kirish', 'Course access', 'Доступ к курсу')}</h2>
+        <h2>
+          {tr(
+            lang,
+            'Kursga kirish',
+            'Course access',
+            'Доступ к курсу',
+            'courses.course-access.title',
+          )}
+        </h2>
         <p>
           {tr(
             lang,
             'Darslarni ochish yoki ruxsat so‘rash uchun hisobingizga kiring.',
             'Sign in to open lessons or request access.',
             'Войдите, чтобы открыть уроки или запросить доступ.',
+            'courses.sign-in-open-lessons.text',
           )}
         </p>
         {showPayments && <CoursePrice shop={data?.courseShop} />}
-        <Button onClick={() => navigate('login')}>{tr(lang, 'Kirish', 'Sign in', 'Войти')}</Button>
+        <Button onClick={() => navigate('login')}>
+          {tr(lang, 'Kirish', 'Sign in', 'Войти', 'courses.sign-in.button')}
+        </Button>
       </div>
     </section>
   );
@@ -220,7 +253,8 @@ export function CourseGate({ compact }: { compact?: boolean }) {
 
 function CourseGateCard({ compact, showPayments }: { compact?: boolean; showPayments: boolean }) {
   const { data, lang, request, toast, logout, refresh } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [note, setNote] = useState('');
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -264,11 +298,17 @@ function CourseGateCard({ compact, showPayments }: { compact?: boolean; showPaym
       <div className="course-gate-body">
         <h2>
           {pending
-            ? L('So‘rov yuborilgan', 'Request sent', 'Запрос отправлен')
+            ? L(
+                'So‘rov yuborilgan',
+                'Request sent',
+                'Запрос отправлен',
+                'courses.request-sent.title',
+              )
             : L(
                 'Kursga kirish uchun ruxsat kerak',
                 'Course access requires approval',
                 'Для доступа нужно разрешение',
+                'courses.course-access-requires-approval.title',
               )}
         </h2>
         {showPayments && <CoursePrice shop={data?.courseShop} />}
@@ -281,13 +321,24 @@ function CourseGateCard({ compact, showPayments }: { compact?: boolean; showPaym
                 'Administrator so‘rovni tasdiqlagach, darslar ochiladi.',
                 'Lessons open once the administrator approves your request.',
                 'Уроки откроются после одобрения запроса администратором.',
+                'courses.lessons-open-once-administrator.text',
               )}
             </span>
             <Button size="sm" variant="outline" disabled={busy} onClick={() => void refresh()}>
-              {L('Holatni tekshirish', 'Check status', 'Проверить статус')}
+              {L(
+                'Holatni tekshirish',
+                'Check status',
+                'Проверить статус',
+                'courses.check-status-2.button',
+              )}
             </Button>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => void act('cancel')}>
-              {L('So‘rovni bekor qilish', 'Cancel request', 'Отменить запрос')}
+              {L(
+                'So‘rovni bekor qilish',
+                'Cancel request',
+                'Отменить запрос',
+                'courses.cancel-request.button',
+              )}
             </Button>
           </div>
         ) : asking ? (
@@ -303,6 +354,7 @@ function CourseGateCard({ compact, showPayments }: { compact?: boolean; showPaym
                 'Izoh (ixtiyoriy) — o‘zingiz haqingizda yoki guruhingizni yozing',
                 'Optional note — tell us about yourself or enter your group',
                 'Комментарий по желанию — расскажите о себе или укажите группу',
+                'courses.optional-note-tell-us.label',
               )}
               <input
                 className="input"
@@ -313,10 +365,16 @@ function CourseGateCard({ compact, showPayments }: { compact?: boolean; showPaym
             </label>
             <div className="course-gate-actions">
               <Button type="submit" disabled={busy}>
-                <Hand size={16} /> {L('So‘rov yuborish', 'Send request', 'Отправить запрос')}
+                <Hand size={16} />{' '}
+                {L(
+                  'So‘rov yuborish',
+                  'Send request',
+                  'Отправить запрос',
+                  'courses.send-request.button',
+                )}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setAsking(false)}>
-                {L('Orqaga', 'Back', 'Назад')}
+                {L('Orqaga', 'Back', 'Назад', 'courses.back-2.button')}
               </Button>
             </div>
           </form>
@@ -327,11 +385,18 @@ function CourseGateCard({ compact, showPayments }: { compact?: boolean; showPaym
                 'Kurs guruhi biriktirilgan talabalar uchun ochiq. Darslarga kirish uchun administratordan ruxsat so‘rang.',
                 'The course is open to students with an assigned group. Ask the administrator for permission to access the lessons.',
                 'Курс открыт для студентов с назначенной группой. Для доступа к урокам запросите разрешение администратора.',
+                'courses.course-open-students-with.text',
               )}
             </p>
             <div className="course-gate-actions">
               <Button onClick={() => setAsking(true)}>
-                <Hand size={16} /> {L('Ruxsat so‘rash', 'Request access', 'Запросить доступ')}
+                <Hand size={16} />{' '}
+                {L(
+                  'Ruxsat so‘rash',
+                  'Request access',
+                  'Запросить доступ',
+                  'courses.request-access.button',
+                )}
               </Button>
             </div>
           </>
@@ -342,6 +407,7 @@ function CourseGateCard({ compact, showPayments }: { compact?: boolean; showPaym
             'Guruhi biriktirilgan talaba hisobingiz bilan kiring',
             'Sign in with your student account associated with a group',
             'Войдите в свой студенческий аккаунт с назначенной группой',
+            'courses.sign-in-with-student.button',
           )}
         </button>
       </div>
@@ -366,7 +432,8 @@ export function PaidCourseGate({ courseId, compact }: { courseId: string; compac
 
 function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boolean }) {
   const { data, lang, request, toast, refresh } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const state = data?.paid?.[courseId],
     course = data?.courses.find((c) => c.id === courseId),
     signedIn = !!data?.user;
@@ -395,7 +462,10 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
         v = await r.json();
       if (!r.ok) throw new Error(v.error || v.issues?.[0]?.message || 'Xatolik');
       if (v.ok) {
-        toast('✅ ' + L('Kurs ochiq!', 'The course is open!', 'Курс открыт!'));
+        toast(
+          '✅ ' +
+            L('Kurs ochiq!', 'The course is open!', 'Курс открыт!', 'courses.course-open.message'),
+        );
         await refresh();
         return;
       }
@@ -409,8 +479,14 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
                 'So‘rov yuborildi. Administrator ruxsat berishi bilan darslar ochiladi.',
                 'Request sent. Lessons open as soon as the administrator approves.',
                 'Запрос отправлен. Уроки откроются, как только администратор разрешит.',
+                'courses.request-sent-lessons-open.message',
               )
-          : L('So‘rov bekor qilindi.', 'Request cancelled.', 'Запрос отменён.'),
+          : L(
+              'So‘rov bekor qilindi.',
+              'Request cancelled.',
+              'Запрос отменён.',
+              'courses.request-cancelled.message',
+            ),
       );
     } catch (e) {
       toast((e as Error).message);
@@ -429,14 +505,21 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
       <div className="course-gate-body">
         <h2 id={'paid-gate-h-' + courseId}>
           <EmoText
-            text={L('💳 Bu kurs pullik', '💳 This is a paid course', '💳 Это платный курс')}
+            text={L(
+              '💳 Bu kurs pullik',
+              '💳 This is a paid course',
+              '💳 Это платный курс',
+              'courses.this-paid-course.text',
+            )}
           />
         </h2>
         <p>
           {L(
-            `«${course?.title || ''}» darslariga faqat administrator tasdiqlagan qatnashchilar kiradi.`,
-            `Only participants approved by the administrator can open the lessons of “${course?.title || ''}”.`,
-            `Уроки курса «${course?.title || ''}» открыты только участникам, которых одобрил администратор.`,
+            '«{title}» darslariga faqat administrator tasdiqlagan qatnashchilar kiradi.',
+            'Only participants approved by the administrator can open the lessons of “{title}”.',
+            'Уроки курса «{title}» открыты только участникам, которых одобрил администратор.',
+            'courses.only-participants-approved-by.text',
+            { title: course?.title || '' },
           )}
         </p>
         {showPayments && <CoursePrice shop={state} />}
@@ -447,6 +530,7 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
                 'Kirish yoki ro‘yxatdan o‘tish',
                 'Sign in or register',
                 'Войти или зарегистрироваться',
+                'courses.sign-in-register.button',
               )}
             </Button>
           </div>
@@ -457,13 +541,15 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
             <span>
               ⏳{' '}
               {L(
-                `So‘rov yuborilgan (${dueText(pending, lang, Date.now()).date}). Administrator ko‘rib chiqmoqda.`,
-                `Request sent (${dueText(pending, lang, Date.now()).date}). The administrator is reviewing it.`,
-                `Запрос отправлен (${dueText(pending, lang, Date.now()).date}). Администратор рассматривает его.`,
+                'So‘rov yuborilgan ({date}). Administrator ko‘rib chiqmoqda.',
+                'Request sent ({date}). The administrator is reviewing it.',
+                'Запрос отправлен ({date}). Администратор рассматривает его.',
+                'courses.request-sent-administrator.text',
+                { date: dueText(pending, lang, Date.now()).date },
               )}
             </span>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => void act('cancel')}>
-              {L('Bekor qilish', 'Cancel', 'Отменить')}
+              {L('Bekor qilish', 'Cancel', 'Отменить', 'courses.cancel.button')}
             </Button>
           </div>
         ) : asking ? (
@@ -479,6 +565,7 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
                 'Izoh (ixtiyoriy): kimsiz, qayerda ishlaysiz, to‘lov cheki raqami',
                 'Note (optional): who you are, where you work, receipt number',
                 'Комментарий (необязательно): кто вы, где работаете, номер чека',
+                'courses.note-optional-who-where.label',
               )}
               <input
                 className="input"
@@ -489,10 +576,16 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
             </label>
             <div className="course-gate-actions">
               <Button type="submit" disabled={busy}>
-                <Hand size={16} /> {L('So‘rov yuborish', 'Send request', 'Отправить запрос')}
+                <Hand size={16} />{' '}
+                {L(
+                  'So‘rov yuborish',
+                  'Send request',
+                  'Отправить запрос',
+                  'courses.send-request-2.button',
+                )}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setAsking(false)}>
-                {L('Orqaga', 'Back', 'Назад')}
+                {L('Orqaga', 'Back', 'Назад', 'courses.back-3.button')}
               </Button>
             </div>
           </form>
@@ -500,7 +593,12 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
           <div className="course-gate-actions">
             <Button onClick={() => setAsking(true)}>
               <Hand size={16} />{' '}
-              {L('Qatnashish uchun so‘rov', 'Request to join', 'Запрос на участие')}
+              {L(
+                'Qatnashish uchun so‘rov',
+                'Request to join',
+                'Запрос на участие',
+                'courses.request-join.button',
+              )}
             </Button>
             {showPayments && (
               <Button variant="outline" onClick={() => navigate(adminChatPath(data))}>
@@ -508,6 +606,7 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
                   'Administratorga yozish',
                   'Write to the administrator',
                   'Написать администратору',
+                  'courses.write-administrator.button',
                 )}
               </Button>
             )}

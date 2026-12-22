@@ -1,9 +1,11 @@
 import type { Data, Lang, LessonAccess, ReadingHistory } from './types';
 import catalog from './catalog.generated.json';
+import { cmsText, type Vars } from './cms/runtime';
 
-/** Uch tilli matn: o'zbekcha, inglizcha, ruscha. */
-export const tr = (lang: Lang, uz: string, en: string, ru: string) =>
-  lang === 'en' ? en : lang === 'ru' ? ru : uz;
+/** Uch tilli matn: o'zbekcha, inglizcha, ruscha. key — barqaror kalit (administrator matnni shu kalit bo'yicha
+    o'zgartiradi, scripts/cms-keys.mjs qo'yadi); vars — matndagi {name}, {count} o'rniga qo'yiladigan qiymatlar. */
+export const tr = (lang: Lang, uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+  cmsText(lang, uz, en, ru, key, vars);
 
 export type TopicPoints = {
   slides: number;
@@ -114,12 +116,26 @@ export function dueText(due: number, lang: Lang, now = Date.now()) {
     hours = Math.floor((ms % 86400000) / 3600000);
   const left =
     ms <= 0
-      ? tr(lang, 'muddat tugadi', 'deadline passed', 'срок истёк')
+      ? tr(lang, 'muddat tugadi', 'deadline passed', 'срок истёк', 'points.deadline-passed.text')
       : days >= 1
-        ? tr(lang, `${days} kun qoldi`, `${days} days left`, `осталось ${days} дн.`)
+        ? tr(
+            lang,
+            '{days} kun qoldi',
+            '{days} days left',
+            'осталось {days} дн.',
+            'points.days-left.text',
+            { days },
+          )
         : hours >= 1
-          ? tr(lang, `${hours} soat qoldi`, `${hours} hours left`, `осталось ${hours} ч`)
-          : tr(lang, 'oz qoldi', 'almost over', 'почти истёк');
+          ? tr(
+              lang,
+              '{hours} soat qoldi',
+              '{hours} hours left',
+              'осталось {hours} ч',
+              'points.hours-left.text',
+              { hours },
+            )
+          : tr(lang, 'oz qoldi', 'almost over', 'почти истёк', 'points.almost-over.text');
   return { date, left, urgent: ms < 2 * 86400000 };
 }
 
@@ -135,9 +151,11 @@ export function pointHints(h: ReadingHistory | undefined, lang: Lang): Hint[] {
       key: 'slides',
       text: tr(
         lang,
-        `Yana ${slidesLeft} ta slaydni oching`,
-        `Open ${slidesLeft} more slides`,
-        `Откройте ещё ${slidesLeft} слайд(ов)`,
+        'Yana {slidesLeft} ta slaydni oching',
+        'Open {slidesLeft} more slides',
+        'Откройте ещё {slidesLeft} слайд(ов)',
+        'points.open-more-slides.text',
+        { slidesLeft },
       ),
       points: Math.round((30 - p.slides) * 10) / 10,
     });
@@ -147,9 +165,11 @@ export function pointHints(h: ReadingHistory | undefined, lang: Lang): Hint[] {
       key: 'time',
       text: tr(
         lang,
-        `Yana ${minutes} daqiqa o‘qing`,
-        `Read for ${minutes} more minutes`,
-        `Читайте ещё ${minutes} мин`,
+        'Yana {minutes} daqiqa o‘qing',
+        'Read for {minutes} more minutes',
+        'Читайте ещё {minutes} мин',
+        'points.read-for-more-minutes.text',
+        { minutes },
       ),
       points: Math.round((20 - p.time) * 10) / 10,
     });
@@ -162,11 +182,19 @@ export function pointHints(h: ReadingHistory | undefined, lang: Lang): Hint[] {
       text: h.correctAnswers
         ? tr(
             lang,
-            `Testda yana ${missing} ta to‘g‘ri javob`,
-            `${missing} more correct test answers`,
-            `Ещё ${missing} верных ответов в тесте`,
+            'Testda yana {missing} ta to‘g‘ri javob',
+            '{missing} more correct test answers',
+            'Ещё {missing} верных ответов в тесте',
+            'points.more-correct-test-answers.text',
+            { missing },
           )
-        : tr(lang, 'Yakuniy testni ishlang', 'Take the final test', 'Пройдите итоговый тест'),
+        : tr(
+            lang,
+            'Yakuniy testni ishlang',
+            'Take the final test',
+            'Пройдите итоговый тест',
+            'points.take-final-test.text',
+          ),
       points: Math.round((testMax - p.test) * 10) / 10,
     });
   if (h.taskMax && p.task === undefined)
@@ -177,6 +205,7 @@ export function pointHints(h: ReadingHistory | undefined, lang: Lang): Hint[] {
         'Logotip topshirig‘ini yuboring — o‘qituvchi baholaydi',
         'Send the logo assignment — the teacher grades it',
         'Отправьте задание «Логотип» — его оценит преподаватель',
+        'points.send-logo-assignment-teacher.text',
       ),
       points: h.taskMax,
     });
@@ -229,8 +258,18 @@ export function courseTotals(d: Data, courseId?: string) {
 export function durationText(seconds: number, lang: Lang) {
   const h = Math.floor(seconds / 3600),
     m = Math.floor((seconds % 3600) / 60);
-  if (h) return tr(lang, `${h} soat ${m} daq`, `${h} h ${m} min`, `${h} ч ${m} мин`);
-  return tr(lang, `${m} daq`, `${m} min`, `${m} мин`);
+  if (h)
+    return tr(
+      lang,
+      '{hours} soat {minutes} daq',
+      '{hours} h {minutes} min',
+      '{hours} ч {minutes} мин',
+      'points.h-min.text',
+      { hours: h, minutes: m },
+    );
+  return tr(lang, '{minutes} daq', '{minutes} min', '{minutes} мин', 'points.min.text', {
+    minutes: m,
+  });
 }
 
 /** Joriy slayd qancha ball beradi (dars oynasidagi «ball qatori» uchun). Slaydlar jami 30 ball (har biri 30 ÷ slaydlar

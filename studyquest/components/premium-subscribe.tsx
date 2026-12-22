@@ -10,6 +10,7 @@ import { UnknownPayment } from './save-status';
 import { BUDGET_MAX, PAY_MIN } from '@/lib/services';
 import { PLANS, type MyClaim, type PlanId } from '@/lib/premium-plans';
 import type { PremiumInfo, PremiumState } from '@/lib/library';
+import type { Vars } from '@/lib/cms/runtime';
 
 export const PREMIUM_CHANGED = 'sq-premium-changed';
 type View = {
@@ -29,7 +30,8 @@ const toBase64 = (b: Blob) =>
 
 export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
   const { lang, request, toast, refresh } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [view, setView] = useState<View | null>(null);
   const [step, setStep] = useState<'pay' | 'confirm'>('pay');
   const [plan, setPlan] = useState<PlanId>('oy');
@@ -66,25 +68,39 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
           'Obunangizni administrator yopgan: to‘lovingiz topilmagan. Savol bo‘lsa, «Adminga xabar» orqali yozing.',
           'The administrator closed your Premium: the payment was not found. Write via “Message the admin” if you have questions.',
           'Администратор закрыл подписку: оплата не найдена. Вопросы — через «Написать админу».',
+          'premium.administrator-closed-premium.text',
         )}
       </p>
     );
   if (view.claim?.status === 'new')
     return (
       <div className="ps-done" role="status">
-        <b>{L('To‘lov tekshiruvda', 'Payment under review', 'Оплата на проверке')}</b>
+        <b>
+          {L(
+            'To‘lov tekshiruvda',
+            'Payment under review',
+            'Оплата на проверке',
+            'premium.payment-under-review.text',
+          )}
+        </b>
         <small>
           {L(
             'Administrator tasdiqlagach, obuna faollashadi yoki uzayadi.',
             'Your subscription will start or extend once the administrator confirms payment.',
             'Подписка начнётся или продлится после подтверждения оплаты администратором.',
+            'premium.subscription-will-start-extend.text',
           )}
         </small>
         {view.state.active && (
           <small>
-            {L('Amaldagi obuna', 'Current subscription', 'Текущая подписка')} —{' '}
-            {date(view.state.until)}
-            {L(' gacha', '', '')}
+            {L(
+              'Amaldagi obuna',
+              'Current subscription',
+              'Текущая подписка',
+              'premium.current-subscription.text',
+            )}{' '}
+            — {date(view.state.until)}
+            {L(' gacha', '', '', 'premium.gacha.text')}
           </small>
         )}
       </div>
@@ -121,6 +137,7 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
             'To‘lov tekshiruvga yuborildi.',
             'Payment submitted for review.',
             'Оплата отправлена на проверку.',
+            'premium.payment-submitted-for-review.message',
           ),
       );
       onDone?.();
@@ -140,16 +157,20 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
             'Oxirgi to‘lov tasdiqlanmadi.',
             'Your last payment was declined.',
             'Последняя оплата не подтверждена.',
+            'premium.last-payment-was-declined.text',
           )}
         </p>
       )}
       {view.state.active && (
         <p className="ps-note" role="status">
-          ✅ {L('Obunangiz ochiq', 'Premium is on', 'Подписка открыта')} — {date(view.state.until)}
+          ✅{' '}
+          {L('Obunangiz ochiq', 'Premium is on', 'Подписка открыта', 'premium.premium-on-2.text')} —{' '}
+          {date(view.state.until)}
           {L(
             ' gacha. Uzaytirsangiz, muddat ustiga qo‘shiladi.',
             '. Extending adds to it.',
             '. Продление прибавляется.',
+            'premium.extending-adds-it.text',
           )}
         </p>
       )}
@@ -158,7 +179,12 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
           <div
             className="ps-plans"
             role="radiogroup"
-            aria-label={L('Obuna muddati', 'Subscription period', 'Срок подписки')}
+            aria-label={L(
+              'Obuna muddati',
+              'Subscription period',
+              'Срок подписки',
+              'premium.subscription-period.aria',
+            )}
           >
             {PLANS.map((p) => (
               <button
@@ -178,10 +204,19 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
               'Narx ixtiyoriy: istalgan summani to‘lang.',
               'No fixed price: pay any amount you like.',
               'Цена не фиксирована: оплатите любую сумму.',
+              'premium.no-fixed-price-pay.text',
             )}
           </p>
           <div className="ps-card">
-            <small>💳 {L('Shu kartaga to‘lang', 'Pay to this card', 'Оплатите на карту')}</small>
+            <small>
+              💳{' '}
+              {L(
+                'Shu kartaga to‘lang',
+                'Pay to this card',
+                'Оплатите на карту',
+                'premium.pay-this-card.text',
+              )}
+            </small>
             {info.card ? (
               <>
                 <div className="ps-card-no">
@@ -202,6 +237,7 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
                       'Karta raqamini nusxalash',
                       'Copy the card number',
                       'Скопировать номер',
+                      'premium.copy-card-number.aria',
                     )}
                   >
                     {copied ? <Check size={16} /> : <Copy size={16} />}
@@ -216,6 +252,7 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
                     'Karta raqamini bilish uchun «Adminga xabar» orqali yozing.',
                     'Write via “Message the admin” to get the card number.',
                     'Узнайте номер карты через «Написать админу».',
+                    'premium.write-via-message-admin.text',
                   )}
               </p>
             )}
@@ -228,22 +265,28 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
               setErr('');
             }}
           >
-            ✅ {L('To‘lov qildim', 'I have paid', 'Я оплатил')}
+            ✅ {L('To‘lov qildim', 'I have paid', 'Я оплатил', 'premium.i-have-paid.button')}
           </Button>
         </>
       ) : (
         <>
           <p className="ps-chosen">
-            💎 {L('Obuna', 'Premium', 'Подписка')}:{' '}
+            💎 {L('Obuna', 'Premium', 'Подписка', 'premium.premium-2.text')}:{' '}
             <b>{tr(lang, ...PLANS.find((p) => p.id === plan)!.name)}</b>
           </p>
           <h4 className="ps-step">
             <span>1</span>{' '}
-            {L('To‘lov chekini yuklang', 'Upload the payment receipt', 'Загрузите чек об оплате')}
+            {L(
+              'To‘lov chekini yuklang',
+              'Upload the payment receipt',
+              'Загрузите чек об оплате',
+              'premium.upload-payment-receipt.title',
+            )}
           </h4>
           <ReceiptPick big value={receipt} onChange={setReceipt} />
           <h4 className="ps-step">
-            <span>2</span> {L('Summani yozing', 'Enter the amount', 'Укажите сумму')}
+            <span>2</span>{' '}
+            {L('Summani yozing', 'Enter the amount', 'Укажите сумму', 'premium.enter-amount.title')}
           </h4>
           <label className="ps-field">
             <span>
@@ -252,6 +295,7 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
                 'Qancha to‘ladingiz? (so‘m)',
                 'How much did you pay? (so‘m)',
                 'Сколько вы оплатили? (сум)',
+                'premium.how-much-did-pay.label',
               )}
             </span>
             <input
@@ -276,6 +320,7 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
                 'Avval chekni yuklang — shundan keyin so‘rov yuborish tugmasi yonadi.',
                 'Upload the receipt first — then the request button turns on.',
                 'Сначала загрузите чек — затем кнопка отправки станет активной.',
+                'premium.upload-receipt-first-then.text',
               )}
             </p>
           )}
@@ -299,7 +344,7 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
           )}
           <div className="ps-actions">
             <Button variant="outline" disabled={busy} onClick={() => setStep('pay')}>
-              {L('Orqaga', 'Back', 'Назад')}
+              {L('Orqaga', 'Back', 'Назад', 'premium.back.button')}
             </Button>
             <Button
               className="ps-main"
@@ -308,8 +353,13 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
             >
               📤{' '}
               {busy
-                ? L('Yuborilmoqda…', 'Sending…', 'Отправка…')
-                : L('So‘rov yuborish', 'Send the request', 'Отправить запрос')}
+                ? L('Yuborilmoqda…', 'Sending…', 'Отправка…', 'premium.sending.button')
+                : L(
+                    'So‘rov yuborish',
+                    'Send the request',
+                    'Отправить запрос',
+                    'premium.send-request.button',
+                  )}
             </Button>
           </div>
           <small className="muted">
@@ -317,6 +367,7 @@ export function PremiumSubscribe({ onDone }: { onDone?: () => void }) {
               'Administrator to‘lovni tasdiqlagach, obuna faollashadi yoki uzayadi.',
               'Premium starts or extends after the administrator confirms payment.',
               'Подписка начнётся или продлится после подтверждения оплаты администратором.',
+              'premium.premium-starts-extends-after.text',
             )}
           </small>
         </>

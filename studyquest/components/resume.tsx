@@ -4,9 +4,10 @@ import { ArrowRight, BookOpen, PlayCircle } from 'lucide-react';
 import { useApp } from './provider';
 import { patchResume, useLearnFeed } from './learn-feed';
 import { lessonHref } from '@/lib/lesson-questions';
-import { accessOf } from '@/lib/points';
+import { accessOf, tr } from '@/lib/points';
 import type { Place } from '@/lib/learn';
 import type { Course, Lesson } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* ▶️ 08: «Davom etish». Dars ochiq turganda joriy slayd serverga yoziladi (slayd o'zgargandan 1,5 soniya keyin va
    sahifadan chiqishda); bosh sahifada oxirgi kurs, mavzu va slayd ko'rsatiladi va aynan shu joy ochiladi. Hali
@@ -128,7 +129,9 @@ export function useResume(): { open: boolean; place: Place | null } {
 
 /** Asl dizayndagi bosh sahifa kartasi. */
 export function ResumeCard() {
-  const { data } = useApp();
+  const { data, lang } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { open, place } = useResume();
   if (!open || !data) return null;
   if (place) {
@@ -139,12 +142,21 @@ export function ResumeCard() {
           <PlayCircle size={26} />
         </span>
         <div className="resume-text">
-          <p className="resume-kicker">Davom etish · {place.courseTitle}</p>
+          <p className="resume-kicker">
+            {L('Davom etish', 'Continue', 'Продолжить', 'home.continue-3.text')} ·{' '}
+            {place.courseTitle}
+          </p>
           <h2 id="resume-h">
-            {place.topic}-mavzu: {place.lessonTitle}
+            {L('{topic}-mavzu', 'Topic {topic}', 'Тема {topic}', 'home.topic.title', {
+              topic: place.topic,
+            })}
+            : {place.lessonTitle}
           </h2>
           <p className="muted">
-            {place.slide + 1}-slayd{place.slides ? ` / ${place.slides}` : ''}
+            {L('{slide}-slayd', 'Slide {slide}', 'Слайд {slide}', 'home.slide.text', {
+              slide: place.slide + 1,
+            })}
+            {place.slides ? ` / ${place.slides}` : ''}
           </p>
           {place.slides > 0 && (
             <span className="resume-bar" aria-hidden="true">
@@ -153,7 +165,8 @@ export function ResumeCard() {
           )}
         </div>
         <a className="resume-go" href={'#' + lessonHref(place.lesson, place.slide)}>
-          Davom etish <ArrowRight size={17} aria-hidden="true" />
+          {L('Davom etish', 'Continue', 'Продолжить', 'home.continue-2.label')}{' '}
+          <ArrowRight size={17} aria-hidden="true" />
         </a>
       </section>
     );
@@ -163,18 +176,30 @@ export function ResumeCard() {
   return (
     <section className="resume-card is-start" aria-labelledby="resume-h" data-testid="resume-card">
       <div className="resume-text">
-        <p className="resume-kicker">Boshlash</p>
-        <h2 id="resume-h">Hali kurs boshlamadingiz — siz uchun ochiq kurslar</h2>
+        <p className="resume-kicker">{L('Boshlash', 'Start', 'Начать', 'home.start.text')}</p>
+        <h2 id="resume-h">
+          {L(
+            'Hali kurs boshlamadingiz — siz uchun ochiq kurslar',
+            'You have not started a course yet — these are open to you',
+            'Вы ещё не начали курс — вот открытые для вас',
+            'home.have-not-started-course.title',
+          )}
+        </h2>
         <ul className="resume-recs">
           {recs.map(({ course, first, count }) => (
             <li key={course.id}>
               <BookOpen size={17} aria-hidden="true" />
               <span>
                 <b>{course.title}</b>
-                <small>{count} ta mavzu</small>
+                <small>
+                  {L('{count} ta mavzu', '{count} topics', 'Тем: {count}', 'home.topics-4.text', {
+                    count,
+                  })}
+                </small>
               </span>
               <a href={'#' + (first ? 'lesson/' + first.id : 'course/' + course.id)}>
-                Boshlash <ArrowRight size={15} aria-hidden="true" />
+                {L('Boshlash', 'Start', 'Начать', 'home.start.label')}{' '}
+                <ArrowRight size={15} aria-hidden="true" />
               </a>
             </li>
           ))}

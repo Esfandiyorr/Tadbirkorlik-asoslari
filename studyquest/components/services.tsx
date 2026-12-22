@@ -77,6 +77,7 @@ import {
   type Tri,
 } from '@/lib/services';
 import type { Lang } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 💼 Pullik xizmatlar.
    • 🛒 Buyurtma berish: katalogda narx, muddat va natija ko'rinadi; tanlab, nima kerakligini yozish;
@@ -149,10 +150,17 @@ const daysLeft = (due: string | undefined, lang: Lang) => {
   if (!due) return '';
   const d = Math.ceil((Date.parse(due + 'T23:59:59+05:00') - Date.now()) / 86400000);
   return d < 0
-    ? tr(lang, 'muddat o‘tgan', 'overdue', 'срок прошёл')
+    ? tr(lang, 'muddat o‘tgan', 'overdue', 'срок прошёл', 'services.overdue.text')
     : d === 0
-      ? tr(lang, 'bugun', 'today', 'сегодня')
-      : tr(lang, `${d} kun qoldi`, `${d} days left`, `осталось ${d} дн.`);
+      ? tr(lang, 'bugun', 'today', 'сегодня', 'services.today.text')
+      : tr(
+          lang,
+          '{days} kun qoldi',
+          '{days} days left',
+          'осталось {days} дн.',
+          'services.days-left.text',
+          { days: d },
+        );
 };
 const groupDigits = (s: string) => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const toneOf = (id: string) => {
@@ -172,7 +180,8 @@ function Stars({ n }: { n: number | null | undefined }) {
 
 export function Services({ sub = '' }: { sub?: string }) {
   const { data, lang, request, setLogin } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const tab: Tab = (TABS as string[]).includes(sub) ? (sub as Tab) : 'order';
   const [view, setView] = useState<ServicesView | null>(null);
   const [error, setError] = useState('');
@@ -236,8 +245,13 @@ export function Services({ sub = '' }: { sub?: string }) {
     .sort((a, b) => GROUP_ORDER.indexOf(a.k.group) - GROUP_ORDER.indexOf(b.k.group) || a.i - b.i)
     .map(({ k }) => k);
   const tabs: [Tab, LucideIcon, string, number][] = [
-    ['order', ShoppingCart, L('Buyurtma berish', 'Order', 'Заказать'), 0],
-    ['mine', Package, L('Buyurtmalarim', 'My orders', 'Мои заказы'), openOrders],
+    ['order', ShoppingCart, L('Buyurtma berish', 'Order', 'Заказать', 'services.order.text'), 0],
+    [
+      'mine',
+      Package,
+      L('Buyurtmalarim', 'My orders', 'Мои заказы', 'services.my-orders.text'),
+      openOrders,
+    ],
   ];
   return (
     <>
@@ -245,38 +259,76 @@ export function Services({ sub = '' }: { sub?: string }) {
         <div className="svc-hero-text">
           <span className="eyebrow">
             <BriefcaseBusiness size={14} aria-hidden="true" />{' '}
-            {L('PROFESSIONAL YORDAM', 'PROFESSIONAL HELP', 'ПРОФЕССИОНАЛЬНАЯ ПОМОЩЬ')}
+            {L(
+              'PROFESSIONAL YORDAM',
+              'PROFESSIONAL HELP',
+              'ПРОФЕССИОНАЛЬНАЯ ПОМОЩЬ',
+              'services.professional-help.text',
+            )}
           </span>
-          <h1>{L('Pullik xizmatlar', 'Paid services', 'Платные услуги')}</h1>
+          <h1>
+            {L(
+              'Pullik xizmatlar',
+              'Paid services',
+              'Платные услуги',
+              'services.paid-services.title',
+            )}
+          </h1>
           <p>
             {L(
               'Biznes-reja, dizayn, sayt, tarjima va ilmiy ishlar bo‘yicha maslahat. Narx, muddat va natijani oldindan ko‘rasiz.',
               'Business plans, design, websites, translation and academic advice. You see the price, time and result in advance.',
               'Бизнес-планы, дизайн, сайты, переводы и научные консультации. Цена, срок и результат видны заранее.',
+              'services.business-plans-design-websites.text',
             )}
           </p>
-          <ul className="svc-hero-stats" aria-label={L('Ko‘rsatkichlar', 'Figures', 'Показатели')}>
+          <ul
+            className="svc-hero-stats"
+            aria-label={L('Ko‘rsatkichlar', 'Figures', 'Показатели', 'services.figures.aria')}
+          >
             <li>
               <b>{view ? view.catalog.length : '…'}</b>
-              <span>{L('xizmat turi', 'services', 'видов услуг')}</span>
+              <span>{L('xizmat turi', 'services', 'видов услуг', 'services.services.text')}</span>
             </li>
             <li>
               <b>{view ? (view.open ? view.people : view.fans) : '…'}</b>
               <span>
                 {soonMode
-                  ? L('kishi kutmoqda', 'people waiting', 'ждут запуска')
-                  : L('kishi foydalandi', 'people used it', 'воспользовались')}
+                  ? L(
+                      'kishi kutmoqda',
+                      'people waiting',
+                      'ждут запуска',
+                      'services.people-waiting.text',
+                    )
+                  : L(
+                      'kishi foydalandi',
+                      'people used it',
+                      'воспользовались',
+                      'services.people-used-it.text',
+                    )}
               </span>
             </li>
             <li>
               <b>{view ? view.done : '…'}</b>
-              <span>{L('bajarilgan buyurtma', 'orders done', 'выполнено заказов')}</span>
+              <span>
+                {L(
+                  'bajarilgan buyurtma',
+                  'orders done',
+                  'выполнено заказов',
+                  'services.orders-done.text',
+                )}
+              </span>
             </li>
           </ul>
           <div className="page-heading-side">
             <Button onClick={() => (waiting ? setSoon([]) : go('order'))}>
               <Plus size={16} aria-hidden="true" />{' '}
-              {L('Buyurtma berish', 'Place an order', 'Сделать заказ')}
+              {L(
+                'Buyurtma berish',
+                'Place an order',
+                'Сделать заказ',
+                'services.place-order.button',
+              )}
             </Button>
             {admin && (
               <Button
@@ -287,7 +339,8 @@ export function Services({ sub = '' }: { sub?: string }) {
                   navigate('admin');
                 }}
               >
-                <Settings2 size={16} /> {L('Boshqarish', 'Manage', 'Управление')}
+                <Settings2 size={16} />{' '}
+                {L('Boshqarish', 'Manage', 'Управление', 'services.manage.button')}
               </Button>
             )}
           </div>
@@ -300,34 +353,50 @@ export function Services({ sub = '' }: { sub?: string }) {
           ))}
         </div>
       </header>
-      <ul className="svc-trust" aria-label={L('Kafolatlar', 'Our promises', 'Гарантии')}>
+      <ul
+        className="svc-trust"
+        aria-label={L('Kafolatlar', 'Our promises', 'Гарантии', 'services.our-promises.aria')}
+      >
         {(
           [
             [
               'shield',
-              L('Maxfiy', 'Private', 'Конфиденциально'),
+              L('Maxfiy', 'Private', 'Конфиденциально', 'services.private.text'),
               L(
                 'Buyurtma va fayllarni faqat administrator va ijrochi ko‘radi',
                 'Only the administrator and the assigned specialist see your order',
                 'Заказ и файлы видят только администратор и исполнитель',
+                'services.only-administrator-assigned.text',
               ),
             ],
             [
               'card',
-              L('To‘lov — keyin', 'Pay afterwards', 'Оплата — потом'),
+              L(
+                'To‘lov — keyin',
+                'Pay afterwards',
+                'Оплата — потом',
+                'services.pay-afterwards.text',
+              ),
               L(
                 'Avval natijani ko‘rasiz, keyin to‘laysiz',
                 'See the result first, then pay',
                 'Сначала результат, потом оплата',
+                'services.see-result-first-then.text',
               ),
             ],
             [
               'repeat',
-              L('Tuzatish mumkin', 'Changes welcome', 'Можно доработать'),
+              L(
+                'Tuzatish mumkin',
+                'Changes welcome',
+                'Можно доработать',
+                'services.changes-welcome.text',
+              ),
               L(
                 'Yoqmasa — tuzatishni so‘raysiz',
                 'Not right? Ask for changes',
                 'Не подошло — попросите правки',
+                'services.not-right-ask-for.text',
               ),
             ],
           ] as const
@@ -343,13 +412,17 @@ export function Services({ sub = '' }: { sub?: string }) {
       </ul>
 
       {trial && (
-        <section className="svc-soon" aria-label={L('Sinov rejimi', 'Trial mode', 'Пробный режим')}>
+        <section
+          className="svc-soon"
+          aria-label={L('Sinov rejimi', 'Trial mode', 'Пробный режим', 'services.trial-mode.aria')}
+        >
           <div>
             <b>
               {L(
                 'Pullik xizmatlar sinov tariqasida ishga tushyapti',
                 'Paid services are launching in trial mode',
                 'Платные услуги запускаются в пробном режиме',
+                'services.paid-services-launching-in.text',
               )}
             </b>
             <p>
@@ -357,6 +430,7 @@ export function Services({ sub = '' }: { sub?: string }) {
                 'Oldindan to‘lov shart emas. Har bir tayyor xizmat uchun hisobingizga 2 000 so‘m qarz yoziladi.',
                 'Order without paying upfront. Each delivered service adds UZS 2,000 to your balance as debt.',
                 'Можно заказать без предоплаты. За каждую готовую услугу начисляется долг в 2 000 сум.',
+                'services.order-without-paying-upfront.text',
               )}
             </p>
           </div>
@@ -365,11 +439,22 @@ export function Services({ sub = '' }: { sub?: string }) {
       {view?.signedIn && (trial || balance < 0 || tab === 'mine') && (
         <section
           className="svc-soon"
-          aria-label={L('Shaxsiy hisob', 'Account balance', 'Личный счёт')}
+          aria-label={L(
+            'Shaxsiy hisob',
+            'Account balance',
+            'Личный счёт',
+            'services.account-balance.aria',
+          )}
         >
           <div>
             <b>
-              {L('Shaxsiy hisob', 'Account balance', 'Личный счёт')} · {formatSum(balance)}
+              {L(
+                'Shaxsiy hisob',
+                'Account balance',
+                'Личный счёт',
+                'services.account-balance.text',
+              )}{' '}
+              · {formatSum(balance)}
             </b>
             {blocked && (
               <p>
@@ -377,13 +462,14 @@ export function Services({ sub = '' }: { sub?: string }) {
                   'Yangi xizmat buyurtma qilish uchun sinov qarzingizni to‘lang va admin tasdiqlashini kuting.',
                   'Pay your trial balance and wait for admin confirmation to place a new order.',
                   'Оплатите пробные заказы и дождитесь подтверждения администратора, чтобы заказать новую услугу.',
+                  'services.pay-trial-balance-wait.text',
                 )}
               </p>
             )}
           </div>
           {balance < 0 && tab !== 'mine' && (
             <Button size="sm" variant="outline" onClick={() => go('mine')}>
-              {L('Buyurtmalarim', 'My orders', 'Мои заказы')}
+              {L('Buyurtmalarim', 'My orders', 'Мои заказы', 'services.my-orders.button')}
             </Button>
           )}
         </section>
@@ -394,23 +480,38 @@ export function Services({ sub = '' }: { sub?: string }) {
             🚀
           </span>
           <div>
-            <b>{L('Tez orada ishga tushadi!', 'Launching soon!', 'Скоро запуск!')}</b>
+            <b>
+              {L(
+                'Tez orada ishga tushadi!',
+                'Launching soon!',
+                'Скоро запуск!',
+                'services.launching-soon.text',
+              )}
+            </b>
             <p>
               {sent
                 ? L(
                     'Taklifingiz administratorga yetib bordi — rahmat! Bo‘lim ishga tushganda shu yerda buyurtma bera olasiz.',
                     'Your suggestion reached the administrator — thank you! You will be able to order here once the section opens.',
                     'Ваше предложение получено — спасибо! Когда раздел заработает, заказывать можно будет здесь.',
+                    'services.suggestion-reached-administrator.text',
                   )
                 : L(
                     'Tayyorgarlik ko‘ryapmiz. Sizga qaysi xizmat kerakligini yozib qoldiring.',
                     'We are getting ready. Tell us which services you need.',
                     'Мы готовимся. Напишите, какие услуги вам нужны.',
+                    'services.we-getting-ready-tell.text',
                   )}
             </p>
           </div>
           <Button onClick={() => setSoon([])}>
-            <Lightbulb size={16} /> {L('Taklif yuborish', 'Send a suggestion', 'Отправить идею')}
+            <Lightbulb size={16} />{' '}
+            {L(
+              'Taklif yuborish',
+              'Send a suggestion',
+              'Отправить идею',
+              'services.send-suggestion.button',
+            )}
           </Button>
         </div>
       )}
@@ -421,6 +522,7 @@ export function Services({ sub = '' }: { sub?: string }) {
             'Bo‘lim foydalanuvchilar uchun vaqtincha yopiq: menyuda ko‘rinmaydi, buyurtmalar qabul qilinmaydi. Sahifani faqat siz ko‘ryapsiz. Ochish — «Boshqarish» → «Bo‘limni ochish».',
             'The section is temporarily closed: hidden from the menu, orders are refused. Only you see this page. Reopen via “Manage” → “Open the section”.',
             'Раздел временно закрыт: скрыт из меню, заказы не принимаются. Страницу видите только вы. Открыть — «Управление» → «Открыть раздел».',
+            'services.section-temporarily-closed-hidden.text',
           )}
         </p>
       )}
@@ -431,6 +533,7 @@ export function Services({ sub = '' }: { sub?: string }) {
             'Bo‘lim hali ishga tushmagan: foydalanuvchilar «Tez orada» oynasini ko‘radi va taklif yuboradi. Siz sinab ko‘rish uchun buyurtma bera olasiz. Ishga tushirish — «Boshqarish» tugmasi orqali.',
             'The section is not launched: users see “Launching soon” and send suggestions. You can place test orders. Launch it via “Manage”.',
             'Раздел ещё не запущен: пользователи видят «Скоро запуск» и отправляют идеи. Вы можете сделать тестовый заказ. Запуск — через «Управление».',
+            'services.section-not-launched-users.text',
           )}
         </p>
       )}
@@ -446,10 +549,11 @@ export function Services({ sub = '' }: { sub?: string }) {
               'Premium obuna: profil bezagi, avatar, kutubxonadagi 💎 manbalar va ruxsat berilgan darslar videolarini yuklab olish — istalgan summada.',
               'Premium: a profile style, an avatar, 💎 library items and video downloads — pay any amount.',
               'Подписка: оформление профиля, аватар, 💎 материалы библиотеки и скачивание видео — любая сумма.',
+              'services.premium-profile-style-avatar.text',
             )}
           </p>
           <Button size="sm" onClick={() => setPremiumOffer(true)}>
-            {L('Batafsil', 'Learn more', 'Подробнее')}
+            {L('Batafsil', 'Learn more', 'Подробнее', 'services.learn-more.button')}
           </Button>
         </div>
       )}
@@ -461,10 +565,14 @@ export function Services({ sub = '' }: { sub?: string }) {
             'Sizga pullik xizmatlar yopilgan: «To‘lov qildim» degan to‘lovingiz topilmadi. Savol bo‘lsa, «Kurs → Adminga xabar» orqali yozing.',
             'Paid services are closed for you: the payment you reported was not found. If you have questions, write via “Course → Message the admin”.',
             'Платные услуги для вас закрыты: заявленная оплата не найдена. Вопросы — «Курс → Написать админу».',
+            'services.paid-services-closed-for.text',
           )}
         </p>
       )}
-      <nav className="mk-tabs" aria-label={L('Bo‘limlar', 'Sections', 'Разделы')}>
+      <nav
+        className="mk-tabs"
+        aria-label={L('Bo‘limlar', 'Sections', 'Разделы', 'services.sections.aria')}
+      >
         {tabs.map(([id, Icon, name, n]) => (
           <a
             key={id}
@@ -486,7 +594,12 @@ export function Services({ sub = '' }: { sub?: string }) {
             <div className="svc-cat-head">
               <div>
                 <h2 id="svc-cat-h" className="svc-h2">
-                  {L('Xizmatlar katalogi', 'Service catalog', 'Каталог услуг')}
+                  {L(
+                    'Xizmatlar katalogi',
+                    'Service catalog',
+                    'Каталог услуг',
+                    'services.service-catalog.title',
+                  )}
                 </h2>
                 <p className="muted">
                   {waiting
@@ -494,17 +607,20 @@ export function Services({ sub = '' }: { sub?: string }) {
                         'Kartani bosing — shu xizmatni kutayotganingizni bildiring.',
                         'Tap a card to say you are waiting for that service.',
                         'Нажмите на карточку, чтобы сообщить, что ждёте эту услугу.',
+                        'services.tap-card-say-waiting.text',
                       )
                     : trial
                       ? L(
                           'Xizmatni tanlang va nima kerakligini yozing.',
                           'Choose a service and describe what you need.',
                           'Выберите услугу и опишите задачу.',
+                          'services.choose-service-describe-what.text',
                         )
                       : L(
                           'Xizmatni tanlang va nima kerakligini yozing.',
                           'Choose a service and describe what you need.',
                           'Выберите услугу и опишите задачу.',
+                          'services.choose-service-describe-what-2.text',
                         )}
                 </p>
               </div>
@@ -513,18 +629,28 @@ export function Services({ sub = '' }: { sub?: string }) {
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder={L('Xizmatni qidirish', 'Search services', 'Поиск услуги')}
-                  aria-label={L('Xizmatlardan qidirish', 'Search services', 'Поиск по услугам')}
+                  placeholder={L(
+                    'Xizmatni qidirish',
+                    'Search services',
+                    'Поиск услуги',
+                    'services.search-services.placeholder',
+                  )}
+                  aria-label={L(
+                    'Xizmatlardan qidirish',
+                    'Search services',
+                    'Поиск по услугам',
+                    'services.search-services.aria',
+                  )}
                 />
               </label>
             </div>
             <div
               className="lib-kinds svc-groups"
               role="group"
-              aria-label={L('Guruh', 'Group', 'Группа')}
+              aria-label={L('Guruh', 'Group', 'Группа', 'services.group.aria')}
             >
               <button className={!group ? 'on' : ''} onClick={() => setGroup('')}>
-                {L('Hammasi', 'All', 'Все')} <em>{view.catalog.length}</em>
+                {L('Hammasi', 'All', 'Все', 'services.all.button')} <em>{view.catalog.length}</em>
               </button>
               {groups.map((g) => (
                 <button key={g} className={group === g ? 'on' : ''} onClick={() => setGroup(g)}>
@@ -542,7 +668,12 @@ export function Services({ sub = '' }: { sub?: string }) {
             </div>
             {!list.length && (
               <p className="muted svc-empty">
-                {L('Hech narsa topilmadi.', 'Nothing found.', 'Ничего не найдено.')}
+                {L(
+                  'Hech narsa topilmadi.',
+                  'Nothing found.',
+                  'Ничего не найдено.',
+                  'services.nothing-found.empty',
+                )}
               </p>
             )}
             <ul className="svc-grid">
@@ -574,7 +705,9 @@ export function Services({ sub = '' }: { sub?: string }) {
                         imageKey={visualPath('services', 'yakuniy-test')}
                         icon="🎯"
                       />
-                      <span className="svc-card-tag">{L('Bepul', 'Free', 'Бесплатно')}</span>
+                      <span className="svc-card-tag">
+                        {L('Bepul', 'Free', 'Бесплатно', 'services.free.label')}
+                      </span>
                     </span>
                     <b className="svc-card-name">{tr(lang, ...PRODUCTS['yakuniy-test'].name)}</b>
                     <span className="svc-card-text">
@@ -582,14 +715,23 @@ export function Services({ sub = '' }: { sub?: string }) {
                         '15 mavzu bo‘yicha savollar bilan yakuniy testga tayyorlaning',
                         'Prepare for the final test with questions on all 15 topics',
                         'Подготовка к итоговому тесту по вопросам всех 15 тем',
+                        'services.prepare-for-final-test.label',
                       )}
                     </span>
                     <span className="svc-card-meta">
                       <em>
-                        🆓 {L('Hamma uchun bepul', 'Free for everyone', 'Бесплатно для всех')}
+                        🆓{' '}
+                        {L(
+                          'Hamma uchun bepul',
+                          'Free for everyone',
+                          'Бесплатно для всех',
+                          'services.free-for-everyone.label',
+                        )}
                       </em>
                     </span>
-                    <span className="svc-card-go">{L('Ko‘rish', 'Open', 'Открыть')} →</span>
+                    <span className="svc-card-go">
+                      {L('Ko‘rish', 'Open', 'Открыть', 'services.open.label')} →
+                    </span>
                   </a>
                 </li>
               )}
@@ -626,7 +768,7 @@ export function Services({ sub = '' }: { sub?: string }) {
                       />
                       <span className="svc-card-tag">
                         {k.help
-                          ? L('Yordam', 'Assistance', 'Помощь')
+                          ? L('Yordam', 'Assistance', 'Помощь', 'services.assistance.button')
                           : tr(lang, ...SERVICE_GROUPS[k.group])}
                       </span>
                       {k.days && <span className="svc-card-time">⏱ {k.days}</span>}
@@ -640,7 +782,8 @@ export function Services({ sub = '' }: { sub?: string }) {
                     )}
                     {k.result && (
                       <span className="svc-card-result">
-                        {L('Natija', 'You get', 'Результат')}: {tr(lang, ...k.result)}
+                        {L('Natija', 'You get', 'Результат', 'services.get.button')}:{' '}
+                        {tr(lang, ...k.result)}
                       </span>
                     )}
                     <span className="svc-card-meta">
@@ -648,10 +791,17 @@ export function Services({ sub = '' }: { sub?: string }) {
                     </span>
                     <span className="svc-card-go">
                       {waiting
-                        ? '🚀 ' + L('Tez orada', 'Coming soon', 'Скоро')
+                        ? '🚀 ' +
+                          L('Tez orada', 'Coming soon', 'Скоро', 'services.coming-soon.button')
                         : k.state === 'paused'
-                          ? L('Vaqtincha to‘xtatilgan', 'Paused for now', 'Временно недоступно')
-                          : L('Buyurtma berish', 'Order', 'Заказать') + ' →'}
+                          ? L(
+                              'Vaqtincha to‘xtatilgan',
+                              'Paused for now',
+                              'Временно недоступно',
+                              'services.paused-for-now.button',
+                            )
+                          : L('Buyurtma berish', 'Order', 'Заказать', 'services.order.button') +
+                            ' →'}
                     </span>
                   </button>
                 </li>,
@@ -663,9 +813,10 @@ export function Services({ sub = '' }: { sub?: string }) {
                   'Buyurtma berish uchun hisobingizga kiring.',
                   'Sign in to place an order.',
                   'Войдите, чтобы сделать заказ.',
+                  'services.sign-in-place-order.text',
                 )}{' '}
                 <Button size="sm" variant="outline" onClick={() => setLogin(true)}>
-                  {L('Kirish', 'Sign in', 'Войти')}
+                  {L('Kirish', 'Sign in', 'Войти', 'services.sign-in.button')}
                 </Button>
               </p>
             )}
@@ -678,7 +829,7 @@ export function Services({ sub = '' }: { sub?: string }) {
         <section className="svc-mine" aria-labelledby="svc-mine-h">
           <h2 id="svc-mine-h" className="svc-h2">
             <Package size={20} aria-hidden="true" />{' '}
-            {L('Mening buyurtmalarim', 'My orders', 'Мои заказы')}
+            {L('Mening buyurtmalarim', 'My orders', 'Мои заказы', 'services.my-orders.title')}
           </h2>
           {!view.signedIn ? (
             <SignInNote />
@@ -687,17 +838,30 @@ export function Services({ sub = '' }: { sub?: string }) {
               <span aria-hidden="true">
                 <ShoppingCart size={30} />
               </span>
-              <b>{L('Hali buyurtma bermagansiz', 'No orders yet', 'Заказов пока нет')}</b>
+              <b>
+                {L(
+                  'Hali buyurtma bermagansiz',
+                  'No orders yet',
+                  'Заказов пока нет',
+                  'services.no-orders-yet.empty',
+                )}
+              </b>
               <p className="muted">
                 {L(
                   'Katalogdan xizmatni tanlang va nima kerakligini yozing.',
                   'Pick a service and describe what you need.',
                   'Выберите услугу и опишите, что нужно.',
+                  'services.pick-service-describe-what.empty',
                 )}
               </p>
               <Button onClick={() => (waiting ? setSoon([]) : go('order'))}>
                 <Plus size={16} aria-hidden="true" />{' '}
-                {L('Buyurtma berish', 'Place an order', 'Сделать заказ')}
+                {L(
+                  'Buyurtma berish',
+                  'Place an order',
+                  'Сделать заказ',
+                  'services.place-order-2.button',
+                )}
               </Button>
             </div>
           ) : (
@@ -747,11 +911,36 @@ export function Services({ sub = '' }: { sub?: string }) {
 function UserCount({ card: k, soon }: { card: ServiceCard; soon: boolean }) {
   const { lang } = useApp();
   const n = soon ? k.wants : k.used;
-  if (!n) return <>✨ {tr(lang, 'Birinchi bo‘ling', 'Be the first', 'Будьте первым')}</>;
+  if (!n)
+    return (
+      <>
+        ✨ {tr(lang, 'Birinchi bo‘ling', 'Be the first', 'Будьте первым', 'services.be-first.text')}
+      </>
+    );
   return soon ? (
-    <>🙋 {tr(lang, `${n} kishi kutmoqda`, `${n} waiting`, `ждут: ${n}`)}</>
+    <>
+      🙋{' '}
+      {tr(
+        lang,
+        '{count} kishi kutmoqda',
+        '{count} waiting',
+        'ждут: {count}',
+        'services.waiting.text',
+        { count: n },
+      )}
+    </>
   ) : (
-    <>👥 {tr(lang, `${n} kishi foydalandi`, `${n} people used it`, `воспользовались: ${n}`)}</>
+    <>
+      👥{' '}
+      {tr(
+        lang,
+        '{count} kishi foydalandi',
+        '{count} people used it',
+        'воспользовались: {count}',
+        'services.people-used-it-2.text',
+        { count: n },
+      )}
+    </>
   );
 }
 
@@ -762,19 +951,30 @@ function SignInNote() {
       <span aria-hidden="true">
         <LockKeyhole size={30} />
       </span>
-      <b>{tr(lang, 'Hisobingizga kiring', 'Please sign in', 'Войдите в аккаунт')}</b>
-      <Button onClick={() => setLogin(true)}>{tr(lang, 'Kirish', 'Sign in', 'Войти')}</Button>
+      <b>
+        {tr(
+          lang,
+          'Hisobingizga kiring',
+          'Please sign in',
+          'Войдите в аккаунт',
+          'services.please-sign-in.empty',
+        )}
+      </b>
+      <Button onClick={() => setLogin(true)}>
+        {tr(lang, 'Kirish', 'Sign in', 'Войти', 'services.sign-in-2.button')}
+      </Button>
     </div>
   );
 }
 
 function HowItWorks({ trial }: { trial: boolean }) {
   const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   return (
     <section className="svc-how" aria-labelledby="svc-how-h">
       <h2 id="svc-how-h" className="svc-h2">
-        {L('Qanday ishlaydi?', 'How it works', 'Как это работает')}
+        {L('Qanday ishlaydi?', 'How it works', 'Как это работает', 'services.how-it-works.title')}
       </h2>
       <ol className="svc-steps">
         {STEPS.map(([Icon, name, text], i) => (
@@ -790,12 +990,15 @@ function HowItWorks({ trial }: { trial: boolean }) {
                     'Nima kerakligini yozing va kerakli fayllarni biriktiring.',
                     'Describe what you need and attach any relevant files.',
                     'Опишите задачу и прикрепите нужные файлы.',
+                    'services.describe-what-need-attach.text',
                   )
                 : trial && i === 3
                   ? L(
-                      `Sinov tarifi: ${formatSum(TRIAL_PRICE)} to‘lab, chek skrinshotini yuklaysiz — qabul qilingach fayllarni yuklab olasiz.`,
-                      `Trial tariff: pay ${formatSum(TRIAL_PRICE)} and upload a receipt screenshot — once accepted, you download the files.`,
-                      `Пробный тариф: оплатите ${formatSum(TRIAL_PRICE)} и загрузите скриншот чека — после подтверждения скачаете файлы.`,
+                      'Sinov tarifi: {sum} to‘lab, chek skrinshotini yuklaysiz — qabul qilingach fayllarni yuklab olasiz.',
+                      'Trial tariff: pay {sum} and upload a receipt screenshot — once accepted, you download the files.',
+                      'Пробный тариф: оплатите {sum} и загрузите скриншот чека — после подтверждения скачаете файлы.',
+                      'services.trial-tariff-pay-upload.text',
+                      { sum: formatSum(TRIAL_PRICE) },
                     )
                   : tr(lang, ...text)}
             </small>
@@ -809,6 +1012,7 @@ function HowItWorks({ trial }: { trial: boolean }) {
             'Buyurtma va fayllaringizni faqat administrator va biriktirilgan ijrochi ko‘radi. Baholanadigan ishni sizning o‘rningizga bajarmaymiz: maslahat, tahrirlash, formatlash, tekshirish, tushuntirish va yo‘l-yo‘riq beramiz.',
             'Only the administrator and the assigned specialist see your order and files. We do not do graded work for you: we advise, edit, format, review, explain and guide.',
             'Заказ и файлы видят только администратор и назначенный исполнитель. Оцениваемую работу за вас не делаем: консультируем, редактируем, оформляем, проверяем, объясняем и направляем.',
+            'services.only-administrator-assigned-2.text',
           )}
         </span>
       </p>
@@ -832,19 +1036,21 @@ export function Chat({
   lead?: { head: string; text: string; at: number; extra?: ReactNode };
 }) {
   const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const who = (f: string) =>
     f === me
-      ? L('Siz', 'You', 'Вы')
+      ? L('Siz', 'You', 'Вы', 'services.you.text')
       : f === 'team'
-        ? L('Administrator', 'Administrator', 'Администратор')
-        : L('Buyurtmachi', 'Client', 'Заказчик');
+        ? L('Administrator', 'Administrator', 'Администратор', 'services.administrator.text')
+        : L('Buyurtmachi', 'Client', 'Заказчик', 'services.client.text');
   return (
     <details className="svc-details" open={!!open}>
       <summary>
-        💬 {L('Yozishma', 'Conversation', 'Переписка')} {msgs.length ? `(${msgs.length})` : ''}
+        💬 {L('Yozishma', 'Conversation', 'Переписка', 'services.conversation.button')}{' '}
+        {msgs.length ? `(${msgs.length})` : ''}
       </summary>
       {msgs.length || lead ? (
         <ul className="svc-msgs">
@@ -873,6 +1079,7 @@ export function Chat({
             'Savolingiz bo‘lsa, shu yerda yozing.',
             'Have a question? Write here.',
             'Есть вопрос? Напишите здесь.',
+            'services.have-question-write-here.text',
           )}
         </p>
       )}
@@ -891,14 +1098,19 @@ export function Chat({
             maxLength={1000}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={L('Xabar yozing…', 'Write a message…', 'Напишите сообщение…')}
-            aria-label={L('Xabar', 'Message', 'Сообщение')}
+            placeholder={L(
+              'Xabar yozing…',
+              'Write a message…',
+              'Напишите сообщение…',
+              'services.write-message.placeholder',
+            )}
+            aria-label={L('Xabar', 'Message', 'Сообщение', 'services.message.aria')}
           />
           <Button
             type="submit"
             size="sm"
             disabled={busy || !text.trim()}
-            aria-label={L('Yuborish', 'Send', 'Отправить')}
+            aria-label={L('Yuborish', 'Send', 'Отправить', 'services.send.aria')}
           >
             <Send size={15} />
           </Button>
@@ -923,7 +1135,8 @@ function SoonModal({
   onSent: (v: ServicesView) => void;
 }) {
   const { lang, request, toast, setLogin } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [kinds, setKinds] = useState<string[]>(initial);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -951,6 +1164,7 @@ function SoonModal({
             'Rahmat! Taklifingiz administratorga yuborildi.',
             'Thank you! Your suggestion was sent to the administrator.',
             'Спасибо! Ваше предложение отправлено администратору.',
+            'services.thank-suggestion-was-sent.message',
           ),
       );
       onSent(r.view);
@@ -974,7 +1188,7 @@ function SoonModal({
           ref={closeRef}
           type="button"
           className="av-close"
-          aria-label={L('Yopish', 'Close', 'Закрыть')}
+          aria-label={L('Yopish', 'Close', 'Закрыть', 'services.close.aria')}
           onClick={onClose}
         >
           <X size={20} />
@@ -987,6 +1201,7 @@ function SoonModal({
             'Pullik xizmatlar tez orada ishga tushadi',
             'Paid services are launching soon',
             'Платные услуги скоро заработают',
+            'services.paid-services-launching-soon.title',
           )}
         </h2>
         <p className="muted">
@@ -994,6 +1209,7 @@ function SoonModal({
             'Hozir fikringiz kerak: qaysi xizmatlar sizga foydali?',
             'We need your opinion: which services would help you?',
             'Нам важно ваше мнение: какие услуги вам полезны?',
+            'services.we-need-opinion-which.text',
           )}
         </p>
         {signedIn ? (
@@ -1004,6 +1220,7 @@ function SoonModal({
                   'Qaysi xizmatlar kerak? (bir nechtasini tanlang)',
                   'Which services do you need? (pick any)',
                   'Какие услуги нужны? (можно несколько)',
+                  'services.which-services-do-need.label',
                 )}
               </legend>
               {catalog.map((k) => {
@@ -1028,6 +1245,7 @@ function SoonModal({
                 'Taklifingiz yoki istagingiz',
                 'Your suggestion or wish',
                 'Ваше предложение или пожелание',
+                'services.suggestion-wish.label',
               )}
               <textarea
                 className="input"
@@ -1039,6 +1257,7 @@ function SoonModal({
                   'Masalan: biznes-rejamni tekshirib, maslahat bersangiz',
                   'E.g. review my business plan and give advice',
                   'Например: проверьте мой бизнес-план и дайте совет',
+                  'services.e-g-review-my.placeholder',
                 )}
               />
             </label>
@@ -1046,11 +1265,16 @@ function SoonModal({
               <Button type="submit" disabled={busy || !ready}>
                 <Send size={16} />{' '}
                 {busy
-                  ? L('Yuborilmoqda…', 'Sending…', 'Отправка…')
-                  : L('Taklif yuborish', 'Send the suggestion', 'Отправить предложение')}
+                  ? L('Yuborilmoqda…', 'Sending…', 'Отправка…', 'services.sending.button')
+                  : L(
+                      'Taklif yuborish',
+                      'Send the suggestion',
+                      'Отправить предложение',
+                      'services.send-suggestion-2.button',
+                    )}
               </Button>
               <Button type="button" variant="outline" onClick={onClose}>
-                {L('Keyinroq', 'Later', 'Позже')}
+                {L('Keyinroq', 'Later', 'Позже', 'services.later.button')}
               </Button>
             </div>
             <small className="muted">
@@ -1058,6 +1282,7 @@ function SoonModal({
                 'Taklifingiz «Adminga xabar» orqali administratorga boradi — javobni o‘sha yerda ko‘rasiz.',
                 'Your suggestion goes to the administrator through “Message the admin” — you will see the reply there.',
                 'Предложение придёт администратору через «Написать админу» — ответ увидите там же.',
+                'services.suggestion-goes-administrator.text',
               )}
             </small>
           </>
@@ -1070,10 +1295,15 @@ function SoonModal({
                 setLogin(true);
               }}
             >
-              {L('Kirib taklif yuborish', 'Sign in to send a suggestion', 'Войти и отправить идею')}
+              {L(
+                'Kirib taklif yuborish',
+                'Sign in to send a suggestion',
+                'Войти и отправить идею',
+                'services.sign-in-send-suggestion.button',
+              )}
             </Button>
             <Button type="button" variant="outline" onClick={onClose}>
-              {L('Keyinroq', 'Later', 'Позже')}
+              {L('Keyinroq', 'Later', 'Позже', 'services.later-2.button')}
             </Button>
           </div>
         )}
@@ -1096,7 +1326,8 @@ function OrderForm({
   onDone: (v: ServicesView) => void;
 }) {
   const { lang, request, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [f, setF] = useState({ title: '', text: '', due: '', contact: '' });
   const [dir, setDir] = useState(card.dirs?.[0]);
   const [files, setFiles] = useState<File[]>([]);
@@ -1116,7 +1347,12 @@ function OrderForm({
     const big = picked.find((x) => x.size > FILE_MAX.in);
     if (big)
       setError(
-        L('Fayl 10 MB dan oshmasin: ', 'Max 10 MB per file: ', 'Не больше 10 МБ: ') + big.name,
+        L(
+          'Fayl 10 MB dan oshmasin: ',
+          'Max 10 MB per file: ',
+          'Не больше 10 МБ: ',
+          'services.max-10-mb-per.error',
+        ) + big.name,
       );
     setFiles((cur) =>
       [...cur, ...picked.filter((x) => x.size <= FILE_MAX.in)].slice(0, FILES_PER_ORDER.in),
@@ -1125,7 +1361,7 @@ function OrderForm({
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError('');
-    setBusy(L('Yuborilmoqda…', 'Sending…', 'Отправка…'));
+    setBusy(L('Yuborilmoqda…', 'Sending…', 'Отправка…', 'services.sending.text'));
     try {
       const r = await servicesAct<{ id: string; view: ServicesView }>(request, 'me', {
         op: 'order',
@@ -1144,7 +1380,7 @@ function OrderForm({
         try {
           await sendOrderFile(request, 'me', made!.uk + '/' + r.id, { id: r.id }, file, (x) =>
             setBusy(
-              L('Fayl yuklanmoqda', 'Uploading', 'Загрузка файла') +
+              L('Fayl yuklanmoqda', 'Uploading', 'Загрузка файла', 'services.uploading.text') +
                 ` ${i + 1}/${files.length} · ${Math.round(x * 100)}%`,
             ),
           );
@@ -1162,11 +1398,13 @@ function OrderForm({
               'Buyurtma qabul qilindi, lekin ba’zi fayllar yuklanmadi — buyurtma kartasidan qayta qo‘shing.',
               'Order received, but some files failed — add them again from the order card.',
               'Заказ принят, но часть файлов не загрузилась — добавьте их снова из карточки заказа.',
+              'services.order-received-but-some.message',
             )
           : L(
               'Buyurtma yuborildi. Ko‘rib chiqib, javob yozamiz.',
               'Your order has been sent. We will review it and reply.',
               'Заказ отправлен. Мы рассмотрим его и ответим.',
+              'services.order-has-been-sent.message',
             ),
       );
       onDone(view);
@@ -1191,7 +1429,7 @@ function OrderForm({
         <button
           type="button"
           className="av-close"
-          aria-label={L('Yopish', 'Close', 'Закрыть')}
+          aria-label={L('Yopish', 'Close', 'Закрыть', 'services.close-2.aria')}
           onClick={onClose}
           disabled={!!busy}
         >
@@ -1212,6 +1450,7 @@ function OrderForm({
                 'Bu yordam xizmati. Baholanadigan ishni o‘zingiz bajarasiz, biz yo‘l ko‘rsatamiz.',
                 'This is assistance. You do the graded work yourself, we guide you.',
                 'Это помощь. Оцениваемую работу выполняете вы сами, мы направляем.',
+                'services.this-assistance-do-graded.text',
               )}
             </span>
           </p>
@@ -1219,7 +1458,12 @@ function OrderForm({
         {card.dirs && card.dirs.length > 1 && (
           <fieldset className="os-dirs">
             <legend>
-              {L('Qanday yordam kerak?', 'What help do you need?', 'Какая нужна помощь?')}
+              {L(
+                'Qanday yordam kerak?',
+                'What help do you need?',
+                'Какая нужна помощь?',
+                'services.what-help-do-need.label',
+              )}
             </legend>
             {card.dirs.map((d) => (
               <label key={d} className={dir === d ? 'is-on' : ''}>
@@ -1230,7 +1474,12 @@ function OrderForm({
           </fieldset>
         )}
         <label>
-          {L('Mavzu yoki ish nomi', 'Topic or title', 'Тема или название')}
+          {L(
+            'Mavzu yoki ish nomi',
+            'Topic or title',
+            'Тема или название',
+            'services.topic-title.label',
+          )}
           <input
             ref={first}
             className="input"
@@ -1242,7 +1491,12 @@ function OrderForm({
           />
         </label>
         <label>
-          {L('Nima kerak? Batafsil yozing', 'What do you need? Details', 'Что нужно? Подробно')}
+          {L(
+            'Nima kerak? Batafsil yozing',
+            'What do you need? Details',
+            'Что нужно? Подробно',
+            'services.what-do-need-details.label',
+          )}
           <textarea
             className="input"
             required
@@ -1258,15 +1512,17 @@ function OrderForm({
           <p className="svc-note">
             🧪{' '}
             {L(
-              `Sinov tarifi: xizmat tayyor bo‘lgach hisobingizga ${formatSum(TRIAL_PRICE)} qarz yoziladi.`,
-              `Trial tariff: ${formatSum(TRIAL_PRICE)} is added to your balance when the service is delivered.`,
-              `Пробный тариф: после выполнения на счёт записывается долг ${formatSum(TRIAL_PRICE)}.`,
+              'Sinov tarifi: xizmat tayyor bo‘lgach hisobingizga {sum} qarz yoziladi.',
+              'Trial tariff: {sum} is added to your balance when the service is delivered.',
+              'Пробный тариф: после выполнения на счёт записывается долг {sum}.',
+              'services.trial-tariff-added-balance.text',
+              { sum: formatSum(TRIAL_PRICE) },
             )}
           </p>
         )}
         <div className="svc-form-row">
           <label>
-            {L('Qachongacha kerak?', 'Needed by', 'Нужно к')}
+            {L('Qachongacha kerak?', 'Needed by', 'Нужно к', 'services.needed-by.label')}
             <input
               className="input"
               type="date"
@@ -1280,6 +1536,7 @@ function OrderForm({
               'Telefon yoki Telegram (ixtiyoriy)',
               'Phone or Telegram (optional)',
               'Телефон или Telegram',
+              'services.phone-telegram-optional.label',
             )}
             <input
               className="input"
@@ -1293,7 +1550,12 @@ function OrderForm({
         <div className="svc-attach">
           <label className="svc-attach-btn">
             <Paperclip size={16} />
-            {L('Fayl biriktirish', 'Attach files', 'Прикрепить файлы')}
+            {L(
+              'Fayl biriktirish',
+              'Attach files',
+              'Прикрепить файлы',
+              'services.attach-files.label',
+            )}
             <input
               type="file"
               multiple
@@ -1310,6 +1572,7 @@ function OrderForm({
               'Ixtiyoriy: 3 tagacha, har biri 10 MB gacha. Faqat administrator va ijrochi ko‘radi.',
               'Optional: up to 3 files, 10 MB each. Only the administrator and the specialist see them.',
               'Необязательно: до 3 файлов по 10 МБ. Их видят администратор и исполнитель.',
+              'services.optional-up-3-files.text',
             )}
           </small>
           {!!files.length && (
@@ -1321,7 +1584,9 @@ function OrderForm({
                   </span>
                   <button
                     type="button"
-                    aria-label={L('Olib tashlash', 'Remove', 'Убрать') + ': ' + x.name}
+                    aria-label={
+                      L('Olib tashlash', 'Remove', 'Убрать', 'services.remove.aria') + ': ' + x.name
+                    }
                     onClick={() => setFiles(files.filter((_, j) => j !== i))}
                     disabled={!!busy}
                   >
@@ -1338,10 +1603,12 @@ function OrderForm({
             type="submit"
             disabled={!!busy || f.title.trim().length < 3 || f.text.trim().length < 10}
           >
-            <Send size={16} /> {busy || L('Buyurtma berish', 'Place the order', 'Заказать')}
+            <Send size={16} />{' '}
+            {busy ||
+              L('Buyurtma berish', 'Place the order', 'Заказать', 'services.place-order-3.button')}
           </Button>
           <Button type="button" variant="outline" onClick={onClose} disabled={!!busy}>
-            {L('Bekor', 'Cancel', 'Отмена')}
+            {L('Bekor', 'Cancel', 'Отмена', 'services.cancel.button')}
           </Button>
         </div>
         {!trial && (
@@ -1350,6 +1617,7 @@ function OrderForm({
               'Shu shartlar buyurtmangizda saqlanadi va keyin o‘zgarmaydi. To‘lov — natija tayyor bo‘lgach.',
               'These terms are saved with your order and will not change. You pay when the result is ready.',
               'Эти условия сохранятся в заказе и не изменятся. Оплата — когда результат готов.',
+              'services.these-terms-saved-with.text',
             )}
           </small>
         )}
@@ -1370,7 +1638,8 @@ function OrderCard({
   onView: (v: ServicesView) => void;
 }) {
   const { lang, request, toast, data } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
   const [receipt, setReceipt] = useState<Blob | null>(null);
@@ -1397,7 +1666,14 @@ function OrderCard({
     const file = list?.[0];
     if (!file) return;
     if (file.size > FILE_MAX.in)
-      return toast(L('Fayl 10 MB dan oshmasin.', 'Max 10 MB.', 'Не больше 10 МБ.'));
+      return toast(
+        L(
+          'Fayl 10 MB dan oshmasin.',
+          'Max 10 MB.',
+          'Не больше 10 МБ.',
+          'services.max-10-mb.message',
+        ),
+      );
     setBusy('attach');
     try {
       await sendOrderFile(request, 'me', o.uk + '/' + o.id, { id: o.id }, file);
@@ -1447,7 +1723,8 @@ function OrderCard({
       <p className="svc-order-meta">
         {o.budget > 0 && (
           <span>
-            💰 {L('To‘langan', 'Paid', 'Оплачено')}: <b>{formatSum(o.budget)}</b>
+            💰 {L('To‘langan', 'Paid', 'Оплачено', 'services.paid.text')}:{' '}
+            <b>{formatSum(o.budget)}</b>
           </span>
         )}
         {o.due && (
@@ -1466,10 +1743,16 @@ function OrderCard({
                 'Bo‘lim ochildi — yakuniy testga tayyorgarlikka o‘tish →',
                 'Unlocked — go to the final exam preparation →',
                 'Открыто — перейти к подготовке к итоговому тесту →',
+                'services.unlocked-go-final-exam.label',
               )}
             </a>
           ) : (
-            L('Premium obuna faollashdi.', 'Premium is active.', 'Подписка активирована.')
+            L(
+              'Premium obuna faollashdi.',
+              'Premium is active.',
+              'Подписка активирована.',
+              'services.premium-active.text',
+            )
           )}
         </p>
       )}
@@ -1477,13 +1760,20 @@ function OrderCard({
         // administrator narx aytdi: tasdiqlanmaguncha ish boshlanmaydi
         <div className="os-price" role="status">
           <b>
-            {L('Taklif qilingan narx', 'Proposed price', 'Предложенная цена')}: {formatSum(o.total)}
+            {L(
+              'Taklif qilingan narx',
+              'Proposed price',
+              'Предложенная цена',
+              'services.proposed-price.text',
+            )}
+            : {formatSum(o.total)}
           </b>
           <p>
             {L(
               'Rozi bo‘lsangiz tasdiqlang — keyin ish boshlanadi. Savol bo‘lsa, yozishmada so‘rang.',
               'Confirm it and the work starts. Ask in the chat if you have questions.',
               'Подтвердите — и работа начнётся. Вопросы можно задать в переписке.',
+              'services.confirm-it-work-starts.text',
             )}
           </p>
           <Button
@@ -1492,11 +1782,21 @@ function OrderCard({
               void act(
                 { op: 'agree', total: o.total },
                 'agree',
-                L('Narx tasdiqlandi.', 'The price is confirmed.', 'Цена подтверждена.'),
+                L(
+                  'Narx tasdiqlandi.',
+                  'The price is confirmed.',
+                  'Цена подтверждена.',
+                  'services.price-confirmed.text',
+                ),
               )
             }
           >
-            {L('Narxni tasdiqlash', 'Confirm the price', 'Подтвердить цену')}
+            {L(
+              'Narxni tasdiqlash',
+              'Confirm the price',
+              'Подтвердить цену',
+              'services.confirm-price.button',
+            )}
           </Button>
         </div>
       )}
@@ -1509,14 +1809,17 @@ function OrderCard({
           💳{' '}
           {o.trial
             ? L(
-                `Sinov tarifi: ish bajarilgach ${formatSum(TRIAL_PRICE)} qarz yoziladi va to‘lov ochiladi.`,
-                `Trial tariff: once the work is done, ${formatSum(TRIAL_PRICE)} is due and payment opens.`,
-                `Пробный тариф: после выполнения начисляется ${formatSum(TRIAL_PRICE)} и открывается оплата.`,
+                'Sinov tarifi: ish bajarilgach {sum} qarz yoziladi va to‘lov ochiladi.',
+                'Trial tariff: once the work is done, {sum} is due and payment opens.',
+                'Пробный тариф: после выполнения начисляется {sum} и открывается оплата.',
+                'services.trial-tariff-once-work.text',
+                { sum: formatSum(TRIAL_PRICE) },
               )
             : L(
                 'Hozir to‘lov kerak emas. Natija tayyor bo‘lgach shu yerda ochiladi.',
                 'No payment is needed now. It opens here when the result is ready.',
                 'Сейчас платить не нужно. Оплата откроется здесь, когда результат будет готов.',
+                'services.no-payment-needed-now.text',
               )}
         </p>
       )}
@@ -1524,20 +1827,33 @@ function OrderCard({
         <div className={'svc-pay' + (o.payOk ? ' is-ok' : '')}>
           {o.payOk ? (
             <b>
-              ✅ {L('To‘lov qabul qilindi', 'Payment accepted', 'Оплата принята')}
+              ✅{' '}
+              {L(
+                'To‘lov qabul qilindi',
+                'Payment accepted',
+                'Оплата принята',
+                'services.payment-accepted.text',
+              )}
               {o.budget ? ': ' + formatSum(o.budget) : ''}
             </b>
           ) : o.paidAt ? (
             <>
               <b>
-                🧾 {L('Chekingiz yuborildi', 'Your receipt was sent', 'Чек отправлен')}:{' '}
-                {formatSum(o.budget)}
+                🧾{' '}
+                {L(
+                  'Chekingiz yuborildi',
+                  'Your receipt was sent',
+                  'Чек отправлен',
+                  'services.receipt-was-sent.text',
+                )}
+                : {formatSum(o.budget)}
               </b>
               <small className="muted">
                 {L(
                   'Administrator chekni tekshirib qabul qiladi.',
                   'The administrator checks and accepts the receipt.',
                   'Администратор проверит и примет чек.',
+                  'services.administrator-checks-accepts.text',
                 )}
               </small>
               <Receipts o={o.uk + '/' + o.id} files={o.files.filter((f) => f.side === 'pay')} />
@@ -1547,20 +1863,27 @@ function OrderCard({
               <b>
                 💳{' '}
                 {o.trial
-                  ? L('Sinov tarifi', 'Trial tariff', 'Пробный тариф') +
+                  ? L(
+                      'Sinov tarifi',
+                      'Trial tariff',
+                      'Пробный тариф',
+                      'services.trial-tariff.text',
+                    ) +
                     ': ' +
                     formatSum(TRIAL_PRICE) +
-                    L(' — to‘lang', ' — please pay', ' — оплатите')
+                    L(' — to‘lang', ' — please pay', ' — оплатите', 'services.please-pay.text')
                   : o.total
                     ? L(
                         'Ish tayyor. To‘lov: ',
                         'The work is ready. To pay: ',
                         'Работа готова. К оплате: ',
+                        'services.work-ready-pay.text',
                       ) + formatSum(o.total)
                     : L(
                         'Ish tayyor — endi to‘lov qiling (istalgan summa)',
                         'The work is ready — now pay (any amount)',
                         'Работа готова — теперь оплатите (любая сумма)',
+                        'services.work-ready-now-pay.text',
                       )}
               </b>
               <p className="svc-pay-how">
@@ -1569,6 +1892,7 @@ function OrderCard({
                     'Karta raqamini bilish uchun pastdagi yozishmada so‘rang.',
                     'Ask in the conversation below for the card number.',
                     'Спросите номер карты в переписке ниже.',
+                    'services.ask-in-conversation-below.text',
                   )}
               </p>
               {/* avval chek (katta maydon), keyin summa — keyin «Chekni yuborish» */}
@@ -1578,19 +1902,27 @@ function OrderCard({
                   'To‘lov chekini yuklang',
                   'Upload the payment receipt',
                   'Загрузите чек об оплате',
+                  'services.upload-payment-receipt.title',
                 )}
               </h4>
               <ReceiptPick big value={receipt} onChange={setReceipt} />
               {!o.trial && (
                 <>
                   <h4 className="ps-step">
-                    <span>2</span> {L('Summani yozing', 'Enter the amount', 'Укажите сумму')}
+                    <span>2</span>{' '}
+                    {L(
+                      'Summani yozing',
+                      'Enter the amount',
+                      'Укажите сумму',
+                      'services.enter-amount.title',
+                    )}
                   </h4>
                   <label>
                     {L(
                       'Qancha to‘ladingiz? (so‘m)',
                       'How much did you pay? (so‘m)',
                       'Сколько вы оплатили? (сум)',
+                      'services.how-much-did-pay.label',
                     )}
                     <input
                       className="input"
@@ -1617,8 +1949,9 @@ function OrderCard({
                   'Izoh (ixtiyoriy)',
                   'Note (optional)',
                   'Комментарий (необязательно)',
+                  'services.note-optional.placeholder',
                 )}
-                aria-label={L('Izoh', 'Note', 'Комментарий')}
+                aria-label={L('Izoh', 'Note', 'Комментарий', 'services.note.aria')}
               />
               {!receipt && (
                 <p className="ps-note is-info">
@@ -1626,6 +1959,7 @@ function OrderCard({
                     'Avval chekni yuklang — shundan keyin «Chekni yuborish» tugmasi yonadi.',
                     'Upload the receipt first — then the “Send the receipt” button turns on.',
                     'Сначала загрузите чек — затем кнопка «Отправить чек» станет активной.',
+                    'services.upload-receipt-first-then.text',
                   )}
                 </p>
               )}
@@ -1655,13 +1989,20 @@ function OrderCard({
                         '🧾 Chek yuborildi — rahmat!',
                         '🧾 Receipt sent — thank you!',
                         '🧾 Чек отправлен — спасибо!',
+                        'services.receipt-sent-thank.text',
                       ),
                     )
                   )
                     setReceipt(null);
                 }}
               >
-                📤 {L('Chekni yuborish', 'Send the receipt', 'Отправить чек')}
+                📤{' '}
+                {L(
+                  'Chekni yuborish',
+                  'Send the receipt',
+                  'Отправить чек',
+                  'services.send-receipt.button',
+                )}
               </Button>
             </>
           )}
@@ -1669,13 +2010,15 @@ function OrderCard({
       )}
       {o.status === 'cancel' && o.reason && (
         <p className="svc-note">
-          ✖ {L('Sabab', 'Reason', 'Причина')}: {o.reason}
+          ✖ {L('Sabab', 'Reason', 'Причина', 'services.reason.text')}: {o.reason}
         </p>
       )}
 
       {(outs.length > 0 || o.link) && (
         <div className={'svc-result' + (o.dl ? '' : ' is-locked')}>
-          <b className="svc-result-title">📥 {L('Natija', 'Result', 'Результат')}</b>
+          <b className="svc-result-title">
+            📥 {L('Natija', 'Result', 'Результат', 'services.result.text')}
+          </b>
           {o.link && (
             <a
               className={'svc-link svc-view-btn' + (o.dl ? ' is-secondary' : '')}
@@ -1686,8 +2029,18 @@ function OrderCard({
               <Eye size={22} aria-hidden="true" />
               <span>
                 {o.dl
-                  ? L('Havolani ochish', 'Open the link', 'Открыть ссылку')
-                  : L('Ishni ko‘rish', 'View the work', 'Посмотреть работу')}
+                  ? L(
+                      'Havolani ochish',
+                      'Open the link',
+                      'Открыть ссылку',
+                      'services.open-link.label',
+                    )
+                  : L(
+                      'Ishni ko‘rish',
+                      'View the work',
+                      'Посмотреть работу',
+                      'services.view-work.label',
+                    )}
               </span>
               <ExternalLink size={16} aria-hidden="true" />
             </a>
@@ -1700,15 +2053,18 @@ function OrderCard({
                 'Ishni havola orqali ko‘rib chiqing. Fayllarni yuklab olish to‘lov qabul qilingach ochiladi.',
                 'View the work via the link. Downloading the files opens once your payment is accepted.',
                 'Посмотрите работу по ссылке. Скачивание файлов откроется после подтверждения оплаты.',
+                'services.view-work-via-link.text',
               )}
             </small>
           )}
           {o.status === 'done' && (
             <small className="muted">
               {L(
-                `Fayllar ${KEEP_DAYS} kun saqlanadi — o‘z qurilmangizga yuklab oling.`,
-                `Files are kept for ${KEEP_DAYS} days — save them to your device.`,
-                `Файлы хранятся ${KEEP_DAYS} дней — сохраните их на устройство.`,
+                'Fayllar {days} kun saqlanadi — o‘z qurilmangizga yuklab oling.',
+                'Files are kept for {days} days — save them to your device.',
+                'Файлы хранятся {days} дней — сохраните их на устройство.',
+                'services.files-kept-for-days.text',
+                { days: KEEP_DAYS },
               )}
             </small>
           )}
@@ -1716,7 +2072,15 @@ function OrderCard({
       )}
       {o.status === 'review' && (
         <div className="mk-review-box">
-          <b>👀 {L('Natijani tekshiring', 'Check the result', 'Проверьте результат')}</b>
+          <b>
+            👀{' '}
+            {L(
+              'Natijani tekshiring',
+              'Check the result',
+              'Проверьте результат',
+              'services.check-result.text',
+            )}
+          </b>
           {mode === 'accept' ? (
             <form
               onSubmit={async (e) => {
@@ -1730,13 +2094,18 @@ function OrderCard({
                         'Rahmat! Ish qabul qilindi.',
                         'Thanks! Work accepted.',
                         'Спасибо! Работа принята.',
+                        'services.thanks-work-accepted.text',
                       ),
                   )
                 )
                   setMode('');
               }}
             >
-              <div className="mk-rate" role="radiogroup" aria-label={L('Baho', 'Rating', 'Оценка')}>
+              <div
+                className="mk-rate"
+                role="radiogroup"
+                aria-label={L('Baho', 'Rating', 'Оценка', 'services.rating.aria')}
+              >
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
@@ -1760,15 +2129,16 @@ function OrderCard({
                   'Fikringiz (ixtiyoriy)',
                   'Your feedback (optional)',
                   'Отзыв (необязательно)',
+                  'services.feedback-optional.placeholder',
                 )}
-                aria-label={L('Fikringiz', 'Feedback', 'Отзыв')}
+                aria-label={L('Fikringiz', 'Feedback', 'Отзыв', 'services.feedback.aria')}
               />
               <div className="svc-row">
                 <Button type="submit" size="sm" disabled={!!busy}>
-                  ✅ {L('Qabul qilaman', 'Accept', 'Принимаю')}
+                  ✅ {L('Qabul qilaman', 'Accept', 'Принимаю', 'services.accept.button')}
                 </Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => setMode('')}>
-                  {L('Bekor', 'Cancel', 'Отмена')}
+                  {L('Bekor', 'Cancel', 'Отмена', 'services.cancel-2.button')}
                 </Button>
               </div>
             </form>
@@ -1788,25 +2158,47 @@ function OrderCard({
                 maxLength={1000}
                 value={fix}
                 onChange={(e) => setFix(e.target.value)}
-                aria-label={L('Nimani tuzatish kerak?', 'What should change?', 'Что исправить?')}
-                placeholder={L('Nimani tuzatish kerak?', 'What should change?', 'Что исправить?')}
+                aria-label={L(
+                  'Nimani tuzatish kerak?',
+                  'What should change?',
+                  'Что исправить?',
+                  'services.what-should-change.aria',
+                )}
+                placeholder={L(
+                  'Nimani tuzatish kerak?',
+                  'What should change?',
+                  'Что исправить?',
+                  'services.what-should-change.placeholder',
+                )}
               />
               <div className="svc-row">
                 <Button type="submit" size="sm" disabled={!!busy || fix.trim().length < 3}>
-                  🔁 {L('Tuzatish so‘rash', 'Ask for changes', 'Попросить правки')}
+                  🔁{' '}
+                  {L(
+                    'Tuzatish so‘rash',
+                    'Ask for changes',
+                    'Попросить правки',
+                    'services.ask-for-changes.button',
+                  )}
                 </Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => setMode('')}>
-                  {L('Bekor', 'Cancel', 'Отмена')}
+                  {L('Bekor', 'Cancel', 'Отмена', 'services.cancel-3.button')}
                 </Button>
               </div>
             </form>
           ) : (
             <div className="svc-row svc-review-btns">
               <Button className="svc-big-btn" onClick={() => setMode('accept')}>
-                ✅ {L('Qabul qilish', 'Accept', 'Принять')}
+                ✅ {L('Qabul qilish', 'Accept', 'Принять', 'services.accept-2.button')}
               </Button>
               <Button className="svc-big-btn" variant="outline" onClick={() => setMode('fix')}>
-                🔁 {L('Tuzatish kerak', 'Needs changes', 'Нужны правки')}
+                🔁{' '}
+                {L(
+                  'Tuzatish kerak',
+                  'Needs changes',
+                  'Нужны правки',
+                  'services.needs-changes.button',
+                )}
               </Button>
             </div>
           )}
@@ -1814,23 +2206,32 @@ function OrderCard({
       )}
       {o.status === 'done' && (
         <p className="svc-note mk-paid">
-          ✅ {L('Yakunlandi', 'Completed', 'Завершено')} <Stars n={o.rating} />
+          ✅ {L('Yakunlandi', 'Completed', 'Завершено', 'services.completed.text')}{' '}
+          <Stars n={o.rating} />
           {o.review && <q className="mk-review">{o.review}</q>}
         </p>
       )}
       {o.expired && (
         <p className="svc-note">
           {L(
-            `Fayllar saqlash muddati (${KEEP_DAYS} kun) tugagani uchun o‘chirildi.`,
-            `The files were deleted after ${KEEP_DAYS} days.`,
-            `Файлы удалены по истечении ${KEEP_DAYS} дней.`,
+            'Fayllar saqlash muddati ({days} kun) tugagani uchun o‘chirildi.',
+            'The files were deleted after {days} days.',
+            'Файлы удалены по истечении {days} дней.',
+            'services.files-were-deleted-after.text',
+            { days: KEEP_DAYS },
           )}
         </p>
       )}
 
       <details className="svc-details">
         <summary>
-          📄 {L('Buyurtma tafsilotlari', 'Order details', 'Детали заказа')}
+          📄{' '}
+          {L(
+            'Buyurtma tafsilotlari',
+            'Order details',
+            'Детали заказа',
+            'services.order-details.button',
+          )}
           {!!ins.length && ` · 📎 ${ins.length}`}
         </summary>
         <p className="svc-text">{o.text}</p>
@@ -1869,8 +2270,8 @@ function OrderCard({
             <label className="svc-attach-btn is-small">
               <Paperclip size={15} />
               {busy === 'attach'
-                ? L('Yuklanmoqda…', 'Uploading…', 'Загрузка…')
-                : L('Fayl qo‘shish', 'Add a file', 'Добавить файл')}
+                ? L('Yuklanmoqda…', 'Uploading…', 'Загрузка…', 'services.uploading.label')
+                : L('Fayl qo‘shish', 'Add a file', 'Добавить файл', 'services.add-file.label')}
               <input
                 type="file"
                 accept={FILE_ACCEPT}
@@ -1901,13 +2302,18 @@ function OrderCard({
             onClick={() => {
               if (
                 window.confirm(
-                  L('Buyurtmani bekor qilasizmi?', 'Cancel this order?', 'Отменить заказ?'),
+                  L(
+                    'Buyurtmani bekor qilasizmi?',
+                    'Cancel this order?',
+                    'Отменить заказ?',
+                    'services.cancel-this-order.message',
+                  ),
                 )
               )
                 void act({ op: 'cancel' }, 'cancel');
             }}
           >
-            {L('Bekor qilish', 'Cancel order', 'Отменить')}
+            {L('Bekor qilish', 'Cancel order', 'Отменить', 'services.cancel-order.button')}
           </Button>
         )}
         {!isActive(o.status) && !hasTrialDebt(o) && (
@@ -1922,13 +2328,15 @@ function OrderCard({
                     'Buyurtma va uning fayllari butunlay o‘chiriladi. Davom etasizmi?',
                     'The order and its files will be deleted for good. Continue?',
                     'Заказ и его файлы будут удалены навсегда. Продолжить?',
+                    'services.order-its-files-will.message',
                   ),
                 )
               )
                 void act({ op: 'remove' }, 'remove');
             }}
           >
-            <Trash2 size={14} /> {L('Ro‘yxatdan o‘chirish', 'Delete', 'Удалить')}
+            <Trash2 size={14} />{' '}
+            {L('Ro‘yxatdan o‘chirish', 'Delete', 'Удалить', 'services.delete.button')}
           </Button>
         )}
       </footer>
@@ -1953,7 +2361,8 @@ export function FileList({
   big?: boolean;
 }) {
   const { lang, request, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [state, setState] = useState<Record<string, string>>({});
   async function get(f: OrderFile) {
     setState((s) => ({ ...s, [f.id]: '0%' }));
@@ -1970,7 +2379,14 @@ export function FileList({
   async function drop(f: OrderFile) {
     if (
       !window.confirm(
-        L('Fayl o‘chirilsinmi?', 'Delete this file?', 'Удалить файл?') + '\n' + f.name,
+        L(
+          'Fayl o‘chirilsinmi?',
+          'Delete this file?',
+          'Удалить файл?',
+          'services.delete-this-file.message',
+        ) +
+          '\n' +
+          f.name,
       )
     )
       return;
@@ -1990,7 +2406,8 @@ export function FileList({
           </span>
           {locked ? (
             <span className="svc-file-lock">
-              🔒 {L('To‘lovdan keyin', 'After payment', 'После оплаты')}
+              🔒{' '}
+              {L('To‘lovdan keyin', 'After payment', 'После оплаты', 'services.after-payment.text')}
             </span>
           ) : (
             <Button
@@ -2001,14 +2418,16 @@ export function FileList({
               onClick={() => void get(f)}
             >
               <Download size={big ? 18 : 14} />{' '}
-              {state[f.id] || L('Yuklab olish', 'Download', 'Скачать')}
+              {state[f.id] || L('Yuklab olish', 'Download', 'Скачать', 'services.download.button')}
             </Button>
           )}
           {remove && (
             <Button
               size="sm"
               variant="outline"
-              aria-label={L('O‘chirish', 'Delete', 'Удалить') + ': ' + f.name}
+              aria-label={
+                L('O‘chirish', 'Delete', 'Удалить', 'services.delete.aria') + ': ' + f.name
+              }
               onClick={() => void drop(f)}
             >
               <Trash2 size={14} />

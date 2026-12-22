@@ -8,6 +8,7 @@ import { YT_ID, ytEmbed } from '@/lib/youtube';
 import { applySiteContent } from './site-content';
 import { Button } from './ui/button';
 import { LoadFailure } from './load-failure';
+import { tr } from '@/lib/points';
 
 type Action = Record<string, unknown>;
 type Dialog = { kind: 'confirm' | 'prompt'; text: string; value?: string; action: Action };
@@ -451,13 +452,13 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
     <div className={'native-surface ' + className + (fit ? ' native-fit' : '')} aria-label={title}>
       {failed && !loaded && !error && (
         <LoadFailure
-          message={
-            lang === 'uz'
-              ? 'Taqdimot fayli yuklanmadi yoki juda sekin ochilmoqda.'
-              : lang === 'ru'
-                ? 'Файл презентации не загрузился или открывается слишком медленно.'
-                : 'The presentation file did not load or is opening too slowly.'
-          }
+          message={tr(
+            lang,
+            'Taqdimot fayli yuklanmadi yoki juda sekin ochilmoqda.',
+            'The presentation file did not load or is opening too slowly.',
+            'Файл презентации не загрузился или открывается слишком медленно.',
+            'lesson.presentation-file-did-not.text',
+          )}
           context={failureContext || title}
           onRetry={() => setAttempt((n) => n + 1)}
         />
@@ -465,9 +466,13 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
       {!loaded && !error && !failed && (
         <div
           className="skeleton native-loading"
-          aria-label={
-            lang === 'uz' ? 'Yuklanmoqda' : lang === 'ru' ? 'Загрузка' : 'Loading content'
-          }
+          aria-label={tr(
+            lang,
+            'Yuklanmoqda',
+            'Loading content',
+            'Загрузка',
+            'lesson.loading-content.aria',
+          )}
         />
       )}
       {error && <p role="alert">{error}</p>}
@@ -493,11 +498,13 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
         className="native-engine"
         title={
           title +
-          (lang === 'uz'
-            ? ' — ma’lumotlar xizmati'
-            : lang === 'ru'
-              ? ' — служба данных'
-              : ' — data service')
+          tr(
+            lang,
+            ' — ma’lumotlar xizmati',
+            ' — data service',
+            ' — служба данных',
+            'lesson.data-service.aria',
+          )
         }
         aria-hidden="true"
         tabIndex={-1}
@@ -520,7 +527,7 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
               resolveDialog(dialog.kind === 'confirm' ? true : answer);
             }}
           >
-            <h2>{lang === 'uz' ? 'Tasdiqlash' : lang === 'en' ? 'Confirm' : 'Подтверждение'}</h2>
+            <h2>{tr(lang, 'Tasdiqlash', 'Confirm', 'Подтверждение', 'lesson.confirm.title')}</h2>
             <p>{dialog.text}</p>
             {dialog.kind === 'prompt' && (
               <input
@@ -532,10 +539,10 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
             )}
             <div>
               <Button type="button" variant="outline" onClick={() => resolveDialog(null)}>
-                {lang === 'uz' ? 'Bekor qilish' : lang === 'ru' ? 'Отмена' : 'Cancel'}
+                {tr(lang, 'Bekor qilish', 'Cancel', 'Отмена', 'lesson.cancel.button')}
               </Button>
               <Button type="submit">
-                {lang === 'uz' ? 'Davom etish' : lang === 'ru' ? 'Продолжить' : 'Continue'}
+                {tr(lang, 'Davom etish', 'Continue', 'Продолжить', 'lesson.continue.button')}
               </Button>
             </div>
           </form>

@@ -66,7 +66,7 @@ import { useShownSkin, useSkinSettled } from './skin';
 import { SkinSettings, SkinsPage } from './skin-settings';
 import { DaftarNav } from './daftar-home';
 import { Button } from './ui/button';
-import { t, roleLabel, type Key } from '@/lib/i18n';
+import { t, roleLabel } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
 import { CLOSED_TEXT, FEATURE_INFO, type Feature } from '@/lib/student-limits';
 import { Emo } from './emo';
@@ -115,11 +115,13 @@ function FeatureClosed({ f, lang }: { f: Feature; lang: Lang }) {
     <section className="panel feature-closed" role="status">
       <span aria-hidden="true">🔒</span>
       <h1>
-        {i.icon} {tr(lang, i.uz, i.en, i.ru)}
+        {i.icon} {tr(lang, i.uz, i.en, i.ru, 'status.feature-' + f + '.title')}
       </h1>
-      <p>{tr(lang, CLOSED_TEXT.uz, CLOSED_TEXT.en, CLOSED_TEXT.ru)}</p>
+      <p>
+        {tr(lang, CLOSED_TEXT.uz, CLOSED_TEXT.en, CLOSED_TEXT.ru, 'status.feature-closed.text')}
+      </p>
       <Button asChild>
-        <a href="#home">{tr(lang, 'Bosh sahifa', 'Home', 'Главная')}</a>
+        <a href="#home">{tr(lang, 'Bosh sahifa', 'Home', 'Главная', 'status.home.label')}</a>
       </Button>
     </section>
   );
@@ -223,9 +225,9 @@ export function StudyQuest() {
         <h1>Unistay</h1>
         <p>{error}</p>
         <Button onClick={refresh}>
-          {lang === 'uz' ? 'Qayta urinish' : lang === 'ru' ? 'Повторить' : 'Try again'}
+          {tr(lang, 'Qayta urinish', 'Try again', 'Повторить', 'menu.try-again.button')}
         </Button>
-        <a href="#login">{t(lang, 'login')}</a>
+        <a href="#login">{t(lang, 'login', 'menu.log-in.label')}</a>
       </div>
     );
   const user = data.user,
@@ -250,16 +252,22 @@ export function StudyQuest() {
     backupsOn = standalone && moduleOn('backups') && role === 'admin',
     // 🗂 mustaqil rejim: administrator uchun eski akkauntlar importi (modul legacy-import)
     importOn = standalone && moduleOn('legacy-import') && role === 'admin';
-  const nav: { id: string; key: Key; icon: typeof BookOpen }[] = (
-    [
-      { id: 'home', key: 'home', icon: LayoutDashboard },
-      { id: 'courses', key: 'courses', icon: BookOpen },
-      { id: 'arena', key: 'arena', icon: Gamepad2 },
-      { id: 'library', key: 'library', icon: LibraryBig },
-      ...(services ? [{ id: 'services', key: 'services' as Key, icon: BriefcaseBusiness }] : []),
-      { id: 'badges', key: 'badges', icon: Medal },
-    ] as { id: string; key: Key; icon: typeof BookOpen }[]
-  ).filter((n) => open(n.id));
+  const nav: { id: string; label: string; icon: typeof BookOpen }[] = [
+    { id: 'home', label: t(lang, 'home', 'menu.home.label'), icon: LayoutDashboard },
+    { id: 'courses', label: t(lang, 'courses', 'menu.courses.label'), icon: BookOpen },
+    { id: 'arena', label: t(lang, 'arena', 'menu.arena.label'), icon: Gamepad2 },
+    { id: 'library', label: t(lang, 'library', 'menu.library.label'), icon: LibraryBig },
+    ...(services
+      ? [
+          {
+            id: 'services',
+            label: t(lang, 'services', 'menu.paid-services.label'),
+            icon: BriefcaseBusiness,
+          },
+        ]
+      : []),
+    { id: 'badges', label: t(lang, 'badges', 'menu.achievements.label'), icon: Medal },
+  ].filter((n) => open(n.id));
   const signedIn = !!user || !!legacy;
   const adminCourse = data.courses.find((c) => !c.extra) || data.courses[0];
   const shut = viewFeature(view);
@@ -403,9 +411,13 @@ export function StudyQuest() {
       {menu && (
         <button
           className="sidebar-scrim"
-          aria-label={
-            lang === 'uz' ? 'Menyuni yopish' : lang === 'ru' ? 'Закрыть меню' : 'Close menu'
-          }
+          aria-label={tr(
+            lang,
+            'Menyuni yopish',
+            'Close menu',
+            'Закрыть меню',
+            'menu.close-menu.aria',
+          )}
           onClick={() => setMenu(false)}
         />
       )}
@@ -427,13 +439,13 @@ export function StudyQuest() {
           />
         </a>
         <span className="nav-label">
-          {lang === 'uz' ? 'BILIM OLISH' : lang === 'ru' ? 'ОБУЧЕНИЕ' : 'YOUR WORKSPACE'}
+          {tr(lang, 'BILIM OLISH', 'YOUR WORKSPACE', 'ОБУЧЕНИЕ', 'menu.workspace.text')}
         </span>
         <nav>
           {nav.map((n) => (
             <a key={n.id} href={'#' + n.id} className={mainView === n.id ? 'active' : ''}>
               <n.icon size={19} />
-              {t(lang, n.key)}
+              {n.label}
               {n.id === 'badges' && !!data.earned?.length && (
                 <span className="nav-badge">{data.earned.length}</span>
               )}
@@ -444,31 +456,31 @@ export function StudyQuest() {
           {(role === 'teacher' || role === 'admin') && teacherOn && (
             <a className={view === 'teacher' ? 'active' : ''} href="#teacher">
               <GraduationCap size={19} />
-              {t(lang, 'teacher')}
+              {t(lang, 'teacher', 'menu.teacher.label')}
             </a>
           )}
           {accountsOn && (
             <a className={view === 'hisoblar' ? 'active' : ''} href="#hisoblar">
               <UsersRound size={19} />
-              {lang === 'uz' ? 'Hisoblar' : lang === 'ru' ? 'Аккаунты' : 'Accounts'}
+              {tr(lang, 'Hisoblar', 'Accounts', 'Аккаунты', 'menu.accounts.label')}
             </a>
           )}
           {backupsOn && (
             <a className={view === 'zaxiralar' ? 'active' : ''} href="#zaxiralar">
               <DatabaseBackup size={19} />
-              {lang === 'uz' ? 'Zaxiralar' : lang === 'ru' ? 'Копии' : 'Backups'}
+              {tr(lang, 'Zaxiralar', 'Backups', 'Копии', 'menu.backups.label')}
             </a>
           )}
           {importOn && (
             <a className={view === 'import' ? 'active' : ''} href="#import">
               <FileUp size={19} />
-              {lang === 'uz' ? 'Import' : lang === 'ru' ? 'Импорт' : 'Import'}
+              {tr(lang, 'Import', 'Import', 'Импорт', 'menu.import.label')}
             </a>
           )}
           {role === 'admin' && adminOn && (
             <a className={mainView === 'admin' ? 'active' : ''} href="#admin">
               <Shield size={19} />
-              {t(lang, 'admin')}
+              {t(lang, 'admin', 'menu.administration.label')}
             </a>
           )}
         </nav>
@@ -488,7 +500,7 @@ export function StudyQuest() {
             <Button
               variant="outline"
               size="icon"
-              aria-label={t(lang, 'theme')}
+              aria-label={t(lang, 'theme', 'menu.dark-mode.aria')}
               onClick={() => setDark(!dark)}
             >
               {dark ? <Sun size={19} /> : <Moon size={19} />}
@@ -498,7 +510,7 @@ export function StudyQuest() {
             <img src="/icon-192.png" alt="" width="27" height="27" />
             <span>
               Unistay ·{' '}
-              {lang === 'uz' ? 'Telefon ilovasi' : lang === 'ru' ? 'Приложение' : 'Install app'}
+              {tr(lang, 'Telefon ilovasi', 'Install app', 'Приложение', 'menu.install-app.label')}
             </span>
             <ArrowUpRight size={14} />
           </a>
@@ -509,16 +521,16 @@ export function StudyQuest() {
           {/* 📓 Daftar: kompyuterda yuqori menyu (yon menyu o'rniga) — CSS faqat [data-skin="daftar"] da ko'rsatadi */}
           {skin === 'daftar' && (
             <DaftarNav
-              links={nav.map((n) => ({ id: n.id, label: t(lang, n.key) }))}
+              links={nav.map((n) => ({ id: n.id, label: n.label }))}
               active={mainView === 'course' ? 'courses' : mainView}
-              cabinet={lang === 'ru' ? 'Кабинет' : lang === 'en' ? 'Account' : 'Kabinet'}
+              cabinet={tr(lang, 'Kabinet', 'Account', 'Кабинет', 'menu.account.text')}
             />
           )}
           <Button
             variant="ghost"
             size="icon"
             className="mobile-menu"
-            aria-label={lang === 'uz' ? 'Menyu' : lang === 'ru' ? 'Меню' : 'Menu'}
+            aria-label={tr(lang, 'Menyu', 'Menu', 'Меню', 'menu.menu.aria')}
             onClick={() => setMenu(true)}
           >
             <Menu size={22} />
@@ -526,7 +538,7 @@ export function StudyQuest() {
           <SearchBox />
           <div className="header-actions">
             <select
-              aria-label={lang === 'uz' ? 'Til' : lang === 'ru' ? 'Язык' : 'Language'}
+              aria-label={tr(lang, 'Til', 'Language', 'Язык', 'menu.language.aria')}
               className="language-switch"
               value={lang}
               onChange={(e) => setLang(e.target.value as Lang)}
@@ -539,7 +551,7 @@ export function StudyQuest() {
               variant="ghost"
               size="icon"
               className="theme-toggle"
-              aria-label={t(lang, 'theme')}
+              aria-label={t(lang, 'theme', 'menu.dark-mode-2.aria')}
               onClick={() => setDark(!dark)}
             >
               {dark ? <Sun size={19} /> : <Moon size={19} />}
@@ -548,7 +560,7 @@ export function StudyQuest() {
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={t(lang, 'notifications')}
+                aria-label={t(lang, 'notifications', 'menu.notifications.aria')}
                 onClick={() => setNotifications(!notifications)}
               >
                 <Bell size={19} />
@@ -556,12 +568,12 @@ export function StudyQuest() {
               </Button>
               {notifications && (
                 <div className="notification-menu panel">
-                  <h3>{t(lang, 'notifications')}</h3>
+                  <h3>{t(lang, 'notifications', 'menu.notifications.title')}</h3>
                   <PushToggle compact />
                   {data.notifications?.length ? (
                     data.notifications.map((n: any) => <p key={n.id}>{n.title || n.message}</p>)
                   ) : (
-                    <p>{t(lang, 'empty')}</p>
+                    <p>{t(lang, 'empty', 'menu.no-activity-yet.text')}</p>
                   )}
                 </div>
               )}
@@ -569,11 +581,19 @@ export function StudyQuest() {
             <button
               className="header-profile"
               onClick={() => navigate(signedIn ? 'profile' : 'login')}
-              aria-label={t(lang, signedIn ? 'profile' : 'login')}
+              aria-label={
+                signedIn
+                  ? t(lang, 'profile', 'menu.profile.aria')
+                  : t(lang, 'login', 'menu.log-in.aria')
+              }
             >
               <span>{(user?.name || legacy?.name || 'T')[0]}</span>
               <div>
-                <b>{user?.name?.split(' ')[0] || legacy?.name || t(lang, 'login')}</b>
+                <b>
+                  {user?.name?.split(' ')[0] ||
+                    legacy?.name ||
+                    t(lang, 'login', 'menu.log-in.button')}
+                </b>
                 <small>{roleLabel(lang, role, user?.learnerType) || 'Unistay'}</small>
               </div>
             </button>
@@ -581,13 +601,13 @@ export function StudyQuest() {
         </header>
         {data.mode === 'demo' && (
           <div className="demo-banner">
-            <span>{t(lang, 'demo')}</span>
+            <span>{t(lang, 'demo', 'menu.demo-environment-live-scores.text')}</span>
             <select
-              aria-label={lang === 'uz' ? 'Demo rol' : lang === 'ru' ? 'Демо-роль' : 'Demo role'}
+              aria-label={tr(lang, 'Demo rol', 'Demo role', 'Демо-роль', 'menu.demo-role.aria')}
               value={role || ''}
               onChange={(e) => demoLogin(e.target.value).catch((e) => toast(e.message))}
             >
-              <option value="">{t(lang, 'login')}</option>
+              <option value="">{t(lang, 'login', 'menu.log-in-2.label')}</option>
               <option value="student">{roleLabel(lang, 'student')}</option>
               <option value="teacher">{roleLabel(lang, 'teacher')}</option>
               <option value="admin">{roleLabel(lang, 'admin')}</option>
@@ -621,27 +641,57 @@ export function StudyQuest() {
         </main>
         <footer className="app-footer">
           <span>© {new Date().getFullYear()} Unistay</span>
-          <span>{t(lang, 'tagline')}</span>
+          <span>{t(lang, 'tagline', 'menu.learn-with-purpose-grow.text')}</span>
         </footer>
       </div>
       {/* 📱 Pastki menyu — telefonda asosiylari: kurslar (mavzulari bilan), kutubxona, pullik xizmatlar
           (qolgani ☰ menyuda). Kurs sahifasidagi «← Kurslar» va bosh sahifadagi «Mavzular» kartasi mavzularga olib boradi. */}
-      <nav className="bottom-nav" aria-label={t(lang, 'menu')}>
+      <nav className="bottom-nav" aria-label={t(lang, 'menu', 'menu.main-menu.aria')}>
         {[
-          { id: 'home', href: 'home', label: t(lang, 'navHome'), icon: LayoutDashboard },
-          { id: 'courses', href: 'courses', label: t(lang, 'courses'), icon: BookOpen },
-          { id: 'library', href: 'library', label: t(lang, 'library'), icon: LibraryBig },
+          {
+            id: 'home',
+            href: 'home',
+            label: t(lang, 'navHome', 'menu.home-2.label'),
+            icon: LayoutDashboard,
+          },
+          {
+            id: 'courses',
+            href: 'courses',
+            label: t(lang, 'courses', 'menu.courses-2.label'),
+            icon: BookOpen,
+          },
+          {
+            id: 'library',
+            href: 'library',
+            label: t(lang, 'library', 'menu.library-2.label'),
+            icon: LibraryBig,
+          },
           services
             ? {
                 id: 'services',
                 href: 'services',
-                label: t(lang, 'navServices'),
+                label: t(lang, 'navServices', 'menu.services.label'),
                 icon: BriefcaseBusiness,
               }
-            : { id: 'arena', href: 'arena', label: t(lang, 'navArena'), icon: Gamepad2 },
+            : {
+                id: 'arena',
+                href: 'arena',
+                label: t(lang, 'navArena', 'menu.arena-2.label'),
+                icon: Gamepad2,
+              },
           signedIn
-            ? { id: 'profile', href: 'profile', label: t(lang, 'profile'), icon: User }
-            : { id: 'login', href: 'login', label: t(lang, 'login'), icon: LogIn },
+            ? {
+                id: 'profile',
+                href: 'profile',
+                label: t(lang, 'profile', 'menu.profile.label'),
+                icon: User,
+              }
+            : {
+                id: 'login',
+                href: 'login',
+                label: t(lang, 'login', 'menu.log-in-3.label'),
+                icon: LogIn,
+              },
         ]
           .filter((n) => open(n.id))
           .map((n) => {
@@ -677,10 +727,11 @@ function ServicesClosed() {
           'Pullik xizmatlar vaqtincha yopiq',
           'Paid services are temporarily closed',
           'Платные услуги временно закрыты',
+          'services.paid-services-temporarily-closed.title',
         )}
       </h1>
       <Button onClick={() => navigate('home')}>
-        {tr(lang, 'Bosh sahifaga', 'Go home', 'На главную')}
+        {tr(lang, 'Bosh sahifaga', 'Go home', 'На главную', 'services.go-home.button')}
       </Button>
     </section>
   );
@@ -709,13 +760,13 @@ function Profile() {
       <div className="page-heading">
         <div>
           <span className="eyebrow">
-            {tr(lang, 'SHAXSIY SAHIFA', 'YOUR SPACE', 'ЛИЧНЫЙ КАБИНЕТ')}
+            {tr(lang, 'SHAXSIY SAHIFA', 'YOUR SPACE', 'ЛИЧНЫЙ КАБИНЕТ', 'cabinet.space.text')}
           </span>
-          <h1>{t(lang, 'profile')}</h1>
+          <h1>{t(lang, 'profile', 'cabinet.profile.title')}</h1>
         </div>
         <Button variant="outline" onClick={logout}>
           <LogOut size={16} />
-          {t(lang, 'logout')}
+          {t(lang, 'logout', 'cabinet.log-out.button')}
         </Button>
       </div>
       <section className="profile-hero">
@@ -740,7 +791,9 @@ function Profile() {
                 <Emo e="🏅" />
               </span>
               <b>{num(u.academicPoints ?? totals.points)}</b>
-              <small>{tr(lang, 'Umumiy ball', 'Total points', 'Общий балл')}</small>
+              <small>
+                {tr(lang, 'Umumiy ball', 'Total points', 'Общий балл', 'cabinet.total-points.text')}
+              </small>
             </div>
             <div>
               <span>
@@ -749,14 +802,30 @@ function Profile() {
               <b>
                 {totals.read}/{totals.lessons}
               </b>
-              <small>{tr(lang, 'O‘qilgan mavzular', 'Topics read', 'Прочитано тем')}</small>
+              <small>
+                {tr(
+                  lang,
+                  'O‘qilgan mavzular',
+                  'Topics read',
+                  'Прочитано тем',
+                  'cabinet.topics-read.text',
+                )}
+              </small>
             </div>
             <div>
               <span>
                 <Emo e="⏱️" />
               </span>
               <b>{durationText(totals.seconds, lang)}</b>
-              <small>{tr(lang, 'O‘qish vaqti', 'Reading time', 'Время чтения')}</small>
+              <small>
+                {tr(
+                  lang,
+                  'O‘qish vaqti',
+                  'Reading time',
+                  'Время чтения',
+                  'cabinet.reading-time.text',
+                )}
+              </small>
             </div>
             <button onClick={() => navigate('badges')}>
               <span>
@@ -765,7 +834,7 @@ function Profile() {
               <b>
                 {earned}/{awards.length}
               </b>
-              <small>{t(lang, 'badges')}</small>
+              <small>{t(lang, 'badges', 'cabinet.achievements.text')}</small>
             </button>
           </div>
         )}
@@ -776,21 +845,34 @@ function Profile() {
         <div className="profile-side">
           <section className="panel profile-card">
             <h2>
-              <Emo e="⚙️" /> {tr(lang, 'Shaxsiy ma’lumotlar', 'Personal details', 'Личные данные')}
+              <Emo e="⚙️" />{' '}
+              {tr(
+                lang,
+                'Shaxsiy ma’lumotlar',
+                'Personal details',
+                'Личные данные',
+                'cabinet.personal-details.title',
+              )}
             </h2>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
                 try {
                   await call('profile', { name, leaderboardVisible: visible });
-                  toast(tr(lang, 'Saqlandi', 'Saved', 'Сохранено'));
+                  toast(tr(lang, 'Saqlandi', 'Saved', 'Сохранено', 'cabinet.saved.message'));
                 } catch (err) {
                   toast((err as Error).message);
                 }
               }}
             >
               <label>
-                {tr(lang, 'Ism va familiya', 'Full name', 'Имя и фамилия')}
+                {tr(
+                  lang,
+                  'Ism va familiya',
+                  'Full name',
+                  'Имя и фамилия',
+                  'cabinet.full-name.label',
+                )}
                 <input
                   required
                   className="input"
@@ -809,6 +891,7 @@ function Profile() {
                   'Platforma reytingida ko‘rinish',
                   'Show me on the leaderboard',
                   'Показывать меня в рейтинге',
+                  'cabinet.show-me-on-leaderboard.label',
                 )}
               </label>
               <p className="muted">
@@ -817,9 +900,10 @@ function Profile() {
                   'Umumiy akademik reytingda ism-familiya, guruh va ball ko‘rinadi.',
                   'The academic leaderboard shows your name, group and points.',
                   'В академическом рейтинге видны имя, группа и баллы.',
+                  'cabinet.academic-leaderboard-shows-name.text',
                 )}
               </p>
-              <Button disabled={!u}>{t(lang, 'save')}</Button>
+              <Button disabled={!u}>{t(lang, 'save', 'cabinet.save.button')}</Button>
             </form>
           </section>
           {/* 🛡 mustaqil rejim: parol, 2FA, qurilmalar, e-pochta, o'chirish so'rovi — app/api/account, app/api/auth/* */}
@@ -839,7 +923,14 @@ function Profile() {
           {!standalone && (
             <section className="panel profile-card">
               <h2>
-                <Emo e="👥" /> {tr(lang, 'Hisob va guruh', 'Account and group', 'Аккаунт и группа')}
+                <Emo e="👥" />{' '}
+                {tr(
+                  lang,
+                  'Hisob va guruh',
+                  'Account and group',
+                  'Аккаунт и группа',
+                  'cabinet.account-group.title',
+                )}
               </h2>
               <p className="muted">
                 {u?.learnerType === 'independent'
@@ -848,19 +939,27 @@ function Profile() {
                       'Mustaqil ta’lim · universitet guruhi talab qilinmaydi.',
                       'Independent learning · no university group required.',
                       'Самостоятельное обучение · группа не требуется.',
+                      'cabinet.independent-learning-no-university.text',
                     )
                   : tr(
                       lang,
                       'Guruhni almashtirish yoki hisob ma’lumotlarini ko‘rish.',
                       'Change your group or view account details.',
                       'Смена группы и данные аккаунта.',
+                      'cabinet.change-group-view-account.text',
                     )}
               </p>
               <Button
                 variant="outline"
                 onClick={() => (legacy ? setAdvanced(!advanced) : setLogin(true))}
               >
-                {tr(lang, 'Hisob ma’lumotlari', 'Account details', 'Данные аккаунта')}
+                {tr(
+                  lang,
+                  'Hisob ma’lumotlari',
+                  'Account details',
+                  'Данные аккаунта',
+                  'cabinet.account-details.button',
+                )}
                 <ArrowUpRight size={16} />
               </Button>
             </section>
@@ -872,7 +971,13 @@ function Profile() {
         <section className="panel">
           <NativeSurface
             className="native-workspace"
-            title={tr(lang, 'Hisob va guruh', 'Account and group', 'Аккаунт и группа')}
+            title={tr(
+              lang,
+              'Hisob va guruh',
+              'Account and group',
+              'Аккаунт и группа',
+              'cabinet.account-group.aria',
+            )}
             src="/legacy/index.html?sqEmbed=account"
           />
         </section>
@@ -905,7 +1010,7 @@ function SearchBox() {
               kind: 'course' as const,
               id: c.id,
               title: c.title,
-              sub: t(lang, 'courses'),
+              sub: t(lang, 'courses', 'menu.courses.text'),
             })),
           ...data.lessons
             .slice()
@@ -924,11 +1029,10 @@ function SearchBox() {
               id: l.id,
               title: l.title,
               sub:
-                (lang === 'en'
-                  ? 'Topic ' + (l.order + 1)
-                  : lang === 'ru'
-                    ? 'Тема ' + (l.order + 1)
-                    : l.order + 1 + '-mavzu') +
+                tr(lang, '{order}-mavzu', 'Topic {order2}', 'Тема {order2}', 'menu.topic.text', {
+                  order: l.order + 1,
+                  order2: l.order + 1,
+                }) +
                 ' · ' +
                 courseTitle(l.courseId),
             })),
@@ -965,8 +1069,8 @@ function SearchBox() {
           role="combobox"
           aria-expanded={open && !!query}
           aria-controls="search-results"
-          aria-label={t(lang, 'search')}
-          placeholder={t(lang, 'search')}
+          aria-label={t(lang, 'search', 'menu.search-lessons-courses.aria')}
+          placeholder={t(lang, 'search', 'menu.search-lessons-courses.placeholder')}
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           onChange={(e) => {
@@ -994,7 +1098,7 @@ function SearchBox() {
           <button
             type="button"
             className="search-clear"
-            aria-label={lang === 'uz' ? 'Tozalash' : lang === 'ru' ? 'Очистить' : 'Clear'}
+            aria-label={tr(lang, 'Tozalash', 'Clear', 'Очистить', 'menu.clear.aria')}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setQ('')}
           >
@@ -1027,11 +1131,13 @@ function SearchBox() {
             ))
           ) : (
             <p className="search-empty">
-              {lang === 'uz'
-                ? 'Hech narsa topilmadi. Mavzu nomi yoki raqamini yozib ko‘ring.'
-                : lang === 'ru'
-                  ? 'Ничего не найдено. Введите название или номер темы.'
-                  : 'Nothing found. Try a topic title or number.'}
+              {tr(
+                lang,
+                'Hech narsa topilmadi. Mavzu nomi yoki raqamini yozib ko‘ring.',
+                'Nothing found. Try a topic title or number.',
+                'Ничего не найдено. Введите название или номер темы.',
+                'menu.nothing-found-try-topic.empty',
+              )}
             </p>
           )}
         </div>

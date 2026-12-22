@@ -13,6 +13,7 @@ import { levelRank, type Level } from '@/lib/announce';
 import { ImagePick } from './image-pick';
 import { SitePicture, openSiteImageEditor } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 📢 E'lonlar oynasi (yon menyuda, har 10 soniyada almashadi) va ⚡ jonli test oynasi.
    Matni uzun e'lon ustiga bosilsa — to'liq matn alohida oynada ochiladi.
@@ -176,14 +177,15 @@ export function MyNews() {
 }
 export const newsKicker = (x: Pick<NewsItem, 'level'>, lang: Lang) =>
   x.level === 'urgent'
-    ? tr(lang, 'SHOSHILINCH E’LON', 'URGENT', 'СРОЧНОЕ ОБЪЯВЛЕНИЕ')
+    ? tr(lang, 'SHOSHILINCH E’LON', 'URGENT', 'СРОЧНОЕ ОБЪЯВЛЕНИЕ', 'news.urgent.text')
     : x.level === 'important'
-      ? tr(lang, 'MUHIM E’LON', 'IMPORTANT', 'ВАЖНОЕ ОБЪЯВЛЕНИЕ')
-      : tr(lang, 'E’LON', 'NEWS', 'ОБЪЯВЛЕНИЕ');
+      ? tr(lang, 'MUHIM E’LON', 'IMPORTANT', 'ВАЖНОЕ ОБЪЯВЛЕНИЕ', 'news.important.text')
+      : tr(lang, 'E’LON', 'NEWS', 'ОБЪЯВЛЕНИЕ', 'news.news.text');
 /** Bitta e'lonning to'liq matni (yon oyna, bosh sahifa). */
 export function NewsItemReader({ item, onClose }: { item: NewsItem; onClose: () => void }) {
   const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   return (
     <NewsReader
       kicker={<>📢 {newsKicker(item, lang)}</>}
@@ -193,12 +195,12 @@ export function NewsItemReader({ item, onClose }: { item: NewsItem; onClose: () 
       img={item.img}
       link={item.link}
       meta={
-        L('Joylangan', 'Posted', 'Опубликовано') +
+        L('Joylangan', 'Posted', 'Опубликовано', 'news.posted.text') +
         ': ' +
         dueText(item.at, lang, serverNow()).date +
         (item.until
           ? ' · ' +
-            L('ko‘rinadi', 'visible until', 'до') +
+            L('ko‘rinadi', 'visible until', 'до', 'news.visible-until.text') +
             ' ' +
             dueText(item.until, lang, serverNow()).date
           : '')
@@ -231,8 +233,10 @@ const hm = (ms: number) => new Date(ms + 18000000).toISOString().slice(11, 16);
 const day = (ms: number) => new Date(ms + 18000000).toISOString().slice(0, 10);
 export function when(ms: number, lang: Lang, now: number) {
   const d = day(ms);
-  if (d === day(now)) return tr(lang, 'bugun', 'today', 'сегодня') + ' ' + hm(ms);
-  if (d === day(now + 86400000)) return tr(lang, 'ertaga', 'tomorrow', 'завтра') + ' ' + hm(ms);
+  if (d === day(now))
+    return tr(lang, 'bugun', 'today', 'сегодня', 'news.today.text') + ' ' + hm(ms);
+  if (d === day(now + 86400000))
+    return tr(lang, 'ertaga', 'tomorrow', 'завтра', 'news.tomorrow.text') + ' ' + hm(ms);
   return dueText(ms, lang, now).date;
 }
 export function left(ms: number, lang: Lang) {
@@ -243,11 +247,11 @@ export function left(ms: number, lang: Lang) {
     return (
       h +
       ' ' +
-      tr(lang, 'soat', 'h', 'ч') +
+      tr(lang, 'soat', 'h', 'ч', 'news.h.text') +
       ' ' +
       String(m).padStart(2, '0') +
       ' ' +
-      tr(lang, 'daq', 'min', 'мин')
+      tr(lang, 'daq', 'min', 'мин', 'news.min.text')
     );
   return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 }
@@ -261,10 +265,10 @@ export const gameHref = (g: LiveGame) => (g.type === 'race' ? '/poyga' : '#' + g
 export const gameIcon = (g: LiveGame) => (g.type === 'yz' ? '⌨️' : g.type === 'race' ? '🏁' : '⚡');
 export const gameName = (g: LiveGame, lang: Lang) =>
   g.type === 'yz'
-    ? tr(lang, 'Yozuv marafoni', 'Typing race', 'Марафон печати')
+    ? tr(lang, 'Yozuv marafoni', 'Typing race', 'Марафон печати', 'news.typing-race.text')
     : g.type === 'race'
-      ? tr(lang, 'Jamoaviy poyga', 'Team race', 'Командная гонка')
-      : tr(lang, 'Jonli test', 'Live quiz', 'Живой тест');
+      ? tr(lang, 'Jamoaviy poyga', 'Team race', 'Командная гонка', 'news.team-race.text')
+      : tr(lang, 'Jonli test', 'Live quiz', 'Живой тест', 'news.live-quiz.text');
 
 type Slide = { key: string; node: React.ReactNode };
 
@@ -339,14 +343,16 @@ export function NewsReader({
             ref={closeRef}
             type="button"
             className="av-close"
-            aria-label={tr(lang, 'Yopish', 'Close', 'Закрыть')}
+            aria-label={tr(lang, 'Yopish', 'Close', 'Закрыть', 'news.close.aria')}
             onClick={onClose}
           >
             <X size={20} />
           </button>
         </header>
         <SitePicture className="news-reader-img" imageKey={imageKey} original={img} />
-        <h2 id="news-reader-h">{title || tr(lang, 'E’lon', 'Announcement', 'Объявление')}</h2>
+        <h2 id="news-reader-h">
+          {title || tr(lang, 'E’lon', 'Announcement', 'Объявление', 'news.announcement.title')}
+        </h2>
         {text && <p className="news-reader-text">{text}</p>}
         {meta && <small className="news-reader-meta">{meta}</small>}
         {link && (
@@ -356,7 +362,7 @@ export function NewsReader({
             onClick={() => !link.startsWith('http') && onClose()}
             {...(link.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
           >
-            {cta || tr(lang, 'Batafsil', 'Learn more', 'Подробнее')} →
+            {cta || tr(lang, 'Batafsil', 'Learn more', 'Подробнее', 'news.learn-more.label')} →
           </a>
         )}
       </section>
@@ -376,7 +382,8 @@ export function NewsSlide({
   onOpen: () => void;
 }) {
   const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [ref, clamped] = useClamped<HTMLSpanElement>();
   // Uzun e'londa «Batafsil» tugmasi to'liq matn oynasida (kichik oynada matnga joy qolsin).
   const long = item.t.length > 140 || item.t.includes('\n');
@@ -385,7 +392,9 @@ export function NewsSlide({
       <span className="news-kicker">
         <i className="news-ping" aria-hidden="true" />
         📢 {newsKicker(item, lang)}
-        {now - item.at < FRESH_MS && <em className="news-new">{L('YANGI', 'NEW', 'НОВОЕ')}</em>}
+        {now - item.at < FRESH_MS && (
+          <em className="news-new">{L('YANGI', 'NEW', 'НОВОЕ', 'news.new.text')}</em>
+        )}
       </span>
       <button
         type="button"
@@ -403,7 +412,9 @@ export function NewsSlide({
           {item.t}
         </span>
         {clamped && (
-          <span className="news-more">{L('To‘liq o‘qish', 'Read all', 'Читать полностью')} →</span>
+          <span className="news-more">
+            {L('To‘liq o‘qish', 'Read all', 'Читать полностью', 'news.read-all.button')} →
+          </span>
         )}
       </button>
       {item.link && !long && (
@@ -414,7 +425,7 @@ export function NewsSlide({
             ? { target: '_blank', rel: 'noopener noreferrer' }
             : {})}
         >
-          {L('Batafsil', 'More', 'Подробнее')} →
+          {L('Batafsil', 'More', 'Подробнее', 'news.more.label')} →
         </a>
       )}
     </div>
@@ -424,7 +435,8 @@ export function NewsSlide({
 /** Yon menyudagi doimiy e'lonlar oynasi: jonli test + administrator e'lonlari, har 10 soniyada almashadi. */
 export function NewsBox({ className = '' }: { className?: string }) {
   const { lang, data } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { data: d, now } = useNews();
   // ⚡ jonli test bu yerda ko'rsatilmaydi — u haqida bildirishnoma (push) va boshlanishidan oldin kichik eslatma
   // boradi; 💎 obuna taklifi — alohida kartada (PremiumSideCard)
@@ -445,12 +457,15 @@ export function NewsBox({ className = '' }: { className?: string }) {
       key: 'empty',
       node: (
         <div className="news-slide news-empty">
-          <span className="news-kicker">📢 {L('E’LONLAR', 'NEWS', 'ОБЪЯВЛЕНИЯ')}</span>
+          <span className="news-kicker">
+            📢 {L('E’LONLAR', 'NEWS', 'ОБЪЯВЛЕНИЯ', 'news.news-2.text')}
+          </span>
           <p>
             {L(
               'Yangiliklar va e’lonlar shu yerda chiqadi.',
               'News and announcements appear here.',
               'Здесь появятся новости и объявления.',
+              'news.news-announcements-appear-here.empty',
             )}
           </p>
         </div>
@@ -468,7 +483,7 @@ export function NewsBox({ className = '' }: { className?: string }) {
     <section
       className={'news-box ' + className}
       aria-roledescription="carousel"
-      aria-label={L('E’lonlar', 'Announcements', 'Объявления')}
+      aria-label={L('E’lonlar', 'Announcements', 'Объявления', 'news.announcements.aria')}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onFocus={() => setHover(true)}
@@ -483,7 +498,7 @@ export function NewsBox({ className = '' }: { className?: string }) {
             <div
               className="news-dots"
               role="tablist"
-              aria-label={L('E’lonlar', 'News', 'Объявления')}
+              aria-label={L('E’lonlar', 'News', 'Объявления', 'news.news.aria')}
             >
               {slides.map((s, i) => (
                 <button
@@ -502,8 +517,8 @@ export function NewsBox({ className = '' }: { className?: string }) {
               className="news-pause"
               aria-label={
                 paused
-                  ? L('Davom ettirish', 'Play', 'Продолжить')
-                  : L('To‘xtatish', 'Pause', 'Пауза')
+                  ? L('Davom ettirish', 'Play', 'Продолжить', 'news.play.aria')
+                  : L('To‘xtatish', 'Pause', 'Пауза', 'news.pause.aria')
               }
               onClick={() => setPaused(!paused)}
             >
@@ -523,8 +538,13 @@ export function NewsBox({ className = '' }: { className?: string }) {
               } catch {}
               navigate('admin');
             }}
-            aria-label={L('E’lon qo‘shish', 'Add news', 'Добавить объявление')}
-            title={L('E’lon qo‘shish', 'Add news', 'Добавить объявление')}
+            aria-label={L(
+              'E’lon qo‘shish',
+              'Add news',
+              'Добавить объявление',
+              'news.add-news.aria',
+            )}
+            title={L('E’lon qo‘shish', 'Add news', 'Добавить объявление', 'news.add-news-2.aria')}
           >
             <Plus size={14} />
           </button>
@@ -538,7 +558,8 @@ export function NewsBox({ className = '' }: { className?: string }) {
 /** Bosh sahifada e’lonlar, takliflar va yaqin jonli test uchun tugma. */
 export function NewsInbox() {
   const { lang, data, request } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { data: d, now } = useNews();
   const [open, setOpen] = useState<Set<string> | null>(null);
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
@@ -583,10 +604,10 @@ export function NewsInbox() {
         aria-haspopup="dialog"
         aria-expanded={open !== null}
         aria-label={
-          L('E’lonlar', 'Announcements', 'Объявления') +
+          L('E’lonlar', 'Announcements', 'Объявления', 'news.announcements-2.aria') +
           ': ' +
           total +
-          (unread ? ', ' + L('yangi', 'new', 'новых') + ': ' + unread : '')
+          (unread ? ', ' + L('yangi', 'new', 'новых', 'news.new.aria') + ': ' + unread : '')
         }
         onClick={show}
       >
@@ -628,7 +649,8 @@ function NewsList({
   onClose: () => void;
 }) {
   const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const closeRef = useRef<HTMLButtonElement>(null),
     done = useRef(onClose),
     [before] = useState(() => new Set(fresh));
@@ -660,13 +682,13 @@ function NewsList({
       >
         <header>
           <h2 id="news-list-h" className="news-reader-kicker">
-            ✉️ {L('E’LONLAR', 'ANNOUNCEMENTS', 'ОБЪЯВЛЕНИЯ')}
+            ✉️ {L('E’LONLAR', 'ANNOUNCEMENTS', 'ОБЪЯВЛЕНИЯ', 'news.announcements.title')}
           </h2>
           <button
             ref={closeRef}
             type="button"
             className="av-close"
-            aria-label={L('Yopish', 'Close', 'Закрыть')}
+            aria-label={L('Yopish', 'Close', 'Закрыть', 'news.close-2.aria')}
             onClick={onClose}
           >
             <X size={20} />
@@ -679,14 +701,21 @@ function NewsList({
             </h3>
             <p>
               {st === 'live'
-                ? L('Hozir ketmoqda!', 'On now!', 'Идёт сейчас!')
+                ? L('Hozir ketmoqda!', 'On now!', 'Идёт сейчас!', 'news.on-now.text')
                 : st === 'lobby'
-                  ? L('Lobbi ochiq — qo‘shiling!', 'Lobby open — join now!', 'Лобби открыто!')
-                  : L('Boshlanishiga', 'Starts in', 'До старта') + ' ' + left(g.start - now, lang)}
+                  ? L(
+                      'Lobbi ochiq — qo‘shiling!',
+                      'Lobby open — join now!',
+                      'Лобби открыто!',
+                      'news.lobby-open-join-now.text',
+                    )
+                  : L('Boshlanishiga', 'Starts in', 'До старта', 'news.starts-in.text') +
+                    ' ' +
+                    left(g.start - now, lang)}
             </p>
             {st !== 'wait' && (
               <a className="news-reader-cta" href={gameHref(g)} onClick={onClose}>
-                🎮 {L('O‘yinga kirish', 'Join the game', 'Войти в игру')}
+                🎮 {L('O‘yinga kirish', 'Join the game', 'Войти в игру', 'news.join-game.label')}
               </a>
             )}
           </article>
@@ -694,8 +723,8 @@ function NewsList({
         {news.map((x) => (
           <article key={x.id} className={'news-list-item' + (isNew(x.id) ? ' is-new' : '')}>
             <span className="news-list-kind">
-              📢 {L('E’lon', 'Announcement', 'Объявление')}
-              {isNew(x.id) && <em>{L('YANGI', 'NEW', 'НОВОЕ')}</em>}
+              📢 {L('E’lon', 'Announcement', 'Объявление', 'news.announcement.text')}
+              {isNew(x.id) && <em>{L('YANGI', 'NEW', 'НОВОЕ', 'news.new-2.text')}</em>}
             </span>
             <SitePicture
               className="news-reader-img"
@@ -712,7 +741,7 @@ function NewsList({
                 onClick={() => !x.link!.startsWith('http') && onClose()}
                 {...ext(x.link)}
               >
-                {L('Batafsil', 'Learn more', 'Подробнее')} →
+                {L('Batafsil', 'Learn more', 'Подробнее', 'news.learn-more-2.label')} →
               </a>
             )}
           </article>
@@ -731,7 +760,7 @@ function NewsList({
               />
               <span className="news-list-kind">
                 {k.icon} {tr(lang, ...k.name)}
-                {isNew(x.id) && <em>{L('YANGI', 'NEW', 'НОВОЕ')}</em>}
+                {isNew(x.id) && <em>{L('YANGI', 'NEW', 'НОВОЕ', 'news.new-3.text')}</em>}
               </span>
               <h3>{x.h}</h3>
               {x.t && <p className="news-reader-text">{x.t}</p>}
@@ -742,7 +771,7 @@ function NewsList({
                   onClick={() => !x.link!.startsWith('http') && onClose()}
                   {...ext(x.link)}
                 >
-                  {x.cta || L('Batafsil', 'Learn more', 'Подробнее')} →
+                  {x.cta || L('Batafsil', 'Learn more', 'Подробнее', 'news.learn-more-3.label')} →
                 </a>
               )}
             </article>
@@ -802,7 +831,8 @@ type Pop = {
 };
 export function NewsPopup() {
   const { data, lang, request } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { data: d, now } = useNews();
   const hash = useHash();
   const signedIn = !!data?.user;
@@ -906,17 +936,19 @@ export function NewsPopup() {
             <span className="news-pop-kicker">
               <i className="news-ping" aria-hidden="true" />
               {yz
-                ? '⌨️ ' + L('YOZUV MARAFONI', 'TYPING RACE', 'МАРАФОН ПЕЧАТИ')
+                ? '⌨️ ' +
+                  L('YOZUV MARAFONI', 'TYPING RACE', 'МАРАФОН ПЕЧАТИ', 'news.typing-race-2.text')
                 : race
-                  ? '🏁 ' + L('JAMOAVIY POYGA', 'TEAM RACE', 'КОМАНДНАЯ ГОНКА')
-                  : '⚡ ' + L('JONLI TEST', 'LIVE QUIZ', 'ЖИВОЙ ТЕСТ')}
+                  ? '🏁 ' +
+                    L('JAMOAVIY POYGA', 'TEAM RACE', 'КОМАНДНАЯ ГОНКА', 'news.team-race-2.text')
+                  : '⚡ ' + L('JONLI TEST', 'LIVE QUIZ', 'ЖИВОЙ ТЕСТ', 'news.live-quiz-2.text')}
               {queue.length > 1 && <em>1 / {queue.length}</em>}
             </span>
             <button
               type="button"
               className="news-pop-x"
-              aria-label={L('Yopish', 'Close', 'Закрыть')}
-              title={L('Yopish', 'Close', 'Закрыть')}
+              aria-label={L('Yopish', 'Close', 'Закрыть', 'news.close-3.aria')}
+              title={L('Yopish', 'Close', 'Закрыть', 'news.close-4.aria')}
               onClick={() => void read()}
             >
               <X size={20} />
@@ -927,7 +959,7 @@ export function NewsPopup() {
           </div>
           <h2 id="news-pop-h">
             {st === 'live'
-              ? gameName(g, lang) + ' ' + L('ketmoqda!', 'is on!', 'идёт!')
+              ? gameName(g, lang) + ' ' + L('ketmoqda!', 'is on!', 'идёт!', 'news.on.title')
               : gameName(g, lang) + ' — ' + when(g.start, lang, n)}
           </h2>
           <p id="news-pop-t" className="news-pop-text">
@@ -936,11 +968,14 @@ export function NewsPopup() {
                   'O‘yin boshlandi — hali ham kirib ko‘rishingiz mumkin.',
                   'The game has started — you can still look in.',
                   'Игра началась — ещё можно заглянуть.',
+                  'news.game-has-started-can.text',
                 )
               : L(
-                  `Qo‘shilish ${hm(g.open)} da ochiladi, boshlanishi soat ${hm(g.start)} da. Vaqtida kiring!`,
-                  `Joining opens at ${hm(g.open)}, the start is at ${hm(g.start)}. Be on time!`,
-                  `Вход откроется в ${hm(g.open)}, старт в ${hm(g.start)}. Не опаздывайте!`,
+                  'Qo‘shilish {open} da ochiladi, boshlanishi soat {start} da. Vaqtida kiring!',
+                  'Joining opens at {open}, the start is at {start}. Be on time!',
+                  'Вход откроется в {open}, старт в {start}. Не опаздывайте!',
+                  'news.joining-opens-at-start.text',
+                  { open: hm(g.open), start: hm(g.start) },
                 )}
           </p>
           <ul className="news-pop-facts">
@@ -952,6 +987,7 @@ export function NewsPopup() {
                     'Jamoalarga avtomatik bo‘linadi: 2–5 kishidan',
                     'Automatic teams of 2–5',
                     'Автоматические команды по 2–5',
+                    'news.automatic-teams-2-5.text',
                   )}
                 </li>
                 <li>
@@ -960,26 +996,50 @@ export function NewsPopup() {
                     '1–10-mavzulardan savollar',
                     'Questions from topics 1–10',
                     'Вопросы по темам 1–10',
+                    'news.questions-from-topics-1.text',
                   )}
                 </li>
               </>
             ) : yz ? (
-              <li>🏆 {L('1–3-o‘rinlarga ball', 'Points for places 1–3', 'Баллы за 1–3 места')}</li>
+              <li>
+                🏆{' '}
+                {L(
+                  '1–3-o‘rinlarga ball',
+                  'Points for places 1–3',
+                  'Баллы за 1–3 места',
+                  'news.points-for-places-1.text',
+                )}
+              </li>
             ) : (
               <>
                 <li>
-                  ❓ {g.nq || 10} {L('ta savol', 'questions', 'вопросов')}
+                  ❓ {g.nq || 10} {L('ta savol', 'questions', 'вопросов', 'news.questions.text')}
                   {g.qsec
                     ? ' · ' +
-                      L(`har biriga ${g.qsec} soniya`, `${g.qsec} s each`, `по ${g.qsec} сек.`)
+                      L(
+                        'har biriga {qsec} soniya',
+                        '{qsec} s each',
+                        'по {qsec} сек.',
+                        'news.s-each.text',
+                        { qsec: g.qsec },
+                      )
                     : ''}
                 </li>
-                <li>🏆 {L('Reyting balli beriladi', 'Rating points', 'Баллы рейтинга')}</li>
+                <li>
+                  🏆{' '}
+                  {L(
+                    'Reyting balli beriladi',
+                    'Rating points',
+                    'Баллы рейтинга',
+                    'news.rating-points.text',
+                  )}
+                </li>
               </>
             )}
             {st !== 'live' && (
               <li>
-                ⏱ {L('Boshlanishiga', 'Starts in', 'До старта')} {left(g.start - n, lang)}
+                ⏱ {L('Boshlanishiga', 'Starts in', 'До старта', 'news.starts-in-2.text')}{' '}
+                {left(g.start - n, lang)}
               </li>
             )}
           </ul>
@@ -992,13 +1052,20 @@ export function NewsPopup() {
               disabled={busy}
               onClick={() => void read()}
             >
-              ✓ {L('Tushunarli', 'Got it', 'Понятно')}
+              ✓ {L('Tushunarli', 'Got it', 'Понятно', 'news.got-it.button')}
             </button>
             {st !== 'wait' && (
               <button type="button" className="news-pop-link" onClick={go}>
                 {st === 'live'
-                  ? '👀 ' + L('O‘yinni ochish', 'Open the game', 'Открыть игру')
-                  : '🎮 ' + L('O‘yinga kirish', 'Enter the game', 'Войти в игру')}{' '}
+                  ? '👀 ' +
+                    L('O‘yinni ochish', 'Open the game', 'Открыть игру', 'news.open-game.button')
+                  : '🎮 ' +
+                    L(
+                      'O‘yinga kirish',
+                      'Enter the game',
+                      'Войти в игру',
+                      'news.enter-game.button',
+                    )}{' '}
                 →
               </button>
             )}
@@ -1008,6 +1075,7 @@ export function NewsPopup() {
               'Bu e’lon bir marta chiqadi. Boshlanishiga 20 daqiqa qolganda ekran burchagida eslatma chiqadi; o‘yin yon menyudagi e’lonlar oynasida ham turadi.',
               'This notice pops up only once. 20 minutes before the start a reminder appears in the corner; the game also stays in the side announcements box.',
               'Это объявление всплывает один раз. За 20 минут до старта в углу появится напоминание; игра также есть в окне объявлений в боковом меню.',
+              'news.this-notice-pops-up.text',
             )}
           </small>
         </section>
@@ -1030,10 +1098,16 @@ export function NewsPopup() {
             {kind
               ? kind.icon +
                 ' ' +
-                L('YANGI TAKLIF', 'NEW OFFER', 'НОВОЕ ПРЕДЛОЖЕНИЕ') +
+                L('YANGI TAKLIF', 'NEW OFFER', 'НОВОЕ ПРЕДЛОЖЕНИЕ', 'news.new-offer.text') +
                 ' · ' +
                 tr(lang, ...kind.name)
-              : '📢 ' + L('YANGI E’LON', 'NEW ANNOUNCEMENT', 'НОВОЕ ОБЪЯВЛЕНИЕ')}
+              : '📢 ' +
+                L(
+                  'YANGI E’LON',
+                  'NEW ANNOUNCEMENT',
+                  'НОВОЕ ОБЪЯВЛЕНИЕ',
+                  'news.new-announcement.text',
+                )}
             {queue.length > 1 && <em>1 / {queue.length}</em>}
           </span>
           <button
@@ -1041,13 +1115,13 @@ export function NewsPopup() {
             className="news-pop-x"
             aria-label={
               item.promo
-                ? L('Yopish', 'Close', 'Закрыть')
-                : L('Keyinroq o‘qiyman', 'Read later', 'Прочитаю позже')
+                ? L('Yopish', 'Close', 'Закрыть', 'news.close-5.aria')
+                : L('Keyinroq o‘qiyman', 'Read later', 'Прочитаю позже', 'news.read-later.aria')
             }
             title={
               item.promo
-                ? L('Yopish', 'Close', 'Закрыть')
-                : L('Keyinroq o‘qiyman', 'Read later', 'Прочитаю позже')
+                ? L('Yopish', 'Close', 'Закрыть', 'news.close-6.aria')
+                : L('Keyinroq o‘qiyman', 'Read later', 'Прочитаю позже', 'news.read-later-2.aria')
             }
             onClick={() => (item.promo ? void read() : setLater((s) => new Set(s).add(item.id)))}
           >
@@ -1059,16 +1133,21 @@ export function NewsPopup() {
           imageKey={visualPath(item.promo ? 'promo' : 'news', item.id)}
           original={item.img}
         />
-        <h2 id="news-pop-h">{item.h || L('E’lon', 'Announcement', 'Объявление')}</h2>
+        <h2 id="news-pop-h">
+          {item.h || L('E’lon', 'Announcement', 'Объявление', 'news.announcement-2.title')}
+        </h2>
         {item.t && (
           <p id="news-pop-t" className="news-pop-text">
             {item.t}
           </p>
         )}
         <small className="news-pop-date">
-          {L('Joylangan', 'Posted', 'Опубликовано')}: {dueText(item.at, lang, now()).date}
+          {L('Joylangan', 'Posted', 'Опубликовано', 'news.posted-2.text')}:{' '}
+          {dueText(item.at, lang, now()).date}
           {item.promo && item.until
-            ? ' · ' + dueText(item.until, lang, now()).date + L(' gacha', ' until', ' до')
+            ? ' · ' +
+              dueText(item.until, lang, now()).date +
+              L(' gacha', ' until', ' до', 'news.until.text')
             : ''}
         </small>
         <div className="news-pop-actions">
@@ -1079,7 +1158,10 @@ export function NewsPopup() {
             disabled={busy}
             onClick={() => void read()}
           >
-            ✓ {item.promo ? L('Ko‘rdim', 'Got it', 'Понятно') : L('O‘qildi', 'Read', 'Прочитано')}
+            ✓{' '}
+            {item.promo
+              ? L('Ko‘rdim', 'Got it', 'Понятно', 'news.got-it-2.button')
+              : L('O‘qildi', 'Read', 'Прочитано', 'news.read.button')}
           </button>
           {item.link && (
             <a
@@ -1088,7 +1170,7 @@ export function NewsPopup() {
               onClick={() => void read()}
               {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
-              {item.cta || L('Batafsil', 'Learn more', 'Подробнее')} →
+              {item.cta || L('Batafsil', 'Learn more', 'Подробнее', 'news.learn-more-4.label')} →
             </a>
           )}
         </div>
@@ -1098,11 +1180,13 @@ export function NewsPopup() {
                 'Bu taklif katta bo‘lib faqat bir marta chiqadi — keyin yon menyudagi 2-e’lon oynasida turadi.',
                 'This offer pops up only once — then it stays in the second box of the side menu.',
                 'Это предложение всплывает только один раз — затем оно остаётся во втором окне бокового меню.',
+                'news.this-offer-pops-up.text',
               )
             : L(
                 '«O‘qildi» bosilgach, e’lon e’lonlar oynasida qoladi va katta bo‘lib boshqa chiqmaydi.',
                 'After “Read”, the announcement stays in the announcements box and will not pop up again.',
                 'После «Прочитано» объявление останется в окне объявлений и больше не всплывёт.',
+                'news.after-read-announcement-stays.text',
               )}
         </small>
       </section>
@@ -1116,7 +1200,8 @@ export function NewsPopup() {
    keyin kirmoqchi bo'lsa, yon menyudagi e'lonlar oynasida «O'yinga kirish» tugmasi bor. */
 export function LiveGate() {
   const { data, lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { data: d, now } = useNews();
   const hash = useHash();
   const u = data?.user,
@@ -1138,33 +1223,67 @@ export function LiveGate() {
     race = g.type === 'race';
   const head = race
     ? st === 'live'
-      ? L('Jamoaviy poyga ketmoqda!', 'The team race is on!', 'Командная гонка идёт!')
+      ? L(
+          'Jamoaviy poyga ketmoqda!',
+          'The team race is on!',
+          'Командная гонка идёт!',
+          'news.team-race-on.text',
+        )
       : L(
           'Bugun jonli test o‘rniga — jamoaviy poyga!',
           'Today: a team race instead of the live quiz!',
           'Сегодня вместо живого теста — командная гонка!',
+          'news.today-team-race-instead.text',
         )
     : yz
       ? st === 'live'
-        ? L('Yozuv marafoni ketmoqda!', 'The typing race is on!', 'Марафон печати идёт!')
-        : L('Yozuv marafoni bor!', 'There is a typing race!', 'Скоро марафон печати!')
+        ? L(
+            'Yozuv marafoni ketmoqda!',
+            'The typing race is on!',
+            'Марафон печати идёт!',
+            'news.typing-race-on.text',
+          )
+        : L(
+            'Yozuv marafoni bor!',
+            'There is a typing race!',
+            'Скоро марафон печати!',
+            'news.there-typing-race.text',
+          )
       : st === 'live'
-        ? L('Jonli test ketmoqda!', 'The live quiz is on!', 'Живой тест идёт!')
-        : L('Jonli test bor!', 'There is a live quiz!', 'Скоро живой тест!');
+        ? L(
+            'Jonli test ketmoqda!',
+            'The live quiz is on!',
+            'Живой тест идёт!',
+            'news.live-quiz-on.text',
+          )
+        : L(
+            'Jonli test bor!',
+            'There is a live quiz!',
+            'Скоро живой тест!',
+            'news.there-live-quiz.text',
+          );
   const sub =
     st === 'wait'
       ? L(
-          `Qo‘shilish ${hm(g.open)} da ochiladi · boshlanishi ${hm(g.start)}`,
-          `Joining opens at ${hm(g.open)}, start at ${hm(g.start)}`,
-          `Вход с ${hm(g.open)}, старт в ${hm(g.start)}`,
+          'Qo‘shilish {open} da ochiladi · boshlanishi {start}',
+          'Joining opens at {open}, start at {start}',
+          'Вход с {open}, старт в {start}',
+          'news.joining-opens-at-start-2.text',
+          { open: hm(g.open), start: hm(g.start) },
         )
       : st === 'lobby'
         ? L(
             'Lobbi ochiq — qo‘shilishingiz mumkin.',
             'The lobby is open — you can join.',
             'Лобби открыто — можно войти.',
+            'news.lobby-open-can-join.text',
           )
-        : L('Hali ham qo‘shilib ko‘rish mumkin.', 'You can still look in.', 'Ещё можно заглянуть.');
+        : L(
+            'Hali ham qo‘shilib ko‘rish mumkin.',
+            'You can still look in.',
+            'Ещё можно заглянуть.',
+            'news.can-still-look-in.text',
+          );
   const close = () => {
     try {
       sessionStorage.setItem('sq-khgate', g.d);
@@ -1177,8 +1296,8 @@ export function LiveGate() {
         type="button"
         className="kh-pop-x"
         onClick={close}
-        aria-label={L('Yopish', 'Close', 'Закрыть')}
-        title={L('Yopish', 'Close', 'Закрыть')}
+        aria-label={L('Yopish', 'Close', 'Закрыть', 'news.close-7.aria')}
+        title={L('Yopish', 'Close', 'Закрыть', 'news.close-8.aria')}
       >
         <X size={16} />
       </button>
@@ -1192,29 +1311,49 @@ export function LiveGate() {
           {st !== 'live' && <b>⏱ {left(g.start - n, lang)}</b>}
           {race
             ? ' 👥 ' +
-              L('jamoalar avtomatik: 2–5 kishidan', 'automatic teams of 2–5', 'автокоманды по 2–5')
+              L(
+                'jamoalar avtomatik: 2–5 kishidan',
+                'automatic teams of 2–5',
+                'автокоманды по 2–5',
+                'news.automatic-teams-2-5-2.text',
+              )
             : yz
-              ? ' 🏆 ' + L('1–3-o‘rinlarga ball', 'points for places 1–3', 'баллы за 1–3 места')
+              ? ' 🏆 ' +
+                L(
+                  '1–3-o‘rinlarga ball',
+                  'points for places 1–3',
+                  'баллы за 1–3 места',
+                  'news.points-for-places-1-2.text',
+                )
               : ' ' +
                 (g.nq || 10) +
                 ' ' +
-                L('ta savol', 'questions', 'вопросов') +
+                L('ta savol', 'questions', 'вопросов', 'news.questions-2.text') +
                 ' · 🏆 ' +
-                L('reyting balli', 'rating points', 'баллы рейтинга')}
+                L('reyting balli', 'rating points', 'баллы рейтинга', 'news.rating-points-2.text')}
         </p>
         {g.note && <p className="kh-pop-note">{g.note}</p>}
         <div className="kh-pop-actions">
           <Button size="sm" className="kh-pop-btn" onClick={() => navigate(gamePath(g))}>
             {st === 'live'
-              ? '👀 ' + L('O‘yinni ochish', 'Open the game', 'Открыть игру')
+              ? '👀 ' +
+                L('O‘yinni ochish', 'Open the game', 'Открыть игру', 'news.open-game-2.button')
               : race
-                ? '🏁 ' + L('Poygaga kirish', 'Join the race', 'Войти в гонку')
+                ? '🏁 ' +
+                  L('Poygaga kirish', 'Join the race', 'Войти в гонку', 'news.join-race.button')
                 : yz
-                  ? '⌨️ ' + L('Poygaga kirish', 'Enter the race', 'Войти в гонку')
-                  : '🎮 ' + L('O‘yinga kirish', 'Enter the game', 'Войти в игру')}
+                  ? '⌨️ ' +
+                    L('Poygaga kirish', 'Enter the race', 'Войти в гонку', 'news.enter-race.button')
+                  : '🎮 ' +
+                    L(
+                      'O‘yinga kirish',
+                      'Enter the game',
+                      'Войти в игру',
+                      'news.enter-game-2.button',
+                    )}
           </Button>
           <button type="button" className="kh-pop-later" onClick={close}>
-            {L('Qatnashmayman', 'Not now', 'Не сейчас')}
+            {L('Qatnashmayman', 'Not now', 'Не сейчас', 'news.not-now.button')}
           </button>
         </div>
       </div>
@@ -1226,7 +1365,8 @@ export function LiveGate() {
 /** Administrator → «📢 E'lonlar»: e'lon qo'shish/o'chirish va jonli test holati. */
 export function NewsAdmin({ openCourseControls }: { openCourseControls?: () => void }) {
   const { request, lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const { data: d, now, setNews } = useNews();
   const [form, setForm] = useState({ h: '', t: '', link: '', until: '', pop: true, push: true }),
     [image, setImage] = useState<Blob | null>(null),

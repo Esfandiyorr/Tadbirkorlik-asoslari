@@ -87,14 +87,21 @@ function ReviewBlock({
           'javob berganlar to‘g‘ri topdi',
           'of those who answered got it right',
           'ответивших ответили верно',
+          'arena.those-who-answered-got.text',
         )}{' '}
         <small>
-          ({review.answered} {L('ta javob', 'answers', 'ответов')})
+          ({review.answered} {L('ta javob', 'answers', 'ответов', 'arena.answers.text')})
         </small>
       </p>
       {review.common !== null && (
         <p className="ar-review-common">
-          {L('Eng ko‘p tanlangan xato', 'Most common mistake', 'Самая частая ошибка')}:{' '}
+          {L(
+            'Eng ko‘p tanlangan xato',
+            'Most common mistake',
+            'Самая частая ошибка',
+            'arena.most-common-mistake.text',
+          )}
+          :{' '}
           <b>
             {LETTERS[review.common]}) {options[review.common]}
           </b>
@@ -104,11 +111,17 @@ function ReviewBlock({
       {mine !== null && (
         <p className={'ar-review-me ' + (mine === review.c ? 'is-ok' : 'is-bad')}>
           {mine === review.c
-            ? L('Siz to‘g‘ri javob berdingiz', 'You answered correctly', 'Вы ответили верно')
+            ? L(
+                'Siz to‘g‘ri javob berdingiz',
+                'You answered correctly',
+                'Вы ответили верно',
+                'arena.answered-correctly.text',
+              )
             : L(
                 'Sizning javobingiz noto‘g‘ri. To‘g‘risi: ',
                 'Your answer was wrong. Correct: ',
                 'Ваш ответ неверный. Верно: ',
+                'arena.answer-was-wrong-correct.text',
               ) +
               LETTERS[review.c] +
               ') ' +
@@ -175,7 +188,10 @@ function Options({
 function TopList({ top, L }: { top: ArenaTop[]; L: ReturnType<typeof tri> }) {
   if (!top.length) return null;
   return (
-    <ol className="ar-top" aria-label={L('Reyting', 'Leaderboard', 'Рейтинг')}>
+    <ol
+      className="ar-top"
+      aria-label={L('Reyting', 'Leaderboard', 'Рейтинг', 'arena.leaderboard.aria')}
+    >
       {top.map((x, i) => (
         <li key={i} className={x.me ? 'is-me' : ''}>
           <span className={'ar-place p' + x.place}>{x.place}</span>
@@ -220,7 +236,8 @@ export function TeamTable({
                 <b>{t.avg}%</b>
                 {t.last !== null && (
                   <small>
-                    {L('oxirgi raund', 'last round', 'посл. раунд')}: {t.last}%
+                    {L('oxirgi raund', 'last round', 'посл. раунд', 'arena.last-round.text')}:{' '}
+                    {t.last}%
                   </small>
                 )}
               </span>
@@ -236,24 +253,26 @@ function ResultCard({ view, L }: { view: ArenaRoomView; L: ReturnType<typeof tri
   const r = view.result!;
   return (
     <section className="ar-result" aria-labelledby="ar-result-h">
-      <h2 id="ar-result-h">{L('Sizning natijangiz', 'Your result', 'Ваш результат')}</h2>
+      <h2 id="ar-result-h">
+        {L('Sizning natijangiz', 'Your result', 'Ваш результат', 'arena.result.title')}
+      </h2>
       <ul className="ar-stats">
         <li>
           <b>
             {r.correct}/{r.total}
           </b>
-          {L('to‘g‘ri', 'correct', 'верно')}
+          {L('to‘g‘ri', 'correct', 'верно', 'arena.correct.text')}
         </li>
         {view.mode !== 'race' && (
           <li>
             <b>{r.points}</b>
-            {L('ball', 'points', 'баллов')}
+            {L('ball', 'points', 'баллов', 'arena.points.text')}
           </li>
         )}
         {r.place && view.mode !== 'race' ? (
           <li>
             <b>{r.place}</b>
-            {L('o‘rin', 'place', 'место')}
+            {L('o‘rin', 'place', 'место', 'arena.place.text')}
           </li>
         ) : null}
       </ul>
@@ -263,16 +282,25 @@ function ResultCard({ view, L }: { view: ArenaRoomView; L: ReturnType<typeof tri
               'Ball Arena baliga qo‘shildi. Arena bali XP va bahodan alohida.',
               'Points were added to your Arena points, separate from XP and grades.',
               'Баллы добавлены к баллам Арены — отдельно от XP и оценок.',
+              'arena.points-were-added-arena.text',
             )
           : L(
               'Bu xona ballsiz: natija Arena reytingiga qo‘shilmaydi.',
               'This room is unranked: points are not added to the Arena ranking.',
               'Комната без рейтинга: баллы не идут в рейтинг Арены.',
+              'arena.this-room-unranked-points.text',
             )}
       </p>
       {r.review.length > 0 && (
         <>
-          <h3>{L('Takrorlash kerak mavzular', 'Topics to review', 'Темы для повторения')}</h3>
+          <h3>
+            {L(
+              'Takrorlash kerak mavzular',
+              'Topics to review',
+              'Темы для повторения',
+              'arena.topics-review-2.title',
+            )}
+          </h3>
           <ul className="ar-topics">
             {r.review.map((t) => (
               <li key={t.t}>
@@ -281,8 +309,13 @@ function ResultCard({ view, L }: { view: ArenaRoomView; L: ReturnType<typeof tri
                   <span>
                     <b>{t.title}</b>
                     <small>
-                      {t.wrong} {L('ta xato', 'mistakes', 'ошиб.')} ·{' '}
-                      {L('darsga qaytish', 'back to the lesson', 'к уроку')}
+                      {t.wrong} {L('ta xato', 'mistakes', 'ошиб.', 'arena.mistakes-2.text')} ·{' '}
+                      {L(
+                        'darsga qaytish',
+                        'back to the lesson',
+                        'к уроку',
+                        'arena.back-lesson.text',
+                      )}
                     </small>
                   </span>
                 </a>
@@ -293,7 +326,12 @@ function ResultCard({ view, L }: { view: ArenaRoomView; L: ReturnType<typeof tri
       )}
       <details className="ar-items">
         <summary>
-          {L('Savollar va to‘g‘ri javoblar', 'Questions and answers', 'Вопросы и ответы')}
+          {L(
+            'Savollar va to‘g‘ri javoblar',
+            'Questions and answers',
+            'Вопросы и ответы',
+            'arena.questions-answers.button',
+          )}
         </summary>
         <ol>
           {r.items.map((x) => (
@@ -306,8 +344,10 @@ function ResultCard({ view, L }: { view: ArenaRoomView; L: ReturnType<typeof tri
               {!x.ok && (
                 <p className="ar-muted">
                   {x.choice === null
-                    ? L('Javob berilmagan', 'Not answered', 'Нет ответа')
-                    : L('Sizning javobingiz', 'Your answer', 'Ваш ответ') + ': ' + x.a[x.choice]}
+                    ? L('Javob berilmagan', 'Not answered', 'Нет ответа', 'arena.not-answered.text')
+                    : L('Sizning javobingiz', 'Your answer', 'Ваш ответ', 'arena.answer.text') +
+                      ': ' +
+                      x.a[x.choice]}
                 </p>
               )}
               {x.e && <p className="ar-muted">💡 {x.e}</p>}
@@ -463,8 +503,18 @@ export function ArenaRoom({ id }: { id: string }) {
         {back}
         <h1>
           {fatal.status === 404
-            ? L('Xona topilmadi', 'Room not found', 'Комната не найдена')
-            : L('Xonaga kirib bo‘lmadi', 'Cannot open the room', 'Не удалось открыть комнату')}
+            ? L(
+                'Xona topilmadi',
+                'Room not found',
+                'Комната не найдена',
+                'arena.room-not-found.title',
+              )
+            : L(
+                'Xonaga kirib bo‘lmadi',
+                'Cannot open the room',
+                'Не удалось открыть комнату',
+                'arena.cannot-open-room.title',
+              )}
         </h1>
         <p>{fatal.msg}</p>
         {fatal.status === 403 && <JoinForm />}
@@ -490,7 +540,7 @@ export function ArenaRoom({ id }: { id: string }) {
         <small>
           {[
             view.title && view.title !== modeName ? modeName : '',
-            view.official ? '' : L('ballsiz', 'unranked', 'без рейтинга'),
+            view.official ? '' : L('ballsiz', 'unranked', 'без рейтинга', 'arena.unranked.text'),
             view.me?.nick || '',
           ]
             .filter(Boolean)
@@ -504,12 +554,17 @@ export function ArenaRoom({ id }: { id: string }) {
           size="sm"
           onClick={() => setStage((s) => !s)}
           aria-pressed={stage}
-          title={L('Katta ekran (proyektor)', 'Big screen (projector)', 'Большой экран')}
+          title={L(
+            'Katta ekran (proyektor)',
+            'Big screen (projector)',
+            'Большой экран',
+            'arena.big-screen-projector.aria',
+          )}
         >
           {stage ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
           {stage
-            ? L('Oddiy', 'Normal', 'Обычный')
-            : L('Katta ekran', 'Big screen', 'Большой экран')}
+            ? L('Oddiy', 'Normal', 'Обычный', 'arena.normal.button')
+            : L('Katta ekran', 'Big screen', 'Большой экран', 'arena.big-screen.button')}
         </Button>
       )}
     </header>
@@ -522,6 +577,7 @@ export function ArenaRoom({ id }: { id: string }) {
         'Aloqa uzildi — qayta ulanmoqda. Xona va vaqt serverda saqlanmoqda.',
         'Connection lost — reconnecting. The room and timer are kept on the server.',
         'Связь потеряна — переподключение. Комната и время сохраняются на сервере.',
+        'arena.connection-lost-reconnecting-room.text',
       )}
     </p>
   );
@@ -535,7 +591,7 @@ export function ArenaRoom({ id }: { id: string }) {
         {staffView ? (
           <section className="ar-lobby">
             <div className="ar-code-box">
-              <small>{L('Xona kodi', 'Room code', 'Код комнаты')}</small>
+              <small>{L('Xona kodi', 'Room code', 'Код комнаты', 'arena.room-code.text')}</small>
               <b className="ar-code" aria-label={view.code.split('').join(' ')}>
                 {view.code.slice(0, 3)} {view.code.slice(3)}
               </b>
@@ -543,7 +599,12 @@ export function ArenaRoom({ id }: { id: string }) {
                 <QR
                   text={link}
                   size={stage ? 260 : 180}
-                  label={L('Xonaga kirish QR-kodi', 'QR code to join', 'QR-код для входа')}
+                  label={L(
+                    'Xonaga kirish QR-kodi',
+                    'QR code to join',
+                    'QR-код для входа',
+                    'arena.qr-code-join.label',
+                  )}
                 />
               )}
               {!stage && link && (
@@ -554,19 +615,32 @@ export function ArenaRoom({ id }: { id: string }) {
                     navigator.clipboard
                       ?.writeText(link)
                       .then(() =>
-                        toast(L('Havola nusxalandi', 'Link copied', 'Ссылка скопирована')),
+                        toast(
+                          L(
+                            'Havola nusxalandi',
+                            'Link copied',
+                            'Ссылка скопирована',
+                            'arena.link-copied.message',
+                          ),
+                        ),
                       )
                       .catch(() => {})
                   }
                 >
-                  <Copy size={15} /> {L('Havolani nusxalash', 'Copy link', 'Копировать ссылку')}
+                  <Copy size={15} />{' '}
+                  {L(
+                    'Havolani nusxalash',
+                    'Copy link',
+                    'Копировать ссылку',
+                    'arena.copy-link.button',
+                  )}
                 </Button>
               )}
             </div>
             <div className="ar-lobby-side">
               <p className="ar-count">
                 <Users size={20} aria-hidden="true" /> <b>{view.players}</b>{' '}
-                {L('ishtirokchi', 'joined', 'участников')}
+                {L('ishtirokchi', 'joined', 'участников', 'arena.joined.text')}
               </p>
               {view.mode === 'race' && (
                 <p className="ar-note">
@@ -574,10 +648,14 @@ export function ArenaRoom({ id }: { id: string }) {
                     'Boshlanganda ishtirokchilar teng jamoalarga avtomatik bo‘linadi.',
                     'Players are split into even teams when you start.',
                     'При старте участники делятся на равные команды.',
+                    'arena.players-split-into-even.text',
                   )}
                 </p>
               )}
-              <ul className="ar-nicks" aria-label={L('Ishtirokchilar', 'Players', 'Участники')}>
+              <ul
+                className="ar-nicks"
+                aria-label={L('Ishtirokchilar', 'Players', 'Участники', 'arena.players.aria')}
+              >
                 {(view.nicks || []).map((n, i) => (
                   <li key={i}>{n}</li>
                 ))}
@@ -585,7 +663,7 @@ export function ArenaRoom({ id }: { id: string }) {
               {host && (
                 <div className="ar-actions">
                   <Button size="lg" disabled={!view.players || !!busy} onClick={() => act('start')}>
-                    <Play size={18} /> {L('Boshlash', 'Start', 'Начать')}
+                    <Play size={18} /> {L('Boshlash', 'Start', 'Начать', 'arena.start.button')}
                   </Button>
                   <Button
                     variant="ghost"
@@ -593,11 +671,16 @@ export function ArenaRoom({ id }: { id: string }) {
                     onClick={() =>
                       act(
                         'cancel',
-                        L('Xona bekor qilinsinmi?', 'Cancel this room?', 'Отменить комнату?'),
+                        L(
+                          'Xona bekor qilinsinmi?',
+                          'Cancel this room?',
+                          'Отменить комнату?',
+                          'arena.cancel-this-room.text',
+                        ),
                       )
                     }
                   >
-                    <X size={16} /> {L('Bekor qilish', 'Cancel', 'Отменить')}
+                    <X size={16} /> {L('Bekor qilish', 'Cancel', 'Отменить', 'arena.cancel.button')}
                   </Button>
                 </div>
               )}
@@ -606,17 +689,20 @@ export function ArenaRoom({ id }: { id: string }) {
         ) : (
           <section className="ar-wait" aria-live="polite">
             <span className="ar-wait-pulse" aria-hidden="true" />
-            <h2>{L('Kutish xonasi', 'Waiting room', 'Комната ожидания')}</h2>
+            <h2>
+              {L('Kutish xonasi', 'Waiting room', 'Комната ожидания', 'arena.waiting-room.title')}
+            </h2>
             <p>
               {L(
                 'Siz xonadasiz. O‘qituvchi boshlashini kuting — savol shu yerda o‘zi chiqadi.',
                 'You are in. Wait for the host to start — the question appears here.',
                 'Вы в комнате. Ждите старта — вопрос появится здесь.',
+                'arena.in-wait-for-host.text',
               )}
             </p>
             <p className="ar-count">
               <Users size={18} aria-hidden="true" /> <b>{view.players}</b>{' '}
-              {L('ishtirokchi', 'joined', 'участников')}
+              {L('ishtirokchi', 'joined', 'участников', 'arena.joined-2.text')}
             </p>
             <ul className="ar-nicks">
               {(view.nicks || []).slice(0, 60).map((n, i) => (
@@ -641,18 +727,23 @@ export function ArenaRoom({ id }: { id: string }) {
         <section className="ar-q" aria-labelledby="ar-q-h">
           <div className="ar-q-top">
             <span className="ar-q-n">
-              {L('Savol', 'Question', 'Вопрос')} {q.i + 1}/{view.total}
+              {L('Savol', 'Question', 'Вопрос', 'arena.question.text')} {q.i + 1}/{view.total}
             </span>
             {q.topic && (
               <span className="ar-chip">
-                {q.topic.n}-{L('mavzu', 'topic', 'тема')}: {q.topic.title}
+                {q.topic.n}-{L('mavzu', 'topic', 'тема', 'arena.topic.text')}: {q.topic.title}
               </span>
             )}
             {view.open ? (
               <Countdown deadline={deadline} total={view.perQ} />
             ) : (
               <span className="ar-chip s-closed">
-                {L('Javoblar yopildi', 'Answers closed', 'Ответы закрыты')}
+                {L(
+                  'Javoblar yopildi',
+                  'Answers closed',
+                  'Ответы закрыты',
+                  'arena.answers-closed.text',
+                )}
               </span>
             )}
           </div>
@@ -669,11 +760,18 @@ export function ArenaRoom({ id }: { id: string }) {
               {chosen !== null && !view.review && (
                 <p className="ar-accepted">
                   <Check size={18} aria-hidden="true" />
-                  {L('Javob qabul qilindi', 'Answer accepted', 'Ответ принят')}
+                  {L(
+                    'Javob qabul qilindi',
+                    'Answer accepted',
+                    'Ответ принят',
+                    'arena.answer-accepted.text',
+                  )}
                 </p>
               )}
               {pending?.state === 'sending' && (
-                <p className="ar-sending">{L('Yuborilmoqda…', 'Sending…', 'Отправка…')}</p>
+                <p className="ar-sending">
+                  {L('Yuborilmoqda…', 'Sending…', 'Отправка…', 'arena.sending.text')}
+                </p>
               )}
               {pending?.state === 'retry' && (
                 <p className="ar-retry" role="alert">
@@ -682,13 +780,20 @@ export function ArenaRoom({ id }: { id: string }) {
                     'Javob hali qabul qilinmadi — aloqa yo‘q.',
                     'Answer not accepted yet — no connection.',
                     'Ответ ещё не принят — нет связи.',
+                    'arena.answer-not-accepted-yet.text',
                   )}
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => void send(pending.qi, pending.choice)}
                   >
-                    <RotateCw size={14} /> {L('Qayta yuborish', 'Send again', 'Отправить снова')}
+                    <RotateCw size={14} />{' '}
+                    {L(
+                      'Qayta yuborish',
+                      'Send again',
+                      'Отправить снова',
+                      'arena.send-again.button',
+                    )}
                   </Button>
                 </p>
               )}
@@ -699,11 +804,13 @@ export function ArenaRoom({ id }: { id: string }) {
                         'Javoblar yopildi. To‘g‘ri javoblar va natija oxirida faqat sizga ko‘rsatiladi.',
                         'Answers closed. You will see the right answers and your result at the end.',
                         'Ответы закрыты. Верные ответы и результат — в конце, только вам.',
+                        'arena.answers-closed-will-see.text',
                       )
                     : L(
                         'Javoblar yopildi. To‘g‘ri javoblar oxirida ko‘rsatiladi.',
                         'Answers closed. Right answers are shown at the end.',
                         'Ответы закрыты. Верные ответы — в конце.',
+                        'arena.answers-closed-right-answers.text',
                       )}
                 </p>
               )}
@@ -723,7 +830,7 @@ export function ArenaRoom({ id }: { id: string }) {
               <b>
                 {view.answeredNow ?? 0}/{view.players}
               </b>{' '}
-              {L('javob berdi', 'answered', 'ответили')}
+              {L('javob berdi', 'answered', 'ответили', 'arena.answered.text')}
             </p>
           )}
 
@@ -750,7 +857,8 @@ export function ArenaRoom({ id }: { id: string }) {
             closedQ &&
             view.mode !== 'race' && (
               <p className="ar-mypts">
-                {L('Sizning balingiz', 'Your points', 'Ваши баллы')}: <b>{view.me.points}</b>
+                {L('Sizning balingiz', 'Your points', 'Ваши баллы', 'arena.points-2.text')}:{' '}
+                <b>{view.me.points}</b>
               </p>
             )}
 
@@ -758,16 +866,27 @@ export function ArenaRoom({ id }: { id: string }) {
             <div className="ar-actions">
               {view.open ? (
                 <Button disabled={!!busy} onClick={() => act('close')}>
-                  <Square size={16} /> {L('Savolni yopish', 'Close question', 'Закрыть вопрос')}
+                  <Square size={16} />{' '}
+                  {L(
+                    'Savolni yopish',
+                    'Close question',
+                    'Закрыть вопрос',
+                    'arena.close-question.button',
+                  )}
                 </Button>
               ) : view.qi + 1 < view.total ? (
                 <Button disabled={!!busy} onClick={() => act('next')}>
                   <SkipForward size={16} />{' '}
-                  {L('Keyingi savol', 'Next question', 'Следующий вопрос')}
+                  {L(
+                    'Keyingi savol',
+                    'Next question',
+                    'Следующий вопрос',
+                    'arena.next-question.button',
+                  )}
                 </Button>
               ) : (
                 <Button disabled={!!busy} onClick={() => act('finish')}>
-                  <Flag size={16} /> {L('Yakunlash', 'Finish', 'Завершить')}
+                  <Flag size={16} /> {L('Yakunlash', 'Finish', 'Завершить', 'arena.finish.button')}
                 </Button>
               )}
               {(view.open || view.qi + 1 < view.total) && (
@@ -781,11 +900,18 @@ export function ArenaRoom({ id }: { id: string }) {
                         'Test hozir yakunlansinmi? Qolgan savollar berilmaydi.',
                         'Finish now? Remaining questions will be skipped.',
                         'Завершить сейчас? Остальные вопросы будут пропущены.',
+                        'arena.finish-now-remaining-questions.text',
                       ),
                     )
                   }
                 >
-                  <Flag size={16} /> {L('Hozir yakunlash', 'Finish now', 'Завершить сейчас')}
+                  <Flag size={16} />{' '}
+                  {L(
+                    'Hozir yakunlash',
+                    'Finish now',
+                    'Завершить сейчас',
+                    'arena.finish-now.button',
+                  )}
                 </Button>
               )}
             </div>
@@ -798,11 +924,17 @@ export function ArenaRoom({ id }: { id: string }) {
                 onClick={() =>
                   act(
                     'cancel',
-                    L('Xona bekor qilinsinmi?', 'Cancel this room?', 'Отменить комнату?'),
+                    L(
+                      'Xona bekor qilinsinmi?',
+                      'Cancel this room?',
+                      'Отменить комнату?',
+                      'arena.cancel-this-room-2.text',
+                    ),
                   )
                 }
               >
-                <X size={16} /> {L('Xonani to‘xtatish', 'Stop room', 'Остановить')}
+                <X size={16} />{' '}
+                {L('Xonani to‘xtatish', 'Stop room', 'Остановить', 'arena.stop-room.button')}
               </Button>
             </div>
           )}
@@ -818,8 +950,13 @@ export function ArenaRoom({ id }: { id: string }) {
       <section className="ar-final" aria-labelledby="ar-final-h">
         <h2 id="ar-final-h">
           {view.status === 'closed'
-            ? L('Xona to‘xtatildi', 'The room was stopped', 'Комната остановлена')
-            : L('Yakunlandi', 'Finished', 'Завершено')}
+            ? L(
+                'Xona to‘xtatildi',
+                'The room was stopped',
+                'Комната остановлена',
+                'arena.room-was-stopped.title',
+              )
+            : L('Yakunlandi', 'Finished', 'Завершено', 'arena.finished.title')}
         </h2>
         {view.status === 'done' && view.mode === 'race' && view.teams && (
           <TeamTable teams={view.teams} mine={view.me?.team} />
@@ -831,11 +968,11 @@ export function ArenaRoom({ id }: { id: string }) {
         <div className="ar-actions">
           {staffView && (
             <Button onClick={() => navigate('arena/hisobot/' + view.id)}>
-              <BarChart3 size={16} /> {L('Hisobot', 'Report', 'Отчёт')}
+              <BarChart3 size={16} /> {L('Hisobot', 'Report', 'Отчёт', 'arena.report.button')}
             </Button>
           )}
           <Button variant="outline" onClick={() => navigate('arena')}>
-            {L('Arena bosh sahifasi', 'Arena home', 'Главная Арены')}
+            {L('Arena bosh sahifasi', 'Arena home', 'Главная Арены', 'arena.arena-home.button')}
           </Button>
           <ReportProblem kind="arena" about={view.id} subject={view.title} />
         </div>

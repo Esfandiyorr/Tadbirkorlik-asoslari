@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from './provider';
+import catalog from '@/lib/catalog.generated.json';
 import { Button } from './ui/button';
 import { TopicArt, CourseArt } from './topic-art';
 import { useShownSkin } from './skin';
@@ -52,6 +53,7 @@ import { accessOf, courseTotals, dueText, durationText, num, topicPoints, tr } f
 import type { Course, Data, Lang, Lesson } from '@/lib/types';
 import type { Feature } from '@/lib/student-limits';
 import { Emo } from './emo';
+import type { Vars } from '@/lib/cms/runtime';
 
 export const navigate = (view: string) => {
   location.hash = view;
@@ -93,6 +95,7 @@ function useOpenLesson() {
           '🔒 Bu mavzu hali ochilmagan — o‘qituvchi darsda ochadi.',
           '🔒 This topic is not open yet — the teacher opens it in class.',
           '🔒 Эта тема ещё закрыта — преподаватель откроет её на занятии.',
+          'topics.this-topic-not-open.message',
         ),
       );
       return;
@@ -142,7 +145,8 @@ function QuickLinks() {
   // 💼 Play Market ilovasida pullik xizmatlar ko'rsatilmaydi (lib/play-app.ts)
   const [play, setPlay] = useState(false);
   useEffect(() => setPlay(isPlayApp()), []);
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const n = data?.courses.length || 0;
   const main = data?.courses[0]?.id;
   const topics = data && main ? sortedLessons(data, main).length : 0;
@@ -164,38 +168,48 @@ function QuickLinks() {
           href: 'course/' + main,
           icon: BookOpen,
           emoji: '📚',
-          name: L('Kurslar', 'Courses', 'Курсы'),
-          hint: L(`${topics} ta mavzu`, `${topics} topics`, `Тем: ${topics}`),
-          go: L('O‘qish', 'Study', 'Учиться'),
+          name: L('Kurslar', 'Courses', 'Курсы', 'home.courses.label'),
+          hint: L('{topics} ta mavzu', '{topics} topics', 'Тем: {topics}', 'home.topics.text', {
+            topics,
+          }),
+          go: L('O‘qish', 'Study', 'Учиться', 'home.study.text'),
         }
       : {
           id: 'courses',
           icon: BookOpen,
           emoji: '📚',
-          name: L('Kurslar', 'Courses', 'Курсы'),
-          hint: L(`${n} ta kurs`, `${n} courses`, `Курсов: ${n}`),
-          go: L('Davom etish', 'Continue', 'Продолжить'),
+          name: L('Kurslar', 'Courses', 'Курсы', 'home.courses-2.label'),
+          hint: L('{count} ta kurs', '{count} courses', 'Курсов: {count}', 'home.courses.text', {
+            count: n,
+          }),
+          go: L('Davom etish', 'Continue', 'Продолжить', 'home.continue.text'),
         },
     {
       id: 'arena',
       icon: Gamepad2,
       emoji: '🎮',
-      name: L('Arena', 'Arena', 'Арена'),
+      name: L('Arena', 'Arena', 'Арена', 'home.arena.label'),
       hint: L(
         'Jonli test va jamoaviy poyga',
         'Live quiz and team race',
         'Живой тест и командная гонка',
+        'home.live-quiz-team-race.text',
       ),
-      go: L('Kirish', 'Open', 'Открыть'),
+      go: L('Kirish', 'Open', 'Открыть', 'home.open.text'),
       extra: true,
     },
     {
       id: 'library',
       icon: LibraryBig,
       emoji: '📖',
-      name: L('Kitoblar', 'Books', 'Книги'),
-      hint: L('Qo‘llanma va namunalar', 'Guides and templates', 'Пособия и шаблоны'),
-      go: L('Ochish', 'Open', 'Открыть'),
+      name: L('Kitoblar', 'Books', 'Книги', 'home.books.label'),
+      hint: L(
+        'Qo‘llanma va namunalar',
+        'Guides and templates',
+        'Пособия и шаблоны',
+        'home.guides-templates.text',
+      ),
+      go: L('Ochish', 'Open', 'Открыть', 'home.open-2.text'),
       extra: true,
     },
     ...(!play && data?.servicesShown
@@ -204,13 +218,19 @@ function QuickLinks() {
             id: 'services',
             icon: BriefcaseBusiness,
             emoji: '💼',
-            name: L('Pullik xizmatlar', 'Paid services', 'Платные услуги'),
+            name: L(
+              'Pullik xizmatlar',
+              'Paid services',
+              'Платные услуги',
+              'home.paid-services.label',
+            ),
             hint: L(
               'Taqdimot, dizayn, tarjima',
               'Slides, design, translation',
               'Слайды, дизайн, перевод',
+              'home.slides-design-translation.text',
             ),
-            go: L('Buyurtma berish', 'Order', 'Заказать'),
+            go: L('Buyurtma berish', 'Order', 'Заказать', 'home.order.text'),
           },
         ]
       : []),
@@ -224,7 +244,10 @@ function QuickLinks() {
     services: 'services',
   };
   return (
-    <nav className="quick-links home-sections" aria-label={L('Bo‘limlar', 'Sections', 'Разделы')}>
+    <nav
+      className="quick-links home-sections"
+      aria-label={L('Bo‘limlar', 'Sections', 'Разделы', 'home.sections.aria')}
+    >
       {items
         .filter((x) => !shut.includes(feature[x.id]))
         .map((x) => (
@@ -255,7 +278,8 @@ function LearnerHome() {
     staff = u?.role === 'teacher' || u?.role === 'admin',
     hasAcademic = !!u?.readingHistory,
     university = u?.learnerType !== 'independent';
-  const name = u?.name || legacy?.name || tr(lang, 'Bilim izlovchi', 'Learner', 'Ученик');
+  const name =
+    u?.name || legacy?.name || tr(lang, 'Bilim izlovchi', 'Learner', 'Ученик', 'home.learner.text');
   const totals = courseTotals(d),
     lessons = sortedLessons(d);
   const active = lessons.filter((l) => accessOf(d, l.id)?.state === 'score');
@@ -265,10 +289,10 @@ function LearnerHome() {
   const hour = new Date(Date.now() + 18000000).getUTCHours();
   const hello =
     hour < 11
-      ? tr(lang, 'Xayrli tong', 'Good morning', 'Доброе утро')
+      ? tr(lang, 'Xayrli tong', 'Good morning', 'Доброе утро', 'home.good-morning.text')
       : hour < 18
-        ? tr(lang, 'Xayrli kun', 'Good afternoon', 'Добрый день')
-        : tr(lang, 'Xayrli kech', 'Good evening', 'Добрый вечер');
+        ? tr(lang, 'Xayrli kun', 'Good afternoon', 'Добрый день', 'home.good-afternoon.text')
+        : tr(lang, 'Xayrli kech', 'Good evening', 'Добрый вечер', 'home.good-evening.text');
   return (
     <>
       <HomeBanner
@@ -299,7 +323,15 @@ function LearnerHome() {
                   <Award size={22} />
                 </SiteVisual>
                 <div>
-                  <small>{tr(lang, 'Umumiy ball', 'Total points', 'Общий балл')}</small>
+                  <small>
+                    {tr(
+                      lang,
+                      'Umumiy ball',
+                      'Total points',
+                      'Общий балл',
+                      'home.total-points.text',
+                    )}
+                  </small>
                   <strong>{num(u?.academicPoints ?? totals.points)}</strong>
                 </div>
               </div>
@@ -309,7 +341,15 @@ function LearnerHome() {
                 <BookOpenCheck size={22} />
               </SiteVisual>
               <div>
-                <small>{tr(lang, 'O‘qilgan mavzular', 'Topics read', 'Прочитано тем')}</small>
+                <small>
+                  {tr(
+                    lang,
+                    'O‘qilgan mavzular',
+                    'Topics read',
+                    'Прочитано тем',
+                    'home.topics-read.text',
+                  )}
+                </small>
                 <strong>
                   {hasAcademic ? totals.read : (d.progress || []).filter((p) => p.completed).length}
                   <em> / {lessons.length}</em>
@@ -322,7 +362,15 @@ function LearnerHome() {
                   <Timer size={22} />
                 </SiteVisual>
                 <div>
-                  <small>{tr(lang, 'O‘qish vaqti', 'Reading time', 'Время чтения')}</small>
+                  <small>
+                    {tr(
+                      lang,
+                      'O‘qish vaqti',
+                      'Reading time',
+                      'Время чтения',
+                      'home.reading-time.text',
+                    )}
+                  </small>
                   <strong className="stat-text">{durationText(totals.seconds, lang)}</strong>
                 </div>
               </div>
@@ -338,11 +386,17 @@ function LearnerHome() {
                 </SiteVisual>
                 <div>
                   <small>
-                    {tr(lang, 'Ball beriladigan', 'Earning points now', 'Сейчас с баллами')}
+                    {tr(
+                      lang,
+                      'Ball beriladigan',
+                      'Earning points now',
+                      'Сейчас с баллами',
+                      'home.earning-points-now.text',
+                    )}
                   </small>
                   <strong>
                     {active.length}
-                    <em> {tr(lang, 'mavzu', 'topics', 'тем')}</em>
+                    <em> {tr(lang, 'mavzu', 'topics', 'тем', 'home.topics-2.text')}</em>
                   </strong>
                 </div>
               </div>
@@ -353,7 +407,13 @@ function LearnerHome() {
               <div className="section-heading">
                 <h2>
                   <Target size={19} aria-hidden="true" />
-                  {tr(lang, 'Ball beradigan mavzular', 'Topics earning points', 'Темы с баллами')}
+                  {tr(
+                    lang,
+                    'Ball beradigan mavzular',
+                    'Topics earning points',
+                    'Темы с баллами',
+                    'home.topics-earning-points.title',
+                  )}
                 </h2>
               </div>
               {active.length ? (
@@ -373,7 +433,7 @@ function LearnerHome() {
                           {due && (
                             <small className={due.urgent ? 'urgent' : ''}>
                               <Clock3 size={13} aria-hidden="true" /> {due.date}{' '}
-                              {tr(lang, 'gacha', '', 'до')} · {due.left}
+                              {tr(lang, 'gacha', '', 'до', 'home.gacha.text')} · {due.left}
                             </small>
                           )}
                         </span>
@@ -393,14 +453,16 @@ function LearnerHome() {
                       'Hozircha ball beriladigan mavzu yo‘q.',
                       'No topic is earning points right now.',
                       'Сейчас нет тем с баллами.',
+                      'home.no-topic-earning-points.empty',
                     )}
                   </p>
                   <div className="row-actions">
                     <Button variant="outline" onClick={() => navigate('courses')}>
-                      <BookOpen size={16} /> {t(lang, 'courses')}
+                      <BookOpen size={16} /> {t(lang, 'courses', 'home.courses.button')}
                     </Button>
                     <Button variant="outline" onClick={() => navigate('arena')}>
-                      <Gamepad2 size={16} /> {tr(lang, 'Arena', 'Arena', 'Арена')}
+                      <Gamepad2 size={16} />{' '}
+                      {tr(lang, 'Arena', 'Arena', 'Арена', 'home.arena.button')}
                     </Button>
                   </div>
                 </div>
@@ -411,10 +473,10 @@ function LearnerHome() {
             <div className="section-heading">
               <h2>
                 <GraduationCap size={19} aria-hidden="true" />
-                {tr(lang, 'Mening kurslarim', 'My courses', 'Мои курсы')}
+                {tr(lang, 'Mening kurslarim', 'My courses', 'Мои курсы', 'home.my-courses.title')}
               </h2>
               <button onClick={() => navigate('courses')}>
-                {tr(lang, 'Barcha mavzular', 'All topics', 'Все темы')}
+                {tr(lang, 'Barcha mavzular', 'All topics', 'Все темы', 'home.all-topics.button')}
                 <ChevronRight size={15} />
               </button>
             </div>
@@ -436,10 +498,11 @@ function LearnerHome() {
                       </span>
                       <h3>{c.title}</h3>
                       <p>
-                        {topics.length} {tr(lang, 'ta mavzu', 'topics', 'тем')}
+                        {topics.length}{' '}
+                        {tr(lang, 'ta mavzu', 'topics', 'тем', 'home.topics-3.text')}
                         <span>
                           {hasAcademic && university && !c.extra
-                            ? `${num(scoped.points)} / ${scoped.max} ${tr(lang, 'ball', 'pts', 'баллов')}`
+                            ? `${num(scoped.points)} / ${scoped.max} ${tr(lang, 'ball', 'pts', 'баллов', 'home.pts.text')}`
                             : `${done}/${topics.length}`}
                         </span>
                       </p>
@@ -473,11 +536,25 @@ function LearnerHome() {
             <p>
               {staff
                 ? u?.role === 'admin'
-                  ? tr(lang, 'Administrator', 'Administrator', 'Администратор')
-                  : tr(lang, 'O‘qituvchi', 'Teacher', 'Преподаватель')
+                  ? tr(
+                      lang,
+                      'Administrator',
+                      'Administrator',
+                      'Администратор',
+                      'home.administrator.text',
+                    )
+                  : tr(lang, 'O‘qituvchi', 'Teacher', 'Преподаватель', 'home.teacher.text')
                 : university
-                  ? u?.classId || legacy?.group || tr(lang, 'Talaba', 'Student', 'Студент')
-                  : tr(lang, 'Mustaqil o‘quvchi', 'Independent learner', 'Самостоятельный ученик')}
+                  ? u?.classId ||
+                    legacy?.group ||
+                    tr(lang, 'Talaba', 'Student', 'Студент', 'home.student.text')
+                  : tr(
+                      lang,
+                      'Mustaqil o‘quvchi',
+                      'Independent learner',
+                      'Самостоятельный ученик',
+                      'home.independent-learner.text',
+                    )}
             </p>
             {hasAcademic && (
               <>
@@ -485,7 +562,13 @@ function LearnerHome() {
                   value={(totals.points / Math.max(1, totals.max)) * 100}
                   size={128}
                   unit="%"
-                  label={tr(lang, 'Kurs o‘zlashtirilishi', 'Course progress', 'Прогресс курса')}
+                  label={tr(
+                    lang,
+                    'Kurs o‘zlashtirilishi',
+                    'Course progress',
+                    'Прогресс курса',
+                    'home.course-progress.label',
+                  )}
                 />
               </>
             )}
@@ -493,21 +576,27 @@ function LearnerHome() {
               {!u?.closed?.includes('ranking') && (
                 <button onClick={() => navigate('ranking')}>
                   <Trophy size={18} />
-                  {t(lang, 'ranking')}
+                  {t(lang, 'ranking', 'home.leaderboard.button')}
                 </button>
               )}
               {!u?.closed?.includes('badges') && (
                 <button onClick={() => navigate('badges')}>
                   <Target size={18} />
-                  {t(lang, 'badges')}
+                  {t(lang, 'badges', 'home.achievements.button')}
                 </button>
               )}
               {!u?.closed?.includes('chat') && (
                 <button onClick={() => navigate(adminChatPath(d))}>
                   {staff ? <Inbox size={18} /> : <Send size={18} />}
                   {staff
-                    ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие')
-                    : tr(lang, 'Adminga xabar', 'Message the admin', 'Написать админу')}
+                    ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие', 'home.inbox.button')
+                    : tr(
+                        lang,
+                        'Adminga xabar',
+                        'Message the admin',
+                        'Написать админу',
+                        'home.message-admin.button',
+                      )}
                 </button>
               )}
             </div>
@@ -523,6 +612,7 @@ function LearnerHome() {
                 'Har mavzu — 100 ball: 30 ball slaydlar, 20 ball 1 soat o‘qish, 50 ball yakuniy test.',
                 'Each topic is worth 100 points: 30 for slides, 20 for one hour of reading, 50 for the final test.',
                 'Каждая тема — 100 баллов: 30 за слайды, 20 за час чтения, 50 за итоговый тест.',
+                'home.each-topic-worth-100.text',
               )}
             </p>
           </div>
@@ -541,42 +631,64 @@ function GuestHome() {
   const features: [string, string, string][] = [
     [
       '📑',
-      tr(lang, '15 ta interaktiv mavzu', '15 interactive topics', '15 интерактивных тем'),
+      tr(
+        lang,
+        '15 ta interaktiv mavzu',
+        '15 interactive topics',
+        '15 интерактивных тем',
+        'guest.15-interactive-topics.text',
+      ),
       tr(
         lang,
         'Telefon, planshet va kompyuterda qulay o‘qiladi',
         'Comfortable on phone, tablet and computer',
         'Удобно на телефоне, планшете и компьютере',
+        'guest.comfortable-on-phone-tablet.text',
       ),
     ],
     [
       '🧪',
-      tr(lang, 'Testlar va amaliy topshiriqlar', 'Tests and practical tasks', 'Тесты и практика'),
+      tr(
+        lang,
+        'Testlar va amaliy topshiriqlar',
+        'Tests and practical tasks',
+        'Тесты и практика',
+        'guest.tests-practical-tasks.text',
+      ),
       tr(
         lang,
         'Krossvord, masalalar va yakuniy testlar',
         'Crosswords, problems and final tests',
         'Кроссворды, задачи и итоговые тесты',
+        'guest.crosswords-problems-final-tests.text',
       ),
     ],
     [
       '🏆',
-      tr(lang, 'Ball va reyting', 'Points and ranking', 'Баллы и рейтинг'),
+      tr(
+        lang,
+        'Ball va reyting',
+        'Points and ranking',
+        'Баллы и рейтинг',
+        'guest.points-ranking.text',
+      ),
       tr(
         lang,
         'Har mavzu 100 ball: slayd, vaqt va test',
         'Each topic is 100 points: slides, time and test',
         'Каждая тема — 100 баллов: слайды, время и тест',
+        'guest.each-topic-100-points.text',
       ),
     ],
     [
       '🎮',
-      tr(lang, 'Arena', 'Arena', 'Арена'),
+      tr(lang, 'Arena', 'Arena', 'Арена', 'guest.arena.text'),
       tr(
         lang,
         'Jonli test, jamoaviy poyga va «Brendni top»',
         'Live quiz, team race and “Guess the brand”',
         'Живой тест, командная гонка и «Угадай бренд»',
+        'guest.live-quiz-team-race.text',
       ),
     ],
   ];
@@ -591,6 +703,7 @@ function GuestHome() {
               'Unistay · talabalar platformasi',
               'Unistay · student platform',
               'Unistay · платформа для студентов',
+              'guest.unistay-student-platform.text',
             )}
           </span>
           <h1>
@@ -601,34 +714,49 @@ function GuestHome() {
                 'talabalar uchun interaktiv platforma',
                 'an interactive platform for students',
                 'интерактивная платформа для студентов',
+                'guest.interactive-platform-for-students.title',
               )}
             </span>
           </h1>
           <p>
             {tr(
               lang,
-              '«Tadbirkorlik asoslari» va boshqa kurslar: ma’ruzalar — ko‘rgazmali taqdimotlar, bilim — testlar, jonli viktorina, o‘yinlar va reyting bilan mustahkamlanadi. Fan o‘qituvchisi — Isfandiyor Sayfiddinov.',
-              '“Fundamentals of Entrepreneurship” and other courses: lectures come as visual presentations; knowledge is reinforced with tests, a live quiz, games and a leaderboard. Course teacher: Isfandiyor Sayfiddinov.',
-              '«Основы предпринимательства» и другие курсы: лекции — наглядные презентации, знания закрепляются тестами, живой викториной, играми и рейтингом. Преподаватель — Исфандиёр Сайфиддинов.',
+              '«Tadbirkorlik asoslari» va boshqa kurslar: ma’ruzalar — ko‘rgazmali taqdimotlar, bilim — testlar, jonli viktorina, o‘yinlar va reyting bilan mustahkamlanadi. Fan o‘qituvchisi — {teacher}.',
+              '“Fundamentals of Entrepreneurship” and other courses: lectures come as visual presentations; knowledge is reinforced with tests, a live quiz, games and a leaderboard. Course teacher: {teacher}.',
+              '«Основы предпринимательства» и другие курсы: лекции — наглядные презентации, знания закрепляются тестами, живой викториной, играми и рейтингом. Преподаватель — {teacher}.',
+              'guest.about.text',
+              { teacher: String((catalog as { teacherName?: string }).teacherName || '') },
             )}
           </p>
           <div className="guest-actions">
             <Button size="lg" onClick={login}>
               <LogIn size={18} />
-              {tr(lang, 'Kirish', 'Log in', 'Войти')}
+              {tr(lang, 'Kirish', 'Log in', 'Войти', 'guest.log-in.button')}
             </Button>
             <Button size="lg" variant="outline" onClick={login}>
               <UserPlus size={18} />
-              {tr(lang, 'Ro‘yxatdan o‘tish', 'Register', 'Регистрация')}
+              {tr(lang, 'Ro‘yxatdan o‘tish', 'Register', 'Регистрация', 'guest.register.button')}
             </Button>
             <Button size="lg" variant="ghost" onClick={() => navigate('courses')}>
               <BookOpen size={18} />
-              {tr(lang, 'Mavzularni ko‘rish', 'Browse topics', 'Смотреть темы')}
+              {tr(
+                lang,
+                'Mavzularni ko‘rish',
+                'Browse topics',
+                'Смотреть темы',
+                'guest.browse-topics.button',
+              )}
             </Button>
           </div>
         </div>
         <CourseArt
-          title={tr(lang, 'Tadbirkorlik asoslari', 'Entrepreneurship', 'Предпринимательство')}
+          title={tr(
+            lang,
+            'Tadbirkorlik asoslari',
+            'Entrepreneurship',
+            'Предпринимательство',
+            'guest.entrepreneurship.aria',
+          )}
         />
       </section>
       <section className="guest-features">
@@ -641,7 +769,10 @@ function GuestHome() {
         ))}
       </section>
       <section className="guest-steps panel">
-        <h2>🚀 {tr(lang, 'Qanday boshlanadi?', 'How to start', 'Как начать?')}</h2>
+        <h2>
+          🚀{' '}
+          {tr(lang, 'Qanday boshlanadi?', 'How to start', 'Как начать?', 'guest.how-start.title')}
+        </h2>
         <ol>
           <li>
             {tr(
@@ -649,6 +780,7 @@ function GuestHome() {
               'Mavzularni oching va o‘qing — ro‘yxatdan o‘tish shart emas.',
               'Open the topics and read — no registration needed.',
               'Открывайте темы и читайте — регистрация не нужна.',
+              'guest.open-topics-read-no.text',
             )}
           </li>
           <li>
@@ -657,6 +789,7 @@ function GuestHome() {
               'Test ishlash va ball to‘plash uchun hisobingizga kiring yoki ro‘yxatdan o‘ting.',
               'Log in or register to take tests and earn points.',
               'Чтобы проходить тесты и набирать баллы, войдите или зарегистрируйтесь.',
+              'guest.log-in-register-take.text',
             )}
           </li>
           <li>
@@ -665,15 +798,19 @@ function GuestHome() {
               'Talaba hisobini o‘qituvchi tasdiqlaydi; mustaqil o‘quvchi guruhsiz o‘qiydi.',
               'The teacher approves student accounts; independent learners study without a group.',
               'Аккаунт студента подтверждает преподаватель; самостоятельные ученики учатся без группы.',
+              'guest.teacher-approves-student-accounts.text',
             )}
           </li>
         </ol>
       </section>
       <section>
         <div className="section-heading">
-          <h2>📚 {tr(lang, 'Fan mavzulari', 'Course topics', 'Темы курса')}</h2>
+          <h2>
+            📚{' '}
+            {tr(lang, 'Fan mavzulari', 'Course topics', 'Темы курса', 'guest.course-topics.title')}
+          </h2>
           <button onClick={() => navigate('courses')}>
-            {tr(lang, 'Hammasi', 'All', 'Все')}
+            {tr(lang, 'Hammasi', 'All', 'Все', 'guest.all.button')}
             <ChevronRight size={15} />
           </button>
         </div>
@@ -687,7 +824,7 @@ function GuestHome() {
               <TopicArt id={l.id} course={l.courseId} compact />
               <span>
                 <small>
-                  {l.order + 1}-{tr(lang, 'mavzu', 'topic', 'тема')}
+                  {l.order + 1}-{tr(lang, 'mavzu', 'topic', 'тема', 'guest.topic.text')}
                 </small>
                 <b>{l.title}</b>
               </span>
@@ -709,11 +846,12 @@ function CourseChip({ course }: { course: Course }) {
   return open ? (
     <span className="course-paid-chip is-open">
       <Check size={12} />
-      {tr(lang, 'Sizga ochiq', 'Open to you', 'Вам открыт')}
+      {tr(lang, 'Sizga ochiq', 'Open to you', 'Вам открыт', 'courses.open.text')}
     </span>
   ) : (
     <span className="course-paid-chip">
-      <Emo e="💳" /> {tr(lang, 'Pullik kurs', 'Paid course', 'Платный курс')}
+      <Emo e="💳" />{' '}
+      {tr(lang, 'Pullik kurs', 'Paid course', 'Платный курс', 'courses.paid-course.text')}
     </span>
   );
 }
@@ -721,7 +859,13 @@ function ClosedCourseChip({ lang }: { lang: Lang }) {
   return (
     <span className="course-closed-chip">
       <Lock size={12} />
-      {tr(lang, 'Hammaga yopiq', 'Closed to everyone', 'Закрыт для всех')}
+      {tr(
+        lang,
+        'Hammaga yopiq',
+        'Closed to everyone',
+        'Закрыт для всех',
+        'courses.closed-everyone.text',
+      )}
     </span>
   );
 }
@@ -759,15 +903,22 @@ export function CourseList({
         <div className="page-heading">
           <div>
             <span className="eyebrow">
-              {tr(lang, 'FANNI TANLANG', 'CHOOSE A COURSE', 'ВЫБЕРИТЕ КУРС')}
+              {tr(
+                lang,
+                'FANNI TANLANG',
+                'CHOOSE A COURSE',
+                'ВЫБЕРИТЕ КУРС',
+                'courses.choose-course.text',
+              )}
             </span>
-            <h1>{t(lang, 'courses')}</h1>
+            <h1>{t(lang, 'courses', 'courses.courses.title')}</h1>
             <p>
               {tr(
                 lang,
                 'Fanni oching va uning mavzularini ketma-ket o‘rganing.',
                 'Open a course to study its topics in order.',
                 'Откройте курс и изучайте его темы по порядку.',
+                'courses.open-course-study-its.text',
               )}
             </p>
           </div>
@@ -788,11 +939,11 @@ export function CourseList({
                   <p className="course-desc">{c.description}</p>
                   <p>
                     <span>
-                      {topics.length} {tr(lang, 'ta mavzu', 'topics', 'тем')}
+                      {topics.length} {tr(lang, 'ta mavzu', 'topics', 'тем', 'courses.topics.text')}
                     </span>
                     <span>
                       {hasAcademic && university && !c.extra
-                        ? `${num(scoped.points)} / ${scoped.max} ${tr(lang, 'ball', 'pts', 'баллов')}`
+                        ? `${num(scoped.points)} / ${scoped.max} ${tr(lang, 'ball', 'pts', 'баллов', 'courses.pts.text')}`
                         : `${done}/${topics.length}`}
                     </span>
                   </p>
@@ -804,7 +955,13 @@ export function CourseList({
                     }
                   />
                   <span className="lesson-link">
-                    {tr(lang, 'Fanni ochish', 'Open course', 'Открыть курс')}
+                    {tr(
+                      lang,
+                      'Fanni ochish',
+                      'Open course',
+                      'Открыть курс',
+                      'courses.open-course.button',
+                    )}
                     <ChevronRight size={16} />
                   </span>
                 </div>
@@ -812,28 +969,40 @@ export function CourseList({
             );
           })}
         </div>
-        {!d.courses.length && <div className="empty-state">{t(lang, 'empty')}</div>}
+        {!d.courses.length && (
+          <div className="empty-state">{t(lang, 'empty', 'courses.no-activity-yet.empty')}</div>
+        )}
       </>
     );
   }
   if (!course)
     return (
       <div className="empty-state">
-        <p>{tr(lang, 'Kurs topilmadi', 'Course not found', 'Курс не найден')}</p>
-        <Button onClick={() => navigate('courses')}>{t(lang, 'courses')}</Button>
+        <p>
+          {tr(
+            lang,
+            'Kurs topilmadi',
+            'Course not found',
+            'Курс не найден',
+            'courses.course-not-found.empty',
+          )}
+        </p>
+        <Button onClick={() => navigate('courses')}>
+          {t(lang, 'courses', 'courses.courses.button')}
+        </Button>
       </div>
     );
   return (
     <>
       <Button variant="ghost" className="back-link" onClick={() => navigate('courses')}>
         <ArrowLeft size={16} />
-        {t(lang, 'courses')}
+        {t(lang, 'courses', 'courses.courses-2.button')}
       </Button>
       <section className="course-banner">
         <CourseArt title={course.title} kind={course.illustration} />
         <div className="course-banner-body">
           <span className="eyebrow">
-            {tr(lang, 'FAN MAVZULARI', 'COURSE TOPICS', 'ТЕМЫ КУРСА')}
+            {tr(lang, 'FAN MAVZULARI', 'COURSE TOPICS', 'ТЕМЫ КУРСА', 'courses.course-topics.text')}
           </span>
           <h1>{course.title}</h1>
           {course.paid && d.user?.role === 'admin' && (
@@ -844,6 +1013,7 @@ export function CourseList({
                 'Pullik kurs: hamma ko‘radi, lekin darslarga faqat siz ruxsat bergan qatnashchilar kiradi. Ruxsatlar — «Sayt boshqaruvi → 🔑 Kursga ruxsat» bo‘limida (kursni tanlang).',
                 'Paid course: everyone sees it, but only participants you approve can open the lessons. Manage access in “Site manager → 🔑 Course access” (choose the course).',
                 'Платный курс: его видят все, но уроки открыты только одобренным вами участникам. Доступ — в «Управление сайтом → 🔑 Доступ к курсу» (выберите курс).',
+                'courses.paid-course-everyone-sees.text',
               )}
             </p>
           )}
@@ -855,22 +1025,36 @@ export function CourseList({
                 'Bu fan hali tayyorlanmoqda: talabalar uni ko‘rmaydi va ocha olmaydi. Mavzular faqat o‘qituvchi va administratorga ko‘rinadi.',
                 'This course is still being prepared: students cannot see or open it. Its topics are visible only to the teacher and the administrator.',
                 'Курс ещё готовится: студенты его не видят и не могут открыть. Темы видны только преподавателю и администратору.',
+                'courses.this-course-still-being.text',
               )}
             </p>
           )}
           <p>
-            {courseLessons.length} {tr(lang, 'ta mavzu', 'topics', 'тем')} · {course.description}
+            {courseLessons.length} {tr(lang, 'ta mavzu', 'topics', 'тем', 'courses.topics-2.text')}{' '}
+            · {course.description}
           </p>
           {course.extra && (
             <div className="course-build" role="status">
               <span className="course-build-ready">
                 ✅ {courseLessons.filter((l) => !l.draft).length}{' '}
-                {tr(lang, 'ta dars tayyor', 'lessons ready', 'занятий готово')}
+                {tr(
+                  lang,
+                  'ta dars tayyor',
+                  'lessons ready',
+                  'занятий готово',
+                  'courses.lessons-ready.text',
+                )}
               </span>
               {courseLessons.some((l) => l.draft) && (
                 <span className="course-build-wait">
                   ⏳ {courseLessons.filter((l) => l.draft).length}{' '}
-                  {tr(lang, 'tasi tayyorlanmoqda', 'in preparation', 'готовится')}
+                  {tr(
+                    lang,
+                    'tasi tayyorlanmoqda',
+                    'in preparation',
+                    'готовится',
+                    'courses.in-preparation.text',
+                  )}
                 </span>
               )}
               {course.entry && <small>🎓 {course.entry}</small>}
@@ -887,7 +1071,13 @@ export function CourseList({
                 <b>
                   {num(totals.points)} / {totals.max}
                 </b>
-                {tr(lang, 'mavzular bo‘yicha jami ball', 'points across topics', 'баллов по темам')}
+                {tr(
+                  lang,
+                  'mavzular bo‘yicha jami ball',
+                  'points across topics',
+                  'баллов по темам',
+                  'courses.points-across-topics.text',
+                )}
               </span>
             </div>
           )}
@@ -899,6 +1089,7 @@ export function CourseList({
                 'Ball beriladi (yakshanba 23:59 gacha)',
                 'Earning points (until Sunday 23:59)',
                 'Начисляются баллы (до вс 23:59)',
+                'courses.earning-points-until-sunday.text',
               )}
             </span>
             <span className="access-chip read">
@@ -908,11 +1099,12 @@ export function CourseList({
                 'O‘qish rejimi — ball berilmaydi',
                 'Reading mode — no points',
                 'Режим чтения — без баллов',
+                'courses.reading-mode-no-points.text',
               )}
             </span>
             <span className="access-chip locked">
               <Lock size={13} />
-              {tr(lang, 'Hali yopiq', 'Not open yet', 'Пока закрыта')}
+              {tr(lang, 'Hali yopiq', 'Not open yet', 'Пока закрыта', 'courses.not-open-yet.text')}
             </span>
           </div>
         </div>
@@ -925,7 +1117,7 @@ export function CourseList({
           onClick={() => navigate('course/' + course.id)}
         >
           <BookOpen size={17} />
-          {tr(lang, 'Mavzular', 'Topics', 'Темы')}
+          {tr(lang, 'Mavzular', 'Topics', 'Темы', 'courses.topics.button')}
         </button>
         {!course.extra && !data?.user?.closed?.includes('ranking') && (
           // 🏆 reyting — asosiy fanniki; qo'shimcha fanda (restoran kursi) hozircha ball va reyting yo'q
@@ -936,7 +1128,7 @@ export function CourseList({
             onClick={() => navigate('course/' + course.id + '/ranking')}
           >
             <Trophy size={17} />
-            {t(lang, 'ranking')}
+            {t(lang, 'ranking', 'courses.leaderboard.button')}
           </button>
         )}
         {!course.extra && (
@@ -948,7 +1140,7 @@ export function CourseList({
             onClick={() => navigate('course/' + course.id + '/exam')}
           >
             <Target size={17} />
-            {tr(lang, 'Yakuniy test', 'Final exam', 'Итоговый тест')}
+            {tr(lang, 'Yakuniy test', 'Final exam', 'Итоговый тест', 'courses.final-exam.button')}
           </button>
         )}
         {(canWrite || message) && (
@@ -960,8 +1152,14 @@ export function CourseList({
           >
             {staff ? <Inbox size={17} /> : <Send size={17} />}
             {staff
-              ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие')
-              : tr(lang, 'Adminga xabar', 'Message the admin', 'Написать админу')}
+              ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие', 'courses.inbox.button')
+              : tr(
+                  lang,
+                  'Adminga xabar',
+                  'Message the admin',
+                  'Написать админу',
+                  'courses.message-admin.button',
+                )}
           </button>
         )}
       </div>
@@ -981,9 +1179,12 @@ export function CourseList({
                 'Administratorga yozish uchun hisobingizga kiring.',
                 'Sign in to write to the administrator.',
                 'Войдите, чтобы написать администратору.',
+                'courses.sign-in-write-administrator.empty',
               )}
             </p>
-            <Button onClick={() => navigate('login')}>{t(lang, 'login')}</Button>
+            <Button onClick={() => navigate('login')}>
+              {t(lang, 'login', 'courses.log-in.button')}
+            </Button>
           </div>
         )
       ) : exam ? (
@@ -1000,9 +1201,12 @@ export function CourseList({
                 'Reytingni ko‘rish uchun hisobingizga kiring.',
                 'Sign in to see the leaderboard.',
                 'Войдите, чтобы увидеть рейтинг.',
+                'courses.sign-in-see-leaderboard.empty',
               )}
             </p>
-            <Button onClick={() => navigate('login')}>{t(lang, 'login')}</Button>
+            <Button onClick={() => navigate('login')}>
+              {t(lang, 'login', 'courses.log-in-2.button')}
+            </Button>
           </div>
         )
       ) : (
@@ -1195,8 +1399,11 @@ function AchievementsPreview() {
   return (
     <section className="panel badge-preview">
       <div className="section-heading">
-        <h3>🏆 {t(lang, 'badges')}</h3>
-        <button aria-label={t(lang, 'badges')} onClick={() => navigate('badges')}>
+        <h3>🏆 {t(lang, 'badges', 'home.achievements.title')}</h3>
+        <button
+          aria-label={t(lang, 'badges', 'home.achievements.aria')}
+          onClick={() => navigate('badges')}
+        >
           {done.length}/{list.length}
           <ArrowUpRight size={16} />
         </button>
@@ -1210,7 +1417,8 @@ function AchievementsPreview() {
       </div>
       {next[0] && (
         <p>
-          {tr(lang, 'Keyingisi', 'Next', 'Следующее')}: <b>{L(next[0].name)}</b> — {L(next[0].desc)}
+          {tr(lang, 'Keyingisi', 'Next', 'Следующее', 'home.next.text')}: <b>{L(next[0].name)}</b> —{' '}
+          {L(next[0].desc)}
         </p>
       )}
     </section>
@@ -1226,15 +1434,23 @@ export function Badges() {
       <div className="page-heading">
         <div>
           <span className="eyebrow">
-            {tr(lang, 'HAR BIR QADAM MUHIM', 'EVERY STEP COUNTS', 'КАЖДЫЙ ШАГ ВАЖЕН')}
+            {tr(
+              lang,
+              'HAR BIR QADAM MUHIM',
+              'EVERY STEP COUNTS',
+              'КАЖДЫЙ ШАГ ВАЖЕН',
+              'points.every-step-counts.text',
+            )}
           </span>
-          <h1>🏆 {t(lang, 'badges')}</h1>
+          <h1>🏆 {t(lang, 'badges', 'points.achievements.title')}</h1>
           <p>
             {tr(
               lang,
-              `${list.length} ta yutuqdan ${done} tasi olingan. Yutuqlar o‘qish natijalaringizdan avtomatik hisoblanadi; ular rasmiy akademik unvon emas.`,
-              `${done} of ${list.length} achievements unlocked. They are calculated from your study results and are not academic qualifications.`,
-              `Получено ${done} из ${list.length}. Достижения считаются по вашим учебным результатам и не являются академическими званиями.`,
+              '{count} ta yutuqdan {done} tasi olingan. Yutuqlar o‘qish natijalaringizdan avtomatik hisoblanadi; ular rasmiy akademik unvon emas.',
+              '{done} of {count} achievements unlocked. They are calculated from your study results and are not academic qualifications.',
+              'Получено {done} из {count}. Достижения считаются по вашим учебным результатам и не являются академическими званиями.',
+              'points.achievements-unlocked-they.text',
+              { count: list.length, done },
             )}
           </p>
         </div>
@@ -1248,6 +1464,7 @@ export function Badges() {
               'Yutuqlarni ko‘rish uchun hisobingizga kiring.',
               'Log in to see your achievements.',
               'Войдите, чтобы увидеть достижения.',
+              'points.log-in-see-achievements.empty',
             )}
           </p>
         </div>
@@ -1265,7 +1482,8 @@ export function Badges() {
               <p>{L(a.desc)}</p>
               {earned ? (
                 <span className="badge-state done">
-                  <Check size={15} /> {tr(lang, 'Olingan', 'Unlocked', 'Получено')}
+                  <Check size={15} />{' '}
+                  {tr(lang, 'Olingan', 'Unlocked', 'Получено', 'points.unlocked.text')}
                 </span>
               ) : (
                 <div className="badge-progress">

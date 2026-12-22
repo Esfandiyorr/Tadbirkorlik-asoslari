@@ -16,6 +16,7 @@ import {
   type ServiceOrder,
   type ServicesView,
 } from '@/lib/services';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 💳 Sodda to'lov (yakuniy test, Premium): karta raqami (administrator yozgan yo'riqnoma) → qancha to'laganingiz →
    chek skrinshoti → «Chekni yuborish». Narx belgilanmagan. Administrator chekni qabul qilishi bilan o'zi ochiladi.
@@ -23,7 +24,8 @@ import {
    Play Market ilovasida to'lov ko'rsatilmaydi (Google qoidasi). */
 export function ProductBuy({ product }: { product: ProductId }) {
   const { lang, request, toast, data, setLogin } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [view, setView] = useState<ServicesView | null>(null);
   const [busy, setBusy] = useState(false);
   const [amount, setAmount] = useState('');
@@ -50,13 +52,16 @@ export function ProductBuy({ product }: { product: ProductId }) {
           'Bu imkoniyat saytda (www.tadbirkorlik-asoslari.uz) ochiladi. Ochilgach, shu hisob bilan ilovada ham ishlaydi.',
           'This opens on the website (www.tadbirkorlik-asoslari.uz). After that it also works in the app with this account.',
           'Открывается на сайте (www.tadbirkorlik-asoslari.uz). После этого работает и в приложении с этим аккаунтом.',
+          'services.this-opens-on-website.text',
         )}
       </p>
     );
   if (!signedIn)
     return (
       <div className="pb">
-        <Button onClick={() => setLogin(true)}>{L('Kirish', 'Sign in', 'Войти')}</Button>
+        <Button onClick={() => setLogin(true)}>
+          {L('Kirish', 'Sign in', 'Войти', 'services.sign-in-3.button')}
+        </Button>
       </div>
     );
   if (!view) return <div className="skeleton pb-skeleton" />;
@@ -68,6 +73,7 @@ export function ProductBuy({ product }: { product: ProductId }) {
           'Sizga pullik xizmatlar yopilgan: oldingi to‘lovingiz topilmadi. Savol bo‘lsa, «Adminga xabar» orqali yozing.',
           'Paid services are closed for you: your earlier payment was not found. Write via “Message the admin” if you have questions.',
           'Платные услуги для вас закрыты: предыдущая оплата не найдена. Вопросы — через «Написать админу».',
+          'services.paid-services-closed-for-2.text',
         )}
       </p>
     );
@@ -79,14 +85,21 @@ export function ProductBuy({ product }: { product: ProductId }) {
     return (
       <div className="pb is-wait" role="status">
         <b>
-          🧾 {L('Chekingiz yuborildi', 'Your receipt was sent', 'Чек отправлен')}:{' '}
-          {formatSum(order.budget)}
+          🧾{' '}
+          {L(
+            'Chekingiz yuborildi',
+            'Your receipt was sent',
+            'Чек отправлен',
+            'services.receipt-was-sent-2.text',
+          )}
+          : {formatSum(order.budget)}
         </b>
         <small>
           {L(
             'Administrator chekni qabul qilishi bilan o‘zi ochiladi — bildirishnoma keladi.',
             'It opens as soon as the administrator accepts the receipt — you will be notified.',
             'Откроется сразу после того, как администратор примет чек, — придёт уведомление.',
+            'services.it-opens-as-soon.text',
           )}
         </small>
         <Receipts
@@ -130,6 +143,7 @@ export function ProductBuy({ product }: { product: ProductId }) {
           '🧾 Chek yuborildi! Administrator qabul qilishi bilan ochiladi.',
           '🧾 Receipt sent! It opens once the administrator accepts it.',
           '🧾 Чек отправлен! Откроется после подтверждения администратором.',
+          'services.receipt-sent-it-opens.message',
         ),
       );
     } catch (e) {
@@ -149,18 +163,27 @@ export function ProductBuy({ product }: { product: ProductId }) {
             'To‘lovni tekshirib, chekni qayta yuboring.',
             'Check the payment and send the receipt again.',
             'Проверьте оплату и отправьте чек снова.',
+            'services.check-payment-send-receipt.text',
           )}
         </p>
       )}
       <ol className="pb-steps">
         <li>
-          <b>{L('Karta orqali to‘lang', 'Pay by card', 'Оплатите на карту')}</b>
+          <b>
+            {L(
+              'Karta orqali to‘lang',
+              'Pay by card',
+              'Оплатите на карту',
+              'services.pay-by-card.text',
+            )}
+          </b>
           <p className="pb-how">
             {view.how ||
               L(
                 'Karta raqamini bilish uchun «Adminga xabar» orqali yozing.',
                 'Write via “Message the admin” to get the card number.',
                 'Узнайте номер карты через «Написать админу».',
+                'services.write-via-message-admin.text',
               )}
           </p>
         </li>
@@ -171,6 +194,7 @@ export function ProductBuy({ product }: { product: ProductId }) {
                 'Qancha to‘ladingiz? (so‘m)',
                 'How much did you pay? (so‘m)',
                 'Сколько вы оплатили? (сум)',
+                'services.how-much-did-pay-2.label',
               )}
             </b>
             <input
@@ -196,6 +220,7 @@ export function ProductBuy({ product }: { product: ProductId }) {
               'Chek skrinshotini yuklang',
               'Upload a screenshot of the receipt',
               'Загрузите скриншот чека',
+              'services.upload-screenshot-receipt.text',
             )}
           </b>
           <ReceiptPick big value={receipt} onChange={setReceipt} />
@@ -204,8 +229,13 @@ export function ProductBuy({ product }: { product: ProductId }) {
             maxLength={200}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={L('Izoh (ixtiyoriy)', 'Note (optional)', 'Комментарий (необязательно)')}
-            aria-label={L('Izoh', 'Note', 'Комментарий')}
+            placeholder={L(
+              'Izoh (ixtiyoriy)',
+              'Note (optional)',
+              'Комментарий (необязательно)',
+              'services.note-optional-2.placeholder',
+            )}
+            aria-label={L('Izoh', 'Note', 'Комментарий', 'services.note-2.aria')}
           />
         </li>
       </ol>
@@ -224,8 +254,13 @@ export function ProductBuy({ product }: { product: ProductId }) {
       <Button disabled={busy || !ok || unknown} onClick={() => void send()}>
         📤{' '}
         {busy
-          ? L('Yuborilmoqda…', 'Sending…', 'Отправка…')
-          : L('Chekni yuborish', 'Send the receipt', 'Отправить чек')}
+          ? L('Yuborilmoqda…', 'Sending…', 'Отправка…', 'services.sending-2.button')
+          : L(
+              'Chekni yuborish',
+              'Send the receipt',
+              'Отправить чек',
+              'services.send-receipt-2.button',
+            )}
       </Button>
     </div>
   );

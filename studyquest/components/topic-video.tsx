@@ -57,7 +57,7 @@ export function TopicVideoButton({
       <LessonFilmButton video={localVideo} title={title || id} download={download} />
     ) : null;
   const v = videos[Math.min(current, videos.length - 1)];
-  const label = tr(lang, 'Video', 'Video', 'Видео');
+  const label = tr(lang, 'Video', 'Video', 'Видео', 'topics.video.text');
   return (
     <>
       <Button
@@ -81,11 +81,21 @@ export function TopicVideoButton({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="topic-video-head">
-                <h2>📺 {v.t || tr(lang, 'Mavzu videosi', 'Topic video', 'Видео по теме')}</h2>
+                <h2>
+                  📺{' '}
+                  {v.t ||
+                    tr(
+                      lang,
+                      'Mavzu videosi',
+                      'Topic video',
+                      'Видео по теме',
+                      'topics.topic-video.title',
+                    )}
+                </h2>
                 <button
                   type="button"
                   className="av-close"
-                  aria-label={tr(lang, 'Yopish', 'Close', 'Закрыть')}
+                  aria-label={tr(lang, 'Yopish', 'Close', 'Закрыть', 'topics.close.aria')}
                   autoFocus
                   onClick={() => setOpen(false)}
                 >
@@ -111,7 +121,7 @@ export function TopicVideoButton({
                 <div
                   className="topic-video-list"
                   role="tablist"
-                  aria-label={tr(lang, 'Videolar', 'Videos', 'Видео')}
+                  aria-label={tr(lang, 'Videolar', 'Videos', 'Видео', 'topics.videos.aria')}
                 >
                   {videos.map((x, i) => (
                     <button
@@ -122,7 +132,9 @@ export function TopicVideoButton({
                       className={x.key === v.key ? 'is-on' : ''}
                       onClick={() => setCurrent(i)}
                     >
-                      ▶️ {x.t || tr(lang, 'Video', 'Video', 'Видео') + ' ' + (i + 1)}
+                      ▶️{' '}
+                      {x.t ||
+                        tr(lang, 'Video', 'Video', 'Видео', 'topics.video.button') + ' ' + (i + 1)}
                     </button>
                   ))}
                 </div>
@@ -133,7 +145,13 @@ export function TopicVideoButton({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {tr(lang, 'YouTube’da ochish ↗', 'Open on YouTube ↗', 'Открыть на YouTube ↗')}
+                {tr(
+                  lang,
+                  'YouTube’da ochish ↗',
+                  'Open on YouTube ↗',
+                  'Открыть на YouTube ↗',
+                  'topics.open-on-youtube.label',
+                )}
               </a>
               <p className="bo-hint">
                 {tr(
@@ -141,6 +159,7 @@ export function TopicVideoButton({
                   'Video ochilmasa, YouTube’da oching yoki dars matnidan davom eting.',
                   'If the video does not load, open it on YouTube or continue with the lesson text.',
                   'Если видео не загружается, откройте его на YouTube или продолжайте читать урок.',
+                  'topics.if-video-does-not.text',
                 )}
               </p>
             </div>
@@ -175,7 +194,13 @@ export function LessonFilmButton({
     return () => document.removeEventListener('keydown', key);
   }, [open]);
   const f = filmFiles(video),
-    label = tr(lang, 'Animatsion video', 'Animated video', 'Анимационное видео');
+    label = tr(
+      lang,
+      'Animatsion video',
+      'Animated video',
+      'Анимационное видео',
+      'topics.animated-video.text',
+    );
   return (
     <>
       <Button
@@ -186,7 +211,7 @@ export function LessonFilmButton({
         onClick={() => setOpen(true)}
       >
         <Clapperboard size={17} />
-        <span>{tr(lang, 'Video', 'Video', 'Видео')}</span>
+        <span>{tr(lang, 'Video', 'Video', 'Видео', 'topics.video-2.button')}</span>
       </Button>
       {open &&
         createPortal(
@@ -203,7 +228,7 @@ export function LessonFilmButton({
                 <button
                   type="button"
                   className="av-close"
-                  aria-label={tr(lang, 'Yopish', 'Close', 'Закрыть')}
+                  aria-label={tr(lang, 'Yopish', 'Close', 'Закрыть', 'topics.close-2.aria')}
                   autoFocus
                   onClick={() => setOpen(false)}
                 >
@@ -221,6 +246,7 @@ export function LessonFilmButton({
                   'Subtitr ko‘rinmasa, pleyerdagi «CC» tugmasini bosing.',
                   'If subtitles are hidden, press “CC” in the player.',
                   'Если субтитры скрыты, нажмите «CC» в плеере.',
+                  'topics.if-subtitles-hidden-press.text',
                 )}
               </p>
               {download && (
@@ -230,7 +256,13 @@ export function LessonFilmButton({
                   </a>
                   <a href={f.vtt} download>
                     <Download size={15} />{' '}
-                    {tr(lang, 'Subtitr (.vtt)', 'Subtitles (.vtt)', 'Субтитры (.vtt)')}
+                    {tr(
+                      lang,
+                      'Subtitr (.vtt)',
+                      'Subtitles (.vtt)',
+                      'Субтитры (.vtt)',
+                      'topics.subtitles-vtt.label',
+                    )}
                   </a>
                 </p>
               )}

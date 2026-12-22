@@ -5,6 +5,7 @@ import { useApp } from './provider';
 import { Button } from './ui/button';
 import { tr } from '@/lib/points';
 import type { Lesson } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
 
 type Section = { index: number; title: string; html: string };
 type Note = { text: string; bookmarks: number[]; version: number; updatedAt: number };
@@ -56,7 +57,8 @@ export function ReadingTools({
   onZoom?: (scale: number) => void;
 }) {
   const { lang, data, request } = useApp(),
-    L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru),
+    L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+      tr(lang, uz, en, ru, key, vars),
     [panel, setPanel] = useState(false),
     [article, setArticle] = useState(false),
     [sections, setSections] = useState<Section[]>([]),
@@ -102,6 +104,7 @@ export function ReadingTools({
           'Qurilmada joy yetarli emas. Hisobga saqlang.',
           'Device storage is full. Save to your account.',
           'На устройстве нет места. Сохраните в аккаунт.',
+          'lesson.device-storage-full-save.text',
         ),
       );
     }
@@ -149,6 +152,7 @@ export function ReadingTools({
             'Bu qurilmadagi qoralama tiklandi. Hisobga saqlashingiz mumkin.',
             'Local draft restored. You can save it to your account.',
             'Черновик восстановлен. Можно сохранить в аккаунт.',
+            'lesson.local-draft-restored-can.text',
           ),
         );
       } else setNote(v);
@@ -160,6 +164,7 @@ export function ReadingTools({
           'Hisobdagi nusxa olinmadi. Qoralama bu qurilmada saqlanadi; qayta urinishingiz mumkin.',
           'Account copy unavailable. The draft stays on this device; you can retry.',
           'Копия из аккаунта недоступна. Черновик сохраняется на устройстве.',
+          'lesson.account-copy-unavailable-draft.text',
         ),
       );
     }
@@ -175,6 +180,7 @@ export function ReadingTools({
           'Internet yo‘q. Qoralama qurilmada saqlandi, ulanish qaytganda yuboriladi.',
           'Offline. Draft saved on this device; it will sync when online.',
           'Нет сети. Черновик сохранён и будет отправлен после подключения.',
+          'lesson.offline-draft-saved-on.text',
         ),
       );
       return;
@@ -206,7 +212,14 @@ export function ReadingTools({
         try {
           localStorage.removeItem(storageKey);
         } catch {}
-        setMessage(L('Hisobingizga saqlandi.', 'Saved to your account.', 'Сохранено в аккаунт.'));
+        setMessage(
+          L(
+            'Hisobingizga saqlandi.',
+            'Saved to your account.',
+            'Сохранено в аккаунт.',
+            'lesson.saved-account.text',
+          ),
+        );
       } else {
         const newer = { ...draft.current, version: value.version };
         setNote(newer);
@@ -260,7 +273,12 @@ export function ReadingTools({
     const items = collect();
     if (!items.length) {
       setMessage(
-        L('Matn yuklanishini kuting.', 'Wait for the text to load.', 'Дождитесь загрузки текста.'),
+        L(
+          'Matn yuklanishini kuting.',
+          'Wait for the text to load.',
+          'Дождитесь загрузки текста.',
+          'lesson.wait-for-text-load.text',
+        ),
       );
       return;
     }
@@ -274,6 +292,7 @@ export function ReadingTools({
         'Internetsiz o‘qish uchun matn. Test, video va ball uchun saytga qayting.',
         'Offline reading text. Return to the site for quizzes, video and points.',
         'Текст для чтения без сети. Тесты, видео и баллы доступны на сайте.',
+        'lesson.offline-reading-text-return.text',
       ) +
       '</p>' +
       items.map((s) => '<section>' + s.html + '</section>').join('') +
@@ -289,7 +308,13 @@ export function ReadingTools({
     <>
       <div className="reading-tools-bar">
         <Button variant="outline" aria-expanded={panel} onClick={() => setPanel(!panel)}>
-          Aa · {L('O‘qish va qaydlar', 'Reading & notes', 'Чтение и заметки')}
+          Aa ·{' '}
+          {L(
+            'O‘qish va qaydlar',
+            'Reading & notes',
+            'Чтение и заметки',
+            'lesson.reading-notes.button',
+          )}
         </Button>
         <Button
           variant={article ? 'secondary' : 'outline'}
@@ -297,19 +322,32 @@ export function ReadingTools({
           onClick={toggleArticle}
         >
           {article
-            ? L('Slaydlarga qaytish', 'Back to slides', 'К слайдам')
-            : L('Uzluksiz matn', 'Continuous text', 'Сплошной текст')}
+            ? L('Slaydlarga qaytish', 'Back to slides', 'К слайдам', 'lesson.back-slides.button')
+            : L(
+                'Uzluksiz matn',
+                'Continuous text',
+                'Сплошной текст',
+                'lesson.continuous-text.button',
+              )}
         </Button>
         <Button variant="ghost" onClick={download}>
-          {L('Internetsiz o‘qish', 'Read offline', 'Читать без сети')} ↓
+          {L('Internetsiz o‘qish', 'Read offline', 'Читать без сети', 'lesson.read-offline.button')}{' '}
+          ↓
         </Button>
       </div>
       {panel && (
         <aside
           className="reading-preferences panel"
-          aria-label={L('O‘qish sozlamalari', 'Reading settings', 'Настройки чтения')}
+          aria-label={L(
+            'O‘qish sozlamalari',
+            'Reading settings',
+            'Настройки чтения',
+            'lesson.reading-settings.aria',
+          )}
         >
-          <label htmlFor="reading-size">{L('Matn o‘lchami', 'Text size', 'Размер текста')}</label>
+          <label htmlFor="reading-size">
+            {L('Matn o‘lchami', 'Text size', 'Размер текста', 'lesson.text-size.label')}
+          </label>
           <input
             id="reading-size"
             type="range"
@@ -323,7 +361,12 @@ export function ReadingTools({
             }}
           />
           <label htmlFor="reading-leading">
-            {L('Satr oralig‘i', 'Line spacing', 'Межстрочный интервал')}
+            {L(
+              'Satr oralig‘i',
+              'Line spacing',
+              'Межстрочный интервал',
+              'lesson.line-spacing.label',
+            )}
           </label>
           <select
             id="reading-leading"
@@ -343,12 +386,18 @@ export function ReadingTools({
               'Matn o‘lchami slaydlarga ham, uzluksiz matnga ham qo‘llanadi; satr oralig‘i — uzluksiz matnga.',
               'Text size applies to slides and continuous text; line spacing — to continuous text.',
               'Размер текста применяется к слайдам и сплошному тексту; интервал — к сплошному тексту.',
+              'lesson.text-size-applies-slides.text',
             )}
           </p>
           {user ? (
             <>
               <label htmlFor="reading-notes">
-                {L('Shaxsiy qaydlar', 'Private notes', 'Личные заметки')}
+                {L(
+                  'Shaxsiy qaydlar',
+                  'Private notes',
+                  'Личные заметки',
+                  'lesson.private-notes.label',
+                )}
               </label>
               <textarea
                 id="reading-notes"
@@ -361,8 +410,13 @@ export function ReadingTools({
               <div className="reading-note-actions">
                 <Button disabled={!loaded || busy || !dirty} onClick={save}>
                   {busy
-                    ? L('Saqlanmoqda…', 'Saving…', 'Сохранение…')
-                    : L('Hisobga saqlash', 'Save to account', 'Сохранить в аккаунт')}
+                    ? L('Saqlanmoqda…', 'Saving…', 'Сохранение…', 'lesson.saving.button')
+                    : L(
+                        'Hisobga saqlash',
+                        'Save to account',
+                        'Сохранить в аккаунт',
+                        'lesson.save-account.button',
+                      )}
                 </Button>
                 <Button
                   variant="outline"
@@ -377,7 +431,12 @@ export function ReadingTools({
                   }
                 >
                   {note.bookmarks.includes(index) ? '★ ' : '☆ '}
-                  {L('Joriy slayd', 'Current slide', 'Текущий слайд')}
+                  {L(
+                    'Joriy slayd',
+                    'Current slide',
+                    'Текущий слайд',
+                    'lesson.current-slide.button',
+                  )}
                 </Button>
                 <Button
                   variant="ghost"
@@ -390,6 +449,7 @@ export function ReadingTools({
                           'Qoralama qurilmada qoladi. Hisobdagi nusxani ko‘rasizmi?',
                           'Keep the local draft and open the account copy?',
                           'Оставить черновик на устройстве и открыть копию из аккаунта?',
+                          'lesson.keep-local-draft-open.message',
                         ),
                       )
                     )
@@ -406,6 +466,7 @@ export function ReadingTools({
                           'Hisobdagi nusxa ochildi. Oldingi qoralama qurilmada saqlanmoqda.',
                           'Account copy opened. The previous local draft is kept.',
                           'Открыта копия из аккаунта. Черновик остался на устройстве.',
+                          'lesson.account-copy-opened-previous.text',
                         ),
                       );
                     } catch (e) {
@@ -413,7 +474,12 @@ export function ReadingTools({
                     }
                   }}
                 >
-                  {L('Hisobdagi nusxa', 'Account copy', 'Копия из аккаунта')}
+                  {L(
+                    'Hisobdagi nusxa',
+                    'Account copy',
+                    'Копия из аккаунта',
+                    'lesson.account-copy.button',
+                  )}
                 </Button>
                 <Button
                   variant="ghost"
@@ -430,6 +496,7 @@ export function ReadingTools({
                             'Qurilmadagi qoralama ochildi. Saqlashdan oldin hisobdagi nusxa bilan solishtiring.',
                             'Local draft opened. Compare with the account copy before saving.',
                             'Черновик открыт. Перед сохранением сравните с копией аккаунта.',
+                            'lesson.local-draft-opened-compare.text',
                           ),
                         );
                       } else
@@ -438,6 +505,7 @@ export function ReadingTools({
                             'Qurilmada qoralama yo‘q.',
                             'No local draft.',
                             'На устройстве нет черновика.',
+                            'lesson.no-local-draft.text',
                           ),
                         );
                     } catch {
@@ -446,12 +514,18 @@ export function ReadingTools({
                           'Qoralama o‘qilmadi.',
                           'Could not read the draft.',
                           'Не удалось открыть черновик.',
+                          'lesson.could-not-read-draft.text',
                         ),
                       );
                     }
                   }}
                 >
-                  {L('Qurilmadagi qoralama', 'Local draft', 'Черновик на устройстве')}
+                  {L(
+                    'Qurilmadagi qoralama',
+                    'Local draft',
+                    'Черновик на устройстве',
+                    'lesson.local-draft.button',
+                  )}
                 </Button>
               </div>
               <div className="reading-bookmarks">
@@ -475,6 +549,7 @@ export function ReadingTools({
                         'Qoralama shu qurilmada saqlanmoqda.',
                         'Draft saved on this device.',
                         'Черновик сохраняется на устройстве.',
+                        'lesson.draft-saved-on-this.text',
                       )
                     : '')}
               </p>
@@ -485,6 +560,7 @@ export function ReadingTools({
                 'Shaxsiy qaydlar uchun hisobingizga kiring.',
                 'Sign in for private notes.',
                 'Войдите для личных заметок.',
+                'lesson.sign-in-for-private.text',
               )}
             </p>
           )}
@@ -501,6 +577,7 @@ export function ReadingTools({
               'Bu rejimda matn o‘qiladi. Test va topshiriqlar uchun slaydlarga qayting.',
               'Read the text here. Return to slides for quizzes and exercises.',
               'Здесь доступен текст. Для тестов и заданий вернитесь к слайдам.',
+              'lesson.read-text-here-return.text',
             )}
           </p>
           {sections.map((s) => (

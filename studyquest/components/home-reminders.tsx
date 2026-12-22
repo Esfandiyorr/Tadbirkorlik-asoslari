@@ -88,7 +88,7 @@ export function HomeReminders({ items, lang }: { items: ReminderCard[]; lang: La
       onBlur={() => setPaused(false)}
     >
       <h2>
-        {tr(lang, 'Eslatmalar', 'Reminders', 'Напоминания')}
+        {tr(lang, 'Eslatmalar', 'Reminders', 'Напоминания', 'home.reminders.title')}
         {n > 1 && (
           <span className="hb-count">
             {current + 1}/{n}
@@ -121,20 +121,33 @@ export function HomeReminders({ items, lang }: { items: ReminderCard[]; lang: La
         </ul>
       ) : (
         <p className="hb-empty">
-          {tr(lang, 'Hozircha eslatma yo‘q', 'No reminders yet', 'Пока нет напоминаний')}
+          {tr(
+            lang,
+            'Hozircha eslatma yo‘q',
+            'No reminders yet',
+            'Пока нет напоминаний',
+            'home.no-reminders-yet.empty',
+          )}
         </p>
       )}
       {n > 1 && (
         <div
           className="hb-dots"
           role="group"
-          aria-label={tr(lang, 'Eslatmalar', 'Reminders', 'Напоминания')}
+          aria-label={tr(lang, 'Eslatmalar', 'Reminders', 'Напоминания', 'home.reminders.aria')}
         >
           {items.map((p, j) => (
             <button
               key={p.key}
               type="button"
-              aria-label={tr(lang, `${j + 1}-eslatma`, `Reminder ${j + 1}`, `Напоминание ${j + 1}`)}
+              aria-label={tr(
+                lang,
+                '{j}-eslatma',
+                'Reminder {j}',
+                'Напоминание {j}',
+                'home.reminder.aria',
+                { j: j + 1 },
+              )}
               aria-current={j === current ? 'true' : undefined}
               onClick={() => setIndex(j)}
             />

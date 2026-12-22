@@ -43,12 +43,15 @@ function JoinByCode({ code }: { code: string }) {
         <ArrowLeft size={18} /> Arena
       </Button>
       <ArenaHeroArt />
-      <h1 id="ar-kod-h">{L('Xonaga kirish', 'Join the room', 'Вход в комнату')}</h1>
+      <h1 id="ar-kod-h">
+        {L('Xonaga kirish', 'Join the room', 'Вход в комнату', 'arena.join-room.title')}
+      </h1>
       <p>
         {L(
           'Kod to‘g‘ri bo‘lsa «Kirish» ni bosing. Taxallus katta ekranda ko‘rinadi — ism-familiya shart emas.',
           'Press “Join” if the code is right. Your nickname is shown on the big screen — no full name needed.',
           'Нажмите «Войти», если код верный. На большом экране виден ник — полное имя не нужно.',
+          'arena.press-join-if-code.text',
         )}
       </p>
       <JoinForm initial={code.replace(/\D/g, '').slice(0, 6)} autoFocus />
@@ -67,22 +70,39 @@ export function ArenaClosed({ what = '' }: { what?: string }) {
       </span>
       <h1 id="ar-closed-h">
         {what === 'poyga'
-          ? L('Kunlik poyga yopildi', 'The daily race is closed', 'Ежедневная гонка закрыта')
-          : L('Bu o‘yin yopildi', 'This game is closed', 'Эта игра закрыта')}
+          ? L(
+              'Kunlik poyga yopildi',
+              'The daily race is closed',
+              'Ежедневная гонка закрыта',
+              'arena.daily-race-closed.title',
+            )
+          : L(
+              'Bu o‘yin yopildi',
+              'This game is closed',
+              'Эта игра закрыта',
+              'arena.this-game-closed.title',
+            )}
       </h1>
       <p>
         {L(
           'Arena endi faqat o‘qishga yordam beradigan «Jonli test» bilan ishlaydi: klassik test, Jamoaviy poyga va Brendni top. Eski natijalar va ballaringiz saqlangan.',
           'The Arena now runs only the learning-focused Live quiz: classic quiz, Team race and Guess the brand. Your past results and points are kept.',
           'Теперь Арена — это только учебный «Живой тест»: классический тест, командная гонка и «Угадай бренд». Ваши прошлые результаты и баллы сохранены.',
+          'arena.arena-now-runs-only.text',
         )}
       </p>
       <div className="ar-actions">
         <Button onClick={() => navigate('arena')}>
-          {L('Arena — Jonli test', 'Arena — Live quiz', 'Арена — Живой тест')}
+          {L(
+            'Arena — Jonli test',
+            'Arena — Live quiz',
+            'Арена — Живой тест',
+            'arena.arena-live-quiz.button',
+          )}
         </Button>
         <Button variant="outline" onClick={() => navigate('arena/vositalar')}>
-          <Wrench size={16} /> {L('Dars vositalari', 'Class tools', 'Инструменты урока')}
+          <Wrench size={16} />{' '}
+          {L('Dars vositalari', 'Class tools', 'Инструменты урока', 'arena.class-tools-3.button')}
         </Button>
       </div>
     </section>

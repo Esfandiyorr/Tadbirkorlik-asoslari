@@ -16,6 +16,7 @@ import {
   type Tri,
 } from '@/lib/services';
 import type { Lang } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 📦 10: buyurtma bosqichi va shartlari — buyurtmachi, administrator va ijrochida bir xil ko'rinadi. */
 
@@ -37,7 +38,10 @@ export function StageTrack({ stage }: { stage: OrderStage }) {
   const { lang } = useApp();
   const at = (TRACK as readonly OrderStage[]).indexOf(stage);
   return (
-    <ol className="os-track" aria-label={tr(lang, 'Bosqichlar', 'Stages', 'Этапы')}>
+    <ol
+      className="os-track"
+      aria-label={tr(lang, 'Bosqichlar', 'Stages', 'Этапы', 'services.stages.aria')}
+    >
       {TRACK.map((s, i) => (
         <li
           key={s}
@@ -79,28 +83,32 @@ export function Terms({
   hidePrice?: boolean;
 }) {
   const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   return (
     <dl className="os-terms">
       {!hidePrice && (
         <div>
-          <dt>{L('Narx', 'Price', 'Цена')}</dt>
+          <dt>{L('Narx', 'Price', 'Цена', 'services.price.label')}</dt>
           <dd>{total ? formatSum(total) : priceText(price, lang)}</dd>
         </div>
       )}
       <div>
-        <dt>{L('Muddat', 'Time needed', 'Срок')}</dt>
-        <dd>{days || L('Kelishiladi', 'By agreement', 'По договорённости')}</dd>
+        <dt>{L('Muddat', 'Time needed', 'Срок', 'services.time-needed.label')}</dt>
+        <dd>
+          {days ||
+            L('Kelishiladi', 'By agreement', 'По договорённости', 'services.by-agreement.text')}
+        </dd>
       </div>
       {dir && (
         <div>
-          <dt>{L('Yordam turi', 'Type of help', 'Вид помощи')}</dt>
+          <dt>{L('Yordam turi', 'Type of help', 'Вид помощи', 'services.type-help.label')}</dt>
           <dd>{tr(lang, ...SERVICE_DIRS[dir])}</dd>
         </div>
       )}
       {result && (
         <div className="is-wide">
-          <dt>{L('Natija', 'You get', 'Результат')}</dt>
+          <dt>{L('Natija', 'You get', 'Результат', 'services.get.label')}</dt>
           <dd>{tr(lang, ...result)}</dd>
         </div>
       )}

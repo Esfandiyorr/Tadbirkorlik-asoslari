@@ -30,6 +30,7 @@ import {
   type TopicOutline,
 } from '@/lib/topic-outline';
 import type { Data, Lesson } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
 
 const icons: Record<SectionKey, LucideIcon> = {
   deck: Presentation,
@@ -87,7 +88,8 @@ export function TopicSections({
 }) {
   const { lang, request, toast } = useApp();
   const { feed } = useLearnFeed();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   if (lesson.draft) return null;
   const slides = outlineSections(outline, lang),
     history = data.user?.readingHistory?.[lesson.id],
@@ -111,7 +113,7 @@ export function TopicSections({
               x.slide,
               <>
                 <span className="ts-slide">
-                  {x.slide + 1}-{L('slayd', 'slide', 'слайд')}
+                  {x.slide + 1}-{L('slayd', 'slide', 'слайд', 'topics.slide.text')}
                 </span>
                 <span>{x.title}</span>
               </>,
@@ -134,7 +136,10 @@ export function TopicSections({
       a.rel = 'noopener';
       a.click();
     } catch (e) {
-      toast((e as Error).message || L('PDF ochilmadi', 'PDF unavailable', 'PDF недоступен'));
+      toast(
+        (e as Error).message ||
+          L('PDF ochilmadi', 'PDF unavailable', 'PDF недоступен', 'topics.pdf-unavailable.message'),
+      );
     }
   };
   const body: Partial<Record<SectionKey, ReactNode>> = {};
@@ -142,15 +147,23 @@ export function TopicSections({
     body.deck = (
       <>
         <p>
-          {lesson.slideCount} {L('ta slayd', 'slides', 'слайдов')}
+          {lesson.slideCount} {L('ta slayd', 'slides', 'слайдов', 'topics.slides-2.text')}
           {history?.seenSlides
             ? ' · ' +
-              L('ko‘rilgan', 'viewed', 'просмотрено') +
+              L('ko‘rilgan', 'viewed', 'просмотрено', 'topics.viewed.text') +
               ': ' +
               Math.min(history.seenSlides, lesson.slideCount)
             : ''}
         </p>
-        {link(0, L('Taqdimotni ochish', 'Open the presentation', 'Открыть презентацию'))}
+        {link(
+          0,
+          L(
+            'Taqdimotni ochish',
+            'Open the presentation',
+            'Открыть презентацию',
+            'topics.open-presentation.text',
+          ),
+        )}
       </>
     );
   for (const key of ['theory', 'concepts', 'glossary', 'examples', 'solved'] as const)
@@ -167,6 +180,7 @@ export function TopicSections({
               'Topshiriqni yuborish — o‘qituvchi baholaydi',
               'Send the assignment — the teacher grades it',
               'Отправить задание — оценит преподаватель',
+              'topics.send-assignment-teacher-grades.label',
             )}
           </a>
         )}
@@ -177,15 +191,19 @@ export function TopicSections({
       <>
         <p>
           {L(
-            `Mavzu testida ${MASTERY_PCT}% va undan yuqori natija olsangiz, mavzu o‘zlashtirilgan hisoblanadi. Sahifani ochish yoki oxirgi slaydga o‘tish yetarli emas.`,
-            `A topic counts as mastered when you score ${MASTERY_PCT}% or more on its test. Opening the page or reaching the last slide is not enough.`,
-            `Тема считается освоенной при результате ${MASTERY_PCT}% и выше в тесте. Открыть страницу или дойти до последнего слайда недостаточно.`,
+            'Mavzu testida {percent}% va undan yuqori natija olsangiz, mavzu o‘zlashtirilgan hisoblanadi. Sahifani ochish yoki oxirgi slaydga o‘tish yetarli emas.',
+            'A topic counts as mastered when you score {percent}% or more on its test. Opening the page or reaching the last slide is not enough.',
+            'Тема считается освоенной при результате {percent}% и выше в тесте. Открыть страницу или дойти до последнего слайда недостаточно.',
+            'topics.topic-counts-as-mastered.text',
+            { percent: MASTERY_PCT },
           )}
         </p>
         {mastery.pct !== null && (
           <p className={'ts-result' + (mastery.state === 'mastered' ? ' is-mastered' : '')}>
-            {L('Natijangiz', 'Your result', 'Ваш результат')}: <b>{mastery.pct}%</b>
-            {mastery.state === 'mastered' && ' · ' + L('o‘zlashtirilgan', 'mastered', 'освоено')}
+            {L('Natijangiz', 'Your result', 'Ваш результат', 'topics.result.text')}:{' '}
+            <b>{mastery.pct}%</b>
+            {mastery.state === 'mastered' &&
+              ' · ' + L('o‘zlashtirilgan', 'mastered', 'освоено', 'topics.mastered.text')}
           </p>
         )}
         {list(slides.test)}
@@ -202,6 +220,7 @@ export function TopicSections({
               'Animatsion video — dars oynasidagi «Video» tugmasi',
               'Animated video — the “Video” button in the lesson',
               'Анимационное видео — кнопка «Видео» в уроке',
+              'topics.animated-video-video-button.text',
             ),
           )}
         {lesson.legacyPdf && !locked && (
@@ -211,6 +230,7 @@ export function TopicSections({
               'Taqdimotning PDF nusxasini yuklab olish',
               'Download the presentation as PDF',
               'Скачать презентацию в PDF',
+              'topics.download-presentation-as-pdf.button',
             )}
           </button>
         )}
@@ -224,6 +244,7 @@ export function TopicSections({
             'Savolingiz shu mavzuga biriktirilib, o‘qituvchingizga boradi. Javob «Savollarim» sahifasida ko‘rinadi.',
             'Your question is attached to this topic and goes to your teacher. The answer appears in “My questions”.',
             'Вопрос привязывается к этой теме и уходит преподавателю. Ответ появится в «Мои вопросы».',
+            'topics.question-attached-this-topic.text',
           )}
         </p>
         <AskButton
@@ -241,9 +262,11 @@ export function TopicSections({
     <details className="topic-sections" data-testid="topic-sections">
       <summary>
         <ListTree size={17} />
-        <span>{L('Mavzu tarkibi', 'Topic contents', 'Содержание темы')}</span>
+        <span>
+          {L('Mavzu tarkibi', 'Topic contents', 'Содержание темы', 'topics.topic-contents.button')}
+        </span>
         <small>
-          {keys.length} {L('ta bo‘lim', 'sections', 'разделов')}
+          {keys.length} {L('ta bo‘lim', 'sections', 'разделов', 'topics.sections.text')}
         </small>
       </summary>
       <div className="topic-sections-body">

@@ -6,6 +6,7 @@ import { administrator, check } from './auth';
 import { demo, legacyDb } from './repository';
 import { siteGet, siteUpdate, storeBlob } from './site-content';
 import { liveGame, type LiveGame } from './news';
+import { defaultNotify, notifyTexts, type NotifyText } from './cms/notify';
 
 /* 🔔 Telefonga (va kompyuterga) bildirishnoma — yangi sayt ilovasining o'z Web Push xizmati.
    Ilovani o'rnatganlar ham, saytni brauzerda ochganlar ham «🔔 Yoqish» ni bossa bo'ldi: brauzer obunasi serverga
@@ -614,29 +615,34 @@ export const LIVE_REMIND_MS = 15 * 60000;
 export const LIVE_ANNOUNCE_MS = 14 * 3600000;
 const hm = (ms: number) => new Date(ms + 18000000).toISOString().slice(11, 16);
 const tDay = (ms: number) => new Date(ms + 18000000).toISOString().slice(0, 10);
-export function liveReminderText(g: LiveGame): PushPayload {
+export function liveReminderText(g: LiveGame, T: NotifyText = defaultNotify): PushPayload {
   if (g.type === 'race')
     return {
-      t: '🏁 Jamoaviy poyga ' + hm(g.start) + ' da boshlanadi',
-      b: 'Bugungi jonli test o‘rniga — jamoaviy poyga! Havolani oching va ismingizni yozing: jamoalarga avtomatik bo‘linasiz (2–5 kishidan). Savollar 1–10-mavzulardan.',
+      t: T('race-soon.title', { time: hm(g.start) }),
+      b: T('race-soon.text'),
       u: '/poyga',
       g: 'sq-live',
     };
   const yz = g.type === 'yz';
   return {
-    t: (yz ? '⌨️ Yozuv marafoni ' : '⚡ Jonli test ') + hm(g.start) + ' da boshlanadi',
+    t: yz
+      ? '⌨️ Yozuv marafoni ' + hm(g.start) + ' da boshlanadi'
+      : T('live-soon.title', { time: hm(g.start) }),
     b:
-      'Qo‘shilish ' +
-      hm(g.open) +
-      ' da ochiladi' +
-      (!yz && g.nq ? ' · ' + g.nq + ' ta savol' : '') +
-      '. Kechikmang — o‘yin boshlangach qo‘shilib bo‘lmaydi!' +
-      (g.note ? ' ' + g.note : ''),
+      T('live-soon.text', {
+        open: hm(g.open),
+        questions: !yz && g.nq ? ' · ' + g.nq + ' ta savol' : '',
+      }) + (g.note ? ' ' + g.note : ''),
     u: '/#arena/play/' + (yz ? 'yozuv' : 'live'),
     g: 'sq-live',
   };
 }
-export function liveAnnounceText(g: LiveGame, now: number, remindMin = 0): PushPayload {
+export function liveAnnounceText(
+  g: LiveGame,
+  now: number,
+  remindMin = 0,
+  T: NotifyText = defaultNotify,
+): PushPayload {
   const yz = g.type === 'yz';
   const day0 =
     tDay(g.start) === tDay(now)
@@ -660,7 +666,9 @@ export function liveAnnounceText(g: LiveGame, now: number, remindMin = 0): PushP
         ? 'Ertaga'
         : tDay(g.start).slice(8, 10) + '.' + tDay(g.start).slice(5, 7) + ' kuni';
   return {
-    t: '📅 ' + day + ' ' + hm(g.start) + ' da ' + (yz ? 'Yozuv marafoni' : 'jonli test'),
+    t: yz
+      ? '📅 ' + day + ' ' + hm(g.start) + ' da Yozuv marafoni'
+      : T('live-new.title', { day, time: hm(g.start) }),
     b:
       'Qo‘shilish ' +
       hm(g.open) +
@@ -700,7 +708,10 @@ export async function liveReminder(now = Date.now(), game?: LiveGame | null) {
   const g = game === undefined ? await liveGame(now) : game;
   if (!g || now < g.start - remindMs(auto) || now >= g.start) return null;
   if (!(await claimOnce('live-' + g.d + '-' + g.start, now))) return null;
-  return { game: g.d, ...(await deliver('live', liveReminderText(g), 'live', now)) };
+  return {
+    game: g.d,
+    ...(await deliver('live', liveReminderText(g, await notifyTexts()), 'live', now)),
+  };
 }
 /** 📅 O'yindan 14 soat oldin (yoki tuzilgan zahoti) — bir marta. Eslatma 10 daqiqadan kam qolgan bo'lsa, faqat
     eslatma ketadi (ikki xabar ketma-ket kelmasin). */
@@ -714,7 +725,12 @@ export async function liveAnnounce(now = Date.now(), game?: LiveGame | null) {
   if (!(await claimOnce('ann-' + g.d + '-' + g.start, now))) return null;
   return {
     game: g.d,
-    ...(await deliver('ann', liveAnnounceText(g, now, auto.live ? auto.liveMin : 0), 'live', now)),
+    ...(await deliver(
+      'ann',
+      liveAnnounceText(g, now, auto.live ? auto.liveMin : 0, await notifyTexts()),
+      'live',
+      now,
+    )),
   };
 }
 /** Hammasini bir tekshiruvda: e'lon va eslatma (vaqti kelmagan bo'lsa — hech narsa, bazaga ham yozilmaydi). */
@@ -739,19 +755,22 @@ export async function topicPush(
   if (t.state !== 'open' && t.state !== 'read') return null;
   if (!(await claimOnce('topic-' + t.id + '-' + t.state + '-' + Math.floor(now / 3600000), now)))
     return null;
-  const n = t.order + 1;
+  const n = t.order + 1,
+    T = await notifyTexts();
   return deliver(
     'topic',
     t.state === 'open'
       ? {
-          t: '🟢 ' + n + '-mavzu ochildi',
-          b: t.title + (t.due ? ' · Ball yig‘ish muddati: ' + dm(t.due) + ' gacha.' : ''),
+          t: T('topic-open.title', { number: n }),
+          b: t.due
+            ? T('topic-due.text', { topic: t.title, date: dm(t.due) })
+            : T('topic-open.text', { topic: t.title }),
           u: '/#lesson/' + t.id,
           g: 'sq-topic-' + t.id,
         }
       : {
-          t: '📖 ' + n + '-mavzu o‘qish uchun ochildi',
-          b: t.title,
+          t: T('topic-read.title', { number: n }),
+          b: T('topic-read.text', { topic: t.title }),
           u: '/#lesson/' + t.id,
           g: 'sq-topic-' + t.id,
         },
@@ -766,12 +785,13 @@ export async function videoPush(
   now = Date.now(),
 ) {
   if (!(await pushAuto()).videos) return null;
-  const name = topic.title.replace(/^M(\d+)\s*·\s*/, '$1-mavzu: ');
+  const name = topic.title.replace(/^M(\d+)\s*·\s*/, '$1-mavzu: '),
+    T = await notifyTexts();
   return deliver(
     'video',
     {
-      t: '📺 Yangi video: ' + (title || name).slice(0, 60),
-      b: title ? name : 'Videoni sayt ichida ko‘rasiz.',
+      t: T('video.title', { video: (title || name).slice(0, 60) }),
+      b: title ? name : T('video.text'),
       u: '/#lesson/' + topic.id,
       g: 'sq-video',
     },

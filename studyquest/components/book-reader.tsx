@@ -17,6 +17,7 @@ import { useApp } from './provider';
 import { tr } from '@/lib/points';
 import { loadPdfJs, type PdfDocument } from '@/lib/pdf-loader';
 import { pdfLink, type LibraryItem, type MyReading, type ReadProgress } from '@/lib/library';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 📖 Kitob o'qish muhiti (sayt ichida, telefon ham): PDF bo'laklar bilan yuklanadi va pdf.js bilan chiziladi.
    · Sahifalar ketma-ket (pastga aylantirib) — faqat ko'rinadiganlari chiziladi, katta kitob ham tez ochiladi.
@@ -51,7 +52,8 @@ export function BookReader({
   preview?: boolean;
 }) {
   const { lang, request } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [loaded, setLoaded] = useState(0),
     [error, setError] = useState(''),
     [blocked, setBlocked] = useState(false),
@@ -107,7 +109,15 @@ export function BookReader({
         const pdf = await loadPdfJs();
         if (!file) {
           // 🔗 havoladagi PDF: brauzer to'g'ridan-to'g'ri yuklaydi (manba sayti ruxsat bersa)
-          if (!link) throw new Error(L('Kitob topilmadi.', 'Book not found.', 'Книга не найдена.'));
+          if (!link)
+            throw new Error(
+              L(
+                'Kitob topilmadi.',
+                'Book not found.',
+                'Книга не найдена.',
+                'library.book-not-found.error',
+              ),
+            );
           const task = pdf.getDocument({ url: link, rangeChunkSize: 512 * 1024 });
           task.onProgress = (p: { loaded: number; total: number }) => {
             if (alive && p.total) setLoaded(Math.min(1, p.loaded / p.total));
@@ -394,7 +404,12 @@ export function BookReader({
           type="button"
           className="reader-icon"
           onClick={onClose}
-          aria-label={L('Kutubxonaga qaytish', 'Back to the library', 'Назад в библиотеку')}
+          aria-label={L(
+            'Kutubxonaga qaytish',
+            'Back to the library',
+            'Назад в библиотеку',
+            'library.back-library.aria',
+          )}
         >
           <ArrowLeft size={20} />
         </button>
@@ -403,12 +418,16 @@ export function BookReader({
           {item.a && <small>{item.a}</small>}
         </div>
         <div className="reader-tools">
-          <div className="reader-group" role="group" aria-label={L('Fon', 'Background', 'Фон')}>
+          <div
+            className="reader-group"
+            role="group"
+            aria-label={L('Fon', 'Background', 'Фон', 'library.background.aria')}
+          >
             {(
               [
-                ['light', Sun, L('Oq fon', 'Light', 'Светлый')],
-                ['sepia', Scroll, L('Qog‘oz fon', 'Paper', 'Бумага')],
-                ['dark', Moon, L('Tungi fon', 'Night', 'Ночной')],
+                ['light', Sun, L('Oq fon', 'Light', 'Светлый', 'library.light.text')],
+                ['sepia', Scroll, L('Qog‘oz fon', 'Paper', 'Бумага', 'library.paper.text')],
+                ['dark', Moon, L('Tungi fon', 'Night', 'Ночной', 'library.night.text')],
               ] as const
             ).map(([t, Icon, label]) => (
               <button
@@ -424,11 +443,15 @@ export function BookReader({
               </button>
             ))}
           </div>
-          <div className="reader-group" role="group" aria-label={L('O‘lcham', 'Size', 'Размер')}>
+          <div
+            className="reader-group"
+            role="group"
+            aria-label={L('O‘lcham', 'Size', 'Размер', 'library.size.aria')}
+          >
             <button
               type="button"
               className="reader-icon"
-              aria-label={L('Kichraytirish', 'Zoom out', 'Уменьшить')}
+              aria-label={L('Kichraytirish', 'Zoom out', 'Уменьшить', 'library.zoom-out.aria')}
               disabled={zoom === 0}
               onClick={() => zoomTo(zoom - 1)}
             >
@@ -438,7 +461,7 @@ export function BookReader({
             <button
               type="button"
               className="reader-icon"
-              aria-label={L('Kattalashtirish', 'Zoom in', 'Увеличить')}
+              aria-label={L('Kattalashtirish', 'Zoom in', 'Увеличить', 'library.zoom-in.aria')}
               disabled={zoom === ZOOMS.length - 1}
               onClick={() => zoomTo(zoom + 1)}
             >
@@ -450,8 +473,13 @@ export function BookReader({
             className="reader-icon reader-full"
             aria-label={
               full
-                ? L('To‘liq ekrandan chiqish', 'Exit full screen', 'Выйти из полноэкранного режима')
-                : L('To‘liq ekran', 'Full screen', 'Полный экран')
+                ? L(
+                    'To‘liq ekrandan chiqish',
+                    'Exit full screen',
+                    'Выйти из полноэкранного режима',
+                    'library.exit-full-screen.aria',
+                  )
+                : L('To‘liq ekran', 'Full screen', 'Полный экран', 'library.full-screen.aria')
             }
             onClick={toggleFull}
           >
@@ -470,16 +498,28 @@ export function BookReader({
                   'Bu kitob boshqa saytda saqlangan va u sayt kitobni bu yerda ochishga ruxsat bermadi. Uni o‘sha saytda o‘qishingiz mumkin.',
                   'This book is stored on another site, which does not let it open here. You can read it on that site.',
                   'Книга хранится на другом сайте, и он не разрешает открыть её здесь. Её можно читать на том сайте.',
+                  'library.this-book-stored-on.text',
                 )
               : error}
           </p>
           {blocked && link && (
             <a className="reader-btn" href={link} target="_blank" rel="noopener noreferrer">
-              {L('Manba saytida ochish', 'Open on the source site', 'Открыть на сайте')} ↗
+              {L(
+                'Manba saytida ochish',
+                'Open on the source site',
+                'Открыть на сайте',
+                'library.open-on-source-site-2.label',
+              )}{' '}
+              ↗
             </a>
           )}
           <button type="button" className="reader-btn" onClick={onClose}>
-            {L('Kutubxonaga qaytish', 'Back to the library', 'Назад в библиотеку')}
+            {L(
+              'Kutubxonaga qaytish',
+              'Back to the library',
+              'Назад в библиотеку',
+              'library.back-library-2.button',
+            )}
           </button>
         </div>
       ) : !doc ? (
@@ -488,7 +528,12 @@ export function BookReader({
             📖
           </span>
           <p>
-            {L('Kitob ochilmoqda…', 'Opening the book…', 'Открываем книгу…')}{' '}
+            {L(
+              'Kitob ochilmoqda…',
+              'Opening the book…',
+              'Открываем книгу…',
+              'library.opening-book.text',
+            )}{' '}
             {Math.round(loaded * 100)}%
           </p>
           <span className="reader-load">
@@ -514,7 +559,9 @@ export function BookReader({
               data-n={i + 1}
               className="reader-page"
               style={{ width: pageWidth, aspectRatio: String(1 / ratio) }}
-              aria-label={L(`${i + 1}-bet`, `Page ${i + 1}`, `Страница ${i + 1}`)}
+              aria-label={L('{i}-bet', 'Page {i}', 'Страница {i}', 'library.page.aria', {
+                i: i + 1,
+              })}
             >
               <span className="reader-page-no">{i + 1}</span>
             </div>
@@ -524,6 +571,7 @@ export function BookReader({
               '🎉 Kitob oxiri. Barakalla!',
               '🎉 The end of the book. Well done!',
               '🎉 Конец книги. Молодец!',
+              'library.end-book-well-done.text',
             )}
           </div>
         </div>
@@ -533,7 +581,12 @@ export function BookReader({
           <button
             type="button"
             className="reader-icon"
-            aria-label={L('Oldingi bet', 'Previous page', 'Предыдущая страница')}
+            aria-label={L(
+              'Oldingi bet',
+              'Previous page',
+              'Предыдущая страница',
+              'library.previous-page.aria',
+            )}
             disabled={page <= 1}
             onClick={() => go(page - 1)}
           >
@@ -544,7 +597,12 @@ export function BookReader({
             min={1}
             max={doc.numPages}
             value={page}
-            aria-label={L('Betga o‘tish', 'Go to page', 'Перейти к странице')}
+            aria-label={L(
+              'Betga o‘tish',
+              'Go to page',
+              'Перейти к странице',
+              'library.go-page.aria',
+            )}
             onChange={(e) => {
               const n = Number(e.target.value);
               setPage(n);
@@ -557,7 +615,12 @@ export function BookReader({
           <button
             type="button"
             className="reader-icon"
-            aria-label={L('Keyingi bet', 'Next page', 'Следующая страница')}
+            aria-label={L(
+              'Keyingi bet',
+              'Next page',
+              'Следующая страница',
+              'library.next-page.aria',
+            )}
             disabled={page >= doc.numPages}
             onClick={() => go(page + 1)}
           >
@@ -568,9 +631,11 @@ export function BookReader({
       {doc && resume > 1 && (
         <div className="reader-resume" role="status">
           {L(
-            `${resume}-betdan davom etyapsiz`,
-            `Continuing from page ${resume}`,
-            `Продолжаете со страницы ${resume}`,
+            '{resume}-betdan davom etyapsiz',
+            'Continuing from page {resume}',
+            'Продолжаете со страницы {resume}',
+            'library.continuing-from-page.text',
+            { resume },
           )}
           <button
             type="button"
@@ -579,11 +644,11 @@ export function BookReader({
               go(1, false);
             }}
           >
-            {L('Boshidan', 'From the start', 'С начала')}
+            {L('Boshidan', 'From the start', 'С начала', 'library.from-start.button')}
           </button>
           <button
             type="button"
-            aria-label={L('Yopish', 'Close', 'Закрыть')}
+            aria-label={L('Yopish', 'Close', 'Закрыть', 'library.close-2.aria')}
             onClick={() => setResume(0)}
           >
             ✕

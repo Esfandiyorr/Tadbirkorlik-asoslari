@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
 import { useApp } from './provider';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🔐 Mustaqil (UZCLOUD) rejimdagi kirish oynasi: login va parol. Hisobni o'qituvchi yoki administrator yaratadi
    va bir martalik taklif havolasini beradi — ro'yxatdan o'tish, Google bilan kirish va eski talaba tizimi bu
@@ -15,7 +16,8 @@ type Step = 'login' | 'mfa' | 'forgot';
 
 function Frame({ onClose, children }: { onClose?: () => void; children: ReactNode }) {
   const { lang, setLang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const close = () => (onClose ? onClose() : (location.hash = 'courses'));
   return (
     <main className="la-page la-step-login" data-auth="standalone">
@@ -24,7 +26,7 @@ function Frame({ onClose, children }: { onClose?: () => void; children: ReactNod
           <button
             type="button"
             className="la-close"
-            aria-label={L('Yopish', 'Close', 'Закрыть')}
+            aria-label={L('Yopish', 'Close', 'Закрыть', 'login.close-2.aria')}
             onClick={close}
           >
             <X size={20} />
@@ -32,7 +34,11 @@ function Frame({ onClose, children }: { onClose?: () => void; children: ReactNod
         ) : (
           <span />
         )}
-        <div className="la-langs" role="group" aria-label={L('Til', 'Language', 'Язык')}>
+        <div
+          className="la-langs"
+          role="group"
+          aria-label={L('Til', 'Language', 'Язык', 'login.language-2.aria')}
+        >
           {(
             [
               ['uz', 'UZ', 'O‘zbekcha'],
@@ -70,7 +76,8 @@ const message = (err: unknown, fallback: string) =>
 
 export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
   const { lang, passwordLogin, completeMfa } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [step, setStep] = useState<Step>('login'),
     [login, setLogin] = useState(''),
     [password, setPassword] = useState(''),
@@ -91,7 +98,12 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
     e.preventDefault();
     if (login.trim().length < 3 || !password)
       return setError(
-        L('Login va parolni yozing.', 'Enter your login and password.', 'Введите логин и пароль.'),
+        L(
+          'Login va parolni yozing.',
+          'Enter your login and password.',
+          'Введите логин и пароль.',
+          'login.enter-login-password.error',
+        ),
       );
     setBusy(true);
     setError('');
@@ -101,7 +113,17 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
       if (r.mfa) return go('mfa');
       done();
     } catch (err) {
-      setError(message(err, L('Kirish bajarilmadi.', 'Sign-in failed.', 'Вход не выполнен.')));
+      setError(
+        message(
+          err,
+          L(
+            'Kirish bajarilmadi.',
+            'Sign-in failed.',
+            'Вход не выполнен.',
+            'login.sign-in-failed.error',
+          ),
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -114,6 +136,7 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
           'Ilovadagi 6 xonali kodni yozing.',
           'Enter the 6-digit code from the app.',
           'Введите 6-значный код из приложения.',
+          'login.enter-6-digit-code.error',
         ),
       );
     setBusy(true);
@@ -123,7 +146,17 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
       setCode('');
       done();
     } catch (err) {
-      setError(message(err, L('Kod qabul qilinmadi.', 'Code not accepted.', 'Код не принят.')));
+      setError(
+        message(
+          err,
+          L(
+            'Kod qabul qilinmadi.',
+            'Code not accepted.',
+            'Код не принят.',
+            'login.code-not-accepted.error',
+          ),
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -136,6 +169,7 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
           'Login yoki e-pochtani yozing.',
           'Enter your login or email.',
           'Введите логин или e-mail.',
+          'login.enter-login-email.error',
         ),
       );
     setBusy(true);
@@ -151,7 +185,17 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
       if (!r.ok) throw new Error(v.error);
       setNotice(v.message || '');
     } catch (err) {
-      setError(message(err, L('So‘rov bajarilmadi.', 'Request failed.', 'Запрос не выполнен.')));
+      setError(
+        message(
+          err,
+          L(
+            'So‘rov bajarilmadi.',
+            'Request failed.',
+            'Запрос не выполнен.',
+            'login.request-failed.error',
+          ),
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -165,11 +209,12 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
               'Ikki bosqichli kirish: autentifikator ilovadagi 6 xonali kodni yoki zaxira kodlardan birini yozing.',
               'Two-step sign-in: enter the 6-digit code from your authenticator app or one of your backup codes.',
               'Двухэтапный вход: введите 6-значный код из приложения-аутентификатора или один из резервных кодов.',
+              'login.two-step-sign-in.text',
             )}
           </p>
           <div className="la-fields">
             <label className="la-sr" htmlFor="us-code">
-              {L('Kod', 'Code', 'Код')}
+              {L('Kod', 'Code', 'Код', 'login.code.label')}
             </label>
             <input
               id="us-code"
@@ -190,12 +235,17 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
           )}
           <button type="submit" className="la-submit" disabled={busy}>
             {busy
-              ? L('Tekshirilmoqda…', 'Checking…', 'Проверка…')
-              : L('Tasdiqlash', 'Verify', 'Подтвердить')}
+              ? L('Tekshirilmoqda…', 'Checking…', 'Проверка…', 'login.checking.button')
+              : L('Tasdiqlash', 'Verify', 'Подтвердить', 'login.verify.button')}
           </button>
         </form>
         <button type="button" className="la-link" onClick={() => go('login')}>
-          {L('Boshqa hisob bilan kirish', 'Use another account', 'Войти в другой аккаунт')}
+          {L(
+            'Boshqa hisob bilan kirish',
+            'Use another account',
+            'Войти в другой аккаунт',
+            'login.use-another-account.button',
+          )}
         </button>
       </Frame>
     );
@@ -208,11 +258,17 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
               'Login yoki tasdiqlangan e-pochtangizni yozing — e-pochtaga 30 daqiqa ishlaydigan tiklash havolasi yuboriladi.',
               'Enter your login or confirmed email — we will email you a reset link that works for 30 minutes.',
               'Введите логин или подтверждённый e-mail — на почту придёт ссылка для сброса, действующая 30 минут.',
+              'login.enter-login-confirmed-email.text',
             )}
           </p>
           <div className="la-fields">
             <label className="la-sr" htmlFor="us-forgot">
-              {L('Login yoki e-pochta', 'Login or email', 'Логин или e-mail')}
+              {L(
+                'Login yoki e-pochta',
+                'Login or email',
+                'Логин или e-mail',
+                'login.login-email.label',
+              )}
             </label>
             <input
               id="us-forgot"
@@ -220,7 +276,12 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder={L('Login yoki e-pochta', 'Login or email', 'Логин или e-mail')}
+              placeholder={L(
+                'Login yoki e-pochta',
+                'Login or email',
+                'Логин или e-mail',
+                'login.login-email.placeholder',
+              )}
               value={login}
               onChange={(e) => setLogin(e.target.value)}
             />
@@ -238,13 +299,18 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
           {!notice && (
             <button type="submit" className="la-submit" disabled={busy}>
               {busy
-                ? L('Yuborilmoqda…', 'Sending…', 'Отправка…')
-                : L('Havola yuborish', 'Send link', 'Отправить ссылку')}
+                ? L('Yuborilmoqda…', 'Sending…', 'Отправка…', 'login.sending.button')
+                : L('Havola yuborish', 'Send link', 'Отправить ссылку', 'login.send-link.button')}
             </button>
           )}
         </form>
         <button type="button" className="la-link" onClick={() => go('login')}>
-          {L('Kirishga qaytish', 'Back to sign-in', 'Вернуться ко входу')}
+          {L(
+            'Kirishga qaytish',
+            'Back to sign-in',
+            'Вернуться ко входу',
+            'login.back-sign-in.button',
+          )}
         </button>
       </Frame>
     );
@@ -253,7 +319,7 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
       <form className="la-form" onSubmit={submit} noValidate data-step="login">
         <div className="la-fields">
           <label className="la-sr" htmlFor="us-login">
-            {L('Login', 'Login', 'Логин')}
+            {L('Login', 'Login', 'Логин', 'login.login.label')}
           </label>
           <input
             id="us-login"
@@ -261,19 +327,19 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder={L('Login', 'Login', 'Логин')}
+            placeholder={L('Login', 'Login', 'Логин', 'login.login.placeholder')}
             value={login}
             onChange={(e) => setLogin(e.target.value)}
           />
           <label className="la-sr" htmlFor="us-password">
-            {L('Parol', 'Password', 'Пароль')}
+            {L('Parol', 'Password', 'Пароль', 'login.password-2.label')}
           </label>
           <input
             id="us-password"
             className="la-input"
             type="password"
             autoComplete="current-password"
-            placeholder={L('Parol', 'Password', 'Пароль')}
+            placeholder={L('Parol', 'Password', 'Пароль', 'login.password-2.placeholder')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -284,17 +350,25 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
           </p>
         )}
         <button type="submit" className="la-submit" disabled={busy}>
-          {busy ? L('Kirilmoqda…', 'Signing in…', 'Вход…') : L('Kirish', 'Log in', 'Войти')}
+          {busy
+            ? L('Kirilmoqda…', 'Signing in…', 'Вход…', 'login.signing-in.button')
+            : L('Kirish', 'Log in', 'Войти', 'login.log-in-3.button')}
         </button>
       </form>
       <button type="button" className="la-link" onClick={() => go('forgot')}>
-        {L('Parolni unutdingizmi?', 'Forgot your password?', 'Забыли пароль?')}
+        {L(
+          'Parolni unutdingizmi?',
+          'Forgot your password?',
+          'Забыли пароль?',
+          'login.forgot-password.button',
+        )}
       </button>
       <p className="la-hint">
         {L(
           'Login va birinchi kirish havolasini o‘qituvchi yoki administrator beradi.',
           'Your teacher or the administrator gives you a login and a first sign-in link.',
           'Логин и ссылку для первого входа выдаёт преподаватель или администратор.',
+          'login.teacher-administrator-gives-login.text',
         )}
       </p>
     </Frame>
@@ -308,7 +382,8 @@ export const LINK_HASH = /^(taklif|tiklash|email)=([A-Za-z0-9_-]{10,100})$/;
 
 export function StandaloneLink() {
   const { lang, refresh, completeMfa } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const link = useRef<{ kind: string; token: string } | null>(null),
     started = useRef(false);
   if (link.current === null && typeof location !== 'undefined') {
@@ -362,7 +437,12 @@ export function StandaloneLink() {
     e.preventDefault();
     if (password !== repeat)
       return setError(
-        L('Parollar mos kelmadi.', 'The passwords do not match.', 'Пароли не совпадают.'),
+        L(
+          'Parollar mos kelmadi.',
+          'The passwords do not match.',
+          'Пароли не совпадают.',
+          'login.passwords-do-not-match.error',
+        ),
       );
     setBusy(true);
     setError('');
@@ -377,7 +457,9 @@ export function StandaloneLink() {
       await refresh();
       location.hash = 'home';
     } catch (err) {
-      setError(message(err, L('Saqlanmadi.', 'Not saved.', 'Не сохранено.')));
+      setError(
+        message(err, L('Saqlanmadi.', 'Not saved.', 'Не сохранено.', 'login.not-saved.error')),
+      );
     } finally {
       setBusy(false);
     }
@@ -391,7 +473,17 @@ export function StandaloneLink() {
       setCode('');
       location.hash = 'home';
     } catch (err) {
-      setError(message(err, L('Kod qabul qilinmadi.', 'Code not accepted.', 'Код не принят.')));
+      setError(
+        message(
+          err,
+          L(
+            'Kod qabul qilinmadi.',
+            'Code not accepted.',
+            'Код не принят.',
+            'login.code-not-accepted-2.error',
+          ),
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -401,7 +493,12 @@ export function StandaloneLink() {
     <Frame>
       {state === 'checking' && (
         <p className="la-hint" role="status">
-          {L('Havola tekshirilmoqda…', 'Checking the link…', 'Проверяем ссылку…')}
+          {L(
+            'Havola tekshirilmoqda…',
+            'Checking the link…',
+            'Проверяем ссылку…',
+            'login.checking-link.text',
+          )}
         </p>
       )}
       {state === 'bad' && (
@@ -412,10 +509,11 @@ export function StandaloneLink() {
                 'Havola eskirgan yoki ishlatilgan. O‘qituvchidan yangisini so‘rang.',
                 'This link has expired or was already used. Ask your teacher for a new one.',
                 'Ссылка устарела или уже использована. Попросите новую у преподавателя.',
+                'login.this-link-has-expired.text',
               )}
           </p>
           <a className="la-link" href="#login">
-            {L('Kirish sahifasiga', 'Go to sign-in', 'Ко входу')}
+            {L('Kirish sahifasiga', 'Go to sign-in', 'Ко входу', 'login.go-sign-in.label')}
           </a>
         </>
       )}
@@ -426,10 +524,11 @@ export function StandaloneLink() {
               '✅ E-pochta tasdiqlandi. Endi parolni unutsangiz, shu manzilga tiklash havolasi keladi.',
               '✅ Email confirmed. If you forget your password, a reset link will come to this address.',
               '✅ E-mail подтверждён. Если забудете пароль, ссылка для сброса придёт на этот адрес.',
+              'login.email-confirmed-if-forget.text',
             )}
           </p>
           <a className="la-link" href="#profile">
-            {L('Profilga', 'Go to profile', 'В профиль')}
+            {L('Profilga', 'Go to profile', 'В профиль', 'login.go-profile.label')}
           </a>
         </>
       )}
@@ -440,11 +539,12 @@ export function StandaloneLink() {
               'Parol saqlandi. Kirish uchun autentifikator ilovadagi kodni yoki zaxira kodni yozing.',
               'Password saved. To sign in, enter the code from your authenticator app or a backup code.',
               'Пароль сохранён. Для входа введите код из приложения или резервный код.',
+              'login.password-saved-sign-in.text',
             )}
           </p>
           <div className="la-fields">
             <label className="la-sr" htmlFor="us-link-code">
-              {L('Kod', 'Code', 'Код')}
+              {L('Kod', 'Code', 'Код', 'login.code-2.label')}
             </label>
             <input
               id="us-link-code"
@@ -463,7 +563,7 @@ export function StandaloneLink() {
             </p>
           )}
           <button type="submit" className="la-submit" disabled={busy}>
-            {L('Tasdiqlash', 'Verify', 'Подтвердить')}
+            {L('Tasdiqlash', 'Verify', 'Подтвердить', 'login.verify-2.button')}
           </button>
         </form>
       )}
@@ -475,35 +575,52 @@ export function StandaloneLink() {
                   'Xush kelibsiz! Hisobingiz uchun parol o‘ylab toping (kamida 10 belgi).',
                   'Welcome! Choose a password for your account (at least 10 characters).',
                   'Добро пожаловать! Придумайте пароль (не менее 10 символов).',
+                  'login.welcome-choose-password-for.text',
                 )
               : L(
                   'Yangi parol yozing (kamida 10 belgi). Boshqa qurilmalardagi seanslar yopiladi.',
                   'Enter a new password (at least 10 characters). Other devices will be signed out.',
                   'Введите новый пароль (не менее 10 символов). Другие устройства будут отключены.',
+                  'login.enter-new-password-at.text',
                 )}
           </p>
           <div className="la-fields">
             <label className="la-sr" htmlFor="us-new">
-              {L('Yangi parol', 'New password', 'Новый пароль')}
+              {L('Yangi parol', 'New password', 'Новый пароль', 'login.new-password.label')}
             </label>
             <input
               id="us-new"
               className="la-input"
               type="password"
               autoComplete="new-password"
-              placeholder={L('Yangi parol', 'New password', 'Новый пароль')}
+              placeholder={L(
+                'Yangi parol',
+                'New password',
+                'Новый пароль',
+                'login.new-password.placeholder',
+              )}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
             <label className="la-sr" htmlFor="us-repeat">
-              {L('Parolni takrorlang', 'Repeat password', 'Повторите пароль')}
+              {L(
+                'Parolni takrorlang',
+                'Repeat password',
+                'Повторите пароль',
+                'login.repeat-password.label',
+              )}
             </label>
             <input
               id="us-repeat"
               className="la-input"
               type="password"
               autoComplete="new-password"
-              placeholder={L('Parolni takrorlang', 'Repeat password', 'Повторите пароль')}
+              placeholder={L(
+                'Parolni takrorlang',
+                'Repeat password',
+                'Повторите пароль',
+                'login.repeat-password.placeholder',
+              )}
               value={repeat}
               onChange={(e) => setRepeat(e.target.value)}
             />
@@ -515,8 +632,13 @@ export function StandaloneLink() {
           )}
           <button type="submit" className="la-submit" disabled={busy || state === 'done'}>
             {busy
-              ? L('Saqlanmoqda…', 'Saving…', 'Сохранение…')
-              : L('Saqlash va kirish', 'Save and sign in', 'Сохранить и войти')}
+              ? L('Saqlanmoqda…', 'Saving…', 'Сохранение…', 'login.saving.button')
+              : L(
+                  'Saqlash va kirish',
+                  'Save and sign in',
+                  'Сохранить и войти',
+                  'login.save-sign-in.button',
+                )}
           </button>
         </form>
       )}

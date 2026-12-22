@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react';
 import { Wrench } from 'lucide-react';
 import { useApp } from './provider';
 import { tr } from '@/lib/points';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🛠 Asl baza ishlamay qolsa (masalan, Google uni vaqtincha to'xtatsa) — saytning eng tepasida tushunarli xabar.
    Holat /api/status orqali tekshiriladi; baza qaytsa, xabar o'zi yo'qoladi. */
 export function DbNotice() {
   const { lang } = useApp(),
-    L = (a: string, b: string, c: string) => tr(lang, a, b, c);
+    L = (a: string, b: string, c: string, key?: string, vars?: Vars) =>
+      tr(lang, a, b, c, key, vars);
   const [down, setDown] = useState(false);
   useEffect(() => {
     let stop = false,
@@ -39,12 +41,14 @@ export function DbNotice() {
             'Texnik ishlar olib borilmoqda.',
             'Maintenance in progress.',
             'Идут технические работы.',
+            'status.maintenance-in-progress.text',
           )}
         </b>{' '}
         {L(
           'Kirish, ballar va to‘lovlar vaqtincha ishlamaydi. Tez orada hammasi tiklanadi — rahmat, sabringiz uchun!',
           'Sign-in, points and payments are temporarily unavailable. Everything will be back soon — thank you for your patience!',
           'Вход, баллы и оплаты временно недоступны. Скоро всё восстановится — спасибо за терпение!',
+          'status.sign-in-points-payments.text',
         )}
       </p>
     </div>

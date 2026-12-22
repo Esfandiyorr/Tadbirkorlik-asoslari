@@ -8,6 +8,7 @@ import { loadOrderFile, saveOrderFile, sendOrderFile } from './service-files';
 import { Button } from './ui/button';
 import { tr } from '@/lib/points';
 import type { OrderFile } from '@/lib/services';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🧾 To'lov cheki: buyurtmachi «To'lov qildim» oldidan chek rasmini (Click/Payme skrinshoti yoki surati) tanlaydi —
    rasm brauzerda kichraytiriladi va buyurtmaning «pay» fayli bo'lib yuklanadi (lib/server/services.ts). Chekni faqat
@@ -42,7 +43,8 @@ export function ReceiptPick({
   big?: boolean;
 }) {
   const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   if (big) return <ReceiptDrop value={value} onChange={onChange} accept={accept} />;
   return (
     <div className="receipt-pick">
@@ -51,11 +53,17 @@ export function ReceiptPick({
         max={1600}
         accept={accept}
         onChange={onChange}
-        label={L('📷 Chek rasmini yuklash', '📷 Upload the receipt', '📷 Загрузить чек')}
+        label={L(
+          '📷 Chek rasmini yuklash',
+          '📷 Upload the receipt',
+          '📷 Загрузить чек',
+          'services.upload-receipt.label',
+        )}
         hint={L(
           'Click, Payme yoki bank ilovasidagi chekning skrinshoti yoki surati — summa va sana ko‘rinsin.',
           'A screenshot or photo of the receipt from Click, Payme or your bank app — the amount and date must be visible.',
           'Скриншот или фото чека из Click, Payme или банковского приложения — сумма и дата должны быть видны.',
+          'services.screenshot-photo-receipt-from.text',
         )}
       />
     </div>
@@ -72,7 +80,8 @@ function ReceiptDrop({
   accept?: string;
 }) {
   const { lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [over, setOver] = useState(false);
   const url = useMemo(() => (value ? URL.createObjectURL(value) : ''), [value]);
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
@@ -80,7 +89,12 @@ function ReceiptDrop({
     if (!f) return;
     if (!/^image\//.test(f.type))
       return toast(
-        L('Chek rasmini tanlang.', 'Choose a receipt picture.', 'Выберите картинку чека.'),
+        L(
+          'Chek rasmini tanlang.',
+          'Choose a receipt picture.',
+          'Выберите картинку чека.',
+          'services.choose-receipt-picture.message',
+        ),
       );
     try {
       onChange(await shrink(f, 1600));
@@ -110,28 +124,51 @@ function ReceiptDrop({
             loading="lazy"
             decoding="async"
             src={url}
-            alt={L('Tanlangan chek', 'Chosen receipt', 'Выбранный чек')}
+            alt={L(
+              'Tanlangan chek',
+              'Chosen receipt',
+              'Выбранный чек',
+              'services.chosen-receipt.alt',
+            )}
           />
         ) : (
           <>
             <ReceiptText size={44} aria-hidden="true" />
-            <b>{L('📷 Chek rasmini yuklang', '📷 Upload the receipt', '📷 Загрузите чек')}</b>
+            <b>
+              {L(
+                '📷 Chek rasmini yuklang',
+                '📷 Upload the receipt',
+                '📷 Загрузите чек',
+                'services.upload-receipt-2.label',
+              )}
+            </b>
             <small>
               {L(
                 'Click, Payme yoki bank ilovasidagi chekning skrinshoti yoki surati — summa va sana ko‘rinsin.',
                 'A screenshot or photo of the receipt from Click, Payme or your bank app — the amount and date must be visible.',
                 'Скриншот или фото чека из Click, Payme или банковского приложения — сумма и дата должны быть видны.',
+                'services.screenshot-photo-receipt-from-2.text',
               )}
             </small>
             <span className="receipt-drop-btn">
-              {L('Rasm tanlash', 'Choose a picture', 'Выбрать картинку')}
+              {L(
+                'Rasm tanlash',
+                'Choose a picture',
+                'Выбрать картинку',
+                'services.choose-picture.label',
+              )}
             </span>
           </>
         )}
         <input
           type="file"
           accept={accept}
-          aria-label={L('Chek rasmi', 'Receipt picture', 'Картинка чека')}
+          aria-label={L(
+            'Chek rasmi',
+            'Receipt picture',
+            'Картинка чека',
+            'services.receipt-picture.aria',
+          )}
           onChange={(e) => {
             const f = e.target.files?.[0];
             e.target.value = '';
@@ -143,10 +180,16 @@ function ReceiptDrop({
         <div className="receipt-drop-bar">
           <span>
             <CheckCircle2 size={17} aria-hidden="true" />{' '}
-            {L('Chek yuklandi', 'Receipt attached', 'Чек прикреплён')}
+            {L(
+              'Chek yuklandi',
+              'Receipt attached',
+              'Чек прикреплён',
+              'services.receipt-attached.text',
+            )}
           </span>
           <button type="button" onClick={() => onChange(null)}>
-            <X size={15} aria-hidden="true" /> {L('Olib tashlash', 'Remove', 'Убрать')}
+            <X size={15} aria-hidden="true" />{' '}
+            {L('Olib tashlash', 'Remove', 'Убрать', 'services.remove.button')}
           </button>
         </div>
       )}
@@ -157,7 +200,8 @@ function ReceiptDrop({
 /** Admin ro‘yxatida chek faqat tugma bosilganda yuklanadi. */
 export function ReceiptPreviewButton(source: { src: string } | { order: string; file: OrderFile }) {
   const { lang, request, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -175,8 +219,8 @@ export function ReceiptPreviewButton(source: { src: string } | { order: string; 
   }, [url]);
   const pdf = 'file' in source && source.file.ext === 'pdf';
   const label = pdf
-    ? L('Chekni yuklab olish', 'Download receipt', 'Скачать чек')
-    : L('Chekni ko‘rish', 'View receipt', 'Посмотреть чек');
+    ? L('Chekni yuklab olish', 'Download receipt', 'Скачать чек', 'services.download-receipt.text')
+    : L('Chekni ko‘rish', 'View receipt', 'Посмотреть чек', 'services.view-receipt.text');
 
   async function open() {
     setBusy(true);
@@ -187,7 +231,12 @@ export function ReceiptPreviewButton(source: { src: string } | { order: string; 
         if (!r.ok)
           throw new Error(
             (await r.json().catch(() => ({}))).error ||
-              L('Chek topilmadi.', 'Receipt unavailable.', 'Чек недоступен.'),
+              L(
+                'Chek topilmadi.',
+                'Receipt unavailable.',
+                'Чек недоступен.',
+                'services.receipt-unavailable.error',
+              ),
           );
         blob = await r.blob();
       } else if (pdf) {
@@ -204,12 +253,17 @@ export function ReceiptPreviewButton(source: { src: string } | { order: string; 
     }
   }
 
-  const title = L('To‘lov cheki', 'Payment receipt', 'Чек об оплате');
+  const title = L(
+    'To‘lov cheki',
+    'Payment receipt',
+    'Чек об оплате',
+    'services.payment-receipt.text',
+  );
   return (
     <>
       <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void open()}>
         {pdf ? <Download size={15} /> : <ReceiptText size={15} />}
-        {busy ? L('Yuklanmoqda…', 'Loading…', 'Загрузка…') : label}
+        {busy ? L('Yuklanmoqda…', 'Loading…', 'Загрузка…', 'services.loading.button') : label}
       </Button>
       {url && (
         <dialog
@@ -224,7 +278,7 @@ export function ReceiptPreviewButton(source: { src: string } | { order: string; 
           <button
             type="button"
             className="av-close"
-            aria-label={L('Yopish', 'Close', 'Закрыть')}
+            aria-label={L('Yopish', 'Close', 'Закрыть', 'services.close-5.aria')}
             onClick={() => dialog.current?.close()}
           >
             <X size={20} />
@@ -245,7 +299,14 @@ export function Receipts({ o, files }: { o: string; files: OrderFile[] }) {
   return (
     <div className="receipts">
       <small className="muted">
-        🧾 {tr(lang, 'To‘lov cheki', 'Payment receipt', 'Чек об оплате')}
+        🧾{' '}
+        {tr(
+          lang,
+          'To‘lov cheki',
+          'Payment receipt',
+          'Чек об оплате',
+          'services.payment-receipt-2.text',
+        )}
       </small>
       <ul>
         {files.map((f) => (
@@ -295,7 +356,13 @@ function ReceiptItem({ o, f }: { o: string; f: OrderFile }) {
         loading="lazy"
         decoding="async"
         src={url}
-        alt={tr(lang, 'To‘lov cheki', 'Payment receipt', 'Чек об оплате')}
+        alt={tr(
+          lang,
+          'To‘lov cheki',
+          'Payment receipt',
+          'Чек об оплате',
+          'services.payment-receipt.alt',
+        )}
       />
     </a>
   ) : (

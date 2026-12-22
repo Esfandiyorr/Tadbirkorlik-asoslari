@@ -24,6 +24,7 @@ import { useApp } from './provider';
 import { StandaloneLogin } from './standalone-login';
 import { Button } from './ui/button';
 import { AccountHelpForm } from './account-help';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🔑 Kirish sahifasi — oddiy, bitta ustunli dizayn (sarlavha, ikki maydon, «Kirish», ostida «Ro‘yxatdan o‘tish»,
    uning tagida «Mehmon»). Ranglar — saytning avvalgi binafsha ranglari.
@@ -79,7 +80,8 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
     errorSeq,
     retrySession,
   } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const demo = data?.mode === 'demo';
   const legacy = useLegacyAuth();
   const [step, go] = useState<Step>('login'),
@@ -135,32 +137,38 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
         'Ism familiya yoki parol noto‘g‘ri.',
         'The name or the password is incorrect.',
         'Неверные имя и фамилия или пароль.',
+        'login.name-password-incorrect.text',
       ),
       blocked: L(
         'Hisobingiz bloklangan. O‘qituvchiga murojaat qiling.',
         'Your account is blocked. Contact your teacher.',
         'Ваш аккаунт заблокирован. Обратитесь к преподавателю.',
+        'login.account-blocked-contact-teacher.text',
       ),
       network: networkMessage(lang),
       exists: L(
         'Bu ism-familiya bilan hisob bor — ballaringiz o‘sha hisobda. «Kirish» orqali kiring. Parolni unutgan bo‘lsangiz, «Kirishda yordam» orqali yozing: o‘qituvchi parolni 1111 ga tiklab beradi.',
         'An account with this name already exists — your points are there. Please log in. Forgot the password? Write via “Sign-in help”: the teacher resets it to 1111.',
         'Аккаунт с таким именем уже есть — ваши баллы там. Войдите. Забыли пароль — напишите через «Помощь со входом»: преподаватель сбросит его на 1111.',
+        'login.account-with-this-name.text',
       ),
       changed: L(
         'Siz o‘zingizga yangi parol qo‘ygansiz — 1111 endi ishlamaydi. O‘z parolingiz bilan kiring. Parolni unutgan bo‘lsangiz, «Kirishda yordam» orqali yozing.',
         'You have set your own password — 1111 no longer works. Log in with your password. Forgot it? Write via “Sign-in help”.',
         'Вы задали свой пароль — 1111 больше не работает. Войдите со своим паролем. Забыли — напишите через «Помощь со входом».',
+        'login.have-set-own-password.text',
       ),
       busy: L(
         'Kirish serveri hozir band: bitta Wi-Fi tarmog‘idan juda ko‘p talaba bir vaqtda kirmoqda. 1–2 daqiqadan so‘ng qayta urinib ko‘ring yoki mobil internetga o‘tib kiring.',
         'The sign-in server is busy: too many students are signing in from one Wi-Fi network. Try again in 1–2 minutes or switch to mobile data.',
         'Сервер входа занят: слишком много студентов входят из одной сети Wi-Fi. Повторите через 1–2 минуты или переключитесь на мобильный интернет.',
+        'login.sign-in-server-busy.text',
       ),
       service: L(
         'Kirish xizmati yuklanmadi. Internetni tekshirib, qayta urining.',
         'The sign-in service did not load. Check the internet and try again.',
         'Служба входа не загрузилась. Проверьте интернет и повторите.',
+        'login.sign-in-service-did.text',
       ),
     })[kind];
   // server seansni qabul qilmadi (hisob, seans yoki platforma yopiq) — 25 soniya kutmasdan aniq sababi
@@ -170,13 +178,17 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
     if (entering.current) clearTimeout(entering.current);
     setBusy('');
     setError(
-      L('Kirish tasdiqlanmadi', 'Sign-in was not confirmed', 'Вход не подтверждён') +
-        (appError ? ': ' + appError : '.'),
+      L(
+        'Kirish tasdiqlanmadi',
+        'Sign-in was not confirmed',
+        'Вход не подтверждён',
+        'login.sign-in-was-not.error',
+      ) + (appError ? ': ' + appError : '.'),
     );
   }, [errorSeq, appError, L]);
   /** Hisob tasdiqlangan — provider sessiyani qabul qilgach sahifa o‘zi yopiladi. */
   function enter() {
-    setBusy(L('Kirilmoqda…', 'Signing in…', 'Входим…'));
+    setBusy(L('Kirilmoqda…', 'Signing in…', 'Входим…', 'login.signing-in.text'));
     enterSeq.current = errorSeq;
     if (entering.current) clearTimeout(entering.current);
     entering.current = setTimeout(() => {
@@ -187,6 +199,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           'Kirish tasdiqlanmadi. Sahifani yangilab, qayta urining.',
           'Sign-in was not confirmed. Reload the page and try again.',
           'Вход не подтверждён. Обновите страницу и повторите.',
+          'login.sign-in-was-not-2.error',
         ),
       );
     }, 25000);
@@ -200,6 +213,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           'Bir xil ism-familiyali talabalar bor. Guruhingizni tanlab, yana «Kirish»ni bosing.',
           'There are students with the same name. Choose your group and press “Log in” again.',
           'Есть студенты с таким же именем. Выберите группу и снова нажмите «Войти».',
+          'login.there-students-with-same.error',
         ),
       );
       return;
@@ -215,6 +229,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
             '🔑 Parolingiz hozircha 1111 — endi o‘zingizga yangi parol qo‘yasiz.',
             '🔑 Your password is 1111 for now — set your own password next.',
             '🔑 Пока ваш пароль 1111 — сейчас задайте свой.',
+            'login.password-1111-for-now.message',
           ),
         );
       return enter();
@@ -238,21 +253,37 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           'Ism va familiyangizni to‘liq yozing.',
           'Enter your first name and surname.',
           'Введите имя и фамилию полностью.',
+          'login.enter-first-name-surname.error',
         ),
       );
     if (!password)
-      return setError(L('Parolni kiriting.', 'Enter your password.', 'Введите пароль.'));
+      return setError(
+        L(
+          'Parolni kiriting.',
+          'Enter your password.',
+          'Введите пароль.',
+          'login.enter-password.error',
+        ),
+      );
     if (choices && !choice)
-      return setError(L('Guruhingizni tanlang.', 'Choose your group.', 'Выберите группу.'));
+      return setError(
+        L(
+          'Guruhingizni tanlang.',
+          'Choose your group.',
+          'Выберите группу.',
+          'login.choose-group.error',
+        ),
+      );
     if (demo)
       return setError(
         L(
           'Demo rejimida pastdagi rol tugmalaridan foydalaning.',
           'In demo mode use the role buttons below.',
           'В демо-режиме используйте кнопки ролей ниже.',
+          'login.in-demo-mode-use.error',
         ),
       );
-    setBusy(L('Tekshirilmoqda…', 'Checking…', 'Проверяем…'));
+    setBusy(L('Tekshirilmoqda…', 'Checking…', 'Проверяем…', 'login.checking.text'));
     try {
       const r = await legacy.login(
         parts,
@@ -270,7 +301,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
   async function emailLogin(email: string) {
     const a = firebaseAuth();
     if (!a) return setError(problem('service'));
-    setBusy(L('Tekshirilmoqda…', 'Checking…', 'Проверяем…'));
+    setBusy(L('Tekshirilmoqda…', 'Checking…', 'Проверяем…', 'login.checking-2.text'));
     try {
       useEmailMode();
       await signInWithEmailAndPassword(a, email, password);
@@ -286,7 +317,14 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
     setError('');
     const a = firebaseAuth();
     if (!a) return setError(problem('service'));
-    setBusy(L('Google oynasi ochilmoqda…', 'Opening Google…', 'Открываем Google…'));
+    setBusy(
+      L(
+        'Google oynasi ochilmoqda…',
+        'Opening Google…',
+        'Открываем Google…',
+        'login.opening-google.text',
+      ),
+    );
     try {
       useEmailMode();
       // talaba eski profilini ulash-ulamasligini tanlaguncha oyna Google hisobi bilan yopilmasin
@@ -324,18 +362,15 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                   'Brauzer Google oynasini blokladi. Manzil qatoridagi belgi orqali pop-up oynalariga ruxsat bering va qayta bosing.',
                   'The browser blocked the Google window. Allow pop-ups in the address bar and press again.',
                   'Браузер заблокировал окно Google. Разрешите всплывающие окна и нажмите снова.',
+                  'login.browser-blocked-google-window.error',
                 )
               : code === 'auth/unauthorized-domain'
                 ? L(
-                    'Firebase Authentication → Settings → Authorized domains bo‘limiga ' +
-                      location.hostname +
-                      ' domenini qo‘shish kerak.',
-                    'Add ' +
-                      location.hostname +
-                      ' to Firebase Authentication → Authorized domains.',
-                    'Добавьте ' +
-                      location.hostname +
-                      ' в Firebase Authentication → Authorized domains.',
+                    'Firebase Authentication → Settings → Authorized domains bo‘limiga {hostname} domenini qo‘shish kerak.',
+                    'Add {hostname} to Firebase Authentication → Authorized domains.',
+                    'Добавьте {hostname} в Firebase Authentication → Authorized domains.',
+                    'login.add-firebase-authentication.error',
+                    { hostname: location.hostname },
                   )
                 : (e as Error).message,
         );
@@ -345,7 +380,14 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
   }
   /** 🔗 Ulangan profilga kirish: talaba tizimi (yashirin oyna) server tasdig'i bilan profilni ochadi. */
   async function enterLinked(st: LinkedStudent, token: string) {
-    setBusy(L('Profilingiz ochilmoqda…', 'Opening your profile…', 'Открываем ваш профиль…'));
+    setBusy(
+      L(
+        'Profilingiz ochilmoqda…',
+        'Opening your profile…',
+        'Открываем ваш профиль…',
+        'login.opening-profile.text',
+      ),
+    );
     try {
       const r = await legacy.linked(st, token);
       setBusy('');
@@ -357,6 +399,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
             'Profil ochilmadi. Ism-familiya va parolingiz bilan kiring yoki birozdan so‘ng qayta urining.',
             'The profile did not open. Log in with your name and password or try again later.',
             'Профиль не открылся. Войдите с именем и паролем или повторите позже.',
+            'login.profile-did-not-open.error',
           ),
         );
       }
@@ -382,13 +425,28 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           'Ism va familiyangizni to‘liq yozing.',
           'Enter your first name and surname.',
           'Введите имя и фамилию полностью.',
+          'login.enter-first-name-surname-2.error',
         ),
       );
     if (!password)
-      return setError(L('Parolni kiriting.', 'Enter your password.', 'Введите пароль.'));
+      return setError(
+        L(
+          'Parolni kiriting.',
+          'Enter your password.',
+          'Введите пароль.',
+          'login.enter-password-2.error',
+        ),
+      );
     if (gChoices && !gChoice)
-      return setError(L('Guruhingizni tanlang.', 'Choose your group.', 'Выберите группу.'));
-    setBusy(L('Tekshirilmoqda…', 'Checking…', 'Проверяем…'));
+      return setError(
+        L(
+          'Guruhingizni tanlang.',
+          'Choose your group.',
+          'Выберите группу.',
+          'login.choose-group-2.error',
+        ),
+      );
+    setBusy(L('Tekshirilmoqda…', 'Checking…', 'Проверяем…', 'login.checking-3.text'));
     try {
       const token = await u.getIdToken();
       const r = await fetch('/api/google-link', {
@@ -412,6 +470,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
             'Bir xil ism-familiyali talabalar bor. Guruhingizni tanlab, yana bosing.',
             'There are students with the same name. Choose your group and press again.',
             'Есть студенты с таким же именем. Выберите группу и нажмите снова.',
+            'login.there-students-with-same-2.error',
           ),
         );
       }
@@ -421,6 +480,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           '🔗 Profilingiz Google hisobingizga ulandi. Endi Google orqali kirsangiz, shu profil ochiladi.',
           '🔗 Your profile is linked to your Google account. Signing in with Google now opens it.',
           '🔗 Профиль привязан к Google. Теперь вход через Google открывает его.',
+          'login.profile-linked-google-account.message',
         ),
       );
       await enterLinked(v.linked as LinkedStudent, token);
@@ -445,9 +505,17 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           'Demo rejimida ro‘yxatdan o‘tish o‘chirilgan.',
           'Registration is off in demo mode.',
           'В демо-режиме регистрация отключена.',
+          'login.registration-off-in-demo.error',
         ),
       );
-    setBusy(L('Hisob yaratilmoqda…', 'Creating the account…', 'Создаём аккаунт…'));
+    setBusy(
+      L(
+        'Hisob yaratilmoqda…',
+        'Creating the account…',
+        'Создаём аккаунт…',
+        'login.creating-account.text',
+      ),
+    );
     try {
       const r = await legacy.register(first.trim(), last.trim(), learnerType, group.trim());
       setBusy('');
@@ -464,11 +532,30 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
         <section className="panel maintenance-card">
           <Shield size={36} aria-hidden="true" />
           <h1>Unistay</h1>
-          <h2>Platforma vaqtincha yopiq</h2>
-          <p>Texnik ishlar olib borilmoqda. Hozir faqat administrator kirishi mumkin.</p>
+          <h2>
+            {L(
+              'Platforma vaqtincha yopiq',
+              'The platform is closed for now',
+              'Платформа временно закрыта',
+              'login.maintenance.title',
+            )}
+          </h2>
+          <p>
+            {L(
+              'Texnik ishlar olib borilmoqda. Hozir faqat administrator kirishi mumkin.',
+              'Maintenance is under way. Only the administrator can log in right now.',
+              'Идут технические работы. Сейчас войти может только администратор.',
+              'login.maintenance.text',
+            )}
+          </p>
           {error && <p role="alert">{error}</p>}
           <Button disabled={!!busy} onClick={googleLogin}>
-            Google orqali administrator kirishi
+            {L(
+              'Google orqali administrator kirishi',
+              'Administrator login with Google',
+              'Вход администратора через Google',
+              'login.maintenance-google.button',
+            )}
           </Button>
         </section>
       </main>
@@ -479,7 +566,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
       {error}
     </p>
   ) : null;
-  const back = (to: Step, label = L('Orqaga', 'Back', 'Назад')) => (
+  const back = (to: Step, label = L('Orqaga', 'Back', 'Назад', 'login.back.text')) => (
     <button
       type="button"
       className="la-back"
@@ -499,14 +586,19 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
         <form className="la-form" onSubmit={login} noValidate>
           <div className="la-fields">
             <label className="la-sr" htmlFor="la-full">
-              {L('Ism familiya', 'Full name', 'Имя фамилия')}
+              {L('Ism familiya', 'Full name', 'Имя фамилия', 'login.full-name.label')}
             </label>
             <input
               id="la-full"
               className="la-input"
               autoComplete="name"
               autoCapitalize="words"
-              placeholder={L('Ism familiya', 'Full name', 'Имя фамилия')}
+              placeholder={L(
+                'Ism familiya',
+                'Full name',
+                'Имя фамилия',
+                'login.full-name.placeholder',
+              )}
               value={full}
               onChange={(e) => {
                 setFull(e.target.value);
@@ -514,14 +606,14 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
               }}
             />
             <label className="la-sr" htmlFor="la-password">
-              {L('Parol', 'Password', 'Пароль')}
+              {L('Parol', 'Password', 'Пароль', 'login.password.label')}
             </label>
             <input
               id="la-password"
               className="la-input"
               type="password"
               autoComplete="current-password"
-              placeholder={L('Parol', 'Password', 'Пароль')}
+              placeholder={L('Parol', 'Password', 'Пароль', 'login.password.placeholder')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -529,7 +621,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           {choices && (
             <>
               <label className="la-sr" htmlFor="la-choice">
-                {L('Guruhingiz', 'Your group', 'Ваша группа')}
+                {L('Guruhingiz', 'Your group', 'Ваша группа', 'login.group.label')}
               </label>
               <select
                 id="la-choice"
@@ -537,7 +629,9 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                 value={choice}
                 onChange={(e) => setChoice(e.target.value)}
               >
-                <option value="">{L('— guruhingiz —', '— your group —', '— ваша группа —')}</option>
+                <option value="">
+                  {L('— guruhingiz —', '— your group —', '— ваша группа —', 'login.group-2.label')}
+                </option>
                 {choices.list.map((c) => (
                   <option key={c.value} value={c.value}>
                     {c.label}
@@ -548,12 +642,12 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           )}
           {alert}
           <button type="submit" className="la-submit" disabled={!!busy}>
-            {busy || L('Kirish', 'Log in', 'Войти')}
+            {busy || L('Kirish', 'Log in', 'Войти', 'login.log-in.button')}
           </button>
         </form>
         {/* Google bilan kirish — asosiy oynada ham (o'qituvchilar, administrator va Google hisobi borlar uchun) */}
         <div className="la-or la-or-dark">
-          <span>{L('yoki', 'or', 'или')}</span>
+          <span>{L('yoki', 'or', 'или', 'login.or.text')}</span>
         </div>
         <button
           type="button"
@@ -562,13 +656,18 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           onClick={googleLogin}
         >
           <GoogleMark />
-          {L('Google orqali kirish', 'Continue with Google', 'Войти через Google')}
+          {L(
+            'Google orqali kirish',
+            'Continue with Google',
+            'Войти через Google',
+            'login.continue-with-google.button',
+          )}
         </button>
         <button type="button" className="la-link" onClick={() => go('register')}>
-          {L('Ro‘yxatdan o‘tish', 'Sign up', 'Регистрация')}
+          {L('Ro‘yxatdan o‘tish', 'Sign up', 'Регистрация', 'login.sign-up.button')}
         </button>
         <button type="button" className="la-link la-guest" onClick={() => go('guest')}>
-          {L('Mehmon', 'Guest', 'Гость')}
+          {L('Mehmon', 'Guest', 'Гость', 'login.guest.button')}
         </button>
         {demo && (
           <div className="la-demo" role="group" aria-label="Demo">
@@ -595,8 +694,10 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
   else if (step === 'register')
     body = (
       <section className="la-card" aria-labelledby="la-h">
-        {back('login', L('Kirish', 'Log in', 'Войти'))}
-        <h2 id="la-h">{L('Ro‘yxatdan o‘tish', 'Sign up', 'Регистрация')}</h2>
+        {back('login', L('Kirish', 'Log in', 'Войти', 'register.log-in.text'))}
+        <h2 id="la-h">
+          {L('Ro‘yxatdan o‘tish', 'Sign up', 'Регистрация', 'register.sign-up.title')}
+        </h2>
         <form
           className="la-card-form"
           onSubmit={(e) => {
@@ -607,6 +708,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                   'Ism va familiyani yozing.',
                   'Enter your name and surname.',
                   'Введите имя и фамилию.',
+                  'register.enter-name-surname.error',
                 ),
               );
             go('student');
@@ -614,7 +716,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           noValidate
         >
           <label>
-            {L('Ism', 'First name', 'Имя')}
+            {L('Ism', 'First name', 'Имя', 'register.first-name.label')}
             <input
               className="la-input"
               autoComplete="given-name"
@@ -624,7 +726,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
             />
           </label>
           <label>
-            {L('Familiya', 'Surname', 'Фамилия')}
+            {L('Familiya', 'Surname', 'Фамилия', 'register.surname.label')}
             <input
               className="la-input"
               autoComplete="family-name"
@@ -635,26 +737,38 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           </label>
           {alert}
           <button type="submit" className="la-submit">
-            {L('Davom etish', 'Continue', 'Продолжить')}
+            {L('Davom etish', 'Continue', 'Продолжить', 'register.continue.button')}
           </button>
         </form>
         <div className="la-or">
-          <span>{L('yoki', 'or', 'или')}</span>
+          <span>{L('yoki', 'or', 'или', 'register.or.text')}</span>
         </div>
         <button type="button" className="la-google" disabled={!!busy} onClick={googleLogin}>
           <GoogleMark />
-          {busy || L('Google orqali kirish', 'Continue with Google', 'Войти через Google')}
+          {busy ||
+            L(
+              'Google orqali kirish',
+              'Continue with Google',
+              'Войти через Google',
+              'register.continue-with-google.button',
+            )}
         </button>
         <p className="auth-legal">
           {L(
             'Ro‘yxatdan o‘tish orqali',
             'By signing up you accept the',
             'Регистрируясь, вы принимаете',
+            'register.by-signing-up-accept.text',
           )}{' '}
           <a href={'/privacy?lang=' + lang} target="_blank" rel="noopener">
-            {L('Maxfiylik siyosati', 'Privacy Policy', 'Политику конфиденциальности')}
+            {L(
+              'Maxfiylik siyosati',
+              'Privacy Policy',
+              'Политику конфиденциальности',
+              'register.privacy-policy.label',
+            )}
           </a>
-          {L('ga rozilik bildirasiz.', '.', '.')}
+          {L('ga rozilik bildirasiz.', '.', '.', 'register.ga-rozilik-bildirasiz.text')}
         </p>
       </section>
     );
@@ -662,7 +776,9 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
     body = (
       <section className="la-card" aria-labelledby="la-h">
         {back('register')}
-        <h2 id="la-h">{L('Talabamisiz?', 'Are you a student?', 'Вы студент?')}</h2>
+        <h2 id="la-h">
+          {L('Talabamisiz?', 'Are you a student?', 'Вы студент?', 'register.student.title')}
+        </h2>
         <p className="la-muted">
           {first.trim()} {last.trim()}
         </p>
@@ -674,6 +790,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                 'Universitet talabasi emasmisiz?',
                 'Are you sure you are not a university student?',
                 'Вы точно не студент университета?',
+                'register.sure-not-university-student.text',
               )}
             </b>
             <p>
@@ -681,6 +798,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                 'Universitet yoki kollejda o‘qisangiz, «Ha, talabaman»ni tanlab guruhingizni yozing. Mustaqil hisobda guruhingiz ko‘rinmaydi va ballaringiz guruh reytingiga yozilmaydi.',
                 'If you study at a university or college, choose “Yes, I am a student” and enter your group. An independent account has no group, and its points do not count in the group ranking.',
                 'Если вы учитесь в вузе или колледже, выберите «Да, я студент» и укажите группу. В самостоятельном аккаунте нет группы, и баллы не идут в рейтинг группы.',
+                'register.if-study-at-university.text',
               )}
             </p>
             <div className="la-confirm-actions">
@@ -697,6 +815,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                   'Men talabaman — guruhni tanlash',
                   'I am a student — choose my group',
                   'Я студент — выбрать группу',
+                  'register.i-am-student-choose.button',
                 )}
               </button>
               <button
@@ -710,6 +829,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                     'Yo‘q, talaba emasman — mustaqil hisob ochish',
                     'No, I am not a student — create an independent account',
                     'Нет, я не студент — создать самостоятельный аккаунт',
+                    'register.no-i-am-not.button',
                   )}
               </button>
             </div>
@@ -718,12 +838,20 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           <div className="la-answers">
             <button type="button" className="la-answer" onClick={() => go('group')}>
               <span aria-hidden="true">🎓</span>
-              <b>{L('Ha, talabaman', 'Yes, I am a student', 'Да, я студент')}</b>
+              <b>
+                {L(
+                  'Ha, talabaman',
+                  'Yes, I am a student',
+                  'Да, я студент',
+                  'register.yes-i-am-student.button',
+                )}
+              </b>
               <small>
                 {L(
                   'Guruhingizni ko‘rsatasiz. Hisob tasdiqlangach, kursga kirasiz.',
                   'Enter your group. You can access the course once your account is approved.',
                   'Укажите группу. Курс откроется после подтверждения аккаунта.',
+                  'register.enter-group-can-access.text',
                 )}
               </small>
             </button>
@@ -734,13 +862,21 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
               onClick={() => setIndepAsk(true)}
             >
               <span aria-hidden="true">🌍</span>
-              <b>{L('Yo‘q, talaba emasman', 'No, I am not a student', 'Нет, я не студент')}</b>
+              <b>
+                {L(
+                  'Yo‘q, talaba emasman',
+                  'No, I am not a student',
+                  'Нет, я не студент',
+                  'register.no-i-am-not-2.button',
+                )}
+              </b>
               <small>
                 {busy ||
                   L(
                     'Mustaqil hisob ochasiz. Kursga kirish uchun administratordan ruxsat so‘raysiz.',
                     'Create an independent account and ask the administrator for course access.',
                     'Создайте самостоятельный аккаунт и запросите доступ у администратора.',
+                    'register.create-independent-account-ask.text',
                   )}
               </small>
             </button>
@@ -753,7 +889,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
     body = (
       <section className="la-card" aria-labelledby="la-h">
         {back('student')}
-        <h2 id="la-h">{L('Guruhingiz', 'Your group', 'Ваша группа')}</h2>
+        <h2 id="la-h">{L('Guruhingiz', 'Your group', 'Ваша группа', 'register.group.title')}</h2>
         <form
           className="la-card-form"
           onSubmit={(e) => {
@@ -764,6 +900,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                   'Guruhni ro‘yxatdan tanlang yoki yozing (masalan: YES-123).',
                   'Choose your group from the list or type it (e.g. YES-123).',
                   'Выберите группу из списка или введите её (например, YES-123).',
+                  'register.choose-group-from-list.error',
                 ),
               );
             void register('university', group);
@@ -771,7 +908,12 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           noValidate
         >
           <label>
-            {L('Ro‘yxatdan tanlang', 'Choose from the list', 'Выберите из списка')}
+            {L(
+              'Ro‘yxatdan tanlang',
+              'Choose from the list',
+              'Выберите из списка',
+              'register.choose-from-list.label',
+            )}
             <select
               className="la-input la-select"
               value={pick}
@@ -780,7 +922,9 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                 setTyped('');
               }}
             >
-              <option value="">{L('— tanlang —', '— choose —', '— выберите —')}</option>
+              <option value="">
+                {L('— tanlang —', '— choose —', '— выберите —', 'register.choose.label')}
+              </option>
               {GROUPS.map((g) => (
                 <option key={g} value={g}>
                   {g}
@@ -789,12 +933,22 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
             </select>
           </label>
           <label>
-            {L('yoki o‘zingiz yozing', 'or type it yourself', 'или введите сами')}
+            {L(
+              'yoki o‘zingiz yozing',
+              'or type it yourself',
+              'или введите сами',
+              'register.type-it-yourself.label',
+            )}
             <input
               className="la-input"
               maxLength={40}
               autoCapitalize="characters"
-              placeholder={L('Masalan: Yes-123', 'E.g. Yes-123', 'Например: Yes-123')}
+              placeholder={L(
+                'Masalan: Yes-123',
+                'E.g. Yes-123',
+                'Например: Yes-123',
+                'register.e-g-yes-123.placeholder',
+              )}
               value={typed}
               onChange={(e) => {
                 setTyped(e.target.value);
@@ -804,7 +958,8 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           </label>
           {alert}
           <button type="submit" className="la-submit" disabled={!!busy}>
-            {busy || L('Ro‘yxatdan o‘tish', 'Sign up', 'Зарегистрироваться')}
+            {busy ||
+              L('Ro‘yxatdan o‘tish', 'Sign up', 'Зарегистрироваться', 'register.sign-up.button')}
           </button>
         </form>
       </section>
@@ -812,7 +967,9 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
   else if (step === 'glink')
     body = (
       <section className="la-card" aria-labelledby="la-h">
-        <h2 id="la-h">{L('Talabamisiz?', 'Are you a student?', 'Вы студент?')}</h2>
+        <h2 id="la-h">
+          {L('Talabamisiz?', 'Are you a student?', 'Вы студент?', 'login.student.title')}
+        </h2>
         <p className="la-muted">
           {gUser?.email && <b>{gUser.email}</b>}
           {gUser?.email && <br />}
@@ -820,19 +977,25 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
             'Avval saytga ism-familiya va parol bilan kirgan bo‘lsangiz, eski profilingizni shu Google hisobiga ulang — ballaringiz, guruhingiz va natijalaringiz o‘sha profilda. Keyin Google orqali kirganingizda doim o‘z profilingiz ochiladi.',
             'If you used to sign in with your name and password, link that profile to this Google account — your points, group and results are there. After that, signing in with Google always opens your profile.',
             'Если вы входили по имени и паролю, привяжите тот профиль к этому Google-аккаунту — там ваши баллы, группа и результаты. После этого вход через Google всегда открывает ваш профиль.',
+            'login.if-used-sign-in.text',
           )}
         </p>
         <form className="la-form" onSubmit={linkGoogle} noValidate>
           <div className="la-fields">
             <label className="la-sr" htmlFor="la-gname">
-              {L('Ism familiya', 'Full name', 'Имя фамилия')}
+              {L('Ism familiya', 'Full name', 'Имя фамилия', 'login.full-name-2.label')}
             </label>
             <input
               id="la-gname"
               className="la-input"
               autoComplete="name"
               autoCapitalize="words"
-              placeholder={L('Ism familiya', 'Full name', 'Имя фамилия')}
+              placeholder={L(
+                'Ism familiya',
+                'Full name',
+                'Имя фамилия',
+                'login.full-name-2.placeholder',
+              )}
               value={full}
               onChange={(e) => {
                 setFull(e.target.value);
@@ -840,7 +1003,12 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
               }}
             />
             <label className="la-sr" htmlFor="la-gpass">
-              {L('Saytdagi parolingiz', 'Your site password', 'Ваш пароль на сайте')}
+              {L(
+                'Saytdagi parolingiz',
+                'Your site password',
+                'Ваш пароль на сайте',
+                'login.site-password.label',
+              )}
             </label>
             <input
               id="la-gpass"
@@ -851,6 +1019,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                 'Saytdagi parolingiz (yoki 1111)',
                 'Your site password (or 1111)',
                 'Пароль на сайте (или 1111)',
+                'login.site-password-1111.placeholder',
               )}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -859,7 +1028,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           {gChoices && (
             <>
               <label className="la-sr" htmlFor="la-gchoice">
-                {L('Guruhingiz', 'Your group', 'Ваша группа')}
+                {L('Guruhingiz', 'Your group', 'Ваша группа', 'login.group-3.label')}
               </label>
               <select
                 id="la-gchoice"
@@ -867,7 +1036,9 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
                 value={gChoice}
                 onChange={(e) => setGChoice(e.target.value)}
               >
-                <option value="">{L('— guruhingiz —', '— your group —', '— ваша группа —')}</option>
+                <option value="">
+                  {L('— guruhingiz —', '— your group —', '— ваша группа —', 'login.group-4.label')}
+                </option>
                 {gChoices.map((c) => (
                   <option key={c.value} value={c.value}>
                     {c.label}
@@ -878,11 +1049,22 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           )}
           {alert}
           <button type="submit" className="la-submit" disabled={!!busy}>
-            {busy || L('Profilimni ulash', 'Link my profile', 'Привязать профиль')}
+            {busy ||
+              L(
+                'Profilimni ulash',
+                'Link my profile',
+                'Привязать профиль',
+                'login.link-my-profile.button',
+              )}
           </button>
         </form>
         <button type="button" className="la-link" disabled={!!busy} onClick={skipGoogleLink}>
-          {L('Yo‘q, men yangi o‘quvchiman', 'No, I am a new learner', 'Нет, я новый ученик')}
+          {L(
+            'Yo‘q, men yangi o‘quvchiman',
+            'No, I am a new learner',
+            'Нет, я новый ученик',
+            'login.no-i-am-new.button',
+          )}
         </button>
       </section>
     );
@@ -894,11 +1076,17 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
         </span>
         <h2 id="la-h">
           {pending.fresh
-            ? L('Ro‘yxatdan o‘tdingiz!', 'You are signed up!', 'Вы зарегистрированы!')
+            ? L(
+                'Ro‘yxatdan o‘tdingiz!',
+                'You are signed up!',
+                'Вы зарегистрированы!',
+                'register.signed-up.title',
+              )
             : L(
                 'Hisob hali faollashmadi',
                 'The account is not active yet',
                 'Аккаунт ещё не активен',
+                'register.account-not-active-yet.title',
               )}
         </h2>
         <p>
@@ -910,6 +1098,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
             'Hisobingiz tasdiqlanishi kutilmoqda. O‘qituvchi yoki administrator tasdiqlagach, qayta kiring.',
             'Your account is awaiting approval. Sign in again once your teacher or administrator approves it.',
             'Аккаунт ожидает подтверждения. Войдите снова, когда преподаватель или администратор подтвердит его.',
+            'register.account-awaiting-approval-sign.text',
           )}
         </p>
         {pending.fresh && (
@@ -919,24 +1108,36 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
               'Ism familiyangiz va 1111 paroli bilan kirasiz. Kirgach, darhol o‘zingizga yangi parol qo‘yasiz.',
               'Log in with your name and the password 1111. Right after logging in you set your own password.',
               'Входите с именем и паролем 1111. Сразу после входа вы зададите свой пароль.',
+              'register.log-in-with-name.text',
             )}
           </p>
         )}
-        {back('login', L('Kirish sahifasi', 'Login page', 'Страница входа'))}
+        {back(
+          'login',
+          L('Kirish sahifasi', 'Login page', 'Страница входа', 'register.login-page.text'),
+        )}
       </section>
     );
   else if (step === 'guest') body = <GuestInfo L={L} onBack={() => go('login')} onBrowse={close} />;
   else
     body = (
       <section className="la-card" aria-labelledby="la-h">
-        {back('login', L('Kirish', 'Log in', 'Войти'))}
-        <h2 id="la-h">{L('Kirishda yordam', 'Help with signing in', 'Помощь со входом')}</h2>
+        {back('login', L('Kirish', 'Log in', 'Войти', 'login.log-in.text'))}
+        <h2 id="la-h">
+          {L(
+            'Kirishda yordam',
+            'Help with signing in',
+            'Помощь со входом',
+            'login.help-with-signing-in.title',
+          )}
+        </h2>
         <ul className="la-tips">
           <li>
             {L(
               'Ism va familiyani istalgan tartibda yozing: «Ali Valiyev» yoki «Valiyev Ali».',
               'Type your name in any order: “Ali Valiyev” or “Valiyev Ali”.',
               'Имя и фамилию можно писать в любом порядке: «Али Валиев» или «Валиев Али».',
+              'login.type-name-in-any.text',
             )}
           </li>
           <li>
@@ -944,6 +1145,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
               'Parol — o‘zingiz qo‘ygan parol. Hali parol qo‘ymagan bo‘lsangiz — boshlang‘ich 1111: kirgach, darhol yangi parol qo‘yasiz va shundan keyin 1111 ishlamaydi.',
               'Password — your own password. If you have not set one yet, use the starting 1111: after logging in you set a new password at once, and then 1111 stops working.',
               'Пароль — ваш собственный. Если вы ещё не задали его — начальный 1111: после входа вы сразу задаёте новый пароль, и 1111 перестаёт работать.',
+              'login.password-own-password-if.text',
             )}
           </li>
           <li>
@@ -951,13 +1153,19 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
               'Parolni unutgan bo‘lsangiz, o‘qituvchingiz yangisini o‘rnatib beradi.',
               'If you forgot the password, your teacher can set a new one.',
               'Если вы забыли пароль, преподаватель установит новый.',
+              'login.if-forgot-password-teacher.text',
             )}
           </li>
         </ul>
         <AccountHelpForm />
         <p className="auth-legal">
           <a href={'/privacy?lang=' + lang} target="_blank" rel="noopener">
-            {L('Maxfiylik siyosati', 'Privacy Policy', 'Политика конфиденциальности')}
+            {L(
+              'Maxfiylik siyosati',
+              'Privacy Policy',
+              'Политика конфиденциальности',
+              'login.privacy-policy.label',
+            )}
           </a>
         </p>
       </section>
@@ -978,7 +1186,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             className="la-close"
-            aria-label={L('Yopish', 'Close', 'Закрыть')}
+            aria-label={L('Yopish', 'Close', 'Закрыть', 'login.close.aria')}
             onClick={close}
           >
             <X size={20} />
@@ -986,7 +1194,11 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
         ) : (
           <span />
         )}
-        <div className="la-langs" role="group" aria-label={L('Til', 'Language', 'Язык')}>
+        <div
+          className="la-langs"
+          role="group"
+          aria-label={L('Til', 'Language', 'Язык', 'login.language.aria')}
+        >
           {(
             [
               ['uz', 'UZ', 'O‘zbekcha'],
@@ -1020,7 +1232,12 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             className="la-help"
-            aria-label={L('Kirishda yordam', 'Help with signing in', 'Помощь со входом')}
+            aria-label={L(
+              'Kirishda yordam',
+              'Help with signing in',
+              'Помощь со входом',
+              'login.help-with-signing-in.aria',
+            )}
             onClick={() => go('help')}
           >
             <CircleHelp size={22} aria-hidden="true" />
@@ -1038,63 +1255,74 @@ function GuestInfo({
   onBack,
   onBrowse,
 }: {
-  L: (uz: string, en: string, ru: string) => string;
+  L: (uz: string, en: string, ru: string, key?: string, vars?: Vars) => string;
   onBack: () => void;
   onBrowse: () => void;
 }) {
   const sections = [
     [
       LayoutDashboard,
-      L('Bosh sahifa', 'Home', 'Главная'),
+      L('Bosh sahifa', 'Home', 'Главная', 'login.home.text'),
       L(
         'Davom etayotgan dars, ballar, e’lonlar va eslatmalar.',
         'Your current lesson, points, news and reminders.',
         'Текущий урок, баллы, объявления и напоминания.',
+        'login.current-lesson-points-news.text',
       ),
     ],
     [
       BookOpen,
-      L('Kurslar', 'Courses', 'Курсы'),
+      L('Kurslar', 'Courses', 'Курсы', 'login.courses.text'),
       L(
         'Fanlar va mavzular: slaydlar, video, testlar va topshiriqlar.',
         'Courses and topics: slides, video, tests and assignments.',
         'Курсы и темы: слайды, видео, тесты и задания.',
+        'login.courses-topics-slides-video.text',
       ),
     ],
     [
       Gamepad2,
-      L('O‘yin maydoni', 'Game arena', 'Игровая арена'),
+      L('O‘yin maydoni', 'Game arena', 'Игровая арена', 'login.game-arena.text'),
       L(
         'Jonli test, «Biznes» o‘yini va boshqa bellashuvlar.',
         'Live quiz, the “Business” game and other contests.',
         'Живой тест, игра «Бизнес» и другие состязания.',
+        'login.live-quiz-business-game.text',
       ),
     ],
     [
       LibraryBig,
-      L('Kutubxona', 'Library', 'Библиотека'),
+      L('Kutubxona', 'Library', 'Библиотека', 'login.library.text'),
       L(
         'Kitoblar, qo‘llanmalar, qonunlar va namunalar.',
         'Books, guides, laws and templates.',
         'Книги, пособия, законы и образцы.',
+        'login.books-guides-laws-templates.text',
       ),
     ],
     [
       Medal,
-      L('Yutuqlar va reyting', 'Achievements and ranking', 'Достижения и рейтинг'),
+      L(
+        'Yutuqlar va reyting',
+        'Achievements and ranking',
+        'Достижения и рейтинг',
+        'login.achievements-ranking.text',
+      ),
       L(
         'Nishonlar, guruh va umumiy reyting.',
         'Badges, group and overall ranking.',
         'Значки, рейтинг группы и общий рейтинг.',
+        'login.badges-group-overall-ranking.text',
       ),
     ],
     [
       MessageSquare,
-      L('Adminga xabar', 'Message the admin', 'Написать админу'),
+      L('Adminga xabar', 'Message the admin', 'Написать админу', 'login.message-admin.text'),
       L(
         'Savolingizni kurs ichidan administratorga yozing (hisob bilan).',
         'Write your question to the administrator from the course (with an account).',
         'Напишите вопрос администратору прямо из курса (с аккаунтом).',
+        'login.write-question-administrator-from.text',
       ),
     ],
   ] as const;
@@ -1119,17 +1347,26 @@ function GuestInfo({
   return (
     <section className="la-card la-guestinfo" aria-labelledby="la-h">
       <button type="button" className="la-back" onClick={onBack}>
-        <ArrowLeft size={16} aria-hidden="true" /> {L('Kirish', 'Log in', 'Войти')}
+        <ArrowLeft size={16} aria-hidden="true" />{' '}
+        {L('Kirish', 'Log in', 'Войти', 'login.log-in-2.button')}
       </button>
-      <h2 id="la-h">{L('Sayt haqida', 'About the site', 'О сайте')}</h2>
+      <h2 id="la-h">{L('Sayt haqida', 'About the site', 'О сайте', 'login.about-site.title')}</h2>
       <p>
         {L(
           'www.tadbirkorlik-asoslari.uz — talabalar uchun onlayn o‘quv platformasi (Unistay). Fanlarni slaydma-slayd o‘rganasiz, testlarda bilimingizni sinaysiz, kursdoshlar bilan jonli viktorinada bellashasiz va ball to‘playsiz.',
           'www.tadbirkorlik-asoslari.uz is an online learning platform for students (Unistay). Study courses slide by slide, test yourself, compete with classmates in a live quiz and earn points.',
           'www.tadbirkorlik-asoslari.uz — онлайн-платформа для студентов (Unistay). Изучайте курсы по слайдам, проверяйте себя тестами, соревнуйтесь с однокурсниками в живой викторине и набирайте баллы.',
+          'login.www-tadbirkorlik-asoslari-uz.text',
         )}
       </p>
-      <h3>{L('Sayt tuzilishi', 'How the site is organised', 'Структура сайта')}</h3>
+      <h3>
+        {L(
+          'Sayt tuzilishi',
+          'How the site is organised',
+          'Структура сайта',
+          'login.how-site-organised.title',
+        )}
+      </h3>
       <ul className="la-sections">
         {sections.map(([Icon, title, text]) => (
           <li key={title}>
@@ -1143,7 +1380,7 @@ function GuestInfo({
           </li>
         ))}
       </ul>
-      <h3>{L('Kurslar', 'Courses', 'Курсы')}</h3>
+      <h3>{L('Kurslar', 'Courses', 'Курсы', 'login.courses.title')}</h3>
       <ul className="la-courses">
         {courses.map((c) => (
           <li key={c.id}>
@@ -1154,8 +1391,8 @@ function GuestInfo({
               <b>{c.title}</b>
               {c.desc && <small>{c.desc}</small>}
               <em>
-                {c.topics} {L('ta mavzu', 'topics', 'тем')}
-                {c.paid ? ' · ' + L('pullik', 'paid', 'платный') : ''}
+                {c.topics} {L('ta mavzu', 'topics', 'тем', 'login.topics.text')}
+                {c.paid ? ' · ' + L('pullik', 'paid', 'платный', 'login.paid.text') : ''}
               </em>
             </span>
           </li>
@@ -1166,6 +1403,7 @@ function GuestInfo({
           'Saytni mehmon sifatida ko‘rish',
           'Browse the site as a guest',
           'Смотреть сайт как гость',
+          'login.browse-site-as-guest.button',
         )}
       </button>
     </section>

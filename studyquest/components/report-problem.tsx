@@ -8,6 +8,7 @@ import { useLearnFeed } from './learn-feed';
 import { tr } from '@/lib/points';
 import { outage, responseError } from '@/lib/outcome';
 import { askKey, type AskThread, type ReportKind } from '@/lib/lesson-questions';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🐞 10: «Muammo haqida xabar» — Arena xonasi yoki kutubxona materiali haqida. Xabar xodimlarning murojaatlar
    bo'limiga tushadi, javob «Savollarim»da ko'rinadi. Internet uzilsa matn oynada qoladi; qayta yuborilganda o'sha
@@ -38,7 +39,14 @@ export function ReportProblem({
         onClick={() => setOpen(true)}
       >
         <Flag size={15} aria-hidden="true" />{' '}
-        {children || tr(lang, 'Muammo haqida xabar', 'Report a problem', 'Сообщить о проблеме')}
+        {children ||
+          tr(
+            lang,
+            'Muammo haqida xabar',
+            'Report a problem',
+            'Сообщить о проблеме',
+            'help.report-problem.button',
+          )}
       </Button>
       {open && (
         <ReportDialog kind={kind} about={about} subject={subject} onClose={() => setOpen(false)} />
@@ -59,7 +67,8 @@ function ReportDialog({
   onClose: () => void;
 }) {
   const { request, lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [text, setText] = useState('');
   const [rid] = useState(askKey);
   const [busy, setBusy] = useState(false);
@@ -107,6 +116,7 @@ function ReportDialog({
               'Internet yoki server javob bermadi. Matn saqlanib turibdi — yana «Yuborish»ni bosing.',
               'No connection. Your text is kept — press “Send” again.',
               'Нет связи. Текст сохранён — нажмите «Отправить» ещё раз.',
+              'help.no-connection-text-kept.text',
             )
           : (x as Error).message,
       );
@@ -126,32 +136,47 @@ function ReportDialog({
         <button
           type="button"
           className="av-close"
-          aria-label={L('Yopish', 'Close', 'Закрыть')}
+          aria-label={L('Yopish', 'Close', 'Закрыть', 'help.close.aria')}
           onClick={onClose}
         >
           <X size={20} />
         </button>
-        <h2 id="report-h">{L('Muammo haqida xabar', 'Report a problem', 'Сообщить о проблеме')}</h2>
+        <h2 id="report-h">
+          {L(
+            'Muammo haqida xabar',
+            'Report a problem',
+            'Сообщить о проблеме',
+            'help.report-problem.title',
+          )}
+        </h2>
         {sent ? (
           <div className="ask-sent" role="status">
             <p>
-              <b>{L('Xabaringiz yuborildi.', 'Your report was sent.', 'Сообщение отправлено.')}</b>
+              <b>
+                {L(
+                  'Xabaringiz yuborildi.',
+                  'Your report was sent.',
+                  'Сообщение отправлено.',
+                  'help.report-was-sent.text',
+                )}
+              </b>
             </p>
             <p className="muted">
               {L(
                 'Javob kelganda «Bugun» sahifasida ko‘rinadi.',
                 'The reply will appear on your “Today” page.',
                 'Ответ появится на странице «Сегодня».',
+                'help.reply-will-appear-on.text',
               )}
             </p>
             <div className="ask-actions">
               <Button asChild variant="outline">
                 <a href={'#savollar/' + sent.ref}>
-                  {L('Xabarni ko‘rish', 'View report', 'Открыть')}
+                  {L('Xabarni ko‘rish', 'View report', 'Открыть', 'help.view-report.label')}
                 </a>
               </Button>
               <Button type="button" onClick={onClose}>
-                {L('Yopish', 'Close', 'Закрыть')}
+                {L('Yopish', 'Close', 'Закрыть', 'help.close.button')}
               </Button>
             </div>
           </div>
@@ -161,7 +186,12 @@ function ReportDialog({
               <b>{subject}</b>
             </p>
             <label>
-              {L('Nima ishlamadi?', 'What went wrong?', 'Что не работает?')}
+              {L(
+                'Nima ishlamadi?',
+                'What went wrong?',
+                'Что не работает?',
+                'help.what-went-wrong.label',
+              )}
               <textarea
                 ref={area}
                 className="input"
@@ -178,12 +208,12 @@ function ReportDialog({
             )}
             <div className="ask-actions">
               <Button type="button" variant="ghost" onClick={onClose}>
-                {L('Bekor qilish', 'Cancel', 'Отмена')}
+                {L('Bekor qilish', 'Cancel', 'Отмена', 'help.cancel.button')}
               </Button>
               <Button type="submit" disabled={busy || text.trim().length < 3}>
                 {busy
-                  ? L('Yuborilmoqda…', 'Sending…', 'Отправка…')
-                  : L('Yuborish', 'Send', 'Отправить')}
+                  ? L('Yuborilmoqda…', 'Sending…', 'Отправка…', 'help.sending-2.button')
+                  : L('Yuborish', 'Send', 'Отправить', 'help.send-2.button')}
               </Button>
             </div>
           </>

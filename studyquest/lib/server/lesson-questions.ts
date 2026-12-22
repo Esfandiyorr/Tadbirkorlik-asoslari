@@ -6,6 +6,7 @@ import { ApiError, check } from './auth';
 import { repository } from './repository';
 import { siteGet, siteTransaction, siteUpdate } from './site-content';
 import { sendPush } from './push';
+import { notifyTexts } from './cms/notify';
 import { ModuleDisabled } from './unistay/mode';
 import { learnConfig, partOpenFor, learnKilled } from './learn-config';
 import { legacyAccess } from './legacy-access';
@@ -328,13 +329,15 @@ const notifyStaff = (s: Stored, r: string) =>
     `${s.lessonTitle}: ${msgsOf(s).slice(-1)[0]?.x.slice(0, 120) || ''}`,
     '/#savollar/' + r,
   );
-const notifyStudent = (s: Stored, r: string) =>
-  notify(
+const notifyStudent = async (s: Stored, r: string) => {
+  const T = await notifyTexts();
+  return notify(
     (x) => x.uid === s.uid,
-    'Savolingizga javob berildi',
-    `${s.lessonTitle} — javobni o‘qing`,
+    T('question-answered.title'),
+    T('question-answered.text', { topic: s.lessonTitle }),
     '/#savollar/' + r,
   );
+};
 
 /* ---------- 👀 ochiqlik ---------- */
 async function openFor(a: Actor) {

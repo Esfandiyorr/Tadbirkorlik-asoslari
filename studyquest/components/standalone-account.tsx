@@ -5,6 +5,7 @@ import { KeyRound, Laptop, Mail, ShieldCheck, Trash2 } from 'lucide-react';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
 import { Button } from './ui/button';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 🛡 Mustaqil (UZCLOUD) rejim: profildagi «Xavfsizlik» bo'limi. Hammasi foydalanuvchining O'Z hisobi uchun —
    server har so'rovda seans egasini tekshiradi (app/api/account, app/api/auth/*). Maxfiylik va xavfsizlik
@@ -49,7 +50,8 @@ type Account = {
 function useL() {
   const { lang } = useApp();
   return useCallback(
-    (uz: string, en: string, ru: string) => tr(lang, uz, en, ru),
+    (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+      tr(lang, uz, en, ru, key, vars),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lang],
   );
@@ -110,6 +112,7 @@ function PasswordCard() {
               'Yangi parollar mos kelmadi.',
               'The new passwords do not match.',
               'Пароли не совпадают.',
+              'cabinet.new-passwords-do-not.error',
             ),
           );
         setBusy(true);
@@ -123,6 +126,7 @@ function PasswordCard() {
               'Parol o‘zgartirildi. Boshqa qurilmalardan chiqildi.',
               'Password changed. Other devices were signed out.',
               'Пароль изменён. Другие устройства отключены.',
+              'cabinet.password-changed-other-devices.message',
             ),
           );
         } catch (err) {
@@ -133,10 +137,11 @@ function PasswordCard() {
       }}
     >
       <h2>
-        <KeyRound size={18} aria-hidden="true" /> {L('Parol', 'Password', 'Пароль')}
+        <KeyRound size={18} aria-hidden="true" />{' '}
+        {L('Parol', 'Password', 'Пароль', 'cabinet.password.title')}
       </h2>
       <label>
-        {L('Joriy parol', 'Current password', 'Текущий пароль')}
+        {L('Joriy parol', 'Current password', 'Текущий пароль', 'cabinet.current-password.label')}
         <input
           className="input"
           type="password"
@@ -150,6 +155,7 @@ function PasswordCard() {
           'Yangi parol (kamida 10 belgi)',
           'New password (10+ characters)',
           'Новый пароль (от 10 символов)',
+          'cabinet.new-password-10-characters.label',
         )}
         <input
           className="input"
@@ -160,7 +166,12 @@ function PasswordCard() {
         />
       </label>
       <label>
-        {L('Yangi parolni takrorlang', 'Repeat new password', 'Повторите новый пароль')}
+        {L(
+          'Yangi parolni takrorlang',
+          'Repeat new password',
+          'Повторите новый пароль',
+          'cabinet.repeat-new-password.label',
+        )}
         <input
           className="input"
           type="password"
@@ -175,7 +186,12 @@ function PasswordCard() {
         </p>
       )}
       <Button disabled={busy || !current || !next}>
-        {L('Parolni almashtirish', 'Change password', 'Сменить пароль')}
+        {L(
+          'Parolni almashtirish',
+          'Change password',
+          'Сменить пароль',
+          'cabinet.change-password.button',
+        )}
       </Button>
     </form>
   );
@@ -219,7 +235,12 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
     <section className="panel profile-card" data-card="mfa">
       <h2>
         <ShieldCheck size={18} aria-hidden="true" />{' '}
-        {L('Ikki bosqichli kirish', 'Two-step sign-in', 'Двухэтапный вход')}
+        {L(
+          'Ikki bosqichli kirish',
+          'Two-step sign-in',
+          'Двухэтапный вход',
+          'cabinet.two-step-sign-in.title',
+        )}
       </h2>
       {codes ? (
         <>
@@ -228,6 +249,7 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
               'Yoqildi. Zaxira kodlarni hozir yozib oling yoki chop eting — ular faqat bir marta ko‘rsatiladi. Telefon yo‘qolsa, har bir kod bir marta kirishga yaraydi.',
               'Enabled. Write down or print these backup codes now — they are shown only once. If you lose your phone, each code works for one sign-in.',
               'Включено. Запишите резервные коды сейчас — они показываются один раз. Если потеряете телефон, каждый код подходит для одного входа.',
+              'cabinet.enabled-write-down-print.text',
             )}
           </p>
           <ul className="mfa-codes" data-codes>
@@ -244,16 +266,18 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
               void reload();
             }}
           >
-            {L('Yozib oldim', 'I saved them', 'Я сохранил(а)')}
+            {L('Yozib oldim', 'I saved them', 'Я сохранил(а)', 'cabinet.i-saved-them.button')}
           </Button>
         </>
       ) : acc.mfa.enabled ? (
         <>
           <p className="muted" data-mfa="on">
             {L(
-              `✅ Yoqilgan. Zaxira kodlar qoldi: ${acc.mfa.recoveryLeft}.`,
-              `✅ Enabled. Backup codes left: ${acc.mfa.recoveryLeft}.`,
-              `✅ Включено. Осталось резервных кодов: ${acc.mfa.recoveryLeft}.`,
+              '✅ Yoqilgan. Zaxira kodlar qoldi: {recoveryLeft}.',
+              '✅ Enabled. Backup codes left: {recoveryLeft}.',
+              '✅ Включено. Осталось резервных кодов: {recoveryLeft}.',
+              'cabinet.enabled-backup-codes-left.text',
+              { recoveryLeft: acc.mfa.recoveryLeft },
             )}
           </p>
           {acc.mfaRequired ? (
@@ -262,6 +286,7 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
                 'Xodim hisoblarida majburiy — o‘chirib bo‘lmaydi. Telefon almashsa, administrator qayta sozlashga ruxsat beradi.',
                 'Required for staff accounts and cannot be turned off. If you change phones, the administrator can reset it.',
                 'Обязательно для сотрудников и не отключается. При смене телефона администратор может сбросить.',
+                'cabinet.required-for-staff-accounts.text',
               )}
             </p>
           ) : off ? (
@@ -272,7 +297,7 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
                   await api('/api/auth/mfa', 'DELETE', { code: code.trim() });
                   setCode('');
                   setOff(false);
-                  toast(L('O‘chirildi', 'Turned off', 'Отключено'));
+                  toast(L('O‘chirildi', 'Turned off', 'Отключено', 'cabinet.turned-off.message'));
                   await reload();
                 });
               }}
@@ -282,6 +307,7 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
                   'Ilovadagi kod yoki zaxira kod',
                   'App code or backup code',
                   'Код из приложения или резервный',
+                  'cabinet.app-code-backup-code.label',
                 )}
                 <input
                   className="input"
@@ -292,12 +318,12 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
                 />
               </label>
               <Button variant="outline" disabled={busy}>
-                {L('O‘chirish', 'Turn off', 'Отключить')}
+                {L('O‘chirish', 'Turn off', 'Отключить', 'cabinet.turn-off.button')}
               </Button>
             </form>
           ) : (
             <Button variant="outline" onClick={() => setOff(true)}>
-              {L('O‘chirish', 'Turn off', 'Отключить')}
+              {L('O‘chirish', 'Turn off', 'Отключить', 'cabinet.turn-off-2.button')}
             </Button>
           )}
         </>
@@ -320,15 +346,21 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
               '1) Telefoningizdagi autentifikator ilovada (Google Authenticator, Microsoft Authenticator, Aegis va h.k.) QR kodni skanerlang yoki kalitni qo‘lda kiriting. 2) Ilova ko‘rsatgan 6 xonali kodni yozing.',
               '1) Scan the QR code in an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, etc.) or enter the key manually. 2) Type the 6-digit code it shows.',
               '1) Отсканируйте QR-код в приложении-аутентификаторе (Google Authenticator, Microsoft Authenticator, Aegis и т. п.) или введите ключ вручную. 2) Введите 6-значный код.',
+              'cabinet.1-scan-qr-code.text',
             )}
           </p>
           <Qr text={setup.uri} />
           <p className="mfa-secret">
-            {L('Kalit', 'Key', 'Ключ')}:{' '}
+            {L('Kalit', 'Key', 'Ключ', 'cabinet.key.text')}:{' '}
             <code data-secret>{setup.secret.replace(/(.{4})/g, '$1 ').trim()}</code>
           </p>
           <label>
-            {L('Ilovadagi kod', 'Code from the app', 'Код из приложения')}
+            {L(
+              'Ilovadagi kod',
+              'Code from the app',
+              'Код из приложения',
+              'cabinet.code-from-app.label',
+            )}
             <input
               className="input"
               autoComplete="one-time-code"
@@ -338,7 +370,7 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
             />
           </label>
           <Button disabled={busy || code.trim().length < 6}>
-            {L('Yoqish', 'Turn on', 'Включить')}
+            {L('Yoqish', 'Turn on', 'Включить', 'cabinet.turn-on.button')}
           </Button>
         </form>
       ) : (
@@ -349,11 +381,13 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
                   '⚠️ Xodim hisobi: talabalar ma’lumotlarini ko‘rish uchun ikki bosqichli kirish majburiy. Hozir yoqing.',
                   '⚠️ Staff account: two-step sign-in is required to see student data. Turn it on now.',
                   '⚠️ Аккаунт сотрудника: для доступа к данным студентов нужен двухэтапный вход. Включите его.',
+                  'cabinet.staff-account-two-step.text',
                 )
               : L(
                   'Parolga qo‘shimcha ravishda telefondagi ilova kodi so‘raladi. Ixtiyoriy va bepul.',
                   'Besides your password, a code from a phone app is asked. Optional and free.',
                   'Кроме пароля запрашивается код из приложения на телефоне. По желанию и бесплатно.',
+                  'cabinet.besides-password-code-from.text',
                 )}
           </p>
           <Button
@@ -364,7 +398,7 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
               )
             }
           >
-            {L('Sozlash', 'Set up', 'Настроить')}
+            {L('Sozlash', 'Set up', 'Настроить', 'cabinet.set-up.button')}
           </Button>
         </>
       )}
@@ -403,7 +437,7 @@ function SessionsCard() {
     try {
       await api('/api/auth/sessions', 'DELETE', body);
       if (current) return void logout();
-      toast(L('Chiqildi', 'Signed out', 'Выход выполнен'));
+      toast(L('Chiqildi', 'Signed out', 'Выход выполнен', 'cabinet.signed-out.message'));
       await load();
     } catch (e) {
       toast((e as Error).message);
@@ -413,7 +447,8 @@ function SessionsCard() {
   return (
     <section className="panel profile-card" data-card="sessions">
       <h2>
-        <Laptop size={18} aria-hidden="true" /> {L('Qurilmalar', 'Devices', 'Устройства')}
+        <Laptop size={18} aria-hidden="true" />{' '}
+        {L('Qurilmalar', 'Devices', 'Устройства', 'cabinet.devices.title')}
       </h2>
       <ul className="session-list">
         {list.map((s) => (
@@ -422,15 +457,16 @@ function SessionsCard() {
               <b>{s.device}</b>
               {s.current && (
                 <span className="session-now">
-                  {L('shu qurilma', 'this device', 'это устройство')}
+                  {L('shu qurilma', 'this device', 'это устройство', 'cabinet.this-device.text')}
                 </span>
               )}
               <small>
-                {L('Oxirgi faollik', 'Last active', 'Активность')}: {when(s.lastSeenAt, lang)}
+                {L('Oxirgi faollik', 'Last active', 'Активность', 'cabinet.last-active.text')}:{' '}
+                {when(s.lastSeenAt, lang)}
               </small>
             </div>
             <Button size="sm" variant="outline" onClick={() => void end({ id: s.id }, s.current)}>
-              {L('Chiqish', 'Sign out', 'Выйти')}
+              {L('Chiqish', 'Sign out', 'Выйти', 'cabinet.sign-out.button')}
             </Button>
           </li>
         ))}
@@ -441,6 +477,7 @@ function SessionsCard() {
             'Boshqa qurilmalardan chiqish',
             'Sign out other devices',
             'Выйти на других устройствах',
+            'cabinet.sign-out-other-devices.button',
           )}
         </Button>
       )}
@@ -467,7 +504,8 @@ function EmailCard({ acc, set }: { acc: Account; set: (a: Account) => void }) {
   return (
     <section className="panel profile-card" data-card="email">
       <h2>
-        <Mail size={18} aria-hidden="true" /> {L('E-pochta', 'Email', 'E-mail')}
+        <Mail size={18} aria-hidden="true" />{' '}
+        {L('E-pochta', 'Email', 'E-mail', 'cabinet.email.title')}
       </h2>
       <p className="muted">
         {acc.email
@@ -476,6 +514,7 @@ function EmailCard({ acc, set }: { acc: Account; set: (a: Account) => void }) {
               'Parolni unutsangiz, tiklash havolasi shu manzilga keladi. Ixtiyoriy.',
               'If you forget your password, a reset link comes here. Optional.',
               'Если забудете пароль, ссылка для сброса придёт сюда. По желанию.',
+              'cabinet.if-forget-password-reset.text',
             )}
       </p>
       {!acc.mailEnabled ? (
@@ -484,14 +523,17 @@ function EmailCard({ acc, set }: { acc: Account; set: (a: Account) => void }) {
             'Pochta yuborish hozircha ulanmagan. Parolni unutsangiz, o‘qituvchi yoki administrator bir martalik havola beradi.',
             'Email sending is not connected yet. If you forget your password, your teacher or the administrator gives you a one-time link.',
             'Отправка почты пока не подключена. Если забудете пароль, преподаватель или администратор выдаст одноразовую ссылку.',
+            'cabinet.email-sending-not-connected.text',
           )}
         </p>
       ) : sent ? (
         <p className="muted" role="status">
           {L(
-            `${sent} manziliga tasdiqlash havolasi yuborildi (24 soat ishlaydi).`,
-            `A confirmation link was sent to ${sent} (valid 24 hours).`,
-            `Ссылка для подтверждения отправлена на ${sent} (действует 24 часа).`,
+            '{sent} manziliga tasdiqlash havolasi yuborildi (24 soat ishlaydi).',
+            'A confirmation link was sent to {sent} (valid 24 hours).',
+            'Ссылка для подтверждения отправлена на {sent} (действует 24 часа).',
+            'cabinet.confirmation-link-was-sent.text',
+            { sent },
           )}
         </p>
       ) : (
@@ -506,8 +548,13 @@ function EmailCard({ acc, set }: { acc: Account; set: (a: Account) => void }) {
         >
           <label>
             {acc.email
-              ? L('Yangi manzil', 'New address', 'Новый адрес')
-              : L('E-pochta manzili', 'Email address', 'Адрес e-mail')}
+              ? L('Yangi manzil', 'New address', 'Новый адрес', 'cabinet.new-address.label')
+              : L(
+                  'E-pochta manzili',
+                  'Email address',
+                  'Адрес e-mail',
+                  'cabinet.email-address.label',
+                )}
             <input
               className="input"
               type="email"
@@ -517,7 +564,12 @@ function EmailCard({ acc, set }: { acc: Account; set: (a: Account) => void }) {
             />
           </label>
           <Button disabled={!email.includes('@')}>
-            {L('Tasdiqlash havolasini yuborish', 'Send confirmation link', 'Отправить ссылку')}
+            {L(
+              'Tasdiqlash havolasini yuborish',
+              'Send confirmation link',
+              'Отправить ссылку',
+              'cabinet.send-confirmation-link.button',
+            )}
           </Button>
         </form>
       )}
@@ -526,10 +578,22 @@ function EmailCard({ acc, set }: { acc: Account; set: (a: Account) => void }) {
           variant="outline"
           onClick={async () => {
             if (await post({ action: 'removeEmail' }))
-              toast(L('E-pochta olib tashlandi', 'Email removed', 'E-mail удалён'));
+              toast(
+                L(
+                  'E-pochta olib tashlandi',
+                  'Email removed',
+                  'E-mail удалён',
+                  'cabinet.email-removed.message',
+                ),
+              );
           }}
         >
-          {L('E-pochtani olib tashlash', 'Remove email', 'Удалить e-mail')}
+          {L(
+            'E-pochtani olib tashlash',
+            'Remove email',
+            'Удалить e-mail',
+            'cabinet.remove-email.button',
+          )}
         </Button>
       )}
       {error && (
@@ -564,19 +628,31 @@ function DeletionCard({ acc, set }: { acc: Account; set: (a: Account) => void })
     <section className="panel profile-card" data-card="deletion">
       <h2>
         <Trash2 size={18} aria-hidden="true" />{' '}
-        {L('Hisobni o‘chirish', 'Delete account', 'Удаление аккаунта')}
+        {L(
+          'Hisobni o‘chirish',
+          'Delete account',
+          'Удаление аккаунта',
+          'cabinet.delete-account.title',
+        )}
       </h2>
       {acc.deletionRequestedAt ? (
         <>
           <p className="muted" data-deletion="open">
             {L(
-              `So‘rov yuborilgan (${when(acc.deletionRequestedAt, lang)}). Administrator tasdiqlaguncha hisob ishlaydi.`,
-              `Request sent (${when(acc.deletionRequestedAt, lang)}). The account works until the administrator confirms.`,
-              `Запрос отправлен (${when(acc.deletionRequestedAt, lang)}). Аккаунт работает до подтверждения администратором.`,
+              'So‘rov yuborilgan ({when}). Administrator tasdiqlaguncha hisob ishlaydi.',
+              'Request sent ({when}). The account works until the administrator confirms.',
+              'Запрос отправлен ({when}). Аккаунт работает до подтверждения администратором.',
+              'cabinet.request-sent-account-works.text',
+              { when: when(acc.deletionRequestedAt, lang) },
             )}
           </p>
           <Button variant="outline" disabled={busy} onClick={() => void act('cancelDeletion')}>
-            {L('So‘rovni bekor qilish', 'Cancel request', 'Отменить запрос')}
+            {L(
+              'So‘rovni bekor qilish',
+              'Cancel request',
+              'Отменить запрос',
+              'cabinet.cancel-request.button',
+            )}
           </Button>
         </>
       ) : (
@@ -586,6 +662,7 @@ function DeletionCard({ acc, set }: { acc: Account; set: (a: Account) => void })
               'Tasdiqlangach ism, login, e-pochta, parol, fayllar va seanslar o‘chiriladi. Baholar guruh statistikasi uchun ismsiz qoladi.',
               'Once confirmed, your name, login, email, password, files and sessions are deleted. Grades stay without your name for group statistics.',
               'После подтверждения удаляются имя, логин, e-mail, пароль, файлы и сеансы. Оценки остаются без имени для статистики группы.',
+              'cabinet.once-confirmed-name-login.text',
             )}
           </p>
           <label className="checkbox-label">
@@ -594,6 +671,7 @@ function DeletionCard({ acc, set }: { acc: Account; set: (a: Account) => void })
               'Tushundim, o‘chirishni so‘rayman',
               'I understand and want deletion',
               'Понимаю, прошу удалить',
+              'cabinet.i-understand-want-deletion.label',
             )}
           </label>
           <Button
@@ -601,7 +679,12 @@ function DeletionCard({ acc, set }: { acc: Account; set: (a: Account) => void })
             disabled={!sure || busy}
             onClick={() => void act('requestDeletion')}
           >
-            {L('O‘chirishni so‘rash', 'Request deletion', 'Запросить удаление')}
+            {L(
+              'O‘chirishni so‘rash',
+              'Request deletion',
+              'Запросить удаление',
+              'cabinet.request-deletion.button',
+            )}
           </Button>
         </>
       )}

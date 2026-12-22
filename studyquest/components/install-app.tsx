@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Download, Smartphone, Check } from 'lucide-react';
 import { Button } from './ui/button';
 import { useApp } from './provider';
+import { tr } from '@/lib/points';
 type InstallPrompt = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: string }>;
@@ -35,16 +36,20 @@ export function InstallApp({
     if (!prompt) {
       toast(
         ios
-          ? lang === 'uz'
-            ? 'Safari → Ulashish → Bosh ekranga qo‘shish'
-            : lang === 'ru'
-              ? 'Safari → Поделиться → На экран «Домой»'
-              : 'Safari → Share → Add to Home Screen'
-          : lang === 'uz'
-            ? 'Brauzer menyusi → Ilovani o‘rnatish'
-            : lang === 'ru'
-              ? 'Меню браузера → Установить приложение'
-              : 'Browser menu → Install app',
+          ? tr(
+              lang,
+              'Safari → Ulashish → Bosh ekranga qo‘shish',
+              'Safari → Share → Add to Home Screen',
+              'Safari → Поделиться → На экран «Домой»',
+              'app.safari-share-add-home.message',
+            )
+          : tr(
+              lang,
+              'Brauzer menyusi → Ilovani o‘rnatish',
+              'Browser menu → Install app',
+              'Меню браузера → Установить приложение',
+              'app.browser-menu-install-app.message',
+            ),
       );
       return;
     }
@@ -67,75 +72,93 @@ export function InstallApp({
       />
       <span className="eyebrow">TERDU</span>
       <h1>
-        {lang === 'uz' ? 'Unistay ilovasi' : lang === 'en' ? 'Unistay app' : 'Приложение Unistay'}
+        {tr(lang, 'Unistay ilovasi', 'Unistay app', 'Приложение Unistay', 'app.unistay-app.title')}
       </h1>
       <p>
-        {lang === 'uz'
-          ? 'Darslar, akademik ballar va o‘yin maydoni — telefoningiz bosh ekranida.'
-          : lang === 'ru'
-            ? 'Уроки, учебные баллы и игровая арена — на главном экране телефона.'
-            : 'Lessons, academic scores and the game arena on your home screen.'}
+        {tr(
+          lang,
+          'Darslar, akademik ballar va o‘yin maydoni — telefoningiz bosh ekranida.',
+          'Lessons, academic scores and the game arena on your home screen.',
+          'Уроки, учебные баллы и игровая арена — на главном экране телефона.',
+          'app.lessons-academic-scores-game.text',
+        )}
       </p>
       <Button onClick={install} disabled={installed}>
         {installed ? <Check size={18} /> : <Download size={18} />}{' '}
         {installed
-          ? lang === 'uz'
-            ? 'Ilova o‘rnatilgan'
-            : lang === 'ru'
-              ? 'Приложение установлено'
-              : 'App installed'
-          : lang === 'uz'
-            ? 'Ilovani o‘rnatish'
-            : lang === 'ru'
-              ? 'Установить приложение'
-              : 'Install app'}
+          ? tr(
+              lang,
+              'Ilova o‘rnatilgan',
+              'App installed',
+              'Приложение установлено',
+              'app.app-installed.button',
+            )
+          : tr(
+              lang,
+              'Ilovani o‘rnatish',
+              'Install app',
+              'Установить приложение',
+              'app.install-app.button',
+            )}
       </Button>
       <div className="install-instructions">
         <Smartphone size={26} />
         <h2>
           {ios
             ? 'iPhone / iPad'
-            : lang === 'uz'
-              ? 'Android / kompyuter'
-              : lang === 'ru'
-                ? 'Android / компьютер'
-                : 'Android / computer'}
+            : tr(
+                lang,
+                'Android / kompyuter',
+                'Android / computer',
+                'Android / компьютер',
+                'app.android-computer.title',
+              )}
         </h2>
         <p>
           {ios
-            ? lang === 'uz'
-              ? 'Safari brauzerida Ulashish tugmasi → Bosh ekranga qo‘shish → Qo‘shish.'
-              : lang === 'ru'
-                ? 'В Safari: Поделиться → На экран «Домой» → Добавить.'
-                : 'In Safari: Share → Add to Home Screen → Add.'
-            : lang === 'uz'
-              ? 'Chrome yoki Edge menyusidan “Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish” ni tanlang.'
-              : lang === 'ru'
-                ? 'В меню Chrome или Edge выберите «Установить приложение» или «Добавить на главный экран».'
-                : 'In the Chrome or Edge menu choose “Install app” or “Add to Home screen”.'}
+            ? tr(
+                lang,
+                'Safari brauzerida Ulashish tugmasi → Bosh ekranga qo‘shish → Qo‘shish.',
+                'In Safari: Share → Add to Home Screen → Add.',
+                'В Safari: Поделиться → На экран «Домой» → Добавить.',
+                'app.in-safari-share-add.text',
+              )
+            : tr(
+                lang,
+                'Chrome yoki Edge menyusidan “Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish” ni tanlang.',
+                'In the Chrome or Edge menu choose “Install app” or “Add to Home screen”.',
+                'В меню Chrome или Edge выберите «Установить приложение» или «Добавить на главный экран».',
+                'app.in-chrome-edge-menu.text',
+              )}
         </p>
         <p className="muted">
-          {lang === 'uz'
-            ? 'Mavjud hisobingiz va ballaringiz saqlanadi. Darslar, reyting va musobaqalar uchun internet kerak.'
-            : lang === 'ru'
-              ? 'Ваш аккаунт и баллы сохраняются. Для уроков, рейтинга и соревнований нужен интернет.'
-              : 'Your existing account and points are preserved. Lessons, rankings and competitions require an internet connection.'}
+          {tr(
+            lang,
+            'Mavjud hisobingiz va ballaringiz saqlanadi. Darslar, reyting va musobaqalar uchun internet kerak.',
+            'Your existing account and points are preserved. Lessons, rankings and competitions require an internet connection.',
+            'Ваш аккаунт и баллы сохраняются. Для уроков, рейтинга и соревнований нужен интернет.',
+            'app.existing-account-points-preserved.text',
+          )}
         </p>
         <p className="muted">
           <a href={'/privacy?lang=' + lang} target="_blank" rel="noopener">
-            {lang === 'uz'
-              ? 'Maxfiylik siyosati'
-              : lang === 'ru'
-                ? 'Политика конфиденциальности'
-                : 'Privacy Policy'}
+            {tr(
+              lang,
+              'Maxfiylik siyosati',
+              'Privacy Policy',
+              'Политика конфиденциальности',
+              'app.privacy-policy.label',
+            )}
           </a>
           {' · '}
           <a href={'/delete-account?lang=' + lang} target="_blank" rel="noopener">
-            {lang === 'uz'
-              ? 'Hisobni o‘chirish'
-              : lang === 'ru'
-                ? 'Удаление аккаунта'
-                : 'Delete account'}
+            {tr(
+              lang,
+              'Hisobni o‘chirish',
+              'Delete account',
+              'Удаление аккаунта',
+              'app.delete-account.label',
+            )}
           </a>
         </p>
       </div>

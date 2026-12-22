@@ -1,4 +1,5 @@
 import type { Lang } from './types';
+import { cmsText } from './cms/runtime';
 const words = {
   home: ['Bosh sahifa', 'Home', 'Главная'],
   courses: ['Kurslar', 'Courses', 'Курсы'],
@@ -58,7 +59,9 @@ const words = {
   ],
 } as const;
 export type Key = keyof typeof words;
-export const t = (lang: Lang, key: Key) => words[key][lang === 'en' ? 1 : lang === 'ru' ? 2 : 0];
+/** Umumiy so'z. cms — shu joyning o'z kaliti: bir xil so'z ishlatilgan boshqa joylar o'zgarmaydi. */
+export const t = (lang: Lang, key: Key, cms?: string) =>
+  cmsText(lang, words[key][0], words[key][1], words[key][2], cms);
 export function dateLabel(lang: Lang, time = Date.now()) {
   const d = new Date(time + 18000000),
     months =
@@ -118,41 +121,45 @@ export function weekdayLabel(lang: Lang, time: number) {
         : ['S', 'M', 'T', 'W', 'T', 'F', 'S']
   )[n];
 }
-export function levelLabel(lang: Lang, name: string) {
-  const labels: Record<string, string[]> = {
-    Beginner: ['Boshlovchi', 'Beginner', 'Начинающий'],
-    Explorer: ['Izlanuvchi', 'Explorer', 'Исследователь'],
-    Scholar: ['Bilimdon', 'Scholar', 'Знаток'],
-    Expert: ['Mutaxassis', 'Expert', 'Эксперт'],
-    Master: ['Usta', 'Master', 'Мастер'],
-  };
-  return labels[name]?.[lang === 'en' ? 1 : lang === 'ru' ? 2 : 0] || name;
-}
+/** Daraja, rol va yutuq nomlari — kalitlari lib/cms/extra-texts.ts da ro'yxatga olingan. */
+export const LEVEL_NAMES: Record<string, readonly [string, string, string]> = {
+  Beginner: ['Boshlovchi', 'Beginner', 'Начинающий'],
+  Explorer: ['Izlanuvchi', 'Explorer', 'Исследователь'],
+  Scholar: ['Bilimdon', 'Scholar', 'Знаток'],
+  Expert: ['Mutaxassis', 'Expert', 'Эксперт'],
+  Master: ['Usta', 'Master', 'Мастер'],
+};
+export const ROLE_NAMES: Record<string, readonly [string, string, string]> = {
+  independent: ['Mustaqil o‘quvchi', 'Independent learner', 'Самостоятельный ученик'],
+  student: ['Talaba', 'Student', 'Студент'],
+  teacher: ['O‘qituvchi', 'Teacher', 'Преподаватель'],
+  admin: ['Administrator', 'Administrator', 'Администратор'],
+};
+/** Platforma yutuqlari (bazadagi inglizcha nomlar) — tanlangan tilda. */
+export const BADGE_NAMES: Record<string, readonly [string, string, string]> = {
+  first: ['Birinchi dars', 'First lesson', 'Первый урок'],
+  quiz: ['Test chempioni', 'Quiz champion', 'Чемпион тестов'],
+  perfect: ['Mukammal natija', 'Perfect score', 'Идеальный результат'],
+  streak: ['7 kunlik seriya', 'Seven-day streak', 'Серия из 7 дней'],
+  explorer: ['Bilim izlovchi', 'Knowledge explorer', 'Исследователь знаний'],
+  course: ['Kurs ustasi', 'Course master', 'Мастер курса'],
+  top: ['Guruh yetakchisi', 'Top student', 'Лидер группы'],
+  teacher: ['Ustoz e’tirofi', 'Teacher approved', 'Признание преподавателя'],
+};
+const named = (
+  lang: Lang,
+  d: readonly [string, string, string] | undefined,
+  key: string,
+  fallback: string,
+) => (d ? cmsText(lang, d[0], d[1], d[2], key) : fallback);
 
+export const levelLabel = (lang: Lang, name: string) =>
+  named(lang, LEVEL_NAMES[name], 'points.level-' + name.toLowerCase() + '.label', name);
 /** Rol nomi: student → Talaba, teacher → O‘qituvchi, admin → Administrator. */
 export function roleLabel(lang: Lang, role?: string, learnerType?: string) {
   if (!role) return '';
-  const i = lang === 'en' ? 1 : lang === 'ru' ? 2 : 0;
-  if (role === 'student' && learnerType === 'independent')
-    return ['Mustaqil o‘quvchi', 'Independent learner', 'Самостоятельный ученик'][i];
-  const names: Record<string, string[]> = {
-    student: ['Talaba', 'Student', 'Студент'],
-    teacher: ['O‘qituvchi', 'Teacher', 'Преподаватель'],
-    admin: ['Administrator', 'Administrator', 'Администратор'],
-  };
-  return names[role]?.[i] || role;
+  const id = role === 'student' && learnerType === 'independent' ? 'independent' : role;
+  return named(lang, ROLE_NAMES[id], 'common.role-' + id + '.label', role);
 }
-/** Platforma yutuqlari (bazadagi inglizcha nomlar) — tanlangan tilda. */
-export function badgeLabel(lang: Lang, id: string, fallback: string) {
-  const names: Record<string, string[]> = {
-    first: ['Birinchi dars', 'First lesson', 'Первый урок'],
-    quiz: ['Test chempioni', 'Quiz champion', 'Чемпион тестов'],
-    perfect: ['Mukammal natija', 'Perfect score', 'Идеальный результат'],
-    streak: ['7 kunlik seriya', 'Seven-day streak', 'Серия из 7 дней'],
-    explorer: ['Bilim izlovchi', 'Knowledge explorer', 'Исследователь знаний'],
-    course: ['Kurs ustasi', 'Course master', 'Мастер курса'],
-    top: ['Guruh yetakchisi', 'Top student', 'Лидер группы'],
-    teacher: ['Ustoz e’tirofi', 'Teacher approved', 'Признание преподавателя'],
-  };
-  return names[id]?.[lang === 'en' ? 1 : lang === 'ru' ? 2 : 0] || fallback;
-}
+export const badgeLabel = (lang: Lang, id: string, fallback: string) =>
+  named(lang, BADGE_NAMES[id], 'points.badge-' + id + '.label', fallback);

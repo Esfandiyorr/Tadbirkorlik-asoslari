@@ -11,6 +11,7 @@ import {
 } from './avatars';
 import { num, tr } from '@/lib/points';
 import { lookOf } from '@/lib/premium-look';
+import type { Vars } from '@/lib/cms/runtime';
 
 type Entry = BoardEntry;
 type Period = 'day' | 'week' | 'all';
@@ -64,7 +65,8 @@ function AvatarSlot({ id, label, onOpen }: { id?: string; label: string; onOpen?
 
 export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
   const { data, lang } = useApp(),
-    L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+    L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+      tr(lang, uz, en, ru, key, vars);
   const board = useAcademicBoard(),
     { rows, loading, error } = board;
   const [period, setPeriod] = useState<Period>('all'),
@@ -90,58 +92,81 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
   const mine = myIndex >= 0 ? visible[myIndex] : null;
   const ahead = myIndex > 0 ? visible[myIndex - 1] : null;
   const amStudent = data?.user?.role === 'student' && rows.some((r) => r.id === myId);
-  const unit = L('ball', 'pts', 'б.');
+  const unit = L('ball', 'pts', 'б.', 'points.pts.text');
   const tabs: [Period, typeof Trophy, string][] = [
-    ['day', CalendarDays, L('Kunlik', 'Today', 'За день')],
-    ['week', CalendarRange, L('Haftalik', 'This week', 'За неделю')],
-    ['all', Trophy, L('Umumiy', 'Overall', 'Общий')],
+    ['day', CalendarDays, L('Kunlik', 'Today', 'За день', 'points.today.text')],
+    ['week', CalendarRange, L('Haftalik', 'This week', 'За неделю', 'points.this-week.text')],
+    ['all', Trophy, L('Umumiy', 'Overall', 'Общий', 'points.overall.text')],
   ];
   return (
     <div className={'rk-page' + (embedded ? ' is-embedded' : '')}>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">{L('BIRGA O‘SAMIZ', 'GROW TOGETHER', 'РАСТЁМ ВМЕСТЕ')}</span>
+          <span className="eyebrow">
+            {L('BIRGA O‘SAMIZ', 'GROW TOGETHER', 'РАСТЁМ ВМЕСТЕ', 'points.grow-together.text')}
+          </span>
           {embedded ? (
-            <h2 className="rk-title">{L('Reyting', 'Leaderboard', 'Рейтинг')}</h2>
+            <h2 className="rk-title">
+              {L('Reyting', 'Leaderboard', 'Рейтинг', 'points.leaderboard.title')}
+            </h2>
           ) : (
-            <h1>{L('Reyting', 'Leaderboard', 'Рейтинг')}</h1>
+            <h1>{L('Reyting', 'Leaderboard', 'Рейтинг', 'points.leaderboard-2.title')}</h1>
           )}
           <p>
             {L(
               'Ball faqat taqdimotlardan (har mavzu 100 ball) va o‘qituvchi beradigan qo‘shimcha topshiriqlardan to‘planadi.',
               'Points come only from presentations (100 per topic) and extra tasks from the teacher.',
               'Баллы — только за презентации (100 за тему) и дополнительные задания преподавателя.',
+              'points.points-come-only-from.text',
             )}
           </p>
         </div>
       </div>
 
       {amStudent && !loading && !error && (
-        <section className="rk-mine" aria-label={L('Mening natijam', 'My result', 'Мой результат')}>
+        <section
+          className="rk-mine"
+          aria-label={L('Mening natijam', 'My result', 'Мой результат', 'points.my-result.aria')}
+        >
           <button
             type="button"
             className={'rk-mine-avatar' + (board.avatars.me?.avatar ? ' has' : '')}
             onClick={() => setPicking(true)}
-            aria-label={L('Avatarlar kutubxonasi', 'Avatar library', 'Библиотека аватаров')}
+            aria-label={L(
+              'Avatarlar kutubxonasi',
+              'Avatar library',
+              'Библиотека аватаров',
+              'points.avatar-library.aria',
+            )}
           >
             <AvatarFigure id={board.avatars.me?.avatar} />
           </button>
           <div className="rk-mine-place">
-            <small>{L('O‘rningiz', 'Your place', 'Ваше место')}</small>
+            <small>{L('O‘rningiz', 'Your place', 'Ваше место', 'points.place.text')}</small>
             <b>{mine ? myIndex + 1 : '—'}</b>
             {mine && (
               <span>
-                / {visible.length} {L('talaba', 'students', 'студ.')}
+                / {visible.length} {L('talaba', 'students', 'студ.', 'points.students.text')}
               </span>
             )}
           </div>
           <div className="rk-mine-score">
             <small>
               {period === 'day'
-                ? L('Bugungi ballingiz', 'Today’s points', 'Баллы за сегодня')
+                ? L(
+                    'Bugungi ballingiz',
+                    'Today’s points',
+                    'Баллы за сегодня',
+                    'points.todays-points.text',
+                  )
                 : period === 'week'
-                  ? L('Bu haftadagi ballingiz', 'Points this week', 'Баллы за неделю')
-                  : L('Umumiy ballingiz', 'Your points', 'Ваши баллы')}
+                  ? L(
+                      'Bu haftadagi ballingiz',
+                      'Points this week',
+                      'Баллы за неделю',
+                      'points.points-this-week.text',
+                    )
+                  : L('Umumiy ballingiz', 'Your points', 'Ваши баллы', 'points.points.text')}
             </small>
             <b>
               {num(mine ? score(mine) : 0)} <span>{unit}</span>
@@ -154,31 +179,43 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
                     'Bugun hali ball olmadingiz — taqdimotni oching va kunlik reytingga kiring.',
                     'No points today yet — open a presentation to enter today’s ranking.',
                     'Сегодня баллов пока нет — откройте презентацию, чтобы попасть в рейтинг дня.',
+                    'points.no-points-today-yet.text',
                   )
                 : period === 'week'
                   ? L(
                       'Bu hafta hali ball olmadingiz — haftalik reyting har dushanba yangidan boshlanadi.',
                       'No points this week yet — the weekly ranking starts again every Monday.',
                       'На этой неделе баллов пока нет — недельный рейтинг начинается заново каждый понедельник.',
+                      'points.no-points-this-week.text',
                     )
                   : L(
                       'Bu guruhda siz yo‘qsiz — «Hammasi» ni tanlang.',
                       'You are not in this group — choose “All”.',
                       'Вас нет в этой группе — выберите «Все».',
+                      'points.not-in-this-group.text',
                     )
               : ahead && score(ahead) > score(mine)
                 ? L(
-                    `${myIndex}-o‘ringacha ${num(score(ahead) - score(mine))} ball qoldi`,
-                    `${num(score(ahead) - score(mine))} pts to place ${myIndex}`,
-                    `До ${myIndex}-го места: ${num(score(ahead) - score(mine))} б.`,
+                    '{myIndex}-o‘ringacha {score} ball qoldi',
+                    '{score} pts to place {myIndex}',
+                    'До {myIndex}-го места: {score} б.',
+                    'points.pts-place.text',
+                    { myIndex, score: num(score(ahead) - score(mine)) },
                   )
                 : ahead
                   ? L(
-                      `${myIndex}-o‘rin bilan ballingiz teng — bitta topshiriq yetarli!`,
-                      `Tied with place ${myIndex} — one more task is enough!`,
-                      `Поровну с ${myIndex}-м местом — хватит одного задания!`,
+                      '{myIndex}-o‘rin bilan ballingiz teng — bitta topshiriq yetarli!',
+                      'Tied with place {myIndex} — one more task is enough!',
+                      'Поровну с {myIndex}-м местом — хватит одного задания!',
+                      'points.tied-with-place-one.text',
+                      { myIndex },
                     )
-                  : L('Siz birinchisiz! 🎉', 'You are first! 🎉', 'Вы на первом месте! 🎉')}
+                  : L(
+                      'Siz birinchisiz! 🎉',
+                      'You are first! 🎉',
+                      'Вы на первом месте! 🎉',
+                      'points.first.text',
+                    )}
           </p>
         </section>
       )}
@@ -188,7 +225,12 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
           <div
             className="rk-tabs"
             role="tablist"
-            aria-label={L('Reyting turi', 'Ranking type', 'Тип рейтинга')}
+            aria-label={L(
+              'Reyting turi',
+              'Ranking type',
+              'Тип рейтинга',
+              'points.ranking-type.aria',
+            )}
           >
             {tabs.map(([id, Icon, label]) => (
               <button
@@ -204,7 +246,11 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
             ))}
           </div>
           {groups.length > 1 && (
-            <div className="rk-groups" role="group" aria-label={L('Guruh', 'Group', 'Группа')}>
+            <div
+              className="rk-groups"
+              role="group"
+              aria-label={L('Guruh', 'Group', 'Группа', 'points.group.aria')}
+            >
               {['', ...groups].map((g) => (
                 <button
                   key={g || 'all'}
@@ -213,7 +259,7 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
                   onClick={() => setGroup(g)}
                 >
                   {g === myGroup && g ? <Users size={13} aria-hidden="true" /> : null}
-                  {g || L('Hammasi', 'All', 'Все')}
+                  {g || L('Hammasi', 'All', 'Все', 'points.all.button')}
                 </button>
               ))}
             </div>
@@ -226,6 +272,7 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
               'Bugun to‘plangan ballar. Kunlik reyting har kuni 00:00 da (Toshkent vaqti) yangidan boshlanadi.',
               'Points earned today. The daily ranking restarts every day at 00:00 (Tashkent time).',
               'Баллы за сегодня. Дневной рейтинг обнуляется каждый день в 00:00 (по Ташкенту).',
+              'points.points-earned-today-daily.text',
             )}
           </p>
         )}
@@ -236,6 +283,7 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
               'Shu hafta to‘plangan ballar. Haftalik reyting har dushanba 00:00 da (Toshkent vaqti) yangidan boshlanadi.',
               'Points earned this week. The weekly ranking restarts every Monday at 00:00 (Tashkent time).',
               'Баллы за эту неделю. Недельный рейтинг обнуляется каждый понедельник в 00:00 (по Ташкенту).',
+              'points.points-earned-this-week.text',
             )}
           </p>
         )}
@@ -253,17 +301,20 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
                     'Bugun hali hech kim ball olmagan — birinchi bo‘ling!',
                     'Nobody has earned points today yet — be the first!',
                     'Сегодня ещё никто не набрал баллов — будьте первым!',
+                    'points.nobody-has-earned-points.title',
                   )
                 : period === 'week'
                   ? L(
                       'Bu hafta hali hech kim ball olmagan — birinchi bo‘ling!',
                       'Nobody has earned points this week yet — be the first!',
                       'На этой неделе ещё никто не набрал баллов — будьте первым!',
+                      'points.nobody-has-earned-points-2.title',
                     )
                   : L(
                       'Birinchi natija sizniki bo‘lishi mumkin.',
                       'The first result could be yours.',
                       'Первый результат может стать вашим.',
+                      'points.first-result-could-be.title',
                     )}
             </h3>
           </div>
@@ -290,7 +341,7 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
                         {lookOf(r.pm).icon}
                       </span>
                     )}
-                    {r.id === myId && <em>{L('Siz', 'You', 'Вы')}</em>}
+                    {r.id === myId && <em>{L('Siz', 'You', 'Вы', 'points.you.text')}</em>}
                   </b>
                   <small>{r.classId}</small>
                 </span>
@@ -301,7 +352,12 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
                   id={r.avatar}
                   label={
                     r.id === myId
-                      ? L('Avatarlar kutubxonasi', 'Avatar library', 'Библиотека аватаров')
+                      ? L(
+                          'Avatarlar kutubxonasi',
+                          'Avatar library',
+                          'Библиотека аватаров',
+                          'points.avatar-library.label',
+                        )
                       : r.avatar
                         ? avatarName(r.avatar, lang)
                         : ''

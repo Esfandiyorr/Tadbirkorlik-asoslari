@@ -8,6 +8,7 @@ import { DEFAULT_LOOK, isLook } from '../premium-look';
 import { PLANS, type ClaimStatus, type MyClaim } from '../premium-plans';
 import { imageType, siteGet, siteTransaction, siteUpdate, storeBlob } from './site-content';
 import { BUDGET_MAX, PAY_MIN } from '../services';
+import { notifyTexts } from './cms/notify';
 
 /* 💎 Obuna (premium): pullik imkoniyatlar (kutubxonadagi 💎 manbalar, avatar) uchun.
    To'lov tizimi ulanguncha obunani administrator qo'lda beradi: talaba ko'rsatilgan usulda to'laydi, administrator
@@ -538,12 +539,11 @@ export async function reviewPremiumClaim(
     problem,
     problem === 404 ? 'To‘lov topilmadi.' : 'Bu to‘lov allaqachon ko‘rib chiqilgan.',
   );
+  const T = await notifyTexts();
   await notify(
     (s) => s.uid === p.uid,
-    p.op === 'verify' ? '💎 To‘lov tasdiqlandi' : '💎 To‘lov tasdiqlanmadi',
-    p.op === 'verify'
-      ? 'Premium obunangiz faollashtirildi.'
-      : 'Savol bo‘lsa, «Adminga xabar» orqali yozing.',
+    p.op === 'verify' ? T('premium-on.title') : T('premium-off.title'),
+    p.op === 'verify' ? T('premium-on.text') : T('premium-off.text'),
   );
 }
 

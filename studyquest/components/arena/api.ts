@@ -3,6 +3,8 @@ import { useCallback } from 'react';
 import { useApp } from '../provider';
 import { responseError } from '@/lib/outcome';
 import type { Lang } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
+import { tr } from '@/lib/points';
 
 /* 🏟 09: Arena — brauzer tomoni so'rovlari (/api/arena). Ball, vaqt va to'g'ri javob faqat serverda;
    bu yerda faqat tanlov yuboriladi va server holati o'qiladi. */
@@ -32,9 +34,10 @@ export function useArenaApi() {
   return { get, post };
 }
 
-/** Uch tilli matn. */
-export const tri = (lang: Lang) => (uz: string, en: string, ru: string) =>
-  lang === 'en' ? en : lang === 'ru' ? ru : uz;
+/** Uch tilli matn (kaliti va o'zgaruvchilari bilan — lib/points.ts dagi tr). */
+export const tri =
+  (lang: Lang) => (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
 
 /** Qurilmada saqlangan «Mening testlarim» (eski jonli test vositasi) — yangi xonaga savol manbai sifatida.
     Faqat bitta to'g'ri javobli, 2–4 variantli savollar olinadi (server ham shuni talab qiladi). */

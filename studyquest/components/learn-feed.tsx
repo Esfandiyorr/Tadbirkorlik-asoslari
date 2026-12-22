@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useApp } from './provider';
 import type { LearnFeedView, Place } from '@/lib/learn';
 import type { ReminderCard } from './home-reminders';
+import { tr } from '@/lib/points';
+import type { Lang } from '@/lib/types';
 
 /* 📚 08: GET /api/learn — «Savol berish» ochiqmi, javob kelgan savollar va javob kutayotganlar soni. Bir sahifada
    bir necha joy (dars paneli, «Bugun», menyu) ishlatadi — bitta so'rov, 60 soniya keshda. Xato bo'lsa bo'limlar
@@ -63,7 +65,11 @@ export function patchResume(uid: string, place: Place) {
 }
 
 /** «Bugun»dagi kartalar: talabaga — savoliga javob keldi (bosilsa yozishma ochiladi); xodimga — javob kutayotganlar. */
-export function learnCards(feed: LearnFeedView | null, role?: string): ReminderCard[] {
+export function learnCards(
+  feed: LearnFeedView | null,
+  role?: string,
+  lang: Lang = 'uz',
+): ReminderCard[] {
   const ask = feed?.ask;
   if (!ask) return [];
   const go = (hash: string) => () => {
@@ -76,7 +82,14 @@ export function learnCards(feed: LearnFeedView | null, role?: string): ReminderC
             key: 'ask-wait',
             at: 0,
             kind: 'reply',
-            title: `Javob kutayotgan savollar: ${ask.waiting} ta`,
+            title: tr(
+              lang,
+              'Javob kutayotgan savollar: {waiting} ta',
+              'Questions waiting: {waiting}',
+              'Ждут ответа: {waiting}',
+              'home.questions-waiting.label',
+              { waiting: ask.waiting },
+            ),
             go: go('savollar'),
           },
         ]
@@ -89,8 +102,22 @@ export function learnCards(feed: LearnFeedView | null, role?: string): ReminderC
       kind: 'reply',
       title:
         ask.replies === 1 && ask.latest
-          ? `Savolingizga javob keldi: «${ask.latest.lessonTitle}»`
-          : `${ask.replies} ta savolingizga javob keldi`,
+          ? tr(
+              lang,
+              'Savolingizga javob keldi: «{lessonTitle}»',
+              'Your question was answered: “{lessonTitle}”',
+              'На ваш вопрос ответили: «{lessonTitle}»',
+              'home.question-was-answered.label',
+              { lessonTitle: ask.latest.lessonTitle },
+            )
+          : tr(
+              lang,
+              '{replies} ta savolingizga javob keldi',
+              'Your questions were answered: {replies}',
+              'Ответов на ваши вопросы: {replies}',
+              'home.questions-were-answered.label',
+              { replies: ask.replies },
+            ),
       go: go(ask.replies === 1 && ask.latest ? 'savollar/' + ask.latest.ref : 'savollar'),
     },
   ];

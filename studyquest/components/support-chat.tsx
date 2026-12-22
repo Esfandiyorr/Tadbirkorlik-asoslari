@@ -5,6 +5,7 @@ import { useApp } from './provider';
 import { Button } from './ui/button';
 import { dueText, tr } from '@/lib/points';
 import type { Lang, SupportMessage, SupportThread } from '@/lib/types';
+import type { Vars } from '@/lib/cms/runtime';
 
 /* 💬 «Adminga xabar» — Telegramdek suhbat. Talaba o'z suhbatini, administrator/o'qituvchi esa chapda suhbatlar
    ro'yxatini va o'ngda tanlangan suhbatni ko'radi. Istalgan xabarga «javob berish» (iqtibos bilan) mumkin;
@@ -31,8 +32,9 @@ const hm = (t: number) => new Date(t + TZ).toISOString().slice(11, 16);
 const dayOf = (t: number) => new Date(t + TZ).toISOString().slice(0, 10);
 function dayLabel(t: number, lang: Lang) {
   const now = Date.now();
-  if (dayOf(t) === dayOf(now)) return tr(lang, 'Bugun', 'Today', 'Сегодня');
-  if (dayOf(t) === dayOf(now - 86400000)) return tr(lang, 'Kecha', 'Yesterday', 'Вчера');
+  if (dayOf(t) === dayOf(now)) return tr(lang, 'Bugun', 'Today', 'Сегодня', 'help.today.text');
+  if (dayOf(t) === dayOf(now - 86400000))
+    return tr(lang, 'Kecha', 'Yesterday', 'Вчера', 'help.yesterday.text');
   return dueText(t, lang, 0).date.split(',')[0];
 }
 const short = (t: string, n = 70) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
@@ -81,7 +83,8 @@ function ChatThread({
   onSend: (text: string, re?: string) => Promise<void>;
 }) {
   const { lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [text, setText] = useState(''),
     [re, setRe] = useState<Msg | null>(null),
     [busy, setBusy] = useState(false),
@@ -106,7 +109,14 @@ function ChatThread({
   const jump = (id: string) => {
     const el = document.getElementById('tg-' + id);
     if (!el)
-      return toast(L('Bu xabar endi yo‘q.', 'That message is gone.', 'Это сообщение удалено.'));
+      return toast(
+        L(
+          'Bu xabar endi yo‘q.',
+          'That message is gone.',
+          'Это сообщение удалено.',
+          'help.that-message-gone.message',
+        ),
+      );
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setFlash(id);
     setTimeout(() => setFlash(''), 1600);
@@ -139,7 +149,7 @@ function ChatThread({
         ref={list}
         role="log"
         aria-live="polite"
-        aria-label={L('Xabarlar', 'Messages', 'Сообщения')}
+        aria-label={L('Xabarlar', 'Messages', 'Сообщения', 'help.messages.aria')}
         onScroll={(e) => {
           const el = e.currentTarget;
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
@@ -151,6 +161,7 @@ function ChatThread({
             'Xabarlar 7 kundan keyin avtomatik o‘chadi.',
             'Messages are deleted automatically after 7 days.',
             'Сообщения удаляются автоматически через 7 дней.',
+            'help.messages-deleted-automatically.text',
           )}
         </p>
         {error ? (
@@ -158,7 +169,9 @@ function ChatThread({
             {error}
           </p>
         ) : !messages ? (
-          <p className="muted tg-loading">{L('Yuklanmoqda…', 'Loading…', 'Загрузка…')}</p>
+          <p className="muted tg-loading">
+            {L('Yuklanmoqda…', 'Loading…', 'Загрузка…', 'help.loading-3.text')}
+          </p>
         ) : !messages.length ? (
           <div className="tg-empty">{empty}</div>
         ) : (
@@ -202,8 +215,8 @@ function ChatThread({
                           className={'tg-ticks' + (m.status === 'new' ? '' : ' seen')}
                           aria-label={
                             m.status === 'new'
-                              ? L('Yuborildi', 'Sent', 'Отправлено')
-                              : L('O‘qildi', 'Read', 'Прочитано')
+                              ? L('Yuborildi', 'Sent', 'Отправлено', 'help.sent.aria')
+                              : L('O‘qildi', 'Read', 'Прочитано', 'help.read.aria')
                           }
                         >
                           {m.status === 'new' ? <Check size={14} /> : <CheckCheck size={14} />}
@@ -214,8 +227,12 @@ function ChatThread({
                   <button
                     type="button"
                     className="tg-reply-btn"
-                    aria-label={L('Javob berish', 'Reply', 'Ответить') + ': ' + short(m.text, 40)}
-                    title={L('Javob berish', 'Reply', 'Ответить')}
+                    aria-label={
+                      L('Javob berish', 'Reply', 'Ответить', 'help.reply.aria') +
+                      ': ' +
+                      short(m.text, 40)
+                    }
+                    title={L('Javob berish', 'Reply', 'Ответить', 'help.reply-2.aria')}
                     onClick={() => {
                       setRe(m);
                       input.current?.focus();
@@ -241,13 +258,18 @@ function ChatThread({
             <Reply size={16} aria-hidden="true" />
             <span>
               <b>
-                {L('Javob', 'Reply to', 'Ответ')}: {re.name}
+                {L('Javob', 'Reply to', 'Ответ', 'help.reply.text')}: {re.name}
               </b>
               <small>{short(re.text)}</small>
             </span>
             <button
               type="button"
-              aria-label={L('Javobni bekor qilish', 'Cancel reply', 'Отменить ответ')}
+              aria-label={L(
+                'Javobni bekor qilish',
+                'Cancel reply',
+                'Отменить ответ',
+                'help.cancel-reply.aria',
+              )}
               onClick={() => setRe(null)}
             >
               <X size={16} />
@@ -260,7 +282,7 @@ function ChatThread({
             rows={1}
             maxLength={1500}
             value={text}
-            aria-label={L('Xabar', 'Message', 'Сообщение')}
+            aria-label={L('Xabar', 'Message', 'Сообщение', 'help.message.aria')}
             placeholder={placeholder}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -275,7 +297,7 @@ function ChatThread({
             type="submit"
             className="tg-send"
             disabled={busy || !text.trim()}
-            aria-label={L('Yuborish', 'Send', 'Отправить')}
+            aria-label={L('Yuborish', 'Send', 'Отправить', 'help.send.aria')}
           >
             <Send size={18} />
           </button>
@@ -288,7 +310,8 @@ function ChatThread({
 /** Talaba (yoki o'qituvchi) — administrator bilan suhbat. */
 export function SupportChat() {
   const { request, lang } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [list, setList] = useState<Msg[] | null>(null),
     [error, setError] = useState('');
   const load = useCallback(async () => {
@@ -318,12 +341,15 @@ export function SupportChat() {
               👩‍🏫
             </span>
             <span className="tg-who">
-              <b>{L('Administrator', 'Administrator', 'Администратор')}</b>
+              <b>
+                {L('Administrator', 'Administrator', 'Администратор', 'help.administrator.text')}
+              </b>
               <small>
                 {L(
                   'Odatda bir kun ichida javob beradi',
                   'Usually answers within a day',
                   'Обычно отвечает в течение дня',
+                  'help.usually-answers-within-day.text',
                 )}
               </small>
             </span>
@@ -337,18 +363,32 @@ export function SupportChat() {
                 'Savolingizni yozing — administrator shu yerda javob beradi. Butun yozishma shu yerda saqlanadi.',
                 'Write your question — the administrator answers right here. The whole conversation stays here.',
                 'Напишите вопрос — администратор ответит здесь. Вся переписка сохраняется здесь.',
+                'help.write-question-administrator.text',
               )}
             </p>
           </>
         }
-        placeholder={L('Xabar yozing…', 'Write a message…', 'Напишите сообщение…')}
+        placeholder={L(
+          'Xabar yozing…',
+          'Write a message…',
+          'Напишите сообщение…',
+          'help.write-message.placeholder',
+        )}
         onSend={async (text, re) => {
           const v = await post(request, 'send', { text, ...(re ? { re } : {}) });
           setList((x) => [...(x || []), v.message]);
         }}
       />
       <aside className="panel support-tips">
-        <h2>🙋 {L('Nima haqida yozish mumkin?', 'What can I ask?', 'О чём можно написать?')}</h2>
+        <h2>
+          🙋{' '}
+          {L(
+            'Nima haqida yozish mumkin?',
+            'What can I ask?',
+            'О чём можно написать?',
+            'help.what-can-i-ask.title',
+          )}
+        </h2>
         <ul>
           {(['tech', 'grade', 'account', 'idea'] as Msg['cat'][]).map((c) => (
             <li key={c}>{catLabel(c, lang)}</li>
@@ -359,6 +399,7 @@ export function SupportChat() {
             'Yozishmani faqat siz, administrator va o‘qituvchi ko‘radi. Xabar ustidagi ↩ tugmasi — aynan shu xabarga javob berish.',
             'Only you, the administrator and the teacher see this conversation. The ↩ button on a message replies to that exact message.',
             'Переписку видят только вы, администратор и преподаватель. Кнопка ↩ — ответ на конкретное сообщение.',
+            'help.only-administrator-teacher-see.text',
           )}
         </p>
       </aside>
@@ -378,7 +419,8 @@ const hue = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 
 /** Administrator/o'qituvchi: chapda suhbatlar, o'ngda tanlangan suhbat. */
 export function SupportInbox({ initial }: { initial?: string } = {}) {
   const { request, lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
   const [threads, setThreads] = useState<SupportThread[] | null>(null),
     [error, setError] = useState(''),
     [filter, setFilter] = useState<'waiting' | 'all'>('all'),

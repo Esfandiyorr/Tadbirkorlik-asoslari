@@ -4,10 +4,12 @@ import { useApp } from './provider';
 import { Button } from './ui/button';
 import { tr } from '@/lib/points';
 import type { PushPreferences } from '@/lib/server/push';
+import type { Vars } from '@/lib/cms/runtime';
 
 export function NotificationPreferences() {
   const { data, request, lang } = useApp(),
-    L = (a: string, b: string, c: string) => tr(lang, a, b, c);
+    L = (a: string, b: string, c: string, key?: string, vars?: Vars) =>
+      tr(lang, a, b, c, key, vars);
   const [value, setValue] = useState<PushPreferences | null>(null),
     [message, setMessage] = useState(''),
     [busy, setBusy] = useState(false),
@@ -35,13 +37,19 @@ export function NotificationPreferences() {
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary>
-        {L('Qaysi bildirishnomalarni olaman?', 'Notification categories', 'Категории уведомлений')}
+        {L(
+          'Qaysi bildirishnomalarni olaman?',
+          'Notification categories',
+          'Категории уведомлений',
+          'notify.notification-categories.button',
+        )}
       </summary>
       <p>
         {L(
           'Tanlovingiz shu hisobning barcha qurilmalarida amal qiladi. Xabar olish uchun qurilmada bildirishnomalarni ham yoqing.',
           'Applies to all devices on this account. Enable notifications on the device to receive them.',
           'Выбор действует на всех устройствах аккаунта. Для получения включите уведомления на устройстве.',
+          'notify.applies-all-devices-on.text',
         )}
       </p>
       {value && (
@@ -58,7 +66,14 @@ export function NotificationPreferences() {
                 v = await r.json();
               if (!r.ok) throw Error(v.error);
               setValue(v);
-              setMessage(L('Tanlov saqlandi.', 'Preferences saved.', 'Выбор сохранён.'));
+              setMessage(
+                L(
+                  'Tanlov saqlandi.',
+                  'Preferences saved.',
+                  'Выбор сохранён.',
+                  'notify.preferences-saved.text',
+                ),
+              );
             } catch (e) {
               setMessage((e as Error).message);
             } finally {
@@ -74,6 +89,7 @@ export function NotificationPreferences() {
                   'Mavzular ochilishi va muddatlar',
                   'Topic access and deadlines',
                   'Открытие тем и сроки',
+                  'notify.topic-access-deadlines.text',
                 ),
               ],
               [
@@ -82,6 +98,7 @@ export function NotificationPreferences() {
                   'E’lonlar va guruh yangiliklari',
                   'Announcements and group news',
                   'Объявления и новости группы',
+                  'notify.announcements-group-news.text',
                 ),
               ],
               [
@@ -90,9 +107,18 @@ export function NotificationPreferences() {
                   'Jonli test e’loni va eslatmasi',
                   'Live quiz announcements and reminders',
                   'Анонсы и напоминания о тесте',
+                  'notify.live-quiz-announcements-reminders.text',
                 ),
               ],
-              ['videos', L('Yangi dars videolari', 'New lesson videos', 'Новые видео уроков')],
+              [
+                'videos',
+                L(
+                  'Yangi dars videolari',
+                  'New lesson videos',
+                  'Новые видео уроков',
+                  'notify.new-lesson-videos.text',
+                ),
+              ],
             ] as [keyof PushPreferences, string][]
           ).map(([key, label]) => (
             <label key={key}>
@@ -105,7 +131,12 @@ export function NotificationPreferences() {
             </label>
           ))}
           <Button type="submit" disabled={busy}>
-            {L('Tanlovni saqlash', 'Save preferences', 'Сохранить выбор')}
+            {L(
+              'Tanlovni saqlash',
+              'Save preferences',
+              'Сохранить выбор',
+              'notify.save-preferences.button',
+            )}
           </Button>
         </form>
       )}
