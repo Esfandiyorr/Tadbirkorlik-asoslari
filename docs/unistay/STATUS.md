@@ -10,15 +10,15 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-21, 09 jonli saytga chiqarildi (`7b4fe62` → `2f8bd44`). 09 mahalliy yakunlandi: Arena «Jonli test» (klassik, Jamoaviy poyga, Brendni top), eski o‘yinlar yopildi (natijalar saqlangan), o‘qituvchi hisoboti; unit, PostgreSQL va to‘liq brauzer sinovlari o‘tdi, ekran rasmlari `screenshots-09/`. Undan oldin 08 jonli saytga chiqarildi (`c35dc10` → `7b4fe62`). 08 mahalliy yakunlandi: 08-1 (yakuniy test — bepul, server nazoratida), 08-2 (darsdan o‘qituvchiga savol), 08-3 («Davom etish»), 08-4 («Xatolarim daftari»), 08-5 (kurs va mavzu sahifasi, dars oynasi, muqovalar) va 08-6 (qabul sinovi, to‘liq brauzer to‘plami, ekran rasmlari) mahalliy sinovdan o‘tdi.
+Oxirgi yangilanish: 2026-12-22, 10 jonli saytga chiqarildi (`2f8bd44` → `ffd90a3`): «Bugungi ishlar», xodim vakolatlari, murojaatlarni boshqarish, xizmatlar, kutubxona, e’lonlar va «Tizim holati». Unit, PostgreSQL va to‘liq brauzer sinovlari o‘tdi, ekran rasmlari `screenshots-10/`. RTDB o‘chiq ekan, bu bo‘limlar jonli saytda hali ishlamaydi. Undan oldin 09 chiqarildi (`7b4fe62` → `2f8bd44`).
 
 ## Joriy holat
 
-- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `7b4fe62` (2026-12-21, egasining «saytga chiqar hammasini» buyrug‘i bilan).
+- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `ffd90a3` (10, 2026-12-22, egasining «saytga chiqar» buyrug‘i bilan).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - Sayt buni to‘g‘ri ko‘rsatadi: `/api/status` → `{"db":"down"}`.
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`.
-- **Saytga chiqarilgan yangi ish:** 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
+- **Saytga chiqarilgan yangi ish:** 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
@@ -40,7 +40,7 @@ Oxirgi yangilanish: 2026-12-21, 09 jonli saytga chiqarildi (`7b4fe62` → `2f8bd
 | 07 | Rasmlar, illustratsiyalar, ikonkalar va animatsiyalar | **qisman** | Mahalliy sinovdan o‘tdi (pastda): bosib turib surish, rasm tanlash, rasmlar kutubxonasi, 75 ikonka, 15 muqova, animatsiyalar. Haqiqiy telefon va Safari’da sinalmagan. Sekin 4G’da LCP me’yordan yuqori. Kod jonli saytda (2026-12-20); RTDB o‘chiq ekan, u yerda ishga tushmaydi |
 | 08 | Dars, imtihon va aloqa | **qisman** | Barcha qismlar (08-1 … 08-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-08/` (pastda, «08 — qismlar bo‘yicha»). 08-2, 08-3 va 08-4 standart yopiq. Kod jonli saytda (2026-12-21). RTDB o‘chiq ekan, u yerda kirish, imtihon, savol va «Davom etish» ishlamaydi. Firebase rejimida jonli bazada va haqiqiy telefonda tekshirilmagan |
 | 09 | Arena faqat ta’lim uchun | **qisman** | Barcha qismlar (09-1 … 09-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-09/` (pastda, «09 — qismlar bo‘yicha»). Arena standart yopiq — administrator yoqadi. Eski o‘yinlar yopildi, natijalari saqlangan. Kod jonli saytda (2026-12-21): u yerda kunlik jonli test va poyga to‘xtadi. RTDB o‘chiq, shuning uchun Arena jonli saytda ochilsa ham ishlamaydi; jonli bazada, haqiqiy sinfda va haqiqiy telefonlarda sinalmagan |
-| 10 | Bugungi ishlar va kutubxona | **qisman** | Ish boshlandi (2026-12-22): audit va reja pastda, «10 — qismlar bo‘yicha» |
+| 10 | Bugungi ishlar va kutubxona | **qisman** | Barcha qismlar (10-1 … 10-9) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10/` (pastda, «10 — qismlar bo‘yicha»). Kod jonli saytda (2026-12-22), lekin RTDB o‘chiq ekan u yerda ishlamaydi. Haqiqiy baza, haqiqiy telefon va haqiqiy bildirishnoma bilan tekshirilmagan |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
 | 12 | Talabaning shaxsiy kabineti | qisman | Ball va progress bor; muddatlar va tavsiyalar yo‘q |
 | 13 | Bitta aqlli qidiruv | yo‘q | `dazzling-dijkstra` tarmog‘ida bo‘lim qidiruvi bor |
@@ -637,7 +637,7 @@ Egasining qarorlari (2026-12-21):
 
 ## 10 — qismlar bo‘yicha
 
-Egasining 10-prompti: `docs/unistay/prompts/10-admin.txt`. Ish 2026-12-22 da boshlandi. Jonli saytga chiqarilmagan.
+Egasining 10-prompti: `docs/unistay/prompts/10-admin.txt`. Ish 2026-12-22 da boshlandi va shu kuni yakunlanib, jonli saytga chiqarildi (`ffd90a3`).
 
 ### Audit (boshlanish holati)
 
@@ -654,19 +654,19 @@ Egasining 10-prompti: `docs/unistay/prompts/10-admin.txt`. Ish 2026-12-22 da bos
 | Tizim holati | Zaxira va baza alohida sahifalarda | Bitta umumiy sahifa yo‘q edi |
 | Talaba topshirig‘ini tekshirish | — | Talaba ish yuklaydigan tizim saytda umuman yo‘q. «Tekshirilmagan topshiriqlar» ko‘rsatkichi buni ochiq aytadi, son chiqarmaydi |
 
-### Reja
+### Qismlar
 
-| Qism | Mazmuni |
-|---|---|
-| 10-1 | Audit va reja |
-| 10-2 | Vakolatlar, o‘zgarishlar jurnali, parallel tahrirdan himoya |
-| 10-3 | Murojaatlar: biriktirish, qayta ochish, ichki izoh, Arena va kutubxona muammolari |
-| 10-4 | «Bugungi ishlar» |
-| 10-5 | Xizmatlar |
-| 10-6 | Kutubxona |
-| 10-7 | E’lonlar |
-| 10-8 | «Tizim holati» |
-| 10-9 | Yakuniy sinov, ekran rasmlari, hisobot |
+| Qism | Mazmuni | Holat |
+|---|---|---|
+| 10-1 | Audit va reja | **bajarildi** |
+| 10-2 | Vakolatlar, o‘zgarishlar jurnali, parallel tahrirdan himoya | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL) |
+| 10-3 | Murojaatlar: biriktirish, qayta ochish, ichki izoh, Arena va kutubxona muammolari | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL) |
+| 10-4 | «Bugungi ishlar» | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL) |
+| 10-5 | Xizmatlar | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL) |
+| 10-6 | Kutubxona | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). R2 ombori faqat taqlid bilan sinalgan |
+| 10-7 | E’lonlar | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL). Haqiqiy qurilmaga bildirishnoma yuborilmagan |
+| 10-8 | «Tizim holati» | **sinovdan o‘tdi** (mahalliy: demo va PostgreSQL) |
+| 10-9 | Yakuniy sinov, ekran rasmlari, hisobot | **bajarildi** (mahalliy) |
 
 ### Arxitektura qarorlari
 
@@ -675,7 +675,94 @@ Egasining 10-prompti: `docs/unistay/prompts/10-admin.txt`. Ish 2026-12-22 da bos
 - Vazifalar ro‘yxati nusxalanmaydi. U har safar manbaning o‘zidan (savol, buyurtma, to‘lov, material) yig‘iladi, shuning uchun hisoblagich va ro‘yxat bir-biridan farq qilmaydi.
 - Har bir tahrirlanadigan yozuvda versiya bor. Eski versiya ustiga saqlash rad etiladi (409) va yangi holat ko‘rsatiladi.
 
+### 10 — yakuniy hisobot
+
+**Bajarilgan ishlar:**
+
+- **«Bugungi ishlar».** Administrator kirganda birinchi ochiladi. Savol, xabar, to‘lov, buyurtma, material va tizim muammosi avtomatik vazifaga aylanadi: bitta hodisa — bitta ish. Toifalar: shoshilinch, muddati o‘tgan, bugun, rejalashtirilgan, bajarilgan. Kartadagi son va ro‘yxat bitta qoidadan chiqadi. Manba javob bermasa «Ma’lumot olinmadi» va «Qayta urinish» chiqadi, 0 emas.
+- **Rollar.** Kutubxona mas’uli, xizmat ijrochisi, yordam xodimi va moderator. Faqat bosh administrator beradi. Jurnalda kim, qachon, qaysi bo‘limni o‘zgartirgani bor; parol, xabar matni va hujjat mazmuni yozilmaydi.
+- **Murojaatlar.** Biriktirish, qayta ochish, ichki izoh (talabaga ko‘rinmaydi). Arena va kutubxonadan «Muammo haqida xabar».
+- **Xizmatlar.** Narx, muddat va natija buyurtmadan oldin ko‘rinadi. Buyurtma paytidagi shartlar nusxasi saqlanadi, keyingi narx o‘zgarishi unga ta’sir qilmaydi. 8 bosqich, ijrochi, bekor qilish, natijani tasdiqlash. Ijrochi faqat o‘z buyurtmasini ko‘radi, chek va aloqa ma’lumotini ko‘rmaydi. Yangi to‘lov tizimi ulanmadi.
+- **Kutubxona.** Qoralama, tekshiruv, nashr, arxiv. Kurs, mavzu, til, foydalanish huquqi. Fayl serverda tekshiriladi. Yangi versiya tekshirilgach almashadi, havola o‘zgarmaydi. Yopiq material ro‘yxat, havola va API orqali ham ochilmaydi.
+- **E’lonlar.** Hamma, talabalar, kurs, guruh, o‘qituvchilar, Premium yoki tanlangan odamlar. Boshlanish va tugash vaqti, muhimlik, oldindan ko‘rish, qabul qiluvchilar soni. Bir e’lon bildirishnomasi bir marta yuboriladi.
+- **«Tizim holati».** Server, baza, fayl ombori, oxirgi zaxira vaqti va hajmi, tiklash sinovi, 7 kunlik server xatolari, ishlamayotgan xizmatlar. Har tekshiruv alohida va vaqt chegarasi bilan: bittasi yiqilsa qolganlari ko‘rinadi. Kuzatuv yo‘q joyda «Ulanmagan» yoki «Qayd etilmagan» yoziladi. Xatolar jurnaliga faqat manzil, xato turi, soni va vaqti yoziladi.
+- **Qulaylik.** Telefonda jadval kartaga aylanadi. Qidiruv, filtr, tungi rejim, klaviatura. Ommaviy o‘chirish yoki o‘zgartirishdan oldin yozuvlar soni ko‘rsatiladi. Bazani tozalash endi tasdiq so‘raydi.
+
+**O‘zgargan fayllar** (`studyquest/`):
+
+- yangi, server: `lib/server/admin/*` (duties, gate, journal, records, tasks, system), `lib/server/announce.ts`, `lib/server/error-log.ts`, `lib/server/library-files.ts`, `lib/server/roster.ts`, `app/api/admin/*` (tasks, staff, system), `app/api/announcements/route.ts`;
+- yangi, umumiy: `lib/admin/*`, `lib/announce.ts`, `lib/library-upload.ts`;
+- yangi, oynalar: `components/admin/*`, `components/backoffice/*` (announce-admin, announce-form, library-form, order-desk, services-catalog), `components/order-stage.tsx`, `components/report-problem.tsx`, `app/admin-desk.css`;
+- o‘zgargan: `lib/server/*` (services, library, lesson-questions, news, push, support, course-access, http, auth), `lib/unistay/modules.ts`, `components/*` (services, library, book-reader, questions, announcements, home-reminders, staff, shell), barcha `app/api/*/route.ts` (xato manzili jurnalga yozilishi uchun bitta parametr);
+- sinovlar: `tests/admin-*.test.ts`, `announce`, `library-admin`, `questions-admin`, `services-terms`, `system-status`; brauzer: `admin-desk`, `admin-questions`, `announcements`, `staff-duties`, `system-status`;
+- hujjatlar: `STATUS.md`, `ROLES.md`, `UZCLOUD.md` (8-bo‘lim).
+
+**Sinov natijalari** (2026-12-22, faqat sun’iy ma’lumot):
+
+- unit: 532 o‘tdi, 0 yiqildi, 11 tasi o‘tkazib yuborildi (Firebase emulyatori yoki PostgreSQL kerak);
+- PostgreSQL (alohida sinov bazasi): 61 o‘tdi, 0 yiqildi;
+- TypeScript va ishlab chiqarish yig‘ilmasi (`npm run build`, demo rejimisiz): xatosiz;
+- to‘liq brauzer to‘plami: 48 fayl, 196 ta sinov — 167 o‘tdi, 28 tasi o‘tkazib yuborildi (3 tasi emulyator, 25 tasi faqat eski o‘yinlarga qaytarish rejimida), 1 tasi yiqildi (`lesson-questions`, sinov tartibi). Sinov tuzatilgach shu bo‘lakning 55 ta sinovi qayta yurgizildi: 53 o‘tdi, 2 tasi o‘tkazib yuborildi, 0 yiqildi;
+- ekran rasmlari: `docs/unistay/screenshots-10/` — 20 ta (kompyuter 1366×900, telefon 390 px ×2; yorug‘ va tungi). Ism yashirilgan.
+
+| 10-prompt talabi | Qayerda tekshirildi |
+|---|---|
+| Ikki administratorning parallel ishlashi | Vazifa, xizmat narxi, vakolat: bittasi saqlanadi, ikkinchisi 409 oladi (demo va PostgreSQL); brauzerda ikki oyna |
+| O‘qituvchi vakolatlari | Begona murojaat, tizim holati, xodimlar, e’lonlar boshqaruvi — 403 yoki 404; faqat o‘ziga biriktirilgan ish ko‘rinadi |
+| Talabaning shaxsiy ma’lumotlari | Ichki izoh talabaga, chek va aloqa ijrochiga chiqmaydi; begona buyurtma ko‘rinmaydi |
+| Murojaatlar takrorlanmasligi | Internet uzilib qayta yuborilganda ham bitta murojaat |
+| Hisoblagich va ro‘yxat mosligi | Har karta bosilganda ro‘yxat uzunligi kartadagi songa teng |
+| Muddati o‘tgan vazifalar | Asia/Tashkent bo‘yicha kun chegarasi; muddatsiz ish «o‘tgan» bo‘lmaydi |
+| Xizmat narxi o‘zgarishi | Eski buyurtma eski narxda qoladi (demo va PostgreSQL) |
+| Kutubxona fayllari, yopiq material | Tur va tarkib tekshiruvi, versiya almashishi; yopiq fayl bo‘lagi ham berilmaydi (PostgreSQL’da ham) |
+| E’lonning to‘g‘ri guruhga borishi | Guruh e’loni faqat shu guruh talabasida (demo va PostgreSQL, server qayta ishga tushgach ham) |
+| Internet yoki server xatoligi | Matn yo‘qolmaydi, «Ma’lumot olinmadi» va qayta urinish chiqadi |
+| Telefon va kompyuter | 360–390 px va 1280–1366 px, yorug‘ va tungi: yonga surilish yo‘q |
+
+**Tekshirilmagan holatlar:**
+
+- jonli saytda faqat sahifalar ochilishi va kirishsiz API rad etishi ko‘rildi. Bo‘limlarning o‘zi haqiqiy bazada tekshirilmagan (RTDB o‘chiq); haqiqiy telefonlar va Safari;
+- haqiqiy qurilmaga bildirishnoma yetib borishi;
+- Cloudflare R2’ga haqiqiy fayl yuklash (faqat taqlid ombor bilan);
+- UZCLOUD’da haqiqiy disk, zaxira va antivirus holati; «Tizim holati»dagi disk joyi va antivirus tekshiruvi haqiqiy serverda ko‘rilmagan;
+- UZCLOUD (mustaqil) rejimida server qismi PostgreSQL bilan sinalgan, lekin panel oynalari shu rejimda brauzerda ochib ko‘rilmagan;
+- ko‘p foydalanuvchi yuki o‘lchanmagan.
+
+**Bilib qo‘yish kerak:**
+
+- Talaba ish yuklaydigan tizim saytda yo‘q. «Tekshirilmagan topshiriqlar» kartasi «Hali yo‘q» deb turadi.
+- Tashqi kuzatuv yo‘q: sayt butunlay o‘chsa, «Tizim holati» ham ochilmaydi.
+- Firebase rejimida tiklash sinovi avtomatik emas — administrator o‘zi o‘tkazib, natijasini qayd etadi.
+- Jonli saytda (Firebase rejimi) 10 bo‘limlari standart yoqilgan: baza qaytishi bilan administratorda darhol ko‘rinadi. UZCLOUD’da standart yopiq.
+
+**Rasmlar bo‘yicha ehtiyoj:** yangi rasm shart emas — mavjud illustratsiyalar ishlatildi. Ixtiyoriy: «Restoran servisi» kursining 12 ta «Daftar» muqovasi (08 dan qolgan) va kutubxona materiallari uchun muqovalar.
+
+**Ortga qaytarish:**
+
+- bo‘lim bo‘yicha: `UNISTAY_MODULES=-admin-tasks`, `-staff-duties`, `-announcements`, `-system-status` (vergul bilan birga yoziladi). Eski «Bugungi ishlar» va eski e’lonlar oynasi qaytadi, yozilgan ma’lumot o‘chmaydi;
+- pullik xizmatlar: «Pullik xizmatlar» bo‘limida «Yopish»;
+- kod: `git revert` — `ffd90a3`, `939faee`, `76162fa`, `5456acf`, `a6b10a6`, `281edfc`, `7b35dd5`, `1624715`, `92cee13`, `6613249` (shu tartibda). Ma’lumotlar bazasi tuzilmasi o‘zgarmagan, yangi migratsiya yo‘q.
+
 ## Jurnal
+
+### 2026-12-22 — 10 jonli saytga chiqarildi
+
+- Egasining «saytga chiqar» buyrug‘i bilan.
+- Chiqarishdan oldin: jonli tarmoqda yangi o‘zgarish yo‘q edi, ziddiyat yo‘q; yig‘ilma (demo rejimisiz) xatosiz; brauzer to‘plami — yuqoridagi «Sinov natijalari».
+- Yuborildi: `2f8bd44` → `ffd90a3` (force-push’siz), push 06:03:29 UTC. Vercel yangi joylashtirishni 06:03:31 va 06:03:35 da boshladi (ishchi va jonli tarmoq), 06:05:03 da ikkalasi tayyor.
+- Jonli sayt tekshiruvi:
+  - bosh sahifa, kutubxona, xizmatlar va Arena telefon va kompyuterda ochiladi, JS xatosi va yonga surilish yo‘q, 10 uslublari yetkazilgan;
+  - `/api/admin/tasks`, `/api/admin/staff`, `/api/admin/system`, `/api/announcements` kirishsiz `401`;
+  - `POST /api/race` va `/api/live` → `410 GAME_CLOSED`; `/api/status` → `{"db":"down"}` (avvalgidek).
+- Ko‘zga tashlangan eski qoldiq (10 ga aloqasi yo‘q, tuzatilmagan): mehmon bosh sahifasidagi «O‘yin arenasi» kartasida hali «Shashka, shaxmat, puzzle, sudoku» yozilgan, bu o‘yinlar 09 da yopilgan; kompyuterda «Texnik ishlar» yo‘lagi yon menyudagi logotipning tepasini yopib turadi.
+
+### 2026-12-22 — 10. «Bugungi ishlar», rollar, xizmatlar, kutubxona, e’lonlar, tizim holati
+
+- 11 ta commit (`6613249` … `ffd90a3`).
+- Yakuniy sinovda ikki beqaror brauzer sinovining sababi topildi va tuzatildi: `course-access` (sahifa yuklanib bo‘lmasdan manzil almashtirilgan) va `exam` Premium cheki (eski sahifadagi tugma bosilgan; 07 dan beri beqaror edi). Ikkalasi ham sinov tartibidagi xato, saytda emas.
+- `lesson-questions` sinovi oldin yuborilgan muammo xabarini hisobga olmas edi (yopiq bo‘limda ham talaba o‘z xabarini ko‘radi). Endi ikkala holat tekshiriladi.
+- Uch unit sinov sun’iy talabalarni demo ma’lumot fayliga yozar va brauzer sinovidagi reytingni buzar edi. Endi xotiradagi ombordan foydalanadi. Jonli ma’lumotga aloqasi yo‘q.
+- «Bazani tozalash» tugmasi tasdiqsiz ishlardi — endi nechta yozuvga tegishini aytib, tasdiq so‘raydi.
 
 ### 2026-12-21 — 09 jonli saytga chiqarildi
 
