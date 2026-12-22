@@ -65,6 +65,8 @@ import { LegacyHistory } from './standalone-legacy';
 import { useShownSkin, useSkinSettled } from './skin';
 import { SkinSettings, SkinsPage } from './skin-settings';
 import { DaftarNav } from './daftar-home';
+import { BrandMark, Wordmark } from './cms/brand';
+import { useCmsPageMove } from './cms/live';
 import { Button } from './ui/button';
 import { t, roleLabel } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
@@ -126,10 +128,13 @@ function FeatureClosed({ f, lang }: { f: Feature; lang: Lang }) {
     </section>
   );
 }
+/** Dizayn animatsiyasi mumkin bo'lgan sahifalar (dars, test, imtihon, o'yin va boshqaruvda — yo'q). */
+const LIVELY = ['home', 'courses', 'library', 'services', 'badges', 'profile', 'dizaynlar'];
 export function StudyQuest() {
   const skin = useShownSkin();
   // 07: dizayn aniqlanguncha (ko'pi bilan 1,5 s) yuklanish ekrani — sahifa asl ko'rinishdan Daftar'ga sakramaydi
   const settled = useSkinSettled();
+  const move = useCmsPageMove();
   const {
       data,
       lang,
@@ -191,20 +196,7 @@ export function StudyQuest() {
   if ((loading && !data) || !settled)
     return (
       <div className="app-loading">
-        <img
-          className="loading-logo wordmark-light"
-          src="/unistay-wordmark.svg"
-          alt="Unistay — Biz bilan qoling"
-          width="220"
-          height="84"
-        />
-        <img
-          className="loading-logo wordmark-dark"
-          src="/unistay-wordmark-dark.svg"
-          alt="Unistay — Biz bilan qoling"
-          width="220"
-          height="84"
-        />
+        <Wordmark className="loading-logo" width={220} height={84} />
         <div className="loading-line" />
       </div>
     );
@@ -423,20 +415,7 @@ export function StudyQuest() {
       )}
       <aside className={'sidebar ' + (menu ? 'open' : '')}>
         <a className="sq-brand" href="#home">
-          <img
-            className="brand-wordmark wordmark-light"
-            src="/unistay-wordmark.svg"
-            alt="Unistay — Biz bilan qoling"
-            width="160"
-            height="61"
-          />
-          <img
-            className="brand-wordmark wordmark-dark"
-            src="/unistay-wordmark-dark.svg"
-            alt="Unistay — Biz bilan qoling"
-            width="160"
-            height="61"
-          />
+          <Wordmark className="brand-wordmark" width={160} height={61} />
         </a>
         <span className="nav-label">
           {tr(lang, 'BILIM OLISH', 'YOUR WORKSPACE', 'ОБУЧЕНИЕ', 'menu.workspace.text')}
@@ -507,7 +486,7 @@ export function StudyQuest() {
             </Button>
           </div>
           <a className="original-link" href="#app">
-            <img src="/icon-192.png" alt="" width="27" height="27" />
+            <BrandMark slot="brand.pwa" src="/icon-192.png" width={27} height={27} />
             <span>
               Unistay ·{' '}
               {tr(lang, 'Telefon ilovasi', 'Install app', 'Приложение', 'menu.install-app.label')}
@@ -625,15 +604,13 @@ export function StudyQuest() {
             <button onClick={refresh}>↻</button>
           </div>
         )}
-        <main className="app-main">
+        {/* data-calm: test, imtihon, jonli o'yin, topshiriq va boshqaruvda dizayn animatsiyasi ishlamaydi (10.3) */}
+        <main className="app-main" data-calm={LIVELY.includes(mainView) ? '0' : '1'}>
           <AnimatePresence mode="wait">
             <motion.div
               // kutubxona ichida (kitob haqida, o'qish) sahifa qayta yuklanmasin
               key={mainView === 'library' ? 'library' : view}
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
+              {...move}
             >
               {content}
             </motion.div>

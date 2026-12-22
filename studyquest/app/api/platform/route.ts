@@ -2,6 +2,8 @@ import { failure } from '@/lib/server/http';
 import { recordStaffActivity } from '@/lib/server/staff-activity';
 import { journalPlatform } from '@/lib/server/admin/journal';
 import { dutiesOf, isChief } from '@/lib/server/admin/duties';
+import { cmsAccess } from '@/lib/server/cms/access';
+import { moduleOff } from '@/lib/server/admin/gate';
 import { decidePayment, paymentReview } from '@/lib/server/payment-review';
 import { NextRequest, NextResponse, after } from 'next/server';
 import { z } from 'zod';
@@ -762,6 +764,9 @@ export async function GET(req: NextRequest) {
       if (duties.length) (state.user as { duties?: string[] }).duties = duties;
       if (a.role === 'admin' && (await isChief(a).catch(() => false)))
         (state.user as { chief?: boolean }).chief = true;
+      // 🎨 10.1: kontent vakolatlari («Dizayn va kontent» va tahrirlash tugmasi shu bo'yicha ko'rinadi)
+      const cms = moduleOff('cms') ? [] : (await cmsAccess(a).catch(() => null))?.perms || [];
+      if (cms.length) (state.user as { cms?: string[] }).cms = cms;
     }
     // 🎉 tayyor ishlar (natija yuborilgan, yakunlanmagan) — saytga har kirganda oyna chiqadi
     const ready = await servicesReady(a).catch(() => []);

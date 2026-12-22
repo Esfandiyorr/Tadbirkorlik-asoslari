@@ -20,6 +20,7 @@ import { firebaseAuth, isNetworkError, networkMessage } from '@/lib/firebase-cli
 import { roleLabel } from '@/lib/i18n';
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
+import { LoginArt } from './cms/brand';
 import { useApp } from './provider';
 import { StandaloneLogin } from './standalone-login';
 import { Button } from './ui/button';
@@ -1225,6 +1226,7 @@ function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           <span className="la-www">www.</span>tadbirkorlik-asoslari
           <span className="la-uz">.uz</span>
         </h1>
+        <LoginArt />
         {body}
       </div>
       {step === 'login' && (

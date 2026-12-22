@@ -138,5 +138,6 @@ export function publicLive(live: CmsLive, now: number): PublicCms {
   for (const [d, l] of Object.entries(live.layers))
     if (d === ANY || !d.startsWith('d-')) layers[d] = l;
   const season = seasonFor(live, now, (p) => p.audience === 'all' || p.audience === 'guests');
+  if (season?.theme) season.layer = live.layers[season.design] || null;
   return { rev: live.rev, layers, ...(season ? { season } : {}) };
 }

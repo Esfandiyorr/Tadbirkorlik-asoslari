@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { X } from 'lucide-react';
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
+import { LoginArt } from './cms/brand';
 import { useApp } from './provider';
 import type { Vars } from '@/lib/cms/runtime';
 
@@ -65,6 +66,7 @@ function Frame({ onClose, children }: { onClose?: () => void; children: ReactNod
           <span className="la-www">www.</span>tadbirkorlik-asoslari
           <span className="la-uz">.uz</span>
         </h1>
+        <LoginArt />
         {children}
       </div>
     </main>

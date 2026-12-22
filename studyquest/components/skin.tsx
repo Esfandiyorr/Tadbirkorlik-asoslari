@@ -4,6 +4,15 @@ import { useApp } from './provider';
 import { PREMIUM_CHANGED } from './premium-subscribe';
 import { DEFAULT_SKIN, skinOf } from '@/lib/skins';
 import type { Illustration } from '@/lib/illustrations';
+import { themeVars } from '@/lib/cms/theme';
+import {
+  THEME_ID,
+  type DesignCard,
+  type PublicCms,
+  type Season,
+  type ShownDesign,
+} from '@/lib/cms/types';
+import { safeMode, setCmsDesign, useCmsPublic } from './cms/live';
 
 /* 🎨 Tanlangan dizayn brauzerda. Dizayn faqat server tasdiqlagach qo'yiladi (/api/skin): localStorage, cookie yoki
    manzil o'zi hech narsa bermaydi. Hisob almashsa yoki chiqilsa — darhol asl dizayn (oldingi hisob ko'rinishi
@@ -31,7 +40,14 @@ export type SkinView = {
   hero: string | null;
   hint: boolean;
   art: { items: Illustration[]; hero: Record<string, string> } | null;
+  /** 10.3: administrator yaratgan, shu foydalanuvchiga ochiq dizaynlar */
+  designs?: DesignCard[];
+  /** hozir ko'rsatiladigan yaratilgan dizayn (skin — uning asosi) */
+  design?: ShownDesign | null;
+  season?: (Omit<Season, 'theme'> & { on: boolean }) | null;
   renew?: true;
+  /** qayta yoqish mumkin bo'lgan dizayn */
+  renewId?: string;
   config?: {
     mode: 'off' | 'pilot' | 'all';
     groups: string[];
@@ -47,6 +63,8 @@ type Store = {
   view: SkinView | null;
   /** «Ko'rib chiqish» — faqat shu oynada, hech narsa yozilmaydi */
   preview: string | null;
+  /** ko'rib chiqilayotgan yaratilgan dizaynning sozlamasi (server bergan) */
+  previewDesign: ShownDesign | null;
   /** tanlangan rasm (saqlanguncha shu yerda) */
   hero: string | null;
   failed: boolean;
@@ -59,6 +77,7 @@ let store: Store = {
   uid: '',
   view: null,
   preview: null,
+  previewDesign: null,
   hero: null,
   failed: false,
   ready: false,
@@ -124,12 +143,74 @@ function writePending(uid: string, hero: string | null) {
   }
 }
 export class OfflineSaved extends Error {}
-/** Hozir ko'rsatiladigan dizayn (ko'rib chiqish ustun). */
-export const shownSkin = (s: Store) => s.preview || s.view?.skin || DEFAULT_SKIN;
-const apply = (skin: string) => {
+/** Hozir ko'rsatiladigan yaratilgan dizayn (ko'rib chiqish ustun); tayyor dizaynda — null. */
+export const shownDesign = (s: Store): ShownDesign | null =>
+  safeMode()
+    ? null
+    : s.preview
+      ? s.previewDesign?.id === s.preview
+        ? s.previewDesign
+        : null
+      : s.view?.design || null;
+/** Sahifa tuzilishi (asl yoki daftar): yaratilgan dizaynda — uning asosi. */
+export const shownSkin = (s: Store) =>
+  safeMode()
+    ? DEFAULT_SKIN
+    : shownDesign(s)?.spec.base ||
+      (s.preview && !THEME_ID.test(s.preview) ? s.preview : s.view?.skin) ||
+      DEFAULT_SKIN;
+/* Yaratilgan dizayn: html[data-design] va tekshirilgan CSS o'zgaruvchilari (lib/cms/theme.ts). Uslublar —
+   app/cms-theme.css da; bazadan CSS yoki kod kelmaydi. */
+const STYLE = 'cms-theme-vars';
+let styled = '';
+function paint(d: ShownDesign | null) {
   const root = document.documentElement;
+  let el = document.getElementById(STYLE);
+  if (!d) {
+    delete root.dataset.design;
+    delete root.dataset.motion;
+    delete root.dataset.motionUse;
+    el?.remove();
+    styled = '';
+    return;
+  }
+  const css = (dark: boolean) =>
+    Object.entries(themeVars(d.spec, dark))
+      .map(([k, v]) => k + ':' + v)
+      .join(';');
+  const text = `:root[data-design]{${css(false)}}:root.dark[data-design]{${css(true)}}`;
+  if (text !== styled || !el) {
+    if (!el) {
+      el = document.createElement('style');
+      el.id = STYLE;
+      document.head.appendChild(el);
+    }
+    el.textContent = text;
+    styled = text;
+  }
+  root.dataset.design = d.id;
+  root.dataset.motion = d.spec.motion.level;
+  root.dataset.motionUse = d.spec.motion.use.join(' ');
+}
+type GuestSeason = PublicCms['season'];
+const guestDesign = (x: GuestSeason): ShownDesign | null =>
+  x?.theme && x.mode === 'default' && !safeMode()
+    ? {
+        id: x.theme.id,
+        n: x.theme.n,
+        name: x.theme.name,
+        spec: x.theme.spec,
+        layer: x.layer || null,
+      }
+    : null;
+const apply = (s: Store | null, guest?: GuestSeason) => {
+  const root = document.documentElement;
+  const design = s ? shownDesign(s) : guestDesign(guest);
+  const skin = s ? shownSkin(s) : design?.spec.base || DEFAULT_SKIN;
   if (skin === DEFAULT_SKIN || !skinOf(skin)) delete root.dataset.skin;
   else root.dataset.skin = skin;
+  paint(design);
+  setCmsDesign({ design: design?.id || skin, custom: design, season: s?.view?.season || null });
 };
 
 /** Faqat ko'rsatiladigan dizayn kaliti. Qobiq, bosh sahifa va mavzu kartalari shu bilan: ular dizayn haqiqatan
@@ -178,6 +259,28 @@ export function useSkin() {
   const mine = s.uid === uid && !!uid;
   const view = mine ? s.view : null;
   const skin = mine ? shownSkin(s) : DEFAULT_SKIN;
+  /** Yaratilgan dizaynni ko'rib chiqish: sozlamasi serverdan olinadi (ochiqligi o'sha yerda tekshiriladi). */
+  const setPreview = async (key: string | null) => {
+    if (!mine) return;
+    if (!key || !THEME_ID.test(key)) return set({ preview: key, previewDesign: null });
+    if (store.view?.design?.id === key)
+      return set({ preview: key, previewDesign: store.view.design });
+    const r = await request('/api/skin?design=' + encodeURIComponent(key));
+    const v = (await r.json().catch(() => null)) as (ShownDesign & { error?: string }) | null;
+    if (!r.ok || !v?.spec) throw new Error(v?.error || 'Dizayn ochilmadi. Qayta urinib ko‘ring.');
+    if (store.uid === uid) set({ preview: key, previewDesign: v });
+  };
+  /** Mavsumiy ko'rinishni yoqish/o'chirish — faqat o'zi uchun; shaxsiy dizayn tanlovi saqlanib qoladi. */
+  const setSeason = async (id: string, on: boolean) => {
+    const r = await request('/api/skin', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ season: { id, on } }),
+    });
+    const v = (await r.json().catch(() => null)) as (SkinView & { error?: string }) | null;
+    if (!r.ok || !v || typeof v.skin !== 'string') throw new Error(v?.error || 'Saqlanmadi');
+    if (store.uid === uid) set({ view: v, preview: null, previewDesign: null });
+  };
   const save = useCallback(
     async (key: string, hero?: string | null) => {
       const r = await request('/api/skin', {
@@ -188,7 +291,13 @@ export function useSkin() {
       const v = (await r.json().catch(() => null)) as (SkinView & { error?: string }) | null;
       if (!r.ok || !v || typeof v.skin !== 'string') throw new Error(v?.error || 'Saqlanmadi');
       if (store.uid === uid)
-        set({ view: v, preview: null, hero: readPending(uid) || v.hero, failed: false });
+        set({
+          view: v,
+          preview: null,
+          previewDesign: null,
+          hero: readPending(uid) || v.hero,
+          failed: false,
+        });
       return v;
     },
     [request, uid],
@@ -244,7 +353,8 @@ export function useSkin() {
     ready: mine && s.ready,
     preview: mine ? s.preview : null,
     hero: mine ? s.hero : null,
-    setPreview: (key: string | null) => mine && set({ preview: key }),
+    setPreview,
+    setSeason,
     setHero: (hero: string | null) => mine && set({ hero }),
     saveHero,
     dismissHint,
@@ -259,6 +369,8 @@ export function SkinLayer() {
   const { data, legacy, request } = useApp();
   const uid = data?.user?.id || legacy?.id || '';
   const s = useSyncExternalStore(subscribe, snapshot, server);
+  // mehmon: faqat hammaga (yoki mehmonlarga) rejalashtirilgan mavsumiy ko'rinish
+  const guest = useCmsPublic().season;
   const load = useCallback(async () => {
     const id = ++seq;
     if (!uid) return;
@@ -301,6 +413,7 @@ export function SkinLayer() {
         failed: false,
         ready: true,
         preview: v.module ? store.preview : null,
+        previewDesign: v.module ? store.previewDesign : null,
       });
     } catch {
       down();
@@ -310,9 +423,18 @@ export function SkinLayer() {
   useLayoutEffect(() => {
     if (store.uid !== uid) {
       seq++;
-      set({ uid, view: null, preview: null, hero: null, failed: false, ready: false, late: false });
+      set({
+        uid,
+        view: null,
+        preview: null,
+        previewDesign: null,
+        hero: null,
+        failed: false,
+        ready: false,
+        late: false,
+      });
     }
-    apply(DEFAULT_SKIN);
+    apply(null);
     if (!uid) return;
     const t = setTimeout(
       () => store.uid === uid && !store.ready && set({ late: true }),
@@ -321,8 +443,8 @@ export function SkinLayer() {
     return () => clearTimeout(t);
   }, [uid]);
   useLayoutEffect(() => {
-    if (s.uid === uid) apply(uid ? shownSkin(s) : DEFAULT_SKIN);
-  }, [s, uid]);
+    if (s.uid === uid) apply(uid ? s : null, guest);
+  }, [s, uid, guest]);
   // kuchsiz qurilma yoki «trafikni tejash»: bezak animatsiyalari o'chadi (app/skins.css, :root[data-lite])
   useEffect(() => {
     const n = navigator as Navigator & {
@@ -355,6 +477,6 @@ export function SkinLayer() {
     const t = setTimeout(() => void load(), Math.min(Math.max(wait, 1000), 2 ** 31 - 1));
     return () => clearTimeout(t);
   }, [until, load]);
-  useEffect(() => () => apply(DEFAULT_SKIN), []);
+  useEffect(() => () => apply(null), []);
   return null;
 }

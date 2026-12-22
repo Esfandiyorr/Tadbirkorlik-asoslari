@@ -34,6 +34,10 @@ import { SiteVisual, useSiteContent } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
 import { coverArt } from '@/lib/illustrations';
 import { useShownSkin, useSkinArt } from './skin';
+import { useCmsImage } from './cms/live';
+import { CmsImg } from './cms/picture';
+import { BrandMark } from './cms/brand';
+import { courseSlot, coverSlot } from '@/lib/cms/slots';
 
 /* Har mavzuning o'z rangi, belgisi va ikkita «jonli» emojisi — kartochka va dars sarlavhasida ishlatiladi. */
 export const topicThemes: Record<
@@ -120,10 +124,29 @@ export function TopicArt({
   const [broken, setBroken] = useState('');
   const own = coverArt(art, skin, course, id);
   const sizes = compact ? '96px' : '(max-width: 760px) 92vw, 360px';
+  // 10.1: «Kurs muqovalari»da shu mavzuga qo'yilgan rasm — birinchi navbatda
+  const slot = course ? coverSlot(course, id) : '';
+  const placed = useCmsImage(slot);
+  if (placed && broken !== placed.src)
+    return (
+      <div
+        className={'topic-art has-photo is-placed' + (compact ? ' compact' : '')}
+        data-cms-slot={slot}
+        aria-hidden="true"
+      >
+        <span className="topic-art-photo">
+          <CmsImg img={placed} sizes={sizes} onError={() => setBroken(placed.src)} />
+        </span>
+        {number !== undefined && (
+          <span className="topic-art-number">{String(number).padStart(2, '0')}</span>
+        )}
+      </div>
+    );
   if (own && broken !== own.src)
     return (
       <div
         className={'topic-art has-photo is-skin' + (compact ? ' compact' : '')}
+        data-cms-slot={slot || undefined}
         aria-hidden="true"
       >
         <span
@@ -168,6 +191,7 @@ export function TopicArt({
         (photo ? ' has-photo' : scene ? ' has-scene' : known ? '' : ' is-placeholder')
       }
       style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})` }}
+      data-cms-slot={slot || undefined}
       aria-hidden="true"
     >
       {photo ? (
@@ -214,12 +238,40 @@ export function TopicArt({
 }
 
 /* Fan (kurs) rasmi: platforma (Unistay) belgisi va tadbirkorlik belgilari bilan ajralib turadi. */
-export function CourseArt({ title, kind }: { title: string; kind?: string }) {
+export function CourseArt({
+  title,
+  kind,
+  id,
+  slot = id ? courseSlot(id) : '',
+}: {
+  title: string;
+  kind?: string;
+  id?: string;
+  slot?: string;
+}) {
+  const placed = useCmsImage(slot);
+  const [broken, setBroken] = useState('');
   // «service» — restoran xizmati kursi: o'z rangi va belgilari bilan.
   const service = kind === 'service',
     emoji = service ? ['🤵', '🥗', '☕', '🧾'] : ['🚀', '💡', '📈', '💼'];
+  if (placed && broken !== placed.src)
+    return (
+      <div className="course-hero-art is-placed" data-cms-slot={slot} aria-hidden="true">
+        <CmsImg
+          img={placed}
+          className="course-hero-photo"
+          sizes="(max-width: 760px) 92vw, 480px"
+          onError={() => setBroken(placed.src)}
+        />
+        <b className="course-hero-title">{title}</b>
+      </div>
+    );
   return (
-    <div className={'course-hero-art' + (service ? ' is-service' : '')} aria-hidden="true">
+    <div
+      className={'course-hero-art' + (service ? ' is-service' : '')}
+      data-cms-slot={slot || undefined}
+      aria-hidden="true"
+    >
       <span className="course-hero-glow" />
       {service ? (
         <SiteVisual
@@ -228,7 +280,7 @@ export function CourseArt({ title, kind }: { title: string; kind?: string }) {
           icon="🍽️"
         />
       ) : (
-        <img src="/unistay-logo.svg" alt="" className="course-hero-logo" width="64" height="64" />
+        <BrandMark className="course-hero-logo" width={64} height={64} />
       )}
       {emoji.map((e, i) => (
         <SiteVisual

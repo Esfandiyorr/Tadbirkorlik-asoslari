@@ -89,6 +89,13 @@ const NOTIFY: [string, string, string][] = [
 ];
 
 export const EXTRA_TEXTS: TextDef[] = [
+  // 🏷 sayt nomi va qisqa tavsifi: brauzer yorlig'i, telefonga o'rnatiladigan ilova nomi
+  three('brand.name', 'brand', 'Sayt nomi', 'title', ['Unistay', 'Unistay', 'Unistay']),
+  three('brand.description', 'brand', 'Sayt nomi', 'text', [
+    'Unistay — talabalar platformasi: kurslar, jonli test va o‘yinlar, talabalar bir-biriga xizmat ko‘rsatib pul ishlaydigan bozor.',
+    'Unistay is a student platform: courses, live quizzes and a marketplace where students earn by helping each other.',
+    'Unistay — платформа для студентов: курсы, живые тесты и биржа, где студенты зарабатывают, помогая друг другу.',
+  ]),
   ...FEATURES.map((f) =>
     three('status.feature-' + f + '.title', 'status', 'Bo‘lim yopilganda', 'title', [
       FEATURE_INFO[f].uz,

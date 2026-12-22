@@ -336,7 +336,11 @@ export type CmsLive = {
 };
 export const EMPTY_LIVE: CmsLive = { rev: 0, mode: 'test', layers: {}, themes: {}, plans: [] };
 /** Mavsumiy ko'rinish: hozir amalda bo'lgan reja. */
-export type Season = Omit<LivePlan, 'audience'> & { theme: LiveTheme | null };
+export type Season = Omit<LivePlan, 'audience'> & {
+  theme: LiveTheme | null;
+  /** yaratilgan dizaynning o'z matn va rasmlari (mehmonga beriladigan javobda) */
+  layer?: LiveLayer | null;
+};
 /** Hammaga ochiq javob: faqat nashr qilingan matn, rasm va tartib (qoralama va yopiq dizaynlar yo'q). */
 export type PublicCms = {
   rev: number;

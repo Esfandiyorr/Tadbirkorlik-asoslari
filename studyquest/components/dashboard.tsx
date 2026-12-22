@@ -32,11 +32,16 @@ import { Button } from './ui/button';
 import { TopicArt, CourseArt } from './topic-art';
 import { useShownSkin } from './skin';
 import { DaftarHome } from './daftar-home';
+import { BrandMark } from './cms/brand';
+import { Arranged, HomeNews, HomeOrders, HomeTop, PlacedHero, useArrangement } from './cms/home';
+import { HomeReminders } from './home-reminders';
+import { useNews } from './announcements';
+import { learnCards, useLearnFeed } from './learn-feed';
 import { PushInvite } from './push-toggle';
 import { SiteVisual } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
 import { useAcademicBoard } from './avatars';
-import { HomeBanner } from './home-banner';
+import { HomeBanner, homeReminders } from './home-banner';
 import { ResumeCard } from './resume';
 import { MistakesCard } from './mistakes';
 import { PremiumSideCard, SubscriberMark } from './premium';
@@ -135,12 +140,98 @@ export function Dashboard() {
 function DaftarEntry() {
   const { data } = useApp(),
     open = useOpenLesson();
-  return <DaftarHome lessons={sortedLessons(data!)} open={open} />;
+  return (
+    <DaftarHome
+      lessons={sortedLessons(data!)}
+      open={open}
+      courses={<HomeCourses />}
+      tips={
+        <>
+          <StudyTip />
+          <AchievementsPreview />
+        </>
+      }
+    />
+  );
 }
 
+/** Mening kurslarim: karta, mavzular soni va natija. */
+function HomeCourses() {
+  const { data, lang } = useApp();
+  const d = data!,
+    u = d.user;
+  const university = u?.learnerType !== 'independent';
+  const hasAcademic = !!u?.readingHistory;
+  return (
+    <section>
+      <div className="section-heading">
+        <h2>
+          <GraduationCap size={19} aria-hidden="true" />
+          {tr(lang, 'Mening kurslarim', 'My courses', 'Мои курсы', 'home.my-courses.title')}
+        </h2>
+        <button onClick={() => navigate('courses')}>
+          {tr(lang, 'Barcha mavzular', 'All topics', 'Все темы', 'home.all-topics.button')}
+          <ChevronRight size={15} />
+        </button>
+      </div>
+      <div className="course-grid">
+        {d.courses.map((c) => {
+          const topics = sortedLessons(d, c.id),
+            scoped = courseTotals(d, c.id),
+            done = topics.filter((l) => u?.readingHistory?.[l.id]?.status === 'read').length;
+          return (
+            <button className="course-card" key={c.id} onClick={() => navigate('course/' + c.id)}>
+              <CourseArt id={c.id} title={c.title} kind={c.illustration} />
+              <div className="course-card-body">
+                <span className="course-level">
+                  {c.closed || c.paid ? <CourseChip course={c} /> : 'TerDU · ' + c.difficulty}
+                </span>
+                <h3>{c.title}</h3>
+                <p>
+                  {topics.length} {tr(lang, 'ta mavzu', 'topics', 'тем', 'home.topics-3.text')}
+                  <span>
+                    {hasAcademic && university && !c.extra
+                      ? `${num(scoped.points)} / ${scoped.max} ${tr(lang, 'ball', 'pts', 'баллов', 'home.pts.text')}`
+                      : `${done}/${topics.length}`}
+                  </span>
+                </p>
+                <ProgressBar
+                  value={
+                    hasAcademic && university && !c.extra
+                      ? (scoped.points / Math.max(1, scoped.max)) * 100
+                      : (done / Math.max(1, topics.length)) * 100
+                  }
+                />
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+function StudyTip() {
+  const { lang } = useApp();
+  return (
+    <div className="study-tip">
+      <span>
+        <Lightbulb size={20} aria-hidden="true" />
+      </span>
+      <p>
+        {tr(
+          lang,
+          'Har mavzu — 100 ball: 30 ball slaydlar, 20 ball 1 soat o‘qish, 50 ball yakuniy test.',
+          'Each topic is worth 100 points: 30 for slides, 20 for one hour of reading, 50 for the final test.',
+          'Каждая тема — 100 баллов: 30 за слайды, 20 за час чтения, 50 за итоговый тест.',
+          'home.each-topic-worth-100.text',
+        )}
+      </p>
+    </div>
+  );
+}
 /** Bosh sahifadagi bo'lim kartalari: Kurslar, Arena, Kitoblar, Pullik xizmatlar — nomi, bitta ikonka va
     amal. Administrator «Sayt rasmlari»da ikonka o'rniga rasm qo'yishi mumkin (SiteVisual). */
-function QuickLinks() {
+function QuickLinks({ only }: { only?: string }) {
   const { lang, data } = useApp();
   // 💼 Play Market ilovasida pullik xizmatlar ko'rsatilmaydi (lib/play-app.ts)
   const [play, setPlay] = useState(false);
@@ -249,12 +340,12 @@ function QuickLinks() {
       aria-label={L('Bo‘limlar', 'Sections', 'Разделы', 'home.sections.aria')}
     >
       {items
-        .filter((x) => !shut.includes(feature[x.id]))
+        .filter((x) => !shut.includes(feature[x.id]) && (!only || x.id === only))
         .map((x) => (
           <a
             key={x.id}
             href={'#' + (x.href || x.id)}
-            className={'quick-link home-section is-' + x.id + (x.extra ? ' is-extra' : '')}
+            className={'quick-link home-section is-' + x.id + (x.extra && !only ? ' is-extra' : '')}
           >
             <SiteVisual className="hs-icon" imageKey={visualPath('home', x.id)} icon={x.emoji}>
               <x.icon size={22} strokeWidth={2} />
@@ -293,16 +384,303 @@ function LearnerHome() {
       : hour < 18
         ? tr(lang, 'Xayrli kun', 'Good afternoon', 'Добрый день', 'home.good-afternoon.text')
         : tr(lang, 'Xayrli kech', 'Good evening', 'Добрый вечер', 'home.good-evening.text');
+  const order = useArrangement();
+  const { data: news, now: newsNow } = useNews();
+  const { feed } = useLearnFeed();
+  const banner = (quiet?: boolean) => (
+    <HomeBanner
+      name={hello + ', ' + name.split(' ')[0]}
+      board={board}
+      avatarSpot={avatarHome}
+      premium={!!avatar?.premium}
+      lessons={lessons}
+      open={open}
+      quiet={quiet}
+    />
+  );
+  const stats = (
+    <section className="stats-grid">
+      {hasAcademic && university ? (
+        <div className="stat-card">
+          <SiteVisual className="stat-emoji" imageKey={visualPath('home', 'points')} icon="🏅">
+            <Award size={22} />
+          </SiteVisual>
+          <div>
+            <small>
+              {tr(lang, 'Umumiy ball', 'Total points', 'Общий балл', 'home.total-points.text')}
+            </small>
+            <strong>{num(u?.academicPoints ?? totals.points)}</strong>
+          </div>
+        </div>
+      ) : null}
+      <div className="stat-card">
+        <SiteVisual className="stat-emoji" imageKey={visualPath('home', 'reading')} icon="📖">
+          <BookOpenCheck size={22} />
+        </SiteVisual>
+        <div>
+          <small>
+            {tr(lang, 'O‘qilgan mavzular', 'Topics read', 'Прочитано тем', 'home.topics-read.text')}
+          </small>
+          <strong>
+            {hasAcademic ? totals.read : (d.progress || []).filter((p) => p.completed).length}
+            <em> / {lessons.length}</em>
+          </strong>
+        </div>
+      </div>
+      {hasAcademic && (
+        <div className="stat-card">
+          <SiteVisual className="stat-emoji" imageKey={visualPath('home', 'time')} icon="⏱️">
+            <Timer size={22} />
+          </SiteVisual>
+          <div>
+            <small>
+              {tr(lang, 'O‘qish vaqti', 'Reading time', 'Время чтения', 'home.reading-time.text')}
+            </small>
+            <strong className="stat-text">{durationText(totals.seconds, lang)}</strong>
+          </div>
+        </div>
+      )}
+      {!staff && (
+        <div className="stat-card">
+          <SiteVisual className="stat-emoji" imageKey={visualPath('home', 'scoring')} icon="🎯">
+            <Target size={22} />
+          </SiteVisual>
+          <div>
+            <small>
+              {tr(
+                lang,
+                'Ball beriladigan',
+                'Earning points now',
+                'Сейчас с баллами',
+                'home.earning-points-now.text',
+              )}
+            </small>
+            <strong>
+              {active.length}
+              <em> {tr(lang, 'mavzu', 'topics', 'тем', 'home.topics-2.text')}</em>
+            </strong>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+  const due = !staff && (
+    <section>
+      <div className="section-heading">
+        <h2>
+          <Target size={19} aria-hidden="true" />
+          {tr(
+            lang,
+            'Ball beradigan mavzular',
+            'Topics earning points',
+            'Темы с баллами',
+            'home.topics-earning-points.title',
+          )}
+        </h2>
+      </div>
+      {active.length ? (
+        <div className="due-list">
+          {active.map((l) => {
+            const h = u?.readingHistory?.[l.id],
+              p = topicPoints(h),
+              a = accessOf(d, l.id),
+              due = a?.due ? dueText(a.due, lang) : null;
+            return (
+              <button key={l.id} className="due-item panel" onClick={() => open(l)}>
+                <TopicArt id={l.id} course={l.courseId} compact />
+                <span className="due-item-body">
+                  <b>
+                    {l.order + 1}. {l.title}
+                  </b>
+                  {due && (
+                    <small className={due.urgent ? 'urgent' : ''}>
+                      <Clock3 size={13} aria-hidden="true" /> {due.date}{' '}
+                      {tr(lang, 'gacha', '', 'до', 'home.gacha.text')} · {due.left}
+                    </small>
+                  )}
+                </span>
+                <PointsRing value={p.total} size={52} />
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="soft-empty panel">
+          <span>
+            <BookOpen size={26} aria-hidden="true" />
+          </span>
+          <p>
+            {tr(
+              lang,
+              'Hozircha ball beriladigan mavzu yo‘q.',
+              'No topic is earning points right now.',
+              'Сейчас нет тем с баллами.',
+              'home.no-topic-earning-points.empty',
+            )}
+          </p>
+          <div className="row-actions">
+            <Button variant="outline" onClick={() => navigate('courses')}>
+              <BookOpen size={16} /> {t(lang, 'courses', 'home.courses.button')}
+            </Button>
+            <Button variant="outline" onClick={() => navigate('arena')}>
+              <Gamepad2 size={16} /> {tr(lang, 'Arena', 'Arena', 'Арена', 'home.arena.button')}
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+  const courses = <HomeCourses />;
+  const profile = (
+    <section className="profile-summary panel">
+      <div className="profile-avatar">
+        {name
+          .split(' ')
+          .map((x) => x[0])
+          .slice(0, 2)
+          .join('')}
+      </div>
+      <h3>
+        {name}
+        {avatar?.premium && <SubscriberMark />}
+      </h3>
+      <p>
+        {staff
+          ? u?.role === 'admin'
+            ? tr(lang, 'Administrator', 'Administrator', 'Администратор', 'home.administrator.text')
+            : tr(lang, 'O‘qituvchi', 'Teacher', 'Преподаватель', 'home.teacher.text')
+          : university
+            ? u?.classId ||
+              legacy?.group ||
+              tr(lang, 'Talaba', 'Student', 'Студент', 'home.student.text')
+            : tr(
+                lang,
+                'Mustaqil o‘quvchi',
+                'Independent learner',
+                'Самостоятельный ученик',
+                'home.independent-learner.text',
+              )}
+      </p>
+      {hasAcademic && (
+        <>
+          <PointsRing
+            value={(totals.points / Math.max(1, totals.max)) * 100}
+            size={128}
+            unit="%"
+            label={tr(
+              lang,
+              'Kurs o‘zlashtirilishi',
+              'Course progress',
+              'Прогресс курса',
+              'home.course-progress.label',
+            )}
+          />
+        </>
+      )}
+      <div className="profile-quick">
+        {!u?.closed?.includes('ranking') && (
+          <button onClick={() => navigate('ranking')}>
+            <Trophy size={18} />
+            {t(lang, 'ranking', 'home.leaderboard.button')}
+          </button>
+        )}
+        {!u?.closed?.includes('badges') && (
+          <button onClick={() => navigate('badges')}>
+            <Target size={18} />
+            {t(lang, 'badges', 'home.achievements.button')}
+          </button>
+        )}
+        {!u?.closed?.includes('chat') && (
+          <button onClick={() => navigate(adminChatPath(d))}>
+            {staff ? <Inbox size={18} /> : <Send size={18} />}
+            {staff
+              ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие', 'home.inbox.button')
+              : tr(
+                  lang,
+                  'Adminga xabar',
+                  'Message the admin',
+                  'Написать админу',
+                  'home.message-admin.button',
+                )}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+  const tip = <StudyTip />;
+  // 🧩 10.3: dizaynda bo'limlar tartibi belgilangan bo'lsa — aytilgan tartibda
+  if (order)
+    return (
+      <>
+        <HomeTop />
+        <Arranged
+          order={order}
+          row={{
+            services: 'links',
+            library: 'links',
+            arena: 'links',
+            reminders: 'cards',
+            news: 'cards',
+            orders: 'cards',
+            tips: 'cards',
+          }}
+          blocks={{
+            greeting: banner(true),
+            hero: <PlacedHero />,
+            today: due,
+            continue: (
+              <>
+                <ResumeCard />
+                <MistakesCard />
+              </>
+            ),
+            reminders: (
+              <section className="panel cms-card home-reminders-card">
+                <HomeReminders
+                  lang={lang}
+                  items={[
+                    ...learnCards(feed, u?.role, lang),
+                    ...homeReminders(
+                      d,
+                      lessons,
+                      news?.live || null,
+                      news?.reminders,
+                      lang,
+                      open,
+                      newsNow(),
+                    ),
+                  ]}
+                />
+              </section>
+            ),
+            news: <HomeNews />,
+            points: (
+              <>
+                {stats}
+                {profile}
+              </>
+            ),
+            courses,
+            services: <QuickLinks only="services" />,
+            library: <QuickLinks only="library" />,
+            arena: <QuickLinks only="arena" />,
+            tips: (
+              <>
+                {tip}
+                <AchievementsPreview />
+              </>
+            ),
+            orders: <HomeOrders />,
+          }}
+        />
+        <PremiumSideCard className="is-home" />
+        <PushInvite />
+      </>
+    );
   return (
     <>
-      <HomeBanner
-        name={hello + ', ' + name.split(' ')[0]}
-        board={board}
-        avatarSpot={avatarHome}
-        premium={!!avatar?.premium}
-        lessons={lessons}
-        open={open}
-      />
+      <HomeTop />
+      {banner()}
       <div className="dashboard-grid">
         <div className="dashboard-main">
           {/* ▶️ 08: oxirgi o'qilgan joy yoki ochiq kurslar tavsiyasi */}
@@ -312,310 +690,14 @@ function LearnerHome() {
           {/* 💎 telefonda obuna taklifi shu yerda (kompyuterda — chap menyuda) */}
           <PremiumSideCard className="is-home" />
           <PushInvite />
-          <section className="stats-grid">
-            {hasAcademic && university ? (
-              <div className="stat-card">
-                <SiteVisual
-                  className="stat-emoji"
-                  imageKey={visualPath('home', 'points')}
-                  icon="🏅"
-                >
-                  <Award size={22} />
-                </SiteVisual>
-                <div>
-                  <small>
-                    {tr(
-                      lang,
-                      'Umumiy ball',
-                      'Total points',
-                      'Общий балл',
-                      'home.total-points.text',
-                    )}
-                  </small>
-                  <strong>{num(u?.academicPoints ?? totals.points)}</strong>
-                </div>
-              </div>
-            ) : null}
-            <div className="stat-card">
-              <SiteVisual className="stat-emoji" imageKey={visualPath('home', 'reading')} icon="📖">
-                <BookOpenCheck size={22} />
-              </SiteVisual>
-              <div>
-                <small>
-                  {tr(
-                    lang,
-                    'O‘qilgan mavzular',
-                    'Topics read',
-                    'Прочитано тем',
-                    'home.topics-read.text',
-                  )}
-                </small>
-                <strong>
-                  {hasAcademic ? totals.read : (d.progress || []).filter((p) => p.completed).length}
-                  <em> / {lessons.length}</em>
-                </strong>
-              </div>
-            </div>
-            {hasAcademic && (
-              <div className="stat-card">
-                <SiteVisual className="stat-emoji" imageKey={visualPath('home', 'time')} icon="⏱️">
-                  <Timer size={22} />
-                </SiteVisual>
-                <div>
-                  <small>
-                    {tr(
-                      lang,
-                      'O‘qish vaqti',
-                      'Reading time',
-                      'Время чтения',
-                      'home.reading-time.text',
-                    )}
-                  </small>
-                  <strong className="stat-text">{durationText(totals.seconds, lang)}</strong>
-                </div>
-              </div>
-            )}
-            {!staff && (
-              <div className="stat-card">
-                <SiteVisual
-                  className="stat-emoji"
-                  imageKey={visualPath('home', 'scoring')}
-                  icon="🎯"
-                >
-                  <Target size={22} />
-                </SiteVisual>
-                <div>
-                  <small>
-                    {tr(
-                      lang,
-                      'Ball beriladigan',
-                      'Earning points now',
-                      'Сейчас с баллами',
-                      'home.earning-points-now.text',
-                    )}
-                  </small>
-                  <strong>
-                    {active.length}
-                    <em> {tr(lang, 'mavzu', 'topics', 'тем', 'home.topics-2.text')}</em>
-                  </strong>
-                </div>
-              </div>
-            )}
-          </section>
-          {!staff && (
-            <section>
-              <div className="section-heading">
-                <h2>
-                  <Target size={19} aria-hidden="true" />
-                  {tr(
-                    lang,
-                    'Ball beradigan mavzular',
-                    'Topics earning points',
-                    'Темы с баллами',
-                    'home.topics-earning-points.title',
-                  )}
-                </h2>
-              </div>
-              {active.length ? (
-                <div className="due-list">
-                  {active.map((l) => {
-                    const h = u?.readingHistory?.[l.id],
-                      p = topicPoints(h),
-                      a = accessOf(d, l.id),
-                      due = a?.due ? dueText(a.due, lang) : null;
-                    return (
-                      <button key={l.id} className="due-item panel" onClick={() => open(l)}>
-                        <TopicArt id={l.id} course={l.courseId} compact />
-                        <span className="due-item-body">
-                          <b>
-                            {l.order + 1}. {l.title}
-                          </b>
-                          {due && (
-                            <small className={due.urgent ? 'urgent' : ''}>
-                              <Clock3 size={13} aria-hidden="true" /> {due.date}{' '}
-                              {tr(lang, 'gacha', '', 'до', 'home.gacha.text')} · {due.left}
-                            </small>
-                          )}
-                        </span>
-                        <PointsRing value={p.total} size={52} />
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="soft-empty panel">
-                  <span>
-                    <BookOpen size={26} aria-hidden="true" />
-                  </span>
-                  <p>
-                    {tr(
-                      lang,
-                      'Hozircha ball beriladigan mavzu yo‘q.',
-                      'No topic is earning points right now.',
-                      'Сейчас нет тем с баллами.',
-                      'home.no-topic-earning-points.empty',
-                    )}
-                  </p>
-                  <div className="row-actions">
-                    <Button variant="outline" onClick={() => navigate('courses')}>
-                      <BookOpen size={16} /> {t(lang, 'courses', 'home.courses.button')}
-                    </Button>
-                    <Button variant="outline" onClick={() => navigate('arena')}>
-                      <Gamepad2 size={16} />{' '}
-                      {tr(lang, 'Arena', 'Arena', 'Арена', 'home.arena.button')}
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </section>
-          )}
-          <section>
-            <div className="section-heading">
-              <h2>
-                <GraduationCap size={19} aria-hidden="true" />
-                {tr(lang, 'Mening kurslarim', 'My courses', 'Мои курсы', 'home.my-courses.title')}
-              </h2>
-              <button onClick={() => navigate('courses')}>
-                {tr(lang, 'Barcha mavzular', 'All topics', 'Все темы', 'home.all-topics.button')}
-                <ChevronRight size={15} />
-              </button>
-            </div>
-            <div className="course-grid">
-              {d.courses.map((c) => {
-                const topics = sortedLessons(d, c.id),
-                  scoped = courseTotals(d, c.id),
-                  done = topics.filter((l) => u?.readingHistory?.[l.id]?.status === 'read').length;
-                return (
-                  <button
-                    className="course-card"
-                    key={c.id}
-                    onClick={() => navigate('course/' + c.id)}
-                  >
-                    <CourseArt title={c.title} kind={c.illustration} />
-                    <div className="course-card-body">
-                      <span className="course-level">
-                        {c.closed || c.paid ? <CourseChip course={c} /> : 'TerDU · ' + c.difficulty}
-                      </span>
-                      <h3>{c.title}</h3>
-                      <p>
-                        {topics.length}{' '}
-                        {tr(lang, 'ta mavzu', 'topics', 'тем', 'home.topics-3.text')}
-                        <span>
-                          {hasAcademic && university && !c.extra
-                            ? `${num(scoped.points)} / ${scoped.max} ${tr(lang, 'ball', 'pts', 'баллов', 'home.pts.text')}`
-                            : `${done}/${topics.length}`}
-                        </span>
-                      </p>
-                      <ProgressBar
-                        value={
-                          hasAcademic && university && !c.extra
-                            ? (scoped.points / Math.max(1, scoped.max)) * 100
-                            : (done / Math.max(1, topics.length)) * 100
-                        }
-                      />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          {stats}
+          {due}
+          {courses}
         </div>
         <aside className="dashboard-aside">
-          <section className="profile-summary panel">
-            <div className="profile-avatar">
-              {name
-                .split(' ')
-                .map((x) => x[0])
-                .slice(0, 2)
-                .join('')}
-            </div>
-            <h3>
-              {name}
-              {avatar?.premium && <SubscriberMark />}
-            </h3>
-            <p>
-              {staff
-                ? u?.role === 'admin'
-                  ? tr(
-                      lang,
-                      'Administrator',
-                      'Administrator',
-                      'Администратор',
-                      'home.administrator.text',
-                    )
-                  : tr(lang, 'O‘qituvchi', 'Teacher', 'Преподаватель', 'home.teacher.text')
-                : university
-                  ? u?.classId ||
-                    legacy?.group ||
-                    tr(lang, 'Talaba', 'Student', 'Студент', 'home.student.text')
-                  : tr(
-                      lang,
-                      'Mustaqil o‘quvchi',
-                      'Independent learner',
-                      'Самостоятельный ученик',
-                      'home.independent-learner.text',
-                    )}
-            </p>
-            {hasAcademic && (
-              <>
-                <PointsRing
-                  value={(totals.points / Math.max(1, totals.max)) * 100}
-                  size={128}
-                  unit="%"
-                  label={tr(
-                    lang,
-                    'Kurs o‘zlashtirilishi',
-                    'Course progress',
-                    'Прогресс курса',
-                    'home.course-progress.label',
-                  )}
-                />
-              </>
-            )}
-            <div className="profile-quick">
-              {!u?.closed?.includes('ranking') && (
-                <button onClick={() => navigate('ranking')}>
-                  <Trophy size={18} />
-                  {t(lang, 'ranking', 'home.leaderboard.button')}
-                </button>
-              )}
-              {!u?.closed?.includes('badges') && (
-                <button onClick={() => navigate('badges')}>
-                  <Target size={18} />
-                  {t(lang, 'badges', 'home.achievements.button')}
-                </button>
-              )}
-              {!u?.closed?.includes('chat') && (
-                <button onClick={() => navigate(adminChatPath(d))}>
-                  {staff ? <Inbox size={18} /> : <Send size={18} />}
-                  {staff
-                    ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие', 'home.inbox.button')
-                    : tr(
-                        lang,
-                        'Adminga xabar',
-                        'Message the admin',
-                        'Написать админу',
-                        'home.message-admin.button',
-                      )}
-                </button>
-              )}
-            </div>
-          </section>
+          {profile}
           <AchievementsPreview />
-          <div className="study-tip">
-            <span>
-              <Lightbulb size={20} aria-hidden="true" />
-            </span>
-            <p>
-              {tr(
-                lang,
-                'Har mavzu — 100 ball: 30 ball slaydlar, 20 ball 1 soat o‘qish, 50 ball yakuniy test.',
-                'Each topic is worth 100 points: 30 for slides, 20 for one hour of reading, 50 for the final test.',
-                'Каждая тема — 100 баллов: 30 за слайды, 20 за час чтения, 50 за итоговый тест.',
-                'home.each-topic-worth-100.text',
-              )}
-            </p>
-          </div>
+          {tip}
         </aside>
       </div>
     </>
@@ -694,10 +776,11 @@ function GuestHome() {
   ];
   return (
     <div className="guest-home">
+      <HomeTop />
       <section className="guest-hero">
         <div className="guest-hero-text">
           <span className="guest-badge">
-            <img src="/unistay-logo.svg" alt="" width="26" height="26" />
+            <BrandMark width={26} height={26} />
             {tr(
               lang,
               'Unistay · talabalar platformasi',
@@ -750,6 +833,7 @@ function GuestHome() {
           </div>
         </div>
         <CourseArt
+          slot="visual.guest.hero"
           title={tr(
             lang,
             'Tadbirkorlik asoslari',
@@ -930,7 +1014,7 @@ export function CourseList({
               done = topics.filter((l) => u?.readingHistory?.[l.id]?.status === 'read').length;
             return (
               <button key={c.id} className="course-card" onClick={() => navigate('course/' + c.id)}>
-                <CourseArt title={c.title} kind={c.illustration} />
+                <CourseArt id={c.id} title={c.title} kind={c.illustration} />
                 <div className="course-card-body">
                   <span className="course-level">
                     {c.closed || c.paid ? <CourseChip course={c} /> : 'TerDU · ' + c.category}
@@ -999,7 +1083,7 @@ export function CourseList({
         {t(lang, 'courses', 'courses.courses-2.button')}
       </Button>
       <section className="course-banner">
-        <CourseArt title={course.title} kind={course.illustration} />
+        <CourseArt id={course.id} title={course.title} kind={course.illustration} />
         <div className="course-banner-body">
           <span className="eyebrow">
             {tr(lang, 'FAN MAVZULARI', 'COURSE TOPICS', 'ТЕМЫ КУРСА', 'courses.course-topics.text')}

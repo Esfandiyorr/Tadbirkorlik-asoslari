@@ -439,6 +439,8 @@ const PAIRS: [ColorKey, ColorKey, number][] = [
   ['button', 'page', 3],
   ['link', 'page', 4.5],
   ['link', 'card', 4.5],
+  ['link', 'menu', 4.5],
+  ['title', 'soft', 4.5],
   ['progress', 'card', 3],
   ['success', 'card', 4.5],
   ['warning', 'card', 4.5],

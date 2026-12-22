@@ -11,6 +11,8 @@ import './motion.css';
 import './refresh.css';
 import './skins.css';
 import './daftar-icons.css';
+import './cms-fonts.css';
+import './cms-theme.css';
 import './admin-desk.css';
 export const metadata: Metadata = {
   title: 'Unistay',

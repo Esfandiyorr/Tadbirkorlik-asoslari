@@ -1,5 +1,6 @@
 import type { LegalDoc, LegalLang } from '@/lib/legal';
 import { APP_NAME, LEGAL_LANGS } from '@/lib/legal';
+import { BrandMark } from './cms/brand';
 
 /* 📄 Ochiq huquqiy sahifa ko'rinishi (/privacy, /delete-account) — serverda chiziladi, kirish talab qilinmaydi. */
 const LANG_NAME: Record<LegalLang, string> = { uz: 'O‘zbekcha', ru: 'Русский', en: 'English' };
@@ -27,14 +28,7 @@ export function LegalPage({
     <main className="legal" lang={lang}>
       <header className="legal-top">
         <a className="legal-brand" href="/">
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/unistay-logo.svg"
-            alt=""
-            width={40}
-            height={40}
-          />
+          <BrandMark width={40} height={40} />
           <b>{APP_NAME}</b>
         </a>
         <nav className="legal-langs" aria-label="Til / Язык / Language">

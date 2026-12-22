@@ -9,12 +9,14 @@ import {
   useCallback,
   useRef,
   type ReactNode,
+  useSyncExternalStore,
 } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { firebaseAuth, freshIdToken } from '@/lib/firebase-client';
 import { legacySessionToken } from '@/lib/legacy-session';
 import { setRtSession } from '@/lib/rt-auth';
 import type { Data, Lang, Actor } from '@/lib/types';
+import { cmsVersion, subscribeCms } from '@/lib/cms/runtime';
 type Legacy = {
   id: string;
   name: string;
@@ -68,6 +70,8 @@ export function Provider({
   demoMode?: boolean;
   standaloneMode?: boolean;
 }) {
+  // 10.1: administrator nashr qilgan (yoki muharrirda yozayotgan) matn o'zgarsa — useApp ishlatgan joylar yangilanadi
+  useSyncExternalStore(subscribeCms, cmsVersion, () => 0);
   const [data, setData] = useState<Data | null>(null),
     [lang, setLanguage] = useState<Lang>('uz'),
     [dark, setDarkness] = useState(false),

@@ -434,7 +434,7 @@ export const MODULES: UnistayModule[] = [
     standalone: 'off',
     source: 'postgres',
     prompt: '10.1, 10.2, 10.3',
-    api: ['/api/cms', '/api/site/cms'],
+    api: ['/api/cms', '/api/site/cms', '/api/site/icon', '/api/site/manifest'],
   },
   {
     code: 'teacher-courses',

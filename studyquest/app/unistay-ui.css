@@ -85,10 +85,12 @@ textarea.input {
   margin: 0 0 18px;
   padding: 26px 26px 26px 30px;
   border-radius: 26px;
-  background:
+  background: var(
+    --brand-hero,
     radial-gradient(circle at 86% 12%, #e9d5ff66, transparent 42%),
     radial-gradient(circle at 8% 110%, #a78bfa55, transparent 45%),
-    linear-gradient(118deg, #4c1d95, #6d28d9 52%, #8b5cf6);
+    linear-gradient(118deg, #4c1d95, #6d28d9 52%, #8b5cf6)
+  );
   color: #fff;
   overflow: hidden;
   box-shadow: 0 22px 44px -26px #4c1d95cc;
@@ -376,12 +378,12 @@ textarea.input {
   margin-bottom: 8px;
   border-radius: 14px;
   background: var(--soft-violet);
-  color: #6d28d9;
+  color: var(--brand-ink, #6d28d9);
   font-size: 22px;
   overflow: hidden;
 }
 .dark .home-sections .quick-link > span.hs-icon {
-  color: #c4b5fd;
+  color: var(--brand-ink, #c4b5fd);
 }
 .home-sections .quick-link > span.hs-icon .se-visual-image {
   width: 100%;
@@ -406,16 +408,16 @@ textarea.input {
   padding: 6px 12px;
   border-radius: 999px;
   background: var(--soft-violet);
-  color: #6d28d9;
+  color: var(--brand-ink, #6d28d9);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.2;
 }
 .dark .home-sections .quick-link > span.hs-go {
-  color: #ddd6fe;
+  color: var(--brand-ink, #ddd6fe);
 }
 .home-sections .quick-link:hover > span.hs-go {
-  background: #6d28d9;
+  background: var(--brand-hero, #6d28d9);
   color: #fff;
 }
 
@@ -426,12 +428,12 @@ textarea.input {
 .stat-emoji,
 .stat-card:nth-child(n) .stat-emoji {
   background: var(--soft-violet);
-  color: #6d28d9;
+  color: var(--brand-ink, #6d28d9);
 }
 .dark .stat-emoji,
 .dark .stat-card:nth-child(n) .stat-emoji {
-  background: #30234c;
-  color: #c4b5fd;
+  background: var(--brand-tint, #30234c);
+  color: var(--brand-ink, #c4b5fd);
 }
 .section-heading h2 {
   display: flex;
@@ -440,10 +442,10 @@ textarea.input {
 }
 .section-heading h2 > svg {
   flex: none;
-  color: #6d28d9;
+  color: var(--brand-ink, #6d28d9);
 }
 .dark .section-heading h2 > svg {
-  color: #c4b5fd;
+  color: var(--brand-ink, #c4b5fd);
 }
 .due-item small {
   display: inline-flex;
@@ -451,7 +453,7 @@ textarea.input {
   gap: 4px;
 }
 .soft-empty > span {
-  color: #6d28d9;
+  color: var(--brand-ink, #6d28d9);
 }
 .study-tip {
   display: flex;
@@ -536,7 +538,7 @@ textarea.input {
   margin: auto 0 0;
   padding: 9px 12px;
   border-radius: 12px;
-  background: #6d28d9;
+  background: var(--brand-hero, #6d28d9);
   color: #fff;
   font-size: 13.5px;
   font-weight: 700;
@@ -582,19 +584,19 @@ textarea.input {
 .svc-h2 > svg,
 .mk-empty > span,
 .svc-premium > span {
-  color: #6d28d9;
+  color: var(--brand-ink, #6d28d9);
 }
 .dark .svc-h2 > svg,
 .dark .mk-empty > span,
 .dark .svc-premium > span {
-  color: #c4b5fd;
+  color: var(--brand-ink, #c4b5fd);
 }
 .svc-step-n {
-  color: #6d28d9;
+  color: var(--brand-ink, #6d28d9);
   background: var(--soft-violet);
 }
 .dark .svc-step-n {
-  color: #c4b5fd;
+  color: var(--brand-ink, #c4b5fd);
 }
 
 /* ---------- 📱 telefon ---------- */
@@ -800,7 +802,7 @@ textarea.input {
   border: 1.5px solid var(--border);
   border-radius: 50%;
   background: var(--surface);
-  color: #6d28d9;
+  color: var(--brand-ink, #6d28d9);
   box-shadow: var(--shadow);
   transition:
     background 0.15s,
@@ -808,7 +810,7 @@ textarea.input {
     border-color 0.15s;
 }
 .dark .svc-round-ic {
-  color: #c4b5fd;
+  color: var(--brand-ink, #c4b5fd);
 }
 .svc-round small {
   font-size: 11.5px;
@@ -826,14 +828,14 @@ textarea.input {
 }
 .svc-round.is-on .svc-round-ic {
   border-color: #6d28d9;
-  background: #6d28d9;
+  background: var(--brand-hero, #6d28d9);
   color: #fff;
 }
 .svc-round.is-on small {
-  color: #6d28d9;
+  color: var(--brand-ink, #6d28d9);
 }
 .dark .svc-round.is-on small {
-  color: #c4b5fd;
+  color: var(--brand-ink, #c4b5fd);
 }
 .bo-section .svc-table-search,
 .svc-table-search {
@@ -925,10 +927,10 @@ textarea.input {
   border-bottom: 0;
 }
 .svc-table tr.is-unread .svc-td-who b {
-  color: #6d28d9;
+  color: var(--brand-ink, #6d28d9);
 }
 .dark .svc-table tr.is-unread .svc-td-who b {
-  color: #c4b5fd;
+  color: var(--brand-ink, #c4b5fd);
 }
 .svc-td-n {
   width: 36px;
@@ -1475,7 +1477,7 @@ textarea.input {
   padding: 14px 16px;
   border-radius: 16px;
   color: #fff;
-  background: linear-gradient(135deg, #6d28d9, #8b5cf6 60%, #a78bfa);
+  background: var(--brand-hero, linear-gradient(135deg, #6d28d9, #8b5cf6 60%, #a78bfa));
   box-shadow: 0 10px 24px -14px #6d28d9;
 }
 .ps-card small {
@@ -1594,8 +1596,8 @@ textarea.input {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--violet);
-  color: #fff;
+  background: var(--brand-fill, var(--violet));
+  color: var(--brand-on, #fff);
   font-size: 0.8rem;
 }
 .ps-note.is-info {
@@ -1603,8 +1605,8 @@ textarea.input {
   color: var(--violet);
 }
 .dark .ps-note.is-info {
-  background: #2e1065;
-  color: #ddd6fe;
+  background: var(--brand-tint, #2e1065);
+  color: var(--brand-ink, #ddd6fe);
 }
 .receipt-drop {
   display: grid;
@@ -1647,8 +1649,8 @@ textarea.input {
   margin-top: 4px;
   padding: 9px 18px;
   border-radius: 999px;
-  background: var(--violet);
-  color: #fff;
+  background: var(--brand-fill, var(--violet));
+  color: var(--brand-on, #fff);
   font-weight: 700;
 }
 .receipt-drop-zone input[type='file'] {
@@ -1927,18 +1929,18 @@ textarea.input {
 .premium-side.is-active {
   border-color: #c4b5fd;
   background: linear-gradient(160deg, #f5f3ff, #ede9fe 70%, #ddd6fe);
-  color: #2e1065;
+  color: var(--brand-ink, #2e1065);
 }
 .premium-side.is-active .premium-side-head small {
-  color: #5b21b6;
+  color: var(--brand-ink, #5b21b6);
 }
 .dark .premium-side.is-active {
   border-color: #5b21b6;
   background: linear-gradient(160deg, #1e1538, #2e1065);
-  color: #ede9fe;
+  color: var(--brand-ink, #ede9fe);
 }
 .dark .premium-side.is-active .premium-side-head small {
-  color: #c4b5fd;
+  color: var(--brand-ink, #c4b5fd);
 }
 .premium-mine-badge {
   display: block;
@@ -2242,8 +2244,8 @@ textarea.input {
 }
 .import-counts button.active {
   border-color: var(--violet);
-  background: var(--violet);
-  color: #fff;
+  background: var(--brand-fill, var(--violet));
+  color: var(--brand-on, #fff);
 }
 .import-bulk {
   display: flex;

@@ -151,6 +151,7 @@ export function HomeBanner({
   premium,
   lessons,
   open,
+  quiet = false,
 }: {
   name: string;
   board: AcademicBoard;
@@ -160,6 +161,8 @@ export function HomeBanner({
   premium: boolean;
   lessons: Lesson[];
   open: (l: Lesson) => void;
+  /** faqat salomlashuv: eslatma va e'lonlar alohida bo'limda chiqadi (10.3) */
+  quiet?: boolean;
 }) {
   const { data, lang } = useApp();
   const { data: news, now } = useNews();
@@ -183,7 +186,7 @@ export function HomeBanner({
           <span>{name}</span>
           {premium && <SubscriberMark />}
         </h1>
-        <HomeReminders items={items} lang={lang} />
+        {!quiet && <HomeReminders items={items} lang={lang} />}
       </div>
       {avatarSpot && (
         <div className="hb-avatar">{board.loading ? null : <HeroAvatar board={board} />}</div>

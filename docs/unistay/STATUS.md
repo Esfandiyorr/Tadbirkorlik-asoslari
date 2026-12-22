@@ -765,7 +765,27 @@ Prompt matni: `prompts/10.1-10.3-cms.txt`. Uchala bosqich bitta ma’lumot manba
 6. **Dizaynlar.** Yangi dizayn = tekshirilgan qiymatlar (ranglar, shriftlar, shakllar, bo‘limlar tartibi, animatsiya, ruxsat). HTML, CSS va JavaScript qabul qilinmaydi. `asl` va `daftar` o‘zgarmaydi — ulardan nusxa olinadi.
 7. **Xavfsizlik.** 8 ta alohida ruxsat, tekshiruv serverda. Boshlang‘ich holat — sinov rejimi: nashr qilingan o‘zgarishni faqat ruxsati bor xodimlar ko‘radi, hammaga ochish alohida tugma. Baza ishlamasa — oxirgi xavfsiz nashr yoki standart dizayn.
 
+### Qismlar bo‘yicha holat
+
+| Qism | Holat |
+| --- | --- |
+| Matn kalitlari (1 835 ta) va ro‘yxati | tayyor, sinovdan o‘tgan |
+| Server: qoralama, nashr, tarix, ruxsatlar, rasmlar, dizaynlar, rejalar (demo va PostgreSQL) | tayyor, sinovdan o‘tgan |
+| Nashrning saytda ko‘rinishi: matn, rasm joylari, logotip, brauzer belgisi, manifest, banner | kod yozildi, birlik sinovlari o‘tdi; brauzer sinovi hali yo‘q |
+| Yaratilgan dizaynning ko‘rinishi: rang, shrift, tugma, karta, bo‘limlar tartibi, animatsiya | kod yozildi, ko‘zdan kechirildi; brauzer sinovi hali yo‘q |
+| «Dizayn va kontent» bo‘limi | boshlanmagan |
+| Vizual muharrir | boshlanmagan |
+| Zaxira va tiklash | boshlanmagan |
+
 ## Jurnal
+
+### 2026-12-22 — 10.1–10.3, saytdagi ko‘rinish qatlami
+
+- Nashr qilingan matn va rasm sahifadagi elementga kaliti bilan ulanadi. Sahifani qidirib almashtirish faqat eski tahrirlar va kodda kalitsiz qolgan rasmlar uchun ishlaydi.
+- Yaratilgan dizayn `html[data-design]` bilan cheklangan: Standart va Daftar ko‘rinishi o‘zgarmadi. Kodda qattiq yozilgan brend rangi `var(--brand-…, asl rang)` ga o‘tdi, asl rang zaxira qiymat bo‘lib qoldi.
+- 8 ta shrift o‘z serverimizda (`public/fonts`, SIL OFL 1.1, litsenziyalari bilan). O‘zbek, rus va ingliz harflari tekshirildi.
+- Birlik sinovlari (PostgreSQL bilan): 650 o‘tdi, 11 tasi emulyator talab qiladi. Ikki yiqilgan sinov (yangi API yo‘llari modulga yozilmagan, yangi bo‘laklar nomsiz) tuzatildi va qayta o‘tdi.
+- Brauzer to‘plami hali yurgizilmagan. Saytga chiqarilmagan.
 
 ### 2026-12-22 — chiqarishdan keyingi ikki tuzatish
 

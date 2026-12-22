@@ -36,5 +36,11 @@ export function Button({
   ...props
 }: React.ComponentProps<'button'> & VariantProps<typeof variants> & { asChild?: boolean }) {
   const C = asChild ? Slot : 'button';
-  return <C className={cn(variants({ variant, size, className }))} {...props} />;
+  // 🎨 10.3: yaratilgan dizayn (app/cms-theme.css) tugma shakli va rangini shu sinflar orqali o'zgartiradi
+  const look = [
+    'ui-btn',
+    'is-' + (variant || 'default'),
+    size && size !== 'default' && 'is-' + size,
+  ];
+  return <C className={cn(look, variants({ variant, size, className }))} {...props} />;
 }

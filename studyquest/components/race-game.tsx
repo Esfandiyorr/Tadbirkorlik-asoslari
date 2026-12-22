@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from './provider';
+import { BrandMark } from './cms/brand';
 import type { RaceView, TeamStat } from '@/lib/server/race';
 
 /* 🏁 Jamoaviy poyga sahifasi (/poyga). Tepada har jamoaning mashinasi: faol a'zolarining o'rtacha bali bilan marraga
@@ -638,15 +639,7 @@ export function RaceGame() {
     <div className="race-page">
       <header className="race-top">
         <a href="/" className="race-brand" aria-label="Unistay bosh sahifasi">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/unistay-logo.svg"
-            alt=""
-            width={28}
-            height={28}
-          />
+          <BrandMark width={28} height={28} />
           <span>Unistay</span>
         </a>
         <h1>Jamoaviy poyga</h1>

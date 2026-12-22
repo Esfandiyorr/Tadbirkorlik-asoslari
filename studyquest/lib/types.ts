@@ -46,6 +46,8 @@ export type User = Actor & {
   closed?: import('./student-limits').Feature[];
   /** 🛡 10: administrator bergan vakolatlar (faqat seans javobida; lib/admin/duties.ts) */
   duties?: import('./admin/duties').Duty[];
+  /** 🎨 10.1: kontent vakolatlari (faqat seans javobida; ruxsat har so'rovda serverda tekshiriladi) */
+  cms?: import('./cms/types').CmsPerm[];
   /** 🛡 10: bosh administrator — boshqa administratorlarni tayinlaydi */
   chief?: boolean;
   xp: number;

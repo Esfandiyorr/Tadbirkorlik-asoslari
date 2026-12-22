@@ -193,7 +193,8 @@ export async function manageThemes(a: Actor, raw: unknown, now = Date.now()) {
           id,
           name: p.name,
           desc: p.desc,
-          cover: src ? src.cover : coverOf(p.from),
+          // tayyor dizayndan nusxada muqova yo'q: namuna yangi dizaynning o'z ranglaridan chiziladi
+          cover: src ? src.cover : null,
           access: { mode: 'admin' },
           status: 'draft',
           spec,

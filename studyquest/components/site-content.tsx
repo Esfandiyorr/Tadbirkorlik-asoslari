@@ -12,6 +12,20 @@ import { DEFAULT_SKIN } from '@/lib/skins';
 import { sectionArt } from '@/lib/illustrations';
 import { useShownSkin, useSkinArt } from './skin';
 import { Emo } from './emo';
+import {
+  cmsFileImages,
+  cmsImage,
+  forgetCms,
+  loadCms,
+  restoreCms,
+  safeMode,
+  useCmsFiles,
+  useCmsImage,
+} from './cms/live';
+import { CmsImg } from './cms/picture';
+import { BrandHead, PageBackground } from './cms/brand';
+import { isManagedText, setCms } from '@/lib/cms/runtime';
+import { pathSlot, visualSlot } from '@/lib/cms/slots';
 
 /* ✏️ Saytdagi matn va rasmlarni administrator o'zgartiradi (Sayt boshqaruvi → Matnlar va rasmlar).
    O'zgarishlar /api/site/content dan keladi va sahifaga qo'llanadi: ko'rinib turgan yozuv (bo'shliqlari bitta qilib)
@@ -51,6 +65,8 @@ export function srcKey(src: string | null) {
   }
 }
 const skipped = (el: Element | null) => !!el?.closest(SKIP);
+/** Kodda oddiy <img> bo'lgan rasm: yangi tizimda qo'yilgani ustun, keyin eski almashtirish. */
+const pictureFor = (path: string) => cmsImage(pathSlot(path))?.src || images.get(path);
 const swap = (raw: string, r: string) =>
   (raw.match(/^\s*/)?.[0] || '') + r + (raw.match(/\s*$/)?.[0] || '');
 
@@ -78,7 +94,8 @@ function applyText(node: Text) {
     textOrigin.delete(node);
     touched.delete(node);
   }
-  const r = k && texts.get(k);
+  // 10.1: yangi tizim bergan matn — eski mexanizm ikkinchi marta almashtirmaydi
+  const r = k && !isManagedText(k) && texts.get(k);
   if (!r || skipped(node.parentElement)) return;
   textOrigin.set(node, { o: k, raw: data, shown: r });
   touched.add(node);
@@ -104,7 +121,7 @@ function applyPlaceholder(el: Element) {
     attrOrigin.delete(el);
     touched.delete(el);
   }
-  const r = k && texts.get(k);
+  const r = k && !isManagedText(k) && texts.get(k);
   if (!r || skipped(el)) return;
   attrOrigin.set(el, { o: k, raw, shown: r });
   touched.add(el);
@@ -115,7 +132,7 @@ function applyImage(img: HTMLImageElement) {
     seen = imgOrigin.get(img);
   if (seen) {
     if (src === seen.shown || srcKey(src) === seen.o) {
-      const r = images.get(seen.o);
+      const r = pictureFor(seen.o);
       if (r === undefined) {
         if (src !== seen.raw) img.setAttribute('src', seen.raw);
         if (seen.srcset) img.setAttribute('srcset', seen.srcset);
@@ -131,8 +148,9 @@ function applyImage(img: HTMLImageElement) {
     touched.delete(img);
   }
   const k = srcKey(src),
-    r = k && images.get(k);
-  if (!r || skipped(img)) return;
+    r = k && pictureFor(k);
+  // [data-cms-slot] — rasm joyi yangi tizimda: uning rasmi React'da tanlanadi
+  if (!r || skipped(img) || img.closest('[data-cms-slot]')) return;
   imgOrigin.set(img, { o: k!, raw: src, shown: r, srcset: img.getAttribute('srcset') });
   touched.add(img);
   img.removeAttribute('srcset');
@@ -164,7 +182,7 @@ export function applySiteContent(root: Node) {
 let watch: MutationObserver | null = null,
   watching = false;
 function syncWatch() {
-  const need = !!(texts.size || images.size || touched.size);
+  const need = !!(texts.size || images.size || touched.size || cmsFileImages());
   if (!watch || need === watching) return;
   if (need)
     watch.observe(document.body, {
@@ -185,6 +203,8 @@ function setMaps(c: SiteContent) {
     oldImage = imageBack;
   texts = new Map(Object.entries(c.texts || {}).map(([k, v]) => [normText(k), normText(v)]));
   images = new Map(Object.entries(c.images || {}));
+  // kalitli matnlar eski tahrirni o'zi qo'llaydi (sahifa bo'ylab qidirilmaydi)
+  setCms({ legacy: Object.fromEntries(texts) });
   textBack = new Map([...texts].map(([o, n]) => [n, o]));
   imageBack = new Map([...images].map(([o, u]) => [u, o]));
   // Kuzatilmagan, lekin eski yangi qiymatni ko'rsatayotgan tugunlar (masalan, morphdom ko'chirgan) ham olinadi.
@@ -289,7 +309,9 @@ export function SiteVisual({
   const content = useSiteContent();
   const skin = useShownSkin();
   const items = useSkinArt();
-  const src = content.images[imageKey];
+  const slot = visualSlot(imageKey);
+  const placed = useCmsImage(slot);
+  const src = placed?.src || content.images[imageKey];
   const fallback = content.texts[icon] || icon;
   const styled = skin !== DEFAULT_SKIN && !src;
   // premium dizayn: katta bo'limda — dizayn rasmi, kichik bezakda — bir xil chiziqli ikonka (asl dizayn o'zgarmaydi)
@@ -302,9 +324,12 @@ export function SiteVisual({
       className={className}
       data-se-visual={imageKey}
       data-se-fallback={fallback}
+      data-cms-slot={slot || undefined}
       aria-hidden="true"
     >
-      {src ? (
+      {placed ? (
+        <CmsImg img={placed} className="se-visual-image" sizes="160px" />
+      ) : src ? (
         <img decoding="async" className="se-visual-image" src={src} alt="" loading="lazy" />
       ) : drawn ? (
         <img
@@ -338,7 +363,20 @@ export function SitePicture({
   className?: string;
   fallback?: ReactNode;
 }) {
-  const src = useSiteContent().images[imageKey] || original;
+  const legacy = useSiteContent().images[imageKey];
+  const slot = visualSlot(imageKey);
+  const placed = useCmsImage(slot);
+  const src = legacy || original;
+  if (placed)
+    return (
+      <CmsImg
+        img={placed}
+        className={className}
+        data-cms-slot={slot}
+        data-se-visual={imageKey}
+        data-se-original={original}
+      />
+    );
   return src ? (
     <img
       decoding="async"
@@ -346,6 +384,7 @@ export function SitePicture({
       src={src}
       alt=""
       loading="lazy"
+      data-cms-slot={slot || undefined}
       data-se-visual={imageKey}
       data-se-original={original}
     />
@@ -378,8 +417,35 @@ function sameEntries(a: Record<string, string>, b: Record<string, string>) {
 
 /** Butun saytga o'zgarishlarni qo'llovchi qatlam + administrator uchun tahrirlash rejimi. */
 export function SiteContentLayer() {
-  const { data } = useApp();
+  const { data, request } = useApp();
+  // 10.1: nashr qilingan matn va rasmlar. Yopiq sinovni faqat vakolatli xodim ko'radi.
+  const uid = data?.user?.id || '';
+  const tester = !!data?.user?.cms?.includes('view');
+  const ready = !!data;
+  const requestRef = useRef(request);
+  requestRef.current = request;
   useEffect(() => {
+    restoreCms();
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    const load = () => void loadCms((url) => requestRef.current(url), tester);
+    load();
+    const visible = () => document.visibilityState === 'visible' && load();
+    const timer = setInterval(load, 5 * 60000);
+    window.addEventListener('sq-cms', load);
+    window.addEventListener('online', load);
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('sq-cms', load);
+      window.removeEventListener('online', load);
+      document.removeEventListener('visibilitychange', visible);
+      if (tester) forgetCms();
+    };
+  }, [ready, uid, tester]);
+  useEffect(() => {
+    if (safeMode()) return;
     try {
       const saved = JSON.parse(localStorage.getItem(CACHE) || 'null');
       if (saved?.texts) publishSiteContent(saved);
@@ -425,7 +491,19 @@ export function SiteContentLayer() {
       watching = false;
     };
   }, []);
-  return data?.user?.role === 'admin' ? <EditMode /> : null;
+  // kodda oddiy <img> bo'lib qolgan rasmlar (masalan, hujjat belgisi) almashtirilgan bo'lsa — qayta qo'llanadi
+  const files = useCmsFiles();
+  useEffect(() => {
+    applySiteContent(document.body);
+    syncWatch();
+  }, [files]);
+  return (
+    <>
+      <BrandHead />
+      <PageBackground />
+      {data?.user?.role === 'admin' && <EditMode />}
+    </>
+  );
 }
 
 type Target =

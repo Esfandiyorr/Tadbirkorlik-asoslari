@@ -197,7 +197,7 @@ a:focus-visible {
   width: 40px;
   height: 43px;
   border-radius: 13px;
-  background: linear-gradient(145deg, #a272f4, #6d40d3);
+  background: var(--brand-hero, linear-gradient(145deg, #a272f4, #6d40d3));
   font-weight: 850;
   font-size: 26px;
   color: white;
@@ -244,7 +244,7 @@ a:focus-visible {
 }
 .sidebar nav a.active {
   background: var(--soft-violet);
-  color: #8452f5;
+  color: var(--brand-ink, #8452f5);
   font-weight: 700;
 }
 .nav-badge {
@@ -410,8 +410,8 @@ a:focus-visible {
   width: 36px;
   height: 36px;
   border-radius: 11px;
-  background: #efe9ff;
-  color: #6d3fd6;
+  background: var(--brand-tint, #efe9ff);
+  color: var(--brand-ink, #6d3fd6);
   flex-shrink: 0;
 }
 .search-result-icon.course {
@@ -419,8 +419,8 @@ a:focus-visible {
   color: #17775f;
 }
 .dark .search-result-icon {
-  background: #30234c;
-  color: #c4b1ff;
+  background: var(--brand-tint, #30234c);
+  color: var(--brand-ink, #c4b1ff);
 }
 .dark .search-result-icon.course {
   background: #173a31;
@@ -522,7 +522,7 @@ a:focus-visible {
   gap: 12px;
   padding: 8px 36px;
   background: var(--soft-violet);
-  color: #895fc6;
+  color: var(--brand-ink, #895fc6);
   font-size: 12px;
 }
 .demo-banner select {
@@ -603,7 +603,7 @@ a:focus-visible {
   min-height: 252px;
   padding: 28px 31px;
   border-radius: 23px;
-  background: linear-gradient(115deg, #8f60ee, #7645db 68%, #a074f0);
+  background: var(--brand-hero, linear-gradient(115deg, #8f60ee, #7645db 68%, #a074f0));
   color: white;
   overflow: hidden;
   box-shadow: 0 13px 28px -18px #8255dfaa;
@@ -693,7 +693,7 @@ a:focus-visible {
   height: 20px;
 }
 .violet {
-  background: #f1eaff;
+  background: var(--brand-tint, #f1eaff);
   color: #a47ae9;
 }
 .coral {
@@ -734,7 +734,7 @@ a:focus-visible {
   margin: 0;
 }
 .section-heading > button {
-  color: #895cd2;
+  color: var(--brand-ink, #895cd2);
   font-size: 12px;
   display: flex;
   align-items: center;
@@ -858,14 +858,14 @@ a:focus-visible {
   border-radius: 7px;
   background: #ffffffb0;
   font-size: 12px;
-  color: #8264aa;
+  color: var(--brand-ink, #8264aa);
 }
 .course-card-body {
   padding: 17px;
 }
 .course-level {
   font-size: 12px;
-  color: #8465a8;
+  color: var(--brand-ink, #8465a8);
   font-weight: 550;
 }
 .course-card-body h3 {
@@ -985,7 +985,7 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  color: #875dce;
+  color: var(--brand-ink, #875dce);
 }
 .level-ring > div > svg {
   width: 27px;
@@ -1105,7 +1105,7 @@ a:focus-visible {
   color: #d7d4df;
 }
 .badge-icons > div.earned {
-  background: #f3eaff;
+  background: var(--brand-tint, #f3eaff);
   color: #a77add;
 }
 .badge-preview p {
@@ -1118,7 +1118,7 @@ a:focus-visible {
   align-items: flex-start;
   gap: 9px;
   padding: 0 10px;
-  color: #8464af;
+  color: var(--brand-ink, #8464af);
 }
 .study-tip > span {
   font-size: 18px;
@@ -1214,7 +1214,7 @@ a:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #8956d6;
+  color: var(--brand-ink, #8956d6);
   margin-top: 16px;
   font-size: 12px;
   font-weight: 600;
@@ -1382,7 +1382,7 @@ a:focus-visible {
 .ranking-list strong {
   flex-shrink: 0;
   margin-left: auto;
-  color: #895ed0;
+  color: var(--brand-ink, #895ed0);
   font-size: 15px;
 }
 .ranking-list strong small {
@@ -1529,7 +1529,7 @@ a:focus-visible {
   text-align: left;
   padding: 25px;
   margin-top: 20px;
-  color: #8a5bd3;
+  color: var(--brand-ink, #8a5bd3);
 }
 .quiz-prompt h3 {
   margin: 0 0 4px;
@@ -1555,7 +1555,7 @@ a:focus-visible {
   padding: 10px 15px;
   border-radius: 12px;
   background: var(--soft-violet);
-  color: #8959d5;
+  color: var(--brand-ink, #8959d5);
 }
 .quiz-clock.urgent {
   background: #fff1f2;
@@ -1618,7 +1618,7 @@ a:focus-visible {
 }
 .quiz-result > h2 {
   font-size: 52px;
-  color: #8b58d6;
+  color: var(--brand-ink, #8b58d6);
   margin: 12px 0;
 }
 .result-icon {
@@ -1640,7 +1640,7 @@ a:focus-visible {
   margin: 12px 0;
 }
 .answer-feedback b {
-  color: #8a5bd0;
+  color: var(--brand-ink, #8a5bd0);
   font-size: 13px;
 }
 .answer-feedback p {
@@ -1748,7 +1748,7 @@ a:focus-visible {
   display: flex;
   gap: 30px;
   font-size: 17px;
-  color: #8a5cd1;
+  color: var(--brand-ink, #8a5cd1);
   margin: 20px 0;
 }
 .game-play textarea {
@@ -2009,7 +2009,7 @@ td .input {
 }
 .demo-explainer {
   font-size: 13px;
-  color: #8860b8;
+  color: var(--brand-ink, #8860b8);
   text-align: center;
 }
 .modal-backdrop {
@@ -2561,7 +2561,7 @@ td .input {
     flex: 1;
   }
   .bottom-nav a.active {
-    color: #8d51e1;
+    color: var(--brand-ink, #8d51e1);
     font-weight: 650;
   }
   .bottom-nav a.active:before {
@@ -2979,7 +2979,7 @@ td .input {
 }
 .academic-summary b {
   font-size: 25px;
-  color: #895ccf;
+  color: var(--brand-ink, #895ccf);
 }
 .academic-summary span {
   font-size: 13px;
@@ -3442,7 +3442,7 @@ td .input {
   border-color: #c9e2d9;
 }
 .reader-controls .reader-next {
-  background: #7044c1;
+  background: var(--brand-hero, #7044c1);
   color: #fff;
 }
 .reader-controls button:disabled {

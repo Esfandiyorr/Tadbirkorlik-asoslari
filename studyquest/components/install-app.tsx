@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Download, Smartphone, Check } from 'lucide-react';
 import { Button } from './ui/button';
 import { useApp } from './provider';
+import { BrandMark } from './cms/brand';
 import { tr } from '@/lib/points';
 type InstallPrompt = Event & {
   prompt: () => Promise<void>;
@@ -62,14 +63,7 @@ export function InstallApp({
   }
   return (
     <section className="install-page panel">
-      <img
-        loading="lazy"
-        decoding="async"
-        src="/icon-192.png"
-        width={88}
-        height={88}
-        alt="Unistay"
-      />
+      <BrandMark slot="brand.pwa" src="/icon-192.png" width={88} height={88} alt="Unistay" />
       <span className="eyebrow">TERDU</span>
       <h1>
         {tr(lang, 'Unistay ilovasi', 'Unistay app', 'Приложение Unistay', 'app.unistay-app.title')}

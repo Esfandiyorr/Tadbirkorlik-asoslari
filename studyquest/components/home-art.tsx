@@ -2,6 +2,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent as RPointerEvent,
@@ -20,6 +21,9 @@ import {
 } from '@/lib/illustrations';
 import type { Lang } from '@/lib/types';
 import type { Vars } from '@/lib/cms/runtime';
+import { HERO_KINDS, heroSlot, type HeroKind } from '@/lib/cms/slots';
+import type { LiveImage } from '@/lib/cms/types';
+import { useCmsImage } from './cms/live';
 
 /* 🖼 Shaxsiy bosh sahifa rasmi («Daftar» dizayni). Rasmni almashtirish — faqat ataylab qilingan harakat bilan:
      telefon va planshet: barmoqni rasm ustida ~300 ms ushlab turish → rasm sal kichrayadi (tayyor) → o'ngga
@@ -52,6 +56,40 @@ export const heroName = (x: Illustration, lang: Lang) =>
 
 const SIZES = '(max-width: 760px) 360px, (max-width: 1099px) 440px, 560px';
 /** <picture>: AVIF (tayyor rasmlarda) → WebP; kichik va katta nusxa — ekranga mos. */
+/* 10.2: administrator yigit, qiz yoki neytral rasm o'rniga boshqasini qo'ygan bo'lsa — o'sha ko'rinadi. Rasmning
+   roli (boy, girl, neutral) o'zgarmaydi: talabaning tanlovi va surib almashtirish avvalgidek ishlaydi. */
+const slotOf = (x: Illustration | undefined) =>
+  x?.builtin && x.kind === 'hero' && HERO_KINDS.includes(x.slot as HeroKind)
+    ? heroSlot(x.slot as HeroKind)
+    : '';
+function placed(x: Illustration, img: LiveImage | undefined): Illustration {
+  if (!img) return x;
+  return {
+    ...x,
+    src: img.src,
+    small: img.small,
+    smallW: img.smallW,
+    avif: undefined,
+    avifSmall: undefined,
+    thumb: img.small || img.src,
+    w: img.w || x.w,
+    h: img.h || x.h,
+  };
+}
+function useHeroItems(list: Illustration[] | undefined): Illustration[] {
+  const boy = useCmsImage(heroSlot('boy')),
+    girl = useCmsImage(heroSlot('girl')),
+    neutral = useCmsImage(heroSlot('neutral'));
+  return useMemo(() => {
+    const by: Record<string, LiveImage | undefined> = {
+      [heroSlot('boy')]: boy,
+      [heroSlot('girl')]: girl,
+      [heroSlot('neutral')]: neutral,
+    };
+    return (list || []).map((x) => placed(x, by[slotOf(x)]));
+  }, [list, boy, girl, neutral]);
+}
+
 export function ArtPicture({
   item,
   sizes = SIZES,
@@ -89,6 +127,7 @@ export function ArtPicture({
         fetchPriority={priority ? 'high' : 'auto'}
         loading={priority ? 'eager' : 'lazy'}
         onError={onError}
+        data-cms-slot={slotOf(item) || undefined}
         {...(item.origin ? { 'data-se-visual': item.origin, 'data-se-original': item.src } : {})}
       />
     </picture>
@@ -256,7 +295,7 @@ export function DaftarHero() {
   const { def, hero, setHero, saveHero, view, preview, dismissHint } = useSkin();
   const uid = data?.user?.id || '';
   const skin = def?.key || '';
-  const items = view?.art?.items || [];
+  const items = useHeroItems(view?.art?.items);
   const current = resolveHero(items, skin, hero, uid, view?.art?.hero[skin]);
   const rotation = heroRotation(items, skin);
   const [picker, setPicker] = useState(false);
@@ -498,7 +537,7 @@ export function HeroOptions({
 }) {
   const { lang } = useApp();
   const { def, view } = useSkin();
-  const items = heroChoices(view?.art?.items || [], def?.key || '');
+  const items = heroChoices(useHeroItems(view?.art?.items), def?.key || '');
   return (
     <div
       className="hero-options"

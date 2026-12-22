@@ -1,17 +1,21 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useApp } from './provider';
 import { useSkin } from './skin';
 import { NewsItemReader, useNews, type NewsItem } from './announcements';
 import type { ReminderCard } from './home-reminders';
 import { learnCards, useLearnFeed } from './learn-feed';
-import { mistakesCards } from './mistakes';
-import { openCourses, useResume } from './resume';
+import { MistakesCard, mistakesCards } from './mistakes';
+import { openCourses, ResumeCard, useResume } from './resume';
 import { lessonHref } from '@/lib/lesson-questions';
 import { homeReminders, todayLabel } from './home-banner';
 import { useAcademicBoard } from './avatars';
 import { DaftarHero, ArtPicture } from './home-art';
+import { Wordmark } from './cms/brand';
+import { Arranged, HomeOrders, HomeTop, useArrangement } from './cms/home';
+import { CmsSlot } from './cms/picture';
+import { visualSlot } from '@/lib/cms/slots';
 import { isPlayApp } from '@/lib/play-app';
 import { accessOf, courseTotals, num, tr } from '@/lib/points';
 import { sectionArt } from '@/lib/illustrations';
@@ -29,8 +33,20 @@ const navigate = (view: string) => (location.hash = view);
 /** Kirish animatsiyasi (salom, rasm, ko'rsatkichlar) sahifa ochilganda bir marta; qaytib kelganda takrorlanmaydi. */
 let entered = false;
 
-export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Lesson) => void }) {
+export function DaftarHome({
+  lessons,
+  open,
+  courses,
+  tips,
+}: {
+  lessons: Lesson[];
+  open: (l: Lesson) => void;
+  /** 10.3: bo'limlar tartibi belgilangan dizaynda chiqadigan qo'shimcha bo'limlar */
+  courses: ReactNode;
+  tips: ReactNode;
+}) {
   const { data, lang } = useApp();
+  const order = useArrangement();
   const [enter] = useState(() => !entered);
   useEffect(() => {
     entered = true;
@@ -166,141 +182,212 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
     .slice()
     .sort((a, b) => levelRank(b.level) - levelRank(a.level) || b.at - a.at)
     .slice(0, 4);
+  const hello = (
+    <div className="dh-hero-text">
+      <p className="dh-date">{todayLabel(lang, n)}</p>
+      <h1 id="dh-hello" className="dh-hello">
+        {L('Salom', 'Hello', 'Привет', 'home.hello.title')},{' '}
+        <span className="dh-name">{first}</span>!
+      </h1>
+      <p className="dh-lead">
+        {lead} {near && <span className="dh-near">{near}</span>}
+      </p>
+      <div className="dh-actions">
+        <a
+          className="dh-primary"
+          href="#bugungi-ishlar"
+          onClick={(e) => scrollTo(e, 'bugungi-ishlar')}
+        >
+          {L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня', 'home.todays-tasks.label')}{' '}
+          <ArrowRight size={18} aria-hidden="true" />
+        </a>
+        {spot ? (
+          <a className="dh-link" href={'#' + lessonHref(spot.lesson, spot.slide)}>
+            {L('Davom etish', 'Continue', 'Продолжить', 'home.continue.label')}
+          </a>
+        ) : resume ? (
+          <button type="button" className="dh-link" onClick={() => open(resume)}>
+            {L(
+              'Darsga qaytish',
+              'Back to the lesson',
+              'Вернуться к уроку',
+              'home.back-lesson.button',
+            )}
+          </button>
+        ) : (
+          <a className="dh-link" href={course ? '#course/' + course.id : '#courses'}>
+            {L('Kurslar', 'Courses', 'Курсы', 'home.courses-3.label')}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+  const numbers = (
+    <dl className="dh-stats">
+      {stats.map((s) => (
+        <div key={s.key} className={'dh-stat is-' + s.key}>
+          <dt>
+            {s.label}
+            <small>{s.of}</small>
+          </dt>
+          <dd>{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+  const today = (list: ReminderCard[]) => (
+    <section className="dh-card" id="bugungi-ishlar" aria-labelledby="dh-tasks-title" tabIndex={-1}>
+      <header>
+        <h2 id="dh-tasks-title">
+          {L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня', 'home.todays-tasks.title')}
+        </h2>
+        <span className="dh-count">
+          {L('{count} ta', '{count}', '{count}', 'home.ta.text', { count: list.length })}
+        </span>
+      </header>
+      {list.length ? (
+        <ul className="dh-tasks">
+          {list.map((x) => (
+            <TaskRow key={x.key} item={x} />
+          ))}
+        </ul>
+      ) : (
+        <p className="dh-empty">
+          {L(
+            'Bugun muddati tugaydigan ish yo‘q. Xohlasangiz, keyingi mavzuni o‘qing.',
+            'Nothing is due today. You can read the next topic.',
+            'Сегодня сроков нет. Можно прочитать следующую тему.',
+            'home.nothing-due-today-can.empty',
+          )}
+        </p>
+      )}
+    </section>
+  );
+  const announcements = (
+    <section className="dh-card dh-news" aria-labelledby="dh-news-title">
+      <header>
+        <h2 id="dh-news-title">
+          {L('E’lonlar', 'Announcements', 'Объявления', 'home.announcements.title')}
+        </h2>
+      </header>
+      {latest.length ? (
+        <ul className="dh-news-list">
+          {latest.map((x) => {
+            const body = (
+              <>
+                <span className={'dh-dot is-' + (x.level || 'info')} aria-hidden="true" />
+                <span className="dh-news-text">
+                  {!!levelRank(x.level) && (
+                    <em className={'news-level is-' + x.level}>
+                      {x.level === 'urgent'
+                        ? L('Shoshilinch', 'Urgent', 'Срочно', 'home.urgent.text')
+                        : L('Muhim', 'Important', 'Важно', 'home.important.text')}
+                    </em>
+                  )}
+                  <b>{x.h || x.t}</b>
+                  {x.h && <small>{x.t}</small>}
+                  <time dateTime={new Date(x.at).toISOString()}>{shortDate(x.at)}</time>
+                </span>
+              </>
+            );
+            return (
+              <li key={x.id}>
+                <button type="button" aria-haspopup="dialog" onClick={() => setReading(x)}>
+                  {body}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="dh-empty">
+          {L(
+            'Hozircha e’lon yo‘q.',
+            'No announcements yet.',
+            'Пока объявлений нет.',
+            'home.no-announcements-yet.empty',
+          )}
+        </p>
+      )}
+    </section>
+  );
+  const reader = reading && <NewsItemReader item={reading} onClose={() => setReading(null)} />;
+  // 🧩 10.3: dizaynda bo'limlar tartibi belgilangan bo'lsa — aytilgan tartibda
+  if (order) {
+    const kind = (...k: ReminderCard['kind'][]) => items.filter((x) => k.includes(x.kind));
+    const notes = kind('note', 'reply', 'news');
+    return (
+      <div className={'daftar-home' + (enter ? ' dh-enter' : '')}>
+        <HomeTop />
+        <Arranged
+          order={order}
+          row={{
+            greeting: 'hero',
+            hero: 'hero',
+            today: 'cards',
+            news: 'cards',
+            reminders: 'cards',
+            orders: 'cards',
+            services: 'links',
+            library: 'links',
+            arena: 'links',
+          }}
+          blocks={{
+            greeting: hello,
+            hero: <DaftarHero />,
+            today: today(
+              items.filter(
+                (x) => !['note', 'reply', 'news', 'resume', 'practice'].includes(x.kind),
+              ),
+            ),
+            continue: (
+              <>
+                <ResumeCard />
+                <MistakesCard />
+              </>
+            ),
+            reminders: notes.length ? (
+              <section className="dh-card">
+                <header>
+                  <h2>
+                    {L('Eslatmalar', 'Reminders', 'Напоминания', 'home.daftar-reminders.title')}
+                  </h2>
+                </header>
+                <ul className="dh-tasks">
+                  {notes.map((x) => (
+                    <TaskRow key={x.key} item={x} />
+                  ))}
+                </ul>
+              </section>
+            ) : null,
+            news: announcements,
+            points: numbers,
+            courses,
+            services: <DaftarLinks only="services" />,
+            library: <DaftarLinks only="library" />,
+            arena: <DaftarLinks only="arena" />,
+            tips,
+            orders: <HomeOrders />,
+          }}
+        />
+        {reader}
+      </div>
+    );
+  }
   return (
     <div className={'daftar-home' + (enter ? ' dh-enter' : '')}>
+      <HomeTop />
       <section className="dh-hero" aria-labelledby="dh-hello">
-        <div className="dh-hero-text">
-          <p className="dh-date">{todayLabel(lang, n)}</p>
-          <h1 id="dh-hello" className="dh-hello">
-            {L('Salom', 'Hello', 'Привет', 'home.hello.title')},{' '}
-            <span className="dh-name">{first}</span>!
-          </h1>
-          <p className="dh-lead">
-            {lead} {near && <span className="dh-near">{near}</span>}
-          </p>
-          <div className="dh-actions">
-            <a
-              className="dh-primary"
-              href="#bugungi-ishlar"
-              onClick={(e) => scrollTo(e, 'bugungi-ishlar')}
-            >
-              {L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня', 'home.todays-tasks.label')}{' '}
-              <ArrowRight size={18} aria-hidden="true" />
-            </a>
-            {spot ? (
-              <a className="dh-link" href={'#' + lessonHref(spot.lesson, spot.slide)}>
-                {L('Davom etish', 'Continue', 'Продолжить', 'home.continue.label')}
-              </a>
-            ) : resume ? (
-              <button type="button" className="dh-link" onClick={() => open(resume)}>
-                {L(
-                  'Darsga qaytish',
-                  'Back to the lesson',
-                  'Вернуться к уроку',
-                  'home.back-lesson.button',
-                )}
-              </button>
-            ) : (
-              <a className="dh-link" href={course ? '#course/' + course.id : '#courses'}>
-                {L('Kurslar', 'Courses', 'Курсы', 'home.courses-3.label')}
-              </a>
-            )}
-          </div>
-        </div>
+        {hello}
         <DaftarHero />
-        <dl className="dh-stats">
-          {stats.map((s) => (
-            <div key={s.key} className={'dh-stat is-' + s.key}>
-              <dt>
-                {s.label}
-                <small>{s.of}</small>
-              </dt>
-              <dd>{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+        {numbers}
       </section>
       <div className="dh-grid">
-        <section
-          className="dh-card"
-          id="bugungi-ishlar"
-          aria-labelledby="dh-tasks-title"
-          tabIndex={-1}
-        >
-          <header>
-            <h2 id="dh-tasks-title">
-              {L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня', 'home.todays-tasks.title')}
-            </h2>
-            <span className="dh-count">
-              {L('{count} ta', '{count}', '{count}', 'home.ta.text', { count: items.length })}
-            </span>
-          </header>
-          {items.length ? (
-            <ul className="dh-tasks">
-              {items.map((x) => (
-                <TaskRow key={x.key} item={x} />
-              ))}
-            </ul>
-          ) : (
-            <p className="dh-empty">
-              {L(
-                'Bugun muddati tugaydigan ish yo‘q. Xohlasangiz, keyingi mavzuni o‘qing.',
-                'Nothing is due today. You can read the next topic.',
-                'Сегодня сроков нет. Можно прочитать следующую тему.',
-                'home.nothing-due-today-can.empty',
-              )}
-            </p>
-          )}
-        </section>
-        <section className="dh-card dh-news" aria-labelledby="dh-news-title">
-          <header>
-            <h2 id="dh-news-title">
-              {L('E’lonlar', 'Announcements', 'Объявления', 'home.announcements.title')}
-            </h2>
-          </header>
-          {latest.length ? (
-            <ul className="dh-news-list">
-              {latest.map((x) => {
-                const body = (
-                  <>
-                    <span className={'dh-dot is-' + (x.level || 'info')} aria-hidden="true" />
-                    <span className="dh-news-text">
-                      {!!levelRank(x.level) && (
-                        <em className={'news-level is-' + x.level}>
-                          {x.level === 'urgent'
-                            ? L('Shoshilinch', 'Urgent', 'Срочно', 'home.urgent.text')
-                            : L('Muhim', 'Important', 'Важно', 'home.important.text')}
-                        </em>
-                      )}
-                      <b>{x.h || x.t}</b>
-                      {x.h && <small>{x.t}</small>}
-                      <time dateTime={new Date(x.at).toISOString()}>{shortDate(x.at)}</time>
-                    </span>
-                  </>
-                );
-                return (
-                  <li key={x.id}>
-                    <button type="button" aria-haspopup="dialog" onClick={() => setReading(x)}>
-                      {body}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="dh-empty">
-              {L(
-                'Hozircha e’lon yo‘q.',
-                'No announcements yet.',
-                'Пока объявлений нет.',
-                'home.no-announcements-yet.empty',
-              )}
-            </p>
-          )}
-        </section>
+        {today(items)}
+        {announcements}
       </div>
       <DaftarLinks />
-      {reading && <NewsItemReader item={reading} onClose={() => setReading(null)} />}
+      {reader}
     </div>
   );
 }
@@ -361,7 +448,7 @@ function TaskRow({ item }: { item: ReminderCard }) {
 }
 
 /** Tezkor havolalar: bo'lim rasmlari dizaynniki (administrator tahrirlash rejimida almashtiradi). */
-function DaftarLinks() {
+function DaftarLinks({ only }: { only?: string }) {
   const { data, lang } = useApp();
   const { def, view } = useSkin();
   const [play, setPlay] = useState(false);
@@ -436,17 +523,20 @@ function DaftarLinks() {
       hint: L('Guruh reytingi', 'Group ranking', 'Рейтинг группы', 'home.group-ranking.text'),
       closed: !ranking,
     },
-  ].filter((x) => !x.closed);
+  ].filter((x) => !x.closed && (!only || x.id === only));
+  if (only && !links.length) return null;
   return (
-    <section className="dh-links" aria-labelledby="dh-links-title">
-      <h2 id="dh-links-title">
-        {L('Tezkor havolalar', 'Quick links', 'Быстрые ссылки', 'home.quick-links.title')}
-      </h2>
+    <section className="dh-links" aria-labelledby={only ? undefined : 'dh-links-title'}>
+      {!only && (
+        <h2 id="dh-links-title">
+          {L('Tezkor havolalar', 'Quick links', 'Быстрые ссылки', 'home.quick-links.title')}
+        </h2>
+      )}
       <nav>
         {links.map((x) => (
           <a key={x.id} href={'#' + x.href} className={'dh-link-card is-' + x.id}>
             <span className="dh-link-pic">
-              <LinkPicture item={sectionArt(items, def.key, x.slot)} />
+              <LinkPicture slot={x.slot} item={sectionArt(items, def.key, x.slot)} />
             </span>
             <span className="dh-link-text">
               <b>{x.name}</b>
@@ -473,22 +563,7 @@ export function DaftarNav({
   return (
     <>
       <a className="daftar-brand" href="#home">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="wordmark-light"
-          src="/unistay-wordmark.svg"
-          alt="Unistay"
-          width="120"
-          height="46"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="wordmark-dark"
-          src="/unistay-wordmark-dark.svg"
-          alt="Unistay"
-          width="120"
-          height="46"
-        />
+        <Wordmark width={120} height={46} alt="Unistay" />
       </a>
       <nav className="daftar-nav" aria-label="Menyu">
         {links.map((l) => (
@@ -510,12 +585,14 @@ export function DaftarNav({
 }
 
 /** Bo'lim rasmi (kutubxonadan). Yuklanmasa yoki yashirilgan bo'lsa — joy bo'sh qoladi, havola ishlaydi. */
-function LinkPicture({ item }: { item: ReturnType<typeof sectionArt> }) {
+function LinkPicture({ slot, item }: { slot: string; item: ReturnType<typeof sectionArt> }) {
   const [broken, setBroken] = useState(false);
-  if (!item || broken) return null;
+  const key = visualSlot('/visuals/daftar/' + slot);
   return (
-    <span className="dh-link-img">
-      <ArtPicture item={item} sizes="88px" onError={() => setBroken(true)} />
+    <span className="dh-link-img" data-cms-slot={key}>
+      <CmsSlot slot={key} sizes="88px">
+        {item && !broken && <ArtPicture item={item} sizes="88px" onError={() => setBroken(true)} />}
+      </CmsSlot>
     </span>
   );
 }
