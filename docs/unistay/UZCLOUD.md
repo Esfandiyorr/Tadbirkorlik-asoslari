@@ -387,6 +387,13 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 - `legacy-import` — administrator uchun «Import»: eski akkauntlar va ballarni tekshirib ko‘chirish (10-bo‘lim). Talaba profilidagi «Eski platformadagi tarix» kartasi ham shu modul bilan.
 - `skins` — Premium dizaynlar («Daftar»). Ikki qadamda ochiladi: `.env` da `UNISTAY_MODULES=+skins`, keyin administrator «Matnlar va rasmlar» bo‘limidagi «Dizaynlar» blokida «Sinov guruhlari» yoki «Hammaga» ni tanlaydi. Shu yerda kim foydalanishi (faqat Premium obunachilar yoki hamma) va standart dizayn belgilanadi. Darhol yopish: shu blokda «Yopiq» yoki `UNISTAY_MODULES=-skins`. Talabalar tanlovi o‘chmaydi, hamma asl dizaynni ko‘radi.
 
+- `admin-tasks` — xodimlar uchun «Bugungi ishlar» (10-topshiriq). Administrator paneli uchun `admin` ham yoqiladi. Har manba o‘z moduli yoqilgandagina ko‘rinadi: `lesson-questions` (savollar), `support` («Adminga xabar»), `payments` (to‘lovlar), `services` (buyurtmalar), `library` (materiallar), `system-status` (tizim);
+- `staff-duties` — «Xodimlar va vakolatlar» va o‘zgarishlar jurnali;
+- `announcements` — guruh, kurs, Premium yoki tanlangan odamlarga atalgan e’lonlar;
+- `system-status` — «Tizim holati»: baza, fayllar papkasi, zaxira, tiklash sinovi, fon ishlari, antivirus va oxirgi 7 kunlik server xatolari. Zaxira va tiklash ma’lumoti 7-bo‘limdagi zaxira jurnalidan olinadi. Tashqi kuzatuv (masalan, server o‘chib qolganini telefonga xabar qilish) bunga kirmaydi — sayt o‘chsa, bu sahifa ham ochilmaydi.
+
+10-topshiriqni sinash uchun: `UNISTAY_MODULES=+admin,+admin-tasks,+staff-duties,+announcements,+system-status,+support,+services,+library,+lesson-questions,+payments,+content`. PostgreSQL sinovi aynan shu ro‘yxat bilan o‘tgan (server qismi). Bu rejimda panel oynalari brauzerda hali sinalmagan — avval sinov serverida ko‘rib chiqing. Orqaga qaytarish: kerakli modul oldiga `-` qo‘ying (masalan, `-admin-tasks`). Yozilgan ma’lumot o‘chmaydi.
+
 Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`.
 
 Qolgan modullar ro‘yxatda kod, rollar va «o‘chiq» holat bilan yozilgan. O‘chiq modul bilan nima bo‘ladi:
