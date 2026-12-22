@@ -2,7 +2,7 @@
 
 Bu yerda saytdagi matn, rasm, logotip va dizaynlarni o‘zingiz almashtirasiz. Kod, GitHub yoki dasturchi kerak emas.
 
-> **Holati (2026-12-22):** tayyor va mahalliy sinovdan o‘tgan, lekin jonli saytga hali chiqarilmagan. Chiqarilgandan keyin ham boshida faqat xodimlarga ko‘rinadi.
+> **Holati (2026-12-22):** kod jonli saytda, yopiq sinov holatida: o‘zgarishlarni boshida faqat vakolatli xodimlar ko‘radi. Jonli saytning ma’lumotlar bazasi hozir o‘chiq, shuning uchun bo‘limga u ishga tushgandan keyin kirasiz.
 
 ## Avval uchta qoidani bilib oling
 
