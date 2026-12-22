@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
     check(cronAllowed(req.headers.get('authorization')), 401, 'Ruxsat yo‘q');
     return NextResponse.json(await runBackup(), { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -68,6 +68,6 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

@@ -54,7 +54,7 @@ export async function GET(req: NextRequest) {
       });
     return NextResponse.json({ error: 'Noma’lum so‘rov' }, { status: 404 });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -88,6 +88,6 @@ export async function POST(req: NextRequest) {
     if (p.op === 'test') return NextResponse.json(await testPush(a), { headers });
     return NextResponse.json(await broadcastPush(a, p.input), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

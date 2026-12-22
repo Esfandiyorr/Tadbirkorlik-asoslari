@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     const box = req.nextUrl.searchParams.get('box') === 'mine' ? 'mine' : '';
     return NextResponse.json(r ? await askThread(a, r) : await askView(a, box), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -37,6 +37,6 @@ export async function POST(req: NextRequest) {
     const body = await jsonBody(req, z.unknown(), 12_000);
     return NextResponse.json(await askAct(a, body), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

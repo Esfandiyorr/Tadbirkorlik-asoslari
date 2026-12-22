@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   try {
     return NextResponse.json(await skinView(await actor(req, true)), { headers: noStore });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -28,7 +28,7 @@ export async function PUT(req: NextRequest) {
     const body = await jsonBody(req, z.unknown(), 2_000);
     return NextResponse.json(await setSkin(a, body), { headers: noStore });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     const body = await jsonBody(req, z.unknown(), 4_000);
     return NextResponse.json(await setSkinConfig(a, body), { headers: noStore });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -50,6 +50,6 @@ export async function PATCH(req: NextRequest) {
     const body = await jsonBody(req, z.unknown(), 1_000);
     return NextResponse.json(await setHomeArt(a, body), { headers: noStore });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

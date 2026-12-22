@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -83,6 +83,6 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json(await manageLibraryItems(a, input, cover));
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

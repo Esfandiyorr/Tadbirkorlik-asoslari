@@ -66,6 +66,7 @@ const ACTION: Record<string, string> = {
   news: 'E’lon o‘zgardi',
   'news:add': 'E’lon qo‘shildi',
   'news:remove': 'E’lon o‘chirildi',
+  'system:restore': 'Tiklash sinovi natijasi qayd etildi',
   'announce:add': 'E’lon qoralamasi yaratildi',
   'announce:edit': 'E’lon tahrirlandi',
   'announce:publish': 'E’lon nashr qilindi',

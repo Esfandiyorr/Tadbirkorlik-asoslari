@@ -28,6 +28,6 @@ export async function POST(req: NextRequest) {
       headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

@@ -229,6 +229,16 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/admin/tasks'],
   },
   {
+    // 10: «Tizim holati» — server, baza, fayl, zaxira va xatolar. UNISTAY_MODULES=-system-status — bo'lim yopiladi.
+    code: 'system-status',
+    title: 'Tizim holati',
+    roles: ['admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '10',
+    api: ['/api/admin/system'],
+  },
+  {
     code: 'legacy-accounts',
     title: 'Eski talaba hisoblari (Firebase)',
     roles: ['student', 'admin'],

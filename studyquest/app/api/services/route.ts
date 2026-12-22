@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
     }
     return NextResponse.json(await servicesView(a), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -82,6 +82,6 @@ export async function POST(req: NextRequest) {
     await requireFeature(a, 'services');
     return NextResponse.json(await manageServices(a, p.input), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

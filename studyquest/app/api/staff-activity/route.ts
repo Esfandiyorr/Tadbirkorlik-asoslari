@@ -17,6 +17,6 @@ export async function GET(req: NextRequest) {
       { headers: { 'Cache-Control': 'private, no-store' } },
     );
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

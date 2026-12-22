@@ -31,6 +31,6 @@ export async function POST(req: NextRequest) {
     if (await replaceBuiltinByPath(a, o, bytes)) return NextResponse.json(await siteContent());
     return NextResponse.json(await replaceSiteImage(a, o, bytes));
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

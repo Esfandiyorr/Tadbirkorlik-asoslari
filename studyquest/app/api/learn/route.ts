@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
       { headers },
     );
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -48,6 +48,6 @@ export async function POST(req: NextRequest) {
     const a = await actor(req);
     return NextResponse.json({ config: await setLearnConfig(a, body) }, { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

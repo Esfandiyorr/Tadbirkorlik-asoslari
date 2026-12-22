@@ -28,8 +28,10 @@ import {
   type TasksView,
   type TaskPerson,
 } from '../../admin/tasks';
+import { STATE_TITLE } from '../../admin/system';
 import { personSections, staffPeople, staffScope } from './duties';
 import { moduleOff } from './gate';
+import { systemWork } from './system';
 import { journal } from './journal';
 import { editRecord } from './records';
 
@@ -288,6 +290,28 @@ async function library({ a, duties, now }: Ctx): Promise<Draft[]> {
   });
 }
 
+/** Tizim holatidagi muammolar (faqat administrator). Xatolar «Bajarildi» qilinadi — yangisi chiqsa qayta ochiladi;
+    qolganlari sababi bartaraf bo'lganda o'zi yo'qoladi. */
+async function system({ a, now }: Ctx): Promise<Draft[]> {
+  return (await systemWork(a, now)).map((x) => {
+    const last = x.facts?.find((f) => 'at' in f) as { at: number } | undefined;
+    return {
+      key: 'y:' + x.id,
+      section: 'system',
+      title: x.title,
+      detail: x.text,
+      at: x.id === 'errors' && last ? last.at : dayStart(now),
+      status: x.label || STATE_TITLE[x.state],
+      next: 'check',
+      href: '#ishlar/tizim',
+      tag: 'error',
+      assignable: true,
+      ...(x.state === 'down' ? { urgent: 'Xizmat ishlamayapti' } : {}),
+      ...(x.id === 'errors' ? { closable: true } : {}),
+    };
+  });
+}
+
 /** Manba → u to'ldiradigan bo'limlar. Yiqilgan manba bo'limi «Ma'lumot olinmadi» bo'ladi. */
 export const SOURCES: {
   sections: Section[];
@@ -302,6 +326,7 @@ export const SOURCES: {
   { sections: ['access'], module: 'courses', load: access },
   { sections: ['orders'], module: 'services', load: orders },
   { sections: ['library', 'files'], module: 'library', load: library },
+  { sections: ['system'], module: 'system-status', load: system },
 ];
 
 /* ---------- yig'ish ---------- */

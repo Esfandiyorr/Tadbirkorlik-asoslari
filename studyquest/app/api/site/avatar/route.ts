@@ -38,6 +38,6 @@ export async function POST(req: NextRequest) {
     );
     return NextResponse.json({ catalog });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

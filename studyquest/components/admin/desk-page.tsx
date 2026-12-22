@@ -8,6 +8,7 @@ import { isStaffLike, sectionsFor, type Section } from '@/lib/admin/duties';
 import { LibraryAdmin } from '../backoffice/library-admin';
 import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
+import { SystemStatus } from './system-status';
 import { WorkOrders } from './work-orders';
 
 /* 🗂 10: #ishlar — «Bugungi ishlar» va undan ochiladigan ish joylari. Administrator va o'qituvchidan tashqari faqat
@@ -40,6 +41,7 @@ const PLACES: Place[] = [
     title: 'Kutubxona materiallari',
     body: (id) => <LibraryAdmin initial={id} />,
   },
+  { id: 'tizim', need: 'system', title: 'Tizim holati', body: () => <SystemStatus /> },
 ];
 export function DeskPage({ sub }: { sub: string }) {
   const { data } = useApp();

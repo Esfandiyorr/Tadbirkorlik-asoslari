@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
       headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 export async function POST(req: NextRequest) {
@@ -34,6 +34,6 @@ export async function POST(req: NextRequest) {
     if (p.action === 'send') await requireFeature(a, 'chat');
     return NextResponse.json(await supportAct(a, p.action, p.input));
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

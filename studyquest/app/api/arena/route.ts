@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
     if (set) return NextResponse.json(await arenaSet(a, set), { headers });
     return NextResponse.json(await arenaHome(a), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -46,6 +46,6 @@ export async function POST(req: NextRequest) {
     const a = await actor(req, op === 'answer');
     return NextResponse.json(await arenaAct(a, body, ipOf(req)), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

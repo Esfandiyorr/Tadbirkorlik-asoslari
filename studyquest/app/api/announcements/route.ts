@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
       { headers: noStore },
     );
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 export async function POST(req: NextRequest) {
@@ -70,6 +70,6 @@ export async function POST(req: NextRequest) {
     after(() => announceTick().catch(() => {}));
     return NextResponse.json(view, { headers: noStore });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

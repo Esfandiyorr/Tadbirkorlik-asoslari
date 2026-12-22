@@ -8,13 +8,17 @@ import {
   resultUnknown,
   resultUnknownMessage,
 } from './db-health';
+import { noteError } from './error-log';
 import { conflict, moduleDisabled, moduleDisabledMessage } from './unistay/mode';
-export function failure(e: unknown) {
-  if (quotaExceeded(e))
+/** `req` — xato qaysi manzilda bo'lgani «Tizim holati»da ko'rinsin (faqat manzil va xato turi yoziladi). */
+export function failure(e: unknown, req?: { url?: string; method?: string }) {
+  if (quotaExceeded(e)) {
+    noteError(e, req);
     return NextResponse.json(
       { error: quotaMessage, code: 'QUOTA_EXCEEDED' },
       { status: 503, headers: { 'Retry-After': '60' } },
     );
+  }
   // yozish yuborildi, javob kelmadi — mijoz amalni (to'lovni) avtomatik qayta yubormasligi kerak
   if (resultUnknown(e))
     return NextResponse.json(
@@ -52,6 +56,7 @@ export function failure(e: unknown) {
       { error: e.message, ...(e.code ? { code: e.code } : {}) },
       { status: e.status },
     );
+  noteError(e, req);
   console.error('Unistay request failed:', e instanceof Error ? e.message : 'unknown');
   return NextResponse.json({ error: 'Amal bajarilmadi. Qayta urining.' }, { status: 500 });
 }

@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
     }
     return NextResponse.json(await premiumView(await actor(req, true)), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -41,6 +41,6 @@ export async function POST(req: NextRequest) {
     await requireFeature(a, 'premium');
     return NextResponse.json(await subscribe(a, rest), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
     check(/^[A-Za-z0-9_-]{1,100}$/.test(id), 400, 'Dars noto‘g‘ri.');
     return NextResponse.json(await new LearningNotes(await repository()).get(a, id), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 export async function POST(req: NextRequest) {
@@ -27,6 +27,6 @@ export async function POST(req: NextRequest) {
       headers,
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

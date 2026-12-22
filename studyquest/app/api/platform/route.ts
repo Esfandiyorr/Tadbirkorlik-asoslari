@@ -849,7 +849,7 @@ export async function GET(req: NextRequest) {
         return failure(authError);
       }
     }
-    return failure(e);
+    return failure(e, req);
   }
 }
 /** 🧾 Boshqaruv amali muvaffaqiyatli bo'lsa — jurnalga kim, qachon, qaysi maydonlarni o'zgartirgani yoziladi
@@ -1175,6 +1175,6 @@ async function perform(
       ),
     );
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

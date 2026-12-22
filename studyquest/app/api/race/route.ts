@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
       headers,
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -45,6 +45,6 @@ export async function POST(req: NextRequest) {
       await requireFeature(await actor(req, true), 'live');
     return NextResponse.json(await raceAct(a, body), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

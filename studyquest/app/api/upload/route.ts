@@ -57,6 +57,6 @@ export async function POST(req: NextRequest) {
     );
     return NextResponse.json({ id, name: f.name, type });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

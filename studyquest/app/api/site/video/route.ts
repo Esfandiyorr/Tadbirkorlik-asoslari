@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
       },
     );
   } catch (e) {
-    const response = failure(e);
+    const response = failure(e, req);
     response.headers.set('Cache-Control', 'private, no-store');
     return response;
   }

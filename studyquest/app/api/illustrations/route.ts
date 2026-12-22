@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
       headers: noStore,
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     const body = await jsonBody(req, z.unknown(), 4_000);
     return NextResponse.json(await manageIllustration(a, body), { headers: noStore });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -97,6 +97,6 @@ export async function PUT(req: NextRequest) {
         );
     return NextResponse.json(view, { headers: noStore });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

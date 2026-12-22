@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
       { headers },
     );
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 export async function POST(req: NextRequest) {
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       { headers },
     );
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 export async function PATCH(req: NextRequest) {
@@ -46,6 +46,6 @@ export async function PATCH(req: NextRequest) {
       { headers },
     );
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

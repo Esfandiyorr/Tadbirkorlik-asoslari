@@ -27,6 +27,6 @@ export async function POST(req: NextRequest) {
     const guest = typeof body.guest === 'string' ? body.guest : undefined;
     return NextResponse.json(await rtToken(a, guest, ip), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

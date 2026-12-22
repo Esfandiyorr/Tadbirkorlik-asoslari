@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -57,6 +57,6 @@ export async function POST(req: NextRequest) {
       { headers: privateHeaders },
     );
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

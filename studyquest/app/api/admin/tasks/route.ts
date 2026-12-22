@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     requireModule('admin-tasks');
     return NextResponse.json(await tasksView(await staffActor(req)), { headers: noStore });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 export async function POST(req: NextRequest) {
@@ -29,6 +29,6 @@ export async function POST(req: NextRequest) {
       headers: noStore,
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

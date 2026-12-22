@@ -26,6 +26,7 @@ import { DbSecurityAdmin } from './db-security-admin';
 import { BackupAdmin } from './backup-admin';
 import { startEditMode } from '../site-content';
 import { StaffDuties } from '../admin/staff-duties';
+import { SystemStatus } from '../admin/system-status';
 import { artSrc } from '@/lib/emoji-art';
 
 /* 🛠 Sayt boshqaruvi (administrator): saytdagi matn, rasm, avatar, test va jonli testni dasturchiga yozmasdan
@@ -52,6 +53,7 @@ export const BO_SECTIONS = [
   'edu',
   'dbSecurity',
   'backup',
+  'system',
 ] as const;
 export type BoSection = (typeof BO_SECTIONS)[number];
 export const isBoSection = (v: string | undefined): v is BoSection =>
@@ -284,6 +286,16 @@ export function BackOffice({
       ),
     },
     {
+      id: 'system',
+      icon: '🩺',
+      title: L('Tizim holati', 'System status', 'Состояние системы'),
+      text: L(
+        'Server, baza, fayl ombori, zaxira va xatolar: nima ishlamayapti va nima qilish kerak.',
+        'Server, database, files, backups and errors: what is not working and what to do.',
+        'Сервер, база, файлы, резервные копии и ошибки: что не работает и что делать.',
+      ),
+    },
+    {
       id: 'backup',
       icon: '💾',
       title: L('Zaxira nusxalar', 'Backups', 'Резервные копии'),
@@ -432,6 +444,14 @@ export function BackOffice({
         'Кто чем управляет, журнал',
       ),
     },
+    system: {
+      art: 'checklist',
+      short: L(
+        'Nima ishlayapti, nima ishlamayapti',
+        'What works and what does not',
+        'Что работает, а что нет',
+      ),
+    },
     backup: {
       art: 'folders',
       short: L(
@@ -478,6 +498,7 @@ export function BackOffice({
     else if (section === 'edu') body = <EduAdmin />;
     else if (section === 'dbSecurity') body = <DbSecurityAdmin />;
     else if (section === 'backup') body = <BackupAdmin />;
+    else if (section === 'system') body = <SystemStatus />;
     else if (section === 'staff') body = <StaffDuties />;
     return (
       <section className="bo-section" aria-labelledby="bo-title" data-se-ui>
@@ -541,7 +562,7 @@ export function BackOffice({
       id: 'tech',
       title: L('Texnik sozlamalar', 'Technical settings', 'Технические настройки'),
       text: L('Kamdan-kam kerak bo‘ladi', 'Rarely needed', 'Нужны редко'),
-      ids: ['backup', 'app', 'dbSecurity'],
+      ids: ['system', 'backup', 'app', 'dbSecurity'],
       folded: true,
     },
   ];

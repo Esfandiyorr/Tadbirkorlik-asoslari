@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     }
     return NextResponse.json(await examView(a), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -40,6 +40,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(await examAdminAct(await actor(req), p.input), { headers });
     return NextResponse.json(await examAct(await actor(req, true), p.input), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

@@ -30,6 +30,6 @@ export async function POST(req: NextRequest) {
       await promoImage(a, id, Buffer.from(await (file as File).arrayBuffer())),
     );
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

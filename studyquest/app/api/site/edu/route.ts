@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -31,6 +31,6 @@ export async function POST(req: NextRequest) {
     const a = await staffActor(req);
     return NextResponse.json(await manageEdu(a, JSON.parse(text)));
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

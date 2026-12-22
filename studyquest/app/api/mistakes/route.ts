@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   try {
     return NextResponse.json(await mistakesView(await actor(req)), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
 
@@ -30,6 +30,6 @@ export async function POST(req: NextRequest) {
     const quick = (body as { op?: unknown } | null)?.op === 'answer';
     return NextResponse.json(await mistakesAct(await actor(req, quick), body), { headers });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }

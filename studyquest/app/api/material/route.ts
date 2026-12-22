@@ -27,6 +27,6 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (e) {
-    return failure(e);
+    return failure(e, req);
   }
 }
