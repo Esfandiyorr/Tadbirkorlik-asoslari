@@ -20,6 +20,15 @@
   --ad-blue: #9dbffa;
   --ad-blue-soft: #1b2b4a;
 }
+/* «Dizayn va kontent» o'ramasi; ichidagi uslublar studiya bilan birga yuklanadi (components/cms/studio) */
+.bo-studio {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.bo-studio h1 {
+  margin: 0;
+}
 .ad-fail {
   display: flex;
   flex-wrap: wrap;

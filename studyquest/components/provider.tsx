@@ -1,4 +1,5 @@
 'use client';
+import './cms/preview-gate';
 import { responseError } from '@/lib/outcome';
 import { SiteContentLayer } from './site-content';
 import {

@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { FILES, PAGES, SECTIONS, SKIP } from './cms-pages.mjs';
+import { FILES, KEY_SECTIONS, PAGES, SECTIONS, SKIP } from './cms-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'lib/cms/texts.generated.json');
@@ -270,7 +270,7 @@ function run({ write }) {
     if (old && JSON.stringify(old.d) !== JSON.stringify(e.d))
       problems.push(`Kalit takrorlangan, matni boshqa: ${e.key} (${where})`);
     if (!KEY.test(e.key)) problems.push(`Kalit shakli noto‘g‘ri: ${e.key} (${where})`);
-    if (!old) entries.set(e.key, e);
+    if (!old) entries.set(e.key, KEY_SECTIONS[e.key] ? { ...e, s: KEY_SECTIONS[e.key] } : e);
   };
   for (const rel of Object.keys(FILES)) {
     const file = path.join(ROOT, rel);

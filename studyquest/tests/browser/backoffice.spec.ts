@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { cms, cmsReset, openStudio, unfold } from './studio-helper';
 
 /* 🛠 Sayt boshqaruvi (administrator): kartochkalar va ⚡ Jonli test bo'limi — savollar banki, kunlik jadval,
    qo'lda o'yin tuzish; talaba o'yinni yon menyudagi e'lonlar oynasida ko'radi. */
@@ -42,7 +43,7 @@ test('the site manager opens with clear cards and leads to every admin task', as
   await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
   const hub = page.locator('.bo-hub');
   await expect(hub.getByRole('heading', { name: /Sayt boshqaruvi/ })).toBeVisible();
-  for (const name of ['To‘lovlar', 'Jonli test', 'Avatarlar', 'E’lonlar', 'Matnlar va rasmlar'])
+  for (const name of ['To‘lovlar', 'Jonli test', 'Avatarlar', 'E’lonlar', 'Dizayn va kontent'])
     await expect(hub.locator('.bo-card-btn').filter({ hasText: name })).toBeVisible();
   // Tablarda bor bo'limlar (Mavzular holati, Talabalar, Platforma, eski panel) kartochka sifatida takrorlanmaydi.
   for (const name of ['Mavzular holati', 'Talabalar bilan ishlash', 'eski panel', 'Platforma'])
@@ -318,106 +319,7 @@ test('the administrator edits a topic test and the presentation uses the new que
   ).not.toHaveValue(/yangilangan/);
 });
 
-test('in edit mode the administrator clicks any text or picture and everyone sees the change', async ({
-  page,
-}) => {
-  test.setTimeout(120000);
-  await page.route('**/api/site/content', (route) => route.continue()); // brauzer keshisiz
-  await as(page, 'demo-admin');
-  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  await page
-    .locator('.bo-cards li')
-    .filter({ hasText: 'Matnlar va rasmlar' })
-    .getByRole('button', { name: /Tahrirlashni boshlash/ })
-    .click();
-  const bar = page.locator('.se-bar');
-  await expect(bar).toBeVisible();
-  await expect.poll(() => new URL(page.url()).hash).toBe('#home');
-  // Havola bosilganda sahifa almashmaydi — tahrirlash oynasi ochiladi.
-  const ranking = page.locator('.sidebar a[href="#library"]');
-  await ranking.click();
-  const dialog = page.getByRole('dialog', { name: /Matnni o‘zgartirish/ });
-  await expect(dialog.locator('.se-original')).toHaveText('Kutubxona');
-  await dialog.getByLabel('Yangi matn').fill('Kitoblar javoni');
-  await dialog.getByRole('button', { name: 'Saqlash' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(ranking).toHaveText('Kitoblar javoni');
-  expect(new URL(page.url()).hash).toBe('#home');
-  // Sonni o'zgartirib bo'lmaydi.
-  // «Sahifalar bo'ylab yurish» — oddiy bosish qaytadi.
-  await bar.getByRole('button', { name: /Sahifalar bo‘ylab yurish/ }).click();
-  await page.locator('.sidebar a[href="#badges"]').click();
-  await expect.poll(() => new URL(page.url()).hash).toBe('#badges');
-  await bar.getByRole('button', { name: /Tahrirlashga qaytish/ }).click();
-  // 🖼 Logotip.
-  const logo = page.locator('.sidebar img').first();
-  await logo.click();
-  const pic = page.getByRole('dialog', { name: /Rasmni almashtirish/ });
-  await pic.locator('input[type="file"]').setInputFiles('tests/fixtures/white-bg.png');
-  await expect(pic.getByText('Yangi rasm', { exact: true })).toBeVisible();
-  await pic.getByRole('button', { name: 'Saqlash' }).click();
-  await expect(pic).toBeHidden();
-  await expect(logo).toHaveAttribute('src', /^\/api\/site\/img\/i[0-9a-f]{16}\?v=/);
-  const logoSrc = (await logo.getAttribute('src'))!;
-  expect((await page.request.get(logoSrc)).headers()['content-type']).toBe('image/png');
-  // Taqdimot ichidagi yozuv ham shu yo'l bilan o'zgaradi.
-  await bar.getByRole('button', { name: /Sahifalar bo‘ylab yurish/ }).click();
-  await page.goto('/#lesson/m1', { waitUntil: 'domcontentloaded' });
-  const title = page
-    .locator('.native-document')
-    .getByText('TADBIRKORLIK TAFAKKURI VA BIZNES IMKONIYATLARNI ANIQLASH', { exact: true });
-  await expect(title).toBeVisible();
-  await bar.getByRole('button', { name: /Tahrirlashga qaytish/ }).click();
-  await title.click();
-  await dialog.getByLabel('Yangi matn').fill('TADBIRKORLIK TAFAKKURI VA IMKONIYATLAR');
-  await dialog.getByRole('button', { name: 'Saqlash' }).click();
-  const renamed = page
-    .locator('.native-document')
-    .getByText('TADBIRKORLIK TAFAKKURI VA IMKONIYATLAR', { exact: true });
-  await expect(renamed).toBeVisible();
-  await bar.getByRole('button', { name: 'Tayyor' }).click();
-  // Slayd asl taqdimotdan qayta chizilganda ham yangi matn qoladi.
-  await page.locator('.reader-controls').getByRole('button', { name: 'Keyingi' }).click();
-  await expect(page.locator('.reader-counter')).toHaveText('2 / 18');
-  await page.locator('.reader-controls').getByRole('button', { name: 'Oldingi' }).click();
-  await expect(renamed).toBeVisible();
-  await expect(bar).toBeHidden();
-
-  // Talaba: yangi matn va rasm, tahrirlash paneli yo'q.
-  await as(page, 'demo-student');
-  await page.evaluate(() => sessionStorage.setItem('sq-edit', '1'));
-  await page.goto('/#home', { waitUntil: 'domcontentloaded' });
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.sidebar a[href="#library"]')).toHaveText('Kitoblar javoni');
-  await expect(page.locator('.sidebar img').first()).toHaveAttribute('src', logoSrc);
-  await expect(page.locator('.se-bar')).toHaveCount(0);
-
-  // Administrator ro'yxatdan asl holiga qaytaradi.
-  await as(page, 'demo-admin');
-  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
-  const texts = page.locator('.bo-texts li');
-  await expect(texts).toHaveCount(2);
-  await expect(page.locator('.bo-images li')).toHaveCount(1);
-  for (let i = 2; i > 0; i--) {
-    await texts
-      .first()
-      .getByRole('button', { name: /Asl holiga/ })
-      .click();
-    await expect(texts).toHaveCount(i - 1);
-  }
-  await page
-    .locator('.bo-images li')
-    .getByRole('button', { name: /Asl holiga/ })
-    .click();
-  await expect(page.locator('.bo-images li')).toHaveCount(0);
-  await expect(page.locator('.sidebar a[href="#library"]')).toHaveText('Kutubxona');
-  await expect(page.locator('.sidebar img').first()).toHaveAttribute(
-    'src',
-    '/unistay-wordmark.svg',
-  );
-});
+// Matn va rasmlarni sahifaning o'zida tahrirlash (10.2) — cms-editor.spec.ts, studiya — cms-studio.spec.ts.
 
 test('the administrator adds a new avatar and hides another; top students see the library change', async ({
   page,
@@ -506,19 +408,30 @@ test('catalog pictures and home stickers can be changed in the shared image edit
     viewport: { width: 390, height: 844 },
   });
   try {
-    await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-    await page.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
-    const directory = page.getByRole('region', { name: 'Rasmlar va stikerlar' });
-    const picker = directory.getByRole('combobox');
+    // xizmat rasmi — katalog bo'limining o'zida, tezkor havola stikeri — studiyada
     const editor = page.getByRole('dialog', { name: /Rasmni almashtirish/ });
-    for (const key of ['/visuals/services/taqdimot', '/visuals/home/courses']) {
-      await picker.selectOption(key);
-      await directory.getByRole('button', { name: 'Rasmni almashtirish' }).click();
-      await editor.locator('input[type=file]').setInputFiles('tests/fixtures/white-bg.png');
-      await editor.getByRole('button', { name: 'Saqlash' }).click();
-      await expect(editor).toBeHidden();
-    }
-    await expect(page.locator('.bo-images li')).toHaveCount(2);
+    const service = async () => {
+      await page.goto('/#admin/services', { waitUntil: 'domcontentloaded' });
+      await page.getByRole('tab', { name: /Katalog/ }).click();
+      const row = page.locator('.sc-list li').filter({ hasText: 'Taqdimot' }).first();
+      await expect(row.locator('img')).toBeVisible();
+      await row.getByRole('button', { name: 'Tahrirlash: Taqdimot' }).click();
+      await page.getByRole('button', { name: 'Rasmni almashtirish' }).click();
+      return row;
+    };
+    await service();
+    await editor.locator('input[type=file]').setInputFiles('tests/fixtures/white-bg.png');
+    await editor.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(editor).toBeHidden();
+    await cms(page.request, { op: 'mode', mode: 'all' });
+    const studio = await openStudio(page, 'Rasmlar kutubxonasi');
+    const slots = await unfold(studio, 'Saytdagi rasm joylari');
+    await slots.getByLabel('Guruh').selectOption({ label: 'Bosh sahifa stikerlari' });
+    await slots.getByRole('button', { name: /Kurslar/ }).click();
+    const sheet = page.getByRole('dialog').last();
+    await sheet.locator('input[type=file]').setInputFiles('tests/fixtures/white-bg.png');
+    await sheet.getByRole('button', { name: 'Nashr qilish' }).click();
+    await expect(sheet).toBeHidden();
 
     const student = await context.newPage();
     await as(student, 'demo-student');
@@ -538,12 +451,7 @@ test('catalog pictures and home stickers can be changed in the shared image edit
     expect((await card.boundingBox())!.height).toBeLessThan(330);
     await expect(card.locator('.svc-card-go')).toBeVisible();
 
-    await page.goto('/#admin/services', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('tab', { name: /Katalog/ }).click();
-    const row = page.locator('.sc-list li').filter({ hasText: 'Taqdimot' }).first();
-    await expect(row.locator('img')).toBeVisible();
-    await row.getByRole('button', { name: 'Tahrirlash: Taqdimot' }).click();
-    await page.getByRole('button', { name: 'Rasmni almashtirish' }).click();
+    const row = await service();
     await editor.getByRole('button', { name: 'Asl holiga qaytarish' }).click();
     await expect(editor).toBeHidden();
     // asl holi — emoji o'rniga sayt uchun chizilgan rasm (lib/emoji-art.ts)
@@ -556,5 +464,6 @@ test('catalog pictures and home stickers can be changed in the shared image edit
     await context.close();
     await call({ op: 'launch', open: false });
     await call({ op: 'show', shown: false });
+    await cmsReset(page.request);
   }
 });

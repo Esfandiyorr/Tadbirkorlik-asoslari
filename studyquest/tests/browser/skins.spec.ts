@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
+import { openStudio, unfold } from './studio-helper';
 
 /* 🎨 06: Premium «Daftar» dizayni. Modul o'chiq holatda ro'yxatga olingan (menyu, qidiruv, havola va API —
    hammasida yopiq), faol obunachi ko'rib chiqadi, bekor qiladi, qo'llaydi va asl dizaynga qaytadi; muddat tugashi,
@@ -394,8 +395,7 @@ test('the administrator opens designs to a pilot group and changes pictures only
   const adminPage = await a.newPage();
   let extra: string[] = [];
   try {
-    await adminPage.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-    await adminPage.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
+    await openStudio(adminPage, 'Dizaynlar kutubxonasi');
     const card = adminPage.getByRole('region', { name: 'Dizaynlar', exact: true });
     await expect(card.getByRole('radio', { name: /Yopiq/ })).toBeChecked();
     await card.getByRole('radio', { name: /Sinov guruhlari/ }).check();
@@ -407,6 +407,8 @@ test('the administrator opens designs to a pilot group and changes pictures only
       groups: ['AP-223'],
     });
     // dizayn rasmlari (07) — «Rasmlar kutubxonasi»: m1 muqovasi almashtiriladi, yangi bosh sahifa rasmi qo'shiladi
+    const studio = await openStudio(adminPage, 'Rasmlar kutubxonasi');
+    await unfold(studio, 'Daftar dizayni illustratsiyalari (talaba tanlaydigan rasmlar)');
     const lib = adminPage.locator('#dizayn-rasmlari');
     await expect(lib.getByRole('tab', { name: 'Bosh sahifa' })).toBeVisible();
     const sample = readFileSync(
@@ -470,6 +472,7 @@ test('the administrator opens designs to a pilot group and changes pictures only
     );
     await fresh.close();
     // yopish — hamma asl dizaynda
+    await openStudio(adminPage, 'Dizaynlar kutubxonasi');
     await card.getByRole('radio', { name: /Yopiq/ }).check();
     await card.getByRole('button', { name: 'Saqlash' }).click();
     await expect
@@ -492,8 +495,7 @@ test('the administrator opens Daftar to everyone without Premium and makes it th
     await page.goto('/#home', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.app-main')).toBeVisible();
     expect(await skinOf(page)).toBe('');
-    await adminPage.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-    await adminPage.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
+    await openStudio(adminPage, 'Dizaynlar kutubxonasi');
     const card = adminPage.getByRole('region', { name: 'Dizaynlar', exact: true });
     await card.getByRole('radio', { name: /Hammaga/ }).check();
     await expect(card.getByRole('radio', { name: /Faqat Premium/ })).toBeChecked();

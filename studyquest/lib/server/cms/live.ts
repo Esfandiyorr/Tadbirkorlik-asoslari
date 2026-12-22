@@ -3,10 +3,10 @@ import type { Actor, Lang } from '../../types';
 import {
   ANY,
   EMPTY_LIVE,
+  liveImage,
   type CmsLive,
   type ImageValue,
   type LayoutValue,
-  type LiveImage,
   type LiveLayer,
   type LivePlan,
   type PublicCms,
@@ -18,17 +18,7 @@ import { cmsStore, type CmsTables } from './store';
 
 /* 🌐 Nashr. compile() — jadvallardan tayyor nashrni yig'adi (nashr tranzaksiyasi ichida, tashqi amalsiz).
    currentLive() — o'qish: baza javob bermasa, shu jarayon xotirasidagi oxirgi yaxshi nashr ishlatiladi. */
-export const liveImage = (v: ImageValue | null | undefined): LiveImage | null =>
-  v?.src
-    ? {
-        src: v.src,
-        ...(v.small ? { small: v.small, smallW: v.smallW } : {}),
-        ...(v.w && v.h ? { w: v.w, h: v.h } : {}),
-        ...(v.focus ? { focus: `${v.focus.x}% ${v.focus.y}%` } : {}),
-        ...(v.alt && Object.keys(v.alt).length ? { alt: v.alt } : {}),
-      }
-    : null;
-
+export { liveImage };
 export function compile(t: CmsTables, now: number): CmsLive {
   const layers: Record<string, LiveLayer> = {};
   const layer = (d: string) => (layers[d] ??= { texts: {}, images: {} });

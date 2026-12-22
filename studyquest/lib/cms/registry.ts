@@ -50,7 +50,19 @@ export function tooLong(d: TextDef, lang: Lang, value: string) {
 }
 /** Tushunarli nom: «Bosh sahifa → Salomlashuv: Tugma «Davom etish»». Texnik kalit ko'rsatilmaydi. */
 export const textName = (d: TextDef) =>
-  `${KIND_TITLE[d.k]} «${short(d.d[0] || d.d[2] || d.d[1] || '')}»`;
+  `${KIND_TITLE[d.k]} «${short(d.d[0] || d.d[2] || d.d[1] || '')}»${placeOf(d)}`;
+/** Bitta bo'limda xuddi shu yozuv bir necha joyda bo'lsa — nechanchisi («2-joy»), aks holda bo'sh. */
+export const placeOf = (d: TextDef) => (places.has(d.key) ? ` (${places.get(d.key)}-joy)` : '');
+const places = (() => {
+  const same = new Map<string, string[]>();
+  for (const d of TEXTS) {
+    const k = [d.p, d.s, d.k, d.d[0]].join('|');
+    same.set(k, [...(same.get(k) || []), d.key]);
+  }
+  const out = new Map<string, number>();
+  for (const l of same.values()) if (l.length > 1) l.forEach((k, i) => out.set(k, i + 1));
+  return out;
+})();
 const short = (s: string) => (s.length > 60 ? s.slice(0, 57) + '…' : s);
 
 /** Shu tilda standart matni bir xil bo'lgan hamma joylar («Barcha bog'langan joylarda»). */

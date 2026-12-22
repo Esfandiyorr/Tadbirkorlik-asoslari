@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Pencil, Plus, RotateCcw, Save, Search } from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
@@ -30,7 +30,33 @@ const when = (ms: number) =>
     timeZone: 'Asia/Tashkent',
   });
 
-export function ContentAdmin({ openSection }: { openSection: (section: ImageSection) => void }) {
+const Studio = lazy(() => import('../cms/studio').then((m) => ({ default: m.Studio })));
+/** Vakolatli xodimning alohida sahifasi (#studiya): administrator bo'limlarisiz. */
+export function StudioPage() {
+  return (
+    <section className="bo-studio" aria-labelledby="studio-title" data-se-ui>
+      <h1 id="studio-title">Dizayn va kontent</h1>
+      <Suspense fallback={<div className="skeleton h-64" />}>
+        <Studio />
+      </Suspense>
+    </section>
+  );
+}
+/** 10.1: «Dizayn va kontent» studiyasi. Kontent moduli o'chirilgan bo'lsa (UNISTAY_MODULES=-cms) — avvalgi ko'rinish. */
+export function ContentAdmin({
+  openSection,
+}: {
+  openSection: (section: ImageSection | 'backup') => void;
+}) {
+  const { data } = useApp();
+  if (!data?.user?.cms?.includes('view')) return <PlainContent openSection={openSection} />;
+  return (
+    <Suspense fallback={<div className="skeleton h-64" />}>
+      <Studio openSection={openSection} />
+    </Suspense>
+  );
+}
+function PlainContent({ openSection }: { openSection: (section: ImageSection) => void }) {
   const { request, toast } = useApp();
   const L = useL();
   const content = useSiteContent();

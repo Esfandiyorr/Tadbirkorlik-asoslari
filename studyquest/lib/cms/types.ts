@@ -293,6 +293,17 @@ export type LiveImage = {
   focus?: string;
   alt?: Partial<Record<Lang, string>>;
 };
+/** Joyga qo'yilgan qiymat → saytga beriladigan rasm. */
+export const liveImage = (v: ImageValue | null | undefined): LiveImage | null =>
+  v?.src
+    ? {
+        src: v.src,
+        ...(v.small ? { small: v.small, smallW: v.smallW } : {}),
+        ...(v.w && v.h ? { w: v.w, h: v.h } : {}),
+        ...(v.focus ? { focus: `${v.focus.x}% ${v.focus.y}%` } : {}),
+        ...(v.alt && Object.keys(v.alt).length ? { alt: v.alt } : {}),
+      }
+    : null;
 export type LiveLayer = {
   /** til → kalit → matn (null — standart matnga qaytarilgan) */
   texts: Partial<Record<Lang, Record<string, string | null>>>;

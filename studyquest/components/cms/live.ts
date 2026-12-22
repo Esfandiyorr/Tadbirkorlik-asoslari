@@ -116,9 +116,10 @@ export async function loadCms(
   tester: boolean,
 ): Promise<void> {
   if (safeMode()) return;
-  const r = await (tester ? request('/api/cms?view=live') : fetch('/api/site/cms')).catch(
-    () => null,
-  );
+  // no-cache: brauzer eski nusxani ko'rsatib turmaydi — nashrdan keyingi birinchi ochishdayoq yangisi chiqadi
+  const r = await (
+    tester ? request('/api/cms?view=live') : fetch('/api/site/cms', { cache: 'no-cache' })
+  ).catch(() => null);
   // server yoki tarmoq ishlamasa — ko'rinib turgan (oxirgi yaxshi) nashr qoladi
   if (!r || r.status >= 500) return;
   const v = r.ok ? await r.json().catch(() => null) : r.status === 404 ? EMPTY_PUBLIC : null;

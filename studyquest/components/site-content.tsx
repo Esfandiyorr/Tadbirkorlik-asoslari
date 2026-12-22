@@ -23,6 +23,7 @@ import {
   useCmsImage,
 } from './cms/live';
 import { CmsImg } from './cms/picture';
+import { EditorGate } from './cms/editor-gate';
 import { BrandHead, PageBackground } from './cms/brand';
 import { isManagedText, setCms } from '@/lib/cms/runtime';
 import { pathSlot, visualSlot } from '@/lib/cms/slots';
@@ -501,7 +502,8 @@ export function SiteContentLayer() {
     <>
       <BrandHead />
       <PageBackground />
-      {data?.user?.role === 'admin' && <EditMode />}
+      {tester && <EditorGate />}
+      {data?.user?.role === 'admin' && <EditMode off={tester} />}
     </>
   );
 }
@@ -511,7 +513,9 @@ type Target =
   | { kind: 'placeholder'; o: string; shown: string }
   | ImageTarget;
 
-function EditMode() {
+/** Eski tahrirlash rejimi: kontent moduli o'chirilganda ishlaydi. Yangi muharrir yoqilganda (off) undan faqat
+    rasm va kalitsiz yozuv oynasi qoladi. */
+function EditMode({ off }: { off: boolean }) {
   const { lang, request, toast } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const [on, setOn] = useState(false),
@@ -521,18 +525,27 @@ function EditMode() {
   useEffect(() => {
     const sync = () => {
       try {
-        setOn(sessionStorage.getItem(EDIT) === '1');
+        setOn(!off && sessionStorage.getItem(EDIT) === '1');
       } catch {}
     };
     sync();
     const image = (event: Event) => setTarget((event as CustomEvent<ImageTarget>).detail);
+    const plain = (event: Event) => {
+      const { text, placeholder } = (event as CustomEvent<{ text: string; placeholder?: boolean }>)
+        .detail;
+      // ekrandagi yozuv avval almashtirilgan bo'lishi mumkin — aslini topamiz
+      const o = Object.entries(current.texts).find(([, n]) => normText(n) === text)?.[0] || text;
+      setTarget({ kind: placeholder ? 'placeholder' : 'text', o, shown: text });
+    };
     window.addEventListener('sq-edit', sync);
     window.addEventListener('sq-edit-image', image);
+    window.addEventListener('sq-edit-plain', plain);
     return () => {
       window.removeEventListener('sq-edit', sync);
       window.removeEventListener('sq-edit-image', image);
+      window.removeEventListener('sq-edit-plain', plain);
     };
-  }, []);
+  }, [off]);
   const finish = useCallback(() => {
     try {
       sessionStorage.removeItem(EDIT);

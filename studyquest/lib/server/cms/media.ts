@@ -145,6 +145,8 @@ async function inHistory(id: string) {
 
 /* ---------- ro'yxat ---------- */
 const listInput = z.object({
+  /** bitta rasm (joydagi rasmni qayta moslash uchun) */
+  id: z.string().max(40).default(''),
   q: z.string().trim().max(80).default(''),
   cat: z.union([z.enum(MEDIA_CATS), z.literal('')]).default(''),
   sort: z.enum(['new', 'old', 'name', 'size', 'used']).default('new'),
@@ -160,7 +162,7 @@ export async function mediaList(a: Actor, raw: unknown) {
   const all = Object.values(t.media)
     .filter(
       (m) =>
-        m.status === p.status &&
+        (p.id ? m.id === p.id : m.status === p.status) &&
         (!p.cat || m.cat === p.cat) &&
         (!q || [m.name, ...Object.values(m.alt)].join(' ').toLowerCase().includes(q)),
     )

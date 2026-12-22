@@ -5,6 +5,7 @@ import { Button } from '../ui/button';
 import { AvatarAdmin } from '../avatar-admin';
 import { AnnounceAdmin } from './announce-admin';
 import { PromoAdmin } from '../promo';
+import { useApp } from '../provider';
 import { useL } from './common';
 import { LiveAdmin } from './live-admin';
 import { TopicQuizAdmin } from './topic-quiz-admin';
@@ -25,6 +26,7 @@ import { EduAdmin } from './edu-admin';
 import { DbSecurityAdmin } from './db-security-admin';
 import { BackupAdmin } from './backup-admin';
 import { startEditMode } from '../site-content';
+import { startEditor } from '../cms/editor-switch';
 import { StaffDuties } from '../admin/staff-duties';
 import { SystemStatus } from '../admin/system-status';
 import { artSrc } from '@/lib/emoji-art';
@@ -68,6 +70,9 @@ export function BackOffice({
   initialSection?: BoSection;
 }) {
   const L = useL();
+  const { data } = useApp();
+  // 10.1: kontent moduli yoqilgan — «Dizayn va kontent» studiyasi; o'chirilgan bo'lsa avvalgi bo'lim
+  const studio = !!data?.user?.cms?.includes('view');
   const [q, setQ] = useState('');
   const [section, setSection] = useState<BoSection | null>(() => {
     if (initialSection) return initialSection;
@@ -106,14 +111,24 @@ export function BackOffice({
     {
       id: 'content',
       icon: '✏️',
-      title: L('Matnlar va rasmlar', 'Texts and images', 'Тексты и картинки'),
-      text: L(
-        'Saytdagi matnlarni tahrirlang, logotip, katalog rasmlari va stikerlarni almashtiring.',
-        'Edit site text, logos, catalog pictures and stickers.',
-        'Редактируйте тексты сайта, логотипы, картинки каталога и стикеры.',
-      ),
-      action: startEditMode,
-      actionLabel: L('✏️ Tahrirlashni boshlash', '✏️ Start editing', '✏️ Начать правку'),
+      title: studio
+        ? L('Dizayn va kontent', 'Design and content', 'Дизайн и контент')
+        : L('Matnlar va rasmlar', 'Texts and images', 'Тексты и картинки'),
+      text: studio
+        ? L(
+            'Yozuv, rasm, logotip, muqova va dizaynlarni kodsiz o‘zgartiring, oldindan ko‘ring va nashr qiling.',
+            'Change texts, pictures, logos, covers and designs without code, preview and publish.',
+            'Меняйте тексты, картинки, логотип, обложки и дизайны без кода, смотрите заранее и публикуйте.',
+          )
+        : L(
+            'Saytdagi matnlarni tahrirlang, logotip, katalog rasmlari va stikerlarni almashtiring.',
+            'Edit site text, logos, catalog pictures and stickers.',
+            'Редактируйте тексты сайта, логотипы, картинки каталога и стикеры.',
+          ),
+      action: studio ? () => startEditor({ hash: '#home' }) : startEditMode,
+      actionLabel: studio
+        ? L('Saytni tahrirlash', 'Edit the site', 'Править сайт')
+        : L('✏️ Tahrirlashni boshlash', '✏️ Start editing', '✏️ Начать правку'),
     },
     {
       id: 'quiz',
@@ -501,7 +516,11 @@ export function BackOffice({
     else if (section === 'system') body = <SystemStatus />;
     else if (section === 'staff') body = <StaffDuties />;
     return (
-      <section className="bo-section" aria-labelledby="bo-title" data-se-ui>
+      <section
+        className={section === 'content' && studio ? 'bo-studio' : 'bo-section'}
+        aria-labelledby="bo-title"
+        data-se-ui
+      >
         <div className="bo-head">
           <Button variant="outline" size="sm" onClick={() => setSection(null)}>
             <ArrowLeft size={15} />

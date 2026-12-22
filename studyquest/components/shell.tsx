@@ -26,6 +26,8 @@ import {
   UsersRound,
   DatabaseBackup,
   FileUp,
+  Palette,
+  PencilRuler,
 } from 'lucide-react';
 import { Provider, useApp } from './provider';
 import { LiveGate, MyNews, NewsBox, NewsInbox, NewsPopup } from './announcements';
@@ -42,6 +44,9 @@ import { Leaderboard } from './leaderboard';
 import { Games } from './games';
 import { Staff } from './staff';
 import { isBoSection } from './backoffice';
+import { startEditor } from './cms/editor-switch';
+import { previewing } from './cms/preview-gate';
+import { StudioPage } from './backoffice/content-admin';
 import { InstallApp } from './install-app';
 import { NativeSurface } from './native-surface';
 import { ChangePassword } from './change-password';
@@ -266,6 +271,13 @@ export function StudyQuest() {
   let content;
   if (view === 'login') content = <AuthPanel />;
   else if (shut && closed.includes(shut)) content = <FeatureClosed f={shut} lang={lang} />;
+  // 👁 oldindan ko'rish oynasida dars va test ochilmaydi: natija, vaqt va ball yozilmasin
+  else if (previewing && ['lesson', 'quiz', 'topshiriq'].includes(mainView))
+    content = (
+      <p className="empty-state">
+        Oldindan ko‘rishda dars va test ochilmaydi — vaqt, natija va ball yozilmasligi uchun.
+      </p>
+    );
   else if (mainView === 'lesson')
     content = user ? (
       // 🔗 #lesson/<id>/<slayd> — «Darsga qaytish» savol berilgan sahifani ochadi
@@ -328,6 +340,15 @@ export function StudyQuest() {
     content = <ModuleOff lang={lang} />;
   else if (view === 'teacher')
     content = role === 'teacher' || role === 'admin' ? <Staff /> : <AuthPanel />;
+  // 🎨 10.1: kontent vakolati berilgan xodim (administrator bo'lmasa ham) — «Dizayn va kontent»
+  else if (view === 'studiya')
+    content = !signedIn ? (
+      <AuthPanel />
+    ) : user?.cms?.includes('view') ? (
+      <StudioPage />
+    ) : (
+      <ModuleOff lang={lang} />
+    );
   // 🗂 10: xodimlarning ish joyi (vakolat berilganlar ham): #ishlar, #ishlar/<bo'lim>/<yozuv>
   else if (mainView === 'ishlar')
     content = signedIn ? <DeskPage sub={view.split('/').slice(1).join('/')} /> : <AuthPanel />;
@@ -436,6 +457,38 @@ export function StudyQuest() {
             <a className={view === 'teacher' ? 'active' : ''} href="#teacher">
               <GraduationCap size={19} />
               {t(lang, 'teacher', 'menu.teacher.label')}
+            </a>
+          )}
+          {user?.cms?.some((p) => p === 'text' || p === 'image') && (
+            <a
+              href="#home"
+              role="button"
+              onClick={(e) => {
+                e.preventDefault();
+                setMenu(false);
+                startEditor();
+              }}
+            >
+              <PencilRuler size={19} />
+              {tr(
+                lang,
+                'Saytni tahrirlash',
+                'Edit the site',
+                'Править сайт',
+                'menu.edit-site.button',
+              )}
+            </a>
+          )}
+          {role !== 'admin' && user?.cms?.includes('view') && (
+            <a className={view === 'studiya' ? 'active' : ''} href="#studiya">
+              <Palette size={19} />
+              {tr(
+                lang,
+                'Dizayn va kontent',
+                'Design and content',
+                'Дизайн и контент',
+                'menu.design-studio.label',
+              )}
             </a>
           )}
           {accountsOn && (

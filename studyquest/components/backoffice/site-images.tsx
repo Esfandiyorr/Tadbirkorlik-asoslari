@@ -34,11 +34,10 @@ const home: [string, string, Tri][] = [
   ['guest-4', '🎮', ['Mehmon · Arena', 'Guest · Arena', 'Гость · Арена']],
 ];
 
-export function SiteImages({ openSection }: { openSection: (section: ImageSection) => void }) {
+/** Saytdagi almashtiriladigan rasmlar guruhlari — bu yerda ham, «Dizayn va kontent» studiyasida ham shu ro'yxat. */
+export function useImageGroups() {
   const { data, lang } = useApp();
   const L = useL();
-  const [selected, setSelected] = useState('');
-  const content = useSiteContent();
   const groups: { name: string; items: Visual[] }[] = [
     {
       name: L('Xizmatlar katalogi', 'Service catalog', 'Каталог услуг'),
@@ -163,6 +162,14 @@ export function SiteImages({ openSection }: { openSection: (section: ImageSectio
       })),
     },
   ];
+  return groups;
+}
+
+export function SiteImages({ openSection }: { openSection: (section: ImageSection) => void }) {
+  const L = useL();
+  const [selected, setSelected] = useState('');
+  const content = useSiteContent();
+  const groups = useImageGroups();
   const current = groups.flatMap((group) => group.items).find((item) => item.key === selected);
   const src =
     current &&

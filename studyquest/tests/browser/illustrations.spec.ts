@@ -8,6 +8,7 @@ import {
   type CDPSession,
   type Page,
 } from '@playwright/test';
+import { openStudio, unfold } from './studio-helper';
 
 /* 🖼 07: bosh sahifa rasmi (bosib turib o'ngga surish), rasm tanlash, bir martalik ko'rsatma, internetsiz saqlash,
    hisob almashishi, administrator kutubxonasi va 27 ta mavzu muqovasi. Telefon — Chromium emulyatsiyasi (haqiqiy
@@ -372,8 +373,8 @@ test('the administrator uploads, crops, tries, replaces, reverts, archives and d
       if (!log.length || log[log.length - 1][1] !== t) log.push([performance.now(), t]);
     }).observe(document, { subtree: true, childList: true, characterData: true });
   });
-  await admin.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  await admin.locator('.bo-card-btn').filter({ hasText: 'Matnlar va rasmlar' }).click();
+  const studio = await openStudio(admin, 'Rasmlar kutubxonasi');
+  await unfold(studio, 'Daftar dizayni illustratsiyalari (talaba tanlaydigan rasmlar)');
   const lib = admin.locator('#dizayn-rasmlari');
   await expect(lib.getByRole('heading', { name: 'Rasmlar kutubxonasi' })).toBeVisible();
   await expect(lib.locator('.ill-item')).toHaveCount(3);

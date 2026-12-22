@@ -226,3 +226,51 @@ export const SECTIONS = {
   [C + 'image-pick.tsx']: S('common', 'Rasm biriktirish'),
   'lib/points.ts': S('points', 'Ball tushuntirishlari'),
 };
+
+/** Bitta komponentdagi bir xil yozuvlar qayerda turgani bilan farqlanadi (kalit → bo'lim nomi). */
+const at = (name, keys) => keys.map((k) => ['menu.' + k, name]);
+export const KEY_SECTIONS = Object.fromEntries([
+  ...at('Asosiy menyu (kompyuter)', [
+    'home.label',
+    'courses.label',
+    'arena.label',
+    'library.label',
+    'paid-services.label',
+    'achievements.label',
+    'close-menu.aria',
+    'workspace.text',
+    'teacher.label',
+    'edit-site.button',
+    'design-studio.label',
+    'accounts.label',
+    'backups.label',
+    'import.label',
+    'administration.label',
+    'dark-mode.aria',
+    'install-app.label',
+  ]),
+  ...at('Yuqori qator', [
+    'log-in.label',
+    'account.text',
+    'menu.aria',
+    'language.aria',
+    'dark-mode-2.aria',
+    'notifications.aria',
+    'notifications.title',
+    'no-activity-yet.text',
+    'profile.aria',
+    'log-in.aria',
+    'log-in.button',
+    'log-in-2.label',
+  ]),
+  ...at('Pastki menyu (telefon)', [
+    'main-menu.aria',
+    'home-2.label',
+    'courses-2.label',
+    'library-2.label',
+    'services.label',
+    'arena-2.label',
+    'profile.label',
+    'log-in-3.label',
+  ]),
+]);
