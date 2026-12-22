@@ -793,3 +793,454 @@
     flex: 1 1 100%;
   }
 }
+
+/* 📦 Buyurtma bosqichi va shartlari (buyurtmachi, administrator, ijrochi) */
+.os-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ad-blue-soft);
+  color: var(--ad-blue);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.os-badge.is-new,
+.os-badge.is-check {
+  background: var(--ad-amber-soft);
+  color: var(--ad-amber);
+}
+.os-badge.is-review,
+.os-badge.is-done {
+  background: var(--ad-green-soft);
+  color: var(--ad-green);
+}
+.os-badge.is-cancel {
+  background: var(--ad-red-soft);
+  color: var(--ad-red);
+}
+.os-track {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.os-track li {
+  position: relative;
+  min-width: 0;
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.os-track li::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--border);
+}
+.os-track li.done::before {
+  background: var(--ad-green);
+}
+.os-track li.now::before {
+  background: var(--violet);
+}
+.os-track li.now {
+  color: var(--text);
+}
+.os-now {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--soft-violet);
+}
+.os-now span {
+  color: var(--text);
+  font-size: 14px;
+}
+.os-terms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.os-terms div {
+  min-width: 0;
+}
+.os-terms .is-wide {
+  grid-column: 1 / -1;
+}
+.os-terms dt {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.os-terms dd {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.os-price {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 14px;
+  border: 1px solid var(--ad-amber);
+  border-radius: 14px;
+  background: var(--ad-amber-soft);
+}
+.os-price b {
+  font-size: 17px;
+}
+.os-price p {
+  margin: 0;
+}
+.os-dirs,
+.sc-dirs,
+.sc-arts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.os-dirs legend,
+.sc-dirs legend,
+.sc-arts legend {
+  padding: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.svc-form .os-dirs label,
+.sc-dirs label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.svc-form .os-dirs label.is-on {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+.os-dirs input,
+.sc-dirs input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--violet);
+}
+.sc-dirs small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.svc-card-result {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  padding: 0 4px;
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.svc-card:not(.is-product) .svc-card-meta {
+  color: var(--violet);
+  font-size: 13.5px;
+}
+.svc-card:disabled .svc-card-go {
+  background: var(--ad-amber-soft);
+  color: var(--ad-amber);
+}
+@media (max-width: 640px) {
+  .os-track li {
+    font-size: 0;
+    padding-top: 6px;
+  }
+}
+
+/* 🧭 Administratorda buyurtma boshqaruvi va ijrochining ish joyi */
+.od {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.od-price,
+.od-row,
+.od-notes form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.od-price .ad-field {
+  flex: 1 1 160px;
+}
+.od-agree {
+  margin: 0;
+  color: var(--ad-green);
+  font-weight: 600;
+}
+.od-agree.is-wait {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--ad-amber-soft);
+  color: var(--ad-amber);
+}
+.od-exec > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.od-notes summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.od-notes p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.od-notes ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.od-notes li {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+.od-notes li small {
+  color: var(--muted);
+}
+.od-notes form {
+  margin-top: 8px;
+}
+.od-notes form .input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.wo {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  min-width: 0;
+}
+.wo .ask-back {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.wo h2 {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.wo h2:focus {
+  outline: none;
+}
+.wo header p {
+  margin: 4px 0 0;
+}
+.wo-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wo-list button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.wo-list button:hover,
+.wo-list button:focus-visible {
+  border-color: var(--violet);
+}
+.wo-list button > span:first-child {
+  display: grid;
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wo-list small {
+  color: var(--muted);
+}
+
+/* 🗂 Xizmatlar katalogi (administrator) */
+.sc {
+  display: grid;
+  gap: 12px;
+}
+.sc > p {
+  margin: 0;
+}
+.sc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sc-filters button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.sc-filters button.is-on {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+  font-weight: 650;
+}
+.sc-filters em {
+  color: var(--muted);
+  font-style: normal;
+}
+.sc-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sc-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.sc-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  min-width: 0;
+}
+.sc-main b {
+  overflow-wrap: anywhere;
+}
+.sc-main small {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+.sc-state {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--ad-green-soft);
+  color: var(--ad-green);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sc-state.is-paused {
+  background: var(--ad-amber-soft);
+  color: var(--ad-amber);
+}
+.sc-state.is-archived {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+.sc-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sc-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.sc-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.sc-arts label {
+  position: relative;
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.sc-arts label.is-on {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+.sc-arts label:focus-within {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.sc-arts input {
+  position: absolute;
+  opacity: 0;
+}
+@media (max-width: 700px) {
+  .sc-list li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .sc-acts {
+    grid-column: 1 / -1;
+  }
+}
+/* telefonda buyurtma ochiq bo'lsa — faqat buyurtmaning o'zi (bo'lim sozlamalari va ichki menyu yig'iladi) */
+@media (max-width: 760px) {
+  .svc-admin:has(.svc-orders.has-open) :is(.svc-launch, .bo-subtabs) {
+    display: none;
+  }
+}

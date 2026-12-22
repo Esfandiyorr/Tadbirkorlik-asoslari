@@ -304,7 +304,7 @@ test('Arena works in the Daftar design and on a phone without sideways scrolling
     for (const r of ['arena', 'arena/yangi/race', 'arena/kod/123456', 'arena/vositalar']) {
       await s.goto('/#' + r, { waitUntil: 'domcontentloaded' });
       await s.waitForTimeout(700);
-      expect(await s.evaluate(() => document.documentElement.dataset.skin)).toBe('daftar');
+      await expect(s.locator('html')).toHaveAttribute('data-skin', 'daftar');
       expect(
         await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         r,

@@ -15,7 +15,7 @@ async function json<T>(r: Response): Promise<T> {
   return v as T;
 }
 /** POST {scope, input} → javob. */
-export async function servicesAct<T>(request: Req, scope: 'me' | 'admin', input: unknown) {
+export async function servicesAct<T>(request: Req, scope: 'me' | 'admin' | 'work', input: unknown) {
   return json<T>(
     await request('/api/services', {
       method: 'POST',
@@ -25,11 +25,11 @@ export async function servicesAct<T>(request: Req, scope: 'me' | 'admin', input:
   );
 }
 
-/** Faylni buyurtmaga yuklash. who: me — buyurtmachi (talablar, namuna), admin — administrator (tayyor natija).
+/** Faylni buyurtmaga yuklash. who: me — buyurtmachi (talablar, namuna), admin — administrator, work — ijrochi (tayyor natija).
     o — «<buyurtmachi>/<buyurtma>»; ids — begin/finish uchun buyurtma kaliti ({id} yoki {uk, id}). */
 export async function sendOrderFile(
   request: Req,
-  who: 'me' | 'admin',
+  who: 'me' | 'admin' | 'work',
   o: string,
   ids: Record<string, string>,
   file: File,
@@ -37,7 +37,7 @@ export async function sendOrderFile(
   /** begin amaliga qo'shimcha (masalan, {side: 'pay'} — to'lov cheki) */
   extra?: Record<string, unknown>,
 ) {
-  const scope = who === 'admin' ? 'admin' : 'me';
+  const scope = who;
   const begun = await servicesAct<{ fid: string; chunk: number; chunks: number }>(request, scope, {
     op: 'begin',
     ...ids,

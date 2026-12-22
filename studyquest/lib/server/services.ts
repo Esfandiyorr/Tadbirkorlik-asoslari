@@ -4,6 +4,13 @@ import { z } from 'zod';
 import type { Actor } from '../types';
 import {
   ACTIVE_MAX,
+  DEFAULT_PRICE,
+  DIR_IDS,
+  PRICE_MODES,
+  SERVICE_ARTS,
+  SERVICE_GROUPS,
+  cardOf,
+  priceText,
   BUDGET_MAX,
   FILE_CHUNK,
   FILE_MAX,
@@ -27,7 +34,14 @@ import {
   type OrderFile,
   type OrderMsg,
   type ReadyOrder,
+  type OrderStage,
   type ServiceCard,
+  type ServiceDir,
+  type ServiceGroup,
+  type ServicePrice,
+  type ServiceTerms,
+  type WorkOrder,
+  type WorkView,
   type ServiceOrder,
   type ServiceBan,
   type ServiceSetting,
@@ -42,22 +56,28 @@ import { sendPush } from './push';
 import { supportAct } from './support';
 import { grantPremium, premiumInfo, premiumKey } from './premium';
 import { grantExamAccess } from './exam';
+import { assignee, personSections, hasDuty, requireDuty, staffPeople } from './admin/duties';
+import { journal } from './admin/journal';
+import { editRecord, plain, staleMessage } from './admin/records';
 import { course } from '../seed';
 
-/* 💼 Pullik xizmatlar. Asl bazaning site/ bo'limida (brauzerlar tegolmaydi, faqat server):
+/* 💼 Pullik xizmatlar. Sayt daraxtida (site/…; mustaqil rejimda PostgreSQL) — brauzerlar tegolmaydi, faqat server:
      serviceInfo                        = {how, open, shown} — to'lov yo'riqnomasi; bo'lim ishga tushganmi;
                                            bo'lim menyuda ko'rinadimi (yo'q bo'lsa — vaqtincha yopiq)
-     serviceCatalog/<yo'nalish>         = {days, off} — odatdagi muddat, yopiq/ochiq (narx belgilanmaydi)
-     serviceProducts/<mahsulot>         = narx (so'm) — yakuniy test va Premium (lib/services.ts PRODUCTS)
-     serviceOrders/<buyurtmachi>/<id>   = buyurtma: matn, summa, holat, to'lov, yozishma, fayllar
+     serviceCatalog/<xizmat>            = sozlama (lib/services.ts ServiceSetting): nom, tavsif, natija, narx, muddat,
+                                           ijrochi, holat, versiya; own — administrator qo'shgan xizmat
+     serviceOrders/<buyurtmachi>/<id>   = buyurtma: matn, shartlar nusxasi (terms), bosqich, to'lov, yozishma, fayllar
      serviceFiles/<buyurtmachi>/<fayl>/<n> = faylning n-bo'lagi (base64, ≤ 2,5 MB)
      serviceStats/<yo'nalish>/<foydalanuvchi>    — shu xizmatga buyurtma bergan (kartadagi «N kishi foydalandi»)
      serviceInterest/<yo'nalish>/<foydalanuvchi> — «tez orada» paytida kutayotganini bildirgan («N kishi kutmoqda»)
-   Buyurtma yo'li: work (buyurtma administratorga yozishma bo'lib keldi; foydalanuvchida «🤖 Sun'iy intellekt yordamida
-   tayyorlanmoqda») → review (administrator natijani yubordi) → done (foydalanuvchi qabul qildi va baho qo'ydi);
-   istalgan paytda cancel. To'lov holatni to'xtatmaydi: paidAt — foydalanuvchi «To'lov qildim» dedi, payOk —
-   administrator tasdiqladi. Narx belgilanmaydi: foydalanuvchi qancha to'lagan bo'lsa, shuni yozib (budget) chek
-   skrinshotini yuklaydi; oddiy xizmatda to'lov natija yuborilgandan keyin ochiladi.
+   Buyurtma yo'li (stage): new → seen → accepted → work → check → review (Tayyor) → done; istalgan paytda cancel.
+   status — umumiy holat: new…check bosqichlarida «work» (to'lov va fayl qoidalari shunga bog'langan).
+   Narx: buyurtma paytidagi shart (terms) buyurtmada qoladi, katalog o'zgarsa ham o'zgarmaydi. Kelishilgan narx — total;
+   uni administrator aytadi, buyurtmachi tasdiqlaydi (agreedAt), shundan keyin ish boshlanadi.
+   To'lov: natija yuborilgach buyurtmachi summani yozib (budget) chekni yuklaydi (paidAt), administrator tasdiqlaydi
+   (payOk). Yangi to'lov tizimi yo'q; 14-bosqichdagi Click/Payme shu total va payOk'ga ulanadi.
+   Ijrochi (exec): faqat o'ziga biriktirilgan buyurtmani, to'lov va aloqa ma'lumotisiz ko'radi (workView, workServices).
+   Ichki izohlar (notes) buyurtmachiga qaytarilmaydi.
    🛍 Mahsulot (yakuniy test, Premium): «To‘lov qildim» bosilgach, to‘lov tekshiruvga tushadi. Administrator
    to‘lovni tasdiqlagach (payOk), mahsulot ochiladi (granted) va buyurtma yakunlanadi.
    To‘lov topilmasa, administrator buyurtmani rad etishi yoki bloklashi (ban) mumkin. Blokda buyurtma bekor qilinadi,
@@ -65,6 +85,8 @@ import { course } from '../seed';
    Mahsulot sotib olish bo'lim yopiq bo'lsa ham ishlaydi.
    Fayllar bekor qilinganda darhol, yakunlangandan KEEP_DAYS kun keyin o'chiriladi. */
 
+const WORK_STAGES = ['new', 'seen', 'accepted', 'work', 'check'] as const;
+type WorkStage = (typeof WORK_STAGES)[number];
 type StoredFile = {
   side: 'in' | 'out' | 'pay';
   name: string;
@@ -93,6 +115,13 @@ type Stored = {
   contact?: string;
   /** eski yozuvlarda: new/quoted (jamoa narx aytgan davr), open/assigned/paid (ijrochilar bozori davri) */
   status: ServiceStatus | 'new' | 'quoted' | 'open' | 'assigned' | 'paid';
+  /** umumiy holat «work» ichidagi bosqich; yo'q bo'lsa (10 dan oldingi buyurtma) — «Bajarilmoqda» */
+  stage?: WorkStage;
+  terms?: ServiceTerms;
+  total?: number;
+  agreedAt?: number;
+  exec?: { id: string; name: string };
+  notes?: Record<string, { by: string; text: string; at: number }>;
   at: number;
   upd: number;
   paidAt?: number;
@@ -120,16 +149,24 @@ const DAY = 86400000;
 const STALE_MS = DAY;
 const ID = /^[a-z0-9]{6,40}$/;
 const UK = /^[A-Za-z0-9_-]{1,120}$/;
+/** administrator qo'shgan xizmat id si */
+const OWN_ID = /^x[a-z0-9]{6,30}$/;
 const ORDERS_MAX = 50;
 const MSGS_MAX = 150;
+const NOTES_MAX = 50;
 export const keyOf = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
 const newId = (now: number) => now.toString(36) + randomUUID().replace(/-/g, '').slice(0, 8);
 const orderPath = (uk: string, id: string) => 'serviceOrders/' + uk + '/' + id;
 const dataPath = (uk: string, fid: string) => 'serviceFiles/' + uk + '/' + fid;
-const kindName = (kind: string) => serviceKind(kind)?.name[0] || kind;
 /** Eski yozuvlar (new/quoted/open/assigned/paid) ham «tayyorlanmoqda» bo'lib ko'rinadi. */
 const statusOf = (s: Stored): ServiceStatus =>
   s.status === 'review' || s.status === 'done' || s.status === 'cancel' ? s.status : 'work';
+/** Aniq bosqich: buyurtmachi va xodimlar ko'radigan holat. */
+const stageOf = (s: Stored): OrderStage => {
+  const st = statusOf(s);
+  if (st !== 'work') return st;
+  return !isProduct(s.kind) && s.stage && WORK_STAGES.includes(s.stage) ? s.stage : 'work';
+};
 /** 📥 Natija fayllarini buyurtmachi yuklab ola oladimi: to'lovgacha faqat havola orqali ko'radi, to'lov qabul
     qilingach (yoki administrator «Yuklashni ochish»ni bossa) yuklab oladi. */
 const canDownload = (s: Stored) => s.dlOpen ?? !!s.payOk;
@@ -140,29 +177,37 @@ type Marks = Record<string, Record<string, number>>;
 function tally(raw: Marks | null) {
   const per: Record<string, number> = {};
   const all = new Set<string>();
-  for (const k of SERVICE_KINDS) {
-    const who = Object.keys(raw?.[k.id] || {}).filter((u) => UK.test(u));
-    per[k.id] = who.length;
+  for (const [id, list] of Object.entries(raw || {})) {
+    const who = Object.keys(list || {}).filter((u) => UK.test(u));
+    per[id] = who.length;
     who.forEach((u) => all.add(u));
   }
   return { per, total: all.size };
 }
+/** all — administratorga: arxivlangan, ijrochi va versiya bilan. Talabaga arxivlangani va xodim nomi berilmaydi. */
 async function readCatalog(all: boolean) {
   const [set, used, wants] = await Promise.all([
     siteGet<Record<string, ServiceSetting>>('serviceCatalog').then((v) => v || {}),
     siteGet<Marks>('serviceStats').then(tally),
     siteGet<Marks>('serviceInterest').then(tally),
   ]);
-  const catalog: ServiceCard[] = SERVICE_KINDS.map((k) => {
-    const s = set[k.id] || {};
-    return {
-      ...k,
-      used: used.per[k.id] || 0,
-      wants: wants.per[k.id] || 0,
-      ...(s.days ? { days: String(s.days) } : {}),
-      ...(s.off ? { off: true } : {}),
-    };
-  }).filter((k) => all || !k.off);
+  const known = new Set(SERVICE_KINDS.map((k) => k.id));
+  const own = Object.keys(set)
+    .filter((id) => !known.has(id) && OWN_ID.test(id) && set[id]?.own)
+    .sort((x, y) => (set[x].at || 0) - (set[y].at || 0));
+  const catalog = [...SERVICE_KINDS.map((k) => k.id), ...own].flatMap((id) => {
+    const card = cardOf(
+      id,
+      SERVICE_KINDS.find((k) => k.id === id),
+      set[id] || {},
+      used.per[id] || 0,
+      wants.per[id] || 0,
+    );
+    if (!card || (!all && card.state === 'archived')) return [];
+    if (all) return [card];
+    const { exec: _, v: __, ...open } = card;
+    return [open as ServiceCard];
+  });
   return { catalog, people: used.total, fans: wants.total };
 }
 async function readInfo() {
@@ -267,6 +312,11 @@ function toOrder(uk: string, id: string, s: Stored): ServiceOrder {
     ...(s.trial ? { trial: s.trial } : {}),
     ...(s.trialChargedAt ? { trialChargedAt: s.trialChargedAt } : {}),
     status: statusOf(s),
+    stage: stageOf(s),
+    ...(s.terms ? { terms: s.terms } : {}),
+    ...(s.total ? { total: s.total } : {}),
+    ...(s.agreedAt ? { agreedAt: s.agreedAt } : {}),
+    ...(s.exec ? { hasExec: true as const } : {}),
     at: s.at,
     upd: s.upd || s.at,
     ...(s.due ? { due: s.due } : {}),
@@ -391,6 +441,11 @@ const toAdmin = (uk: string, id: string, s: Stored): AdminOrder => ({
   ...(s.group ? { group: s.group } : {}),
   ...(s.email ? { email: s.email } : {}),
   ...(s.role ? { role: s.role } : {}),
+  ...(s.exec ? { exec: s.exec } : {}),
+  notes: Object.entries(s.notes || {})
+    .filter(([, n]) => n && typeof n.text === 'string')
+    .sort(([, x], [, y]) => x.at - y.at)
+    .map(([id, n]) => ({ id, by: n.by, text: n.text, at: n.at })),
 });
 /** 💎 Premium uchun chek yuborib, administrator qabul qilishini kutayotganlar (eng eskisi birinchi). */
 export async function premiumPending(): Promise<AdminOrder[]> {
@@ -463,7 +518,56 @@ export async function servicesAdmin(a: Actor, now = Date.now()): Promise<Service
     .filter(([uk, b]) => UK.test(uk) && b?.uid)
     .map(([uk, b]) => ({ uk, ...b }))
     .sort((x, y) => y.at - x.at);
-  return { open, shown, trial, catalog, people, fans, how, orders, bans, used };
+  const execs = await staffPeople()
+    .then((list) =>
+      list
+        .filter((p) => personSections(p).includes('orders'))
+        .map((p) => ({ id: p.id, name: p.name })),
+    )
+    .catch(() => []);
+  return { open, shown, trial, catalog, people, fans, how, orders, bans, used, execs };
+}
+
+/* ---------- 🧑‍🔧 ijrochi ---------- */
+/** Ijrochiga: buyurtmachining aloqasi, e-pochtasi, to'lovi va cheklari berilmaydi. */
+function toWork(uk: string, id: string, s: Stored): WorkOrder {
+  const {
+    email: _email,
+    contact: _contact,
+    budget: _budget,
+    paidAt: _paidAt,
+    paidNote: _paidNote,
+    payOk: _payOk,
+    trial: _trial,
+    trialChargedAt: _charged,
+    total: _total,
+    agreedAt: _agreed,
+    rating: _rating,
+    review: _review,
+    ...rest
+  } = toAdmin(uk, id, s);
+  const terms = rest.terms && { ...rest.terms, price: DEFAULT_PRICE };
+  return {
+    ...rest,
+    ...(terms ? { terms } : {}),
+    files: rest.files.filter((f) => f.side !== 'pay'),
+  };
+}
+/** Faqat o'ziga biriktirilgan buyurtmalar (yakunlangani 30 kun ko'rinadi). */
+export async function workView(a: Actor, now = Date.now()): Promise<WorkView> {
+  await requireDuty(a, 'executor');
+  return {
+    orders: flatten(await readAll())
+      .filter(
+        ({ s }) =>
+          s.exec?.id === a.id &&
+          !isProduct(s.kind) &&
+          statusOf(s) !== 'cancel' &&
+          (statusOf(s) !== 'done' || now - (s.doneAt || s.upd) < 30 * DAY),
+      )
+      .map(({ uk, id, s }) => toWork(uk, id, s))
+      .sort((x, y) => y.upd - x.upd),
+  };
 }
 
 /* ---------- 🔔 bildirishnomalar (xatosi amalni to'xtatmaydi) ---------- */
@@ -478,6 +582,16 @@ async function notifyTeam(t: string, b: string) {
   try {
     await sendPush({ t, b, u: '/#admin', g: 'services-admin' }, (s) => s.role === 'admin');
   } catch {}
+}
+
+/** Ijrochiga bildirishnoma (biriktirilgan bo'lsa). */
+const notifyExec = (s: Stored, t: string, b: string) =>
+  notify(s.exec ? [s.exec.id] : [], t, b, '/#ishlar/buyurtma');
+/** Buyurtma bajarishga vakolati bor xodim (vakolati olingan bo'lsa — xato). */
+async function execOf(id: string) {
+  const p = await assignee(id);
+  check(personSections(p).includes('orders'), 409, 'Bu xodimga buyurtma vakolati berilmagan.');
+  return { id: p.id, name: p.name };
 }
 
 /* ---------- ✍️ o'zgartirish ---------- */
@@ -545,6 +659,8 @@ const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const ukField = z.string().regex(UK);
 const fileBegin = { name: text(3, 180), size: z.number().int().positive() };
+const stageField = z.enum(['new', 'seen', 'accepted', 'work', 'check', 'review', 'done', 'cancel']);
+const totalField = z.number().int().min(PAY_MIN).max(BUDGET_MAX);
 const linkField = z.union([z.literal(''), z.string().trim().max(500).url().startsWith('https://')]);
 const userInput = z.discriminatedUnion('op', [
   z
@@ -560,6 +676,12 @@ const userInput = z.discriminatedUnion('op', [
       kind: z.string().max(40),
       title: text(3, 160),
       text: text(10, 3000),
+      dir: z.enum(DIR_IDS as [ServiceDir, ...ServiceDir[]]).optional(),
+      /** buyurtmachi ko'rgan narx: orada o'zgargan bo'lsa buyurtma olinmaydi, yangi narx ko'rsatiladi */
+      price: z
+        .object({ mode: z.enum(PRICE_MODES), amount: z.number().int().nonnegative().optional() })
+        .strict()
+        .optional(),
       // eski ilova versiyalari uchun (endi so'ralmaydi: narx — to'lov paytida, sinov tarifida — TRIAL_PRICE)
       budget: z.number().int().min(0).max(BUDGET_MAX).optional(),
       due: day.optional(),
@@ -576,6 +698,8 @@ const userInput = z.discriminatedUnion('op', [
     })
     .strict(),
   z.object({ op: z.literal('cancel'), id: z.string() }).strict(),
+  // administrator aytgan narxga rozilik (qaysi summaga rozi bo'lgani tekshiriladi)
+  z.object({ op: z.literal('agree'), id: z.string(), total: totalField }).strict(),
   z.object({ op: z.literal('msg'), id: z.string(), text: text(1, 1000) }).strict(),
   z.object({ op: z.literal('revise'), id: z.string(), text: text(3, 1000) }).strict(),
   z
@@ -685,8 +809,27 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     );
     // 🧪 sinov tarifi (administrator yoqqan bo'lsa): talaba buyurtmasi qat'iy TRIAL_PRICE narxda
     const trial = info.trial && a.role === 'student';
-    const kind = (await readCatalog(false)).catalog.find((k) => k.id === v.kind);
-    check(kind, 400, 'Bu yo‘nalish hozir yopiq. Boshqasini tanlang.');
+    const kind = (await readCatalog(true)).catalog.find((k) => k.id === v.kind);
+    check(kind && kind.state !== 'archived', 400, 'Bu xizmat hozir yopiq. Boshqasini tanlang.');
+    check(
+      kind!.state !== 'paused',
+      409,
+      'Bu xizmat vaqtincha to‘xtatilgan. Keyinroq urinib ko‘ring.',
+    );
+    const price: ServicePrice = trial ? { mode: 'fixed', amount: TRIAL_PRICE } : kind!.price;
+    if (v.price && !trial && (v.price.mode !== price.mode || v.price.amount !== price.amount))
+      throw new ApiError(
+        409,
+        `Narx hozirgina o‘zgardi: ${priceText(price)}. Rozi bo‘lsangiz, qayta yuboring.`,
+        'STALE',
+      );
+    const dir = kind!.help
+      ? v.dir && kind!.dirs!.includes(v.dir)
+        ? v.dir
+        : kind!.dirs![0]
+      : undefined;
+    // odatdagi ijrochi hali ham shu ishga vakolatli bo'lsagina biriktiriladi
+    const exec = kind!.exec && (await execOf(kind!.exec.id).catch(() => undefined));
     const id = newId(now);
     const order: Stored = {
       uid: a.id,
@@ -702,7 +845,22 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
       ...(trial ? { trial: true } : {}),
       ...(v.due ? { due: v.due } : {}),
       ...(v.contact ? { contact: v.contact } : {}),
+      // shartlar nusxasi: katalogdagi narx yoki muddat keyin o'zgarsa ham bu buyurtmada shu qoladi
+      terms: plain({
+        name: kind!.name,
+        price,
+        days: kind!.days,
+        result: kind!.result,
+        dir,
+        at: now,
+      }),
+      // qat'iy narx: buyurtmachi uni ko'rib buyurtma berdi — alohida rozilik so'ralmaydi
+      ...(!trial && price.mode === 'fixed' && price.amount
+        ? { total: price.amount, agreedAt: now }
+        : {}),
+      ...(exec ? { exec } : {}),
       status: 'work',
+      stage: 'new',
       at: now,
       upd: now,
     };
@@ -728,9 +886,9 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     });
     if (a.role !== 'admin')
       await siteUpdate({ ['serviceStats/' + kind!.id + '/' + me]: now }).catch(() => {});
-    // 🤖 buyurtma administratorga keladi: qaysi xizmat va nima yozilgan
+    // buyurtma administratorga keladi: qaysi xizmat va nima yozilgan
     await notifyTeam(
-      '🤖 Yangi buyurtma · ' + kindName(kind!.id),
+      'Yangi buyurtma · ' + kind!.name[0],
       order.name +
         ': ' +
         v.title +
@@ -771,6 +929,11 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
         'Sinov tarifi: ' + formatSum(TRIAL_PRICE) + ' to‘lang.',
       );
       check(
+        current.trial || !current.total || v.amount >= current.total,
+        400,
+        'Kelishilgan narx: ' + formatSum(current.total || 0) + '.',
+      );
+      check(
         Object.values(current.files || {}).some(
           (f) => f?.ready && !f.discarded && f.side === 'pay',
         ),
@@ -805,18 +968,37 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
       return { ...current, status: 'cancel', reason: 'Buyurtmachi bekor qildi', upd: now };
     });
     await notifyTeam('✖ Buyurtma bekor qilindi', s.name + ' — ' + s.title);
+    await notifyExec(s, 'Buyurtma bekor qilindi', s.title);
+  } else if (v.op === 'agree') {
+    await editOrder(path, (current) => {
+      check(statusOf(current) === 'work' && current.total, 409, 'Tasdiqlanadigan narx yo‘q.');
+      if (current.total !== v.total)
+        throw new ApiError(
+          409,
+          `Narx o‘zgardi: ${formatSum(current.total!)}. Yangisini ko‘rib, qayta tasdiqlang.`,
+          'STALE',
+        );
+      return { ...current, agreedAt: current.agreedAt || now, upd: now };
+    });
+    await notifyTeam('Narx tasdiqlandi', s.name + ' — ' + s.title + ' · ' + formatSum(v.total));
   } else if (v.op === 'msg') {
     check(st !== 'cancel', 409, 'Buyurtma bekor qilingan.');
     addMsg(patch, me, v.id, s, 'user', v.text, now);
     patch[path + '/upd'] = now;
     await siteUpdate(patch);
     await notifyTeam('💬 ' + s.name, s.title + ': ' + v.text);
+    await notifyExec(s, '💬 ' + s.name, s.title + ': ' + v.text);
   } else if (v.op === 'revise') {
     check(st === 'review', 409, 'Tuzatishni natija yuborilgandan keyin so‘rash mumkin.');
     addMsg(patch, me, v.id, s, 'user', '🔁 Tuzatish: ' + v.text, now);
-    Object.assign(patch, { [path + '/status']: 'work', [path + '/upd']: now });
+    Object.assign(patch, {
+      [path + '/status']: 'work',
+      [path + '/stage']: 'work',
+      [path + '/upd']: now,
+    });
     await siteUpdate(patch);
     await notifyTeam('🔁 Tuzatish so‘raldi', s.name + ' — ' + s.title + ': ' + v.text);
+    await notifyExec(s, '🔁 Tuzatish so‘raldi', s.title + ': ' + v.text);
   } else if (v.op === 'accept') {
     check(st === 'review', 409, 'Natija hali yuborilmagan.');
     Object.assign(patch, {
@@ -886,8 +1068,39 @@ const adminInput = z.discriminatedUnion('op', [
       uk: ukField,
       id: z.string(),
       status: z.enum(['work', 'review', 'done']),
+      was: stageField.optional(),
     })
     .strict(),
+  // bosqich: was — brauzer ko'rgan bosqich (boshqa xodim o'zgartirgan bo'lsa — 409)
+  z
+    .object({
+      op: z.literal('stage'),
+      uk: ukField,
+      id: z.string(),
+      to: z.enum(['seen', 'accepted', 'work', 'check']),
+      was: stageField,
+      total: totalField.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('total'),
+      uk: ukField,
+      id: z.string(),
+      total: totalField.nullable(),
+      was: z.number().int().nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('assign'),
+      uk: ukField,
+      id: z.string(),
+      to: z.string().max(200),
+      was: z.string().max(200),
+    })
+    .strict(),
+  z.object({ op: z.literal('note'), uk: ukField, id: z.string(), text: text(1, 500) }).strict(),
   z.object({ op: z.literal('link'), uk: ukField, id: z.string(), link: linkField }).strict(),
   // 📥 natija fayllarini yuklab olishni ochish yoki yopish
   z.object({ op: z.literal('download'), uk: ukField, id: z.string(), open: z.boolean() }).strict(),
@@ -897,14 +1110,38 @@ const adminInput = z.discriminatedUnion('op', [
   z.object({ op: z.literal('begin'), uk: ukField, id: z.string(), ...fileBegin }).strict(),
   z.object({ op: z.literal('finish'), uk: ukField, id: z.string(), fid: z.string() }).strict(),
   z.object({ op: z.literal('unfile'), uk: ukField, id: z.string(), fid: z.string() }).strict(),
+  // katalog: yangi (id yo'q) yoki mavjud xizmat; v — brauzer ochgan versiya
   z
     .object({
-      op: z.literal('catalog'),
-      kind: z.string().max(40),
-      // narx belgilanmaydi (istalgan summa) — eski mijozlar yuborsa e'tiborsiz qoldiriladi
-      price: z.string().trim().max(60).optional(),
+      op: z.literal('service'),
+      id: z.string().max(40).optional(),
+      rid: z
+        .string()
+        .regex(/^[a-z0-9]{6,30}$/)
+        .optional(),
+      v: z.number().int().nonnegative(),
+      name: text(3, 80),
+      text: text(5, 240),
+      result: text(3, 240),
+      price: z
+        .object({
+          mode: z.enum(PRICE_MODES),
+          amount: z.number().int().min(PAY_MIN).max(BUDGET_MAX).optional(),
+        })
+        .strict(),
       days: z.string().trim().max(40),
-      off: z.boolean(),
+      exec: z.string().max(200),
+      dirs: z.array(z.enum(DIR_IDS as [ServiceDir, ...ServiceDir[]])).max(DIR_IDS.length),
+      group: z.enum(Object.keys(SERVICE_GROUPS) as [ServiceGroup, ...ServiceGroup[]]).optional(),
+      art: z.enum(SERVICE_ARTS).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('serviceState'),
+      id: z.string().max(40),
+      v: z.number().int().nonnegative(),
+      state: z.enum(['on', 'paused', 'archived']),
     })
     .strict(),
   z.object({ op: z.literal('info'), how: z.string().trim().max(1500) }).strict(),
@@ -1032,22 +1269,164 @@ export async function reviewServicePayment(a: Actor, v: ReviewInput, now = Date.
   );
 }
 
+/** Boshqa xodim ulgurib o'zgartirgan bo'lsa — 409, hech narsa ustiga yozilmaydi. */
+function same<T>(now: T, was: T) {
+  if (now !== was) throw new ApiError(409, staleMessage, 'STALE');
+}
+/** Aytilgan narxni buyurtmachi tasdiqlamaguncha ish boshlanmaydi. */
+const agreed = (s: Stored) =>
+  check(!s.total || s.agreedAt, 409, 'Buyurtmachi narxni hali tasdiqlamagan.');
+function notePatch(path: string, s: Stored, a: Actor, body: string, now: number) {
+  check(Object.keys(s.notes || {}).length < NOTES_MAX, 429, 'Ichki izohlar juda ko‘payib ketdi.');
+  return {
+    [path + '/notes/' + msgId(now)]: { by: (a.name || 'Xodim').slice(0, 80), text: body, at: now },
+  };
+}
+type ServiceInput = Extract<z.infer<typeof adminInput>, { op: 'service' }>;
+/** Katalogdagi xizmatni saqlash yoki yangisini qo'shish. Eski buyurtmalar o'z shartlari (terms) bilan qoladi. */
+async function saveService(a: Actor, v: ServiceInput, now: number) {
+  const base = v.id ? SERVICE_KINDS.find((k) => k.id === v.id) : undefined;
+  check(!v.id || base || OWN_ID.test(v.id), 404, 'Xizmat topilmadi.');
+  check(v.price.mode === 'agree' || v.price.amount, 400, 'Narx summasini yozing.');
+  const id = v.id || 'x' + (v.rid || newId(now));
+  const exec = v.exec ? await execOf(v.exec) : undefined;
+  await editRecord<ServiceSetting>('serviceCatalog/' + id, v.id ? v.v : undefined, (cur) => {
+    if (!v.id && cur) return cur; // qayta yuborilgan so'rov ikkinchi xizmat yaratmaydi
+    check(cur || base || !v.id, 404, 'Xizmat topilmadi.');
+    const group = base?.group || v.group || cur?.group || 'business';
+    // 🎓 ilmiy xizmat: faqat ruxsat etilgan yo'nalishlar — talaba o'rniga ish bajarish turi yo'q
+    check(
+      group !== 'study' || v.dirs.length,
+      400,
+      'Ilmiy xizmat uchun kamida bitta yo‘nalish tanlang: maslahat, tahrirlash, formatlash, tekshirish, tushuntirish yoki yo‘l-yo‘riq.',
+    );
+    const { off, ...rest } = cur || {};
+    // asosiy matn o'zgarmagan bo'lsa saqlanmaydi: uch tildagi tarjimasi joyida qoladi
+    const own = (value: string, key: 'name' | 'text' | 'result') =>
+      base && base[key]?.[0] === value ? undefined : value;
+    return plain({
+      ...rest,
+      ...(off ? { state: 'archived' as const } : {}),
+      name: own(v.name, 'name'),
+      text: own(v.text, 'text'),
+      result: own(v.result, 'result'),
+      price: {
+        mode: v.price.mode,
+        ...(v.price.mode === 'agree' ? {} : { amount: v.price.amount }),
+      },
+      days: v.days || undefined,
+      exec,
+      dirs: group === 'study' ? v.dirs : undefined,
+      ...(base ? {} : { own: true as const, group, art: v.art || cur?.art || '🚀' }),
+      at: cur?.at || now,
+      by: a.id,
+    }) as ServiceSetting;
+  });
+  await journal(
+    a,
+    'services',
+    v.id ? 'service:edit' : 'service:add',
+    id,
+    v.id ? ['price', 'days', 'exec'] : [],
+    now,
+  );
+}
+
+const workInput = z.discriminatedUnion('op', [
+  z.object({ op: z.literal('start'), uk: ukField, id: z.string() }).strict(),
+  z.object({ op: z.literal('submit'), uk: ukField, id: z.string() }).strict(),
+  z.object({ op: z.literal('link'), uk: ukField, id: z.string(), link: linkField }).strict(),
+  z.object({ op: z.literal('msg'), uk: ukField, id: z.string(), text: text(1, 1000) }).strict(),
+  z.object({ op: z.literal('note'), uk: ukField, id: z.string(), text: text(1, 500) }).strict(),
+  z.object({ op: z.literal('begin'), uk: ukField, id: z.string(), ...fileBegin }).strict(),
+  z.object({ op: z.literal('finish'), uk: ukField, id: z.string(), fid: z.string() }).strict(),
+  z.object({ op: z.literal('unfile'), uk: ukField, id: z.string(), fid: z.string() }).strict(),
+]);
+/** Shu buyurtma aynan shu ijrochigami. Begona buyurtma — «topilmadi» (mavjudligi ham aytilmaydi). */
+async function loadMine(a: Actor, uk: string, id: string) {
+  await requireDuty(a, 'executor');
+  const s = await load(uk, id);
+  check(s.exec?.id === a.id && !isProduct(s.kind), 404, 'Buyurtma topilmadi.');
+  return s;
+}
+/** Ijrochi amallari: ishni boshlash, yozishma, natija va tekshirishga yuborish. To'lov, bekor qilish va mijozga
+    topshirish — faqat administratorda. */
+export async function workServices(a: Actor, raw: unknown, now = Date.now()) {
+  const v = workInput.parse(raw);
+  const s = await loadMine(a, v.uk, v.id);
+  const path = orderPath(v.uk, v.id);
+  const done = async () => ({ work: await workView(a, now) });
+  const mine = (current: Stored) =>
+    check(current.exec?.id === a.id, 409, 'Buyurtma boshqa ijrochiga berilgan.');
+  if (v.op === 'start' || v.op === 'submit') {
+    await editOrder(path, (current) => {
+      mine(current);
+      const stage = stageOf(current);
+      if (v.op === 'start')
+        check(stage === 'accepted' || stage === 'work', 409, 'Buyurtma hali qabul qilinmagan.');
+      else {
+        check(stage === 'accepted' || stage === 'work', 409, 'Buyurtma hozir ishda emas.');
+        check(
+          current.link || files(current).some((f) => f.side === 'out'),
+          400,
+          'Avval tayyor ish faylini yuklang yoki havola qo‘ying.',
+        );
+      }
+      agreed(current);
+      return { ...current, stage: v.op === 'start' ? 'work' : 'check', upd: now };
+    });
+    await journal(a, 'services', v.op === 'start' ? 'order:work' : 'order:check', v.id, [], now);
+    if (v.op === 'submit')
+      await notifyTeam('Ish tekshirishga yuborildi', (a.name || 'Ijrochi') + ' — ' + s.title);
+    return done();
+  }
+  if (v.op === 'note') {
+    await siteUpdate(notePatch(path, s, a, v.text, now));
+    return done();
+  }
+  check(isActive(statusOf(s)), 409, 'Buyurtma yakunlangan yoki bekor qilingan.');
+  if (v.op === 'msg') {
+    const patch: Record<string, unknown> = { [path + '/upd']: now };
+    addMsg(patch, v.uk, v.id, s, 'team', v.text, now);
+    await siteUpdate(patch);
+    await notify([s.uid], '💬 Buyurtma bo‘yicha xabar', s.title + ': ' + v.text);
+    return done();
+  }
+  check(
+    ['accepted', 'work'].includes(stageOf(s)),
+    409,
+    'Natijani ish qabul qilingandan keyin va tekshirishga yuborilguncha o‘zgartirish mumkin.',
+  );
+  if (v.op === 'link') {
+    await siteUpdate({ [path + '/link']: v.link || null, [path + '/upd']: now });
+    return done();
+  }
+  const r = await fileOp(a, 'exec', v.uk, v.id, s, v, now);
+  return 'fid' in r ? r : done();
+}
+
 /** Administrator amallari: yozishma, natijani yuklash va yuborish, to'lovni tasdiqlash, bekor qilish, sozlamalar. */
 export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
   administrator(a);
   const v = adminInput.parse(raw);
   const done = async () => ({ admin: await servicesAdmin(a, now) });
-  if (v.op === 'catalog') {
-    check(serviceKind(v.kind), 404, 'Yo‘nalish topilmadi.');
-    await siteUpdate({
-      ['serviceCatalog/' + v.kind]:
-        v.days || v.off
-          ? {
-              ...(v.days ? { days: v.days } : {}),
-              ...(v.off ? { off: true } : {}),
-            }
-          : null,
+  if (v.op === 'service') {
+    await saveService(a, v, now);
+    return done();
+  }
+  if (v.op === 'serviceState') {
+    check(SERVICE_KINDS.some((k) => k.id === v.id) || OWN_ID.test(v.id), 404, 'Xizmat topilmadi.');
+    await editRecord<ServiceSetting>('serviceCatalog/' + v.id, v.v, (cur) => {
+      check(cur || !OWN_ID.test(v.id), 404, 'Xizmat topilmadi.');
+      const { state: _, off: __, ...rest } = cur || {};
+      return {
+        ...rest,
+        ...(v.state === 'on' ? {} : { state: v.state }),
+        at: rest.at || now,
+        by: a.id,
+      };
     });
+    await journal(a, 'services', 'service:' + v.state, v.id, [], now);
     return done();
   }
   if (v.op === 'launch') {
@@ -1112,9 +1491,65 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     );
     return done();
   }
-  if (v.op === 'status') {
+  if (v.op === 'stage' || v.op === 'total') {
+    check(!isProduct(s.kind), 400, 'Bu buyurtmada bosqich yo‘q.');
+    const total = v.op === 'total' ? v.total : v.total === undefined ? undefined : v.total;
+    const before = await editOrder(path, (current) => {
+      check(statusOf(current) === 'work', 409, 'Buyurtma allaqachon topshirilgan yoki yopilgan.');
+      if (v.op === 'stage') same(stageOf(current), v.was);
+      else same(current.total || null, v.was);
+      let next: Stored = { ...current, upd: now };
+      if (total !== undefined && total !== (current.total || null)) {
+        check(!current.trial, 409, 'Sinov tarifida narx belgilanmaydi.');
+        check(
+          !current.paidAt && !current.payOk && !current.deliveredAt,
+          409,
+          'To‘lovdan yoki natijadan keyin narxni o‘zgartirib bo‘lmaydi.',
+        );
+        const { total: _, agreedAt: __, ...rest } = next;
+        next = total ? { ...rest, total } : rest;
+      }
+      if (v.op === 'stage') {
+        if (v.to === 'work' || v.to === 'check') agreed(next);
+        next = { ...next, stage: v.to };
+      }
+      return next;
+    });
+    await journal(
+      a,
+      'services',
+      v.op === 'stage' ? 'order:' + v.to : 'order:total',
+      v.id,
+      total !== undefined ? ['total'] : [],
+      now,
+    );
+    if (total && total !== before.total)
+      await notify(
+        [s.uid],
+        'Buyurtma narxi: ' + formatSum(total),
+        s.title + ' — narxni tasdiqlang, keyin ish boshlanadi. Rozi bo‘lmasangiz, bekor qiling.',
+      );
+    else if (v.op === 'stage' && v.to === 'accepted')
+      await notify([s.uid], 'Buyurtma qabul qilindi', s.title);
+  } else if (v.op === 'assign') {
+    check(!isProduct(s.kind), 400, 'Bu buyurtmaga ijrochi kerak emas.');
+    const to = v.to ? await execOf(v.to) : null;
+    await editOrder(path, (current) => {
+      check(isActive(statusOf(current)), 409, 'Buyurtma yakunlangan yoki bekor qilingan.');
+      same(current.exec?.id || '', v.was);
+      const { exec: _, ...rest } = current;
+      return { ...rest, ...(to ? { exec: to } : {}), upd: now };
+    });
+    await journal(a, 'services', 'order:assign', v.id, ['exec'], now);
+    if (to && to.id !== a.id)
+      await notify([to.id], 'Sizga buyurtma biriktirildi', s.title, '/#ishlar/buyurtma');
+  } else if (v.op === 'note') {
+    await siteUpdate(notePatch(path, s, a, v.text, now));
+  } else if (v.op === 'status') {
     await editOrder(path, (current) => {
       check(statusOf(current) !== 'cancel', 409, 'Buyurtma bekor qilingan.');
+      if (v.was) same(stageOf(current), v.was);
+      if (!isProduct(current.kind) && statusOf(current) === 'work') agreed(current);
       if (v.status !== 'work')
         check(
           Object.values(current.files || {}).some((f) => f?.ready && f.side === 'out') ||
@@ -1126,6 +1561,7 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
       return {
         ...rest,
         status: v.status,
+        stage: 'work' as const,
         upd: now,
         ...(v.status === 'review' ? { deliveredAt: now } : {}),
         ...(v.status === 'done' ? { doneAt: now } : expired ? { expired } : {}),
@@ -1144,6 +1580,8 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
             : ' — havola orqali ko‘ring; yuklab olish to‘lovdan keyin ochiladi.'),
       );
     if (v.status === 'done') await notify([s.uid], '✅ Buyurtma yakunlandi', s.title);
+    if (v.status === 'work') await notifyExec(s, 'Buyurtma ishga qaytarildi', s.title);
+    await journal(a, 'services', 'order:' + v.status, v.id, [], now);
   } else if (v.op === 'link') {
     Object.assign(patch, { [path + '/link']: v.link || null, [path + '/upd']: now });
     await siteUpdate(patch);
@@ -1164,7 +1602,9 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
       );
       return { ...current, status: 'cancel', reason: v.reason, upd: now };
     });
+    await journal(a, 'services', 'order:cancel', v.id, [], now);
     await notify([s.uid], '✖ Buyurtma bekor qilindi', s.title + ': ' + v.reason);
+    await notifyExec(s, 'Buyurtma bekor qilindi', s.title);
   } else if (v.op === 'msg') {
     addMsg(patch, v.uk, v.id, s, 'team', v.text, now);
     patch[path + '/upd'] = now;
@@ -1207,7 +1647,7 @@ type FileOp =
   | { op: 'begin'; name: string; size: number; side?: 'pay' }
   | { op: 'finish'; fid: string }
   | { op: 'unfile'; fid: string };
-type Who = 'me' | 'admin';
+type Who = 'me' | 'admin' | 'exec';
 /** Fayl amallari: begin (joy ochish) → bo'laklar (saveServiceChunk) → finish; unfile — o'chirish.
     Buyurtmachi «in» (talablar, namuna) va «pay» (🧾 to'lov cheki), administrator «out» (tayyor ish) fayl yuklaydi. */
 async function fileOp(
@@ -1225,7 +1665,7 @@ async function fileOp(
   if (v.op === 'begin') {
     const side: StoredFile['side'] = who === 'me' ? (v.side === 'pay' ? 'pay' : 'in') : 'out';
     check(
-      who === 'admin'
+      who !== 'me'
         ? st !== 'cancel'
         : side === 'pay'
           ? st !== 'cancel' && !s.payOk && !s.approving
@@ -1276,8 +1716,9 @@ async function fileOp(
   if (v.op === 'unfile') {
     check(
       who === 'admin' ||
-        (f!.side === 'in' && isActive(st)) ||
-        (f!.side === 'pay' && st !== 'cancel' && !s.payOk && !s.approving),
+        (who === 'exec' && f!.side === 'out') ||
+        (who === 'me' && f!.side === 'in' && isActive(st)) ||
+        (who === 'me' && f!.side === 'pay' && st !== 'cancel' && !s.payOk && !s.approving),
       403,
       'Bu faylni o‘chirib bo‘lmaydi.',
     );
@@ -1306,10 +1747,11 @@ export async function saveServiceChunk(
   n: number,
   bytes: Buffer,
 ) {
-  const role: Who = who === true || who === 'admin' ? 'admin' : 'me';
+  const role: Who = who === true || who === 'admin' ? 'admin' : who === 'exec' ? 'exec' : 'me';
   if (role === 'admin') administrator(a);
   const [uk, id] = o.split('/');
-  const s = await load(uk || '', id || '');
+  const s =
+    role === 'exec' ? await loadMine(a, uk || '', id || '') : await load(uk || '', id || '');
   // 🛍 mahsulot chekini bo'lim yopiq bo'lsa ham yuklash mumkin
   if (role === 'me' && !isProduct(s.kind)) await notClosed(a);
   if (role === 'me') check(uk === keyOf(a.id), 403, 'Bu buyurtmaga fayl yuklab bo‘lmaydi.');
@@ -1332,18 +1774,20 @@ export async function saveServiceChunk(
   return { ok: true };
 }
 
-/** Faylning bir bo'lagi (yuklab olish uchun): buyurtmachining o'zi yoki administrator. */
+/** Faylning bir bo'lagi (yuklab olish uchun): buyurtmachining o'zi, administrator yoki biriktirilgan ijrochi (cheksiz). */
 export async function serviceChunk(a: Actor, o: string, fid: string, n: number) {
   const [uk, id] = o.split('/');
   const me = keyOf(a.id);
   const s = await load(uk || '', id || '').catch(() => null);
-  const allowed = !!s && (uk === me || (await isAdminActor(a)));
-  if (!allowed) throw new ApiError(404, 'Fayl topilmadi.');
+  const staff = !!s && uk !== me && (await isAdminActor(a));
+  const exec = !!s && uk !== me && !staff && s.exec?.id === a.id && (await hasDuty(a, 'executor'));
+  if (!s || !(uk === me || staff || exec)) throw new ApiError(404, 'Fayl topilmadi.');
   check(ID.test(fid) && Number.isInteger(n) && n >= 0 && n < 64, 404, 'Fayl topilmadi.');
   const f = s!.files?.[fid];
   check(f?.ready && !f.discarded && n < f.chunks, 404, 'Fayl topilmadi.');
+  check(!exec || f!.side !== 'pay', 404, 'Fayl topilmadi.');
   // 🔒 tayyor ish fayli: buyurtmachiga to'lov qabul qilingach (administrator ochgach) beriladi
-  if (f!.side === 'out' && !canDownload(s!) && !(await isAdminActor(a)))
+  if (f!.side === 'out' && !exec && !canDownload(s!) && !(await isAdminActor(a)))
     throw new ApiError(
       403,
       'Yuklab olish to‘lov qabul qilingach ochiladi. Hozircha ishni havola orqali ko‘ring.',
@@ -1355,6 +1799,19 @@ export async function serviceChunk(a: Actor, o: string, fid: string, n: number) 
 
 /** Hisob o'chirilganda: avvalgi (ijrochilar bozori davridagi) ijrochi profili ham qolmasin. Buyurtmalar, fayllar va
     sanoqlarni app-store.ts o'zi o'chiradi. */
-export async function forgetServiceUser(key: string) {
-  return { ['serviceWorkers/' + key]: null } as Record<string, unknown>;
+export async function forgetServiceUser(key: string, uid?: string) {
+  const patch: Record<string, unknown> = { ['serviceWorkers/' + key]: null };
+  // administrator qo'shgan xizmatlardagi sanoq ham (asosiylarini app-store.ts tozalaydi)
+  for (const area of ['serviceStats', 'serviceInterest'])
+    for (const [kind, list] of Object.entries((await siteGet<Marks>(area)) || {}))
+      if (list?.[key]) patch[`${area}/${kind}/${key}`] = null;
+  if (!uid) return patch;
+  // ijrochi hisobi o'chsa — begona buyurtma va katalogda uning ismi qolmaydi
+  for (const { uk, id, s } of flatten(await readAll()))
+    if (s.exec?.id === uid && uk !== key) patch[orderPath(uk, id) + '/exec'] = null;
+  for (const [id, c] of Object.entries(
+    (await siteGet<Record<string, ServiceSetting>>('serviceCatalog')) || {},
+  ))
+    if (c?.exec?.id === uid) patch[`serviceCatalog/${id}/exec`] = null;
+  return patch;
 }

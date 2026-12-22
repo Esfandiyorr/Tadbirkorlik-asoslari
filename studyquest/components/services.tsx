@@ -12,7 +12,7 @@ import { createPortal } from 'react-dom';
 import { artSrc } from '@/lib/emoji-art';
 import {
   BarChart3,
-  Bot,
+  BriefcaseBusiness,
   CreditCard,
   Download,
   ExternalLink,
@@ -46,6 +46,7 @@ import { PremiumOffer } from './premium';
 import { ReceiptPick, Receipts, uploadReceipt } from './receipt';
 import { ProductBuy } from './product-buy';
 import { saveOrderFile, sendOrderFile, servicesAct } from './service-files';
+import { StageBadge, StageNow, StageTrack, Terms, orderKind } from './order-stage';
 import { dueText, tr } from '@/lib/points';
 import {
   BUDGET_MAX,
@@ -58,7 +59,9 @@ import {
   FILE_TYPES,
   KEEP_DAYS,
   SERVICE_GROUPS,
-  STATUS_LABEL,
+  STAGE_LABEL,
+  SERVICE_DIRS,
+  priceText,
   PRODUCTS,
   fileSize,
   formatSum,
@@ -76,9 +79,9 @@ import {
 import type { Lang } from '@/lib/types';
 
 /* 💼 Pullik xizmatlar.
-   • 🛒 Buyurtma berish: katalogdan yo'nalishni tanlab nima kerakligini va to'lay oladigan summani yozish;
-   • 📦 Buyurtmalarim: «🤖 Sun'iy intellekt yordamida tayyorlanmoqda», to'lov, yozishma, natijani yuklab olish,
-     qabul qilish yoki tuzatish so'rash va baho.
+   • 🛒 Buyurtma berish: katalogda narx, muddat va natija ko'rinadi; tanlab, nima kerakligini yozish;
+   • 📦 Buyurtmalarim: bosqich, narxni tasdiqlash, to'lov, yozishma, natijani yuklab olish, qabul qilish yoki
+     tuzatish so'rash va baho.
    Buyurtma administratorga yozishma bo'lib keladi (Sayt boshqaruvi → Pullik xizmatlar), u natijani shu yerga yuboradi.
    Server — lib/server/services.ts. Administrator bo'limni ishga tushirguncha (view.open = false) foydalanuvchi kirganda
    «🚀 Tez orada ishga tushadi» oynasi chiqadi va u taklif yuboradi. */
@@ -99,18 +102,18 @@ const STEPS: [LucideIcon, Tri, Tri][] = [
     PencilLine,
     ['Buyurtma bering', 'Place an order', 'Оформите заказ'],
     [
-      'Nima kerakligini va muddatni yozing, kerak bo‘lsa fayl biriktiring. Narx so‘ralmaydi.',
-      'Say what you need and by when; attach files if needed. No price is asked.',
-      'Опишите, что нужно, и срок; приложите файлы при необходимости. Цену не спрашиваем.',
+      'Narx, muddat va natijani ko‘rib tanlaysiz. Nima kerakligini yozasiz, fayl biriktirasiz.',
+      'Check the price, time and result, then describe what you need and attach files.',
+      'Смотрите цену, срок и результат, описываете задачу и прикладываете файлы.',
     ],
   ],
   [
-    Bot,
-    ['Sun’iy intellekt tayyorlaydi', 'Prepared with AI', 'Готовится с помощью ИИ'],
+    Search,
+    ['Ko‘rib chiqamiz', 'We review it', 'Мы рассматриваем'],
     [
-      'Buyurtmangiz sun’iy intellekt yordamida tayyorlanadi. Savol bo‘lsa, yozishmada so‘raymiz.',
-      'Your order is prepared with the help of AI. If we have questions, we ask in the chat.',
-      'Заказ готовится с помощью искусственного интеллекта. Вопросы зададим в переписке.',
+      'Talabni ko‘ramiz. Narx kelishiladigan bo‘lsa, avval sizga aytamiz — siz tasdiqlagach ish boshlanadi.',
+      'We review your request. If the price is by agreement, we tell you first — work starts after you confirm.',
+      'Изучаем задачу. Если цена договорная, сначала называем её — работа начинается после вашего согласия.',
     ],
   ],
   [
@@ -126,9 +129,9 @@ const STEPS: [LucideIcon, Tri, Tri][] = [
     CreditCard,
     ['To‘lov — keyin', 'Pay afterwards', 'Оплата — потом'],
     [
-      'Istalgan summani karta orqali to‘lab, chek skrinshotini yuklaysiz — administrator qabul qilgach fayllarni yuklab olasiz.',
-      'Pay any amount by card and upload a receipt screenshot — once the administrator accepts it, you download the files.',
-      'Оплатите любую сумму на карту и загрузите скриншот чека — после подтверждения администратором скачаете файлы.',
+      'Kartaga to‘lab, chek skrinshotini yuklaysiz — administrator qabul qilgach fayllarni yuklab olasiz.',
+      'Pay by card and upload a receipt screenshot — once the administrator accepts it, you download the files.',
+      'Оплатите на карту и загрузите скриншот чека — после подтверждения администратором скачаете файлы.',
     ],
   ],
   [
@@ -141,14 +144,6 @@ const STEPS: [LucideIcon, Tri, Tri][] = [
     ],
   ],
 ];
-const TRACK_NAME: Tri[] = [
-  ['Buyurtma', 'Order', 'Заказ'],
-  ['Tayyorlanmoqda', 'In progress', 'Готовится'],
-  ['Natija', 'Result', 'Результат'],
-  ['Qabul', 'Accept', 'Приёмка'],
-];
-/** Holat → kuzatuv chizig'idagi qadam (0..4). */
-const stepOf = (s: ServiceOrder['status']) => ({ work: 1, review: 2, done: 4, cancel: -1 })[s];
 const today = () => new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10);
 const daysLeft = (due: string | undefined, lang: Lang) => {
   if (!due) return '';
@@ -160,10 +155,6 @@ const daysLeft = (due: string | undefined, lang: Lang) => {
       : tr(lang, `${d} kun qoldi`, `${d} days left`, `осталось ${d} дн.`);
 };
 const groupDigits = (s: string) => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const kindTitle = (lang: Lang, id: string) => {
-  const k = serviceKind(id);
-  return k ? k.icon + ' ' + tr(lang, ...k.name) : id;
-};
 const toneOf = (id: string) => {
   const k = serviceKind(id);
   return (k ? { '--c1': k.tone[0], '--c2': k.tone[1] } : {}) as CSSProperties;
@@ -253,15 +244,15 @@ export function Services({ sub = '' }: { sub?: string }) {
       <header className="page-heading svc-hero">
         <div className="svc-hero-text">
           <span className="eyebrow">
-            <Bot size={14} aria-hidden="true" />{' '}
-            {L('SUN’IY INTELLEKT YORDAMIDA', 'WITH THE HELP OF AI', 'С ПОМОЩЬЮ ИИ')}
+            <BriefcaseBusiness size={14} aria-hidden="true" />{' '}
+            {L('PROFESSIONAL YORDAM', 'PROFESSIONAL HELP', 'ПРОФЕССИОНАЛЬНАЯ ПОМОЩЬ')}
           </span>
           <h1>{L('Pullik xizmatlar', 'Paid services', 'Платные услуги')}</h1>
           <p>
             {L(
-              'Nima kerakligini yozing — taqdimot, biznes-reja, dizayn, tarjima va boshqa ishlar sun’iy intellekt yordamida tayyorlanib, shu yerga keladi.',
-              'Tell us what you need — presentations, business plans, design, translation and more are prepared with the help of AI and delivered here.',
-              'Опишите, что нужно, — презентации, бизнес-планы, дизайн, переводы и другое готовятся с помощью ИИ и приходят сюда.',
+              'Biznes-reja, dizayn, sayt, tarjima va ilmiy ishlar bo‘yicha maslahat. Narx, muddat va natijani oldindan ko‘rasiz.',
+              'Business plans, design, websites, translation and academic advice. You see the price, time and result in advance.',
+              'Бизнес-планы, дизайн, сайты, переводы и научные консультации. Цена, срок и результат видны заранее.',
             )}
           </p>
           <ul className="svc-hero-stats" aria-label={L('Ko‘rsatkichlar', 'Figures', 'Показатели')}>
@@ -316,9 +307,9 @@ export function Services({ sub = '' }: { sub?: string }) {
               'shield',
               L('Maxfiy', 'Private', 'Конфиденциально'),
               L(
-                'Buyurtma va fayllarni faqat administrator ko‘radi',
-                'Only the administrator sees your order and files',
-                'Заказ и файлы видит только администратор',
+                'Buyurtma va fayllarni faqat administrator va ijrochi ko‘radi',
+                'Only the administrator and the assigned specialist see your order',
+                'Заказ и файлы видят только администратор и исполнитель',
               ),
             ],
             [
@@ -511,9 +502,9 @@ export function Services({ sub = '' }: { sub?: string }) {
                           'Выберите услугу и опишите задачу.',
                         )
                       : L(
-                          'Xizmatni tanlang va nima kerakligini yozing — narx so‘ralmaydi.',
-                          'Choose a service and describe what you need — no price is asked.',
-                          'Выберите услугу и опишите задачу — цену не спрашиваем.',
+                          'Xizmatni tanlang va nima kerakligini yozing.',
+                          'Choose a service and describe what you need.',
+                          'Выберите услугу и опишите задачу.',
                         )}
                 </p>
               </div>
@@ -621,7 +612,7 @@ export function Services({ sub = '' }: { sub?: string }) {
                   <button
                     type="button"
                     className="svc-card"
-                    disabled={blocked}
+                    disabled={blocked || (k.state === 'paused' && !waiting)}
                     style={{ '--c1': k.tone[0], '--c2': k.tone[1] } as CSSProperties}
                     onClick={() =>
                       waiting ? setSoon([k.id]) : view.signedIn ? setPick(k) : setLogin(true)
@@ -647,15 +638,20 @@ export function Services({ sub = '' }: { sub?: string }) {
                         <UserCount card={k} soon />
                       </span>
                     )}
-                    {trial && (
-                      <span className="svc-card-meta">
-                        <em>{formatSum(TRIAL_PRICE)}</em>
+                    {k.result && (
+                      <span className="svc-card-result">
+                        {L('Natija', 'You get', 'Результат')}: {tr(lang, ...k.result)}
                       </span>
                     )}
+                    <span className="svc-card-meta">
+                      <em>{trial ? formatSum(TRIAL_PRICE) : priceText(k.price, lang)}</em>
+                    </span>
                     <span className="svc-card-go">
                       {waiting
                         ? '🚀 ' + L('Tez orada', 'Coming soon', 'Скоро')
-                        : L('Buyurtma berish', 'Order', 'Заказать') + ' →'}
+                        : k.state === 'paused'
+                          ? L('Vaqtincha to‘xtatilgan', 'Paused for now', 'Временно недоступно')
+                          : L('Buyurtma berish', 'Order', 'Заказать') + ' →'}
                     </span>
                   </button>
                 </li>,
@@ -694,9 +690,9 @@ export function Services({ sub = '' }: { sub?: string }) {
               <b>{L('Hali buyurtma bermagansiz', 'No orders yet', 'Заказов пока нет')}</b>
               <p className="muted">
                 {L(
-                  'Katalogdan xizmatni tanlang va nima kerakligini yozing — buyurtmangiz sun’iy intellekt yordamida tayyorlanadi.',
-                  'Pick a service and describe what you need — your order is prepared with the help of AI.',
-                  'Выберите услугу и опишите, что нужно, — заказ подготовят с помощью ИИ.',
+                  'Katalogdan xizmatni tanlang va nima kerakligini yozing.',
+                  'Pick a service and describe what you need.',
+                  'Выберите услугу и опишите, что нужно.',
                 )}
               </p>
               <Button onClick={() => (waiting ? setSoon([]) : go('order'))}>
@@ -810,9 +806,9 @@ function HowItWorks({ trial }: { trial: boolean }) {
         <span aria-hidden="true">🛡</span>
         <span>
           {L(
-            'Buyurtmangizni va fayllaringizni faqat administrator ko‘radi. Kurs ishi, BMI, referat va maqolada faqat yordam beramiz (reja, manbalar, tahrir, rasmiylashtirish) — matnni o‘zingiz yozasiz.',
-            'Only the administrator sees your order and files. For course papers, theses, essays and articles we only assist (outline, sources, editing, formatting) — you write the text.',
-            'Заказ и файлы видит только администратор. В курсовых, ВКР, рефератах и статьях мы только помогаем (план, источники, редактура, оформление) — текст пишете вы.',
+            'Buyurtma va fayllaringizni faqat administrator va biriktirilgan ijrochi ko‘radi. Baholanadigan ishni sizning o‘rningizga bajarmaymiz: maslahat, tahrirlash, formatlash, tekshirish, tushuntirish va yo‘l-yo‘riq beramiz.',
+            'Only the administrator and the assigned specialist see your order and files. We do not do graded work for you: we advise, edit, format, review, explain and guide.',
+            'Заказ и файлы видят только администратор и назначенный исполнитель. Оцениваемую работу за вас не делаем: консультируем, редактируем, оформляем, проверяем, объясняем и направляем.',
           )}
         </span>
       </p>
@@ -995,9 +991,9 @@ function SoonModal({
         </h2>
         <p className="muted">
           {L(
-            'Nima kerakligini yozasiz — ish sun’iy intellekt yordamida tayyorlanib, shu yerga keladi. Hozir fikringiz kerak: qaysi xizmatlar kerak?',
-            'Describe what you need — the work is prepared with the help of AI and delivered here. Right now we need your opinion: which services do you need?',
-            'Опишите, что нужно, — работа готовится с помощью ИИ и приходит сюда. Сейчас нам важно ваше мнение: какие услуги нужны?',
+            'Hozir fikringiz kerak: qaysi xizmatlar sizga foydali?',
+            'We need your opinion: which services would help you?',
+            'Нам важно ваше мнение: какие услуги вам полезны?',
           )}
         </p>
         {signedIn ? (
@@ -1040,9 +1036,9 @@ function SoonModal({
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={L(
-                  'Masalan: diplom himoyasi uchun taqdimot va narxi talabaga mos bo‘lsin',
-                  'E.g. presentations for the thesis defence at a student-friendly price',
-                  'Например: презентация к защите диплома по доступной цене',
+                  'Masalan: biznes-rejamni tekshirib, maslahat bersangiz',
+                  'E.g. review my business plan and give advice',
+                  'Например: проверьте мой бизнес-план и дайте совет',
                 )}
               />
             </label>
@@ -1102,6 +1098,7 @@ function OrderForm({
   const { lang, request, toast } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const [f, setF] = useState({ title: '', text: '', due: '', contact: '' });
+  const [dir, setDir] = useState(card.dirs?.[0]);
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -1135,6 +1132,8 @@ function OrderForm({
         kind: card.id,
         title: f.title.trim(),
         text: f.text.trim(),
+        ...(dir ? { dir } : {}),
+        price: card.price,
         ...(f.due ? { due: f.due } : {}),
         ...(f.contact.trim() ? { contact: f.contact.trim() } : {}),
       });
@@ -1164,12 +1163,11 @@ function OrderForm({
               'Order received, but some files failed — add them again from the order card.',
               'Заказ принят, но часть файлов не загрузилась — добавьте их снова из карточки заказа.',
             )
-          : '🤖 ' +
-              L(
-                'Buyurtma qabul qilindi! Sun’iy intellekt yordamida tayyorlanmoqda — tayyor bo‘lgach xabar keladi.',
-                'Order received! It is being prepared with AI — you will be notified when it is ready.',
-                'Заказ принят! Готовится с помощью ИИ — когда будет готов, придёт уведомление.',
-              ),
+          : L(
+              'Buyurtma yuborildi. Ko‘rib chiqib, javob yozamiz.',
+              'Your order has been sent. We will review it and reply.',
+              'Заказ отправлен. Мы рассмотрим его и ответим.',
+            ),
       );
       onDone(view);
     } catch (err) {
@@ -1199,21 +1197,37 @@ function OrderForm({
         >
           <X size={20} />
         </button>
-        <h2 id="svc-form-h">
-          <span aria-hidden="true">{card.icon}</span> {tr(lang, ...card.name)}
-        </h2>
+        <h2 id="svc-form-h">{tr(lang, ...card.name)}</h2>
         <p className="muted">{tr(lang, ...card.text)}</p>
+        <Terms
+          price={trial ? { mode: 'fixed', amount: TRIAL_PRICE } : card.price}
+          days={card.days}
+          result={card.result}
+        />
         {card.help && (
           <p className="svc-honest svc-honest-small">
             <span aria-hidden="true">🤝</span>
             <span>
               {L(
-                'Bu yo‘nalishda yordam beramiz: reja, manbalar, tahrir, rasmiylashtirish. Matnni o‘zingiz yozasiz.',
-                'Here we assist: outline, sources, editing, formatting. You write the text yourself.',
-                'Здесь мы помогаем: план, источники, редактура, оформление. Текст пишете вы сами.',
+                'Bu yordam xizmati. Baholanadigan ishni o‘zingiz bajarasiz, biz yo‘l ko‘rsatamiz.',
+                'This is assistance. You do the graded work yourself, we guide you.',
+                'Это помощь. Оцениваемую работу выполняете вы сами, мы направляем.',
               )}
             </span>
           </p>
+        )}
+        {card.dirs && card.dirs.length > 1 && (
+          <fieldset className="os-dirs">
+            <legend>
+              {L('Qanday yordam kerak?', 'What help do you need?', 'Какая нужна помощь?')}
+            </legend>
+            {card.dirs.map((d) => (
+              <label key={d} className={dir === d ? 'is-on' : ''}>
+                <input type="radio" name="dir" checked={dir === d} onChange={() => setDir(d)} />
+                {tr(lang, ...SERVICE_DIRS[d])}
+              </label>
+            ))}
+          </fieldset>
         )}
         <label>
           {L('Mavzu yoki ish nomi', 'Topic or title', 'Тема или название')}
@@ -1293,9 +1307,9 @@ function OrderForm({
           </label>
           <small className="muted">
             {L(
-              'Ixtiyoriy: 3 tagacha, har biri 10 MB gacha. Fayllarni faqat administrator ko‘radi.',
-              'Optional: up to 3 files, 10 MB each. Only the administrator sees them.',
-              'Необязательно: до 3 файлов по 10 МБ. Их видит только администратор.',
+              'Ixtiyoriy: 3 tagacha, har biri 10 MB gacha. Faqat administrator va ijrochi ko‘radi.',
+              'Optional: up to 3 files, 10 MB each. Only the administrator and the specialist see them.',
+              'Необязательно: до 3 файлов по 10 МБ. Их видят администратор и исполнитель.',
             )}
           </small>
           {!!files.length && (
@@ -1333,9 +1347,9 @@ function OrderForm({
         {!trial && (
           <small className="muted">
             {L(
-              'Narx so‘ralmaydi: ish bajarilgach, natijani olib, istalgan summani to‘laysiz va chek skrinshotini yuklaysiz.',
-              'No price up front: when the work is done, you pay any amount and upload a screenshot of the receipt.',
-              'Цена не нужна: когда работа будет готова, оплатите любую сумму и загрузите скриншот чека.',
+              'Shu shartlar buyurtmangizda saqlanadi va keyin o‘zgarmaydi. To‘lov — natija tayyor bo‘lgach.',
+              'These terms are saved with your order and will not change. You pay when the result is ready.',
+              'Эти условия сохранятся в заказе и не изменятся. Оплата — когда результат готов.',
             )}
           </small>
         )}
@@ -1360,12 +1374,11 @@ function OrderCard({
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
   const [receipt, setReceipt] = useState<Blob | null>(null);
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount] = useState(o.total ? groupDigits(String(o.total)) : '');
   const [fix, setFix] = useState('');
   const [mode, setMode] = useState<'' | 'fix' | 'accept'>('');
   const [rating, setRating] = useState(5);
   const [review, setReview] = useState('');
-  const [icon, name] = STATUS_LABEL[o.status];
   async function act(input: Record<string, unknown>, key: string, done?: string) {
     setBusy(key);
     try {
@@ -1396,20 +1409,18 @@ function OrderCard({
       setBusy('');
     }
   }
-  const step = stepOf(o.status);
   const ins = o.files.filter((f) => f.side === 'in'),
     outs = o.files.filter((f) => f.side === 'out');
   // 🛍 mahsulot (yakuniy test, Premium): tayyorlanmaydi — to'lov tasdiqlanishi bilan o'zi ochiladi
   const product = isProduct(o.kind);
-  const [sIcon, sName]: [string, Tri] = !product
-    ? [icon, name]
-    : o.status === 'done'
-      ? ['✅', ['Ochildi', 'Unlocked', 'Открыто']]
-      : o.status === 'cancel'
-        ? [icon, name]
+  const sName: Tri =
+    !product || o.status === 'cancel'
+      ? STAGE_LABEL[o.stage]
+      : o.status === 'done'
+        ? ['Ochildi', 'Unlocked', 'Открыто']
         : o.paidAt
-          ? ['🧾', ['Chek tekshirilmoqda', 'Receipt being checked', 'Чек проверяется']]
-          : ['💳', ['To‘lov kutilmoqda', 'Awaiting payment', 'Ожидает оплаты']];
+          ? ['Chek tekshirilmoqda', 'Receipt being checked', 'Чек проверяется']
+          : ['To‘lov kutilmoqda', 'Awaiting payment', 'Ожидает оплаты'];
   // 💳 oddiy xizmatda to'lov natija yuborilgandan keyin ochiladi
   const delivered =
     !product &&
@@ -1421,22 +1432,17 @@ function OrderCard({
       <header>
         <div>
           <small className="muted">
-            {kindTitle(lang, o.kind)} · {dueText(o.at, lang).date}
+            {orderKind(lang, o)} · {dueText(o.at, lang).date}
           </small>
           <h3>{o.title}</h3>
         </div>
-        <span className={'svc-status is-' + o.status}>
-          {sIcon} {tr(lang, ...sName)}
-        </span>
+        <StageBadge stage={o.stage} name={sName} />
       </header>
       {o.status !== 'cancel' && !product && (
-        <ol className="svc-track" aria-label={L('Bosqichlar', 'Stages', 'Этапы')}>
-          {TRACK_NAME.map((n, i) => (
-            <li key={i} className={i < step ? 'done' : i === step ? 'now' : ''}>
-              {tr(lang, ...n)}
-            </li>
-          ))}
-        </ol>
+        <>
+          <StageTrack stage={o.stage} />
+          {o.status !== 'done' && <StageNow stage={o.stage} />}
+        </>
       )}
       <p className="svc-order-meta">
         {o.budget > 0 && (
@@ -1467,32 +1473,31 @@ function OrderCard({
           )}
         </p>
       )}
-      {o.status === 'work' && !product && (
-        <div className="svc-ai" role="status">
-          <span className="svc-ai-icon" aria-hidden="true">
-            🤖
-          </span>
-          <div>
-            <b>
-              {L(
-                'Sun’iy intellekt yordamida tayyorlanmoqda',
-                'Being prepared with AI',
-                'Готовится с помощью ИИ',
-              )}
-              <span className="svc-ai-dots" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-            </b>
-            <small>
-              {L(
-                'Tayyor bo‘lgach bildirishnoma keladi. Savol bo‘lsa, pastdagi yozishmada so‘raymiz.',
-                'You will be notified when it is ready. If we have questions, we ask in the chat below.',
-                'Когда будет готово, придёт уведомление. Вопросы зададим в переписке ниже.',
-              )}
-            </small>
-          </div>
+      {o.status === 'work' && !product && !!o.total && !o.agreedAt && (
+        // administrator narx aytdi: tasdiqlanmaguncha ish boshlanmaydi
+        <div className="os-price" role="status">
+          <b>
+            {L('Taklif qilingan narx', 'Proposed price', 'Предложенная цена')}: {formatSum(o.total)}
+          </b>
+          <p>
+            {L(
+              'Rozi bo‘lsangiz tasdiqlang — keyin ish boshlanadi. Savol bo‘lsa, yozishmada so‘rang.',
+              'Confirm it and the work starts. Ask in the chat if you have questions.',
+              'Подтвердите — и работа начнётся. Вопросы можно задать в переписке.',
+            )}
+          </p>
+          <Button
+            disabled={!!busy}
+            onClick={() =>
+              void act(
+                { op: 'agree', total: o.total },
+                'agree',
+                L('Narx tasdiqlandi.', 'The price is confirmed.', 'Цена подтверждена.'),
+              )
+            }
+          >
+            {L('Narxni tasdiqlash', 'Confirm the price', 'Подтвердить цену')}
+          </Button>
         </div>
       )}
       {product && o.status === 'work' && (
@@ -1509,9 +1514,9 @@ function OrderCard({
                 `Пробный тариф: после выполнения начисляется ${formatSum(TRIAL_PRICE)} и открывается оплата.`,
               )
             : L(
-                'To‘lov ish bajarilgach ochiladi — natijani olganingizdan keyin istalgan summani to‘laysiz.',
-                'Payment opens once the work is done — pay any amount after you get the result.',
-                'Оплата откроется после выполнения — заплатите любую сумму, когда получите результат.',
+                'Hozir to‘lov kerak emas. Natija tayyor bo‘lgach shu yerda ochiladi.',
+                'No payment is needed now. It opens here when the result is ready.',
+                'Сейчас платить не нужно. Оплата откроется здесь, когда результат будет готов.',
               )}
         </p>
       )}
@@ -1546,11 +1551,17 @@ function OrderCard({
                     ': ' +
                     formatSum(TRIAL_PRICE) +
                     L(' — to‘lang', ' — please pay', ' — оплатите')
-                  : L(
-                      'Ish tayyor — endi to‘lov qiling (istalgan summa)',
-                      'The work is ready — now pay (any amount)',
-                      'Работа готова — теперь оплатите (любая сумма)',
-                    )}
+                  : o.total
+                    ? L(
+                        'Ish tayyor. To‘lov: ',
+                        'The work is ready. To pay: ',
+                        'Работа готова. К оплате: ',
+                      ) + formatSum(o.total)
+                    : L(
+                        'Ish tayyor — endi to‘lov qiling (istalgan summa)',
+                        'The work is ready — now pay (any amount)',
+                        'Работа готова — теперь оплатите (любая сумма)',
+                      )}
               </b>
               <p className="svc-pay-how">
                 {how ||
@@ -1620,7 +1631,12 @@ function OrderCard({
               )}
               <Button
                 className="svc-big-btn"
-                disabled={!!busy || !receipt || pay < PAY_MIN || pay > BUDGET_MAX}
+                disabled={
+                  !!busy ||
+                  !receipt ||
+                  pay < (o.trial ? PAY_MIN : o.total || PAY_MIN) ||
+                  pay > BUDGET_MAX
+                }
                 onClick={async () => {
                   if (!receipt) return;
                   setBusy('paid');
@@ -1818,6 +1834,15 @@ function OrderCard({
           {!!ins.length && ` · 📎 ${ins.length}`}
         </summary>
         <p className="svc-text">{o.text}</p>
+        {o.terms && (
+          <Terms
+            price={o.terms.price}
+            days={o.terms.days}
+            result={o.terms.result}
+            dir={o.terms.dir}
+            total={o.agreedAt ? o.total : undefined}
+          />
+        )}
         {o.contact && <p className="muted">📞 {o.contact}</p>}
         {!!ins.length && (
           <FileList

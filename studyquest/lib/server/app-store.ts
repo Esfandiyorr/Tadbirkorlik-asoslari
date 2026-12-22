@@ -158,7 +158,7 @@ async function eraseAccount(by: Actor, r: DeleteRequest, read: Read, update: Upd
     site['serviceInterest/' + k.id + '/' + key] = null;
   }
   // 💼 avvalgi (ijrochilar bozori davridagi) ijrochi profili
-  Object.assign(site, await forgetServiceUser(key));
+  Object.assign(site, await forgetServiceUser(key, r.uid));
   // 🎯 yakuniy test: bo'lim huquqi, natijalar, sinovlar va sertifikatlar
   Object.assign(site, await forgetExamUser(key));
   // 💬 dars ichidan berilgan savollar va javob kutish yozuvlari

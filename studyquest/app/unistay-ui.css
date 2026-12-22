@@ -975,32 +975,6 @@ textarea.input {
   border-radius: 50%;
   background: #f97316;
 }
-.svc-chip {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--soft-violet);
-  color: #6d28d9;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.svc-chip.is-review {
-  background: #e0f2fe;
-  color: #0369a1;
-}
-.svc-chip.is-done {
-  background: #dcfce7;
-  color: #15803d;
-}
-.svc-chip.is-cancel {
-  background: #f1f5f9;
-  color: #64748b;
-}
-.dark .svc-chip {
-  background: #30234c;
-  color: #ddd6fe;
-}
 /* buyurtma: o'ngda chiqadigan panel */
 .svc-drawer {
   position: fixed;

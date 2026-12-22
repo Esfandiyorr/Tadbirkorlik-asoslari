@@ -16,7 +16,7 @@ import {
 import { resetSiteMemory, siteGet, siteUpdate } from '../lib/server/site-content';
 import { supportList } from '../lib/server/support';
 
-/* 💼 Pullik xizmatlar: buyurtma → «🤖 Sun'iy intellekt yordamida tayyorlanmoqda» (buyurtma administratorga yozishma
+/* 💼 Pullik xizmatlar: buyurtma (shartlar nusxasi bilan) → bosqichlar (buyurtma administratorga yozishma
    bo'lib keladi) → administrator natijani yuboradi → buyurtmachi qabul qiladi yoki tuzatish so'raydi. To'lov ishni
    to'xtatmaydi: «To'lov qildim» → administrator tasdiqlaydi. */
 beforeAll(() => {
@@ -59,6 +59,23 @@ async function order(a: Actor, now = NOW, kind = 'taqdimot') {
   );
   return (r as { id: string }).id;
 }
+/** Katalogdagi xizmatni administrator shakli kabi saqlaydi (o'zgargan maydonlar bilan). */
+async function saveCard(id: string, change: Record<string, unknown> = {}, v?: number) {
+  const k = (await servicesAdmin(admin)).catalog.find((x) => x.id === id)!;
+  return adminServices(admin, {
+    op: 'service',
+    id,
+    v: v ?? k.v,
+    name: k.name[0],
+    text: k.text[0],
+    result: k.result?.[0] || 'Kelishilgan natija',
+    price: k.price,
+    days: k.days || '',
+    exec: k.exec?.id || '',
+    dirs: k.dirs || [],
+    ...change,
+  });
+}
 /** Kichik faylni yuklash: begin → bitta bo'lak → finish. */
 async function upload(a: Actor, as: 'me' | 'admin', uk: string, id: string, bytes = PDF) {
   const begin =
@@ -97,26 +114,20 @@ it('a temporarily closed section refuses users but not the administrator', async
   ).rejects.toThrow('vaqtincha yopiq');
 });
 
-it('a guest sees the catalog and figures; the administrator sets hints and closes a direction', async () => {
+it('a guest sees the catalog and figures; the administrator sets the timing and archives a direction', async () => {
   const guest = await servicesView(null);
   expect(guest).toMatchObject({ signedIn: false, done: 0, people: 0 });
   expect(guest.orders).toBeUndefined();
   expect(guest.how).toBeUndefined();
   expect(guest.catalog.map((k) => k.id)).toEqual(SERVICE_KINDS.map((k) => k.id));
-  // narx belgilanmaydi: eski mijoz yuborgan narx saqlanmaydi, faqat muddat
-  await adminServices(admin, {
-    op: 'catalog',
-    kind: 'taqdimot',
-    price: '50 000 so‘mdan',
-    days: '2–3 kun',
-    off: false,
-  });
-  await adminServices(admin, { op: 'catalog', kind: 'video', days: '', off: true });
+  await saveCard('dizayn', { days: '2–3 kun', price: { mode: 'from', amount: 50000 } });
+  await adminServices(admin, { op: 'serviceState', id: 'video', v: 0, state: 'archived' });
   await adminServices(admin, { op: 'info', how: 'Click orqali 8600 … kartaga o‘tkazing' });
   const view = await servicesView(ali);
-  const card = view.catalog.find((k) => k.id === 'taqdimot')!;
-  expect(card).toMatchObject({ days: '2–3 kun' });
-  expect('price' in card).toBe(false);
+  const card = view.catalog.find((k) => k.id === 'dizayn')!;
+  expect(card).toMatchObject({ days: '2–3 kun', price: { mode: 'from', amount: 50000 } });
+  // sozlanmagan xizmat: narx to'qib chiqarilmaydi — «Narxi kelishiladi»
+  expect(view.catalog.find((k) => k.id === 'sayt')!.price).toEqual({ mode: 'agree' });
   expect(view.catalog.some((k) => k.id === 'video')).toBe(false);
   expect(view).toMatchObject({ how: expect.stringContaining('Click'), orders: [] });
   await expect(order(ali, NOW, 'video')).rejects.toThrow('yopiq');
@@ -134,14 +145,14 @@ it('a guest sees the catalog and figures; the administrator sets hints and close
   await expect(adminServices(admin, { op: 'fee', fee: 10 })).rejects.toThrow();
 });
 
-it('the whole path: order (no price) → «prepared with AI» → chat → result sent → paid with a receipt → changes → accepted', async () => {
+it('the whole path: order (no fixed price) → chat → result sent → paid with a receipt → changes → accepted', async () => {
   const id = await order(ali);
   const uk = keyOf(ali.id);
   const need = await upload(ali, 'me', uk, id);
-  // buyurtmachida — «tayyorlanmoqda» (sun'iy intellekt yozuvi), boshqalar buyurtmani ko'rmaydi
+  // buyurtmachida — «Yangi» bosqichi, boshqalar buyurtmani ko'rmaydi
   let mine = (await servicesView(ali, NOW)).orders!;
-  // narx so'ralmaydi — to'lov natija yuborilgandan keyin
-  expect(mine[0]).toMatchObject({ id, status: 'work', budget: 0, contact: '@ali' });
+  // to'lov — natija yuborilgandan keyin
+  expect(mine[0]).toMatchObject({ id, status: 'work', stage: 'new', budget: 0, contact: '@ali' });
   expect((await servicesView(vali, NOW)).orders).toEqual([]);
   await expect(serviceChunk(vali, uk + '/' + id, need, 0)).rejects.toThrow('topilmadi');
   // administratorga keladi: kim, qaysi xizmat, nima yozgani, fayli

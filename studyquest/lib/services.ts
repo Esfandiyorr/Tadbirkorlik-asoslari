@@ -1,7 +1,7 @@
-/* 💼 Pullik xizmatlar: foydalanuvchi kerakli ishini yozib buyurtma beradi — buyurtmasida «🤖 Sun'iy intellekt yordamida
-   tayyorlanmoqda» yozuvi chiqadi, buyurtma esa administratorga yozishma (chat) bo'lib keladi. Administrator natijani
-   tayyorlab yuklaydi va yuboradi, foydalanuvchi shu yerdan yuklab oladi va baho qo'yadi. To'lov ish jarayonini
-   to'xtatmaydi: foydalanuvchi «To'lov qildim» deydi, administrator tasdiqlaydi. Server — lib/server/services.ts.
+/* 💼 Pullik xizmatlar: foydalanuvchi narx, muddat va natijani ko'rib buyurtma beradi; o'sha paytdagi shartlar buyurtmaga
+   yozib qo'yiladi (terms) va keyin o'zgarmaydi. Buyurtma administratorga yozishma bo'lib keladi: ko'rib chiqadi, qabul
+   qiladi (narxni aytadi), ijrochiga beradi, natijani tekshirib yuboradi; buyurtmachi qabul qilib baho qo'yadi. To'lov
+   natijadan keyin: chek yuboriladi, administrator tasdiqlaydi. Server — lib/server/services.ts.
    Brauzer va server uchun umumiy turlar, yo'nalishlar katalogi va fayl qoidalari shu yerda. */
 
 export type Tri = [string, string, string];
@@ -15,7 +15,25 @@ export const SERVICE_GROUPS = {
 } satisfies Record<string, Tri>;
 export type ServiceGroup = keyof typeof SERVICE_GROUPS;
 
-/** Yo'nalish. help — ilmiy ish: jamoa yozib bermaydi, yordam beradi (reja, manbalar, tahrir, rasmiylashtirish). */
+/** Ilmiy xizmat yo'nalishlari. Baholanadigan ishni talaba o'rniga bajarish — bu ro'yxatda yo'q va qo'shilmaydi. */
+export const SERVICE_DIRS = {
+  consult: ['Maslahat', 'Advice', 'Консультация'],
+  edit: ['Tahrirlash', 'Editing', 'Редактура'],
+  format: ['Formatlash', 'Formatting', 'Оформление'],
+  check: ['Tekshirish', 'Review', 'Проверка'],
+  explain: ['Tushuntirish', 'Explanation', 'Объяснение'],
+  guide: ['Ilmiy va uslubiy yo‘l-yo‘riq', 'Academic guidance', 'Научное руководство'],
+} satisfies Record<string, Tri>;
+export type ServiceDir = keyof typeof SERVICE_DIRS;
+export const DIR_IDS = Object.keys(SERVICE_DIRS) as ServiceDir[];
+
+/** Narx tartibi: kelishiladi, qat'iy, «…dan», sahifasiga, soatiga. amount — so'm. */
+export const PRICE_MODES = ['agree', 'fixed', 'from', 'page', 'hour'] as const;
+export type PriceMode = (typeof PRICE_MODES)[number];
+export type ServicePrice = { mode: PriceMode; amount?: number };
+export const DEFAULT_PRICE: ServicePrice = { mode: 'agree' };
+
+/** Yo'nalish. help — ilmiy ish: jamoa yozib bermaydi, faqat dirs dagi yo'nalishlarda yordam beradi. */
 export type ServiceKind = {
   id: string;
   icon: string;
@@ -29,6 +47,9 @@ export type ServiceKind = {
   /** buyurtma shaklidagi «Nima kerak?» maydoni uchun misol */
   hint: Tri;
   help?: boolean;
+  /** buyurtmachi nima oladi (buyurtmadan oldin ko'rinadi) */
+  result?: Tri;
+  dirs?: ServiceDir[];
 };
 
 export const SERVICE_KINDS: ServiceKind[] = [
@@ -40,15 +61,22 @@ export const SERVICE_KINDS: ServiceKind[] = [
     tone: ['#c2410c', '#fb923c'],
     name: ['Taqdimot', 'Presentation', 'Презентация'],
     text: [
-      'Mavzuingiz bo‘yicha chiroyli dizayndagi PowerPoint taqdimot',
-      'A well-designed PowerPoint presentation on your topic',
-      'Презентация PowerPoint с красивым дизайном по вашей теме',
+      'Tayyorlagan slaydlaringizni tekshirish, dizayn va tuzilmasini yaxshilash',
+      'A review of your slides with better structure and design',
+      'Проверка ваших слайдов, улучшение структуры и дизайна',
     ],
     hint: [
-      'Mavzu, slaydlar soni, til, qaysi fan uchun, o‘qituvchining talablari',
-      'Topic, number of slides, language, which subject, the teacher’s requirements',
-      'Тема, число слайдов, язык, предмет, требования преподавателя',
+      'Mavzu, slaydlar soni, til, o‘qituvchining talablari (slaydlaringizni biriktiring)',
+      'Topic, number of slides, language, the teacher’s requirements (attach your slides)',
+      'Тема, число слайдов, язык, требования преподавателя (приложите свои слайды)',
     ],
+    result: [
+      'Izohlar va tartibga keltirilgan slaydlaringiz (PPTX)',
+      'Comments and your slides put in order (PPTX)',
+      'Комментарии и ваши слайды в порядке (PPTX)',
+    ],
+    help: true,
+    dirs: ['consult', 'edit', 'format', 'check'],
   },
   {
     id: 'kurs-ishi',
@@ -68,6 +96,12 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Тема, предмет, на каком вы этапе, какая помощь нужна (план, редактура, оформление …)',
     ],
     help: true,
+    result: [
+      'Reja bo‘yicha maslahat, izohlar va GOST bo‘yicha rasmiylashtirilgan matningiz',
+      'Outline advice, comments and your text formatted to the standard',
+      'Советы по плану, комментарии и ваш текст, оформленный по ГОСТ',
+    ],
+    dirs: ['consult', 'edit', 'format', 'check', 'explain', 'guide'],
   },
   {
     id: 'bmi',
@@ -87,6 +121,12 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Тема, направление, требования руководителя, что готово и какая помощь нужна',
     ],
     help: true,
+    result: [
+      'Tuzilma va manbalar bo‘yicha yo‘l-yo‘riq, tahrir izohlari, himoyaga tayyorgarlik',
+      'Guidance on structure and sources, editing notes, defence preparation',
+      'Рекомендации по структуре и источникам, правки, подготовка к защите',
+    ],
+    dirs: ['consult', 'edit', 'format', 'check', 'explain', 'guide'],
   },
   {
     id: 'referat',
@@ -106,6 +146,12 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Тема, предмет, объём (страниц), срок сдачи и какая помощь нужна',
     ],
     help: true,
+    result: [
+      'Reja, adabiyotlar ro‘yxati, izohlar va to‘g‘ri rasmiylashtirilgan matningiz',
+      'An outline, a reading list, comments and your text formatted correctly',
+      'План, список литературы, комментарии и ваш текст в правильном оформлении',
+    ],
+    dirs: ['consult', 'edit', 'format', 'check', 'explain'],
   },
   {
     id: 'maqola',
@@ -125,6 +171,12 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Тема статьи, журнал или конференция, язык и что нужно сделать',
     ],
     help: true,
+    result: [
+      'Tahrir izohlari va jurnal talabiga moslangan maqolangiz',
+      'Editing notes and your article adapted to the journal’s rules',
+      'Правки и ваша статья по требованиям журнала',
+    ],
+    dirs: ['consult', 'edit', 'format', 'check', 'guide'],
   },
   {
     id: 'kitob',
@@ -142,6 +194,11 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Kitob nomi, hajmi, format (A5, A4 …), muqova g‘oyasi, nusxa soni',
       'Title, length, format (A5, A4 …), cover idea, number of copies',
       'Название, объём, формат (A5, A4 …), идея обложки, тираж',
+    ],
+    result: [
+      'Bosmaxonaga tayyor PDF va muqova fayli',
+      'A print-ready PDF and a cover file',
+      'PDF для печати и файл обложки',
     ],
   },
   {
@@ -161,6 +218,11 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Business idea, city, starting capital, who it is for (bank, grant, yourself)',
       'Бизнес-идея, город, стартовый капитал, для кого (банк, грант, для себя)',
     ],
+    result: [
+      'Hisob-kitobli biznes-reja (Word va Excel)',
+      'A business plan with numbers (Word and Excel)',
+      'Бизнес-план с расчётами (Word и Excel)',
+    ],
   },
   {
     id: 'sayt',
@@ -178,6 +240,11 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Sayt nima uchun, qaysi bo‘limlar kerak, namuna saytlar, domen bormi',
       'What the site is for, which pages, example sites, do you have a domain',
       'Для чего сайт, какие разделы, примеры, есть ли домен',
+    ],
+    result: [
+      'Ishlaydigan sayt va qisqa yo‘riqnoma',
+      'A working site and a short guide',
+      'Рабочий сайт и краткая инструкция',
     ],
   },
   {
@@ -197,12 +264,17 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'What you need, size, colours, text and an example (attach a file if you have one)',
       'Что нужно, размер, цвета, текст и пример (приложите файл, если есть)',
     ],
+    result: [
+      'Tayyor rasm fayllari (PNG, PDF)',
+      'Finished image files (PNG, PDF)',
+      'Готовые файлы (PNG, PDF)',
+    ],
   },
   {
     id: 'tarjima',
     icon: '🌍',
     art: '🌍',
-    group: 'study',
+    group: 'business',
     tone: ['#0e7490', '#22d3ee'],
     name: ['Tarjima', 'Translation', 'Перевод'],
     text: [
@@ -214,6 +286,11 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Qaysi tildan qaysi tilga, hajmi, mavzusi (faylni biriktiring)',
       'From which language into which, length, subject (attach the file)',
       'С какого языка на какой, объём, тематика (приложите файл)',
+    ],
+    result: [
+      'Tarjima qilingan matn yoki hujjat fayli',
+      'The translated text or document file',
+      'Переведённый текст или документ',
     ],
   },
   {
@@ -233,6 +310,11 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Which document, what to change, the requirements (attach the file)',
       'Какой документ, что изменить, требования (приложите файл)',
     ],
+    result: [
+      'Tartibga keltirilgan Word yoki Excel fayli',
+      'A tidy Word or Excel file',
+      'Оформленный файл Word или Excel',
+    ],
   },
   {
     id: 'video',
@@ -251,6 +333,11 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'What the video is about, length, where the footage is (link or file)',
       'О чём видео, длительность, где материалы (ссылка или файл)',
     ],
+    result: [
+      'Tayyor video fayli yoki havolasi (MP4)',
+      'The finished video file or link (MP4)',
+      'Готовый видеофайл или ссылка (MP4)',
+    ],
   },
   {
     id: 'boshqa',
@@ -268,6 +355,11 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Nima kerakligini batafsil yozing',
       'Describe in detail what you need',
       'Подробно опишите, что нужно',
+    ],
+    result: [
+      'Kelishilgan natija — qabul qilishda yozib beriladi',
+      'The agreed result — confirmed when we accept the order',
+      'Согласованный результат — фиксируется при приёме заказа',
     ],
   },
 ];
@@ -350,35 +442,182 @@ export function termText(days: number, lang: string) {
   return days + ' ' + t('kun', 'days', 'дн.');
 }
 
-/** Administrator yo'nalish uchun yozadigan narx («50 000 so'mdan») va muddat («3–5 kun»), yoki yo'nalishni yopadi. */
-export type ServiceSetting = { price?: string; days?: string; off?: boolean };
+/** Administrator sozlamasi (serviceCatalog/<xizmat>). state yo'q — ishlayapti; paused — vaqtincha to'xtatilgan (kartada
+    ko'rinadi, buyurtma olinmaydi); archived — katalogdan olingan (eski buyurtmalar o'z shartlari bilan qoladi). */
+export type ServiceState = 'paused' | 'archived';
+export type ServiceSetting = {
+  name?: string;
+  text?: string;
+  result?: string;
+  price?: ServicePrice;
+  days?: string;
+  state?: ServiceState;
+  /** odatdagi ijrochi: yangi buyurtma unga biriktiriladi */
+  exec?: { id: string; name: string };
+  dirs?: ServiceDir[];
+  /** administrator qo'shgan xizmat (own) */
+  own?: true;
+  group?: ServiceGroup;
+  art?: string;
+  /** eski yozuv: yopiq yo'nalish (= archived) */
+  off?: boolean;
+  at?: number;
+  by?: string;
+  v?: number;
+};
+/** Xizmat rasmi uchun tanlov (chizilgan rasmlar — lib/emoji-art.ts). */
+export const SERVICE_ARTS = [
+  '🚀',
+  '📊',
+  '📘',
+  '📝',
+  '🔬',
+  '🎓',
+  '📚',
+  '🎨',
+  '🌐',
+  '🎬',
+  '💼',
+  '🌍',
+  '🗂️',
+] as const;
+const OWN_TONE: Record<ServiceGroup, [string, string]> = {
+  study: ['#1d4ed8', '#60a5fa'],
+  create: ['#a21caf', '#e879f9'],
+  tech: ['#4338ca', '#818cf8'],
+  business: ['#15803d', '#4ade80'],
+};
 /** Katalogdagi yo'nalish: asosiy ma'lumot + administrator sozlamasi + nechta odam foydalangani / kutayotgani. */
-export type ServiceCard = ServiceKind &
-  ServiceSetting & {
-    /** shu xizmatga buyurtma bergan foydalanuvchilar soni */
-    used: number;
-    /** «tez orada» paytida shu xizmatni kutayotganini bildirganlar soni */
-    wants: number;
+export type ServiceCard = ServiceKind & {
+  price: ServicePrice;
+  days?: string;
+  state?: ServiceState;
+  own?: true;
+  /** faqat administratorga: odatdagi ijrochi va versiya */
+  exec?: { id: string; name: string };
+  v?: number;
+  /** shu xizmatga buyurtma bergan foydalanuvchilar soni */
+  used: number;
+  /** «tez orada» paytida shu xizmatni kutayotganini bildirganlar soni */
+  wants: number;
+};
+const same = (v: string): Tri => [v, v, v];
+/** Asosiy yo'nalish (yoki administrator qo'shgan xizmat) + sozlama → karta. */
+export function cardOf(
+  id: string,
+  base: ServiceKind | undefined,
+  s: ServiceSetting,
+  used = 0,
+  wants = 0,
+): ServiceCard | null {
+  if (!base && !(s.own && s.name)) return null;
+  const group = base?.group || s.group || 'business';
+  const kind: ServiceKind = base || {
+    id,
+    icon: '✨',
+    art: s.art || '🚀',
+    group,
+    tone: OWN_TONE[group],
+    name: same(s.name!),
+    text: same(s.text || ''),
+    hint: [
+      'Nima kerakligini batafsil yozing',
+      'Describe in detail what you need',
+      'Подробно опишите, что нужно',
+    ],
+    ...(group === 'study' ? { help: true } : {}),
   };
+  const state = s.state || (s.off ? 'archived' : undefined);
+  const dirs = kind.help ? (s.dirs?.length ? s.dirs : kind.dirs || ['consult']) : undefined;
+  return {
+    ...kind,
+    ...(s.name ? { name: same(s.name) } : {}),
+    ...(s.text ? { text: same(s.text) } : {}),
+    ...(s.result ? { result: same(s.result) } : {}),
+    ...(dirs ? { dirs } : {}),
+    price: s.price || DEFAULT_PRICE,
+    ...(s.days ? { days: String(s.days) } : {}),
+    ...(state ? { state } : {}),
+    ...(s.own ? { own: true as const } : {}),
+    ...(s.exec ? { exec: s.exec } : {}),
+    v: s.v || 0,
+    used,
+    wants,
+  };
+}
 
-/** Buyurtma holati. */
+/** Buyurtma berilgan paytdagi shartlar nusxasi. Katalog keyin o'zgarsa ham buyurtmada shu qoladi. */
+export type ServiceTerms = {
+  name: Tri;
+  price: ServicePrice;
+  days?: string;
+  result?: Tri;
+  dir?: ServiceDir;
+  at: number;
+};
+
+/** Buyurtmaning umumiy holati (to'lov, fayl va hisob qoidalari shunga bog'langan). */
 export const SERVICE_STATUSES = ['work', 'review', 'done', 'cancel'] as const;
 export type ServiceStatus = (typeof SERVICE_STATUSES)[number];
-/** Buyurtma yo'li: work (tayyorlanmoqda — buyurtma administratorga keldi) → review (natija yuborildi, buyurtmachi
-    tekshiradi; tuzatish so'rasa yana work) → done (qabul qilindi, baho); istalgan paytda cancel. */
-export const STATUS_LABEL: Record<ServiceStatus, [string, Tri]> = {
-  work: [
-    '🤖',
-    [
-      'Sun’iy intellekt yordamida tayyorlanmoqda',
-      'Being prepared with AI',
-      'Готовится с помощью ИИ',
-    ],
-  ],
-  review: ['📥', ['Tayyor — tekshiring', 'Ready — check it', 'Готово — проверьте']],
-  done: ['✅', ['Yakunlandi', 'Completed', 'Завершён']],
-  cancel: ['✖', ['Bekor qilingan', 'Cancelled', 'Отменён']],
+/** Bosqich — buyurtmachi va xodimga ko'rinadigan aniq holat. new…check bosqichlari umumiy holatda «work». */
+export const ORDER_STAGES = [
+  'new',
+  'seen',
+  'accepted',
+  'work',
+  'check',
+  'review',
+  'done',
+  'cancel',
+] as const;
+export type OrderStage = (typeof ORDER_STAGES)[number];
+export const STAGE_LABEL: Record<OrderStage, Tri> = {
+  new: ['Yangi', 'New', 'Новый'],
+  seen: ['Ko‘rib chiqilmoqda', 'Under review', 'Рассматривается'],
+  accepted: ['Qabul qilindi', 'Accepted', 'Принят'],
+  work: ['Bajarilmoqda', 'In progress', 'Выполняется'],
+  check: ['Tekshirishga yuborildi', 'Being checked', 'На проверке'],
+  review: ['Tayyor', 'Ready', 'Готово'],
+  done: ['Yakunlandi', 'Completed', 'Завершён'],
+  cancel: ['Bekor qilindi', 'Cancelled', 'Отменён'],
 };
+/** Buyurtmachiga: hozir nima bo'lyapti va keyin nima bo'ladi. */
+export const STAGE_TEXT: Record<OrderStage, Tri> = {
+  new: [
+    'Buyurtma yuborildi. Ko‘rib chiqib, javob yozamiz.',
+    'Your order has been sent. We will review it and reply.',
+    'Заказ отправлен. Мы рассмотрим его и ответим.',
+  ],
+  seen: [
+    'Talablaringizni ko‘rib chiqyapmiz. Savol bo‘lsa, yozishmada so‘raymiz.',
+    'We are going through your requirements. We will ask questions in the chat.',
+    'Изучаем ваши требования. Вопросы зададим в переписке.',
+  ],
+  accepted: [
+    'Buyurtma qabul qilindi, ish navbatda.',
+    'The order is accepted and queued.',
+    'Заказ принят и стоит в очереди.',
+  ],
+  work: [
+    'Ish bajarilmoqda. Tayyor bo‘lgach bildirishnoma keladi.',
+    'Work is in progress. You will be notified when it is ready.',
+    'Идёт работа. Когда будет готово, придёт уведомление.',
+  ],
+  check: [
+    'Ish tugadi, sifatini tekshiryapmiz. Keyin sizga yuboramiz.',
+    'The work is finished and we are checking it. Then we send it to you.',
+    'Работа закончена, проверяем качество. Затем отправим вам.',
+  ],
+  review: [
+    'Natija yuborildi. Ko‘rib chiqing: qabul qiling yoki tuzatish so‘rang.',
+    'The result is here. Accept it or ask for changes.',
+    'Результат отправлен. Примите его или попросите правки.',
+  ],
+  done: ['Buyurtma yakunlandi.', 'The order is completed.', 'Заказ завершён.'],
+  cancel: ['Buyurtma bekor qilindi.', 'The order was cancelled.', 'Заказ отменён.'],
+};
+/** Kuzatuv chizig'i: bekor qilinganidan tashqari hamma bosqich. */
+export const TRACK = ORDER_STAGES.filter((s) => s !== 'cancel');
 /** Vazifa hali tugamagan (buyurtmachi bir vaqtda ko'pi bilan ACTIVE_MAX tasini ochiq tutadi). */
 export const isActive = (s: ServiceStatus) => s !== 'done' && s !== 'cancel';
 export const ACTIVE_MAX = 5;
@@ -393,6 +632,18 @@ export const formatSum = (n: number) =>
   Math.round(n)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
+
+/** Narx matni: «150 000 so'm», «50 000 so'mdan», «sahifasi 5 000 so'm», «Narxi kelishiladi». */
+export function priceText(p: ServicePrice | undefined, lang = 'uz') {
+  const t = (uz: string, en: string, ru: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
+  const sum = p?.amount ? formatSum(p.amount) : '';
+  if (!p || p.mode === 'agree' || !sum)
+    return t('Narxi kelishiladi', 'Price by agreement', 'Цена по договорённости');
+  if (p.mode === 'from') return t(sum + 'dan', 'from ' + sum, 'от ' + sum);
+  if (p.mode === 'page') return t('sahifasi ' + sum, sum + ' per page', sum + ' за страницу');
+  if (p.mode === 'hour') return t('soati ' + sum, sum + ' per hour', sum + ' в час');
+  return sum;
+}
 
 /** Narx matni aniq so‘m summasi bo‘lsa, saralash uchun songa aylantiradi. */
 export function priceAmount(price?: string): number | undefined {
@@ -489,6 +740,14 @@ export type ServiceOrder = {
   /** telefon yoki Telegram (faqat buyurtmachi va administratorga) */
   contact?: string;
   status: ServiceStatus;
+  stage: OrderStage;
+  /** buyurtma paytidagi shartlar (10-bosqichdan oldingi buyurtmalarda yo'q) */
+  terms?: ServiceTerms;
+  /** kelishilgan umumiy narx (so'm) va buyurtmachi rozi bo'lgan vaqt */
+  total?: number;
+  agreedAt?: number;
+  /** ijrochi biriktirilgan (buyurtmachiga ismi ko'rinmaydi) */
+  hasExec?: true;
   at: number;
   upd: number;
   /** buyurtmachi «To'lov qildim» degan vaqt va izohi (chek raqami) */
@@ -523,7 +782,27 @@ export type AdminOrder = ServiceOrder & {
   group?: string;
   email?: string;
   role?: string;
+  exec?: { id: string; name: string };
+  /** 🔒 ichki izohlar: faqat administrator va biriktirilgan ijrochi ko'radi */
+  notes: { id: string; by: string; text: string; at: number }[];
 };
+/** Ijrochi ko'radigan buyurtma: to'lov, chek, aloqa va e-pochta yo'q. */
+export type WorkOrder = Omit<
+  AdminOrder,
+  | 'email'
+  | 'contact'
+  | 'budget'
+  | 'paidAt'
+  | 'paidNote'
+  | 'payOk'
+  | 'trial'
+  | 'trialChargedAt'
+  | 'total'
+  | 'agreedAt'
+  | 'rating'
+  | 'review'
+>;
+export type WorkView = { orders: WorkOrder[] };
 /** ⛔ Pullik xizmatlardan blok: «To'lov qildim» dedi, lekin to'lov topilmadi. account — saytga kirish ham yopilgan. */
 export type ServiceBan = {
   uk: string;
@@ -567,6 +846,8 @@ export type ServicesAdminView = {
   fans: number;
   how: string;
   orders: AdminOrder[];
+  /** buyurtma biriktirsa bo'ladigan xodimlar */
+  execs: { id: string; name: string }[];
   /** ⛔ to'lovi topilmagani uchun bloklanganlar */
   bans: ServiceBan[];
   /** saqlangan fayllarning umumiy hajmi */

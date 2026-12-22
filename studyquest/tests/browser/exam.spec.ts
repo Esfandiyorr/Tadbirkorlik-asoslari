@@ -478,7 +478,7 @@ test('a fake receipt: the administrator rejects and blocks — paid services are
   const chat = page.locator('.svc-chat');
   page.once('dialog', (d) => void d.accept());
   await chat.getByRole('button', { name: /Soxta chek — bloklash/ }).click();
-  await expect(chat.locator('.svc-status')).toContainText('Bekor');
+  await expect(chat.locator('.os-badge')).toContainText('Bekor');
   // talabada: pullik xizmatlar yopiq
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(student.locator('.svc-banned')).toBeVisible();

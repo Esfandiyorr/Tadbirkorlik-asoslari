@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /* 💼 Buyurtma faylining bitta bo'lagi (≤ 2,5 MB): ?o=<foydalanuvchi>/<buyurtma>&f=<fayl>&n=<tartib>.
-   Faqat buyurtma egasi va administratorga. Brauzer bo'laklarni ketma-ket olib, bitta faylga yig'adi. */
+   Faqat buyurtma egasi, administrator va biriktirilgan ijrochiga (chek — ijrochiga emas). Brauzer bo'laklarni ketma-ket olib, bitta faylga yig'adi. */
 export async function GET(req: NextRequest) {
   try {
     const q = req.nextUrl.searchParams;

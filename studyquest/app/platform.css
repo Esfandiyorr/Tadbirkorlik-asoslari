@@ -10666,85 +10666,6 @@ button.danger,
   font-size: 17px;
   overflow-wrap: anywhere;
 }
-.svc-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-}
-.svc-status.is-new {
-  background: #f1f5f9;
-  color: #334155;
-}
-.svc-status.is-quoted {
-  background: #fef3c7;
-  color: #92400e;
-  border-color: #fde68a;
-}
-.svc-status.is-paid {
-  background: #e0f2fe;
-  color: #075985;
-  border-color: #bae6fd;
-}
-.svc-status.is-work {
-  background: #ede9fe;
-  color: #5b21b6;
-  border-color: #ddd6fe;
-}
-.svc-status.is-done {
-  background: #dcfce7;
-  color: #166534;
-  border-color: #bbf7d0;
-}
-.svc-status.is-cancel {
-  background: #fee2e2;
-  color: #991b1b;
-  border-color: #fecaca;
-}
-.dark .svc-status {
-  filter: saturate(0.9) brightness(0.92);
-}
-.svc-track {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.svc-track li {
-  position: relative;
-  padding-top: 12px;
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 650;
-  text-align: center;
-}
-.svc-track li::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 6px;
-  border-radius: 99px;
-  background: var(--border);
-}
-.svc-track li.done::before {
-  background: #8b5cf6;
-}
-.svc-track li.now::before {
-  background: linear-gradient(90deg, #8b5cf6, #c4b5fd);
-}
-.svc-track li.now {
-  color: var(--text);
-}
 .svc-order-meta {
   display: flex;
   flex-wrap: wrap;
@@ -10903,86 +10824,6 @@ button.danger,
 .svc-msg-form .input {
   flex: 1;
   min-width: 0;
-}
-/* 🤖 Buyurtma sun'iy intellekt yordamida tayyorlanmoqda */
-.svc-ai {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid #ddd6fe;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #f5f3ff, #eef2ff);
-}
-.dark .svc-ai {
-  border-color: #4c1d95;
-  background: linear-gradient(135deg, #1e1638, #161b33);
-}
-.svc-ai-icon {
-  font-size: 30px;
-  line-height: 1;
-  animation: svc-ai-bob 1.8s ease-in-out infinite;
-}
-.svc-ai b {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 15px;
-}
-.svc-ai small {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-.svc-ai-dots {
-  display: inline-flex;
-  gap: 3px;
-}
-.svc-ai-dots i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #7c3aed;
-  animation: svc-ai-dot 1.2s ease-in-out infinite;
-}
-.dark .svc-ai-dots i {
-  background: #c4b5fd;
-}
-.svc-ai-dots i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.svc-ai-dots i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-@keyframes svc-ai-dot {
-  0%,
-  80%,
-  100% {
-    opacity: 0.25;
-    transform: translateY(0);
-  }
-  40% {
-    opacity: 1;
-    transform: translateY(-3px);
-  }
-}
-@keyframes svc-ai-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .svc-ai-icon,
-  .svc-ai-dots i {
-    animation: none;
-  }
 }
 .svc-pay.is-ok {
   border-color: #bbf7d0;
@@ -11364,26 +11205,6 @@ button.danger,
 .svc-sub {
   font-size: 14px;
 }
-.svc-cat-admin {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.svc-cat-admin li {
-  display: grid;
-  grid-template-columns: minmax(150px, 1.2fr) minmax(120px, 1fr) minmax(100px, 0.8fr) auto auto;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-}
-.svc-cat-admin li.is-off {
-  opacity: 0.6;
-}
 .svc-off {
   display: inline-flex;
   align-items: center;
@@ -11400,21 +11221,6 @@ button.danger,
   font-size: 13px;
 }
 /* 💼 Talabalar ish bozori: bo'limlar, vazifalar e'loni, ijrochi kabineti, admin nazorati */
-.svc-status.is-open {
-  background: #e0f2fe;
-  color: #075985;
-  border-color: #bae6fd;
-}
-.svc-status.is-assigned {
-  background: #fef3c7;
-  color: #92400e;
-  border-color: #fde68a;
-}
-.svc-status.is-review {
-  background: #ffedd5;
-  color: #9a3412;
-  border-color: #fed7aa;
-}
 .svc-order[style] {
   box-shadow: inset 4px 0 0 var(--c1, transparent);
 }
@@ -11638,15 +11444,6 @@ q.mk-review {
   }
   .svc-search {
     flex: 1 1 100%;
-  }
-  .svc-cat-admin li {
-    grid-template-columns: 1fr 1fr;
-  }
-  .svc-cat-admin li > .svc-cat-identity {
-    grid-column: 1 / -1;
-  }
-  .svc-track li {
-    font-size: 11.5px;
   }
   .svc-dl {
     grid-template-columns: 1fr;
@@ -14198,8 +13995,7 @@ html {
   font-size: 40px;
 }
 .bo-visual-picker,
-.bo-visual-links,
-.svc-cat-identity {
+.bo-visual-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -14227,9 +14023,6 @@ html {
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-.svc-cat-identity b {
-  display: block;
 }
 .topic-art-icon .se-visual-image {
   width: 38px;

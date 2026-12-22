@@ -2,11 +2,13 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import {
   ArrowLeft,
-  Bot,
   CircleCheck,
   CircleX,
   ClipboardList,
   ExternalLink,
+  FileSearch,
+  Hammer,
+  Inbox as Inbox_,
   MessageCircle,
   Receipt,
   RefreshCw,
@@ -18,17 +20,19 @@ import {
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { useL } from './common';
-import { openSiteImageEditor, SiteVisual } from '../site-content';
-import { visualPath } from '@/lib/site-visuals';
 import { Chat, FileList } from '../services';
 import { Receipts } from '../receipt';
+import { StageBadge, orderKind } from '../order-stage';
+import { isStale } from '../admin/kit';
+import { OrderDesk } from './order-desk';
+import { ServicesCatalog } from './services-catalog';
 import { sendOrderFile, servicesAct } from '../service-files';
 import { dueText, tr } from '@/lib/points';
 import {
   FILE_ACCEPT,
   FILE_MAX,
   FILES_PER_ORDER,
-  STATUS_LABEL,
+  STAGE_LABEL,
   PRODUCTS,
   fileSize,
   formatSum,
@@ -48,24 +52,29 @@ import {
    • 💬 Buyurtmalar — Telegram'dagi kabi: chapda buyurtmalar (kim, qaysi xizmat, oxirgi xabar), o'ngda tanlangan
      buyurtma: buyurtmachi nima yozgani (birinchi xabar), yozishma, to'lovni tasdiqlash, tayyor ishni yuklash va
      «📤 Mijozga yuborish»;
-   • 🗂 Yo'nalishlar — katalog (odatdagi narx, muddat, yopish);
+   • 🗂 Katalog — services-catalog.tsx (nom, narx, muddat, natija, ijrochi, to'xtatish, arxiv);
+   • 🧭 bosqich, narx, ijrochi va ichki izohlar — order-desk.tsx;
    • ⚙️ To'lov yo'riqnomasi — buyurtmachiga ko'rinadigan matn. */
 type Tab = 'chats' | 'catalog' | 'settings';
-type Filter = 'todo' | 'work' | 'review' | 'pay' | 'done' | 'cancel' | 'all';
+type Filter = 'todo' | 'new' | 'check' | 'work' | 'review' | 'pay' | 'done' | 'cancel' | 'all';
 
 const lastFrom = (o: AdminOrder) => o.msgs[o.msgs.length - 1]?.from;
 /** Javob kutayotgan buyurtma: yangi (hali yozilmagan) yoki oxirgi xabar buyurtmachidan. */
 const unread = (o: AdminOrder) =>
   o.status !== 'cancel' &&
   o.status !== 'done' &&
-  (lastFrom(o) === 'user' || (!o.msgs.length && o.status === 'work'));
+  (lastFrom(o) === 'user' ||
+    o.stage === 'new' ||
+    (!o.terms && !o.msgs.length && o.status === 'work'));
 /** Buyurtmachi «To'lov qildim» degan, lekin hali tasdiqlanmagan. */
 const payCheck = (o: AdminOrder) => o.status !== 'cancel' && !!o.paidAt && !o.payOk;
 const needsMe = (o: AdminOrder) => unread(o) || payCheck(o);
 const FILTERS: [Filter, Tri, (o: AdminOrder) => boolean, LucideIcon][] = [
   ['all', ['Hammasi', 'All', 'Все'], () => true, ClipboardList],
   ['todo', ['Javob kutmoqda', 'Needs reply', 'Ждут ответа'], needsMe, MessageCircle],
-  ['work', ['Tayyorlanmoqda', 'In progress', 'Готовятся'], (o) => o.status === 'work', Bot],
+  ['new', ['Yangi', 'New', 'Новые'], (o) => o.stage === 'new', Inbox_],
+  ['work', ['Jarayonda', 'In progress', 'В работе'], (o) => o.status === 'work', Hammer],
+  ['check', ['Tekshirishda', 'To check', 'На проверке'], (o) => o.stage === 'check', FileSearch],
   ['review', ['Yuborilgan', 'Delivered', 'Отправлены'], (o) => o.status === 'review', Send],
   ['pay', ['Chek keldi', 'Receipts', 'Чеки'], payCheck, Receipt],
   ['done', ['Yakunlangan', 'Completed', 'Завершённые'], (o) => o.status === 'done', CircleCheck],
@@ -78,20 +87,16 @@ const TILES: [Filter, string][] = [
   ['pay', 'pink'],
   ['done', 'teal'],
 ];
-/** Jadvaldagi qisqa holat nomi. */
-const SHORT_STATUS: Record<AdminOrder['status'], Tri> = {
-  work: ['Tayyorlanmoqda', 'In progress', 'Готовится'],
-  review: ['Yuborilgan', 'Delivered', 'Отправлен'],
-  done: ['Yakunlangan', 'Completed', 'Завершён'],
-  cancel: ['Bekor', 'Cancelled', 'Отменён'],
-};
-const kindTitle = (lang: Parameters<typeof tr>[0], id: string) => {
-  const k = serviceKind(id);
-  return k ? k.icon + ' ' + tr(lang, ...k.name) : id;
-};
+/** Mahsulot (Premium, eski yakuniy test) bosqichlardan o'tmaydi — to'lov holati yoziladi. */
+const productState = (o: AdminOrder): Tri | undefined =>
+  !isProduct(o.kind) || o.status !== 'work'
+    ? undefined
+    : o.paidAt
+      ? ['Chek keldi', 'Receipt sent', 'Чек пришёл']
+      : ['To‘lov kutilmoqda', 'Awaiting payment', 'Ожидает оплаты'];
 const keyOf = (o: AdminOrder) => o.uk + '/' + o.id;
 
-export function ServicesAdmin() {
+export function ServicesAdmin({ initial = '' }: { initial?: string }) {
   const L = useL();
   const { request, toast, refresh } = useApp();
   const [view, setView] = useState<ServicesAdminView | null>(null);
@@ -250,9 +255,9 @@ export function ServicesAdmin() {
               )
             : view.open
               ? L(
-                  'Foydalanuvchilar buyurtma beryapti: har bir buyurtma shu yerga yozishma bo‘lib keladi, ularda «🤖 Sun’iy intellekt yordamida tayyorlanmoqda» yozuvi turadi.',
-                  'Users are ordering: each order arrives here as a chat; they see “🤖 Being prepared with AI”.',
-                  'Пользователи делают заказы: каждый приходит сюда как переписка; у них отображается «🤖 Готовится с помощью ИИ».',
+                  'Foydalanuvchilar buyurtma beryapti: har bir buyurtma shu yerga yozishma bo‘lib keladi, ular bosqichni kuzatib turadi.',
+                  'Users are ordering: each order arrives here as a chat; they follow its stage.',
+                  'Пользователи делают заказы: каждый приходит сюда как переписка; они видят этап заказа.',
                 )
               : L(
                   'Bo‘lim hali ishga tushmagan: foydalanuvchi kirganda «🚀 Tez orada» oynasi chiqadi va u taklif yuboradi. Takliflar «Kelgan xabarlar»ga 💡 belgisi bilan tushadi.',
@@ -287,7 +292,7 @@ export function ServicesAdmin() {
         {(
           [
             ['chats', '💬 ' + L('Buyurtmalar', 'Orders', 'Заказы') + (todo ? ` (${todo})` : '')],
-            ['catalog', '🗂 ' + L('Yo‘nalishlar', 'Directions', 'Направления')],
+            ['catalog', '🗂 ' + L('Katalog', 'Catalog', 'Каталог')],
             [
               'settings',
               '⚙️ ' + L('To‘lov yo‘riqnomasi', 'Payment instructions', 'Инструкция по оплате'),
@@ -305,8 +310,8 @@ export function ServicesAdmin() {
           </button>
         ))}
       </div>
-      {tab === 'chats' && <Inbox view={view} reload={load} onView={setView} />}
-      {tab === 'catalog' && <Catalog view={view} onView={setView} />}
+      {tab === 'chats' && <Inbox view={view} reload={load} onView={setView} initial={initial} />}
+      {tab === 'catalog' && <ServicesCatalog view={view} onView={setView} reload={load} />}
       {tab === 'settings' && <Settings view={view} onView={setView} />}
       <p className="muted svc-used">
         {L('Saqlangan fayllar hajmi', 'Stored files', 'Объём файлов')}: {fileSize(view.used || 1)}
@@ -321,16 +326,18 @@ function Inbox({
   view,
   reload,
   onView,
+  initial,
 }: {
   view: ServicesAdminView;
   reload: () => Promise<void>;
   onView: (v: ServicesAdminView) => void;
+  initial: string;
 }) {
   const L = useL();
   const { lang } = useApp();
   const [filter, setFilter] = useState<Filter>(() => (view.orders.some(needsMe) ? 'todo' : 'all'));
   const [q, setQ] = useState('');
-  const [openKey, setOpenKey] = useState('');
+  const [openKey, setOpenKey] = useState(initial);
   const test = FILTERS.find(([f]) => f === filter)![2];
   const needle = q.trim().toLowerCase();
   // ochiq turgan buyurtma amal bajarilgach boshqa filtrga o'tsa ham, yopilguncha ro'yxatda qoladi
@@ -465,7 +472,7 @@ function Inbox({
                       </b>
                       <small>{o.group || o.email || ''}</small>
                     </td>
-                    <td className="svc-td-kind">{kindTitle(lang, o.kind)}</td>
+                    <td className="svc-td-kind">{orderKind(lang, o)}</td>
                     <td className="svc-td-title">
                       {o.title}
                       {!!o.msgs.length && (
@@ -478,9 +485,7 @@ function Inbox({
                     </td>
                     <td className="svc-td-date">{dueText(o.at, lang).date}</td>
                     <td className="svc-td-status">
-                      <span className={'svc-chip is-' + o.status}>
-                        {tr(lang, ...SHORT_STATUS[o.status])}
-                      </span>
+                      <StageBadge stage={o.stage} name={productState(o)} />
                     </td>
                     <td
                       className={
@@ -522,6 +527,7 @@ function Inbox({
             <AdminChat
               key={keyOf(current)}
               order={current}
+              execs={view.execs}
               reload={reload}
               onView={onView}
               onBack={() => setOpenKey('')}
@@ -535,11 +541,13 @@ function Inbox({
 
 function AdminChat({
   order: o,
+  execs,
   reload,
   onView,
   onBack,
 }: {
   order: AdminOrder;
+  execs: ServicesAdminView['execs'];
   reload: () => Promise<void>;
   onView: (v: ServicesAdminView) => void;
   onBack: () => void;
@@ -550,7 +558,6 @@ function AdminChat({
   const [link, setLink] = useState(o.link || '');
   const [progress, setProgress] = useState('');
   const [banAccount, setBanAccount] = useState(false);
-  const [icon, name] = STATUS_LABEL[o.status];
   const k = serviceKind(o.kind);
   async function act(input: Record<string, unknown>, key: string, done?: string) {
     setBusy(key);
@@ -568,6 +575,7 @@ function AdminChat({
       return true;
     } catch (e) {
       toast((e as Error).message);
+      if (isStale(e)) await reload();
       return false;
     } finally {
       setBusy('');
@@ -630,12 +638,10 @@ function AdminChat({
             {[o.group, o.email, o.contact && '📞 ' + o.contact].filter(Boolean).join(' · ')}
           </small>
         </span>
-        <span className={'svc-status is-' + o.status}>
-          {icon} {tr(lang, ...name)}
-        </span>
+        <StageBadge stage={o.stage} name={productState(o)} />
       </header>
       <p className="svc-order-meta">
-        <span>{kindTitle(lang, o.kind)}</span>
+        <span>{orderKind(lang, o)}</span>
         {o.budget > 0 && (
           <span>
             💰 {L('To‘lagan', 'Paid', 'Оплатил')}: <b>{formatSum(o.budget)}</b>
@@ -644,6 +650,9 @@ function AdminChat({
         {o.due && <span>📅 {o.due}</span>}
         <span>🕐 {dueText(o.at, lang).date}</span>
       </p>
+      {!product && o.status !== 'cancel' && (
+        <OrderDesk key={o.total || 0} order={o} execs={execs} act={act} busy={busyNow} />
+      )}
 
       {o.status !== 'cancel' && (!o.trial || o.trialChargedAt) && (
         <div className={'svc-pay is-admin' + (o.payOk ? ' is-ok' : '')}>
@@ -801,9 +810,9 @@ function AdminChat({
                       'Результат отправлен — заказчик оплатит и загрузит чек.',
                     )
                   : L(
-                      'To‘lov natija yuborilgach ochiladi (narx so‘ralmaydi).',
-                      'Payment opens after you send the result (no price asked).',
-                      'Оплата откроется после отправки результата (цена не запрашивается).',
+                      'To‘lov natija yuborilgach ochiladi.',
+                      'Payment opens after you send the result.',
+                      'Оплата откроется после отправки результата.',
                     )}
             </p>
           )}
@@ -815,7 +824,7 @@ function AdminChat({
         me="team"
         open
         lead={{
-          head: kindTitle(lang, o.kind) + ' · ' + o.title,
+          head: orderKind(lang, o) + ' · ' + o.title,
           text: o.text,
           at: o.at,
           extra: ins.length ? (
@@ -969,7 +978,7 @@ function AdminChat({
               {o.status === 'work' && (
                 <Button
                   size="sm"
-                  disabled={busyNow || !ready}
+                  disabled={busyNow || !ready || (!!o.total && !o.agreedAt)}
                   title={
                     ready
                       ? undefined
@@ -981,7 +990,7 @@ function AdminChat({
                   }
                   onClick={() =>
                     void act(
-                      { op: 'status', status: 'review' },
+                      { op: 'status', status: 'review', was: o.stage },
                       'status',
                       L(
                         '📤 Mijozga yuborildi — unga bildirishnoma ketdi.',
@@ -999,7 +1008,7 @@ function AdminChat({
                   size="sm"
                   variant="outline"
                   disabled={busyNow}
-                  onClick={() => void act({ op: 'status', status: 'work' }, 'status')}
+                  onClick={() => void act({ op: 'status', status: 'work', was: o.stage }, 'status')}
                 >
                   🔁 {L('Ishga qaytarish', 'Back to work', 'Вернуть в работу')}
                 </Button>
@@ -1083,98 +1092,6 @@ function AdminChat({
         )}
       </footer>
     </article>
-  );
-}
-
-function Catalog({
-  view,
-  onView,
-}: {
-  view: ServicesAdminView;
-  onView: (v: ServicesAdminView) => void;
-}) {
-  const L = useL();
-  const { lang, request, toast } = useApp();
-  const [rows, setRows] = useState(() =>
-    Object.fromEntries(view.catalog.map((k) => [k.id, { days: k.days || '', off: !!k.off }])),
-  );
-  const [busy, setBusy] = useState('');
-  async function save(kind: string) {
-    setBusy(kind);
-    try {
-      const r = await servicesAct<{ admin: ServicesAdminView }>(request, 'admin', {
-        op: 'catalog',
-        kind,
-        ...rows[kind],
-      });
-      onView(r.admin);
-      toast(L('Saqlandi.', 'Saved.', 'Сохранено.'));
-    } catch (e) {
-      toast((e as Error).message);
-    } finally {
-      setBusy('');
-    }
-  }
-  return (
-    <>
-      <p className="muted">
-        {L(
-          'Narx belgilanmaydi: ish bajarilgach mijoz istalgan summani to‘laydi. Odatdagi muddat katalog kartasida ko‘rinadi («2–3 kun»). «Yopiq» yo‘nalish talabalarga ko‘rinmaydi.',
-          'No prices: after the work is done the client pays any amount. The usual timing shows on the card (“2–3 days”). “Closed” directions are hidden.',
-          'Цены не задаются: после выполнения клиент платит любую сумму. Обычный срок виден на карточке («2–3 дня»). «Закрыто» — направление скрыто.',
-        )}
-      </p>
-      <ul className="svc-cat-admin">
-        {view.catalog.map((k) => {
-          const r = rows[k.id];
-          return (
-            <li key={k.id} className={r.off ? 'is-off' : ''}>
-              <span className="svc-cat-identity">
-                <SiteVisual
-                  className="svc-card-art"
-                  imageKey={visualPath('services', k.id)}
-                  icon={k.art}
-                />
-                <span>
-                  <b>{tr(lang, ...k.name)}</b>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() =>
-                      openSiteImageEditor(visualPath('services', k.id), {
-                        icon: k.art,
-                        label: tr(lang, ...k.name),
-                      })
-                    }
-                  >
-                    {L('Rasmni almashtirish', 'Change picture', 'Заменить картинку')}
-                  </Button>
-                </span>
-              </span>
-              <input
-                className="input"
-                maxLength={40}
-                value={r.days}
-                onChange={(e) => setRows({ ...rows, [k.id]: { ...r, days: e.target.value } })}
-                placeholder={L('Muddat (2–3 kun)', 'Timing', 'Срок')}
-                aria-label={L('Muddat', 'Timing', 'Срок') + ': ' + tr(lang, ...k.name)}
-              />
-              <label className="svc-off">
-                <input
-                  type="checkbox"
-                  checked={r.off}
-                  onChange={(e) => setRows({ ...rows, [k.id]: { ...r, off: e.target.checked } })}
-                />
-                {L('Yopiq', 'Closed', 'Закрыто')}
-              </label>
-              <Button size="sm" disabled={!!busy} onClick={() => void save(k.id)}>
-                {L('Saqlash', 'Save', 'Сохранить')}
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
-    </>
   );
 }
 
@@ -1286,7 +1203,7 @@ function Settings({
       </form>
       <small className="muted">
         {L(
-          'Narx belgilanmaydi: foydalanuvchi istalgan summani kartaga to‘lab, chek skrinshotini yuklaydi. Siz yozishmada chekni ko‘rib «Qabul qilish»ni bosasiz — Premium (1 oy yoki 1 yil) va yakuniy test o‘zi ochiladi. Oddiy xizmatda to‘lov natija yuborilgach so‘raladi. Play Market ilovasida bu bo‘lim ko‘rinmaydi (Google qoidasi).',
+          'Premiumda foydalanuvchi istalgan summani kartaga to‘lab, chek skrinshotini yuklaydi. Siz yozishmada chekni ko‘rib «Qabul qilish»ni bosasiz — Premium (1 oy yoki 1 yil) va yakuniy test o‘zi ochiladi. Oddiy xizmatda to‘lov natija yuborilgach so‘raladi. Play Market ilovasida bu bo‘lim ko‘rinmaydi (Google qoidasi).',
           'No fixed prices: users pay any amount to the card and upload a screenshot of the receipt. You check it in the chat and press “Accept” — Premium (1 month or 1 year) and the final exam open by themselves. For services, payment is requested after you send the result. Hidden in the Play Market app (Google rules).',
           'Цены не фиксированы: пользователь платит любую сумму на карту и загружает скриншот чека. Вы проверяете его в переписке и нажимаете «Принять» — подписка (1 месяц или 1 год) и итоговый тест откроются сами. За услуги оплата запрашивается после отправки результата. В приложении Play Market раздел скрыт (правила Google).',
         )}

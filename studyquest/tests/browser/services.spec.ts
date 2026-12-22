@@ -1,11 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /* 💼 Pullik xizmatlar: ishga tushguncha foydalanuvchi «🚀 Tez orada» oynasida taklif yuboradi («Adminga xabar»ga
-   tushadi); ishga tushgach buyurtma beradi → buyurtmasida «🤖 Sun'iy intellekt yordamida tayyorlanmoqda», buyurtma esa
+   tushadi); ishga tushgach buyurtma beradi → buyurtmasida bosqich («Yangi») ko'rinadi, buyurtma esa
    administratorga yozishma bo'lib keladi (Sayt boshqaruvi → Pullik xizmatlar → 💬 Buyurtmalar) → administrator savol
    beradi, natijani yuklab, ko'rish havolasini qo'yib «📤 Mijozga yuborish»ni bosadi → buyurtmachi ishni havola orqali
    ko'radi (fayl to'lovgacha qulf) → istalgan summani to'lab chek skrinshotini
-   yuklaydi (narx belgilanmaydi, to'lov ish bajarilgach) → administrator chekni qabul qiladi → buyurtmachi yuklab
+   yuklaydi (to'lov ish bajarilgach) → administrator chekni qabul qiladi → buyurtmachi yuklab
    oladi, tuzatish so'raydi yoki qabul qilib baho qo'yadi. Ijrochi talabalar bo'limi yo'q. Play Market ilovasida bo'lim yo'q.
    Administrator bo'limni vaqtincha yopishi mumkin (sozlama yo'q bo'lsa — yopiq). */
 async function as(page: Page, id: string) {
@@ -21,6 +21,23 @@ async function clearOrders(page: Page) {
 }
 /** Bo'limni ochish/yopish (administrator sessiyasi kerak). */
 const show = (page: Page, shown: boolean) => svc(page, 'admin', { op: 'show', shown });
+/** «Taqdimot» yo'nalishini odatdagi matnlari bilan saqlash (faqat muddat o'zgaradi). */
+async function slidesCard(page: Page, days: string) {
+  const board = await (await page.request.get('/api/services?admin=1')).json();
+  const k = board.catalog.find((x: { id: string }) => x.id === 'taqdimot');
+  return {
+    op: 'service',
+    id: k.id,
+    v: k.v,
+    name: k.name[0],
+    text: k.text[0],
+    result: k.result[0],
+    price: { mode: 'agree' },
+    days,
+    exec: '',
+    dirs: k.dirs,
+  };
+}
 const PDF = Buffer.from('%PDF-1.4\n% Pullik xizmatlar sinovi\n%%EOF\n');
 /** 1×1 PNG — to'lov cheki rasmi o'rnida */
 const RECEIPT = Buffer.from(
@@ -28,7 +45,7 @@ const RECEIPT = Buffer.from(
   'base64',
 );
 
-test('an order shows «prepared with AI», reaches the administrator as a chat and gets the result back', async ({
+test('an order shows its stage, reaches the administrator as a chat and gets the result back', async ({
   page,
   browser,
 }) => {
@@ -39,7 +56,7 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
     { op: 'show', shown: true },
     { op: 'launch', open: true },
     { op: 'info', how: 'Click orqali 8600 … kartaga o‘tkazing' },
-    { op: 'catalog', kind: 'taqdimot', days: '2–3 kun', off: false },
+    await slidesCard(page, '2–3 kun'),
   ])
     expect((await svc(page, 'admin', input)).ok()).toBe(true);
 
@@ -51,27 +68,30 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
   await student.locator('.sidebar nav a[href="#services"]').click();
   await expect(student.getByRole('heading', { name: /Pullik xizmatlar/, level: 1 })).toBeVisible();
-  await expect(student.locator('.svc-hero')).toContainText('SUN’IY INTELLEKT YORDAMIDA');
+  await expect(student.locator('.svc-hero')).toContainText('PROFESSIONAL YORDAM');
   // ijrochi talabalar bo'limi yo'q: faqat «Buyurtma berish» va «Buyurtmalarim»
   await expect(student.locator('.mk-tabs a')).toHaveText([/Buyurtma berish/, /Buyurtmalarim/]);
-  await expect(student.getByText(/Ishlab topish|ijrochi/i)).toHaveCount(0);
+  await expect(student.getByText(/Ishlab topish|Sun’iy intellekt/i)).toHaveCount(0);
   await expect(student.locator('.svc-steps li')).toHaveCount(5);
   await expect(student.locator('.svc-how .svc-honest')).toContainText(
-    'faqat administrator ko‘radi',
+    'Baholanadigan ishni sizning o‘rningizga bajarmaymiz',
   );
   const cards = student.locator('.svc-card');
   await expect(cards.filter({ hasText: 'Kurs ishi' })).toContainText('Yordam');
   const slides = cards.filter({ has: student.getByText('Taqdimot', { exact: true }) });
-  // narx belgilanmaydi — kartada faqat odatdagi muddat
+  // buyurtmadan oldin: muddat, narx va natija ko'rinadi
   await expect(slides).toContainText('2–3 kun');
-  await expect(slides).not.toContainText('so‘m');
+  await expect(slides).toContainText('Narxi kelishiladi');
+  await expect(slides).toContainText('Natija:');
   await slides.click();
   const form = student.getByRole('dialog', { name: /Taqdimot/ });
   const post = form.getByRole('button', { name: /Buyurtma berish/ });
   await expect(post).toBeDisabled();
   await form.getByLabel('Mavzu yoki ish nomi').fill('Kichik biznesda marketing');
   await form.getByLabel(/Nima kerak/).fill('12 slayd, o‘zbek tilida, oxirida 3 ta savol bo‘lsin');
-  await expect(form).toContainText('Narx so‘ralmaydi');
+  await expect(form.locator('.os-terms')).toContainText('Narxi kelishiladi');
+  await form.getByRole('radio', { name: 'Tekshirish' }).check();
+  await expect(form).toContainText('Shu shartlar buyurtmangizda saqlanadi');
   await expect(form.getByLabel(/Qancha to‘lay olasiz/)).toHaveCount(0);
   await form.getByLabel('Qachongacha kerak?').fill('2030-12-01');
   await form.getByLabel(/Telefon yoki Telegram/).fill('@ali_test');
@@ -80,15 +100,14 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
     .setInputFiles({ name: 'talablar.pdf', mimeType: 'application/pdf', buffer: PDF });
   await expect(form).toContainText('talablar.pdf');
   await post.click();
-  await expect(student.getByText(/Buyurtma qabul qilindi/)).toBeVisible();
+  await expect(student.getByText(/Buyurtma yuborildi\. Ko‘rib chiqib/).first()).toBeVisible();
   await expect.poll(() => new URL(student.url()).hash).toBe('#services/mine');
   const order = student.locator('.svc-order').filter({ hasText: 'Kichik biznesda marketing' });
-  await expect(order.locator('.svc-status')).toHaveText(
-    /Sun’iy intellekt yordamida tayyorlanmoqda/,
-  );
-  await expect(order.locator('.svc-ai')).toContainText('Sun’iy intellekt yordamida tayyorlanmoqda');
+  await expect(order.locator('.os-badge')).toHaveText('Yangi');
+  await expect(order.locator('.os-track li')).toHaveCount(7);
+  await expect(order.locator('.os-now')).toContainText('Ko‘rib chiqib, javob yozamiz');
   // 💳 to'lov ish bajarilgach ochiladi — hozircha faqat eslatma
-  await expect(order.locator('.svc-note')).toContainText('To‘lov ish bajarilgach ochiladi');
+  await expect(order.locator('.svc-note')).toContainText('Hozir to‘lov kerak emas');
   await expect(order.locator('.svc-pay')).toHaveCount(0);
 
   // administrator: buyurtma yozishma bo'lib kelgan — qaysi xizmat, nima yozilgan, fayl, aloqa
@@ -102,7 +121,7 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   await thread.click();
   const chat = page.locator('.svc-chat');
   const lead = chat.locator('.svc-msgs li.is-lead');
-  await expect(lead).toContainText('🎞 Taqdimot · Kichik biznesda marketing');
+  await expect(lead).toContainText('Taqdimot · Kichik biznesda marketing');
   await expect(lead).toContainText('12 slayd, o‘zbek tilida');
   await expect(lead).toContainText('talablar.pdf');
   await expect(chat.locator('.svc-chat-head')).toContainText('@ali_test');
@@ -122,7 +141,7 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   await expect(chat.locator('.svc-deliver .svc-link')).toContainText('natija-korish');
   await expect(chat.locator('.svc-dl-state')).toContainText('Yuklab olish yopiq');
   await send.click();
-  await expect(chat.locator('.svc-status')).toHaveText(/Tayyor — tekshiring/);
+  await expect(chat.locator('.os-badge')).toHaveText('Tayyor');
   await expect(chat.locator('.svc-pay')).toContainText('chek yuklaydi');
 
   // 🎉 natija yuborildi: buyurtmachi saytga har kirganda «Xizmatingiz tayyor bo'ldi» oynasi chiqadi
@@ -154,8 +173,7 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
 
   // buyurtmachi: natija keldi → istalgan summani kartaga to'lab, chek skrinshotini yuklaydi
   await student.reload({ waitUntil: 'domcontentloaded' });
-  await expect(order.locator('.svc-status')).toHaveText(/Tayyor — tekshiring/);
-  await expect(order.locator('.svc-ai')).toHaveCount(0);
+  await expect(order.locator('.os-badge')).toHaveText('Tayyor');
   // 🔒 to'lovgacha: ishni havola orqali ko'radi, fayl yuklab olinmaydi
   const result = order.locator('.svc-result');
   await expect(result.getByRole('link', { name: /Ishni ko‘rish/ })).toHaveAttribute(
@@ -209,9 +227,7 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   await order.getByRole('button', { name: /Tuzatish kerak/ }).click();
   await order.getByLabel('Nimani tuzatish kerak?').fill('3-slayddagi raqamni yangilang');
   await order.getByRole('button', { name: /Tuzatish so‘rash/ }).click();
-  await expect(order.locator('.svc-status')).toHaveText(
-    /Sun’iy intellekt yordamida tayyorlanmoqda/,
-  );
+  await expect(order.locator('.os-badge')).toHaveText('Bajarilmoqda');
 
   // administrator tuzatish so'rovini ko'radi va qayta yuboradi; buyurtmachi qabul qilib baho qo'yadi
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -219,14 +235,14 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   await expect(thread).toContainText('3-slayddagi raqamni yangilang');
   await thread.click();
   await chat.getByRole('button', { name: /Mijozga yuborish/ }).click();
-  await expect(chat.locator('.svc-status')).toHaveText(/Tayyor — tekshiring/);
+  await expect(chat.locator('.os-badge')).toHaveText('Tayyor');
   await student.reload({ waitUntil: 'domcontentloaded' });
   await order.getByRole('button', { name: /Qabul qilish/ }).click();
   await order.getByRole('radio', { name: '4 / 5' }).click();
   await order.getByRole('radio', { name: '5 / 5' }).click();
   await order.getByLabel('Fikringiz').fill('Zo‘r ish, rahmat!');
   await order.getByRole('button', { name: /Qabul qilaman/ }).click();
-  await expect(order.locator('.svc-status')).toHaveText(/Yakunlandi/);
+  await expect(order.locator('.os-badge')).toHaveText(/Yakunlandi/);
   await expect(order.locator('.mk-paid')).toContainText('Zo‘r ish, rahmat!');
   // yakunlandi — endi kirganda oyna chiqmaydi
   tab = await visit();
@@ -282,7 +298,7 @@ test('an order shows «prepared with AI», reaches the administrator as a chat a
   for (const input of [
     { op: 'info', how: '' },
     { op: 'launch', open: false },
-    { op: 'catalog', kind: 'taqdimot', days: '', off: false },
+    await slidesCard(page, ''),
     { op: 'show', shown: false },
   ])
     await svc(page, 'admin', input);
@@ -534,5 +550,146 @@ test('trial orders show their fixed charge and block new full-mode requests unti
     await clearOrders(page);
     await svc(page, 'admin', { op: 'launch', open: false });
     await show(page, false);
+  }
+});
+
+/* 10-5: administrator katalogda narx qo'yadi → talaba oldindan ko'radi → administrator bosqich, narx va ijrochini
+   belgilaydi → talaba narxni tasdiqlaydi → ijrochi faqat o'z buyurtmasini bajaradi → administrator topshiradi. */
+test('price is agreed in advance; the executor works only on the assigned order', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  page.setDefaultTimeout(20_000);
+  await as(page, 'demo-admin');
+  await clearOrders(page);
+  await svc(page, 'admin', { op: 'show', shown: true });
+  await svc(page, 'admin', { op: 'launch', open: true });
+  const baseURL = test.info().project.use.baseURL;
+  const student = await (await browser.newContext({ baseURL })).newPage();
+  const worker = await (await browser.newContext({ baseURL })).newPage();
+  await as(student, 'demo-student');
+  await as(worker, 'demo-teacher');
+  const staff = await (await page.request.get('/api/admin/staff')).json();
+  const person = staff.people.find((p: { id: string }) => p.id === 'demo-teacher');
+  const duties = (list: string[], v: number) =>
+    page.request.post('/api/admin/staff', {
+      data: { op: 'duties', uid: 'demo-teacher', duties: list, v },
+    });
+  expect((await duties(['executor'], person.v)).ok()).toBe(true);
+  try {
+    // 🗂 katalog: narx va muddat
+    await page.goto('/#admin/services', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('tab', { name: /Katalog/ }).click();
+    await page.getByRole('button', { name: 'Tahrirlash: Dizayn' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Xizmatni tahrirlash' });
+    await sheet.getByLabel('Narx tartibi').selectOption('from');
+    await sheet.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(sheet.getByRole('alert')).toContainText('Narxni yozing');
+    await sheet.getByLabel('Summa (so‘m)').fill('50000');
+    await expect(sheet.getByLabel('Summa (so‘m)')).toHaveValue('50 000');
+    await sheet.getByLabel('Bajarish muddati').fill('2 kun');
+    await sheet.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(sheet).toHaveCount(0);
+    const row = page.locator('.sc-list li').filter({ hasText: 'Dizayn' });
+    await expect(row).toContainText('50 000 so‘mdan · 2 kun');
+    // to'xtatishdan oldin nechta ochiq buyurtmaga tegishi aytiladi
+    await row.getByRole('button', { name: 'To‘xtatish: Dizayn' }).click();
+    const ask = page.getByRole('dialog', { name: /To‘xtatilsinmi/ });
+    await expect(ask).toContainText('Ta’sir qiladigan yozuvlar: 0 ta');
+    await page.keyboard.press('Escape');
+    await expect(ask).toHaveCount(0);
+
+    // talaba
+    await student.goto('/#services', { waitUntil: 'domcontentloaded' });
+    const card = student
+      .locator('.svc-card')
+      .filter({ has: student.getByText('Dizayn', { exact: true }) });
+    await expect(card).toContainText('50 000 so‘mdan');
+    await card.click();
+    const form = student.getByRole('dialog', { name: 'Dizayn' });
+    await form.getByLabel('Mavzu yoki ish nomi').fill('Kafe logotipi');
+    await form.getByLabel(/Nima kerak/).fill('Kafe uchun sodda logotip kerak');
+    await form.getByLabel(/Telefon yoki Telegram/).fill('@maxfiy_aloqa');
+    await form.getByRole('button', { name: /Buyurtma berish/ }).click();
+    const order = student.locator('.svc-order').filter({ hasText: 'Kafe logotipi' });
+    await expect(order.locator('.os-badge')).toHaveText('Yangi');
+
+    // administrator: vazifalar ro'yxatidan ochadi, narx aytib qabul qiladi, ijrochini biriktiradi
+    await page.goto('/#admin', { waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const task = page.locator('.dk-row').filter({ hasText: 'Buyurtma: Kafe logotipi' });
+    await expect(task).toContainText('Yangi');
+    await task.getByRole('link', { name: 'Tekshirish' }).click();
+    const desk = page.getByRole('region', { name: 'Buyurtma boshqaruvi' });
+    await expect(desk).toContainText('50 000 so‘mdan');
+    await desk.getByLabel('Umumiy narx (so‘m)').fill('70000');
+    await desk.getByRole('button', { name: 'Qabul qilish' }).click();
+    await expect(desk).toContainText('buyurtmachi hali tasdiqlamagan');
+    await expect(desk.getByRole('button', { name: /Ishni boshlash/ })).toBeDisabled();
+    await desk.getByLabel(/Ijrochi/).selectOption('demo-teacher');
+    await expect(page.getByText('Ijrochi biriktirildi.')).toBeVisible();
+    await desk.getByText('Ichki izohlar').click();
+    await desk.getByLabel('Ichki izoh').fill('Ranglarni mijozdan so‘rang');
+    await desk.getByRole('button', { name: 'Qo‘shish' }).click();
+    await expect(desk.locator('.od-notes')).toContainText('Ranglarni mijozdan so‘rang');
+
+    // talaba narxni tasdiqlaydi; ichki izoh unga ko'rinmaydi
+    await student.reload({ waitUntil: 'domcontentloaded' });
+    await expect(order.locator('.os-price')).toContainText('70 000 so‘m');
+    await expect(order).not.toContainText('Ranglarni mijozdan');
+    await order.getByRole('button', { name: 'Narxni tasdiqlash' }).click();
+    await expect(order.locator('.os-price')).toHaveCount(0);
+
+    // ijrochi: faqat o'z buyurtmasi, aloqa va to'lov yo'q
+    await worker.goto('/#ishlar/buyurtma', { waitUntil: 'domcontentloaded' });
+    await worker.getByRole('button', { name: /Kafe logotipi/ }).click();
+    const job = worker.locator('.wo');
+    await expect(job).toContainText('Kafe uchun sodda logotip kerak');
+    await expect(job).toContainText('Ichki izohlar (1)');
+    await expect(job).not.toContainText('@maxfiy_aloqa');
+    await expect(job).not.toContainText('70 000');
+    await job.getByRole('button', { name: 'Ishni boshlash' }).click();
+    await expect(job.locator('.os-now')).toContainText('Bajarilmoqda');
+    await expect(job.getByRole('button', { name: 'Tekshirishga yuborish' })).toBeDisabled();
+    await job
+      .locator('.svc-deliver input[type="file"]')
+      .setInputFiles({ name: 'logotip.pdf', mimeType: 'application/pdf', buffer: PDF });
+    await expect(job.locator('.svc-deliver .svc-files')).toContainText('logotip.pdf');
+    await worker.setViewportSize({ width: 380, height: 780 });
+    expect(await worker.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      381,
+    );
+    await job.getByRole('button', { name: 'Tekshirishga yuborish' }).click();
+    await expect(job.locator('.os-now')).toContainText('Tekshirishga yuborildi');
+
+    // administrator tekshirib topshiradi
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(desk.locator('.os-now')).toContainText('Tekshirishga yuborildi');
+    await page.getByRole('button', { name: /Mijozga yuborish/ }).click();
+    await expect(page.locator('.svc-chat .os-badge')).toHaveText('Tayyor');
+    await student.reload({ waitUntil: 'domcontentloaded' });
+    await expect(order.locator('.os-badge')).toHaveText('Tayyor');
+    await expect(order.locator('.svc-pay')).toContainText('To‘lov: 70 000 so‘m');
+    await expect(order.locator('.svc-pay').getByLabel(/Qancha to‘ladingiz/)).toHaveValue('70 000');
+
+    // tarmoq xatosi: ijrochida soxta bo'sh ro'yxat emas, «Ma'lumot olinmadi»
+    await worker.route('**/api/services?work=1', (r) => r.abort());
+    await worker.reload({ waitUntil: 'domcontentloaded' });
+    await expect(worker.getByRole('alert').filter({ hasText: 'olinmadi' })).toBeVisible();
+    await worker.unroute('**/api/services?work=1');
+    await worker.getByRole('button', { name: 'Qayta urinish' }).click();
+    await expect(worker.getByRole('button', { name: /Kafe logotipi/ })).toBeVisible();
+  } finally {
+    const mine = await (await student.request.get('/api/services')).json();
+    for (const o of mine.orders || [])
+      if (o.status === 'review') await svc(student, 'me', { op: 'accept', id: o.id, rating: 5 });
+    await student.context().close();
+    await worker.context().close();
+    await clearOrders(page);
+    const now = await (await page.request.get('/api/admin/staff')).json();
+    await duties([], now.people.find((p: { id: string }) => p.id === 'demo-teacher').v);
+    await svc(page, 'admin', { op: 'launch', open: false });
+    await svc(page, 'admin', { op: 'show', shown: false });
   }
 });

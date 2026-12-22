@@ -5,12 +5,19 @@ import { useApp } from '../provider';
 import { SupportInbox } from '../support-chat';
 import { AccountHelpAdmin } from '../account-help';
 import { isStaffLike, sectionsFor, type Section } from '@/lib/admin/duties';
+import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
+import { WorkOrders } from './work-orders';
 
 /* 🗂 10: #ishlar — «Bugungi ishlar» va undan ochiladigan ish joylari. Administrator va o'qituvchidan tashqari faqat
    vakolat berilgan xodimga ochiladi va faqat o'z bo'limlari ko'rinadi. Bu yerdagi tekshiruv — ko'rinish uchun,
    ma'lumotni server beradi (lib/server/admin/duties.ts). */
-type Place = { id: string; need: Section; title: string; body: (id: string) => ReactNode };
+type Place = {
+  id: string;
+  need: Section;
+  title: string;
+  body: (id: string, admin: boolean) => ReactNode;
+};
 const PLACES: Place[] = [
   {
     id: 'xabarlar',
@@ -19,6 +26,13 @@ const PLACES: Place[] = [
     body: (id) => <SupportInbox initial={id || undefined} />,
   },
   { id: 'yordam', need: 'accounts', title: 'Kirish yordami', body: () => <AccountHelpAdmin /> },
+  {
+    id: 'buyurtma',
+    need: 'orders',
+    title: 'Xizmat buyurtmalari',
+    body: (id, admin) =>
+      admin ? <ServicesAdmin key={id} initial={id} /> : <WorkOrders initial={id} />,
+  },
 ];
 export function DeskPage({ sub }: { sub: string }) {
   const { data } = useApp();
@@ -40,7 +54,7 @@ export function DeskPage({ sub }: { sub: string }) {
         <ArrowLeft size={16} /> Bugungi ishlar
       </a>
       <h1 className="dk-place">{place.title}</h1>
-      {place.body(rest.join('/'))}
+      {place.body(rest.join('/'), user.role === 'admin')}
     </div>
   );
 }

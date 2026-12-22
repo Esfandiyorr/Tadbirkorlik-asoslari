@@ -11,10 +11,10 @@ import { accessCourses, courseAccessAdmin } from '../course-access';
 import { askAct, askInbox, unanswered } from '../lesson-questions';
 import { paymentReview } from '../payment-review';
 import { sendPush } from '../push';
-import { servicesAdmin } from '../services';
+import { adminServices, servicesAdmin, workView } from '../services';
 import { supportList } from '../support';
 import { topicAccessList } from '../topic-access';
-import { isActive, isProduct } from '../../services';
+import { STAGE_LABEL, isActive, isProduct, type WorkOrder } from '../../services';
 import { REPORT_LABEL } from '../../lesson-questions';
 import { SECTIONS, roleTitle, type Duty, type Section } from '../../admin/duties';
 import {
@@ -205,17 +205,17 @@ async function access({ a, now }: Ctx): Promise<Draft[]> {
     })),
   );
 }
+/** Administrator — hamma buyurtma; ijrochi — faqat o'ziga biriktirilgani. */
 async function orders({ a, now }: Ctx): Promise<Draft[]> {
-  if (a.role !== 'admin') return [];
-  return (await servicesAdmin(a, now)).orders
+  const admin = a.role === 'admin';
+  const list: WorkOrder[] = (admin ? await servicesAdmin(a, now) : await workView(a, now)).orders;
+  return list
     .filter((o) => !isProduct(o.kind))
     .flatMap((o): Draft[] => {
       const open = isActive(o.status);
       if (!open && (o.status !== 'done' || now - o.upd > RECENT)) return [];
-      const fresh =
-        o.status === 'work' &&
-        !o.msgs.some((m) => m.from === 'team') &&
-        !o.files.some((f) => f.side === 'out');
+      const working = o.status === 'work';
+      const asked = working && o.stage !== 'new' && o.msgs.at(-1)?.from === 'user';
       return [
         {
           key: `o:${o.uk}/${o.id}`,
@@ -223,17 +223,14 @@ async function orders({ a, now }: Ctx): Promise<Draft[]> {
           title: `Buyurtma: ${o.title}`.slice(0, 160),
           detail: who(o.name, o.group),
           at: o.upd,
-          due: o.status === 'work' ? dateDue(o.due) : undefined,
-          status: fresh
-            ? 'Yangi'
-            : o.status === 'review'
-              ? 'Buyurtmachi tekshirmoqda'
-              : 'Jarayonda',
-          next: 'check',
-          href: '#admin/services',
-          assignable: true,
-          ...(fresh ? { tag: 'order-new' as const } : {}),
-          ...(open ? {} : { doneAt: o.doneAt || o.upd, status: 'Yakunlandi' }),
+          due: working ? dateDue(o.due) : undefined,
+          status: asked ? 'Buyurtmachi yozdi' : STAGE_LABEL[o.stage][0],
+          next: asked ? 'reply' : 'check',
+          href: `#ishlar/buyurtma/${o.uk}/${o.id}`,
+          assignable: admin,
+          ...(o.exec ? { who: o.exec.id, whoName: o.exec.name } : {}),
+          ...(o.stage === 'new' ? { tag: 'order-new' as const, urgent: late(o.at, now) } : {}),
+          ...(open ? {} : { doneAt: o.doneAt || o.upd }),
         },
       ];
     });
@@ -611,6 +608,12 @@ async function one(
       }
     }
     check(a.role === 'admin' || p.to === a.id, 403, 'Boshqaga faqat administrator biriktiradi.');
+    // buyurtma — ijrochi buyurtmaning o'zida saqlanadi: fayl va yozishma huquqi ham shunga bog'liq
+    if (t.section === 'orders' && !t.manual) {
+      const [uk, id] = t.key.slice(2).split('/');
+      await adminServices(a, { op: 'assign', uk, id, to: p.to, was: it.was ?? t.who ?? '' }, now);
+      return;
+    }
     const to = await person(a, p.to, t.section, !!t.manual);
     await editRecord<Row>(pathOf(t.key), it.v, (cur) => ({
       ...base(t, cur, now),

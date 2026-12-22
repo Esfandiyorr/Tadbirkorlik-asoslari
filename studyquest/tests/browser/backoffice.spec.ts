@@ -534,15 +534,16 @@ test('catalog pictures and home stickers can be changed in the shared image edit
     const art = (await artwork.boundingBox())!;
     expect(art.width / art.height).toBeCloseTo(1.6, 1);
     const card = artwork.locator('..').locator('..');
-    // kartada qisqa izoh ham bor (nima olasiz) — baribir ixcham
-    expect((await card.boundingBox())!.height).toBeLessThan(300);
+    // kartada izoh, natija va narx ham bor (buyurtmadan oldin ko'rinadi) — baribir ixcham
+    expect((await card.boundingBox())!.height).toBeLessThan(330);
     await expect(card.locator('.svc-card-go')).toBeVisible();
 
     await page.goto('/#admin/services', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('tab', { name: /Yo‘nalishlar/ }).click();
-    const row = page.locator('.svc-cat-admin li').filter({ hasText: 'Taqdimot' }).first();
+    await page.getByRole('tab', { name: /Katalog/ }).click();
+    const row = page.locator('.sc-list li').filter({ hasText: 'Taqdimot' }).first();
     await expect(row.locator('img')).toBeVisible();
-    await row.getByRole('button', { name: 'Rasmni almashtirish' }).click();
+    await row.getByRole('button', { name: 'Tahrirlash: Taqdimot' }).click();
+    await page.getByRole('button', { name: 'Rasmni almashtirish' }).click();
     await editor.getByRole('button', { name: 'Asl holiga qaytarish' }).click();
     await expect(editor).toBeHidden();
     // asl holi — emoji o'rniga sayt uchun chizilgan rasm (lib/emoji-art.ts)

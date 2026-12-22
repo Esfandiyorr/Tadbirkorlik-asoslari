@@ -208,7 +208,7 @@ export function BackOffice({
       icon: '💼',
       title: L('Pullik xizmatlar', 'Paid services', 'Платные услуги'),
       text: L(
-        'Buyurtmalar yozishma bo‘lib keladi: kim, qaysi xizmat va nima yozgani. Javob yozish, to‘lovni tasdiqlash, tayyor ishni yuklab mijozga yuborish. Yo‘nalishlar va to‘lov yo‘riqnomasi.',
+        'Buyurtmalar yozishma bo‘lib keladi: kim, qaysi xizmat va nima yozgani. Javob yozish, to‘lovni tasdiqlash, tayyor ishni yuklab mijozga yuborish. Xizmatlar katalogi va to‘lov yo‘riqnomasi.',
         'Orders arrive as chats: who, which service and what they wrote. Reply, confirm payment, upload the finished work and send it to the client. Directions and payment instructions.',
         'Заказы приходят как переписка: кто, какая услуга и что написал. Ответ, подтверждение оплаты, загрузка готовой работы и отправка заказчику. Направления и инструкция по оплате.',
       ),
