@@ -68,23 +68,30 @@ test('the administrator fills the library; premium resources open only with Prem
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Kitob qo‘shish' }).click();
   await expect.poll(() => new URL(page.url()).hash).toMatch(/^#admin(\/site)?$/);
-  const form = page.locator('.bo-section .bo-form');
+  const lb = page.locator('.lb');
+  const form = page.getByRole('dialog', { name: 'Yangi material' });
+  const save = (name: string) => form.getByRole('button', { name, exact: true }).click();
+  await lb.getByRole('button', { name: 'Material qo‘shish' }).click();
   await form.getByLabel('Turi').selectOption('guide');
   await form.getByLabel('Muallif yoki manba').fill('TerDU');
   await form.getByLabel('Nomi', { exact: true }).fill('Biznes-reja tuzish qo‘llanmasi');
-  await form.getByLabel(/Qisqa izoh/).fill('Bosqichma-bosqich, namunalar bilan');
-  await form.getByLabel('Havola').fill('example.uz/reja');
+  await form.getByLabel('Qisqa tavsif').fill('Bosqichma-bosqich, namunalar bilan');
+  await form.getByLabel('Yoki havola').fill('example.uz/reja');
+  await save('Nashr qilish');
   await expect(form.getByText('Havola https:// bilan boshlansin.')).toBeVisible();
-  await form.getByLabel('Havola').fill('https://example.uz/reja');
+  await form.getByLabel('Yoki havola').fill('https://example.uz/reja');
   await form.getByLabel('Rasm', { exact: true }).setInputFiles('public/terdu-logo.png');
-  await form.getByRole('button', { name: /Kutubxonaga qo‘shish/ }).click();
-  await expect(page.locator('.bo-lib-list')).toContainText('Biznes-reja tuzish qo‘llanmasi');
+  await save('Nashr qilish');
+  await expect(form).toHaveCount(0);
+  await expect(lb.locator('.lb-list')).toContainText('Biznes-reja tuzish qo‘llanmasi');
+  await lb.getByRole('button', { name: 'Material qo‘shish' }).click();
   await form.getByLabel('Turi').selectOption('template');
   await form.getByLabel('Nomi', { exact: true }).fill('Moliyaviy model namunasi');
-  await form.getByLabel('Havola').fill('https://example.uz/model');
-  await form.getByLabel(/Faqat obunachilar uchun/).check();
-  await form.getByRole('button', { name: /Kutubxonaga qo‘shish/ }).click();
-  await expect(page.locator('.bo-lib-list li')).toHaveCount(22);
+  await form.getByLabel('Yoki havola').fill('https://example.uz/model');
+  await form.getByLabel('Kim ocha oladi').selectOption('premium');
+  await save('Nashr qilish');
+  await expect(form).toHaveCount(0);
+  await expect(lb.getByRole('button', { name: /^Hammasi/ })).toContainText('22');
 
   // talaba: karta bosilsa — manba haqida oyna; ochiq manbada havola, 💎 manbada — «obuna» oynasi
   const student = await (
@@ -120,7 +127,7 @@ test('the administrator fills the library; premium resources open only with Prem
   await student.getByLabel('Kutubxonadan qidirish').fill('');
   await student
     .locator('.lib-kinds')
-    .getByRole('button', { name: /Qo‘llanma/ })
+    .getByRole('button', { name: /O‘quv qo‘llanma/ })
     .click();
   await expect(cards).toHaveCount(1);
 
@@ -140,15 +147,26 @@ test('the administrator fills the library; premium resources open only with Prem
 
   // tozalash
   await act(page, 'premiumAdmin', { op: 'revoke', uid: me.id });
-  for (let i = 0; i < 2; i++) {
-    page.once('dialog', (d) => void d.accept());
-    await page
-      .locator('.bo-lib-list')
-      .getByRole('button', { name: /O‘chirish/ })
-      .first()
-      .click();
-    await expect(page.locator('.bo-lib-list li:not(.muted)')).toHaveCount(21 - i);
+  // ikkalasi tanlanadi va arxivlanadi — nechta material o'zgarishi oldindan ko'rinadi
+  await lb.getByLabel('Material qidirish').fill('namuna');
+  for (const name of ['Biznes-reja tuzish qo‘llanmasi', 'Moliyaviy model namunasi'])
+    await lb.getByRole('checkbox', { name: 'Tanlash: ' + name }).check();
+  await lb.getByRole('region', { name: 'Tanlanganlar' }).getByText('Arxivlash').click();
+  const ask = page.getByRole('dialog', { name: 'Arxivlansinmi?' });
+  await expect(ask).toContainText('2');
+  await ask.getByRole('button', { name: 'Arxivlash' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(lb.getByRole('button', { name: /^Arxivda/ })).toContainText('2');
+  // butunlay o'chirish — alohida tasdiq bilan
+  await lb.getByRole('button', { name: /^Arxivda/ }).click();
+  for (const name of ['Biznes-reja tuzish qo‘llanmasi', 'Moliyaviy model namunasi']) {
+    await lb.getByRole('button', { name: 'O‘chirish: ' + name }).click();
+    const sure = page.getByRole('dialog', { name: 'Butunlay o‘chirilsinmi?' });
+    await expect(sure).toContainText('qaytarib bo‘lmaydi');
+    await sure.getByRole('button', { name: 'O‘chirish', exact: true }).click();
+    await expect(sure).toHaveCount(0);
   }
+  await expect(lb.getByRole('button', { name: /^Hammasi/ })).toContainText('20');
 });
 
 test('inside the Play Market app the offer shows no price or payment instructions', async ({
@@ -169,7 +187,8 @@ test('inside the Play Market app the offer shows no price or payment instruction
     kind: 'template',
     h: 'Play sinovi namunasi',
     link: 'https://example.uz/play',
-    pro: true,
+    access: 'premium',
+    state: 'published',
   });
   expect(added.ok()).toBe(true);
   await as(page, 'demo-student');
@@ -214,17 +233,24 @@ test('a PDF book is uploaded, read inside the site and the reading shows up in t
     .locator('.bo-card-btn')
     .filter({ has: page.locator('b', { hasText: /^Kutubxona$/ }) })
     .click();
-  const form = page.locator('.bo-section .bo-form');
+  await page.getByRole('button', { name: 'Material qo‘shish' }).click();
+  const form = page.getByRole('dialog', { name: 'Yangi material' });
   await form.getByLabel('Turi').selectOption('book');
-  await form.getByLabel(/Kitob fayli \(PDF\)/).setInputFiles('tests/fixtures/book.pdf');
+  await form.getByLabel('Material fayli').setInputFiles('tests/fixtures/book.pdf');
   // nomi fayl nomidan, sahifalar soni PDF ning o'zidan
   await expect(form.getByLabel('Nomi', { exact: true })).toHaveValue('book');
   await expect(form).toContainText('3 bet');
   await form.getByLabel('Nomi', { exact: true }).fill('Sinov kitobi');
   await form.getByLabel('Muallif yoki manba').fill('Unistay');
-  await form.getByRole('button', { name: /Kutubxonaga qo‘shish/ }).click();
-  const row = page.locator('.bo-lib-list li').filter({ hasText: 'Sinov kitobi' });
-  await expect(row).toContainText('📖 PDF · 3 bet');
+  // huquqi ko'rsatilmagan fayl nashr qilinmaydi
+  await form.getByRole('button', { name: 'Nashr qilish' }).click();
+  await expect(form.getByRole('alert')).toContainText('foydalanish huquqini tanlang');
+  await form.getByLabel('Foydalanish huquqi').selectOption('own');
+  await form.getByRole('button', { name: 'Nashr qilish' }).click();
+  await expect(form).toHaveCount(0);
+  const row = page.locator('.lb-list li').filter({ hasText: 'Sinov kitobi' });
+  await expect(row).toContainText('3 bet');
+  await expect(row).toContainText('Nashr qilingan');
   await expect(page.locator('.lib-admin-stats')).toContainText('Hali hech kim');
 
   const student = await (
@@ -343,4 +369,136 @@ test('a catalog PDF link opens in the site reader; if the host refuses, the sour
     'href',
     url,
   );
+});
+
+test('the librarian drafts, a moderator approves; course filter, download, a new version and closed links', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const baseURL = test.info().project.use.baseURL!;
+  await as(page, 'demo-admin');
+  const staff = await (await page.request.get('/api/admin/staff')).json();
+  const v0 = staff.people.find((p: { id: string }) => p.id === 'demo-teacher').v;
+  const duties = (list: string[], v: number) =>
+    page.request.post('/api/admin/staff', {
+      data: { op: 'duties', uid: 'demo-teacher', duties: list, v },
+    });
+  expect((await duties(['library'], v0)).ok()).toBe(true);
+  const ids: string[] = [];
+  const cu = await (await browser.newContext({ baseURL })).newPage();
+  const su = await (await browser.newContext({ baseURL, acceptDownloads: true })).newPage();
+  try {
+    // 📝 kutubxona mas'uli: kurs va mavzuga bog'langan PDF qoralama sifatida saqlanadi
+    await as(cu, 'demo-teacher');
+    await cu.goto('/#ishlar/kutubxona', { waitUntil: 'domcontentloaded' });
+    const lb = cu.locator('.lb');
+    await lb.getByRole('button', { name: 'Material qo‘shish' }).click();
+    const form = cu.getByRole('dialog', { name: 'Yangi material' });
+    await form.getByLabel('Turi').selectOption('textbook');
+    await form.getByLabel('Material fayli').setInputFiles('tests/fixtures/book.pdf');
+    await form.getByLabel('Nomi', { exact: true }).fill('Marketing darsligi');
+    await form.getByRole('combobox', { name: 'Kurs', exact: true }).selectOption({ index: 1 });
+    await form.getByRole('combobox', { name: 'Mavzu' }).selectOption({ index: 1 });
+    await form.getByLabel('Foydalanish huquqi').selectOption('open');
+    await form.getByLabel('Huquq asosi').fill('CC BY 4.0');
+    await form.getByLabel(/yuklab ola oladi/).check();
+    await form.getByRole('button', { name: 'Qoralama saqlash' }).click();
+    await expect(form).toHaveCount(0);
+    const row = lb.locator('li').filter({ hasText: 'Marketing darsligi' });
+    await expect(row).toContainText('Qoralama');
+    const find = async () =>
+      (
+        (await (await page.request.get('/api/platform?view=libraryAdmin')).json()) as {
+          items: { id: string; h: string; v: number; file?: { v: string } }[];
+        }
+      ).items.find((x) => x.h === 'Marketing darsligi')!;
+    const id = (await find()).id;
+    ids.push(id);
+
+    // 🔒 qoralama talabaga ko'rinmaydi: ro'yxatda ham, havola bilan ham, API orqali ham
+    await as(su, 'demo-student');
+    await su.goto('/#library/' + id, { waitUntil: 'domcontentloaded' });
+    await expect(su.locator('.lib-gone')).toContainText('topilmadi yoki yopilgan');
+    expect((await su.request.get(`/api/site/library?book=${id}&n=0`)).status()).toBe(404);
+    expect((await su.request.get('/api/platform?view=libraryAdmin')).status()).toBe(403);
+
+    // 👁 mas'ul ko'rib chiqadi va tekshiruvga yuboradi; administrator «Bugungi ishlar»da ko'radi
+    await row.getByRole('button', { name: /^Ko‘rish/ }).click();
+    await expect(cu.locator('.reader .reader-page.is-drawn canvas').first()).toBeVisible();
+    await cu.locator('.reader').getByRole('button', { name: 'Kutubxonaga qaytish' }).click();
+    await row.getByRole('button', { name: /^Tekshiruvga/ }).click();
+    await expect(row).toContainText('Tekshiruvda');
+    await page.goto('/#ishlar', { waitUntil: 'domcontentloaded' });
+    const task = page.locator('.dk-row').filter({ hasText: 'Marketing darsligi' }).first();
+    await expect(task).toContainText('Tasdiq kutmoqda');
+    await page.goto('/#ishlar/kutubxona/' + id, { waitUntil: 'domcontentloaded' });
+    const only = page.locator('.lb-list li');
+    await expect(only).toHaveCount(1);
+    await only.getByRole('button', { name: /^Nashr qilish/ }).click();
+    await expect(only).toContainText('Nashr qilingan');
+
+    // 🎓 talaba: kurs va mavzu bo'yicha topadi, huquqini ko'radi va yuklab oladi
+    await su.goto('/#library', { waitUntil: 'domcontentloaded' });
+    await su.reload({ waitUntil: 'domcontentloaded' });
+    await su.locator('.lib-list-tools').getByLabel('Kurs').selectOption({ index: 1 });
+    await su.locator('.lib-list-tools').getByLabel('Mavzu').selectOption({ index: 1 });
+    await expect(su.locator('.lib-card')).toHaveCount(1);
+    await su.locator('.lib-card').click();
+    const sheet = su.locator('.lib-sheet');
+    await expect(sheet).toContainText('Ochiq litsenziya');
+    await expect(sheet).not.toContainText('CC BY');
+    const [file] = await Promise.all([
+      su.waitForEvent('download'),
+      sheet.getByRole('button', { name: 'Yuklab olish' }).click(),
+    ]);
+    expect(file.suggestedFilename()).toBe('Marketing darsligi.pdf');
+    expect(readFileSync(await file.path()).equals(readFileSync('tests/fixtures/book.pdf'))).toBe(
+      true,
+    );
+
+    // 🔄 yangi versiya: manzil o'sha, eski versiya so'ralsa — aralashmaydi
+    const before = (await find()).file!.v;
+    await lb.getByRole('button', { name: /^Hammasi/ }).click();
+    await cu.reload({ waitUntil: 'domcontentloaded' });
+    await row.getByRole('button', { name: /^Tahrirlash/ }).click();
+    const edit = cu.getByRole('dialog', { name: 'Materialni tahrirlash' });
+    await edit.getByLabel('Material fayli').setInputFiles({
+      name: 'yangi.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.concat([
+        readFileSync('tests/fixtures/book.pdf'),
+        Buffer.from('\n% 2\n%%EOF\n'),
+      ]),
+    });
+    await expect(edit).toContainText('yangi.pdf');
+    await edit.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(edit).toHaveCount(0);
+    expect((await find()).file!.v).not.toBe(before);
+    const stale = await su.request.get(`/api/site/library?book=${id}&n=0&v=${before}`);
+    expect(stale.status()).toBe(409);
+    await su.goto('/#library/read/' + id, { waitUntil: 'domcontentloaded' });
+    await su.reload({ waitUntil: 'domcontentloaded' });
+    await expect(su.locator('.reader .reader-count')).toHaveText('1 / 3');
+  } finally {
+    await cu.context().close();
+    await su.context().close();
+    for (const id of ids) await act(page, 'library', { op: 'remove', id });
+    const again = await (await page.request.get('/api/admin/staff')).json();
+    await duties([], again.people.find((p: { id: string }) => p.id === 'demo-teacher').v);
+  }
+});
+
+test('when the library cannot be loaded the page says so and offers a retry', async ({ page }) => {
+  let fail = true;
+  await page.route('**/api/platform?view=library', (route) =>
+    fail ? route.fulfill({ status: 503, json: { error: 'Baza javob bermadi' } }) : route.continue(),
+  );
+  await as(page, 'demo-student');
+  await page.goto('/#library', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.lib-fail')).toContainText('Ma’lumot olinmadi');
+  fail = false;
+  await page.locator('.lib-fail').getByRole('button', { name: 'Qayta urinish' }).click();
+  await expect(page.locator('.lib-card').first()).toBeVisible();
+  await expect(page.locator('.lib-fail')).toHaveCount(0);
 });

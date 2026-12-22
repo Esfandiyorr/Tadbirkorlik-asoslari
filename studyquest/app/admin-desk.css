@@ -1244,3 +1244,246 @@
     display: none;
   }
 }
+
+/* ---------- 📚 Kutubxona boshqaruvi ---------- */
+.lb {
+  display: grid;
+  gap: 14px;
+}
+.lb-find {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lb-find .ad-search {
+  flex: 1 1 240px;
+}
+.lb-find select {
+  flex: 0 1 220px;
+  min-height: 44px;
+}
+.lb-bulk {
+  position: sticky;
+  top: 8px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--violet);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.lb-bulk b {
+  margin-right: auto;
+}
+.lb-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lb-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.lb-list li.is-archived {
+  background: var(--surface-soft);
+}
+.lb-list li.is-empty {
+  justify-content: center;
+  color: var(--muted);
+}
+.lb-list input[type='checkbox'] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 14px 0 0;
+  accent-color: var(--violet);
+}
+.lb-cover {
+  flex: none;
+  width: 44px;
+  height: 58px;
+  border-radius: 4px 8px 8px 4px;
+  object-fit: cover;
+}
+.lb-cover.is-icon {
+  display: grid;
+  place-items: center;
+  background: var(--soft-violet);
+  font-size: 24px;
+}
+.lb-cover.is-icon img {
+  width: 28px;
+  height: 28px;
+}
+.lb-main {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 4px;
+  min-width: 0;
+}
+.lb-main b {
+  overflow-wrap: anywhere;
+}
+.lb-main small {
+  color: var(--muted);
+}
+.lb-main small.lb-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ad-amber);
+  font-weight: 650;
+}
+.lb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lb-state {
+  justify-self: start;
+}
+.lb-state.is-draft,
+.lb-state.is-archived {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+.lb-state.is-review {
+  background: var(--ad-amber-soft);
+  color: var(--ad-amber);
+}
+.lb-tag {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--soft-violet);
+  color: var(--violet);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.lb-list .sc-acts :is(a, button) {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.lb-list .sc-acts {
+  justify-content: flex-end;
+  max-width: 420px;
+}
+.lb-space,
+.lb-busy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.lb-back {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ad-amber-soft);
+  color: var(--text);
+}
+.lb-set {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.lb-set legend {
+  padding: 0 6px;
+  font-weight: 650;
+}
+.lb-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.lb-file:hover,
+.lb-file.is-set {
+  border-color: var(--violet);
+}
+.lb-file:focus-within {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.lb-file span {
+  display: grid;
+  min-width: 0;
+}
+.lb-file small {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.lb-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.lb-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.lb-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--violet);
+}
+.lb-log ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 720px) {
+  .lb-list li {
+    flex-wrap: wrap;
+  }
+  .lb-main {
+    flex-basis: 170px;
+  }
+  .lb-list .sc-acts {
+    justify-content: flex-start;
+    width: 100%;
+    max-width: none;
+  }
+}
+/* talaba tomoni: yopiq yoki topilmagan material, videodars */
+.lib-gone,
+.lib-fail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lib-gone,
+.lib-closed {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.lib-video {
+  overflow: hidden;
+  border-radius: 14px;
+}

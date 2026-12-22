@@ -14,6 +14,7 @@ export const DAFTAR_ICONS: Record<string, string> = {
   '📚': 'library',
   '📕': 'book',
   '📘': 'book',
+  '📗': 'book',
   '📖': 'book-open',
   '📅': 'calendar',
   '📊': 'chart-column',

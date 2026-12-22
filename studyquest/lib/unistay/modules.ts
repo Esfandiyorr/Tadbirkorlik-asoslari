@@ -305,7 +305,7 @@ export const MODULES: UnistayModule[] = [
     source: 'files',
     prompt: '10',
     api: ['/api/site/library'],
-    views: ['library', 'libraryStats'],
+    views: ['library', 'libraryStats', 'libraryAdmin'],
     actions: ['library', 'libraryFavorite', 'libraryProgress'],
     features: ['library'],
   },

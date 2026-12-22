@@ -78,7 +78,6 @@ const SECTION: Record<string, string> = {
   avatarLibrary: 'content',
   avatarAdmin: 'content',
   liveAdmin: 'content',
-  library: 'library',
   premiumAdmin: 'payments',
   backup: 'system',
   dbSecurity: 'system',

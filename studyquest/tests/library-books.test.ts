@@ -12,7 +12,7 @@ import {
   setFavorite,
 } from '../lib/server/library';
 import { pdfLink, readingStreak, readingDay } from '../lib/library';
-import { resetSiteMemory } from '../lib/server/site-content';
+import { resetSiteMemory, siteGet } from '../lib/server/site-content';
 
 /* 📖 Kutubxona: PDF kitob yuklash (bo'laklab), o'qish uchun bo'laklar, o'qish joyi va statistika. */
 beforeAll(() => {
@@ -34,7 +34,9 @@ async function upload(pro = false) {
     h: 'Biznes asoslari',
     a: 'Muallif',
     upload: { size: PDF.length, pages: 3 },
-    ...(pro ? { pro: true } : {}),
+    state: 'published',
+    rights: 'own',
+    ...(pro ? { access: 'premium' } : {}),
   });
   expect(added.chunks).toBe(1);
   return added.id!;
@@ -68,8 +70,8 @@ it('an administrator uploads a PDF in chunks; it appears only after the upload i
   await expect(bookChunk(ali, id, 1, premium(false))).rejects.toMatchObject({ status: 404 });
   // havola ham, fayl ham bo'lmasa — qo'shilmaydi
   await expect(
-    manageLibraryItems(admin, { op: 'add', kind: 'book', h: 'Bo‘sh' }),
-  ).rejects.toBeTruthy();
+    manageLibraryItems(admin, { op: 'add', kind: 'book', h: 'Bo‘sh', state: 'published' }),
+  ).rejects.toMatchObject({ status: 409 });
 });
 
 it('a 💎 book is read only by subscribers and staff', async () => {
@@ -116,6 +118,7 @@ it('reading saves the place, time per book and per day; statistics add up', asyn
   // o'chirilsa — fayl va statistika ham
   await manageLibraryItems(admin, { op: 'remove', id });
   await expect(bookChunk(ali, id, 0, premium(true))).rejects.toMatchObject({ status: 404 });
+  expect(Object.keys((await siteGet<object>('libfile')) || {})).toEqual([]);
 });
 
 it('the starter catalog: a PDF-link book is read in the site with statistics; removing hides it', async () => {

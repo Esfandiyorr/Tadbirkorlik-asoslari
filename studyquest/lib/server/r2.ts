@@ -13,10 +13,18 @@ import { AwsClient } from 'aws4fetch';
 
 export type R2 = {
   /** imzolangan havola: brauzer faylni to'g'ridan-to'g'ri yuklaydi (PUT) yoki o'qiydi (GET) */
-  presign: (method: 'GET' | 'PUT', key: string, now?: number) => Promise<string>;
+  presign: (
+    method: 'GET' | 'PUT',
+    key: string,
+    now?: number,
+    /** shu nom bilan fayl sifatida yuklab olinadi */
+    download?: string,
+  ) => Promise<string>;
   head: (key: string) => Promise<{ size: number } | null>;
   /** faylning boshidagi baytlar (turi PDF ekanini tekshirish uchun) */
   firstBytes: (key: string, n: number) => Promise<Buffer | null>;
+  /** faylning bir qismi [from, to) — tarkibini bo'laklab tekshirish uchun */
+  range: (key: string, from: number, to: number) => Promise<Buffer>;
   remove: (key: string) => Promise<void>;
 };
 
@@ -50,10 +58,15 @@ export function r2(): R2 | null {
   const url = (key: string) =>
     `${endpoint}/${encodeURIComponent(e.R2_BUCKET!)}/${key.split('/').map(encodeURIComponent).join('/')}`;
   return {
-    async presign(method, key, now = Date.now()) {
+    async presign(method, key, now = Date.now(), download) {
       const u = new URL(url(key));
       // o'qish havolasi 2 soat, yuklash havolasi 1 soat amal qiladi
       u.searchParams.set('X-Amz-Expires', method === 'GET' ? '7200' : '3600');
+      if (download)
+        u.searchParams.set(
+          'response-content-disposition',
+          `attachment; filename*=UTF-8''${encodeURIComponent(download)}`,
+        );
       const signed = await client.sign(new Request(u.toString(), { method }), {
         aws: {
           signQuery: true,
@@ -73,6 +86,11 @@ export function r2(): R2 | null {
       if (r.status === 404) return null;
       if (!r.ok) throw new Error('R2: ' + r.status);
       return Buffer.from(await r.arrayBuffer()).subarray(0, n);
+    },
+    async range(key, from, to) {
+      const r = await client.fetch(url(key), { headers: { Range: `bytes=${from}-${to - 1}` } });
+      if (!r.ok) throw new Error('R2: ' + r.status);
+      return Buffer.from(await r.arrayBuffer());
     },
     async remove(key) {
       const r = await client.fetch(url(key), { method: 'DELETE' });

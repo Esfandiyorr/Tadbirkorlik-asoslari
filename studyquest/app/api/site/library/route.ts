@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { actor, administrator, check, sameOrigin } from '@/lib/server/auth';
+import { actor, check, sameOrigin, staffActor } from '@/lib/server/auth';
 import { MAX_IMAGE } from '@/lib/server/site-content';
 import { bookChunk, bookUrl, manageLibraryItems, saveBookChunk } from '@/lib/server/library';
 import { premiumState } from '@/lib/server/premium';
+import { requireDuty } from '@/lib/server/admin/duties';
 import { requireFeature } from '@/lib/server/student-limits';
 import { failure } from '@/lib/server/http';
 import { BOOK_CHUNK } from '@/lib/library';
@@ -13,23 +14,26 @@ export const runtime = 'nodejs';
    GET ?book=<id>&url=1 — ☁️ R2 dagi kitob uchun imzolangan o'qish havolasi (ruxsat xuddi shunday).
    GET ?book=<id>&n=<bo'lak>&v=<versiya> — 📖 kitobning bir bo'lagi (kirgan foydalanuvchiga; 💎 — obunachiga).
      Bo'lak o'zgarmaydi (versiya manzilda) — brauzer uni uzoq saqlaydi, kitob qayta ochilganda yuklanmaydi.
-   POST (administrator, multipart):
-     input — manba (file — ixtiyoriy muqova rasmi), yoki
-     book + n + chunk — PDF kitobning bitta bo'lagi (2,5 MB gacha). */
+     Eski versiya so'ralsa — 409 NEW_VERSION. dl=1 — yuklab olish: huquq va ruxsat tekshiriladi.
+   POST (kutubxona mas'uli yoki administrator, multipart):
+     input — material (file — ixtiyoriy muqova rasmi), yoki
+     book + n + chunk + up — faylning bitta bo'lagi (2,5 MB gacha; up — yuklanayotgan versiya belgisi). */
 export async function GET(req: NextRequest) {
   try {
     const a = await actor(req, true);
     await requireFeature(a, 'library');
     const id = req.nextUrl.searchParams.get('book') || '';
+    const download = req.nextUrl.searchParams.get('dl') === '1';
     const premium = async (x: typeof a) => (await premiumState(x)).active;
     // ☁️ R2 dagi kitob: o'qish uchun imzolangan havola (brauzer kitobni R2 dan to'g'ridan-to'g'ri oladi)
     if (req.nextUrl.searchParams.get('url') === '1')
-      return NextResponse.json(await bookUrl(a, id, premium), {
+      return NextResponse.json(await bookUrl(a, id, premium, Date.now(), download), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     const n = Number(req.nextUrl.searchParams.get('n'));
-    const { bytes, v } = await bookChunk(a, id, n, premium);
-    const versioned = req.nextUrl.searchParams.get('v') === v;
+    const asked = req.nextUrl.searchParams.get('v') || undefined;
+    const { bytes, v } = await bookChunk(a, id, n, premium, { v: asked, download });
+    const versioned = asked === v;
     return new NextResponse(new Uint8Array(bytes), {
       headers: {
         'Content-Type': 'application/octet-stream',
@@ -50,8 +54,9 @@ export async function POST(req: NextRequest) {
       413,
       'Fayl bo‘lagi juda katta.',
     );
-    const a = await actor(req, true);
-    administrator(a);
+    // kutubxona mas'uli yoki administrator — tekshiruv manageLibraryItems va saveBookChunk ichida
+    const a = await staffActor(req);
+    await requireDuty(a, 'library');
     const form = await req.formData(),
       file = form.get('file'),
       chunk = form.get('chunk');
@@ -63,6 +68,7 @@ export async function POST(req: NextRequest) {
           String(form.get('book') || ''),
           Number(form.get('n')),
           Buffer.from(await chunk.arrayBuffer()),
+          String(form.get('up') || '') || undefined,
         ),
       );
     }

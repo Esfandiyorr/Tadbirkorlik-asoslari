@@ -101,12 +101,14 @@ import {
 } from '@/lib/server/push';
 import { avatarLibrary, manageLibrary } from '@/lib/server/avatar-library';
 import {
+  libraryAdmin,
   libraryStats,
   manageLibraryItems,
   myReading,
   readLibrary,
   saveProgress,
   setFavorite,
+  viewerOf,
 } from '@/lib/server/library';
 import {
   managePremium,
@@ -357,6 +359,12 @@ export async function GET(req: NextRequest) {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
+    if (req.nextUrl.searchParams.get('view') === 'libraryAdmin') {
+      // 📚 10: materiallar holati bilan (kutubxona mas'uli, moderator, administrator)
+      return NextResponse.json(await libraryAdmin(await staffActorOf(req)), {
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
     if (req.nextUrl.searchParams.get('view') === 'reminderTargets') {
       // 🔔 eslatma kimga: guruhlar va talabalar ro'yxati (administrator)
       const a = await staffActorOf(req);
@@ -433,7 +441,7 @@ export async function GET(req: NextRequest) {
       ]);
       return NextResponse.json(
         {
-          items: await readLibrary(!!p?.state.active),
+          items: await readLibrary(viewerOf(a, !!p?.state.active)),
           premium: p?.state || null,
           info: p?.info || null,
           mine,
@@ -919,7 +927,9 @@ async function perform(
       return NextResponse.json(r);
     }
     if (p.action === 'library') {
-      return NextResponse.json(await manageLibraryItems(await staffActor(req), p.input));
+      return NextResponse.json(await manageLibraryItems(await staffActorOf(req), p.input), {
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
     }
     if (p.action === 'libraryFavorite') {
       // ❤️ sevimli kitoblar

@@ -59,7 +59,9 @@ async function add(size = PDF.length, pro = false) {
     kind: 'book',
     h: 'Katta kitob',
     upload: { size, pages: 3 },
-    ...(pro ? { pro: true } : {}),
+    state: 'published',
+    rights: 'permitted',
+    ...(pro ? { access: 'premium' } : {}),
   });
 }
 
@@ -67,7 +69,9 @@ it('a book goes straight to R2 with a signed upload link and is checked before i
   const added = await add();
   expect(added.chunks).toBeUndefined();
   const put = new URL(added.put!);
-  expect(put.origin + put.pathname).toBe(`https://r2.test/books-bucket/books/${added.id}.pdf`);
+  expect(put.origin + put.pathname).toBe(
+    `https://r2.test/books-bucket/books/${added.id}-${added.up}.pdf`,
+  );
   expect(put.searchParams.get('X-Amz-Expires')).toBe('3600');
   expect(put.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/);
   // yuklanmaguncha yakunlanmaydi
@@ -88,7 +92,7 @@ it('a book goes straight to R2 with a signed upload link and is checked before i
   // o'chirilsa — R2 dagi fayl ham
   await manageLibraryItems(admin, { op: 'remove', id: added.id! });
   expect(store.size).toBe(0);
-  expect(calls).toContain(`DELETE /books-bucket/books/${added.id}.pdf`);
+  expect(calls).toContain(`DELETE /books-bucket/books/${added.id}-${added.up}.pdf`);
 });
 
 it('a wrong file is rejected and removed from R2; a 💎 book link is only for subscribers', async () => {

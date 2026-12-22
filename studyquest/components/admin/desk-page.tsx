@@ -5,6 +5,7 @@ import { useApp } from '../provider';
 import { SupportInbox } from '../support-chat';
 import { AccountHelpAdmin } from '../account-help';
 import { isStaffLike, sectionsFor, type Section } from '@/lib/admin/duties';
+import { LibraryAdmin } from '../backoffice/library-admin';
 import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
 import { WorkOrders } from './work-orders';
@@ -32,6 +33,12 @@ const PLACES: Place[] = [
     title: 'Xizmat buyurtmalari',
     body: (id, admin) =>
       admin ? <ServicesAdmin key={id} initial={id} /> : <WorkOrders initial={id} />,
+  },
+  {
+    id: 'kutubxona',
+    need: 'library',
+    title: 'Kutubxona materiallari',
+    body: (id) => <LibraryAdmin initial={id} />,
   },
 ];
 export function DeskPage({ sub }: { sub: string }) {

@@ -37,12 +37,18 @@ export function BookReader({
   progress,
   onClose,
   onSaved,
+  onStale,
+  preview,
 }: {
   /** saytga yuklangan (file) yoki havoladagi PDF kitob */
   item: LibraryItem;
   progress?: ReadProgress;
   onClose: () => void;
   onSaved: (r: MyReading) => void;
+  /** o'qish paytida fayl yangi versiyaga almashgan — ro'yxat qayta olinadi va yangi nusxa ochiladi */
+  onStale?: () => void;
+  /** xodim ko'rib chiqyapti — o'qish vaqti va joyi saqlanmaydi */
+  preview?: boolean;
 }) {
   const { lang, request } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
@@ -67,8 +73,10 @@ export function BookReader({
     lastMove = useRef(Date.now()),
     pageRef = useRef(1),
     jumped = useRef(false),
-    savedRef = useRef(onSaved);
+    savedRef = useRef(onSaved),
+    staleRef = useRef(onStale);
   savedRef.current = onSaved;
+  staleRef.current = onStale;
   const file = item.file;
   const link = file ? null : pdfLink(item);
   const pages = doc?.numPages || file?.pages || 0;
@@ -92,6 +100,8 @@ export function BookReader({
   useEffect(() => {
     let alive = true;
     let opened: PdfDocument | null = null;
+    setError('');
+    setLoaded(0);
     (async () => {
       try {
         const pdf = await loadPdfJs();
@@ -123,7 +133,11 @@ export function BookReader({
             const r = await request(
               `/api/site/library?book=${encodeURIComponent(item.id)}&n=${n}&v=${encodeURIComponent(file.v)}`,
             );
-            if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Xatolik');
+            if (!r.ok) {
+              const e = await r.json().catch(() => ({}));
+              if (e.code === 'NEW_VERSION' && alive) staleRef.current?.();
+              throw new Error(e.error || 'Xatolik');
+            }
             parts[n] = new Uint8Array(await r.arrayBuffer());
             done++;
             if (alive) setLoaded(done / file.chunks);
@@ -276,7 +290,7 @@ export function BookReader({
   // ⏱ o'qish vaqti va joyini saqlash
   const save = useCallback(
     async (final = false) => {
-      if (!pages) return;
+      if (!pages || preview) return;
       const dt = Math.min(120, active.current);
       if (!dt && !final) return;
       active.current = 0;
@@ -293,7 +307,7 @@ export function BookReader({
         if (r.ok) savedRef.current(await r.json());
       } catch {}
     },
-    [item.id, pages, request],
+    [item.id, pages, preview, request],
   );
   useEffect(() => {
     if (!doc) return;

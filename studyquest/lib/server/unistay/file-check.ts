@@ -1,6 +1,6 @@
 import 'server-only';
 import net from 'node:net';
-import { inflateRawSync } from 'node:zlib';
+import { inflateRawSync, inflateSync } from 'node:zlib';
 
 /* 🧪 Yuklanadigan faylni tekshirish. Tur fayl kengaytmasi yoki brauzer aytgan turdan emas, faylning o'z
    baytlaridan aniqlanadi (sniffing). Ruxsat: PDF, PNG, JPEG, WebP, Word/Excel/PowerPoint (.docx/.xlsx/.pptx).
@@ -67,17 +67,97 @@ const OFFICE: Record<string, Sniffed> = {
   },
 };
 
+/* PDF ichidagi xavfli belgilar: skript, avtomatik amal, ichki fayl, tashqi dastur chaqiruvi. */
+const PDF_BAD = /\/(JavaScript|JS|Launch|EmbeddedFile|RichMedia|XFA|AA)\b/;
+const PDF_BAD_LONG = /\/(JavaScript|Launch|EmbeddedFile|RichMedia)\b/;
+/** Nomdagi «#4a» ko'rinishidagi yashirin harflar ochiladi. */
+const unhex = (s: string) =>
+  s.includes('#')
+    ? s.replace(/#([0-9a-fA-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)))
+    : s;
+const PDF_REJECT = 'PDF ichida skript yoki avtomatik amal bor — bunday fayl qabul qilinmaydi.';
+const OBJ_MAX = 8 * 1024 * 1024;
+
+/** PDF ni bo'laklab tekshirish (katta kitoblar uchun). Rasm va shrift oqimlari (stream … endstream) siqilgan baytlar —
+    ularda «/JS» kabi qisqa belgi tasodifan uchraydi, shuning uchun faqat uzun nomlar qidiriladi; obyektlar oqimi
+    (ObjStm) esa ochib ko'riladi: yangi PDF larda amallar aynan o'sha yerda turadi. */
+export class PdfScan {
+  private rest = '';
+  private inStream = false;
+  /** obyektlar oqimi yig'ilmoqda (siqilgan) */
+  private obj: string | null = null;
+  private first = true;
+  private tail = '';
+  push(chunk: Buffer) {
+    let s = this.rest + chunk.toString('latin1');
+    if (this.first) {
+      if (!s.startsWith('%PDF-')) throw new FileRejected('Bu PDF fayl emas yoki fayl buzilgan.');
+      this.first = false;
+    }
+    this.tail = (this.tail + chunk.subarray(-2048).toString('latin1')).slice(-2048);
+    for (;;) {
+      if (this.inStream) {
+        const end = s.indexOf('endstream');
+        if (end < 0) {
+          if (PDF_BAD_LONG.test(unhex(s))) throw new FileRejected(PDF_REJECT);
+          if (this.obj !== null && this.obj.length < OBJ_MAX) this.obj += s.slice(0, -64);
+          s = s.slice(-64);
+          break;
+        }
+        if (PDF_BAD_LONG.test(unhex(s.slice(0, end)))) throw new FileRejected(PDF_REJECT);
+        if (this.obj !== null) this.objects(this.obj + s.slice(0, end));
+        this.obj = null;
+        this.inStream = false;
+        s = s.slice(end + 9);
+        continue;
+      }
+      const m = /\bstream\r?\n/.exec(s);
+      const head = m ? s.slice(0, m.index) : s;
+      if (PDF_BAD.test(unhex(head))) throw new FileRejected(PDF_REJECT);
+      if (!m) {
+        // belgi ikki bo'lak orasida bo'linib qolmasin
+        s = s.slice(-4096);
+        break;
+      }
+      const dict = head.slice(head.lastIndexOf('obj') + 1).slice(-512);
+      this.obj = /\/ObjStm\b/.test(dict) && /\/FlateDecode\b/.test(dict) ? '' : null;
+      this.inStream = true;
+      s = s.slice(m.index + m[0].length);
+    }
+    this.rest = s;
+  }
+  private objects(raw: string) {
+    let text = '';
+    try {
+      text = inflateSync(Buffer.from(raw, 'latin1'), {
+        maxOutputLength: 4 * OBJ_MAX,
+        finishFlush: 2,
+      }).toString('latin1');
+    } catch (e) {
+      if ((e as { code?: string }).code === 'ERR_BUFFER_TOO_LARGE')
+        throw new FileRejected('PDF ichki tuzilishi shubhali — fayl qabul qilinmadi.');
+      // ochilmagan oqim xavfli belgi emas — o'quvchi dastur ham uni ocholmaydi
+      return;
+    }
+    if (PDF_BAD.test(unhex(text))) throw new FileRejected(PDF_REJECT);
+  }
+  end() {
+    if (this.first) throw new FileRejected('Fayl bo‘sh.');
+    if (!this.tail.includes('%%EOF'))
+      throw new FileRejected('PDF oxirigacha yuklanmagan yoki buzilgan.');
+  }
+}
+
 /** Fayl turini baytlardan aniqlaydi va xavfli belgilarni tekshiradi. Mos kelmasa — FileRejected. */
-export function inspectFile(b: Buffer): Sniffed {
+export function inspectFile(b: Buffer, max = UPLOAD_MAX_BYTES): Sniffed {
   if (!b.length) throw new FileRejected('Fayl bo‘sh.');
-  if (b.length > UPLOAD_MAX_BYTES) throw new FileRejected('Fayl 10 MB dan katta.');
+  if (b.length > max) throw new FileRejected(`Fayl ${Math.round(max / 1048576)} MB dan katta.`);
   if (starts(b, [0x25, 0x50, 0x44, 0x46, 0x2d])) {
-    // %PDF- — ichida JavaScript, avtomatik ochiladigan amal, ichki fayl yoki tashqi dastur chaqiruvi bo'lmasin
-    const text = ascii(b, 0, b.length);
-    if (/\/(JavaScript|JS|Launch|EmbeddedFile|RichMedia|XFA|AA)\b/.test(text))
-      throw new FileRejected(
-        'PDF ichida skript yoki avtomatik amal bor — bunday fayl qabul qilinmaydi.',
-      );
+    // ichida JavaScript, avtomatik ochiladigan amal, ichki fayl yoki tashqi dastur chaqiruvi bo'lmasin
+    const scan = new PdfScan();
+    for (let i = 0; i < b.length; i += 4 * 1024 * 1024)
+      scan.push(b.subarray(i, i + 4 * 1024 * 1024));
+    scan.end();
     return { type: 'application/pdf', ext: 'pdf' };
   }
   if (starts(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))

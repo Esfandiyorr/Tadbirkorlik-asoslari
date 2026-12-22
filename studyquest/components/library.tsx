@@ -6,8 +6,11 @@ import {
   BookOpen,
   CheckCircle2,
   Clock3,
+  Download,
   FileText,
+  Copyright,
   Flame,
+  GraduationCap,
   Heart,
   LayoutGrid,
   Library as Library2,
@@ -30,13 +33,19 @@ import { openBackOffice } from './backoffice';
 import { PremiumBadge, PremiumOffer } from './premium';
 import { BookReader } from './book-reader';
 import { tr } from '@/lib/points';
+import { downloadFile } from '@/lib/library-upload';
+import { parseYouTube, ytEmbed } from '@/lib/youtube';
 import {
   LIBRARY_KIND,
   LIBRARY_KINDS,
   LIBRARY_LANGUAGES,
   LIBRARY_LANGUAGE_NAME,
   LIBRARY_POPULAR_SOURCE,
+  FILE_NAME,
+  RIGHTS_INFO,
+  fileType,
   pdfLink,
+  sizeText,
   readingDay,
   readingStreak,
   type LibraryItem,
@@ -69,8 +78,18 @@ const hue = (s: string) => {
   for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return h % 360;
 };
-/** sayt ichida o'qiladigan kitob: saytga yuklangan yoki havoladagi PDF */
-const isBook = (x: LibraryItem) => !!x.file || !!pdfLink(x);
+/** sayt ichida o'qiladigan kitob: saytga yuklangan yoki havoladagi PDF (Word, Excel, PowerPoint — faqat yuklab olinadi) */
+const isBook = (x: LibraryItem) => (x.file ? fileType(x.file) === 'pdf' : !!pdfLink(x));
+/** sayt ichida ko'riladigan YouTube videodars */
+const videoOf = (x: LibraryItem) =>
+  x.kind === 'video' && x.link && !x.locked ? parseYouTube(x.link) : null;
+/** yopiq materialning tugma yozuvi: obuna, kursga ruxsat yoki saytga kirish kerak */
+const lockText = (x: LibraryItem, lang: Lang) =>
+  x.why === 'course'
+    ? tr(lang, 'Kurs uchun', 'Course only', 'Для курса')
+    : x.why === 'signed'
+      ? tr(lang, 'Kirib ko‘rish', 'Sign in to open', 'Войти и открыть')
+      : tr(lang, 'Obuna bilan', 'With Premium', 'С подпиской');
 /** qidiruv: katta-kichik harf va tutuq belgilari (o‘ / o' / oʻ) farq qilmaydi */
 const searchText = (v: string) =>
   v
@@ -106,6 +125,9 @@ export function Library({ sub = '' }: { sub?: string }) {
     [q, setQ] = useState(''),
     [kind, setKind] = useState<LibraryKind | ''>(''),
     [language, setLanguage] = useState<LibraryLanguage | ''>(''),
+    [course, setCourse] = useState(''),
+    [topic, setTopic] = useState(''),
+    [tries, setTries] = useState(0),
     [shelf, setShelf] = useState<Shelf>('all'),
     [sort, setSort] = useState<Sort>('new'),
     [offer, setOffer] = useState(false),
@@ -129,13 +151,17 @@ export function Library({ sub = '' }: { sub?: string }) {
       .then(async (r) => {
         const v = await r.json();
         if (!r.ok) throw new Error(v.error);
-        if (live) setView(v);
+        if (!live) return;
+        setView(v);
+        setError('');
       })
       .catch((e) => live && setError((e as Error).message));
     return () => {
       live = false;
     };
-  }, [request, uid]);
+  }, [request, uid, tries]);
+  // tarmoq uzilganda yoki fayl yangilanganda ro'yxat qayta olinadi
+  const reload = useCallback(() => setTries((n) => n + 1), []);
   const onSaved = useCallback((mine: MyReading) => setView((v) => (v ? { ...v, mine } : v)), []);
   const items = useMemo(() => view?.items || [], [view]);
   const mine = view?.mine || null;
@@ -145,6 +171,11 @@ export function Library({ sub = '' }: { sub?: string }) {
     for (const x of items) c[x.kind] = (c[x.kind] || 0) + 1;
     return c;
   }, [items]);
+  // kurs va mavzu filtri — faqat materiali borlari
+  const courses = (data?.courses || []).filter((c) => items.some((x) => x.course === c.id));
+  const topics = (data?.lessons || [])
+    .filter((l) => l.courseId === course && items.some((x) => x.lesson === l.id))
+    .sort((a, b) => a.order - b.order);
   const languages = LIBRARY_LANGUAGES.filter((l) => items.some((x) => x.language === l));
   const onShelf = (x: LibraryItem, s: Shelf) =>
     s === 'all' ||
@@ -159,6 +190,8 @@ export function Library({ sub = '' }: { sub?: string }) {
         onShelf(x, shelf) &&
         (!kind || x.kind === kind) &&
         (!language || x.language === language) &&
+        (!course || x.course === course) &&
+        (!topic || x.lesson === topic) &&
         (!needle || searchText([x.h, x.a, x.t].join(' ')).includes(needle)),
     )
     .sort((a, b) =>
@@ -180,7 +213,14 @@ export function Library({ sub = '' }: { sub?: string }) {
     .slice(0, 6);
   const close = () => navigate('library');
   const read = (x: LibraryItem) => {
-    if (x.locked) return setOffer(true);
+    if (x.locked)
+      return x.why === 'signed'
+        ? navigate('login')
+        : x.why === 'course'
+          ? navigate('library/' + x.id)
+          : setOffer(true);
+    // video va Office fayli — kartasida ko'riladi yoki yuklab olinadi
+    if (videoOf(x) || (x.file && !isBook(x))) return navigate('library/' + x.id);
     if (!isBook(x) && x.link) return void window.open(x.link, '_blank', 'noopener,noreferrer');
     if (!signedIn) return navigate('login');
     navigate('library/read/' + x.id);
@@ -346,7 +386,7 @@ export function Library({ sub = '' }: { sub?: string }) {
           <PremiumBadge state={view?.premium} />
         </div>
 
-        {view && !!items.length && shelf === 'all' && !kind && !language && !needle && (
+        {view && !!items.length && shelf === 'all' && !kind && !language && !course && !needle && (
           <Spotlight
             items={items}
             mine={mine}
@@ -415,6 +455,39 @@ export function Library({ sub = '' }: { sub?: string }) {
                 </option>
               ))}
             </select>
+            {courses.length > 0 && (
+              <select
+                className="lib-pill-select"
+                value={course}
+                aria-label={L('Kurs', 'Course', 'Курс')}
+                onChange={(e) => {
+                  setCourse(e.target.value);
+                  setTopic('');
+                }}
+              >
+                <option value="">{L('Barcha kurslar', 'All courses', 'Все курсы')}</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </select>
+            )}
+            {topics.length > 0 && (
+              <select
+                className="lib-pill-select"
+                value={topic}
+                aria-label={L('Mavzu', 'Topic', 'Тема')}
+                onChange={(e) => setTopic(e.target.value)}
+              >
+                <option value="">{L('Barcha mavzular', 'All topics', 'Все темы')}</option>
+                {topics.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.title}
+                  </option>
+                ))}
+              </select>
+            )}
             {languages.length > 1 && (
               <select
                 className="lib-pill-select"
@@ -462,8 +535,31 @@ export function Library({ sub = '' }: { sub?: string }) {
             </span>
           </div>
         </div>
-        {error && <p className="error-state">{error}</p>}
+        {error && (
+          <div className="error-state lib-fail" role="alert">
+            <span>
+              {view ? error : L('Ma’lumot olinmadi.', 'Could not load.', 'Не удалось загрузить.')}
+            </span>
+            <Button size="sm" variant="outline" onClick={reload}>
+              {L('Qayta urinish', 'Try again', 'Повторить')}
+            </Button>
+          </div>
+        )}
         {!view && !error && <div className="skeleton h-64" />}
+        {view && !!(reading || detailId) && !opened && (
+          <div className="lib-gone" role="status">
+            <span>
+              {L(
+                'Bu material topilmadi yoki yopilgan.',
+                'This item was not found or is closed.',
+                'Материал не найден или закрыт.',
+              )}
+            </span>
+            <Button size="sm" variant="outline" onClick={close}>
+              {L('Kutubxonaga qaytish', 'Back to the library', 'В библиотеку')}
+            </Button>
+          </div>
+        )}
         {view && !items.length && (
           <div className="soft-empty panel">
             <span>📚</span>
@@ -563,6 +659,11 @@ export function Library({ sub = '' }: { sub?: string }) {
                               )
                             : 'PDF'}
                         </>
+                      ) : x.file ? (
+                        <>
+                          <FileText size={13} aria-hidden="true" />
+                          {FILE_NAME[fileType(x.file)]} · {sizeText(x.file.size)}
+                        </>
                       ) : (
                         <>
                           <ArrowUpRight size={13} aria-hidden="true" />
@@ -598,7 +699,7 @@ export function Library({ sub = '' }: { sub?: string }) {
                       >
                         {x.locked ? (
                           <>
-                            <Lock size={14} /> {L('Obuna bilan', 'With Premium', 'С подпиской')}
+                            <Lock size={14} /> {lockText(x, lang)}
                           </>
                         ) : p?.done ? (
                           <>
@@ -613,6 +714,8 @@ export function Library({ sub = '' }: { sub?: string }) {
                           <>
                             <BookOpen size={14} /> {L('O‘qish', 'Read', 'Читать')}
                           </>
+                        ) : x.file || videoOf(x) ? (
+                          <>{L('Ochish', 'Open', 'Открыть')}</>
                         ) : (
                           <>
                             {L('Ochish', 'Open', 'Открыть')} <ArrowUpRight size={14} />
@@ -647,6 +750,8 @@ export function Library({ sub = '' }: { sub?: string }) {
           onClose={close}
           onRead={() => read(opened)}
           onLocked={() => setOffer(true)}
+          courseTitle={data?.courses.find((c) => c.id === opened.course)?.title}
+          topicTitle={data?.lessons.find((l) => l.id === opened.lesson)?.title}
         />
       )}
       {reading && opened && isBook(opened) && signedIn && (
@@ -656,6 +761,7 @@ export function Library({ sub = '' }: { sub?: string }) {
           progress={mine?.books[opened.id]}
           onClose={() => navigate('library/' + opened.id)}
           onSaved={onSaved}
+          onStale={reload}
         />
       )}
       {offer && <PremiumOffer info={view?.info} onClose={() => setOffer(false)} />}
@@ -821,7 +927,7 @@ function Spotlight({
           <Button onClick={() => (x.locked ? onOpen(x) : onRead(x))} disabled={!!rolling}>
             {x.locked ? (
               <>
-                <Lock size={16} /> {L('Obuna bilan', 'With Premium', 'С подпиской')}
+                <Lock size={16} /> {lockText(x, lang)}
               </>
             ) : isBook(x) ? (
               <>
@@ -1055,6 +1161,8 @@ function BookSheet({
   onClose,
   onRead,
   onLocked,
+  courseTitle,
+  topicTitle,
 }: {
   x: LibraryItem;
   progress?: ReadProgress;
@@ -1063,7 +1171,22 @@ function BookSheet({
   onClose: () => void;
   onRead: () => void;
   onLocked: () => void;
+  courseTitle?: string;
+  topicTitle?: string;
 }) {
+  const { request, toast } = useApp();
+  const video = videoOf(x);
+  const [down, setDown] = useState<number | null>(null);
+  const download = async () => {
+    setDown(0);
+    try {
+      await downloadFile(request, x, setDown);
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setDown(null);
+    }
+  };
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const k = LIBRARY_KIND[x.kind] || LIBRARY_KIND.other;
   useEffect(() => {
@@ -1104,10 +1227,7 @@ function BookSheet({
             )}
             {x.file && (
               <li>
-                📄 PDF ·{' '}
-                {x.file.size < 1048576
-                  ? Math.max(1, Math.round(x.file.size / 1024)) + ' KB'
-                  : (x.file.size / 1048576).toFixed(1) + ' MB'}
+                <Emo e="📄" /> {FILE_NAME[fileType(x.file)]} · {sizeText(x.file.size)}
               </li>
             )}
             {!!x.readers && (
@@ -1116,7 +1236,22 @@ function BookSheet({
                 {L(`${x.readers} kishi o‘qigan`, `${x.readers} readers`, `Читали: ${x.readers}`)}
               </li>
             )}
-            {x.language && <li>🌐 {LIBRARY_LANGUAGE_NAME[x.language]}</li>}
+            {x.language && (
+              <li>
+                <Emo e="🌐" /> {LIBRARY_LANGUAGE_NAME[x.language]}
+              </li>
+            )}
+            {courseTitle && (
+              <li>
+                <GraduationCap size={15} aria-hidden="true" /> {courseTitle}
+                {topicTitle && ' → ' + topicTitle}
+              </li>
+            )}
+            {x.rights && x.rights !== 'link' && (
+              <li>
+                <Copyright size={15} aria-hidden="true" /> {tr(lang, ...RIGHTS_INFO[x.rights])}
+              </li>
+            )}
             {x.popular && (
               <li>
                 <Flame size={15} />{' '}
@@ -1131,6 +1266,27 @@ function BookSheet({
             )}
           </ul>
           {x.t && <p className="lib-desc">{x.t}</p>}
+          {video && (
+            <div className="topic-video-frame lib-video">
+              <iframe
+                src={ytEmbed(video.id, video.s)}
+                title={x.h}
+                allow="encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
+          )}
+          {x.why === 'course' && (
+            <p className="lib-closed">
+              {L(
+                'Bu material shu kursga ruxsati bor talabalar uchun ochiladi.',
+                'This item opens for students who have access to the course.',
+                'Материал открыт студентам, у которых есть доступ к курсу.',
+              )}
+            </p>
+          )}
           {progress && (
             <div className="lib-sheet-progress">
               <span>
@@ -1149,7 +1305,11 @@ function BookSheet({
             </div>
           )}
           <div className="lib-sheet-actions">
-            {x.locked ? (
+            {x.why === 'course' ? null : x.why === 'signed' ? (
+              <Button onClick={onRead}>
+                <Lock size={16} /> {lockText(x, lang)}
+              </Button>
+            ) : x.locked ? (
               <Button onClick={onLocked}>
                 <Lock size={16} />{' '}
                 {L('Obuna bilan ochiladi', 'Opens with Premium', 'Откроется с подпиской')}
@@ -1174,6 +1334,18 @@ function BookSheet({
                 </Button>
               )
             ) : null}
+            {x.file && x.dl && !x.locked && (
+              <Button
+                variant={isBook(x) ? 'outline' : 'default'}
+                disabled={down !== null}
+                onClick={() => (signedIn ? void download() : navigate('login'))}
+              >
+                <Download size={16} />{' '}
+                {down === null
+                  ? L('Yuklab olish', 'Download', 'Скачать')
+                  : L('Yuklanmoqda', 'Downloading', 'Загрузка') + ` ${down}%`}
+              </Button>
+            )}
             {x.link && !x.locked && (
               <Button variant="outline" asChild>
                 <a href={x.link} target="_blank" rel="noopener noreferrer">

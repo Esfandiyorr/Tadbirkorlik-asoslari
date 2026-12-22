@@ -9,12 +9,14 @@ import { AccountHelp } from '../account-help';
 import { appAdmin } from '../app-store';
 import { accessCourses, courseAccessAdmin } from '../course-access';
 import { askAct, askInbox, unanswered } from '../lesson-questions';
+import { libraryWork } from '../library';
 import { paymentReview } from '../payment-review';
 import { sendPush } from '../push';
 import { adminServices, servicesAdmin, workView } from '../services';
 import { supportList } from '../support';
 import { topicAccessList } from '../topic-access';
 import { STAGE_LABEL, isActive, isProduct, type WorkOrder } from '../../services';
+import { LIBRARY_FLAGS } from '../../library';
 import { REPORT_LABEL } from '../../lesson-questions';
 import { SECTIONS, roleTitle, type Duty, type Section } from '../../admin/duties';
 import {
@@ -236,6 +238,56 @@ async function orders({ a, now }: Ctx): Promise<Draft[]> {
     });
 }
 
+/** Tasdiq kutayotgan materiallar (mas'ul va moderator) va e'tibor kerak bo'lganlari: chala fayl, huquqi ko'rsatilmagan
+    — «Muammoli fayllar»; muddati kelgan yoki uzoq tekshirilmagan — «Kutubxona». */
+async function library({ a, duties, now }: Ctx): Promise<Draft[]> {
+  const edit = a.role === 'admin' || duties.includes('library');
+  return (await libraryWork(a, now)).flatMap((x): Draft[] => {
+    const base = {
+      at: x.upd,
+      next: 'check' as const,
+      href: '#ishlar/kutubxona/' + x.id,
+      assignable: true,
+    };
+    if (x.state === 'review')
+      return [
+        {
+          ...base,
+          key: 'l:' + x.id,
+          section: 'library',
+          title: `Material: ${x.h}`,
+          status: 'Tasdiq kutmoqda',
+          next: 'approve',
+          tag: 'review',
+          urgent: late(x.upd, now),
+        },
+      ];
+    if (!edit) return [];
+    const bad = x.flags.find((f) => f === 'upload' || f === 'rights');
+    if (bad)
+      return [
+        {
+          ...base,
+          key: 'f:' + x.id,
+          section: 'files',
+          title: `Material: ${x.h}`,
+          status: LIBRARY_FLAGS[bad],
+          tag: 'file',
+        },
+      ];
+    return [
+      {
+        ...base,
+        key: 'l:' + x.id,
+        section: 'library',
+        title: `Material: ${x.h}`,
+        status: LIBRARY_FLAGS[x.flags[0]],
+        ...(x.flags[0] === 'due' ? { due: dateDue(x.reviewBy) } : {}),
+      },
+    ];
+  });
+}
+
 /** Manba → u to'ldiradigan bo'limlar. Yiqilgan manba bo'limi «Ma'lumot olinmadi» bo'ladi. */
 export const SOURCES: {
   sections: Section[];
@@ -249,6 +301,7 @@ export const SOURCES: {
   { sections: ['payments'], module: 'payments', load: payments },
   { sections: ['access'], module: 'courses', load: access },
   { sections: ['orders'], module: 'services', load: orders },
+  { sections: ['library', 'files'], module: 'library', load: library },
 ];
 
 /* ---------- yig'ish ---------- */

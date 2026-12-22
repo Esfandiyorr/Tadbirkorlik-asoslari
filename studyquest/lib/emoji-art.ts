@@ -34,6 +34,7 @@ const BY_EMOJI: Record<string, string> = {
   '👥': 'people',
   '🛡️': 'shield',
   '📘': 'book-blue',
+  '📗': 'book-green',
   '✨': 'sparkles',
   // bosh sahifa va fan rasmi
   '📑': 'slides',
