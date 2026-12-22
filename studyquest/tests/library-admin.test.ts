@@ -16,7 +16,7 @@ import {
 import { staffAct, staffView } from '../lib/server/admin/duties';
 import { staffActivity } from '../lib/server/staff-activity';
 import { tasksView } from '../lib/server/admin/tasks';
-import { repository } from '../lib/server/repository';
+import { MemoryRepository, repository } from '../lib/server/repository';
 import { resetSiteMemory, siteGet, siteUpdate } from '../lib/server/site-content';
 import { FileRejected, inspectFile, PdfScan } from '../lib/server/unistay/file-check';
 import { course as mainCourse, extraCourses } from '../lib/seed';
@@ -46,7 +46,10 @@ const yes = async () => true;
 const PDF = readFileSync('tests/fixtures/book.pdf');
 beforeEach(async () => {
   resetSiteMemory();
-  delete (globalThis as { studyquestRepository?: unknown }).studyquestRepository;
+  // xotiradagi ombor: demo faylga (.studyquest-demo) sinov odamlari yozilmasin
+  (globalThis as { studyquestRepository?: unknown }).studyquestRepository = Promise.resolve(
+    new MemoryRepository(),
+  );
   await (
     await repository()
   ).transaction(async (tx) => {

@@ -13,7 +13,7 @@ import {
 import { manageNews, markPopSeen, newsSeen, readNews } from '../lib/server/news';
 import { demoOutbox, forgetVapid, setPushSender, subscribePush } from '../lib/server/push';
 import { premiumKey } from '../lib/server/premium';
-import { repository } from '../lib/server/repository';
+import { MemoryRepository, repository } from '../lib/server/repository';
 import { readImage, resetSiteMemory, siteGet, siteUpdate } from '../lib/server/site-content';
 import { staffActivity } from '../lib/server/staff-activity';
 import type { AudienceKind } from '../lib/announce';
@@ -48,7 +48,10 @@ beforeEach(async () => {
   forgetVapid();
   setPushSender(null);
   demoOutbox.length = 0;
-  delete (globalThis as { studyquestRepository?: unknown }).studyquestRepository;
+  // xotiradagi ombor: demo faylga (.studyquest-demo) sinov odamlari yozilmasin
+  (globalThis as { studyquestRepository?: unknown }).studyquestRepository = Promise.resolve(
+    new MemoryRepository(),
+  );
   await (
     await repository()
   ).transaction(async (tx) => {

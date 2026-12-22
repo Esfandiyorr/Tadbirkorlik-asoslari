@@ -18,7 +18,7 @@ import { errorKind, errorPlace, readErrors, recordError } from '../lib/server/er
 import { failure } from '../lib/server/http';
 import { ApiError } from '../lib/server/auth';
 import { forceDbStatus } from '../lib/server/db-health';
-import { repository } from '../lib/server/repository';
+import { MemoryRepository, repository } from '../lib/server/repository';
 import { resetSiteMemory, siteGet, siteUpdate } from '../lib/server/site-content';
 import { staffActivity } from '../lib/server/staff-activity';
 import { tasksAct, tasksView } from '../lib/server/admin/tasks';
@@ -37,7 +37,10 @@ beforeEach(() => {
   forceDbStatus(null);
   backup.view = null;
   backup.wait = 0;
-  delete (globalThis as { studyquestRepository?: unknown }).studyquestRepository;
+  // xotiradagi ombor: demo faylga (.studyquest-demo) sinov odamlari yozilmasin
+  (globalThis as { studyquestRepository?: unknown }).studyquestRepository = Promise.resolve(
+    new MemoryRepository(),
+  );
 });
 afterEach(() => {
   process.env.STUDYQUEST_DEMO = 'true';
