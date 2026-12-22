@@ -2,20 +2,26 @@ import { NextRequest, NextResponse } from 'next/server';
 import { actor, sameOrigin } from '@/lib/server/auth';
 import { failure } from '@/lib/server/http';
 import { jsonBody } from '@/lib/server/unistay/route';
-import { setHomeArt, setSkin, setSkinConfig, skinView } from '@/lib/server/skins';
+import { designPreview, setHomeArt, setSkin, setSkinConfig, skinView } from '@/lib/server/skins';
 import { z } from 'zod';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /* 🎨 Dizayn tanlovi (lib/server/skins.ts). GET — o'z holati; PUT {skin, hero?} — talaba saqlaydi;
-   PATCH {hero?, hint?} — bosh sahifa rasmi va «suring» ko'rsatmasi (dizayn tanlovi o'zgarmaydi);
+   PATCH {hero?, hint?, season?} — bosh sahifa rasmi, «suring» ko'rsatmasi va mavsumiy ko'rinish (dizayn tanlovi
+   o'zgarmaydi);
    POST {mode, groups} — administrator modulni yopadi yoki ochadi. Javoblar shaxsiy: umumiy keshga tushmaydi. */
 const noStore = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' };
 
 export async function GET(req: NextRequest) {
   try {
-    return NextResponse.json(await skinView(await actor(req, true)), { headers: noStore });
+    const a = await actor(req, true);
+    // ?design=<id> — yaratilgan dizaynni tanlashdan oldin ko'rib chiqish (ruxsati serverda tekshiriladi)
+    const design = req.nextUrl.searchParams.get('design');
+    return NextResponse.json(design ? await designPreview(a, design) : await skinView(a), {
+      headers: noStore,
+    });
   } catch (e) {
     return failure(e, req);
   }

@@ -427,6 +427,16 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/skin', '/api/illustrations'],
   },
   {
+    code: 'cms',
+    title:
+      'Dizayn va kontent: matnlar, rasmlar kutubxonasi, vizual muharrir va dizayn konstruktori',
+    roles: ['guest', 'student', 'independent', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '10.1, 10.2, 10.3',
+    api: ['/api/cms', '/api/site/cms'],
+  },
+  {
     code: 'teacher-courses',
     title: 'O‘qituvchi kurs yaratadi va sotadi',
     roles: ['teacher', 'admin'],

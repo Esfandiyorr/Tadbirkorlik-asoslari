@@ -44,6 +44,25 @@ export async function siteGet<T>(path: string): Promise<T | null> {
       .get()
   ).val() as T | null;
 }
+/** Kalit bo'yicha oxiridan boshlab (yangi → eski) sahifalab o'qish: katta ro'yxat butunlay yuklanmaydi. */
+export async function siteList<T>(
+  path: string,
+  { before = '', limit = 100 }: { before?: string; limit?: number } = {},
+): Promise<[string, T][]> {
+  let all: Record<string, T>;
+  if (!standalone() && !demo()) {
+    const ref = legacyDb()
+      .ref('site/' + path)
+      .orderByKey();
+    all =
+      (await (before ? ref.endBefore(before) : ref).limitToLast(limit).get()).val() ||
+      ({} as Record<string, T>);
+  } else all = (await siteGet<Record<string, T>>(path)) || {};
+  return Object.entries(all)
+    .filter(([k]) => !before || k < before)
+    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .slice(0, limit);
+}
 /** Bir nechta yo'lni birdan yozish (null — o'chirish). */
 export async function siteUpdate(o: Record<string, unknown>) {
   if (standalone()) return (await pgSite()).pgSiteUpdate(o);

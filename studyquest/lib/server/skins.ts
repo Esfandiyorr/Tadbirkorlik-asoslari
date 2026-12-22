@@ -9,6 +9,17 @@ import { ModuleDisabled } from './unistay/mode';
 import { DEFAULT_SKIN, SKINS, SKINS_VERSION, isSkin, skinOf } from '../skins';
 import { heroChoices, heroKey, normalizeHero, type Illustration } from '../illustrations';
 import { groupLimitKey } from '../student-limits';
+import { currentLive, isTester, liveFor, seasonFor } from './cms/live';
+import {
+  EMPTY_LIVE,
+  THEME_ID,
+  type CmsLive,
+  type DesignCard,
+  type LivePlan,
+  type LiveTheme,
+  type Season,
+  type ShownDesign,
+} from '../cms/types';
 
 /* 🎨 Dizayn tanlovi. site/skinChoice/<foydalanuvchi> = {skin, since, at, hero?, heroAt?, heroBy?, hint?}: tanlangan
    dizayn, u qaysi obuna davrida tanlangani (premium.since); bosh sahifa rasmi (07: boy | girl | neutral yoki
@@ -33,6 +44,8 @@ export type SkinChoice = {
   heroAt?: number;
   heroBy?: 'manual';
   hint?: number;
+  /** 10.3: mavsumiy ko'rinishni o'zi yoqqan yoki o'chirgan (shaxsiy dizayn tanlovi alohida, o'zgarmaydi) */
+  season?: { id: string; on: boolean; at: number };
 };
 export type SkinMode = 'off' | 'pilot' | 'all';
 export type SkinAccess = 'premium' | 'all';
@@ -60,11 +73,17 @@ export type SkinView = {
   free: boolean;
   premium: { active: boolean; until: number };
   staff: boolean;
-  /** tanlash mumkin bo'lgan dizaynlar */
+  /** tanlash mumkin bo'lgan tayyor dizaynlar */
   skins: string[];
+  /** 10.3: administrator yaratgan va shu foydalanuvchiga ochiq dizaynlar */
+  designs: DesignCard[];
+  /** hozir ko'rsatiladigan yaratilgan dizayn (bo'lmasa — null; skin — uning asosi: asl yoki daftar) */
+  design: ShownDesign | null;
+  /** hozirgi mavsumiy ko'rinish (Navro'z, Yangi yil …) */
+  season: (Omit<Season, 'theme'> & { on: boolean }) | null;
   /** amaldagi tanlov: o'zi saqlagani (amaldagi obuna davri uchun) yoki administrator belgilagan standart dizayn */
   choice: string;
-  /** hozir ko'rsatiladigan dizayn */
+  /** hozir ko'rsatiladigan tayyor dizayn yoki yaratilgan dizaynning asosi */
   skin: string;
   /** tanlangan bosh sahifa rasmi: boy | girl | neutral | kutubxonadagi rasm id (null — tanlanmagan) */
   hero: string | null;
@@ -74,6 +93,8 @@ export type SkinView = {
   art: { items: Illustration[]; hero: Record<string, string> } | null;
   /** oldingi obuna davrida Premium dizayn tanlangan edi — qayta yoqish mumkin */
   renew?: true;
+  /** qayta yoqish mumkin bo'lgan dizayn */
+  renewId?: string;
   /** faqat administratorga */
   config?: SkinConfig;
 };
@@ -106,12 +127,67 @@ export function skinsOpenFor(cfg: SkinConfig, a: Pick<Actor, 'classId'>) {
   if (cfg.mode === 'pilot') return cfg.groups.includes(groupLimitKey(a.classId));
   return false;
 }
+type Period = Awaited<ReturnType<typeof premiumPeriod>>;
+/** Yaratilgan dizayn shu foydalanuvchiga ochiqmi — faqat serverda hal qilinadi. */
+function designOpen(
+  live: CmsLive,
+  t: LiveTheme | undefined,
+  a: Actor,
+  cfg: SkinConfig,
+  period: Period,
+  now: number,
+) {
+  if (!t || skinsKilled() || !liveFor(live, a)) return false;
+  if (isTester(live, a)) return true;
+  const x = t.access;
+  if (x.mode === 'all') return true;
+  if (x.mode === 'premium') return period.active || (cfg.access === 'all' && skinsOpenFor(cfg, a));
+  if (x.mode === 'pilot') return (x.groups || []).includes(groupLimitKey(a.classId));
+  if (x.mode === 'period') return (x.from || 0) <= now && now < (x.to || 0);
+  return false;
+}
+/** Premium dizayn qaysi obuna davrida tanlangan bo'lsa — faqat o'shanda (uzilishdan keyin o'zi qayta yoqadi). */
+const sameTerm = (
+  t: LiveTheme,
+  stored: SkinChoice,
+  period: Period,
+  free: boolean,
+  tester: boolean,
+) => t.access.mode !== 'premium' || free || tester || Number(stored.since) === period.since;
+const inAudience = (p: LivePlan, a: Actor, period: Period) =>
+  p.audience === 'all' ||
+  (p.audience === 'premium' && period.active) ||
+  (p.audience === 'teachers' && isStaff(a)) ||
+  (p.audience === 'independent' && !isStaff(a) && a.learnerType === 'independent') ||
+  (p.audience === 'students' && !isStaff(a) && a.learnerType !== 'independent');
+const cardOf = (t: LiveTheme): DesignCard => ({
+  id: t.id,
+  name: t.name,
+  desc: t.desc,
+  cover: t.cover,
+  base: t.spec.base,
+  access: t.access.mode,
+  ...(t.access.mode === 'period' ? { until: t.access.to } : {}),
+  n: t.n,
+  colors: t.spec.colors,
+});
+const shownOf = (live: CmsLive, t: LiveTheme): ShownDesign => ({
+  id: t.id,
+  n: t.n,
+  name: t.name,
+  spec: t.spec,
+  layer: live.layers[t.id] || null,
+});
+/** Baza yoki kontent moduli ishlamasa — yaratilgan dizaynlarsiz (standart ko'rinish) davom etadi. */
+const safeLive = () => currentLive().catch(() => EMPTY_LIVE);
+
 export async function skinView(a: Actor, now = Date.now()): Promise<SkinView> {
   const staff = isStaff(a);
-  const [cfg, period, stored] = await Promise.all([
+  const [cfg, period, stored, live] = await Promise.all([
     skinConfig(),
     premiumPeriod(a, now),
     siteGet<SkinChoice>('skinChoice/' + premiumKey(a.id)),
+    safeLive(),
   ]);
   const opened = skinsOpenFor(cfg, a);
   const free = cfg.access === 'all';
@@ -124,22 +200,53 @@ export async function skinView(a: Actor, now = Date.now()): Promise<SkinView> {
     (def.access === 'free' || free || (period.active && Number(stored.since) === period.since));
   // administrator standart dizaynni o'zgartirgandan keyin o'zi tanlamagan bo'lsa — standart dizayn
   // (xodimga qo'llanmaydi: u faqat o'zi tanlasa)
-  const byAdmin = open && !staff && !(current && Number(stored.at) >= cfg.defaultAt);
-  const choice = byAdmin ? cfg.default : current ? def.key : DEFAULT_SKIN;
-  const skin = choice !== DEFAULT_SKIN && open ? choice : DEFAULT_SKIN;
+  const own = stored?.skin && THEME_ID.test(stored.skin) ? live.themes[stored.skin] : undefined;
+  const ownOpen = designOpen(live, own, a, cfg, period, now);
+  const ownNow =
+    !!stored &&
+    !!own &&
+    ownOpen &&
+    sameTerm(own, stored, period, free && opened, isTester(live, a));
+  const byAdmin = open && !staff && !ownNow && !(current && Number(stored.at) >= cfg.defaultAt);
+  const choice = ownNow ? own.id : byAdmin ? cfg.default : current ? def.key : DEFAULT_SKIN;
+  // mavsumiy ko'rinish: o'zi yoqqan/o'chirgani ustun; aks holda «standart» reja faqat shaxsiy tanlovi yo'qlarga
+  const seasonal =
+    !skinsKilled() && liveFor(live, a)
+      ? seasonFor(live, now, (p) => inAudience(p, a, period))
+      : null;
+  const seasonOn =
+    !!seasonal &&
+    (stored?.season?.id === seasonal.id
+      ? stored.season.on
+      : seasonal.mode === 'default' && choice === DEFAULT_SKIN);
+  const shown: LiveTheme | null = seasonOn ? seasonal.theme : ownNow ? own : null;
+  const skin = shown
+    ? shown.spec.base
+    : seasonOn
+      ? seasonal.design
+      : choice !== DEFAULT_SKIN && open
+        ? choice
+        : DEFAULT_SKIN;
+  const renewOwn = !ownNow && ownOpen && !!own;
   const renew =
-    !current &&
-    open &&
-    choice === DEFAULT_SKIN &&
-    !!def &&
-    def.access === 'premium' &&
-    def.status === 'active';
-  const module = !skinsKilled() && (staff || opened);
+    renewOwn ||
+    (!current &&
+      open &&
+      choice === DEFAULT_SKIN &&
+      !!def &&
+      def.access === 'premium' &&
+      def.status === 'active');
+  const designs = Object.values(live.themes)
+    .filter((t) => designOpen(live, t, a, cfg, period, now))
+    .sort((x, y) => y.at - x.at)
+    .map(cardOf);
+  const module = !skinsKilled() && (staff || opened || designs.length > 0 || !!seasonal);
   // rasmlar faqat dizayn bo'limi ochiq bo'lganlarga (obunasizga Premium dizayn fayllari berilmaydi)
-  const visible =
-    module && (open || staff)
-      ? SKINS.filter((s) => s.status === 'active' && s.key !== DEFAULT_SKIN).map((s) => s.key)
-      : [];
+  const visible = module
+    ? SKINS.filter(
+        (s) => s.status === 'active' && s.key !== DEFAULT_SKIN && (open || staff || s.key === skin),
+      ).map((s) => s.key)
+    : [];
   return {
     v: SKINS_VERSION,
     uid: a.id,
@@ -149,15 +256,27 @@ export async function skinView(a: Actor, now = Date.now()): Promise<SkinView> {
     premium: { active: period.active, until: period.until },
     staff,
     skins: SKINS.filter((s) => s.status === 'active').map((s) => s.key),
+    designs,
+    design: shown ? shownOf(live, shown) : null,
+    season: seasonal ? { ...dropTheme(seasonal), on: seasonOn } : null,
     choice,
     skin,
     // asl dizaynga qaytganda ham rasm tanlovi saqlanadi (Daftar qayta yoqilsa — o'sha rasm)
     hero: normalizeHero(stored?.hero),
-    hint: open && !staff && skin !== DEFAULT_SKIN && !stored?.hint,
+    hint: !staff && skin !== DEFAULT_SKIN && !stored?.hint,
     art: await artFor(visible),
-    ...(renew ? { renew: true as const } : {}),
+    ...(renew ? { renew: true as const, renewId: renewOwn ? own!.id : def!.key } : {}),
     ...(a.role === 'admin' ? { config: cfg } : {}),
   };
+}
+
+const dropTheme = ({ theme, ...x }: Season) => (void theme, x);
+/** Dizaynni tanlashdan oldin ko'rib chiqish: faqat ruxsati borga (sahifada, hech narsa yozilmaydi). */
+export async function designPreview(a: Actor, id: string, now = Date.now()): Promise<ShownDesign> {
+  const [cfg, period, live] = await Promise.all([skinConfig(), premiumPeriod(a, now), safeLive()]);
+  const t = live.themes[id];
+  check(designOpen(live, t, a, cfg, period, now), 403, 'Bu dizayn sizga ochiq emas.');
+  return shownOf(live, t);
 }
 
 const choiceInput = z
@@ -175,9 +294,10 @@ async function heroAllowed(skin: string, hero: string) {
 /** Talaba dizaynni saqlaydi. 400 — noma'lum dizayn yoki rasm; 403 — faol Premium emas; 404 — modul yopiq. */
 export async function setSkin(a: Actor, raw: unknown, now = Date.now()) {
   const p = choiceInput.parse(raw);
+  const key = 'skinChoice/' + premiumKey(a.id);
+  if (THEME_ID.test(p.skin)) return setDesign(a, p.skin, key, now);
   check(isSkin(p.skin), 400, 'Bunday dizayn yo‘q.');
   const def = skinOf(p.skin)!;
-  const key = 'skinChoice/' + premiumKey(a.id);
   const [cfg, period, stored] = await Promise.all([
     skinConfig(),
     premiumPeriod(a, now),
@@ -206,6 +326,40 @@ export async function setSkin(a: Actor, raw: unknown, now = Date.now()) {
     at: now,
     ...(hero ? { hero, heroAt: now, heroBy: 'manual' as const } : {}),
   };
+  await siteUpdate({ [key]: { ...next, ...(await seasonOff(a, period, now)) } });
+  return skinView(a, now);
+}
+/** Dizaynni o'zi tanlagan foydalanuvchida mavsumiy ko'rinish uning tanlovini to'sib turmaydi. */
+async function seasonOff(a: Actor, period: Period, now: number): Promise<Partial<SkinChoice>> {
+  const live = await safeLive();
+  const s = liveFor(live, a) ? seasonFor(live, now, (p) => inAudience(p, a, period)) : null;
+  return s ? { season: { id: s.id, on: false, at: now } } : {};
+}
+/** Yaratilgan dizaynni tanlash: ochiqligi (Premium, sinov guruhi, muddat) serverda tekshiriladi. */
+async function setDesign(a: Actor, id: string, key: string, now: number) {
+  const [cfg, period, stored, live] = await Promise.all([
+    skinConfig(),
+    premiumPeriod(a, now),
+    siteGet<SkinChoice>(key),
+    safeLive(),
+  ]);
+  if (skinsKilled()) throw new ModuleDisabled('skins');
+  const t = live.themes[id];
+  check(t && liveFor(live, a), 404, 'Bunday dizayn yo‘q.');
+  check(
+    designOpen(live, t, a, cfg, period, now),
+    403,
+    t.access.mode === 'premium'
+      ? 'Bu dizayn — faol Premium obunachilar uchun.'
+      : 'Bu dizayn sizga ochiq emas.',
+  );
+  const next: SkinChoice = {
+    ...(stored || {}),
+    skin: id,
+    since: period.active ? period.since : 0,
+    at: now,
+    ...(await seasonOff(a, period, now)),
+  };
   await siteUpdate({ [key]: next });
   return skinView(a, now);
 }
@@ -214,22 +368,31 @@ const artInput = z
   .object({
     hero: z.string().max(120).optional(),
     hint: z.literal(true).optional(),
+    /** mavsumiy ko'rinishni yoqish yoki o'chirish (faqat o'zi uchun) */
+    season: z
+      .object({ id: z.string().max(40), on: z.boolean() })
+      .strict()
+      .optional(),
   })
   .strict()
-  .refine((x) => x.hero !== undefined || x.hint, 'Nimani saqlash kerak?');
+  .refine((x) => x.hero !== undefined || x.hint || x.season, 'Nimani saqlash kerak?');
 /** Foydalanuvchi: bosh sahifa rasmini tanlaydi va/yoki «suring» ko'rsatmasini yopadi. Faqat amaldagi dizaynning faol
     rasmi; dizayn yoki obuna tanlovi o'zgarmaydi. 403 — dizayndan foydalana olmaydi; 404 — modul yopiq. */
 export async function setHomeArt(a: Actor, raw: unknown, now = Date.now()) {
   const p = artInput.parse(raw);
   const view = await skinView(a, now);
   if (!view.module) throw new ModuleDisabled('skins');
+  const key = 'skinChoice/' + premiumKey(a.id);
+  const patch: Record<string, unknown> = {};
+  if (p.season) {
+    check(view.season?.id === p.season.id, 404, 'Bu mavsumiy ko‘rinish tugagan.');
+    patch[key + '/season'] = { ...p.season, at: now };
+  }
   check(
-    view.open && view.skin !== DEFAULT_SKIN,
+    (p.hero === undefined && !p.hint) || view.skin !== DEFAULT_SKIN,
     403,
     'Bosh sahifa rasmi Daftar dizayni yoqilganda tanlanadi.',
   );
-  const key = 'skinChoice/' + premiumKey(a.id);
-  const patch: Record<string, unknown> = {};
   if (p.hero !== undefined) {
     const hero = await heroAllowed(view.skin, p.hero);
     check(hero, 400, 'Bu rasmni tanlab bo‘lmaydi.');
