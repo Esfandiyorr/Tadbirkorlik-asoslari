@@ -85,6 +85,8 @@ import { quotaExceeded } from '@/lib/server/quota';
 import { dbUnavailable, dbUnavailableMessage } from '@/lib/server/db-health';
 import { limitedCatalog } from '@/lib/server/limited';
 import { sitePolicy, clearPolicyCache, normalizePolicy } from '@/lib/server/site-policy';
+import { announceRows, announceStamp, announceTick } from '@/lib/server/announce';
+import { ownRoster } from '@/lib/server/roster';
 import { liveGame, manageNews, markNewsSeen, newsSeen, readNews } from '@/lib/server/news';
 import { managePromo, readPromo } from '@/lib/server/promo';
 import { allVideos, manageVideos, videoTopics } from '@/lib/server/videos';
@@ -182,20 +184,6 @@ async function withLimits(a: Actor, target: { lessonAccess?: unknown; user?: unk
     );
 }
 /** Demo: «Talabalar bilan ishlash» uchun namunaviy talabalar (jonli bazaga ulanmaydi). */
-async function demoRoster(): Promise<User[]> {
-  return ((await (await repository()).list('users')) as User[])
-    .filter((u) => u.role === 'student')
-    .map((u) => ({
-      ...u,
-      legacyId: u.id,
-      legacyStatus: (u as { blocked?: boolean }).blocked ? 'blocked' : 'ok',
-      learnerType: u.learnerType || 'university',
-      academicPoints: u.academicPoints || 0,
-      manualMarks: {},
-      academicTopics: {},
-      readingHistory: {},
-    }));
-}
 async function deletedStudentIds() {
   if (demo()) return new Set<string>();
   const records = (await legacyDb().ref('meta/deletedStudentIds').get()).val() || {};
@@ -327,8 +315,11 @@ export async function GET(req: NextRequest) {
     }
     if (req.nextUrl.searchParams.get('view') === 'news') {
       // 📢 E'lonlar oynasi va ⚡ keyingi jonli test — ochiq ma'lumot, qisqa muddat keshlanadi.
+      const rows = await announceRows().catch(() => null);
+      // 📢 rejalashtirilgan e'lon vaqti kelgan bo'lsa — bildirishnomasi javobdan keyin yuboriladi
+      if (rows) after(() => announceTick(Date.now(), rows).catch(() => {}));
       const [news, live, promo, reminders] = await Promise.all([
-        readNews(),
+        readNews(Date.now(), rows),
         liveGame(),
         readPromo().catch(() => []),
         // 🔔 bosh sahifadagi «Eslatmalar» (administrator yozganlari va avtomatik eslatmalar sozlamasi)
@@ -342,7 +333,15 @@ export async function GET(req: NextRequest) {
       if (live && live.start - Date.now() < LIVE_ANNOUNCE_MS && live.start > Date.now())
         after(() => pushTick(Date.now(), live).catch(() => {}));
       return NextResponse.json(
-        { news, live, promo, reminders, now: Date.now() },
+        {
+          news,
+          live,
+          promo,
+          reminders,
+          // 📢 tanlangan auditoriyaga e'lon bor (belgi o'zgarsa brauzer /api/announcements dan o'zinikini oladi)
+          mine: rows ? announceStamp(rows) : '',
+          now: Date.now(),
+        },
         { headers: { 'Cache-Control': 'public, max-age=20, s-maxage=20' } },
       );
     }
@@ -370,7 +369,7 @@ export async function GET(req: NextRequest) {
       const a = await staffActorOf(req);
       administrator(a);
       const roster = demo()
-        ? await demoRoster()
+        ? await ownRoster()
         : await new Academic(await repository()).roster(a).catch(() => []);
       const count = new Map<string, number>();
       for (const s of roster)
@@ -656,7 +655,7 @@ export async function GET(req: NextRequest) {
       // 👥 «Talabalar bilan ishlash»: talabalar, bo'limlar, baholar, obuna, kurs va avatar ruxsati bitta ko'rinishda
       staff(a);
       const roster = demo()
-        ? await demoRoster()
+        ? await ownRoster()
         : await new Academic(await repository()).roster(a).catch(() => []);
       return NextResponse.json(await studentsHubView(a, roster), {
         headers: { 'Cache-Control': 'private, no-store' },

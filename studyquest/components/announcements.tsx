@@ -9,6 +9,7 @@ import type { Lang } from '@/lib/types';
 import type { Reminders } from '@/lib/reminders';
 import { FRESH_MS, PROMO_KIND, type PromoItem } from '@/lib/promo';
 import { liveNewsId } from '@/lib/live-quiz';
+import { levelRank, type Level } from '@/lib/announce';
 import { ImagePick } from './image-pick';
 import { SitePicture, openSiteImageEditor } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
@@ -29,6 +30,8 @@ export type NewsItem = {
   pop?: boolean;
   /** rasm (administrator biriktirgan) */
   img?: string;
+  /** muhim va shoshilinch e'lon ro'yxat boshida turadi */
+  level?: Level;
 };
 export type LiveGame = {
   d: string;
@@ -47,6 +50,8 @@ type NewsData = {
   promo: PromoItem[];
   /** 🔔 bosh sahifadagi «Eslatmalar» */
   reminders?: Reminders;
+  /** faqat tanlanganlarga atalgan e'lonlar belgisi (o'zgarsa — /api/announcements qayta so'raladi) */
+  mine?: string;
   now: number;
 };
 
@@ -62,19 +67,35 @@ const navigate = (view: string) => {
 
 // Bitta umumiy holat: yon menyudagi oyna va jonli test oynasi bitta so'rovdan foydalanadi.
 let shared: NewsData | null = null,
+  // shu foydalanuvchiga atalgan e'lonlar (ochiq ro'yxatda bo'lmaydi) — MyNews to'ldiradi
+  own: NewsItem[] = [],
+  merged: NewsData | null = null,
   skew = 0,
   timer: ReturnType<typeof setTimeout> | undefined,
   inflight: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const serverNow = () => Date.now() + skew;
+/** Ochiq va shaxsiy e'lonlar bitta ro'yxatda: muhimi oldin, keyin yangisi. */
+function publish() {
+  merged = shared && {
+    ...shared,
+    news: own.length
+      ? [...shared.news, ...own]
+          .filter((x, i, all) => all.findIndex((y) => y.id === x.id) === i)
+          .sort((a, b) => levelRank(b.level) - levelRank(a.level) || b.at - a.at)
+      : shared.news,
+  };
+  listeners.forEach((f) => f());
+}
 function schedule() {
   clearTimeout(timer);
   const soon = !!shared?.live && shared.live.start - serverNow() < 30 * 60000;
   timer = setTimeout(() => void load(), soon ? 15000 : 60000);
 }
-async function load() {
+async function load(fresh = false) {
   try {
-    const r = await fetch('/api/platform?view=news');
+    // administrator hozirgina saqlagan bo'lsa — brauzer keshidagi 20 soniyalik nusxa emas
+    const r = await fetch('/api/platform?view=news', fresh ? { cache: 'reload' } : undefined);
     if (r.ok) {
       const v = (await r.json()) as NewsData;
       if (Number.isFinite(v.now)) skew = v.now - Date.now();
@@ -83,9 +104,10 @@ async function load() {
         live: v.live || null,
         promo: v.promo || [],
         reminders: v.reminders,
+        mine: v.mine,
         now: v.now,
       };
-      listeners.forEach((f) => f());
+      publish();
     }
   } catch {}
   if (listeners.size) schedule();
@@ -106,13 +128,84 @@ export function useNews() {
   }, []);
   const setNews = useCallback((news: NewsItem[]) => {
     shared = { ...(shared || { live: null, promo: [], now: Date.now() }), news };
-    listeners.forEach((f) => f());
+    publish();
   }, []);
   const setPromo = useCallback((promo: PromoItem[]) => {
     shared = { ...(shared || { live: null, news: [], now: Date.now() }), promo };
-    listeners.forEach((f) => f());
+    publish();
   }, []);
-  return { data: shared, now: serverNow, setNews, setPromo };
+  return { data: merged, now: serverNow, setNews, setPromo };
+}
+/** E'lon o'zgardi (administrator saqladi) — hamma oynalar darhol yangilanadi. */
+export const refreshNews = () => load(true);
+/** Kurs, guruh, Premium yoki tanlangan odamlarga atalgan e'lonlar: belgi o'zgarganda faqat o'ziniki so'raladi. */
+export function MyNews() {
+  const { request, data } = useApp();
+  const { data: d } = useNews();
+  const [again, retry] = useReducer((x: number) => x + 1, 0);
+  const uid = data?.user?.id || '',
+    stamp = d?.mine || '';
+  useEffect(() => {
+    const put = (news: NewsItem[]) => {
+      if (!news.length && !own.length) return;
+      own = news;
+      publish();
+    };
+    if (!uid || !stamp) return put([]);
+    let live = true,
+      later: ReturnType<typeof setTimeout> | undefined;
+    request('/api/announcements')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((v) => live && put(v.news || []))
+      // olinmadi: borlari turaveradi, yarim daqiqadan keyin yana so'raladi
+      .catch(() => live && (later = setTimeout(retry, 30_000)));
+    return () => {
+      live = false;
+      clearTimeout(later);
+    };
+  }, [request, uid, stamp, again]);
+  // boshqa odam kirsa oldingisining e'lonlari ko'rinmasin
+  useEffect(
+    () => () => {
+      own = [];
+      publish();
+    },
+    [uid],
+  );
+  return null;
+}
+export const newsKicker = (x: Pick<NewsItem, 'level'>, lang: Lang) =>
+  x.level === 'urgent'
+    ? tr(lang, 'SHOSHILINCH E’LON', 'URGENT', 'СРОЧНОЕ ОБЪЯВЛЕНИЕ')
+    : x.level === 'important'
+      ? tr(lang, 'MUHIM E’LON', 'IMPORTANT', 'ВАЖНОЕ ОБЪЯВЛЕНИЕ')
+      : tr(lang, 'E’LON', 'NEWS', 'ОБЪЯВЛЕНИЕ');
+/** Bitta e'lonning to'liq matni (yon oyna, bosh sahifa). */
+export function NewsItemReader({ item, onClose }: { item: NewsItem; onClose: () => void }) {
+  const { lang } = useApp();
+  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
+  return (
+    <NewsReader
+      kicker={<>📢 {newsKicker(item, lang)}</>}
+      title={item.h}
+      text={item.t}
+      imageKey={visualPath('news', item.id)}
+      img={item.img}
+      link={item.link}
+      meta={
+        L('Joylangan', 'Posted', 'Опубликовано') +
+        ': ' +
+        dueText(item.at, lang, serverNow()).date +
+        (item.until
+          ? ' · ' +
+            L('ko‘rinadi', 'visible until', 'до') +
+            ' ' +
+            dueText(item.until, lang, serverNow()).date
+          : '')
+      }
+      onClose={onClose}
+    />
+  );
 }
 /** Har soniyada qayta chizish (teskari sanoq uchun). */
 function useTick(on: boolean) {
@@ -273,7 +366,15 @@ export function NewsReader({
 }
 
 /** Administrator e'loni (oynadagi bitta slayd): sarlavha va matnga bosilsa — to'liq matn ochiladi. */
-function NewsSlide({ item, now, onOpen }: { item: NewsItem; now: number; onOpen: () => void }) {
+export function NewsSlide({
+  item,
+  now,
+  onOpen,
+}: {
+  item: NewsItem;
+  now: number;
+  onOpen: () => void;
+}) {
   const { lang } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const [ref, clamped] = useClamped<HTMLSpanElement>();
@@ -283,7 +384,7 @@ function NewsSlide({ item, now, onOpen }: { item: NewsItem; now: number; onOpen:
     <div className="news-slide is-item">
       <span className="news-kicker">
         <i className="news-ping" aria-hidden="true" />
-        📢 {L('E’LON', 'NEWS', 'ОБЪЯВЛЕНИЕ')}
+        📢 {newsKicker(item, lang)}
         {now - item.at < FRESH_MS && <em className="news-new">{L('YANGI', 'NEW', 'НОВОЕ')}</em>}
       </span>
       <button
@@ -429,28 +530,7 @@ export function NewsBox({ className = '' }: { className?: string }) {
           </button>
         )}
       </div>
-      {reading && (
-        <NewsReader
-          kicker={<>📢 {L('E’LON', 'NEWS', 'ОБЪЯВЛЕНИЕ')}</>}
-          title={reading.h}
-          text={reading.t}
-          imageKey={visualPath('news', reading.id)}
-          img={reading.img}
-          link={reading.link}
-          meta={
-            L('Joylangan', 'Posted', 'Опубликовано') +
-            ': ' +
-            dueText(reading.at, lang, now()).date +
-            (reading.until
-              ? ' · ' +
-                L('ko‘rinadi', 'visible until', 'до') +
-                ' ' +
-                dueText(reading.until, lang, now()).date
-              : '')
-          }
-          onClose={() => setReading(null)}
-        />
-      )}
+      {reading && <NewsItemReader item={reading} onClose={() => setReading(null)} />}
     </section>
   );
 }

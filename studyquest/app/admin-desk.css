@@ -1487,3 +1487,258 @@
   overflow: hidden;
   border-radius: 14px;
 }
+
+/* 📢 e'lonlar */
+.an-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.an-head h2 {
+  margin: 0;
+}
+.an-find {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+.an-text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.news-admin-list .lb-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sc-form label.lb-check {
+  display: flex;
+}
+.an-look .news-reader-kicker {
+  justify-self: start;
+}
+.an-push {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.an-push button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.news-level {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ad-amber-soft, #fdf0d9);
+  color: var(--ad-amber, #8a5300);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+}
+.news-level.is-urgent {
+  background: var(--ad-red-soft, #fde4e4);
+  color: var(--ad-red, #b3261e);
+}
+.an-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.an-levels legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.an-levels label {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.an-levels label.is-on {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+.an-levels label:focus-within {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.an-levels input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--violet);
+}
+.an-levels b {
+  display: block;
+  font-size: 14px;
+}
+.an-levels small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.an-image {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.an-look {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--violet);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.an-look.is-important {
+  border-left-color: var(--ad-amber);
+}
+.an-look.is-urgent {
+  border-left-color: var(--ad-red);
+}
+.an-look h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.an-look .news-reader-text {
+  max-height: 220px;
+  margin: 0;
+  overflow: auto;
+}
+.an-look .news-reader-cta {
+  justify-self: start;
+}
+.an-reach {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.an-reach > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--violet);
+}
+.an-reach > div {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.an-reach small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.an-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.an-facts dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.an-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.an-people {
+  display: grid;
+  gap: 8px;
+}
+.an-found,
+.an-chosen {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.an-found {
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.an-found li + li {
+  border-top: 1px solid var(--border);
+}
+.an-found li.muted {
+  padding: 10px 12px;
+}
+.an-found button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.an-found button:is(:hover, :focus-visible) {
+  background: var(--soft-violet);
+}
+.an-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.an-chosen li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 12px;
+  border-radius: 999px;
+  background: var(--soft-violet);
+  font-size: 13px;
+  font-weight: 600;
+}
+.an-chosen button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .an-levels,
+  .an-when {
+    grid-template-columns: 1fr;
+  }
+}

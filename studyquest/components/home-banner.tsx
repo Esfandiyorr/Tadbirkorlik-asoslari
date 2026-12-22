@@ -1,13 +1,22 @@
 'use client';
+import { useState } from 'react';
 import { CalendarClock } from 'lucide-react';
 import { useApp } from './provider';
 import { HeroAvatar, type AcademicBoard } from './avatars';
-import { canJoinLive, gameName, gamePath, useNews, type LiveGame } from './announcements';
+import {
+  canJoinLive,
+  gameName,
+  gamePath,
+  NewsItemReader,
+  useNews,
+  type LiveGame,
+  type NewsItem,
+} from './announcements';
 import { SubscriberMark } from './premium';
 import { accessOf, topicPoints, tr } from '@/lib/points';
 import { DEFAULT_REMINDERS, remindersFor, type Reminders } from '@/lib/reminders';
 import type { Data, Lang, Lesson } from '@/lib/types';
-import { followLink, HomeReminders, type ReminderCard } from './home-reminders';
+import { followLink, HomeReminders, newsCards, type ReminderCard } from './home-reminders';
 import { learnCards, useLearnFeed } from './learn-feed';
 
 /* 🏠 Bosh sahifa banneri (binafsha gradient): chapda — bugungi sana (Toshkent vaqti) kichik yozuvda, talabaning ismi
@@ -157,9 +166,13 @@ export function HomeBanner({
   const { data: news, now } = useNews();
   const n = now();
   const { feed } = useLearnFeed();
+  const [reading, setReading] = useState<NewsItem | null>(null);
+  const posted = newsCards(news?.news, setReading);
   const items = [
+    ...posted.first,
     ...learnCards(feed, data?.user?.role),
     ...homeReminders(data!, lessons, news?.live || null, news?.reminders, lang, open, n),
+    ...posted.rest,
   ];
   return (
     <section className={'home-banner' + (avatarSpot ? ' has-avatar-spot' : '')}>
@@ -176,6 +189,7 @@ export function HomeBanner({
       {avatarSpot && (
         <div className="hb-avatar">{board.loading ? null : <HeroAvatar board={board} />}</div>
       )}
+      {reading && <NewsItemReader item={reading} onClose={() => setReading(null)} />}
     </section>
   );
 }

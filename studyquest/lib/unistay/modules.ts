@@ -298,6 +298,16 @@ export const MODULES: UnistayModule[] = [
     features: ['arena', 'live'],
   },
   {
+    // 10: kimga atalgani, muddati va muhimligi bor e'lonlar. UNISTAY_MODULES=-announcements — eski e'lonlar oynasi
+    code: 'announcements',
+    title: 'E’lonlar',
+    roles: ['student', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '10',
+    api: ['/api/announcements'],
+  },
+  {
     code: 'library',
     title: 'Kutubxona',
     roles: ['student', 'teacher', 'admin'],

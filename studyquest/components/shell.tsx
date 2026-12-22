@@ -28,7 +28,7 @@ import {
   FileUp,
 } from 'lucide-react';
 import { Provider, useApp } from './provider';
-import { LiveGate, NewsBox, NewsInbox, NewsPopup } from './announcements';
+import { LiveGate, MyNews, NewsBox, NewsInbox, NewsPopup } from './announcements';
 import { ServicesReadyPopup } from './services-ready';
 import { PromoBox } from './promo';
 import { Dashboard, CourseList, Badges, achievementsOf, navigate, ADMIN_TAB } from './dashboard';
@@ -383,6 +383,7 @@ export function StudyQuest() {
     ) : (
       <>
         <LiveGate />
+        <MyNews />
         <NewsPopup />
         <ServicesReadyPopup />
       </>

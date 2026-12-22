@@ -11,6 +11,7 @@ import {
   type PaidCourseState,
 } from '../course-access';
 import { course as mainCourse, extraCourses } from '../seed';
+import { isStaffRole } from '../unistay/permissions';
 import { administrator, ApiError, check } from './auth';
 import { authAdmin, demo, repository } from './repository';
 import { imageType, siteGet, siteTransaction, siteUpdate } from './site-content';
@@ -20,7 +21,7 @@ export const COURSE_LOCKED =
 const keyOf = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
 
 /** Guruh so‘rov matnidan emas, tizim tasdiqlagan talaba hisobidan olinadi. */
-export function groupedStudent(a: Pick<Actor, 'classId' | 'learnerType'>) {
+export function groupedStudent(a: Partial<Pick<Actor, 'classId' | 'learnerType'>>) {
   const group = typeof a.classId === 'string' ? a.classId.trim().toLowerCase() : '';
   return a.learnerType === 'university' && !!group && group !== 'mustaqil';
 }
@@ -160,6 +161,46 @@ export async function requirePaidCourse(a: Actor, course: string) {
     .catch(() => null);
   if (stored?.role === 'admin') return;
   throw new ApiError(403, PAID_LOCKED);
+}
+
+type Member = Pick<Actor, 'id'> & Partial<Pick<Actor, 'classId' | 'learnerType'>>;
+/** Kursga kira oladigan talabalar — butun ro'yxat uchun bitta o'qish bilan (e'lon auditoriyasi). */
+export async function courseMembers(id: string) {
+  const extra = extraCourses.find((c) => c.id === id);
+  if (id !== MAIN_COURSE && !extra) {
+    const joined = (await (await repository()).find('enrollments', 'courseId', id)) as {
+      userId?: string;
+    }[];
+    const ids = new Set(joined.map((x) => x.userId));
+    return (p: Member) => ids.has(p.id);
+  }
+  if (extra && !extra.paid) return () => !extra.closed;
+  const w = where(id);
+  const [grants, raw] = await Promise.all([
+    siteGet<Record<string, CourseGrant>>(w.grants),
+    siteGet<Record<string, StoredAdmission>>(w.requests),
+  ]);
+  return (p: Member) =>
+    (!w.paid && groupedStudent(p)) ||
+    accepted(grants?.[keyOf(p.id)], p.id) ||
+    accepted(admission(raw?.[keyOf(p.id)]).grant, p.id);
+}
+/** Shu kurs materiallarini ochishi mumkinmi — darslar bilan bir xil qoida. */
+export async function courseOpen(a: Actor, id: string): Promise<boolean> {
+  if (a.role === 'admin') return true;
+  try {
+    if (id === MAIN_COURSE) return !!(await requireCourse(a));
+    const extra = extraCourses.find((c) => c.id === id);
+    if (extra?.paid) return await requirePaidCourse(a, id).then(() => true);
+    if (extra) return !extra.closed || isStaffRole(String(a.role));
+    const repo = await repository();
+    if (await repo.get('enrollments', a.id + '_' + id)) return true;
+    const c = (await repo.get('courses', id)) as { ownerId?: string } | null;
+    return !!c && c.ownerId === a.id;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 403) return false;
+    throw e;
+  }
 }
 
 export async function courseEntry(a: Actor): Promise<CourseEntry> {

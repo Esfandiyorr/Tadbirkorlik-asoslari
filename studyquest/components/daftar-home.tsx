@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useApp } from './provider';
 import { useSkin } from './skin';
-import { useNews } from './announcements';
-import { followLink, type ReminderCard } from './home-reminders';
+import { NewsItemReader, useNews, type NewsItem } from './announcements';
+import type { ReminderCard } from './home-reminders';
 import { learnCards, useLearnFeed } from './learn-feed';
 import { mistakesCards } from './mistakes';
 import { openCourses, useResume } from './resume';
@@ -15,6 +15,7 @@ import { DaftarHero, ArtPicture } from './home-art';
 import { isPlayApp } from '@/lib/play-app';
 import { accessOf, courseTotals, num, tr } from '@/lib/points';
 import { sectionArt } from '@/lib/illustrations';
+import { levelRank } from '@/lib/announce';
 import type { Lesson } from '@/lib/types';
 
 /* 📓 «Daftar» dizaynidagi bosh sahifa — faqat kunlik ishlar oynasi: sana, «Salom, {ism}!», bugungi vazifalar soni
@@ -134,9 +135,10 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
         `Ближайшее: ${nearest.title} — ${nearest.when}.`,
       )
     : '';
+  const [reading, setReading] = useState<NewsItem | null>(null);
   const latest = (news?.news || [])
     .slice()
-    .sort((a, b) => b.at - a.at)
+    .sort((a, b) => levelRank(b.level) - levelRank(a.level) || b.at - a.at)
     .slice(0, 4);
   return (
     <div className={'daftar-home' + (enter ? ' dh-enter' : '')}>
@@ -224,8 +226,15 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
               {latest.map((x) => {
                 const body = (
                   <>
-                    <span className="dh-dot" aria-hidden="true" />
+                    <span className={'dh-dot is-' + (x.level || 'info')} aria-hidden="true" />
                     <span className="dh-news-text">
+                      {!!levelRank(x.level) && (
+                        <em className={'news-level is-' + x.level}>
+                          {x.level === 'urgent'
+                            ? L('Shoshilinch', 'Urgent', 'Срочно')
+                            : L('Muhim', 'Important', 'Важно')}
+                        </em>
+                      )}
                       <b>{x.h || x.t}</b>
                       {x.h && <small>{x.t}</small>}
                       <time dateTime={new Date(x.at).toISOString()}>{shortDate(x.at)}</time>
@@ -234,13 +243,9 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
                 );
                 return (
                   <li key={x.id}>
-                    {x.link ? (
-                      <button type="button" onClick={() => followLink(x.link!)}>
-                        {body}
-                      </button>
-                    ) : (
-                      <div>{body}</div>
-                    )}
+                    <button type="button" aria-haspopup="dialog" onClick={() => setReading(x)}>
+                      {body}
+                    </button>
                   </li>
                 );
               })}
@@ -253,6 +258,7 @@ export function DaftarHome({ lessons, open }: { lessons: Lesson[]; open: (l: Les
         </section>
       </div>
       <DaftarLinks />
+      {reading && <NewsItemReader item={reading} onClose={() => setReading(null)} />}
     </div>
   );
 }
@@ -282,6 +288,7 @@ function TaskRow({ item }: { item: ReminderCard }) {
     reply: tr(lang, 'Savol-javob', 'Questions', 'Вопросы'),
     resume: tr(lang, 'Davom etish', 'Continue', 'Продолжить'),
     practice: tr(lang, 'Mashq', 'Practice', 'Практика'),
+    news: tr(lang, 'E’lon', 'News', 'Объявление'),
   }[item.kind];
   // ochiq kurs tavsiyasi (hali boshlamagan foydalanuvchiga)
   const label =

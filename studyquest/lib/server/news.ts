@@ -4,6 +4,9 @@ import { randomUUID } from 'node:crypto';
 import { visualPath } from '../site-visuals';
 import { z } from 'zod';
 import type { Actor } from '../types';
+import type { Level } from '../announce';
+import type { AnnounceRows } from './announce';
+import { standalone } from './unistay/mode';
 import { administrator, check } from './auth';
 import { demo, legacyDb } from './repository';
 import { demoKahoot } from './live-admin';
@@ -27,6 +30,8 @@ export type NewsItem = {
   pop?: boolean;
   /** rasm manzili (/api/site/img/nw-<id>?v=…) */
   img?: string;
+  /** 10: muhim e'lon ro'yxat boshida turadi (yo'q — oddiy) */
+  level?: Level;
 };
 export type LiveGame = {
   d: string;
@@ -46,7 +51,21 @@ const memory = ((globalThis as { __sqNews?: { news: Record<string, NewsItem> } }
 
 const tashkentDay = (ms: number) => new Date(ms + 18000000).toISOString().slice(0, 10);
 
-export async function readNews(now = Date.now()): Promise<NewsItem[]> {
+/** Ochiq e'lonlar: yangi bo'limdagi (lib/server/announce.ts) «hammaga» e'lonlari va eski meta/news. */
+export async function readNews(now = Date.now(), rows?: AnnounceRows | null): Promise<NewsItem[]> {
+  const { publicAnnouncements, byWeight } = await import('./announce');
+  // bittasi olinmasa ikkinchisi chiqadi; ikkalasi ham olinmasa — xato
+  const [fresh, old] = await Promise.allSettled([publicAnnouncements(now, rows), readOldNews(now)]);
+  if (fresh.status === 'rejected' && old.status === 'rejected') throw old.reason;
+  return [
+    ...(fresh.status === 'fulfilled' ? fresh.value : []),
+    ...(old.status === 'fulfilled' ? old.value : []),
+  ]
+    .sort(byWeight)
+    .slice(0, 12);
+}
+export async function readOldNews(now = Date.now()): Promise<NewsItem[]> {
+  if (standalone()) return [];
   const raw = demo()
     ? memory.news
     : (((await legacyDb().ref('meta/news').get()).val() || {}) as Record<string, NewsItem>);
@@ -215,14 +234,17 @@ const newsId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 /** Amaldagi e'lonlar va reklamalar id lari (promo.ts news.ts ni import qiladi — shuning uchun bu yerda kechiktirib). */
 async function liveIds(now: number) {
   const { readPromo } = await import('./promo');
-  const [news, promo, game] = await Promise.all([
+  const { liveAnnouncementIds } = await import('./announce');
+  const [news, own, promo, game] = await Promise.all([
     readNews(now),
+    liveAnnouncementIds(now).catch(() => []),
     readPromo(now).catch(() => []),
     liveGame(now).catch(() => null),
   ]);
   // ⚡ tuzilgan jonli test ham katta oynada bir marta chiqadi — uning «ko'rildi» belgisi ham saqlanadi
   return new Set([
     ...news.map((n) => n.id),
+    ...own,
     ...promo.map((p) => p.id),
     ...(game ? [liveNewsId(game)] : []),
   ]);

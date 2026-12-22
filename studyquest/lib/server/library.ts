@@ -38,7 +38,7 @@ import { ApiError, check } from './auth';
 import { hasDuty, requireDuty } from './admin/duties';
 import { journal } from './admin/journal';
 import { editRecord, plain, staleMessage, versionOf } from './admin/records';
-import { requireCourse, requirePaidCourse } from './course-access';
+import { courseOpen } from './course-access';
 import { dropChunks, readChunk, saveChunk, chunkHome } from './library-files';
 import { r2 } from './r2';
 import { repository } from './repository';
@@ -180,23 +180,6 @@ export type LibraryViewer = {
   course: (id: string) => Promise<boolean>;
 };
 const isStaff = (a: Pick<Actor, 'role'>) => isStaffRole(String(a.role));
-/** Shu kurs materiallarini ochishi mumkinmi — darslar bilan bir xil qoida. */
-async function courseOpen(a: Actor, id: string): Promise<boolean> {
-  if (a.role === 'admin') return true;
-  try {
-    if (id === mainCourse.id) return !!(await requireCourse(a));
-    const extra = extraCourses.find((c) => c.id === id);
-    if (extra?.paid) return await requirePaidCourse(a, id).then(() => true);
-    if (extra) return !extra.closed || isStaff(a);
-    const repo = await repository();
-    if (await repo.get('enrollments', a.id + '_' + id)) return true;
-    const c = (await repo.get('courses', id)) as { ownerId?: string } | null;
-    return !!c && c.ownerId === a.id;
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 403) return false;
-    throw e;
-  }
-}
 export function viewerOf(a: Actor | null, premium: boolean): LibraryViewer {
   const seen = new Map<string, Promise<boolean>>();
   return {

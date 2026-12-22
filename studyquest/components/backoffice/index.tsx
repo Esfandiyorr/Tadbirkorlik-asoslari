@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ChevronDown, Search, X } from 'lucide-react';
 import { Button } from '../ui/button';
 import { AvatarAdmin } from '../avatar-admin';
-import { NewsAdmin } from '../announcements';
+import { AnnounceAdmin } from './announce-admin';
 import { PromoAdmin } from '../promo';
 import { useL } from './common';
 import { LiveAdmin } from './live-admin';
@@ -168,9 +168,9 @@ export function BackOffice({
       icon: '📢',
       title: L('E’lonlar', 'Announcements', 'Объявления'),
       text: L(
-        'Yon menyudagi e’lonlar oynasi: yangi e’lon joylash yoki o‘chirish. Bosh sahifadagi «Eslatmalar»da nima chiqishi.',
-        'The announcements box in the side menu: post or remove announcements. What the home page “Reminders” show.',
-        'Блок объявлений в боковом меню: добавить или удалить объявление. Что показывают «Напоминания» на главной.',
+        'E’lonni hammaga, kursga, guruhga yoki tanlangan odamlarga yuborish. Bosh sahifadagi eslatmalar.',
+        'Send announcements to everyone, a course, a group or chosen people. Home page reminders.',
+        'Объявления для всех, курса, группы или выбранных людей. Напоминания на главной.',
       ),
     },
     {
@@ -459,7 +459,7 @@ export function BackOffice({
     else if (section === 'news')
       body = (
         <>
-          <NewsAdmin openCourseControls={() => setSection('live')} />
+          <AnnounceAdmin openLive={() => setSection('live')} />
           <RemindersAdmin />
         </>
       );

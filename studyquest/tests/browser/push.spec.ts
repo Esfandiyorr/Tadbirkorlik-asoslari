@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { fillAnnouncement, openAnnouncements, removeAnnouncement } from './announce-helper';
 
 /* 🔔 Bildirishnomalar: talaba bosh sahifadagi taklifdan yoqadi, qo'ng'iroqcha menyusida holatni ko'radi, sinab ko'radi
    va o'chiradi. Haqiqiy push xizmati (Google) sinovda yo'q — brauzer obunasi taqlid qilinadi (to'g'ri ko'rinishdagi
@@ -99,31 +100,27 @@ test('a student turns notifications on from the home page, tests them and turns 
 
 test('the administrator can send an announcement to phones as well', async ({ page }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
-  const push = page.getByLabel(/Telefonlarga ham yuborilsin/);
-  await expect(push).toBeChecked();
-  // katta oyna kerak emas — u keyingi sinovlarda boshqa foydalanuvchilarning ekranini to'sib qo'yadi
-  await page.getByRole('checkbox', { name: /katta oynada ko‘rsatish/ }).uncheck();
-  await page.getByLabel('E’lon matni').fill('Ertaga jonli test 09:30 da bo‘ladi.');
-  // 🖼 rasm biriktiriladi — ro'yxatda kichik ko'rinishi chiqadi, rasm saytdan ochiladi
-  await page.getByLabel('Rasm', { exact: true }).setInputFiles({
-    name: 'elon.png',
-    mimeType: 'image/png',
-    buffer: PNG,
+  await openAnnouncements(page);
+  // 🖼 rasm va bildirishnoma; muhimligi oddiy — katta oyna keyingi sinovlardagi ekranni to'sib qo'ymaydi
+  const look = await fillAnnouncement(page, {
+    h: 'Ertaga jonli test',
+    t: 'Soat 09:30 da bo‘ladi.',
+    image: { name: 'elon.png', mimeType: 'image/png', buffer: PNG },
   });
-  await expect(page.locator('.image-pick-thumb img')).toBeVisible();
-  await page.getByRole('button', { name: 'E’lon joylash' }).click();
-  const list = page.locator('.news-admin-list');
-  await expect(list).toContainText('Ertaga jonli test 09:30 da');
-  const img = list.locator('li', { hasText: 'Ertaga jonli test' }).locator('img.news-admin-img');
+  await expect(look.locator('img.news-reader-img')).toHaveAttribute('src', /^blob:/);
+  await expect(look).toContainText(/Bildirishnoma: \d+ ta qurilma/);
+  await look.getByRole('button', { name: 'Nashr qilish' }).click();
+  const row = page.locator('.news-admin-list li', { hasText: 'Ertaga jonli test' });
+  const img = row.locator('img.lb-cover');
   await expect(img).toHaveAttribute('src', /^\/api\/site\/img\/nw-/);
   const res = await page.request.get((await img.getAttribute('src'))!);
   expect(res.headers()['content-type']).toBe('image/png');
-  await expect(page.locator('.image-pick-thumb')).toHaveCount(0);
-  // tozalash
-  await list.getByRole('button', { name: /O‘chirish: .*Ertaga jonli test/ }).click();
-  await expect(list).not.toContainText('Ertaga jonli test 09:30 da');
+  // natija — haqiqiy son yoki «topilmadi»
+  await expect(row.locator('.an-push')).toContainText(
+    /ta qurilmaga yuborildi|yoqqan qurilma topilmadi/,
+    { timeout: 15_000 },
+  );
+  await removeAnnouncement(page, 'Ertaga jonli test');
 });
 
 test('the administrator sends a notification from its own section and controls automatic ones', async ({
@@ -172,7 +169,10 @@ test('the administrator sends a notification from its own section and controls a
   await expect(news).not.toBeChecked();
   await page.locator('.bo-head').getByRole('button', { name: 'Barcha bo‘limlar' }).click();
   await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
-  await expect(page.getByLabel(/Telefonlarga ham yuborilsin/)).not.toBeChecked();
+  await page.getByRole('button', { name: 'Yangi e’lon' }).click();
+  await expect(
+    page.getByRole('checkbox', { name: /Telefonga bildirishnoma ham yuborilsin/ }),
+  ).not.toBeChecked();
   // asl holiga qaytariladi (boshqa sinovlar uchun)
   const res = await page.request.post('/api/platform', {
     data: {

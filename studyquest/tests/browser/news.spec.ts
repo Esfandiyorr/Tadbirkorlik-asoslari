@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openAnnouncements, post, removeAnnouncement } from './announce-helper';
 
 /* 📢 E'lonlar oynasi (yon menyu, har 10 soniyada almashadi; uzun e'lon bosilsa — to'liq matn) va ⚡ jonli test oynasi (boshlanishidan 20 daqiqa oldin). */
 async function as(page: Page, id: string) {
@@ -27,19 +28,13 @@ test('the administrator posts announcements and the side box rotates them every 
   page,
 }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  // Boshqaruv → 🛠 Sayt boshqaruvi → «📢 E'lonlar» kartochkasi.
-  await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
-  const panel = page.locator('.news-manage');
-  for (const [h, t] of [
+  // Boshqaruv → Sayt boshqaruvi → «E'lonlar» kartochkasi.
+  await openAnnouncements(page);
+  const texts = [
     ['Amaliy mashg‘ulot', 'Seshanba kuni 3-mavzu bo‘yicha amaliy mashg‘ulot bo‘ladi.'],
-    ['', 'Reytingda 1–10-o‘ringa chiqing va avatar tanlang'],
-  ]) {
-    if (h) await panel.getByLabel('Sarlavha').fill(h);
-    await panel.getByLabel('E’lon matni').fill(t);
-    await panel.getByRole('button', { name: /E’lon joylash/ }).click();
-    await expect(panel.locator('.news-admin-list')).toContainText(t);
-  }
+    ['Reyting', 'Reytingda 1–10-o‘ringa chiqing va avatar tanlang'],
+  ];
+  for (const [h, t] of texts) await post(page, { h, t });
   const box = page.locator('.sidebar-news');
   await expect(box.locator('.news-dots button')).toHaveCount(2);
   const text = () => box.locator('.news-slide').textContent();
@@ -55,14 +50,8 @@ test('the administrator posts announcements and the side box rotates them every 
   const held = await text();
   await page.waitForTimeout(11000);
   expect(await text()).toBe(held);
-  // Tozalash: e'lonlarni o'chirish.
-  for (let i = 0; i < 2; i++) {
-    await panel
-      .getByRole('button', { name: /O‘chirish/ })
-      .first()
-      .click();
-    await expect(panel.locator('.news-admin-list li:not(.muted)')).toHaveCount(1 - i);
-  }
+  // Tozalash: arxivlab, o'chiriladi.
+  for (const [h] of texts) await removeAnnouncement(page, h);
 });
 
 test('a long announcement is shortened in the box and opens in full when the student clicks it', async ({
@@ -70,19 +59,13 @@ test('a long announcement is shortened in the box and opens in full when the stu
   browser,
 }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
-  const panel = page.locator('.news-manage');
+  await openAnnouncements(page);
   const long =
     'Hurmatli talabalar! ' +
     'Seshanba kuni soat 14:00 da 7-mavzu bo‘yicha amaliy mashg‘ulot bo‘ladi. '.repeat(6) +
     '\nOxirgi qator: biznes-model kanvasini olib keling.';
-  await panel.getByLabel('Sarlavha').fill('Muhim e’lon');
-  await panel.getByLabel('E’lon matni').fill(long);
   // bu e'lon faqat oynada (katta oynasiz)
-  await panel.getByRole('checkbox', { name: /katta oynada ko‘rsatish/ }).uncheck();
-  await panel.getByRole('button', { name: /E’lon joylash/ }).click();
-  await expect(panel.locator('.news-admin-list')).toContainText('Oxirgi qator');
+  await post(page, { h: 'Muhim e’lon', t: long });
 
   const s = await (
     await browser.newContext({ baseURL: test.info().project.use.baseURL })
@@ -107,11 +90,7 @@ test('a long announcement is shortened in the box and opens in full when the stu
   await expect(dialog).toHaveCount(0);
   await s.context().close();
 
-  await panel
-    .getByRole('button', { name: /O‘chirish/ })
-    .first()
-    .click();
-  await expect(panel.locator('.news-admin-list li:not(.muted)')).toHaveCount(0);
+  await removeAnnouncement(page, 'Muhim e’lon');
 });
 
 test('a new announcement opens big for everyone until they press “Read”', async ({
@@ -119,16 +98,12 @@ test('a new announcement opens big for everyone until they press “Read”', as
   browser,
 }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
-  const panel = page.locator('.news-manage');
-  await expect(panel.getByRole('checkbox', { name: /katta oynada ko‘rsatish/ })).toBeChecked();
-  await panel.getByLabel('Sarlavha').fill('Dars ko‘chirildi');
-  await panel
-    .getByLabel('E’lon matni')
-    .fill('Seshanba kungi dars chorshanba 10:00 ga ko‘chirildi.');
-  await panel.getByRole('button', { name: /E’lon joylash/ }).click();
-  await expect(panel.locator('.news-admin-list')).toContainText('📣');
+  await openAnnouncements(page);
+  await post(page, {
+    h: 'Dars ko‘chirildi',
+    t: 'Seshanba kungi dars chorshanba 10:00 ga ko‘chirildi.',
+    level: 'Shoshilinch',
+  });
   // e'lonni yozgan administratorga katta oyna chiqmaydi
   await page.goto('/#home', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.sidebar-news')).toContainText('Dars ko‘chirildi');
@@ -170,14 +145,8 @@ test('a new announcement opens big for everyone until they press “Read”', as
   await expect(teacher.getByRole('dialog', { name: 'Dars ko‘chirildi' })).toBeVisible();
   await teacher.context().close();
 
-  // Tozalash: «Sayt boshqaruvi» oxirgi ochilgan bo'limni eslab qoladi — e'lonlar bo'limi darhol ochiladi.
-  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  await expect(panel).toBeVisible();
-  await panel
-    .getByRole('button', { name: /O‘chirish/ })
-    .first()
-    .click();
-  await expect(panel.locator('.news-admin-list li:not(.muted)')).toHaveCount(0);
+  await openAnnouncements(page);
+  await removeAnnouncement(page, 'Dars ko‘chirildi');
 });
 
 test('students see a small live quiz card twenty minutes before the start and may close it', async ({
@@ -386,17 +355,11 @@ test('on phones announcements stay above the bottom navigation while scrolling',
   browser,
 }) => {
   await as(page, 'demo-admin');
-  await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  const panel = page.locator('.news-manage');
-  if (!(await panel.isVisible()))
-    await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
-  await panel.getByLabel('Sarlavha').fill('1-ma’ruza topshirig‘i');
-  await panel
-    .getByLabel('E’lon matni')
-    .fill('Topshiriqlar baholandi. Baho qo‘yilmagan bo‘lsa, dushanba 9:00 da 321-xonaga keling.');
-  await panel.getByRole('checkbox', { name: /katta oynada ko‘rsatish/ }).uncheck();
-  await panel.getByRole('button', { name: /E’lon joylash/ }).click();
-  await expect(panel.locator('.news-admin-list')).toContainText('1-ma’ruza topshirig‘i');
+  await openAnnouncements(page);
+  await post(page, {
+    h: '1-ma’ruza topshirig‘i',
+    t: 'Topshiriqlar baholandi. Baho qo‘yilmagan bo‘lsa, dushanba 9:00 da 321-xonaga keling.',
+  });
   // 2-e'lon oynasi (taklif) ham xat tugmasiga qo'shiladi
   const promoId = await page.evaluate(async () => {
     const r = await fetch('/api/platform', {
@@ -455,11 +418,7 @@ test('on phones announcements stay above the bottom navigation while scrolling',
   await expect(chip.locator('.news-chip-count.is-new')).toHaveCount(0);
   await phone.context().close();
 
-  await panel
-    .getByRole('button', { name: /O‘chirish/ })
-    .first()
-    .click();
-  await expect(panel.locator('.news-admin-list li:not(.muted)')).toHaveCount(0);
+  await removeAnnouncement(page, '1-ma’ruza topshirig‘i');
   await page.evaluate(async (id) => {
     await fetch('/api/platform', {
       method: 'POST',

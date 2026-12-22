@@ -560,6 +560,30 @@ export async function newsPush(a: Actor, h: string, text: string, now = Date.now
   );
 }
 
+/** 10: e'lon — faqat tanlangan auditoriyaga (kimga borishini lib/server/announce.ts hal qiladi). */
+export async function announcePush(
+  by: string,
+  x: { h: string; t: string; img?: string },
+  aud: string,
+  who: (s: PushSub) => boolean,
+  now = Date.now(),
+) {
+  return deliver(
+    'news',
+    {
+      t: ('📢 ' + x.h).slice(0, 80),
+      b: x.t.replace(/\s+/g, ' ').trim().slice(0, 280),
+      u: '/#home',
+      g: 'sq-news',
+      ...(x.img ? { i: x.img } : {}),
+    },
+    aud,
+    now,
+    by,
+    who,
+  );
+}
+
 /** E'lon joylanganda telefonlarga ham yuborilsinmi: belgi berilgan bo'lsa — o'sha, aks holda sozlama. */
 export async function wantNewsPush(flag: unknown) {
   return flag === true || (flag === undefined && (await pushAuto()).news);

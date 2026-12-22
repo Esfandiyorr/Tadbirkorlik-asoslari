@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   Flag,
   Keyboard,
+  Megaphone,
   MessageCircleQuestion,
   NotebookPen,
   PlayCircle,
@@ -13,6 +14,7 @@ import {
 import { tr } from '@/lib/points';
 import { REMINDER_ROTATE_MS } from '@/lib/reminders';
 import type { Lang } from '@/lib/types';
+import { levelRank, type Level } from '@/lib/announce';
 
 /* 🔔 Bosh sahifa bannerdagi «Eslatmalar»: bir vaqtda bitta eslatma, har REMINDER_ROTATE_MS da keyingisi
    (sichqoncha ustida yoki fokusda — to'xtaydi; nuqtalar bilan tanlash mumkin). */
@@ -21,7 +23,7 @@ export type ReminderCard = {
   key: string;
   at: number;
   /** reply — 08: savolga javob keldi (talaba) yoki javob kutayotgan savollar (xodim) */
-  kind: 'topic' | 'quiz' | 'yz' | 'race' | 'note' | 'reply' | 'resume' | 'practice';
+  kind: 'topic' | 'quiz' | 'yz' | 'race' | 'note' | 'reply' | 'resume' | 'practice' | 'news';
   title: string;
   /** «23:59 gacha» yoki «15:00 da» (administrator eslatmasida bo'lmaydi) */
   when?: string;
@@ -36,7 +38,26 @@ const ICON = {
   reply: MessageCircleQuestion,
   resume: PlayCircle,
   practice: NotebookPen,
+  news: Megaphone,
 } as const;
+
+/** 📢 10: e'lonlar bosh sahifada — muhim va shoshilinchlari eslatmalar boshida, oddiylari oxirida. */
+export function newsCards<
+  T extends { id: string; h?: string; t: string; at: number; level?: Level },
+>(news: T[] | undefined, read: (x: T) => void) {
+  const card = (x: T): ReminderCard => ({
+    key: 'news-' + x.id,
+    at: x.at,
+    kind: 'news',
+    title: x.h || x.t.replace(/\s+/g, ' ').slice(0, 90),
+    go: () => read(x),
+  });
+  const list = (news || []).slice(0, 4);
+  return {
+    first: list.filter((x) => levelRank(x.level) > 0).map(card),
+    rest: list.filter((x) => !levelRank(x.level)).map(card),
+  };
+}
 
 /** Administrator eslatmasidagi havola: «#bo'lim», «/sahifa» yoki https:// (yangi oynada). */
 export function followLink(link: string) {
