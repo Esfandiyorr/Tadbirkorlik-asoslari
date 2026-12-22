@@ -9,7 +9,7 @@ import { forbiddenMessage, permit } from './access';
 import { userRecord } from './accounts';
 import { audit } from './audit';
 import { mapError, pool, query } from './db';
-import { LocalFileStore } from './files';
+import { fileStore, type FileStore } from './files';
 import {
   assignmentKey,
   BLOCKING,
@@ -1210,7 +1210,7 @@ async function applyRow(
   batch: number,
   r: PlanRow,
   b: Bundle,
-  store: LocalFileStore,
+  store: FileStore,
   placed: string[],
   stats: Stats,
 ) {
@@ -1434,7 +1434,7 @@ export async function applyBatch(
   }
   const todo = plan.rows.filter((r) => r.action === 'link' || r.action === 'create');
   const bundles = new Map((await loadBundles(batch)).map((x) => [x.actor, x]));
-  const store = new LocalFileStore();
+  const store = fileStore();
   const stats: Stats = { accounts: 0, users: 0, scores: 0, files: 0, skipped: 0 };
   let chunks = 0;
   for (let i = 0; i < todo.length; i += APPLY_CHUNK) {
@@ -1571,7 +1571,7 @@ export async function verifyBatch(batch: number): Promise<Report> {
     s.scores = Number(r.n);
   }
   // fayllar diskdan qayta o'qiladi: bazadagi SHA-256 bilan mos kelmasa — sanalmaydi
-  const store = new LocalFileStore();
+  const store = fileStore();
   for (const f of files) {
     const got = await store.get(f.id).catch(() => null);
     if (!got) continue;
@@ -1673,7 +1673,7 @@ export async function rollbackBatch(
       fileIds: files,
     };
   });
-  const store = new LocalFileStore();
+  const store = fileStore();
   for (const id of result.fileIds) await store.discard(id).catch(() => {});
   const { fileIds: _ids, ...out } = result;
   void _ids;

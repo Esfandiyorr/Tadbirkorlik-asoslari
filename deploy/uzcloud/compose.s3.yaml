@@ -1,0 +1,9 @@
+# 📁 Fayllar S3-mos omborda bo'lganda (UNISTAY_FILES_S3_*): ilova va ishchi omborga chiqishi kerak, ichki tarmoq esa
+# internetga chiqmaydi. Shu qo'shimcha fayl ularni «edge» tarmog'iga ham ulaydi (baza ichki tarmoqda qoladi):
+#   docker compose -f compose.yaml -f compose.s3.yaml up -d
+# Faqat egasi ombor xizmatini tasdiqlagandan keyin ishlating (docs/unistay/UZCLOUD.md, 7-bo'lim).
+services:
+  app:
+    networks: [internal, edge]
+  worker:
+    networks: [internal, edge]

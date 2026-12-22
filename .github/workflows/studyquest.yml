@@ -125,8 +125,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Generate catalog from preserved presentations
         run: node scripts/sync-legacy.mjs
-      - name: Migrations, privileges, sessions, accounts, 2FA, access scope, backup, restore, legacy import, design choice, final exam and lesson sections against PostgreSQL
-        run: npx vitest run tests/unistay-postgres.test.ts tests/unistay-accounts-postgres.test.ts tests/unistay-backup-postgres.test.ts tests/unistay-backups-admin-postgres.test.ts tests/unistay-legacy-import-postgres.test.ts tests/skins-postgres.test.ts tests/exam-postgres.test.ts tests/lesson-questions-postgres.test.ts tests/resume-postgres.test.ts tests/mistakes-postgres.test.ts
+      - name: Migrations, privileges, sessions, accounts, 2FA, access scope, backup, restore, legacy import, design choice, content studio, final exam, arena and lesson sections against PostgreSQL
+        run: npx vitest run postgres # nomida «postgres» bor hamma sinov fayllari — yangisi ro'yxatdan tushib qolmaydi
       - name: Install Chromium for Playwright
         run: |
           timeout 300 npx playwright install --with-deps chromium || {
@@ -144,6 +144,7 @@ jobs:
               -e 's/^UNISTAY_APP_PASSWORD=$/UNISTAY_APP_PASSWORD=x/' -e 's/^PLATFORM_ACCESS_SECRET=$/PLATFORM_ACCESS_SECRET=x/' \
               .env.example > "$RUNNER_TEMP/unistay.env"
           docker compose --env-file "$RUNNER_TEMP/unistay.env" -f compose.yaml config --quiet
+          docker compose --env-file "$RUNNER_TEMP/unistay.env" -f compose.yaml -f compose.s3.yaml config --quiet
       - uses: actions/upload-artifact@v4
         if: always()
         with:

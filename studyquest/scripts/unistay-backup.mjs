@@ -26,9 +26,9 @@
      keygen <yopiq-kalit-fayli>            — kalit juftligi: yopiq kalit faylga (egasi oflayn saqlaydi), ochiq kalit ekranga
      run                                   — hozir zaxiralash (DATABASE_URL, UNISTAY_FILES_DIR, UNISTAY_BACKUP_DIR …)
      check <arxiv> [--key <yopiq-kalit>]   — kalitsiz: manifest bilan SHA-256; kalit bilan: to'liq ochib tekshirish
-     restore <arxiv> --key <fayl> --target <egasi-url> [--files <papka>]
+     restore <arxiv> --key <fayl> --target <egasi-url> [--files <papka>|s3]
                                            — BO'SH bazaga tiklash, solishtirish va vaqtni o'lchash
-     drill [arxiv|latest] --key <fayl> --target <egasi-url> [--files <papka>] [--keep]
+     drill [arxiv|latest] --key <fayl> --target <egasi-url> [--files <papka|s3>] [--keep]
                                            — tiklash sinovi: tiklaydi, solishtiradi, natijani asosiy bazaga yozadi
                                              (DATABASE_URL), so'ng sinov bazasini tozalaydi (--keep bo'lmasa) */
 import crypto from 'node:crypto';
@@ -41,6 +41,7 @@ import { pipeline } from 'node:stream/promises';
 import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
+import { diskPlace, filePlace, filesConfig } from './unistay-files.mjs';
 import { listMigrations, migrate } from './unistay-migrate.mjs';
 
 export const MAGIC = Buffer.from('USB2');
@@ -58,7 +59,6 @@ export const SKIP_TABLES = [
   'import_uploads',
 ];
 const NAME = /^unistay-(\d{8})-(\d{6})(-qisman)?\.usb2$/;
-const FILE_ID = /^[A-Za-z0-9_-]{8,80}$/;
 
 /* ---------------------------------- 🔐 kalitlar ---------------------------------- */
 
@@ -390,11 +390,13 @@ export function parseArchiveName(name) {
   };
 }
 
-const fileOf = (dir, id) => {
-  if (!FILE_ID.test(id)) throw new Error('Fayl id noto‘g‘ri');
-  return path.join(dir, id.slice(0, 2), id);
-};
+/** Fayllar joyi: papka yo'li, tayyor joy (scripts/unistay-files.mjs — papka yoki S3-mos ombor) yoki yo'q.
+    @typedef {import('./unistay-files.mjs').FilePlace} FilePlace */
+/** @param {string | FilePlace | null | undefined} v @returns {FilePlace | null} */
+const placeOf = (v) => (typeof v === 'string' ? (v ? diskPlace(v) : null) : v || null);
+const configured = () => (filesConfig().kind === 'none' ? null : filePlace());
 
+const sha256Of = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const sha256File = (file) =>
   new Promise((ok, no) => {
     const h = crypto.createHash('sha256');
@@ -405,7 +407,7 @@ const sha256File = (file) =>
   });
 
 /** Zaxira yozuvlari (har biri JSON qator). stats — jarayonda to'ldiriladi (manifest uchun). */
-async function* backupRecords(client, { filesDir, created, stats }) {
+async function* backupRecords(client, { place, created, stats }) {
   await client.query('begin isolation level repeatable read read only');
   let open = true;
   try {
@@ -450,38 +452,36 @@ async function* backupRecords(client, { filesDir, created, stats }) {
     await client.query('commit');
     open = false;
     // fayllar o'zgarmaydi (har biri yangi tasodifiy id bilan yoziladi) — kesimdan keyin o'qish xavfsiz
+    let failed = 0;
     for (const f of files) {
-      const full = filesDir ? fileOf(filesDir, f.id) : '';
-      let handle = null;
-      try {
-        handle = full ? await fsp.open(full, 'r') : null;
-      } catch {
-        handle = null;
-      }
-      if (!handle) {
+      /** @type {Buffer | null} */
+      let body = null;
+      // ombor javob bermay qolsa (ketma-ket 3 xato) qolganlari kutilmaydi: baza baribir saqlanadi, nusxa «qisman»
+      if (place && failed < 3)
+        try {
+          body = await place.get(f.id);
+          failed = 0;
+        } catch {
+          failed++;
+        }
+      if (!body) {
         stats.files.missing.push(f.id);
         yield JSON.stringify({ k: 'fmiss', id: f.id, reason: 'yo‘q' }) + '\n';
         continue;
       }
-      const h = crypto.createHash('sha256');
-      let size = 0;
       yield JSON.stringify({ k: 'f', id: f.id, size: Number(f.size), sha256: f.sha256 }) + '\n';
-      try {
-        for await (const piece of handle.createReadStream({ highWaterMark: BLOB_PIECE })) {
-          h.update(piece);
-          size += piece.length;
-          yield JSON.stringify({ k: 'b', d: piece.toString('base64') }) + '\n';
-        }
-      } finally {
-        await handle.close().catch(() => {});
-      }
-      const sum = h.digest('hex');
-      const ok = sum === f.sha256 && size === Number(f.size);
+      for (let i = 0; i < body.length; i += BLOB_PIECE)
+        yield JSON.stringify({
+          k: 'b',
+          d: body.subarray(i, i + BLOB_PIECE).toString('base64'),
+        }) + '\n';
+      const sum = sha256Of(body);
+      const ok = sum === f.sha256 && body.length === Number(f.size);
       yield JSON.stringify({ k: 'fe', id: f.id, sha256: sum, ok }) + '\n';
       if (ok) {
         stats.files.count++;
-        stats.files.bytes += size;
-        stats.files.list.push({ id: f.id, size, sha256: sum });
+        stats.files.bytes += body.length;
+        stats.files.list.push({ id: f.id, size: body.length, sha256: sum });
       } else stats.files.missing.push(f.id);
     }
     yield JSON.stringify({
@@ -606,7 +606,8 @@ async function applyRetention(dir, policy) {
 /** Tayyor vaqtinchalik faylga yakuniy nom beradi va MAVJUD arxivni hech qachon ustidan yozmaydi: o'sha soniyada
     boshqa zaxira bo'lgan bo'lsa (masalan, kunlik va «Hozir zaxiralash» ketma-ket), nom keyingi soniyaga suriladi.
     Qattiq havola (link) mavjud nomga yozmaydi; uni qo'llamaydigan fayl tizimida — tekshirib, keyin rename.
-    @param {string} temp @param {string} outDir @param {number} now @param {boolean} partial */
+    @param {string} temp @param {string} outDir @param {number} now @param {boolean} partial
+    @returns {Promise<{ name: string, file: string }>} */
 export async function placeArchive(temp, outDir, now, partial) {
   for (let i = 0; i < 120; i++) {
     const name = archiveName(now + i * 1000, partial);
@@ -629,11 +630,12 @@ export async function placeArchive(temp, outDir, now, partial) {
 }
 
 /** Bitta zaxira. db — pg.Pool yoki pg.Client yaratuvchi; natija: arxiv, manifest, holat. Xatoda Error.
-    @param {{ db: any, filesDir?: string, outDir?: string, copyDir?: string, publicKey?: string, keep?: string,
+    filesDir — papka yo'li yoki tayyor joy; berilmasa — sozlamadagi joy (papka yoki S3-mos ombor).
+    @param {{ db: any, filesDir?: string | FilePlace, outDir?: string, copyDir?: string, publicKey?: string, keep?: string,
               now?: number, log?: (m: string) => void }} options */
 export async function createBackup({
   db,
-  filesDir = process.env.UNISTAY_FILES_DIR || '',
+  filesDir = undefined,
   outDir = process.env.UNISTAY_BACKUP_DIR || '',
   copyDir = process.env.UNISTAY_BACKUP_COPY_DIR || '',
   publicKey = process.env.UNISTAY_BACKUP_PUBLIC_KEY || '',
@@ -642,6 +644,7 @@ export async function createBackup({
   log = () => {},
 }) {
   if (!outDir) throw new Error('UNISTAY_BACKUP_DIR sozlanmagan');
+  const place = filesDir === undefined ? configured() : placeOf(filesDir);
   const recipient = publicKeyFrom(publicKey);
   if (copyDir && path.resolve(copyDir) === path.resolve(outDir))
     throw new Error('UNISTAY_BACKUP_COPY_DIR asosiy papkadan boshqa bo‘lishi kerak');
@@ -671,7 +674,7 @@ export async function createBackup({
   const t0 = Date.now();
   try {
     await pipeline(
-      Readable.from(backupRecords(client, { filesDir, created: now, stats }), {
+      Readable.from(backupRecords(client, { place, created: now, stats }), {
         objectMode: false,
       }),
       zlib.createGzip({ level: 6 }),
@@ -767,16 +770,11 @@ export async function checkArchive(file) {
 
 /* ------------------------------ ♻️ tiklash ------------------------------ */
 
-/** Papkada (ichki papkalari bilan) birorta fayl yo'qmi. Bo'sh ichki papkalar hisobga olinmaydi. */
-async function emptyDir(dir) {
-  const items = await fsp
-    .readdir(dir, { recursive: true, withFileTypes: true })
-    .catch((e) => (e.code === 'ENOENT' ? [] : Promise.reject(e)));
-  return !items.some((d) => !d.isDirectory());
-}
-
 /** Arxivni BO'SH bazaga (jadvali yo'q) va bo'sh fayllar papkasiga tiklash, so'ng solishtirish.
-    target — egasi roli (jadval yaratadi). Natija: vaqt (ms), jadvallar, hisoblar, ballar, fayllar, bog'lanishlar. */
+    target — egasi roli (jadval yaratadi); filesDir — papka yo'li yoki tayyor joy (FilePlace).
+    Natija: vaqt (ms), jadvallar, hisoblar, ballar, fayllar, bog'lanishlar.
+    @param {{ archive: string, privateKey: string | Buffer, target: string, filesDir?: string | FilePlace | null,
+              log?: (m: string) => void }} p */
 export async function restoreBackup({
   archive,
   privateKey,
@@ -786,6 +784,7 @@ export async function restoreBackup({
 }) {
   const t0 = performance.now();
   const recipient = privateKeyFrom(privateKey);
+  const place = placeOf(filesDir);
   const client = new pg.Client({ connectionString: target, application_name: 'unistay-restore' });
   await client.connect();
   const written = [];
@@ -799,8 +798,11 @@ export async function restoreBackup({
     ).rows[0].n;
     if (n)
       throw new Error('Maqsad baza bo‘sh emas — tiklash to‘xtatildi (faqat yangi, bo‘sh bazaga).');
-    if (filesDir && !(await emptyDir(filesDir)))
-      throw new Error('Fayllar papkasi bo‘sh emas — tiklash to‘xtatildi.');
+    if (place && !(await place.empty()))
+      throw new Error(
+        (place.kind === 's3' ? 'Fayl ombori' : 'Fayllar papkasi') +
+          ' bo‘sh emas — tiklash to‘xtatildi.',
+      );
     const code = listMigrations();
     let table = null,
       batch = [],
@@ -847,26 +849,21 @@ export async function restoreBackup({
         if (batch.length >= 500 || batchBytes > 4_000_000) await flush();
       } else if (rec.k === 'f') {
         await flush();
-        if (!filesDir) throw new Error('Arxivda fayllar bor — --files papkasini bering');
-        const full = fileOf(filesDir, rec.id);
-        await fsp.mkdir(path.dirname(full), { recursive: true, mode: 0o700 });
-        file = { ...rec, full, temp: full + '.tmp', hash: crypto.createHash('sha256'), got: 0 };
-        file.handle = await fsp.open(file.temp, 'wx', 0o600);
-        written.push(file.temp);
+        if (!place) throw new Error('Arxivda fayllar bor — --files papkasini bering');
+        file = { ...rec, parts: [], got: 0 };
       } else if (rec.k === 'b') {
         if (!file) throw new Error('Arxiv tartibi buzilgan');
         const piece = Buffer.from(rec.d, 'base64');
-        file.hash.update(piece);
+        file.parts.push(piece);
         file.got += piece.length;
-        await file.handle.write(piece);
+        if (file.got > file.size) throw new Error('Fayl ' + file.id + ' ning hajmi mos emas');
       } else if (rec.k === 'fe') {
         if (!file || file.id !== rec.id) throw new Error('Arxiv tartibi buzilgan');
-        await file.handle.close();
-        const sum = file.hash.digest('hex');
-        if (sum !== file.sha256 || file.got !== file.size)
+        const body = Buffer.concat(file.parts);
+        if (sha256Of(body) !== file.sha256 || body.length !== file.size)
           throw new Error('Fayl ' + file.id + ' ning SHA-256 mos emas');
-        await fsp.rename(file.temp, file.full);
-        written.push(file.full);
+        written.push(file.id);
+        await place.put(file.id, body);
         file = null;
       } else if (rec.k === 'fmiss') {
         await flush();
@@ -894,7 +891,7 @@ export async function restoreBackup({
     inTx = false;
     const restoredMs = Math.round(performance.now() - t0);
     log(`ma'lumot tiklandi: ${end.rows} qator, ${restoredMs} ms`);
-    const report = await compareRestore({ client, meta, end, filesDir });
+    const report = await compareRestore({ client, meta, end, filesDir: place });
     // arxivdan keyingi migratsiyalar (kod yangiroq bo'lsa)
     const later = await migrate(client);
     return { ...report, restoredMs, totalMs: Math.round(performance.now() - t0), migrated: later };
@@ -902,7 +899,7 @@ export async function restoreBackup({
     if (inTx) await client.query('rollback').catch(() => {});
     // baza boshida bo'sh edi (tekshirilgan): yarim tiklangan sxema qolmasin
     if (touched) await dropTables(client).catch(() => {});
-    for (const f of written.reverse()) await fsp.rm(f, { force: true }).catch(() => {});
+    for (const id of written) await place?.remove(id).catch(() => {});
     throw e;
   } finally {
     await client.end().catch(() => {});
@@ -911,6 +908,7 @@ export async function restoreBackup({
 
 /** Tiklangan bazani arxiv bilan solishtirish: har jadval qatorlari soni va SHA-256, fayllar va bog'lanishlar. */
 export async function compareRestore({ client, meta, end, filesDir }) {
+  const place = placeOf(filesDir);
   await client.query("set timezone = 'UTC'");
   const list = (await tables(client)).filter((t) => meta.tables.includes(t.name));
   const mismatched = [];
@@ -943,16 +941,11 @@ export async function compareRestore({ client, meta, end, filesDir }) {
       await client.query('select id, size, sha256 from files where deleted_at is null order by id')
     ).rows;
     for (const f of fileRows) {
-      const sum = filesDir ? await sha256File(fileOf(filesDir, f.id)).catch(() => '') : '';
-      if (sum !== f.sha256) badLinks.push(f.id);
+      const body = place ? await place.get(f.id).catch(() => null) : null;
+      if (!body || sha256Of(body) !== f.sha256) badLinks.push(f.id);
     }
   }
-  let onDisk = 0;
-  if (filesDir)
-    for (const sub of await fsp.readdir(filesDir).catch(() => []))
-      onDisk += (await fsp.readdir(path.join(filesDir, sub)).catch(() => [])).filter(
-        (n) => !n.endsWith('.tmp'),
-      ).length;
+  const onDisk = place ? (await place.ids()).length : 0;
   const orphans = has('users')
     ? Number(
         (
@@ -1003,7 +996,7 @@ export async function dropAll(target) {
 
 /** Ishchi chaqiradi: zaxira + jurnal (backup_runs). Xato bo'lsa jurnalga yozadi va xatoni qaytaradi.
     @param {any} pool
-    @param {{ startedBy?: string | null, log?: (m: string) => void, now?: number, filesDir?: string,
+    @param {{ startedBy?: string | null, log?: (m: string) => void, now?: number, filesDir?: string | FilePlace,
               outDir?: string, copyDir?: string, publicKey?: string, keep?: string }} [options] */
 export async function runLogged(pool, { startedBy = null, log = () => {}, ...options } = {}) {
   const started = (
@@ -1125,12 +1118,15 @@ async function main() {
       if (!last) throw new Error('To‘liq arxiv topilmadi: ' + dir);
       archive = path.join(dir, last.name);
     }
-    const filesDir = arg('--files') || '';
+    // --files s3 — sozlamadagi S3-mos ombor (UNISTAY_FILES_S3_*; bo'sh bo'lishi shart), aks holda papka yo'li
+    const files = arg('--files') || '';
+    const place = files === 's3' ? filePlace() : placeOf(files);
+    if (files === 's3' && place.kind !== 's3') throw new Error('UNISTAY_FILES_S3_* sozlanmagan');
     const report = await restoreBackup({
       archive,
       privateKey: await fsp.readFile(key, 'utf8'),
       target,
-      filesDir,
+      filesDir: place,
       log: console.log,
     });
     console.log(JSON.stringify(report, null, 1));
@@ -1149,7 +1145,8 @@ async function main() {
       }
       if (!process.argv.includes('--keep')) {
         await dropAll(target);
-        if (filesDir) await fsp.rm(filesDir, { recursive: true, force: true });
+        for (const id of place ? await place.ids() : []) await place.remove(id);
+        if (place?.kind === 'disk') await fsp.rm(files, { recursive: true, force: true });
         console.log('Sinov bazasi va fayllari tozalandi.');
       }
     }

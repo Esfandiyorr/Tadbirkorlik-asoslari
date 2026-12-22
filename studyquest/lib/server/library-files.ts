@@ -2,13 +2,14 @@ import 'server-only';
 import { siteGet, siteUpdate } from './site-content';
 import { standalone } from './unistay/mode';
 import { fileStore } from './unistay/files';
+import { filesConfig } from '../../scripts/unistay-files.mjs';
 
 /* 📦 Kutubxona fayllarining bo'laklari qayerda turadi. Asosiy rejim — sayt bazasi (site/libfile/<papka>/<n>, base64).
-   Mustaqil rejim (UZCLOUD) — serverdagi yopiq fayl ombori (lib/server/unistay/files.ts): bazada faqat fayl id si,
-   baza og'irlashmaydi. Boshqa omborga o'tish uchun faqat shu fayl o'zgaradi. */
+   Mustaqil rejim (UZCLOUD) — yopiq fayl ombori, papka yoki S3-mos (lib/server/unistay/files.ts): bazada faqat fayl
+   id si, baza og'irlashmaydi. */
 type Where = { chunks: number; disk?: true };
 export const chunkHome = (): 'disk' | 'db' =>
-  standalone() && process.env.UNISTAY_FILES_DIR ? 'disk' : 'db';
+  standalone() && filesConfig().kind !== 'none' ? 'disk' : 'db';
 const at = (dir: string, n?: number) => 'libfile/' + dir + (n === undefined ? '' : '/' + n);
 
 export async function saveChunk(dir: string, n: number, bytes: Buffer, f: Where) {

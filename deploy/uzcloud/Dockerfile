@@ -21,7 +21,7 @@ COPY --from=build --chown=node:node /src/studyquest/.next/standalone ./
 COPY --from=build --chown=node:node /src/studyquest/.next/static ./.next/static
 COPY --from=build --chown=node:node /src/studyquest/public ./public
 COPY --from=build --chown=node:node /src/studyquest/db ./db
-COPY --from=build --chown=node:node /src/studyquest/scripts/unistay-migrate.mjs /src/studyquest/scripts/unistay-worker.mjs /src/studyquest/scripts/unistay-user.mjs /src/studyquest/scripts/unistay-backup.mjs /src/studyquest/scripts/unistay-import-open.mjs ./scripts/
+COPY --from=build --chown=node:node /src/studyquest/scripts/unistay-migrate.mjs /src/studyquest/scripts/unistay-worker.mjs /src/studyquest/scripts/unistay-user.mjs /src/studyquest/scripts/unistay-backup.mjs /src/studyquest/scripts/unistay-files.mjs /src/studyquest/scripts/unistay-import-open.mjs ./scripts/
 RUN mkdir -p /data/files /data/backups /data/backups-copy \
  && chown node:node /data/files /data/backups /data/backups-copy \
  && chmod 700 /data/files /data/backups /data/backups-copy

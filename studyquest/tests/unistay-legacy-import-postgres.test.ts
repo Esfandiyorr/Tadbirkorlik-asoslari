@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
 import { ApiError } from '@/lib/server/auth';
 import { closePool, query } from '@/lib/server/unistay/db';
-import { LocalFileStore } from '@/lib/server/unistay/files';
+import { fileStore } from '@/lib/server/unistay/files';
 import {
   applyBatch,
   computePlan,
@@ -590,7 +590,7 @@ describe.skipIf(!APP_URL || !OWNER_URL)(
         `select id, sha256 from files where purpose = 'legacy-receipt'`,
       );
       expect(files).toHaveLength(truth.receipts);
-      const store = new LocalFileStore();
+      const store = fileStore();
       for (const f of files) expect((await store.get(f.id))?.meta.sha256).toBe(f.sha256);
       // jurnal faqat qo'shiladi
       await expect(query('delete from import_writes')).rejects.toThrow();
@@ -748,7 +748,7 @@ describe.skipIf(!APP_URL || !OWNER_URL)(
       expect(await count(`select count(*) as n from files where purpose = 'legacy-receipt'`)).toBe(
         0,
       );
-      const store = new LocalFileStore();
+      const store = fileStore();
       for (const id of fileIds) expect(await store.get(id)).toBeNull();
       // keyin yozilgan natijalar va faollik bo'lgan hisoblar joyida; oldindan bor hisob tegilmagan
       expect(await count(`select count(*) as n from point_events where id like 'pe_sinov_%'`)).toBe(

@@ -15,6 +15,13 @@ x-app-env: &app-env
   DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
   PLATFORM_ACCESS_SECRET: ${PLATFORM_ACCESS_SECRET:?.env da PLATFORM_ACCESS_SECRET yo'q}
   UNISTAY_FILES_DIR: /data/files
+  # ixtiyoriy: fayllar serverdagi papka o'rniga S3-mos omborda (to'rttalasi birga beriladi)
+  UNISTAY_FILES_S3_ENDPOINT: ${UNISTAY_FILES_S3_ENDPOINT:-}
+  UNISTAY_FILES_S3_BUCKET: ${UNISTAY_FILES_S3_BUCKET:-}
+  UNISTAY_FILES_S3_KEY_ID: ${UNISTAY_FILES_S3_KEY_ID:-}
+  UNISTAY_FILES_S3_SECRET: ${UNISTAY_FILES_S3_SECRET:-}
+  UNISTAY_FILES_S3_REGION: ${UNISTAY_FILES_S3_REGION:-}
+  UNISTAY_FILES_S3_PREFIX: ${UNISTAY_FILES_S3_PREFIX:-}
   PLATFORM_MAINTENANCE: ${PLATFORM_MAINTENANCE:-false}
   # havolalar (taklif, tiklash) faqat shu manzildan yasaladi — so'rovdagi Host sarlavhasiga ishonilmaydi
   UNISTAY_PUBLIC_URL: https://${UNISTAY_DOMAIN:?.env da UNISTAY_DOMAIN yo'q}

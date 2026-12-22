@@ -1,7 +1,11 @@
 'use client';
+import { useEffect } from 'react';
+import { recoverSafely } from '@/components/cms/live';
 
-/* 🧯 Butun sayt (layout) ishga tushmasa — o'z html/body'si va ichki uslublari bilan. */
+/* 🧯 Butun sayt (layout) ishga tushmasa — o'z html/body'si va ichki uslublari bilan. Sabab administrator qo'ygan dizayn yoki
+   rasmda bo'lsa, sahifa bir marta standart ko'rinishda qayta ochiladi. */
 export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
+  useEffect(() => void recoverSafely(), []);
   return (
     <html lang="uz">
       <body
@@ -48,6 +52,11 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
           >
             Qayta urinish
           </button>
+          <p style={{ margin: '18px 0 0' }}>
+            <a href="/?xavfsiz=1#home" style={{ color: '#6d28d9', fontWeight: 700 }}>
+              Standart ko‘rinishda ochish
+            </a>
+          </p>
         </main>
       </body>
     </html>

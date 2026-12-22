@@ -192,5 +192,29 @@ test('closed trial: published changes stay with the staff until the chief admini
   await (await open()).toHaveText('Sinov javoni');
   // xavfsiz ko'rinish: havolaning o'zi bilan ham standart holat ochiladi
   await (await open('/?xavfsiz=1#home')).toHaveText('Kutubxona');
+  // shu oynada saqlanadi, chiqish esa bitta tugma
+  await (await open()).toHaveText('Kutubxona');
+  await student.getByRole('button', { name: 'Odatdagi ko‘rinish' }).click();
+  await expect(student.locator('.sidebar a[href="#library"]')).toHaveText('Sinov javoni');
+  await expect(student.getByRole('button', { name: 'Odatdagi ko‘rinish' })).toHaveCount(0);
+
+  // buzilgan nashr (server tekshiruvidan o'tmaydigan qiymat sun'iy yuboriladi) sahifani yiqitadi — sayt o'zi
+  // standart ko'rinishda qayta ochiladi, o'quvchi ishlayveradi
+  let broken = true;
+  await student.route('**/api/site/cms', async (route) => {
+    const r = await route.fetch();
+    const v = await r.json();
+    if (broken) v.layers['*'].texts.uz['menu.library.label'] = { buzilgan: true };
+    await route.fulfill({ response: r, json: v });
+  });
+  await (await open()).toHaveText('Kutubxona');
+  await expect(student.getByText('Standart ko‘rinish yoqilgan')).toBeVisible();
+  await expect(student.getByText('Nimadir xato ketdi')).toHaveCount(0);
+  await student.locator('.sidebar a[href="#courses"]').click();
+  await expect(student.getByRole('heading', { level: 1 })).toBeVisible();
+  // administrator tuzatgach — odatdagi ko'rinishga qaytiladi (qurilmadagi buzilgan nusxa qolmagan)
+  broken = false;
+  await student.getByRole('button', { name: 'Odatdagi ko‘rinish' }).click();
+  await expect(student.locator('.sidebar a[href="#library"]')).toHaveText('Sinov javoni');
   await student.context().close();
 });

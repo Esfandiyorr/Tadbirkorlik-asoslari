@@ -1,7 +1,5 @@
 import 'server-only';
 import fs from 'node:fs/promises';
-import path from 'node:path';
-import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Actor } from '../../types';
 import {
@@ -13,6 +11,7 @@ import {
   type SystemView,
 } from '../../admin/system';
 import { MODULES } from '../../unistay/modules';
+import { filePlace, filesConfig, probePlace } from '../../../scripts/unistay-files.mjs';
 import { administrator, check } from '../auth';
 import { backupView } from '../backup';
 import { dbStatus } from '../db-health';
@@ -58,32 +57,46 @@ const BACKUP = { href: '#admin/backup', label: 'Zaxira nusxalar' };
 
 async function files(c: Ctx): Promise<Found> {
   if (standalone()) {
-    const root = process.env.UNISTAY_FILES_DIR || '';
-    if (!root)
+    const at = (() => {
+      try {
+        return filesConfig();
+      } catch {
+        return null;
+      }
+    })();
+    if (!at)
+      return {
+        state: 'down',
+        text: 'Fayl ombori sozlamasi chala — fayl yuklab bo‘lmaydi.',
+        fix: 'Server sozlamasidagi UNISTAY_FILES_S3_* qiymatlarini to‘liq kiriting.',
+      };
+    if (at.kind === 'none')
       return {
         state: 'none',
-        text: 'Fayllar papkasi sozlanmagan — fayl yuklab bo‘lmaydi.',
+        text: 'Fayllar joyi sozlanmagan — fayl yuklab bo‘lmaydi.',
         fix: 'Server sozlamasida UNISTAY_FILES_DIR papkasini ko‘rsating.',
       };
     // haqiqiy sinov: kichik fayl yoziladi, o'qiladi va o'chiriladi
-    const file = path.join(/* turbopackIgnore: true */ root, '.holat-' + randomUUID());
-    const { value, ms } = await timed(async () => {
-      try {
-        await fs.writeFile(file, 'holat', { mode: 0o600, flag: 'wx' });
-        return (await fs.readFile(file, 'utf8')) === 'holat';
-      } catch {
-        return false;
-      } finally {
-        await fs.rm(file, { force: true }).catch(() => {});
-      }
-    });
+    const { value, ms } = await timed(() => probePlace(filePlace(at)).catch(() => false));
     if (!value)
+      return at.kind === 's3'
+        ? {
+            state: 'down',
+            text: 'Fayl omboriga yozib yoki o‘qib bo‘lmadi.',
+            fix: 'S3-mos ombor ishlayotganini, nomi va kalitini tekshiring.',
+          }
+        : {
+            state: 'down',
+            text: 'Fayllar papkasiga yozib yoki o‘qib bo‘lmadi.',
+            fix: 'Serverdagi disk ulanganini va papka ruxsatini tekshiring.',
+          };
+    if (at.kind === 's3')
       return {
-        state: 'down',
-        text: 'Fayllar papkasiga yozib yoki o‘qib bo‘lmadi.',
-        fix: 'Serverdagi disk ulanganini va papka ruxsatini tekshiring.',
+        state: 'ok',
+        text: 'Fayl omboriga yozish va o‘qish sinovdan o‘tdi.',
+        facts: [speed(ms)],
       };
-    const disk = await fs.statfs(root).catch(() => null);
+    const disk = await fs.statfs(at.dir).catch(() => null);
     const free = disk ? disk.bavail * disk.bsize : 0,
       share = disk && disk.blocks ? disk.bavail / disk.blocks : 1;
     return {

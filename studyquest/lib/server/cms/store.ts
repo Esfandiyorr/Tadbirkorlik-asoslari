@@ -229,7 +229,7 @@ const HISTORY_COLS =
 const pgStore: typeof treeStore = {
   async read() {
     const { query } = await pg();
-    return fromRows(await query<Row>('select coll, id, data from cms_records'));
+    return fromRows(await query<Row>('select coll, id, data from cms_records order by coll, id'));
   },
   async live() {
     const { query } = await pg();
@@ -250,7 +250,8 @@ const pgStore: typeof treeStore = {
     return transaction(async (c) => {
       // bitta yozuvchi: parallel nashrlar navbat bilan bajariladi
       await c.query("select pg_advisory_xact_lock(hashtext('unistay-cms'))");
-      const rows = (await c.query<Row>('select coll, id, data from cms_records')).rows;
+      const rows = (await c.query<Row>('select coll, id, data from cms_records order by coll, id'))
+        .rows;
       // avvalgi holat fn dan oldin olinadi: u yozuvlarni joyida o'zgartirishi mumkin
       const had = new Map(rows.map((x) => [x.coll + '\n' + x.id, JSON.stringify(x.data)]));
       const next = fromRows(rows);

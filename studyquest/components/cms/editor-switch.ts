@@ -1,6 +1,8 @@
 'use client';
 /* 🔌 Vizual muharrirni yoqish/o'chirish belgisi. Alohida kichik fayl: muharrirning o'zi (kod va uslub) faqat
    yoqilganda yuklanadi. Belgi shu oynada (sessionStorage) turadi — sahifa yangilansa ham muharrir ochiq qoladi. */
+import { leaveSafe, safeMode } from './live';
+
 export const EDIT_KEY = 'sq-edit';
 export const EDIT_EVENT = 'sq-edit';
 export type EditorStart = {
@@ -30,6 +32,8 @@ export function startEditor(p: EditorStart = {}) {
   const admin = /^#(admin|studiya)/.test(location.hash);
   if (p.hash) location.hash = p.hash.replace(/^#/, '');
   else if (admin) location.hash = 'home';
+  // xavfsiz ko'rinishda nashr yuklanmagan — muharrir odatdagi ko'rinishda ochiladi
+  if (safeMode()) return leaveSafe();
   window.dispatchEvent(new Event(EDIT_EVENT));
 }
 export function stopEditor() {

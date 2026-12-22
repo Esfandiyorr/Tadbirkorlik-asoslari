@@ -1,10 +1,14 @@
 'use client';
 import { useEffect } from 'react';
+import { recoverSafely } from '@/components/cms/live';
+import { previewing } from '@/components/cms/preview-gate';
 
-/* 🧯 Sahifada kutilmagan xato — oq ekran o'rniga «qayta urinish». */
+/* 🧯 Sahifada kutilmagan xato — oq ekran o'rniga «qayta urinish». Administrator qo'ygan dizayn yoki matn sabab
+   bo'lgan bo'lishi mumkin: u bo'lsa, sahifa o'zi bir marta standart ko'rinishda qayta ochiladi. */
 export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   useEffect(() => {
     console.error('Unistay page error:', error?.message);
+    recoverSafely();
   }, [error]);
   return (
     <main className="oops-page">
@@ -22,6 +26,11 @@ export default function ErrorPage({ error, reset }: { error: Error; reset: () =>
           <a className="oops-link" href="/">
             Bosh sahifa
           </a>
+          {!previewing && (
+            <a className="oops-link" href="/?xavfsiz=1#home">
+              Standart ko‘rinishda ochish
+            </a>
+          )}
         </div>
         <small>Something went wrong · Что-то пошло не так</small>
       </section>

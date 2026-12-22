@@ -203,7 +203,8 @@ Ishchi (`worker`) har kuni zaxira qiladi. Zaxiraga kiradi:
 
 - **baza:** hamma jadvallar bitta izchil kesimda;
 - **yopiq fayllar:** har birining SHA-256 bazadagisi bilan solishtiriladi;
-- **bog‘lanishlar:** qaysi fayl kimniki ekani.
+- **bog‘lanishlar:** qaysi fayl kimniki ekani;
+- **sayt kontenti:** administrator o‘zgartirgan matnlar, rasmlar, logotip, dizaynlar, qoralamalar, versiyalar, tarix, rejalar va foydalanuvchilarning dizayn tanlovi. Ular bazada va yopiq fayllarda turadi, alohida nusxa kerak emas.
 
 Seanslar, bir martalik havolalar va navbat zaxiraga kirmaydi. Tiklangandan keyin hamma qayta kiradi.
 
@@ -326,7 +327,7 @@ Oxirida `Tiklash va solishtirish: MOS.` chiqishi kerak. Farq bo‘lsa, hisobotda
 
 ### Tiklash (server yoki baza yo‘qolganda)
 
-Tiklash faqat **bo‘sh** bazaga va bo‘sh fayllar papkasiga bo‘ladi. Bazada jadval bo‘lsa, buyruq hech narsa qilmasdan to‘xtaydi. Yarim yo‘lda xato bo‘lsa, yozilgan hamma narsa qaytarib o‘chiriladi.
+Tiklash faqat **bo‘sh** bazaga va bo‘sh fayllar joyiga (papka yoki S3-mos ombor) bo‘ladi. Bazada jadval bo‘lsa, buyruq hech narsa qilmasdan to‘xtaydi. Yarim yo‘lda xato bo‘lsa, yozilgan hamma narsa qaytarib o‘chiriladi.
 
 Kerak bo‘ladi:
 
@@ -368,6 +369,37 @@ Mahalliy sinovda tiklash vaqti: 210 qator va 4 fayl (bittasi 6 MB) — 0,4 soniy
 
 Bu bo‘limdagi Docker buyruqlari haqiqiy serverda hali bajarilmagan (bu muhitda Docker yo‘q). Ulardagi skript buyruqlari (`keygen`, `run`, `check`, `drill`, `restore`) mahalliy PostgreSQL bilan sinovdan o‘tgan.
 
+### Fayllar joyi: papka yoki S3-mos ombor
+
+Rasm, hujjat va kitob fayllari sukut bo‘yicha serverdagi papkada (Docker hajmi `files`) turadi. Xohlasangiz, ular S3-mos omborda turishi mumkin. Kod o‘zgarmaydi, faqat `.env` to‘ldiriladi:
+
+| Qator | Nima |
+| --- | --- |
+| `UNISTAY_FILES_S3_ENDPOINT` | Ombor manzili, `https://` bilan |
+| `UNISTAY_FILES_S3_BUCKET` | Ombor nomi. Ombor **yopiq** bo‘lishi shart: fayllarni ruxsatni tekshirgan holda ilova beradi |
+| `UNISTAY_FILES_S3_KEY_ID`, `UNISTAY_FILES_S3_SECRET` | Kalit. Faqat shu omborga yozish, o‘qish, ro‘yxat va o‘chirish huquqi yetarli |
+| `UNISTAY_FILES_S3_REGION`, `UNISTAY_FILES_S3_PREFIX` | Ixtiyoriy |
+
+Birinchi to‘rttasi birga beriladi. Chala sozlamada fayl yuklash to‘xtaydi va «Tizim holati» sababini aytadi: fayl jimgina boshqa joyga yozilib ketmaydi.
+
+Papkadan omborga o‘tish:
+
+```sh
+S3="docker compose -f compose.yaml -f compose.s3.yaml"
+$S3 run --rm --no-deps worker node scripts/unistay-files.mjs check
+$S3 run --rm --no-deps worker node scripts/unistay-files.mjs copy /data/files
+$S3 up -d
+```
+
+- `check` — kichik sinov faylini yozadi, o‘qiydi va o‘chiradi;
+- `copy` — hamma faylni ko‘chiradi va har birini SHA-256 bilan solishtiradi. Papkadagi asl nusxa o‘chmaydi. Buyruqni qayta berish xavfsiz: borlari qayta yozilmaydi.
+
+Orqaga qaytish: `.env` dagi `UNISTAY_FILES_S3_*` qatorlarini bo‘shating va `docker compose up -d` bering. Omborga o‘tgandan keyin yuklangan fayllar papkada yo‘q, shuning uchun qaytishdan oldin yangi zaxira oling.
+
+Kunlik zaxira fayllarni qayerda tursa, o‘sha joydan o‘qiydi. Tiklashda omborga yozish uchun `--files s3` bering (papka o‘rniga). Ombor javob bermasa, baza baribir zaxiralanadi va nusxa «qisman» deb belgilanadi.
+
+> Bu qism sinov uchun yozilgan xotiradagi S3-mos server bilan tekshirilgan. Imzo AWS hujjatidagi namunaga ham mos. UZCLOUD’ning haqiqiy ombori bilan hali sinalmagan — birinchi ish `check`.
+
 ## 8. Modullar
 
 Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/lib/unistay/modules.ts`).
@@ -385,6 +417,7 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 - `files` — yopiq fayllar (turi va hajmi tekshiriladi, ixtiyoriy ClamAV, 5 daqiqalik imzoli havola);
 - `backups` — administrator uchun «Zaxiralar» sahifasi (7-bo‘lim). Zaxiraning o‘zi modul yoqilmasa ham ishlaydi;
 - `legacy-import` — administrator uchun «Import»: eski akkauntlar va ballarni tekshirib ko‘chirish (10-bo‘lim). Talaba profilidagi «Eski platformadagi tarix» kartasi ham shu modul bilan.
+- `cms` — «Dizayn va kontent»: matnlar, rasmlar, logotip, sahifa tartibi, dizaynlar va rejalar. Ikki qadamda ochiladi: `.env` da `UNISTAY_MODULES=+cms,+content,+skins,+admin`, keyin administrator studiyaning «Tiklash va zaxira» bo‘limida «Yopiq sinov» yoki «Hammaga ochiq» ni tanlaydi. Darhol yopish: shu bo‘limda «O‘chirilgan» yoki `UNISTAY_MODULES=-cms`. Kiritilgan ma’lumot o‘chmaydi, hamma standart ko‘rinishni ko‘radi. Yo‘riqnoma: `docs/unistay/DIZAYN-KONTENT.md`;
 - `skins` — Premium dizaynlar («Daftar»). Ikki qadamda ochiladi: `.env` da `UNISTAY_MODULES=+skins`, keyin administrator «Matnlar va rasmlar» bo‘limidagi «Dizaynlar» blokida «Sinov guruhlari» yoki «Hammaga» ni tanlaydi. Shu yerda kim foydalanishi (faqat Premium obunachilar yoki hamma) va standart dizayn belgilanadi. Darhol yopish: shu blokda «Yopiq» yoki `UNISTAY_MODULES=-skins`. Talabalar tanlovi o‘chmaydi, hamma asl dizaynni ko‘radi.
 
 - `admin-tasks` — xodimlar uchun «Bugungi ishlar» (10-topshiriq). Administrator paneli uchun `admin` ham yoqiladi. Har manba o‘z moduli yoqilgandagina ko‘rinadi: `lesson-questions` (savollar), `support` («Adminga xabar»), `payments` (to‘lovlar), `services` (buyurtmalar), `library` (materiallar), `system-status` (tizim);

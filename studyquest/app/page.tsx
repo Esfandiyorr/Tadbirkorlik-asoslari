@@ -1,6 +1,7 @@
 import { StudyQuest } from '@/components/shell';
 import { DbNotice } from '@/components/db-notice';
 import { SkinLayer } from '@/components/skin';
+import { SafeBar } from '@/components/cms/safe-bar';
 import { SkinPreviewBar } from '@/components/skin-settings';
 export default function Page() {
   return (
@@ -10,6 +11,7 @@ export default function Page() {
       <SkinLayer />
       <StudyQuest />
       <SkinPreviewBar />
+      <SafeBar />
     </>
   );
 }

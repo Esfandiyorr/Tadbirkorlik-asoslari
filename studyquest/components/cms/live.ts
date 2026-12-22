@@ -12,6 +12,7 @@ import {
   type ShownDesign,
 } from '@/lib/cms/types';
 import type { Lang } from '@/lib/types';
+import { previewing } from './preview-gate';
 
 /* 🌐 Nashr qilingan ko'rinish brauzerda. Manbalar:
      - /api/site/cms — hamma uchun ochiq nashr (yopiq sinovda bo'sh); vakolatli xodimga — /api/cms?view=live;
@@ -41,10 +42,11 @@ const subscribe = (f: () => void) => {
   return () => void listeners.delete(f);
 };
 
-/** Xavfsiz ko'rinish: manzilda ?xavfsiz=1 — dizayn, matn va rasm o'zgarishlarisiz (kirish va darslar ishlaydi). */
+/** Xavfsiz ko'rinish: manzilda ?xavfsiz=1 — dizayn, matn va rasm o'zgarishlarisiz (kirish va darslar ishlaydi).
+    Oldindan ko'rish oynasiga ta'sir qilmaydi: u aynan o'zgarishlarni ko'rsatish uchun (xotirasi esa umumiy). */
 let safe: boolean | null = null;
 export function safeMode() {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || previewing) return false;
   if (safe === null) {
     try {
       safe =
@@ -63,6 +65,30 @@ export function setSafeMode(on: boolean) {
     if (on) sessionStorage.setItem('sq-safe', '1');
     else sessionStorage.removeItem('sq-safe');
   } catch {}
+}
+/** Odatdagi ko'rinishga qaytish: belgi olinadi va sahifa yangidan ochiladi. */
+export function leaveSafe() {
+  setSafeMode(false);
+  const u = new URL(location.href);
+  u.searchParams.delete('xavfsiz');
+  history.replaceState(history.state, '', u);
+  location.reload();
+}
+/** 🛟 Sahifa yiqildi: administrator qo'ygan dizayn, matn yoki rasm ko'rinib turgan bo'lsa — u o'chirilib, sahifa bir
+    marta standart ko'rinishda qayta ochiladi. Standart ko'rinishda ham yiqilsa — sabab dizaynda emas, false qaytadi.
+    Belgi saqlanmaydigan oynada (sessionStorage yopiq) ham false: aks holda sahifa to'xtovsiz qayta ochilardi. */
+export function recoverSafely() {
+  if (typeof window === 'undefined' || previewing || safeMode()) return false;
+  if (!state.custom && !state.draft && !stack(state).length && !state.pub.season) return false;
+  setSafeMode(true);
+  try {
+    localStorage.removeItem(CACHE); // buzilgan nashr qaytganda yana ko'tarilmasin
+    if (sessionStorage.getItem('sq-safe') !== '1') return false;
+  } catch {
+    return false;
+  }
+  location.reload();
+  return true;
 }
 
 const stack = (s: State): LiveLayer[] =>
