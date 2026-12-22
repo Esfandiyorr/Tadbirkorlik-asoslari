@@ -195,6 +195,45 @@ async function signIn(page: Page) {
   await expect(page.getByText('Qabul', { exact: false }).first()).toBeVisible();
 }
 
+/** Mavzu testini to'liq to'g'ri ishlash: javoblar brauzerda yo'q — sinov ularni bazadan oladi. */
+async function solveQuiz(page: Page, submit: string | RegExp) {
+  const key = await owner(
+    async (c) =>
+      (
+        await c.query(
+          `select data from documents where collection = 'quizKeys' and id = 'entrepreneurship-check'`,
+        )
+      ).rows[0].data as {
+        questions: {
+          prompt: string;
+          type: string;
+          answer?: unknown;
+          accepted?: string[];
+        }[];
+      },
+  );
+  await page.goto('/#quiz/entrepreneurship-check');
+  await page.getByRole('button', { name: /Boshlash/ }).click();
+  for (const q of key.questions) {
+    const card = page.locator('.question-card').filter({ hasText: q.prompt });
+    if (q.type === 'choice')
+      await card.locator('label.answer-option', { hasText: String(q.answer) }).click();
+    else if (q.type === 'boolean')
+      await card
+        .locator('label.answer-option', { hasText: q.answer ? /^To‘g‘ri$/ : /^Noto‘g‘ri$/ })
+        .click();
+    else if (q.type === 'short') await card.locator('input').fill(q.accepted![0]);
+    else if (q.type === 'matching')
+      for (const [pair, value] of Object.entries(q.answer as Record<string, string>))
+        await card
+          .locator('label.matching-row', { hasText: pair })
+          .locator('select')
+          .selectOption(value);
+  }
+  await page.getByRole('button', { name: submit }).click();
+  await expect(page.locator('.quiz-result h2')).toHaveText('100%');
+}
+
 test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → natija saqlangan', async ({
   page,
 }) => {
@@ -230,42 +269,7 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
   await lessonFile;
   await expect(page.locator('iframe[src*="mavzu-7.html"]')).toBeVisible();
 
-  // test: javoblar brauzerda yo'q — sinov ularni bazadan oladi (talaba to'g'ri javob bergan holat)
-  const key = await owner(
-    async (c) =>
-      (
-        await c.query(
-          `select data from documents where collection = 'quizKeys' and id = 'entrepreneurship-check'`,
-        )
-      ).rows[0].data as {
-        questions: {
-          prompt: string;
-          type: string;
-          answer?: unknown;
-          accepted?: string[];
-        }[];
-      },
-  );
-  await page.goto('/#quiz/entrepreneurship-check');
-  await page.getByRole('button', { name: /Boshlash/ }).click();
-  for (const q of key.questions) {
-    const card = page.locator('.question-card').filter({ hasText: q.prompt });
-    if (q.type === 'choice')
-      await card.locator('label.answer-option', { hasText: String(q.answer) }).click();
-    else if (q.type === 'boolean')
-      await card
-        .locator('label.answer-option', { hasText: q.answer ? /^To‘g‘ri$/ : /^Noto‘g‘ri$/ })
-        .click();
-    else if (q.type === 'short') await card.locator('input').fill(q.accepted![0]);
-    else if (q.type === 'matching')
-      for (const [pair, value] of Object.entries(q.answer as Record<string, string>))
-        await card
-          .locator('label.matching-row', { hasText: pair })
-          .locator('select')
-          .selectOption(value);
-  }
-  await page.getByRole('button', { name: /Javoblarni topshirish/ }).click();
-  await expect(page.locator('.quiz-result h2')).toHaveText('100%');
+  await solveQuiz(page, /Javoblarni topshirish/);
 
   // ⏹ server to'xtatiladi va qayta ishga tushiriladi
   await stopServer();
@@ -1089,4 +1093,187 @@ test('05: import — modul yopiq/ochiq, ikki marta yuklash, nizolarni hal qilish
     expect(audit).toContain(a);
   expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
   extraEnv = {};
+});
+
+/* ───────────── 10.1–10.3: «Dizayn va kontent» mustaqil serverda ───────────── */
+
+const K = { login: 'qabul.kontent', name: 'Sinov Kontentchi', password: 'k-parol-' + hex() };
+const KS = { login: 'qabul.oquvchi', name: 'Sinov Oquvchi', password: 'o-parol-' + hex() };
+
+test('10.x: kontent — administrator matn va logotipni almashtiradi, server qayta ishga tushsa ham, baza o‘qilmasa ham sayt ishlaydi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  page.setDefaultTimeout(20_000);
+  // modul sukut bo'yicha yopiq: API 404, ochiq nashr bo'sh
+  extraEnv = {};
+  await stopServer();
+  await startServer();
+  cli(['--login', K.login, '--name', K.name, '--role', 'admin'], K.password);
+  cli(
+    ['--login', KS.login, '--name', KS.name, '--role', 'student', '--group', 'AP-KON'],
+    KS.password,
+  );
+  await signInAs(page, K);
+  await expect(page.locator('aside.sidebar')).toBeVisible();
+  expect((await call(page, '/api/cms?view=state')).status).toBe(404);
+  expect((await call(page, '/api/site/cms')).status).toBe(404);
+
+  // bazada boshqa sinovlarning administratori ham bor: bosh administrator server sozlamasida aniq ko'rsatiladi
+  const chief = { STUDYQUEST_ADMIN_UIDS: await userId(K.login) };
+  extraEnv = { UNISTAY_MODULES: '+admin,+cms,+content,+skins', ...chief };
+  await stopServer();
+  await startServer();
+  const hosts = new Set<string>();
+  page.on('request', (r) => hosts.add(new URL(r.url()).host));
+  // ikki bosqichli kirishsiz administratorga ham ochilmaydi
+  await page.reload();
+  expect((await call(page, '/api/cms?view=state')).status).toBe(403);
+  const setup = await call(page, '/api/auth/mfa', 'PUT');
+  const secret = base32Decode(setup.json.secret as string);
+  expect((await call(page, '/api/auth/mfa', 'PATCH', { code: totp(secret) })).status).toBe(200);
+
+  // vizual muharrir (haqiqiy yig'ilgan sayt): yozuv va logotip shu sahifaning o'zida almashtiriladi
+  await page.goto('/#home');
+  await page.reload();
+  await page.locator('.sidebar nav').getByText('Saytni tahrirlash').click();
+  const panel = page.getByRole('complementary', { name: 'Saytni tahrirlash' });
+  await expect(panel.locator('.cv-hint')).toBeVisible();
+  await page.locator('.sidebar a[href="#courses"]').click();
+  await panel.locator('textarea').fill('Darslar olami');
+  await page.locator('.sidebar .sq-brand img').first().click();
+  const image = page.getByRole('dialog');
+  await image.locator('input[type=file]').setInputFiles('tests/fixtures/white-bg.png');
+  await image.getByRole('button', { name: 'Sahifada qo‘llash' }).click();
+  await expect(panel).toContainText('1 ta matn o‘zgartirildi. 1 ta rasm almashtirildi.');
+  await panel.getByRole('button', { name: 'Nashr qilish' }).click();
+  const publish = page.getByRole('dialog', { name: 'Nashr qilish' });
+  await publish.getByRole('button', { name: 'Nashr qilish (2)' }).click();
+  await expect(publish).toBeHidden();
+  await panel.getByRole('button', { name: 'Tahrirlashdan chiqish' }).click();
+  await expect(panel).toHaveCount(0);
+
+  // talaba: yopiq sinovda standart ko'rinish, API esa yopiq
+  const ctx = await browser.newContext();
+  const student = await ctx.newPage();
+  student.on('request', (r) => hosts.add(new URL(r.url()).host));
+  await signInAs(student, KS);
+  const label = student.locator('.sidebar a[href="#courses"]');
+  const logo = student.locator('.sidebar .sq-brand img').first();
+  await expect(label).toHaveText('Kurslar');
+  deniedClean(await call(student, '/api/cms?view=state'));
+  deniedClean(await call(student, '/api/cms', 'POST', { op: 'mode', mode: 'all' }));
+
+  // yana ikki tugma yozuvi va yangi dizayn — API orqali (muharrirda yuqorida sinaldi)
+  const op = async (body: Record<string, unknown>) => {
+    const r = await call(page, '/api/cms', 'POST', body);
+    expect(r.status, r.text).toBe(200);
+    return r.json;
+  };
+  const word = { kind: 'text', lang: 'uz', design: '*', expect: 0 };
+  await op({
+    op: 'draft',
+    items: [
+      { ...word, key: 'login.log-in-3.button', value: 'Saytga kirish' },
+      { ...word, key: 'lesson.submit-answers.button', value: 'Ishni topshiraman' },
+    ],
+  });
+  const drafts = (await call(page, '/api/cms?view=state')).json.drafts as {
+    id: string;
+    v: number;
+  }[];
+  await op({ op: 'publish', ids: drafts.map(({ id, v }) => ({ id, v, base: 0 })) });
+  type Made = { theme: { id: string; v: number; spec: { colors: { light: { page: string } } } } };
+  let { theme } = (await op({ op: 'theme.create', from: 'asl', name: 'Bahor' })) as Made;
+  theme.spec.colors.light.page = '#eaf7ee';
+  ({ theme } = (await op({
+    op: 'theme.save',
+    id: theme.id,
+    v: theme.v,
+    spec: theme.spec,
+    access: { mode: 'all' },
+  })) as Made);
+  await op({ op: 'theme.publish', id: theme.id, v: theme.v });
+
+  // hammaga ochiladi; server BUTUNLAY qayta ishga tushadi (yangi jarayon — xotirada hech narsa qolmaydi)
+  await op({ op: 'mode', mode: 'all' });
+  expect((await call(student, '/api/skin', 'PUT', { skin: theme.id })).status).toBe(200);
+  await stopServer();
+  await startServer();
+  await student.reload();
+  await expect(label).toHaveText('Darslar olami');
+  await expect(logo).toHaveAttribute('src', /^\/api\/site\/img\//);
+  expect(
+    await logo.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth)),
+  ).toBeGreaterThan(50);
+  await label.click();
+  await expect(student).toHaveURL(/#courses$/);
+
+  // yangi dizayn va yangi yozuvlar ostida: chiqish, qayta kirish, dars, test va ball avvalgidek
+  const design = () => student.evaluate(() => document.documentElement.dataset.design || '');
+  await expect.poll(design).toBe(theme.id);
+  await student.goto('/#profile');
+  await student
+    .locator('.page-heading')
+    .getByRole('button', { name: /Chiqish/ })
+    .click();
+  await student.locator('#us-login').fill(KS.login);
+  await student.locator('#us-password').fill(KS.password);
+  await student.getByRole('button', { name: 'Saytga kirish' }).click();
+  await expect(student.locator('aside.sidebar')).toBeVisible();
+  await expect.poll(design).toBe(theme.id); // tanlov hisobda
+  await student.goto('/#lesson/m7');
+  await expect(student.locator('iframe[src*="mavzu-7.html"]')).toBeVisible();
+  await solveQuiz(student, 'Ishni topshiraman');
+  const uid = await userId(KS.login);
+  const score = () =>
+    owner(async (c) => ({
+      attempts: Number(
+        (await c.query('select count(*) from attempts where user_id = $1', [uid])).rows[0].count,
+      ),
+      points: (await c.query('select * from point_events where user_id = $1 order by id', [uid]))
+        .rows,
+    }));
+  const earned = await score();
+  expect(earned.attempts).toBe(1);
+  expect(earned.points.length).toBeGreaterThan(0);
+
+  // baza kontentni bermayapti va server ham yangi: oldin kirgan odamda oxirgi nashr, yangi kelganda standart
+  // ko'rinish; kirish va darslar ishlayveradi
+  await owner((c) => c.query('revoke select on cms_records from unistay_app'));
+  try {
+    await stopServer();
+    await startServer();
+    expect((await fetch(BASE + '/api/site/cms')).status).toBeGreaterThanOrEqual(500);
+    await student.goto('/#home');
+    await student.reload();
+    await expect(label).toHaveText('Darslar olami');
+    const guest = await browser.newContext();
+    const fresh = await guest.newPage();
+    await signInAs(fresh, KS);
+    await expect(fresh.locator('.sidebar a[href="#courses"]')).toHaveText('Kurslar');
+    await fresh.goto('/#courses');
+    await expect(fresh.getByRole('heading', { level: 1 })).toBeVisible();
+    await guest.close();
+  } finally {
+    await owner((c) => c.query('grant select on cms_records to unistay_app'));
+  }
+
+  // modulni o'chirish — darhol standart ko'rinish; yozuvlar o'chmaydi, qayta yoqilsa hammasi joyida
+  extraEnv = { UNISTAY_MODULES: '+admin,+content,+skins', ...chief };
+  await stopServer();
+  await startServer();
+  await student.goto('/#home');
+  await student.reload();
+  await expect(label).toHaveText('Kurslar');
+  extraEnv = { UNISTAY_MODULES: '+admin,+cms,+content,+skins', ...chief };
+  await stopServer();
+  await startServer();
+  await student.reload();
+  await expect(label).toHaveText('Darslar olami');
+  await expect.poll(design).toBe(theme.id);
+  expect(await score()).toEqual(earned); // kontent bilan bog'liq hech bir amal ballga tegmagan
+  await ctx.close();
+  expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
 });

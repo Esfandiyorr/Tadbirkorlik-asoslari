@@ -20,7 +20,7 @@ import { DesignSwatch } from '../swatch';
 import { LAYOUT_KEY, itemId, liveImage, type LayoutValue } from '@/lib/cms/types';
 import type { ThemeView } from '@/lib/server/cms/themes';
 import { useDesk } from '../desk';
-import { Badge } from './bits';
+import { Badge, NoPublish } from './bits';
 import { ACCESS_TITLE, StatusBadge, ThemeEditor } from './theme-editor';
 import { LayoutEditor } from './layout-editor';
 import { PreviewPanel } from './preview';
@@ -289,6 +289,7 @@ function BuiltinOrder({ design, onClose }: { design: string; onClose: () => void
           Nashr qilish
         </Button>
       </div>
+      <NoPublish />
     </Sheet>
   );
 }

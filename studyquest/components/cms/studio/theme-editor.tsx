@@ -42,7 +42,7 @@ import {
 import type { ImageValue, ThemeAccess } from '@/lib/cms/types';
 import type { ThemeView } from '@/lib/server/cms/themes';
 import { useDesk } from '../desk';
-import { Badge, Seg } from './bits';
+import { Badge, NoPublish, Seg } from './bits';
 import { LayoutEditor } from './layout-editor';
 import { MediaPicker } from './media';
 import { PreviewPanel } from './preview';
@@ -213,6 +213,7 @@ function Editor({ t, onClose }: { t: ThemeView; onClose: () => void }) {
           </Button>
         </span>
       </div>
+      <NoPublish />
       {other && (
         <div className="st-conflict" role="alert">
           <b>

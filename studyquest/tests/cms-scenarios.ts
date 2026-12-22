@@ -7,7 +7,8 @@ import { exportTheme, manageThemes, themesState } from '../lib/server/cms/themes
 import { currentLive, publicLive } from '../lib/server/cms/live';
 import { readMedia } from '../lib/server/media-files';
 import { siteUpdate, contentKey } from '../lib/server/site-content';
-import { itemId, type CmsPlan, type ItemRef } from '../lib/cms/types';
+import { itemId, type CmsDraft, type CmsPlan, type ItemRef } from '../lib/cms/types';
+import { cmsStore } from '../lib/server/cms/store';
 import { linkedKeys, TEXTS, textDef } from '../lib/cms/registry';
 import { BASE_SPEC, cleanBlocks } from '../lib/cms/theme';
 
@@ -515,6 +516,35 @@ export function cmsScenarios() {
       'off',
       'all',
     ]);
+  });
+
+  it('yangi kod joylashtirilganda o‘zgarishlar yo‘qolmaydi; koddan olib tashlangan yozuv ishni to‘xtatmaydi', async () => {
+    const label = text('menu.library.label');
+    await draft(chief, label, 'Kitob olami');
+    await publishAll(chief, T0);
+    // bitta yozuv yangi versiyada umuman yo'q: nashr qilingani ham, qoralamasi ham bazada qolgan
+    await cmsStore().tx((t) => {
+      const old = { ...Object.values(t.items)[0], key: 'home.olib-tashlangan.text' };
+      const id = itemId(old);
+      t.items[id] = old;
+      t.drafts[id] = { ...old, base: old.v } as unknown as CmsDraft;
+      return { out: null };
+    });
+    const s = await cmsState(chief);
+    expect(s.items.map((x) => x.key)).toContain('home.olib-tashlangan.text');
+    await draft(chief, label, 'Kitoblar javoni');
+    await expect(publishAll(chief, T0 + 1)).rejects.toMatchObject(status(409));
+    const gone = (await cmsState(chief)).drafts.find((d) => d.key === 'home.olib-tashlangan.text')!;
+    await manageContent(chief, { op: 'drop', ids: [{ id: gone.id, v: gone.v }] }, T0 + 1);
+    await publishAll(chief, T0 + 1);
+    expect((await currentLive()).layers['*'].texts.uz![label.key]).toBe('Kitoblar javoni');
+    const left = (await cmsState(chief)).items.find((x) => x.key === 'home.olib-tashlangan.text')!;
+    await manageContent(
+      chief,
+      { op: 'reset', items: [{ ...text(left.key), base: left.v }] },
+      T0 + 2,
+    );
+    expect((await currentLive()).layers['*'].texts.uz![left.key]).toBeUndefined();
   });
 
   it('katta tarix sahifalab o‘qiladi', async () => {

@@ -8,7 +8,7 @@ import { slotOf } from '@/lib/cms/slots';
 import { ANY, itemId, type ItemRef } from '@/lib/cms/types';
 import type { Lang } from '@/lib/types';
 import { useDesk, type DraftRow } from '../desk';
-import { Badge, LANG_TITLE, ValueView, refTitle } from './bits';
+import { Badge, LANG_TITLE, NoPublish, ValueView, refTitle } from './bits';
 import { TextSheet, type TextTarget } from './text-form';
 import { ImageSheet } from './image-form';
 
@@ -181,12 +181,7 @@ export function PublishSheet({
           Ortga
         </Button>
       </div>
-      {!desk.can('publish') && (
-        <p className="bo-hint">
-          Sizda «Nashr qilish» vakolati yo‘q. Qoralamalar saqlandi — ularni vakolatli administrator
-          nashr qiladi.
-        </p>
-      )}
+      <NoPublish />
     </Sheet>
   );
 }

@@ -13,6 +13,7 @@ export const COLORS = [
   'button',
   'buttonText',
   'link',
+  'accent',
   'menu',
   'border',
   'progress',
@@ -31,6 +32,7 @@ export const COLOR_TITLE: Record<ColorKey, string> = {
   button: 'Tugma',
   buttonText: 'Tugma matni',
   link: 'Havola',
+  accent: 'Urg‘u (sana va belgilar)',
   menu: 'Menyu foni',
   border: 'Chegara',
   progress: 'Progress',
@@ -125,7 +127,7 @@ export const FONT_LIMITS: Record<FontRole, { size: [number, number]; line: [numb
   button: { size: [14, 18], line: [1.1, 1.6] },
   menu: { size: [13, 18], line: [1.1, 1.7] },
   number: { size: [18, 40], line: [1, 1.5] },
-  deco: { size: [16, 34], line: [1, 1.6] },
+  deco: { size: [13, 34], line: [1, 1.6] },
 };
 export const WEIGHTS = [300, 400, 500, 600, 700, 800] as const;
 export const TRACK: [number, number] = [-0.04, 0.12];
@@ -284,34 +286,36 @@ export const BASE_SPEC: Record<ThemeBase, ThemeSpec> = {
     base: 'asl',
     colors: {
       light: {
-        page: '#f7f8fc',
-        soft: '#f1edfc',
+        page: '#f3f0fd',
+        soft: '#f8f6ff',
         card: '#ffffff',
         text: '#252638',
         muted: '#5f6178',
         title: '#252638',
-        button: '#6d3fd6',
+        button: '#6d28d9',
         buttonText: '#ffffff',
-        link: '#6d3fd6',
+        link: '#6d28d9',
+        accent: '#6d28d9',
         menu: '#ffffff',
-        border: '#e3e6ef',
-        progress: '#7a4fe0',
+        border: '#efecf8',
+        progress: '#7c3aed',
         success: '#11734b',
         warning: '#8a5200',
         danger: '#b3261e',
       },
       dark: {
-        page: '#131320',
+        page: '#14121f',
         soft: '#232339',
         card: '#1c1c2e',
         text: '#f0eff9',
-        muted: '#a9a6c4',
-        title: '#ffffff',
+        muted: '#a4a1be',
+        title: '#f0eff9',
         button: '#7a4fe0',
         buttonText: '#ffffff',
         link: '#c3adff',
+        accent: '#c3adff',
         menu: '#1c1c2e',
-        border: '#34334f',
+        border: '#2e2e3f',
         progress: '#a88bff',
         success: '#6fd8a7',
         warning: '#f5c26b',
@@ -321,11 +325,11 @@ export const BASE_SPEC: Record<ThemeBase, ThemeSpec> = {
     fonts: {
       h1: f('system', 31, 700, 1.3, -0.02),
       h2: f('system', 19, 700, 1.3, -0.02),
-      body: f('system', 15, 400, 1.6),
-      button: f('system', 15, 600, 1.3),
-      menu: f('system', 14, 500, 1.3),
-      number: f('system', 24, 700, 1.2),
-      deco: f('system', 20, 600, 1.3),
+      body: f('system', 15, 400, 1.5),
+      button: f('system', 15, 600, 1.5),
+      menu: f('system', 15, 500, 1.5),
+      number: f('system', 25, 700, 1.5, -0.03),
+      deco: f('system', 13, 600, 1.6),
     },
     shape: {
       buttonShape: 'round',
@@ -334,11 +338,11 @@ export const BASE_SPEC: Record<ThemeBase, ThemeSpec> = {
       buttonBorder: 0,
       buttonShadow: 'none',
       cardShape: 'raised',
-      cardRadius: 21,
+      cardRadius: 20,
       cardBorder: 1,
       cardShadow: 'soft',
       cardGap: 18,
-      cardPad: 20,
+      cardPad: 18,
       icon: 19,
       coverRatio: '16:9',
     },
@@ -359,6 +363,7 @@ export const BASE_SPEC: Record<ThemeBase, ThemeSpec> = {
         button: '#1e201c',
         buttonText: '#fffaf2',
         link: '#16533e',
+        accent: '#b34014',
         menu: '#fcf7ef',
         border: '#d6cfc2',
         progress: '#16533e',
@@ -376,6 +381,7 @@ export const BASE_SPEC: Record<ThemeBase, ThemeSpec> = {
         button: '#fff5de',
         buttonText: '#20221e',
         link: '#aae2c9',
+        accent: '#ffb488',
         menu: '#1e2424',
         border: '#45504e',
         progress: '#aae2c9',
@@ -385,26 +391,26 @@ export const BASE_SPEC: Record<ThemeBase, ThemeSpec> = {
       },
     },
     fonts: {
-      h1: f('playfair', 34, 600, 1.2, -0.01),
-      h2: f('playfair', 21, 600, 1.25),
-      body: f('nunito', 15, 400, 1.6),
+      h1: f('playfair', 34, 400, 1.15),
+      h2: f('playfair', 27, 400, 1.2),
+      body: f('nunito', 15, 400, 1.5),
       button: f('nunito', 15, 700, 1.3),
-      menu: f('nunito', 14, 600, 1.3),
-      number: f('playfair', 26, 600, 1.2),
-      deco: f('caveat', 24, 700, 1.2),
+      menu: f('nunito', 15, 600, 1.5),
+      number: f('playfair', 34, 400, 1.15),
+      deco: f('caveat', 26, 700, 1.2),
     },
     shape: {
-      buttonShape: 'round',
-      buttonRadius: 10,
+      buttonShape: 'pill',
+      buttonRadius: 12,
       buttonHeight: 44,
       buttonBorder: 0,
       buttonShadow: 'none',
       cardShape: 'outline',
-      cardRadius: 14,
+      cardRadius: 18,
       cardBorder: 1,
       cardShadow: 'soft',
       cardGap: 18,
-      cardPad: 20,
+      cardPad: 18,
       icon: 19,
       coverRatio: '3:2',
     },
@@ -440,6 +446,8 @@ const PAIRS: [ColorKey, ColorKey, number][] = [
   ['link', 'page', 4.5],
   ['link', 'card', 4.5],
   ['link', 'menu', 4.5],
+  ['accent', 'page', 4.5],
+  ['accent', 'card', 4.5],
   ['title', 'soft', 4.5],
   ['progress', 'card', 3],
   ['success', 'card', 4.5],
@@ -574,9 +582,19 @@ export function specProblems(raw: unknown): string[] {
 }
 
 /* ---------- 🎛 CSS o'zgaruvchilari ---------- */
-const SHADOW_CSS: Record<Shadow, string> = {
+/** Yengil soya — tayyor dizaynning o'ziniki: o'zgartirilmagan nusxa aslidan farq qilmasin. */
+const SOFT_SHADOW: Record<ThemeBase, [light: string, dark: string]> = {
+  asl: [
+    '0 1px 2px #2e10650a, 0 12px 30px -22px #2e106552',
+    '0 1px 2px #0000004d, 0 12px 30px -22px #000000b3',
+  ],
+  daftar: [
+    '0 1px 2px #3a2c1414, 0 10px 26px -22px #3a2c1466',
+    '0 1px 2px #0000004d, 0 12px 30px -22px #000000b3',
+  ],
+};
+const SHADOW_CSS: Record<Exclude<Shadow, 'soft'>, string> = {
   none: 'none',
-  soft: '0 6px 20px -14px #00000040',
   medium: '0 8px 24px -10px #00000047',
   strong: '0 14px 34px -10px #00000066',
 };
@@ -588,8 +606,12 @@ export const familyCss = (id: string) => {
 export function themeVars(spec: ThemeSpec, dark: boolean): Record<string, string> {
   const c = spec.colors[dark ? 'dark' : 'light'],
     s = spec.shape;
+  const shadow = (x: Shadow) =>
+    x === 'soft' ? SOFT_SHADOW[spec.base][dark ? 1 : 0] : SHADOW_CSS[x];
   const out: Record<string, string> = {};
   for (const k of COLORS) out['--t-' + k.replace(/[A-Z]/g, (x) => '-' + x.toLowerCase())] = c[k];
+  // menyudagi tanlanmagan bandlar ikkinchi darajali rangda; menyu fonida o'qilmasa — asosiy matn rangida
+  out['--t-menu-text'] = contrast(c.muted, c.menu) >= 4.5 ? c.muted : c.text;
   for (const r of FONT_ROLES) {
     const x = spec.fonts[r];
     out[`--t-${r}-font`] = familyCss(x.font);
@@ -603,7 +625,7 @@ export function themeVars(spec: ThemeSpec, dark: boolean): Record<string, string
     s.buttonShape === 'square' ? '2px' : s.buttonShape === 'pill' ? '999px' : s.buttonRadius + 'px';
   out['--t-button-height'] = s.buttonHeight + 'px';
   out['--t-button-border'] = s.buttonBorder + 'px';
-  out['--t-button-shadow'] = SHADOW_CSS[s.buttonShadow];
+  out['--t-button-shadow'] = shadow(s.buttonShadow);
   out['--t-card-radius'] = s.cardRadius + 'px';
   out['--t-card-border'] =
     (s.cardShape === 'flat'
@@ -611,7 +633,7 @@ export function themeVars(spec: ThemeSpec, dark: boolean): Record<string, string
       : s.cardShape === 'outline'
         ? Math.max(1, s.cardBorder)
         : s.cardBorder) + 'px';
-  out['--t-card-shadow'] = s.cardShape === 'raised' ? SHADOW_CSS[s.cardShadow] : 'none';
+  out['--t-card-shadow'] = s.cardShape === 'raised' ? shadow(s.cardShadow) : 'none';
   out['--t-card-gap'] = s.cardGap + 'px';
   out['--t-card-pad'] = s.cardPad + 'px';
   out['--t-icon'] = s.icon + 'px';

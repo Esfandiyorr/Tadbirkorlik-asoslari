@@ -43,6 +43,15 @@ export function Badge({ tone, children }: { tone: 'draft' | 'live' | 'off'; chil
   return <span className={'st-badge is-' + tone}>{children}</span>;
 }
 /** Dizayn tanlash: hamma dizaynlar yoki bittasi. */
+/** Yopiq «Nashr qilish» tugmasi yonida sababi aytiladi — aks holda administrator buni nosozlik deb o'ylaydi. */
+export function NoPublish() {
+  return useDesk().can('publish') ? null : (
+    <p className="bo-hint cv-nopublish">
+      Sizda «Nashr qilish» vakolati yo‘q. Qoralamani saqlang — uni vakolatli administrator nashr
+      qiladi.
+    </p>
+  );
+}
 export function DesignSelect({
   value,
   onChange,

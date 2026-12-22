@@ -10,14 +10,14 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-22, 10 jonli saytga chiqarildi (`2f8bd44` → `ffd90a3`, keyin ikki tuzatish bilan `9e4d00e`): «Bugungi ishlar», xodim vakolatlari, murojaatlarni boshqarish, xizmatlar, kutubxona, e’lonlar va «Tizim holati». Unit, PostgreSQL va to‘liq brauzer sinovlari o‘tdi, ekran rasmlari `screenshots-10/`. RTDB o‘chiq ekan, bu bo‘limlar jonli saytda hali ishlamaydi. Undan oldin 09 chiqarildi (`7b4fe62` → `2f8bd44`).
+Oxirgi yangilanish: 2026-12-22, 10.1–10.3 yakunlandi (faqat ishchi tarmoqda, saytga chiqarilmagan): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Jonli saytda — 10 (`9e4d00e`).
 
 ## Joriy holat
 
 - **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `9e4d00e` (10 va ikki kichik tuzatish, 2026-12-22, egasining «saytga chiqar» buyrug‘i bilan).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - Sayt buni to‘g‘ri ko‘rsatadi: `/api/status` → `{"db":"down"}`.
-- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`.
+- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Unda saytga chiqarilmagan ish — 10.1–10.3.
 - **Saytga chiqarilgan yangi ish:** 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
@@ -41,7 +41,7 @@ Oxirgi yangilanish: 2026-12-22, 10 jonli saytga chiqarildi (`2f8bd44` → `ffd90
 | 08 | Dars, imtihon va aloqa | **qisman** | Barcha qismlar (08-1 … 08-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-08/` (pastda, «08 — qismlar bo‘yicha»). 08-2, 08-3 va 08-4 standart yopiq. Kod jonli saytda (2026-12-21). RTDB o‘chiq ekan, u yerda kirish, imtihon, savol va «Davom etish» ishlamaydi. Firebase rejimida jonli bazada va haqiqiy telefonda tekshirilmagan |
 | 09 | Arena faqat ta’lim uchun | **qisman** | Barcha qismlar (09-1 … 09-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-09/` (pastda, «09 — qismlar bo‘yicha»). Arena standart yopiq — administrator yoqadi. Eski o‘yinlar yopildi, natijalari saqlangan. Kod jonli saytda (2026-12-21): u yerda kunlik jonli test va poyga to‘xtadi. RTDB o‘chiq, shuning uchun Arena jonli saytda ochilsa ham ishlamaydi; jonli bazada, haqiqiy sinfda va haqiqiy telefonlarda sinalmagan |
 | 10 | Bugungi ishlar va kutubxona | **qisman** | Barcha qismlar (10-1 … 10-9) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10/` (pastda, «10 — qismlar bo‘yicha»). Kod jonli saytda (2026-12-22), lekin RTDB o‘chiq ekan u yerda ishlamaydi. Haqiqiy baza, haqiqiy telefon va haqiqiy bildirishnoma bilan tekshirilmagan |
-| 10.1–10.3 | Kontent boshqaruvi, vizual muharrir, dizayn konstruktori | **ish ketmoqda** | Reja pastda. Hali tayyor emas |
+| 10.1–10.3 | Kontent boshqaruvi, vizual muharrir, dizayn konstruktori | **qisman** | Uchala qism mahalliy sinovdan o‘tdi (pastda, 40 ta qabul sinovi): demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10x/`, yo‘riqnoma `DIZAYN-KONTENT.md`. Jonli saytga chiqarilmagan. Haqiqiy telefon, Safari, UZCLOUD serveri va uning fayl omborida sinalmagan |
 | 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
 | 12 | Talabaning shaxsiy kabineti | qisman | Ball va progress bor; muddatlar va tavsiyalar yo‘q |
 | 13 | Bitta aqlli qidiruv | yo‘q | `dazzling-dijkstra` tarmog‘ida bo‘lim qidiruvi bor |
@@ -767,17 +767,121 @@ Prompt matni: `prompts/10.1-10.3-cms.txt`. Uchala bosqich bitta ma’lumot manba
 
 ### Qismlar bo‘yicha holat
 
-| Qism | Holat |
-| --- | --- |
-| Matn kalitlari (1 835 ta) va ro‘yxati | tayyor, sinovdan o‘tgan |
-| Server: qoralama, nashr, tarix, ruxsatlar, rasmlar, dizaynlar, rejalar (demo va PostgreSQL) | tayyor, sinovdan o‘tgan |
-| Nashrning saytda ko‘rinishi: matn, rasm joylari, logotip, brauzer belgisi, manifest, banner | kod yozildi, birlik sinovlari o‘tdi; brauzer sinovi hali yo‘q |
-| Yaratilgan dizaynning ko‘rinishi: rang, shrift, tugma, karta, bo‘limlar tartibi, animatsiya | kod yozildi, ko‘zdan kechirildi; brauzer sinovi hali yo‘q |
-| «Dizayn va kontent» bo‘limi | boshlanmagan |
-| Vizual muharrir | boshlanmagan |
-| Zaxira va tiklash | boshlanmagan |
+Administrator uchun oddiy tildagi yo‘riqnoma: `DIZAYN-KONTENT.md`. Ekran rasmlari: `screenshots-10x/` (kompyuter va telefon, yorug‘ va tungi; sun’iy ma’lumot, o‘qituvchi ismi yashirilgan).
+
+| Qism | Holat | Dalil |
+| --- | --- | --- |
+| Matn kalitlari (1 837 ta) va ro‘yxati | **sinovdan o‘tdi** | `lib/cms/texts.generated.json`; kalitsiz matn qolsa sinov yiqiladi |
+| Server: qoralama, nashr, tarix, 8 ta ruxsat, rasmlar, dizaynlar, rejalar | **sinovdan o‘tdi** | `lib/server/cms/*`, `/api/cms`, `/api/site/cms`, migratsiya `0006`; bir xil ssenariylar demo va PostgreSQL’da |
+| Nashrning saytda ko‘rinishi: matn, rasm, logotip, brauzer belgisi, manifest, banner | **sinovdan o‘tdi** | `components/cms/live.ts`, `lib/cms/runtime.ts`; brauzer |
+| «Dizayn va kontent» bo‘limi (12 qism) | **sinovdan o‘tdi** | `components/cms/studio/*`; `cms-studio.spec.ts` |
+| Vizual muharrir | **sinovdan o‘tdi** | `components/cms/editor/*`; `cms-editor.spec.ts` |
+| Dizayn konstruktori, Premium, sinov guruhi, muddat, bayram rejasi, eksport va import | **sinovdan o‘tdi** | `lib/cms/theme.ts`, `components/cms/studio/theme-editor.tsx`; `cms-designs.spec.ts` |
+| Zaxira va tiklash: matn, rasm, dizayn, qoralama, tarix, reja, tanlov | **sinovdan o‘tdi** | Haqiqiy tiklash: demo (fayl) va PostgreSQL (disk → disk, S3 → S3, S3 → disk) |
+| Xavfsiz ko‘rinish: buzilgan dizayndan standartga qaytish | **sinovdan o‘tdi** | `?xavfsiz=1`, xato sahifalarida havola va bir martalik avtomatik tiklanish |
+| S3-mos fayl ombori | **qisman** | Imzo AWS hujjatidagi namuna bilan mos, yuklash/o‘qish/o‘chirish xotiradagi soxta omborda. Haqiqiy UZCLOUD omborida sinalmagan |
+| Docker obrazi, HTTPS | **kod bor, tekshirilmagan** | `deploy/uzcloud/*` yangilandi, `compose.s3.yaml` qo‘shildi. Serverda ishga tushirilmagan |
+
+### 40 ta qabul sinovi
+
+Hammasi mahalliy muhitda va sun’iy ma’lumotda. «Brauzer» — Chromium. «Birlik» — bir xil ssenariy demo va PostgreSQL’da. «Mustaqil» — haqiqiy production yig‘ilma, PostgreSQL va ikki bosqichli kirish bilan.
+
+| # | Sinov | Natija | Qayerda tekshirildi |
+| --- | --- | --- | --- |
+| 1 | Bitta yozuvni o‘zgartirish | o‘tdi | Brauzer, birlik, mustaqil |
+| 2 | Bir xil boshqa yozuvlar saqlanishi | o‘tdi | Brauzer `cms-editor` «identical labels…», birlik |
+| 3 | Tugma funksiyasi buzilmasligi | o‘tdi | Brauzer: tahrirda bosilgan tugma ishlamaydi, chiqqach ishlaydi. Mustaqil: qayta nomlangan «Kirish» va «Javoblarni topshirish» |
+| 4 | Rasmni almashtirish | o‘tdi | Brauzer `cms-studio` «course cover…» |
+| 5 | Shu rasmning boshqa joylarda saqlanishi | o‘tdi | Brauzer, birlik |
+| 6 | Logotipni yangilash | o‘tdi | Brauzer, mustaqil |
+| 7 | Qoralamani saqlash | o‘tdi | Brauzer: talabaga ko‘rinmaydi |
+| 8 | Nashr qilish | o‘tdi | Brauzer: tanlab nashr qilish |
+| 9 | Oldingi versiyani tiklash | o‘tdi | Brauzer (matn, dizayn), birlik (rasm ham) |
+| 10 | Standart holatga qaytarish | o‘tdi | Brauzer, birlik |
+| 11 | Sahifaning o‘zida matn | o‘tdi | Brauzer `cms-editor` |
+| 12 | Sahifaning o‘zida rasm | o‘tdi | Brauzer: logotip, talaba rasmi |
+| 13 | Yangi dizayn yaratish | o‘tdi | Brauzer `cms-designs` |
+| 14 | Mavjud dizaynni nusxalash | o‘tdi | Brauzer, birlik: asl dizayn o‘zgarmaydi |
+| 15 | Fon rangi | o‘tdi | Brauzer: talaba ekranida ham |
+| 16 | Shrift | o‘tdi | Brauzer: talaba ekranida ham |
+| 17 | Tugma shakli | o‘tdi | Brauzer: talaba ekranida ham |
+| 18 | Bo‘limlar tartibi | o‘tdi | Brauzer: kompyuter va telefon; majburiy bo‘limlar yashirilmaydi |
+| 19 | Premium dizaynni tanlash | o‘tdi | Brauzer `cms-designs` «Premium design…» |
+| 20 | Oddiy foydalanuvchi huquqlari | o‘tdi | Brauzer, birlik: obunasiz server rad etadi |
+| 21 | Obuna tugaganda standart dizayn | o‘tdi | Brauzer, birlik |
+| 22 | Yigit va qiz rasmlari alohida | o‘tdi | Brauzer `cms-editor` «the student picture…» |
+| 23 | Bosib turib o‘ngga surish | o‘tdi | Brauzer: almashtirilgan rasm bilan ham |
+| 24 | Telefon va kompyuter | o‘tdi | Brauzer: 390 va 1440 px, yon tomonga surilish yo‘q. Haqiqiy telefonda sinalmagan |
+| 25 | Yorug‘ va qorong‘i rejim | o‘tdi | Brauzer: ranglar alohida |
+| 26 | Dizaynni rejalashtirish | o‘tdi | Brauzer, birlik (soatni surib) |
+| 27 | Bayram tugaganda qaytish | o‘tdi | Brauzer, birlik |
+| 28 | Internet uzilishi | o‘tdi | Brauzer: yozilgan matn yo‘qolmaydi, ulangach saqlanadi |
+| 29 | Baza ishlamay qolishi | o‘tdi | Mustaqil: kontent jadvali o‘qilmasa ham oxirgi nashr ko‘rinadi |
+| 30 | Ikki administrator | o‘tdi | Brauzer, birlik |
+| 31 | Ruxsatsiz foydalanuvchi | o‘tdi | Brauzer, birlik: menyu, havola, API |
+| 32 | Server qayta ishga tushishi | o‘tdi | Mustaqil: jarayon to‘xtatildi va yangidan yoqildi |
+| 33 | Zaxiradan tiklash | o‘tdi | Birlik: bo‘sh bazaga haqiqiy tiklash |
+| 34 | Dizayn import va eksporti | o‘tdi | Brauzer, birlik: xavfli tarkib rad etiladi |
+| 35 | Oddiy foydalanuvchidagi tezlik | o‘lchandi | Pastda |
+| 36 | Muharrirdan chiqqanda tugmalar | o‘tdi | Brauzer |
+| 37 | Login va darslar | o‘tdi | Mustaqil: yangi dizayn va yangi yozuvlar ostida |
+| 38 | Arena va ball | o‘tdi | Brauzer: `arena`, `leaderboard`. Mustaqil: ball yozuvlari kontent amallaridan keyin bir xil |
+| 39 | Eski foydalanuvchi sozlamalari | o‘tdi | Brauzer `skins`, `illustrations`; birlik: eski tahrirlar kalitlarga ko‘chadi |
+| 40 | Yangi kod joylashtirilganda | o‘tdi | Birlik: kodda matn o‘zgarsa ham administratorniki ustun; olib tashlangan kalit ishni to‘xtatmaydi |
+
+### Tezlik (35-sinov)
+
+Production yig‘ilma, bosh sahifa, telefon emulyatsiyasi: protsessor 4 marta sekinlashtirilgan, ≈9,6 Mbit/s, 80 ms, 7 o‘lchov medianasi. Solishtirish — jonli saytdagi kod (`9e4d00e`).
+
+| Ko‘rsatkich | Avval | Hozir, modul o‘chiq | Hozir, nashr bor |
+| --- | --- | --- | --- |
+| Sahifa tayyor | 2 054 ms | 2 215 ms | 2 194 ms |
+| Eng katta element (LCP) | 380 ms | 372 ms | 372 ms |
+| Bloklangan vaqt (TBT) | 638 ms | 681 ms | 649 ms |
+| JavaScript | 823 KB | 859 KB | 859 KB |
+| API so‘rovlari | 8 | 8 | 9 |
+| Jami yuklanish | 974 KB | 1 015 KB | 1 027 KB |
+
+Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo‘llaydigan kod ≈36 KB qo‘shdi. Studiya va muharrir oddiy foydalanuvchiga yuklanmaydi.
+
+### Hali CMSga ulanmagan
+
+- Dars slaydlari, kurs va katalog matnlari kalitsiz: ular eski usulda — hamma joyda birga va darhol — o‘zgaradi. Muharrir buni oldindan aytadi.
+- Administrator va o‘qituvchi ish joyi matnlari; bildirishnomalarning ruscha va inglizcha matni; huquqiy sahifa matni.
+- Qidiruv tizimlari o‘qiydigan sarlavha va tavsif koddagi standart holatda.
+- O‘yin, Arena, sun’iy savdo o‘yinlari ekranlari va profil avatari yaratilgan dizaynda ham asl binafsha rangda.
+- Pullik xizmatlar katalogidagi rasm eski oynadan almashtiriladi.
+- Studiya va muharrirning o‘zi faqat o‘zbekcha.
+
+### Ma’lum cheklovlar
+
+- Dars va test sinov oynasi (preview) ichida ochilmaydi.
+- Nashr qilinmagan dizayn faqat konstruktor ichida ko‘rinadi, sahifadagi muharrirda emas.
+- Modul boshida «Yopiq sinov»: nashr qilingan o‘zgarishni faqat ruxsati bor xodimlar ko‘radi. Hammaga ochish — bosh administratorning alohida tugmasi.
+- Safari va haqiqiy telefonda sinalmagan.
+- Jonli saytda Firebase RTDB o‘chiq, shuning uchun u yerga chiqarilsa ham administrator kira olmaydi va bo‘lim ishlamaydi. UZCLOUD’dagi mustaqil rejim Firebase’ga bog‘liq emas.
+- «Arena»da faqat Jonli test va Jamoaviy poyga faol. «Brendni top» — Jonli test ichidagi tur (egasining oldingi javobi bo‘yicha).
+
+### Ortga qaytarish
+
+- **Bir zumda:** «Tiklash va zaxira» → «O‘chirilgan (xavfsiz standart)». Hamma asl saytni ko‘radi, hech narsa o‘chmaydi.
+- **Bitta element, bitta nashr yoki dizayn:** «Oldingi versiyalar» yoki «O‘zgarishlar tarixi».
+- **Butun modul:** `UNISTAY_MODULES=-cms`. API yopiladi, sayt kod standartida ishlaydi.
+- **Kod:** `git revert` — bu bo‘limdagi commitlar, oxirgisidan boshlab (`git log --oneline 9e4d00e..`). Migratsiya `0006` faqat yangi jadval qo‘shadi, eski ma’lumotga tegmaydi.
+- **Baza yo‘qolsa:** zaxiradan tiklash, `UZCLOUD.md`.
 
 ## Jurnal
+
+### 2026-12-22 — 10.1–10.3 yakuniy sinov
+
+- Yakuniy sinovda topilgan va tuzatilgan kamchiliklar:
+  - Nashr vakolati yo‘q administratorda «Nashr qilish» tugmasi izohsiz yopiq turardi. Endi yonida sababi yozilgan.
+  - O‘zgartirilmagan nusxa dizayn aslidan biroz farq qilardi: sana va menyu yozuvi o‘lchami, «Daftar»da salomlashuv va to‘q sariq urg‘u rangi. Boshlang‘ich qiymatlar aslidan o‘lchab olindi, palitraga «Urg‘u» rangi qo‘shildi. Yangi sinov nusxa va asl dizayn yozuv o‘lchamlarini ikki ekranda solishtiradi.
+  - Koddan olib tashlangan yozuvning qoralamasi butun nashrni to‘xtatib qo‘yardi. Endi sayt qaysi qoralamani o‘chirishni aytadi.
+- Birlik va PostgreSQL sinovlari: 666 o‘tdi, 11 tasi o‘tkazib yuborildi (Firebase emulyatori kerak). Tiplar xatosiz.
+- Haqiqiy production yig‘ilma (PostgreSQL, ikki bosqichli kirish): 02–05 va 10.x — 5 tadan 5 tasi o‘tdi.
+- To‘liq brauzer to‘plami: 211 tadan 183 tasi o‘tdi, 0 yiqildi, 28 tasi o‘tkazib yuborildi (asosan 09-bosqichda yopilgan eski o‘yinlar, qolgani emulyator talab qiladi).
+- Saytga chiqarilmagan, haqiqiy ma’lumotlarga tegilmagan.
 
 ### 2026-12-22 — 10.1–10.3, saytdagi ko‘rinish qatlami
 

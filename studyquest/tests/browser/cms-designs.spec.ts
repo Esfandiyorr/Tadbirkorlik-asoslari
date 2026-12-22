@@ -108,18 +108,29 @@ test('a design is built from a copy, unreadable colours are refused, a student t
   const order = await student
     .locator('[data-cms-block]')
     .evaluateAll((l) => l.map((x) => (x as HTMLElement).dataset.cmsBlock));
-  expect(order.indexOf('today')).toBeGreaterThanOrEqual(0);
+  // «Kurslar» «Ball»dan oldinga chiqdi, kutubxona yashirildi, majburiy bo'limlar joyida
+  expect(order).toContain('today');
+  expect(order).not.toContain('library');
+  if (order.includes('points'))
+    expect(order.indexOf('courses')).toBeLessThan(order.indexOf('points'));
+  // shrift va tugma shakli saytning o'zida ham qo'llangan
+  const style = await student.evaluate(() => {
+    const h = document.querySelector('.app-main h1, .app-main h2')!,
+      b = document.querySelector('.app-main .ui-btn.is-default, .app-main .resume-go');
+    return {
+      font: getComputedStyle(h).fontFamily,
+      radius: b ? parseFloat(getComputedStyle(b).borderTopLeftRadius) : -1,
+    };
+  });
+  expect(style.font).toContain('Nunito');
+  expect(style.radius).toBeGreaterThan(18);
   expect(await overflow(student)).toBeLessThanOrEqual(0);
   const phone = await person(page, 'demo-student', true);
   await phone.addInitScript(() => localStorage.setItem('sq-theme', 'dark'));
   await phone.goto('/#home', { waitUntil: 'domcontentloaded' });
   await expect.poll(async () => (await look(phone)).design).toBe(id);
-  await expect
-    .poll(async () => {
-      const dark = await phone.evaluate(() => document.documentElement.classList.contains('dark'));
-      return dark ? (await look(phone)).page : 'yorug‘';
-    })
-    .toMatch(/#0f1a14|yorug‘/);
+  await expect(phone.locator('html')).toHaveClass(/dark/);
+  await expect.poll(async () => (await look(phone)).page).toBe('#0f1a14');
   expect(await overflow(phone)).toBeLessThanOrEqual(0);
   // darslar dizayndan mustaqil ochiladi
   await student.goto('/#lesson/m1', { waitUntil: 'domcontentloaded' });
@@ -320,4 +331,75 @@ test('a holiday look comes by schedule, can be switched off, and the previous de
   await expect(student.locator('.cms-season')).toHaveCount(0);
   expect(await look(student)).toMatchObject({ design: '', skin: '' });
   await student.context().close();
+});
+
+test('an untouched copy looks like its original: text sizes, spacing and colours stay the same', async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  await cms(page.request, { op: 'mode', mode: 'all' });
+  const skins = (data: Record<string, string>) =>
+    page.request.post('/api/skin', { data, headers: { origin: BASE } });
+  await skins({ mode: 'all', access: 'all', default: 'asl' });
+  type Box = Record<string, { size: number; color: string; own: string }>;
+  const read = async (p: Page, skin: string): Promise<Box> => {
+    expect((await p.request.put('/api/skin', { data: { skin } })).ok()).toBe(true);
+    await p.goto('about:blank');
+    await p.goto('/#home', { waitUntil: 'domcontentloaded' });
+    await expect(p.locator('.app-main h1').first()).toBeVisible();
+    await expect(p.locator('.app-main h2').first()).toBeVisible();
+    await expect
+      .poll(async () => (await look(p)).design || (await look(p)).skin || 'asl')
+      .toBe(skin);
+    await p.evaluate(() => document.fonts.ready);
+    return p.evaluate(() => {
+      const out: Box = {};
+      type Box = Record<string, { size: number; color: string; own: string }>;
+      for (const q of ['.app-main h1', '.app-main h2', '.sidebar nav a', '.app-main p', 'dd', 'li'])
+        document.querySelectorAll<HTMLElement>(q).forEach((e, i) => {
+          const s = getComputedStyle(e);
+          if (e.offsetWidth)
+            out[`${q}:${i}`] = {
+              size: parseFloat(s.fontSize),
+              color: s.color,
+              own: e.textContent!.trim().slice(0, 30),
+            };
+        });
+      return out;
+    });
+  };
+  try {
+    for (const base of ['asl', 'daftar']) {
+      const made = await cms<{ theme: { id: string; v: number; spec: unknown } }>(page.request, {
+        op: 'theme.create',
+        from: base,
+        name: 'Nusxa ' + base,
+      });
+      const saved = await cms<typeof made>(page.request, {
+        op: 'theme.save',
+        id: made.theme.id,
+        v: made.theme.v,
+        spec: made.theme.spec,
+        access: { mode: 'all' },
+      });
+      await cms(page.request, { op: 'theme.publish', id: saved.theme.id, v: saved.theme.v });
+      for (const phone of [false, true]) {
+        const p = await person(page, 'demo-student', phone);
+        const was = await read(p, base),
+          now = await read(p, made.theme.id);
+        const moved = Object.keys(was)
+          .filter((k) => !now[k] || Math.abs(now[k].size - was[k].size) > 1.05)
+          .map((k) => `${k} «${was[k].own}»: ${was[k].size} → ${now[k]?.size}`);
+        expect(moved, `${base}, ${phone ? 'telefon' : 'kompyuter'}`).toEqual([]);
+        expect(now['.app-main h1:0'].color).toBe(was['.app-main h1:0'].color);
+        expect(await overflow(p)).toBeLessThanOrEqual(0);
+        await p.context().close();
+      }
+    }
+  } finally {
+    const p = await person(page, 'demo-student');
+    await p.request.put('/api/skin', { data: { skin: 'asl' } });
+    await p.context().close();
+    await skins({ mode: 'off', access: 'premium', default: 'asl' });
+  }
 });

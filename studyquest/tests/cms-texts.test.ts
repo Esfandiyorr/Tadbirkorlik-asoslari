@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import registry from '../lib/cms/texts.generated.json';
 import { EXTRA_TEXTS, type TextDef } from '../lib/cms/extra-texts';
-import { cmsText, fill, varsOf } from '../lib/cms/runtime';
+import { cmsText, fill, setCms, varsOf } from '../lib/cms/runtime';
 import { collect, registryText } from '../scripts/cms-keys.mjs';
 
 /* 🔑 10.1: matn kalitlari. Ro'yxat koddan yig'iladi (npm run cms:keys) — kod bilan har doim mos bo'lsin. */
@@ -58,5 +58,14 @@ describe('matnni ko‘rsatish', () => {
     expect(fill('Salom, {name}! {boshqa}', { name: 'Ali {count}' })).toBe(
       'Salom, Ali {count}! {boshqa}',
     );
+  });
+  it('yangi kodda standart matn o‘zgarsa ham administratorning matni ustun; olib tashlansa — yangi standart', () => {
+    vi.stubGlobal('window', {});
+    const now = () => cmsText('uz', 'Yangi standart nom', 'New', 'Новый', 'menu.library.label');
+    setCms({ live: { uz: { 'menu.library.label': 'Kitob olami' } } });
+    expect(now()).toBe('Kitob olami');
+    setCms({ live: {} });
+    expect(now()).toBe('Yangi standart nom');
+    vi.unstubAllGlobals();
   });
 });

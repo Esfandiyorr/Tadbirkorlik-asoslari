@@ -37,7 +37,7 @@ import type { Lang } from '@/lib/types';
 import { DeskProvider, shownImage, shownText, useDesk, type Conflict, type Desk } from '../desk';
 import { setCmsDraft, useCmsDesign, type DraftLayer } from '../live';
 import { clearStart, editorStart, stopEditor } from '../editor-switch';
-import { Badge, LANG_TITLE, Seg, ValueView, refTitle } from '../studio/bits';
+import { Badge, LANG_TITLE, NoPublish, Seg, ValueView, refTitle } from '../studio/bits';
 import { PublishSheet, summaryOf } from '../studio/drafts';
 import { ImageSheet } from '../studio/image-form';
 import { LayoutEditor } from '../studio/layout-editor';
@@ -499,6 +499,7 @@ function Editor() {
             <Send size={16} />
             <span>Nashr qilish</span>
           </Button>
+          <NoPublish />
         </footer>
       </aside>
       {target?.kind === 'image' && (

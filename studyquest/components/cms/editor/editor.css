@@ -74,6 +74,10 @@
 .cv-foot button:first-child {
   grid-column: 1 / -1;
 }
+.cv-nopublish {
+  grid-column: 1 / -1;
+  margin: 0;
+}
 .cv-plain-set {
   min-width: 0;
   margin: 0;

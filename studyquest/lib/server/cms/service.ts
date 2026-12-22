@@ -148,6 +148,9 @@ function checkRef(r: ItemRef) {
       );
   }
 }
+/** Element saytning hozirgi kodida bormi (yangi versiyada yozuv olib tashlangan bo'lishi mumkin). */
+const known = (r: ItemRef) =>
+  r.kind === 'text' ? !!textDef(r.key) : r.kind === 'image' ? !!slotOf(r.key) : true;
 async function readValue(a: Actor, r: ItemRef, raw: unknown): Promise<ItemValue> {
   if (raw === null) return null;
   if (r.kind === 'text') {
@@ -385,6 +388,11 @@ export async function manageContent(a: Actor, raw: unknown, now = Date.now()) {
           const cur = w.t.drafts[x.id];
           // qoralama o'zgargan, o'chirilgan yoki element shu orada boshqa nashr olgan — hech narsa nashr qilinmaydi
           if (!cur || cur.v !== x.v || publishedOf(w.t, cur).v !== x.base) throw stale();
+          check(
+            known(cur),
+            409,
+            'Tanlanganlar ichida saytning yangi versiyasida olib tashlangan yozuv bor. «Qoralamalar»da uni o‘chiring.',
+          );
           checkRef(cur);
           checkDesign(w.t, cur.design);
           put(
@@ -470,7 +478,8 @@ export async function manageContent(a: Actor, raw: unknown, now = Date.now()) {
 
   if (p.op === 'reset') {
     need('restore');
-    p.items.forEach(checkRef);
+    // koddan olib tashlangan elementning yozuvini ham tozalash mumkin
+    p.items.filter(known).forEach(checkRef);
     const legacy = new Set((await legacyTexts()).map((x) => x.o));
     const out = await work(
       a,
@@ -583,7 +592,8 @@ function resetTo(
   if (value !== null) return value;
   if (r.kind !== 'text' || r.design !== ANY) return undefined;
   if (!legacy) return null;
-  const d = defaultText(textDef(r.key)!, r.lang as Lang);
+  const def = textDef(r.key),
+    d = def && defaultText(def, r.lang as Lang);
   return d && legacy.has(normText(d)) ? null : undefined;
 }
 

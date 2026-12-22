@@ -25,7 +25,7 @@
   --d-text: var(--t-text);
   --d-name: var(--t-link);
   --d-link: var(--t-link);
-  --d-date: var(--t-link);
+  --d-date: var(--t-accent);
   --d-pen: var(--t-progress);
   --d-button: var(--t-button);
   --d-button-text: var(--t-button-text);
@@ -67,6 +67,15 @@
 :root[data-design] :is(.page-heading h1, .hb-name, .dh-hello, .course-banner-body h1) {
   font-size: min(var(--t-h1-size), 11vw);
 }
+/* bosh sahifadagi salomlashuv kompyuterda biroz yirik, telefonda hamma katta sarlavha ixchamroq (asl nisbatlar) */
+:root[data-design]:not([data-skin='daftar']) .hb-name {
+  font-size: calc(var(--t-h1-size) * 1.14);
+}
+@media (max-width: 760px) {
+  :root[data-design]:not([data-skin='daftar']) :is(.page-heading h1, .hb-name) {
+    font-size: calc(var(--t-h1-size) * 0.83);
+  }
+}
 :root[data-design] :is(.page-heading, .dh-hero-text, .hb-main) :is(h1, .hb-name) {
   text-align: var(--t-h1-align);
 }
@@ -75,7 +84,38 @@
   font-size: var(--t-h2-size);
   text-align: var(--t-h2-align);
 }
-:where(:root[data-design] :is(.app-main, .focus-learning)) :where(p, li, dd, td, label) {
+:root[data-design]:not([data-skin='daftar']) .panel > h2 {
+  font-size: calc(var(--t-h2-size) * 0.9);
+}
+:root[data-design] h3 {
+  font-weight: max(600, var(--t-h2-weight));
+}
+/* Daftar asosida: salomlashuv juda yirik, qolgan sarlavhalar unga nisbatan (asl nisbatlar) */
+:root[data-design][data-skin='daftar'] .dh-hello {
+  font-size: clamp(calc(var(--t-h1-size) * 1.12), 4.3vw, calc(var(--t-h1-size) * 1.7));
+}
+:root[data-design][data-skin='daftar'] .page-heading h1 {
+  font-size: calc(var(--t-h1-size) * 0.91);
+}
+:root[data-design][data-skin='daftar'] :is(.section-heading h2, .panel > h2) {
+  font-size: calc(var(--t-h2-size) * 0.72);
+}
+@media (max-width: 760px) {
+  :root[data-design][data-skin='daftar'] .dh-hello {
+    font-size: calc(var(--t-h1-size) * 1.06);
+  }
+  :root[data-design][data-skin='daftar'] .page-heading h1 {
+    font-size: calc(var(--t-h1-size) * 0.77);
+  }
+  :root[data-design][data-skin='daftar'] .dh-hero-text .dh-date {
+    font-size: calc(var(--t-deco-size) * 0.85);
+  }
+  :root[data-design][data-skin='daftar'] :is(.dh-card h2, .dh-links h2) {
+    font-size: calc(var(--t-h2-size) * 0.89);
+  }
+}
+:where(:root[data-design] :is(.app-main, .focus-learning))
+  :where(p, li, dd, td, label):where(:not(.premium-side *)) {
   font-size: var(--t-body-size);
   line-height: var(--t-body-line);
 }
@@ -89,6 +129,9 @@
   font-size: var(--t-menu-size);
   line-height: var(--t-menu-line);
 }
+:root[data-design] .sidebar nav a.active {
+  font-weight: max(700, var(--t-menu-weight));
+}
 :root[data-design] :is(.stat-card strong:not(.stat-text), .dh-stat dd) {
   font-family: var(--t-number-font);
   font-size: var(--t-number-size);
@@ -96,12 +139,20 @@
   line-height: var(--t-number-line);
   letter-spacing: var(--t-number-track);
 }
+@media (max-width: 760px) {
+  :root[data-design][data-skin='daftar'] .dh-stats .dh-stat dd {
+    font-size: calc(var(--t-number-size) * 0.77);
+  }
+}
 :root[data-design] :is(.dh-date, .hb-date, .cms-season p) {
   font-family: var(--t-deco-font);
   font-size: var(--t-deco-size);
   font-weight: var(--t-deco-weight);
   line-height: var(--t-deco-line);
   letter-spacing: var(--t-deco-track);
+}
+:root[data-design] .cms-season p {
+  font-size: max(16px, var(--t-deco-size));
 }
 
 /* ---------- tugmalar ---------- */
@@ -149,7 +200,7 @@
   background: color-mix(in srgb, var(--t-menu) 94%, transparent);
 }
 :root[data-design] :is(.sidebar, .bottom-nav) a:not(.active) {
-  color: var(--t-text);
+  color: var(--t-menu-text);
 }
 :root[data-design] :is(.sidebar, .bottom-nav) a:not(.active) svg,
 :root[data-design] :is(.sidebar, .bottom-nav) a.active,
@@ -157,7 +208,7 @@
   color: var(--t-link);
 }
 :root[data-design] .sidebar nav a.active {
-  background: var(--t-card);
+  background: color-mix(in srgb, var(--t-link) 10%, var(--t-menu));
 }
 :root[data-design] :is(.sidebar nav a.active, .bottom-nav a.active)::before,
 :root[data-design] .bottom-nav a.active::after {
@@ -183,8 +234,25 @@
   background: var(--t-card);
   box-shadow: var(--t-card-shadow);
 }
-:root[data-design] :is(.dh-card, .cms-card, .resume-card, .course-card-body, .stat-card) {
+:root[data-design] :is(.dh-card, .cms-card, .resume-card) {
   padding: var(--t-card-pad);
+}
+:root[data-design] .dh-card {
+  padding: calc(var(--t-card-pad) + 2px) calc(var(--t-card-pad) + 4px) calc(var(--t-card-pad) - 4px);
+}
+@media (max-width: 760px) {
+  :root[data-design] .dh-card {
+    padding: calc(var(--t-card-pad) - 2px);
+  }
+}
+:root[data-design] .course-card-body {
+  padding: var(--t-card-pad) calc(var(--t-card-pad) + 2px) calc(var(--t-card-pad) + 2px);
+}
+:root[data-design] .stat-card {
+  padding: calc(var(--t-card-pad) - 2px);
+}
+:root[data-design] .dh-news {
+  background: var(--t-soft);
 }
 :root[data-design]
   :is(.course-grid, .stats-grid, .quick-links, .dh-grid, .due-list, .dh-links nav) {
@@ -253,7 +321,7 @@
   background: var(--t-progress);
 }
 :root[data-design] :is(.eyebrow, .resume-kicker) {
-  color: var(--t-link);
+  color: var(--t-accent);
 }
 :root[data-design] :is(.form-error, .cms-failed, .inline-error, small.urgent) {
   color: var(--t-danger);

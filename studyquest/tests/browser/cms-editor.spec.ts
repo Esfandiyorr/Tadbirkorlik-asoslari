@@ -147,6 +147,55 @@ test('identical labels stay independent; «everywhere» first lists the affected
   expect((await cmsState(page.request)).drafts).toEqual([]);
 });
 
+test('the internet drops while editing: nothing typed is lost, and visitors keep the last published look', async ({
+  page,
+}) => {
+  await cms(page.request, { op: 'mode', mode: 'all' });
+  const ref = { kind: 'text', key: 'menu.library.label', lang: 'uz', design: '*' };
+  const { saved } = await cms<{ saved: string[] }>(page.request, {
+    op: 'draft',
+    items: [{ ...ref, value: 'Kitob olami', expect: 0 }],
+  });
+  const d = (await cmsState(page.request)).drafts[0];
+  await cms(page.request, { op: 'publish', ids: [{ id: saved[0], v: d.v, base: 0 }] });
+  const student = await person(page, 'demo-student');
+  const label = '.sidebar a[href="#library"]';
+  await student.goto('/#home', { waitUntil: 'domcontentloaded' });
+  await expect(student.locator(label)).toHaveText('Kitob olami');
+
+  await openEditor(page);
+  await page.locator(label).click();
+  await field(page).fill('Internetsiz yozilgan');
+  await page.context().setOffline(true);
+  await panel(page)
+    .getByRole('button', { name: /Qoralamani saqlash/ })
+    .click();
+  await expect(page.locator('.toast')).toContainText('Internet yoki server javob bermadi');
+  await expect(field(page)).toHaveValue('Internetsiz yozilgan');
+  await expect(page.locator(label)).toContainText('Internetsiz yozilgan');
+  await page.context().setOffline(false);
+  await panel(page)
+    .getByRole('button', { name: /Qoralamani saqlash/ })
+    .click();
+  await expect
+    .poll(async () => (await cmsState(page.request)).drafts.map((x) => x.value))
+    .toEqual(['Internetsiz yozilgan']);
+
+  // server kontentni bermay qolsa: oldin kirgan odam oxirgi nashrni, yangi kelgan odam standart ko'rinishni ko'radi
+  const down = (p: Page) => p.route('**/api/site/cms', (r) => r.abort());
+  await down(student);
+  await student.reload({ waitUntil: 'domcontentloaded' });
+  await expect(student.locator(label)).toHaveText('Kitob olami');
+  await student.locator(label).click();
+  await expect(student).toHaveURL(/#library/);
+  const fresh = await person(page, 'demo-student');
+  await down(fresh);
+  await fresh.goto('/#home', { waitUntil: 'domcontentloaded' });
+  await expect(fresh.locator(label)).toHaveText('Kutubxona');
+  await student.context().close();
+  await fresh.context().close();
+});
+
 test('two administrators at once: nobody’s work is overwritten silently', async ({ page }) => {
   await openEditor(page);
   await page.locator('.sidebar a[href="#library"]').click();
@@ -322,6 +371,30 @@ test('only staff with the permission get the editor and its API', async ({ page 
   ).toBe(403);
   const guest = await person(page, '');
   expect((await guest.request.get('/api/cms?view=state')).status()).toBe(401);
+  // faqat matn vakolati berilgan xodim: qoralama yozadi, nashr tugmasi yopiq va sababi aytilgan
+  const grant = (perms: string[]) => cms(page.request, { op: 'perms', uid: 'demo-teacher', perms });
+  await grant(['view', 'text']);
+  try {
+    const teacher = await person(page, 'demo-teacher');
+    await openEditor(teacher);
+    await teacher.locator('.sidebar a[href="#library"]').click();
+    await field(teacher).fill('O‘qituvchi yozgani');
+    await expect(panel(teacher).getByRole('button', { name: 'Nashr qilish' })).toBeDisabled();
+    await expect(panel(teacher)).toContainText('Sizda «Nashr qilish» vakolati yo‘q.');
+    await panel(teacher)
+      .getByRole('button', { name: /Qoralamani saqlash/ })
+      .click();
+    await expect(teacher.locator('.toast')).toContainText('Qoralama saqlandi: 1 ta');
+    const d = (await cmsState(page.request)).drafts[0];
+    expect(d.value).toBe('O‘qituvchi yozgani');
+    const sent = await teacher.request.post('/api/cms', {
+      data: { op: 'publish', ids: [{ id: d.id, v: d.v, base: 0 }] },
+    });
+    expect(sent.status()).toBe(403);
+    await teacher.context().close();
+  } finally {
+    await grant([]);
+  }
   await student.context().close();
   await guest.context().close();
 });
