@@ -475,7 +475,10 @@ test('the librarian drafts, a moderator approves; course filter, download, a new
     await edit.getByRole('button', { name: 'Saqlash' }).click();
     await expect(edit).toHaveCount(0);
     expect((await find()).file!.v).not.toBe(before);
-    const stale = await su.request.get(`/api/site/library?book=${id}&n=0&v=${before}`);
+    // bu ulanish bir necha soniya bo'sh turgan: server uni yopayotgan paytga to'g'ri kelsa (ECONNRESET) qayta ulanadi
+    const stale = await su.request.get(`/api/site/library?book=${id}&n=0&v=${before}`, {
+      maxRetries: 2,
+    });
     expect(stale.status()).toBe(409);
     await su.goto('/#library/read/' + id, { waitUntil: 'domcontentloaded' });
     await su.reload({ waitUntil: 'domcontentloaded' });
