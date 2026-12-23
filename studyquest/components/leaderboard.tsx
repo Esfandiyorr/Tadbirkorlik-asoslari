@@ -131,7 +131,7 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
           <button
             type="button"
             className={'rk-mine-avatar' + (board.avatars.me?.avatar ? ' has' : '')}
-            onClick={() => setPicking(true)}
+            onClick={() => board.avatars.me && setPicking(true)}
             aria-label={L(
               'Avatarlar kutubxonasi',
               'Avatar library',
@@ -362,7 +362,11 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
                         ? avatarName(r.avatar, lang)
                         : ''
                   }
-                  onOpen={r.id === myId && amStudent ? () => setPicking(true) : undefined}
+                  onOpen={
+                    r.id === myId && amStudent && board.avatars.me
+                      ? () => setPicking(true)
+                      : undefined
+                  }
                 />
               </li>
             ))}

@@ -173,7 +173,7 @@ async function eraseAccount(by: Actor, r: DeleteRequest, read: Read, update: Upd
   // 🏅 o'z Premium belgisi (rasmi bilan)
   Object.assign(site, forgetPremiumMark(r.uid));
   // 💳 pullik kurslar bo'yicha ruxsat va so'rovlar
-  for (const c of extraCourses.filter((x) => x.paid)) {
+  for (const c of extraCourses) {
     site['courseAccess_' + c.id + '/' + key] = null;
     site['courseRequests_' + c.id + '/' + key] = null;
     site['courseReceipts/' + c.id + '/' + key] = null;

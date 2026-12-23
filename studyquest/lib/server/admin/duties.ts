@@ -56,7 +56,7 @@ export async function hasDuty(a: Actor, ...need: Duty[]) {
 /** «Bugungi ishlar» ochiladigan xodim: administrator, o'qituvchi yoki vakolatli foydalanuvchi. */
 export async function staffScope(a: Actor) {
   const duties = await dutiesOf(a);
-  const sections = sectionsFor(a.role, duties);
+  const sections = sectionsFor(a.role, duties, standalone());
   check(sections.length, 403, dutyMessage);
   if (standalone() && !mfaReady(a)) throw new ApiError(403, mfaRequiredMessage, 'MFA_REQUIRED');
   return { duties, sections };
@@ -150,6 +150,7 @@ export const personSections = (p: StaffPerson) =>
   sectionsFor(
     p.role,
     Array.from(new Set([...p.duties, ...(standalone() ? roleDuty(p.role) : [])])),
+    standalone(),
   );
 
 export async function staffView(a: Actor, q = ''): Promise<StaffView & { found?: StaffPerson[] }> {

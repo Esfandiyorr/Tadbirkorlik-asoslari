@@ -504,7 +504,8 @@ a:focus-visible {
   display: none;
 }
 .app-main {
-  max-width: 1510px;
+  /* katta ekranda ham sahifa butun oynani egallaydi */
+  max-width: none;
   margin: auto;
   padding: 33px 36px 32px;
 }

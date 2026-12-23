@@ -2402,3 +2402,9 @@ textarea.input {
     min-width: 0;
   }
 }
+
+/* 🏅 «Ballar» (components/standalone-points.tsx): «Mavzular holati» oynasi sahifadagi boshqa kartalar bilan bir xil */
+.accounts-page .topic-access {
+  padding: clamp(16px, 2.4vw, 24px);
+  margin-bottom: 18px;
+}

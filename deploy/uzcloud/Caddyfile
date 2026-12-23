@@ -25,3 +25,32 @@
 www.{$UNISTAY_DOMAIN} {
 	redir https://{$UNISTAY_DOMAIN}{uri} permanent
 }
+
+# 🔔 Telefonga bildirishnoma uchun tor yo'l. Ilova internetga chiqmaydi (ichki tarmoq), xabarni shu yerga beradi, Caddy
+# esa FAQAT ro'yxatdagi push xizmatlariga (Google, Mozilla, Apple, Microsoft) uzatadi. 8081-port tashqariga ochilmaydi.
+# Boshqa manzil — 502 (404/403 emas: ilova ularni «obuna bekor qilingan» deb tushunib, qurilmani o'chirib yuboradi).
+# Ro'yxat ilovadagi pushHostOk bilan bir xil (studyquest/lib/server/push.ts).
+http://caddy:8081 {
+	@push {
+		method POST
+		path_regexp host ^/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)/
+	}
+	handle @push {
+		uri strip_prefix /{re.host.1}
+		reverse_proxy {re.host.1}:443 {
+			header_up Host {re.host.1}
+			header_up -X-Forwarded-For
+			header_up -X-Forwarded-Host
+			header_up -X-Forwarded-Proto
+			transport http {
+				tls
+				tls_server_name {re.host.1}
+				dial_timeout 5s
+				response_header_timeout 8s
+			}
+		}
+	}
+	handle {
+		respond 502
+	}
+}

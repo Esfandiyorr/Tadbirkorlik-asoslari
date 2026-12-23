@@ -4,6 +4,8 @@ import { ServerValue } from 'firebase-admin/database';
 import { catalog } from '../seed';
 import { demo, legacyDb } from './repository';
 import { accessMode, weekEnd, type TopicMode } from './legacy-access';
+import { standalone } from './unistay/mode';
+import { saveTopicAccess, topicAccessTree } from './unistay/lesson-points';
 
 /* O'qituvchi bo'limi → «Mavzular holati»: har mavzu hammaga 🔒 yopiq, 📖 o'qish rejimida yoki 🟢 ochiq (ball bilan).
    Yozuv asl bazada: meta/access/<mavzu> = {m, mt, ...}. Eski dvigatel nusxalari ham shunga yaqin ishlashi uchun
@@ -31,6 +33,7 @@ export const demoTopicAccess = (): Record<string, Raw> => Object.fromEntries(mem
 
 async function readAll(): Promise<Record<string, Raw>> {
   if (demo()) return demoTopicAccess();
+  if (standalone()) return (await topicAccessTree()) as Record<string, Raw>;
   return ((await legacyDb().ref('meta/access').get()).val() || {}) as Record<string, Raw>;
 }
 
@@ -102,16 +105,15 @@ const input = z
 
 export async function setTopicMode(raw: unknown, now = Date.now()) {
   const { topic, mode } = input.parse(raw);
-  if (demo()) {
-    memory.set(
-      topic,
-      mode === 'open'
-        ? { m: mode, mt: now, lim: false, at: now }
-        : mode === 'read'
-          ? { m: mode, mt: now, lim: false, at: 1 }
-          : { m: mode, mt: now, lim: true },
-    );
-  } else {
+  const value =
+    mode === 'open'
+      ? { m: mode, mt: now, lim: false, at: now }
+      : mode === 'read'
+        ? { m: mode, mt: now, lim: false, at: 1 }
+        : { m: mode, mt: now, lim: true };
+  if (demo()) memory.set(topic, value);
+  else if (standalone()) await saveTopicAccess(topic, value);
+  else {
     const at = ServerValue.TIMESTAMP;
     await legacyDb()
       .ref('meta/access/' + topic)

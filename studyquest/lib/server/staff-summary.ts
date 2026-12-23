@@ -5,10 +5,9 @@ import { repository } from './repository';
 import { AccountHelp } from './account-help';
 import { createHash } from 'node:crypto';
 import { siteGet, siteUpdate } from './site-content';
-import { courseAccessAdmin } from './course-access';
+import { courseAccessAdmin, courseCatalog } from './course-access';
 import { topicAccessList } from './topic-access';
 import { supportList } from './support';
-import { extraCourses } from '../seed';
 import { appAdmin } from './app-store';
 
 /** 🎨 8-mavzu logotip topshirig'i yakunlangan: uning yozuvlari (biznes, ta'rif, baho) va rasmlari bir marta
@@ -32,11 +31,9 @@ export async function staffSummary(a: Actor) {
       .then((v) => v.filter((r) => r.status !== 'resolved').length),
     supportList(a, true).then((v) => v.threads?.filter((r) => r.waiting).length || 0),
     a.role === 'admin'
-      ? Promise.all(
-          [undefined, ...extraCourses.filter((c) => c.paid).map((c) => c.id)].map((c) =>
-            courseAccessAdmin(a, c),
-          ),
-        ).then((v) => v.reduce((n, c) => n + c.requests.length, 0))
+      ? courseCatalog()
+          .then((list) => Promise.all(list.map((c) => courseAccessAdmin(a, c.id))))
+          .then((v) => v.reduce((n, c) => n + c.requests.length, 0))
       : Promise.resolve(null),
     topicAccessList().then((v) =>
       v.topics

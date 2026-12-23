@@ -1,4 +1,5 @@
 'use client';
+import { isClosed } from '@/lib/student-limits';
 import {
   useCallback,
   useEffect,
@@ -538,7 +539,7 @@ export function Services({ sub = '' }: { sub?: string }) {
         </p>
       )}
 
-      {view?.signedIn && !admin && !trial && (
+      {view?.signedIn && !admin && !trial && !isClosed(data?.user, 'premium') && (
         // 💎 Premium haqida qisqa: nimalar ochiladi
         <div className="svc-premium">
           <span aria-hidden="true">

@@ -75,6 +75,9 @@ export async function proxy(req: NextRequest) {
       );
   }
   if (path === '/api/admin-access') return NextResponse.next();
+  // 🩺 texnik ishlar paytida ham holat tekshiruvi ochiq: aks holda Docker va Caddy sog'lom serverni nosoz deb
+  // hisoblaydi va sayt (texnik ishlar xabari ham) umuman ochilmaydi. Javobda maxfiy ma'lumot yo'q.
+  if (path === '/api/health') return NextResponse.next();
   const protectedPath =
     path === '/legacy' ||
     path.startsWith('/legacy/') ||

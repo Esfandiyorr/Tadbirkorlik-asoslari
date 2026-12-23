@@ -153,11 +153,13 @@
   }
   :root[data-skin='daftar'] {
     --side-w: 0px;
+    /* sahifa cheti: katta ekranda ham kontent butun oynaga yoyiladi */
+    --d-edge: clamp(28px, 2.4vw, 56px);
   }
   [data-skin='daftar'] .app-header {
     height: 76px;
     gap: 14px;
-    padding: 0 max(28px, calc((100vw - 1300px) / 2));
+    padding: 0 var(--d-edge);
     background: color-mix(in srgb, var(--d-page) 92%, transparent);
     border-bottom: 1px solid var(--d-line);
   }
@@ -171,13 +173,68 @@
     height: auto;
   }
   [data-skin='daftar'] .daftar-nav {
+    position: relative;
     display: flex;
     flex: 1;
     justify-content: center;
     gap: 4px;
     min-width: 0;
   }
-  [data-skin='daftar'] .daftar-nav a {
+  /* yozuvlar kengligini o'lchash uchun ko'rinmas qator (components/daftar-home.tsx) */
+  [data-skin='daftar'] .daftar-ruler {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    gap: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  [data-skin='daftar'] .daftar-ruler span {
+    flex: none;
+  }
+  [data-skin='daftar'] .daftar-more {
+    position: relative;
+  }
+  /* ichida hech narsa bo'lmasa (mehmon, hammasi sig'gan) — tugma ham yo'q */
+  [data-skin='daftar'] .daftar-more:not(:has(.daftar-more-panel a)) {
+    display: none;
+  }
+  [data-skin='daftar'] .daftar-more > button {
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  [data-skin='daftar'] .daftar-more > button[aria-expanded='true'],
+  [data-skin='daftar'] .daftar-more:has(.daftar-more-panel a.active) > button {
+    background: var(--d-soft);
+    color: var(--d-title);
+  }
+  [data-skin='daftar'] .daftar-more-panel:not([hidden]) {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    display: grid;
+    gap: 2px;
+    min-width: 230px;
+    max-height: calc(100vh - 100px);
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid var(--d-line);
+    border-radius: 18px;
+    background: var(--d-card);
+    box-shadow: 0 18px 44px rgb(0 0 0 / 16%);
+  }
+  [data-skin='daftar'] .daftar-nav .daftar-more-panel a {
+    gap: 10px;
+    border-radius: 12px;
+  }
+  [data-skin='daftar'] .daftar-nav a,
+  [data-skin='daftar'] .daftar-ruler span,
+  [data-skin='daftar'] .daftar-more > button {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -228,16 +285,25 @@
     flex: none;
   }
   [data-skin='daftar'] .app-main {
-    max-width: 1300px;
-    margin-inline: auto;
+    padding-inline: var(--d-edge);
+  }
+  [data-skin='daftar'] .app-footer {
+    padding-inline: var(--d-edge);
   }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
   [data-skin='daftar'] .app-header .search-wrap {
     display: none;
   }
-  [data-skin='daftar'] .daftar-nav a {
+  [data-skin='daftar'] .daftar-nav a,
+  [data-skin='daftar'] .daftar-ruler span,
+  [data-skin='daftar'] .daftar-more > button {
     padding: 0 10px;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  [data-skin='daftar'] .app-header .search-wrap {
+    flex-basis: 160px;
   }
 }
 
@@ -245,8 +311,6 @@
 .daftar-home {
   display: grid;
   gap: 30px;
-  max-width: 1240px;
-  margin: 0 auto;
   padding-bottom: 24px;
   color: var(--d-text);
   font-family: var(--d-font-text);
@@ -280,7 +344,7 @@
   margin: 0 0 16px;
   font-family: var(--d-font-title);
   font-weight: 400;
-  font-size: clamp(38px, 4.3vw, 58px);
+  font-size: clamp(38px, 4.3vw, 88px);
   line-height: 1.1;
   letter-spacing: 0;
   color: var(--d-title);
@@ -811,6 +875,35 @@ button.dh-task:hover .dh-task-text b {
   display: block;
   font-size: 14px;
   color: var(--d-text);
+}
+/* 🖥 katta ekran: yozuv va rasm oynaga mos kattalashadi, rasm bir ekranga sig'adi */
+@media (min-width: 1440px) {
+  .dh-hero {
+    column-gap: 4vw;
+  }
+  .dh-date {
+    font-size: clamp(26px, 1.7vw, 38px);
+  }
+  .dh-lead {
+    font-size: clamp(18px, 1.15vw, 26px);
+  }
+  .dh-stat dd {
+    font-size: clamp(34px, 2.3vw, 54px);
+  }
+  .dh-stat dt {
+    font-size: clamp(15px, 0.95vw, 21px);
+  }
+  .dh-stat dt small {
+    font-size: clamp(14px, 0.85vw, 18px);
+  }
+  .dh-pic {
+    justify-self: center;
+    width: min(100%, calc((100dvh - 210px) * 1.54));
+  }
+  .dh-card h2,
+  .dh-links h2 {
+    font-size: clamp(27px, 1.7vw, 38px);
+  }
 }
 @media (max-width: 1099px) {
   .dh-links nav {

@@ -30,7 +30,10 @@ const memory = ((globalThis as { __sqSupport?: Map<string, Raw> }).__sqSupport ?
 const keyOf = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
 /** Suhbatlarni ko'radigan xodim: administrator, o'qituvchi yoki 10: «Yordam xodimi» vakolati bor. */
 const staff = async (a: Who) =>
-  a.role === 'admin' || a.role === 'teacher' || hasDuty(a as Actor, 'support');
+  a.role === 'admin' ||
+  // mustaqil rejimda o'qituvchi hamma guruhning yozishmalarini ko'rmaydi: administrator yoki «Yordam xodimi»
+  (a.role === 'teacher' && !standalone()) ||
+  hasDuty(a as Actor, 'support');
 const snippet = (t: string) => (t.length > 140 ? t.slice(0, 139) + '…' : t);
 const newId = (now: number) => 'm' + now.toString(36) + Math.random().toString(36).slice(2, 6);
 /** Yozuvning eng so'nggi vaqti (eski yozuvda javob keyinroq yozilgan bo'lishi mumkin). */

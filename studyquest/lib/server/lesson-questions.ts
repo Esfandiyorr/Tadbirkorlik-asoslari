@@ -9,8 +9,10 @@ import { sendPush } from './push';
 import { notifyTexts } from './cms/notify';
 import { ModuleDisabled } from './unistay/mode';
 import { learnConfig, partOpenFor, learnKilled } from './learn-config';
+import { standalone } from './unistay/mode';
+import { groupTeacher } from './unistay/access';
 import { legacyAccess } from './legacy-access';
-import { requirePaidCourse } from './course-access';
+import { coursePaid, requirePaidCourse } from './course-access';
 import { course as mainCourse, extraCourses, extraLessons, lessons } from '../seed';
 import { dutiesOf, assignee, personSections, staffPeople } from './admin/duties';
 import { journal } from './admin/journal';
@@ -182,7 +184,7 @@ async function lessonContext(a: Actor, id: string): Promise<{ lesson: Lesson; co
   if (extra) {
     const owner = extraCourses.find((c) => c.id === extra.courseId);
     check(owner && !extra.draft, 404, 'Dars topilmadi.');
-    if (owner!.paid) await requirePaidCourse(a, owner!.id);
+    if (await coursePaid(owner!.id)) await requirePaidCourse(a, owner!.id);
     else check(!owner!.closed || isStaff(a), 403, 'Bu fan hali ochilmagan.');
     return { lesson: extra, course: owner! };
   }
@@ -221,7 +223,9 @@ async function routeFor(a: Actor, c: Course): Promise<Route> {
     if (owner) return { to: owner.id, toName: owner.name || 'O‘qituvchi', route: 'course' };
     if (a.classId) {
       const g = (await repo.get('classes', a.classId)) as { teacherId?: string } | null;
-      const t = await staffUser(g?.teacherId);
+      // 🐘 mustaqil rejimda o'qituvchi guruhga «Hisoblar» orqali biriktiriladi (group_staff)
+      const t =
+        (await staffUser(g?.teacherId)) || (standalone() ? await groupTeacher(a.classId) : null);
       if (t) return { to: t.id, toName: t.name || 'O‘qituvchi', route: 'group' };
     }
   } catch {

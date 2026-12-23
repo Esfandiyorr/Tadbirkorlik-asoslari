@@ -61,6 +61,31 @@ export type BoSection = (typeof BO_SECTIONS)[number];
 export const isBoSection = (v: string | undefined): v is BoSection =>
   (BO_SECTIONS as readonly string[]).includes(v || '');
 const KEY = 'sq-bo-section';
+/* 🐘 Mustaqil rejim: kartochka faqat o'z moduli yoqilganda ko'rinadi — bosilganda «yoqilmagan» chiqadigan bo'lim
+   administratorni chalg'itmasin. Ro'yxatda yo'q kartochka doim ko'rinadi. «legacy-accounts» — faqat eski (Firebase)
+   bazada ishlaydigan bo'limlar: mustaqil rejimda hech qachon yoqilmaydi. */
+const CARD_MODULES: Record<string, string[]> = {
+  payments: ['payments'],
+  courseAccess: ['course-access', 'payments'],
+  premium: ['payments'],
+  services: ['services'],
+  staff: ['staff-duties'],
+  quiz: ['content'],
+  video: ['content'],
+  edu: ['content'],
+  exam: ['exam'],
+  learn: ['lesson-questions', 'lesson-resume', 'mistakes', 'arena'],
+  library: ['library'],
+  content: ['cms', 'content'],
+  news: ['announcements'],
+  push: ['content'],
+  promo: ['content'],
+  system: ['system-status'],
+  backup: ['backup'],
+  live: ['legacy-accounts'],
+  avatars: ['content'],
+  dbSecurity: ['legacy-accounts'],
+};
 
 export function BackOffice({
   openTab,
@@ -89,7 +114,8 @@ export function BackOffice({
       else sessionStorage.removeItem(KEY);
     } catch {}
   }, [section]);
-  const cards: {
+  const on = data?.enabledModules;
+  const allCards: {
     id: BoSection | string;
     icon: string;
     title: string;
@@ -253,12 +279,20 @@ export function BackOffice({
     {
       id: 'courseAccess',
       icon: '🔑',
-      title: L('Kursga ruxsat', 'Course access', 'Доступ к курсу'),
-      text: L(
-        'Kursga qatnashish so‘rovlari, email bo‘yicha ruxsat, narx va to‘lov yo‘riqnomasi. Har bir talabaning ruxsati — 👥 talabalar bo‘limida.',
-        'Requests to join, access by email, price and payment instructions. Giving or removing a student’s access — under “Working with students”.',
-        'Запросы на участие, доступ по email, цена и инструкция по оплате. Доступ студенту — в «Работе со студентами».',
-      ),
+      title: on
+        ? L('Kurslar va narxlar', 'Courses and prices', 'Курсы и цены')
+        : L('Kursga ruxsat', 'Course access', 'Доступ к курсу'),
+      text: on
+        ? L(
+            'Qaysi kurs bepul, qaysi biri pullik; narxi, shartlari va kimga bepul ochiqligi — hammasi shu yerda.',
+            'Which courses are free or paid, their price, terms and who gets them for free — all in one place.',
+            'Какие курсы бесплатные и платные, цена, условия и кому открыты бесплатно — всё здесь.',
+          )
+        : L(
+            'Kursga qatnashish so‘rovlari, email bo‘yicha ruxsat, narx va to‘lov yo‘riqnomasi. Har bir talabaning ruxsati — 👥 talabalar bo‘limida.',
+            'Requests to join, access by email, price and payment instructions. Giving or removing a student’s access — under “Working with students”.',
+            'Запросы на участие, доступ по email, цена и инструкция по оплате. Доступ студенту — в «Работе со студентами».',
+          ),
     },
     {
       id: 'premium',
@@ -321,6 +355,9 @@ export function BackOffice({
       ),
     },
   ];
+  const cards = allCards.filter(
+    (c) => !on || !CARD_MODULES[c.id] || CARD_MODULES[c.id].some((m) => on.includes(m)),
+  );
   // Kartochkadagi rasm va bir qatorli izoh (to'liq izoh bo'lim ochilganda tepada chiqadi).
   const meta: Record<string, { art: string; short: string }> = {
     payments: {
@@ -349,11 +386,17 @@ export function BackOffice({
     },
     courseAccess: {
       art: 'gradcap',
-      short: L(
-        'Kursga kirish so‘rovlari va ruxsatlar',
-        'Access requests and grants',
-        'Запросы и доступы',
-      ),
+      short: on
+        ? L(
+            'Bepul yoki pullik, narx va ruxsatlar',
+            'Free or paid, price and access',
+            'Бесплатно или платно, цена и доступ',
+          )
+        : L(
+            'Kursga kirish so‘rovlari va ruxsatlar',
+            'Access requests and grants',
+            'Запросы и доступы',
+          ),
     },
     quiz: {
       art: 'memo',
@@ -495,7 +538,7 @@ export function BackOffice({
       body = (
         <>
           <AnnounceAdmin openLive={() => setSection('live')} />
-          <RemindersAdmin />
+          {(!on || on.includes('content')) && <RemindersAdmin />}
         </>
       );
     else if (section === 'push') body = <PushAdmin />;
@@ -691,6 +734,7 @@ export function BackOffice({
       ) : (
         groups.map((group) => {
           const list = cards.filter((c) => group.ids.includes(c.id));
+          if (!list.length) return null;
           const head = (
             <>
               <span className="bo-cat-title">{group.title}</span>

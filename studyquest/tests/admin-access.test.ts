@@ -53,6 +53,15 @@ it('allows signed owner access and the administrator sign-in endpoint during mai
     ),
   ).toBe('1');
 });
+it('keeps the health check open during maintenance so Docker and Caddy do not mark the server as broken', async () => {
+  vi.stubEnv('UNISTAY_BACKEND', 'postgres');
+  const open = async (path: string) =>
+    (await proxy(new NextRequest('https://example.test' + path))).headers.get('x-middleware-next');
+  expect(await open('/api/health')).toBe('1');
+  // boshqa API'lar yopiq qoladi, shu jumladan o'xshash manzil
+  for (const path of ['/api/health/ichki', '/api/accounts', '/api/course-group'])
+    expect((await proxy(new NextRequest('https://example.test' + path))).status).toBe(403);
+});
 it('reopens by default and ignores the previous temporary closure flag', async () => {
   vi.stubEnv('PLATFORM_MAINTENANCE', 'false');
   vi.stubEnv('PLATFORM_ADMIN_ONLY', 'true');

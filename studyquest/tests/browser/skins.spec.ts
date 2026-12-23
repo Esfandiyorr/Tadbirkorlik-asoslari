@@ -550,3 +550,46 @@ test('the administrator opens Daftar to everyone without Premium and makes it th
     await a.close();
   }
 });
+
+test('Daftar top menu: nothing overlaps at any width or language, the rest and staff sections are under «Yana»', async ({
+  page,
+}) => {
+  const { a } = await setup(page, { mode: 'all', premium: true });
+  await a.request.post('/api/skin', { data: { mode: 'all', access: 'all' } });
+  expect((await a.request.put('/api/skin', { data: { skin: 'daftar' } })).ok()).toBe(true);
+  const p = await a.newPage();
+  await p.goto('/#home', { waitUntil: 'domcontentloaded' });
+  await expect(p.locator('.daftar-nav')).toBeVisible();
+  const overlaps = () =>
+    p.evaluate(() => {
+      const box = [
+        ...document.querySelectorAll(
+          '.daftar-brand, .daftar-nav > a, .daftar-more > button, .app-header .search-wrap, .header-actions, .daftar-cabinet',
+        ),
+      ]
+        .filter((e) => e.getClientRects().length)
+        .map((e) => ({ t: e.textContent, b: e.getBoundingClientRect() }))
+        .sort((x, y) => x.b.left - y.b.left);
+      return box
+        .filter((x, i) => (i && x.b.left < box[i - 1].b.right - 0.5) || x.b.right > innerWidth)
+        .map((x) => x.t);
+    });
+  for (const lang of ['ru', 'uz']) {
+    await p.setViewportSize({ width: 1300, height: 800 });
+    await p.locator('.app-header .language-switch').selectOption(lang);
+    for (const width of [1100, 1265, 1280, 1440, 1920]) {
+      await p.setViewportSize({ width, height: 800 });
+      await expect.poll(overlaps, { message: lang + ' ' + width }).toEqual([]);
+    }
+  }
+  // 🖥 katta ekranda sahifa butun oynani egallaydi, rasm esa bir ekranga sig'adi
+  const home = (await p.locator('.daftar-home').boundingBox())!;
+  expect(home.width).toBeGreaterThan(1920 * 0.93);
+  expect((await p.locator('.dh-pic-stage').boundingBox())!.height).toBeLessThan(700);
+  const more = p.locator('.daftar-more');
+  await more.getByRole('button', { name: 'Yana' }).click();
+  await more.getByRole('link', { name: 'Boshqaruv' }).click();
+  await expect(p).toHaveURL(/#admin/);
+  await expect(more.getByRole('link', { name: 'Boshqaruv' })).toBeHidden();
+  await a.request.put('/api/skin', { data: { skin: 'asl' } });
+});

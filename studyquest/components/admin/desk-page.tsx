@@ -54,7 +54,7 @@ export function DeskPage({ sub }: { sub: string }) {
       </section>
     );
   const [id, ...rest] = sub.split('/');
-  const mine = sectionsFor(user.role, user.duties || []);
+  const mine = sectionsFor(user.role, user.duties || [], !!data?.enabledModules);
   const place = PLACES.find((p) => p.id === id && mine.includes(p.need));
   if (!place) return <DeskHome />;
   return (

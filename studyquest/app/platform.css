@@ -16477,3 +16477,70 @@ html {
   background: #3e1d1a;
   color: #ffb4a8;
 }
+
+/* 🗂 «Kurslar va narxlar»: bepul guruhlar va kurslar ro'yxati */
+.bo-free-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bo-free-groups legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.bo-free-groups label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line, rgb(120 110 160 / 25%));
+  border-radius: 999px;
+  cursor: pointer;
+}
+.bo-course-list small {
+  display: block;
+}
+.bo-course-name {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.bo-course-mode {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bo-course-mode legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.bo-form .bo-course-mode label {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--line, rgb(120 110 160 / 25%));
+  border-radius: 14px;
+  cursor: pointer;
+}
+.bo-course-mode input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.bo-course-mode small {
+  display: block;
+  margin-top: 2px;
+}
+.course-paid-note a {
+  font-weight: 600;
+  text-decoration: underline;
+}

@@ -62,6 +62,10 @@ export async function actor(
       403,
       'Platforma vaqtincha faqat administrator uchun ochiq.',
     );
+    // xodim ikkinchi bosqichni yoqmaguncha faqat o'z darslari va profili (unistay/access.ts)
+    const { mfaReady, mfaRequiredMessage, openWithoutMfa } = await import('./unistay/access');
+    if (!mfaReady(a) && !openWithoutMfa(req))
+      throw new ApiError(403, mfaRequiredMessage, 'MFA_REQUIRED');
     return a;
   }
   check(

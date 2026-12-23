@@ -88,6 +88,37 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/accounts'],
   },
   {
+    // istalgan odam hisob ochadi va darhol kiradi; UNISTAY_MODULES=-signup — ro'yxatdan o'tishni yopish
+    code: 'signup',
+    title: 'O‘zi ro‘yxatdan o‘tish',
+    roles: ['guest'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: 'UZCLOUD',
+    api: ['/api/auth/register'],
+  },
+  {
+    // kurs ichida guruh tanlash: darslar darhol, guruh ro'yxati/reyting/jurnal — o'qituvchi tasdig'idan keyin
+    code: 'course-groups',
+    title: 'Kursda guruh tanlash (o‘qituvchi tasdig‘i bilan)',
+    roles: ['student', 'teacher', 'admin'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: 'UZCLOUD',
+    api: ['/api/course-group'],
+  },
+  {
+    // pullik kurs: foydalanuvchi so'raydi, administrator ochadi. Narx, chek va to'lov — «payments» modulida
+    code: 'course-access',
+    title: 'Pullik kursga ruxsat (so‘rov va administrator tasdig‘i)',
+    roles: ['student', 'admin'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: 'UZCLOUD',
+    views: ['courseAccessAdmin'],
+    actions: ['courseAccessAdmin', 'courseRequest'],
+  },
+  {
     code: 'files',
     title: 'Shaxsiy fayllar (yopiq ombor, vaqtli havola)',
     roles: ['independent', 'student', 'teacher', 'executor', 'admin'],
@@ -118,6 +149,18 @@ export const MODULES: UnistayModule[] = [
     prompt: '02, 08',
     actions: ['beginQuiz', 'submitQuiz'],
     features: ['tests'],
+  },
+  {
+    // taqdimotli darslar bali (slayd 30, vaqt 20, test 50), «Mavzular holati», o'qituvchining «Ballar» sahifasi
+    code: 'lesson-points',
+    title: 'Darslar bali va mavzular holati',
+    roles: ['student', 'teacher', 'admin'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: 'UZCLOUD',
+    api: ['/api/lesson-points'],
+    views: ['topicAccess'],
+    actions: ['topicMode'],
   },
   {
     code: 'exam',
@@ -164,10 +207,11 @@ export const MODULES: UnistayModule[] = [
     code: 'ranking',
     title: 'Reyting',
     roles: ['student', 'teacher', 'admin'],
-    standalone: 'off',
+    standalone: 'on',
     source: 'postgres',
     prompt: '03',
-    views: ['leaderboard'],
+    // academic — kurs ichidagi reyting (mustaqil rejimda faqat o'z guruhi)
+    views: ['leaderboard', 'academic'],
     features: ['ranking', 'badges'],
     actions: ['challenge'],
   },
@@ -216,7 +260,8 @@ export const MODULES: UnistayModule[] = [
     standalone: 'off',
     source: 'postgres',
     prompt: '10',
-    api: ['/api/admin/staff'],
+    // /api/staff-activity — xodimlar amallari jurnali
+    api: ['/api/admin/staff', '/api/staff-activity'],
   },
   {
     // 10: «Bugungi ishlar». UNISTAY_MODULES=-admin-tasks — panel eski «Bugungi ishlar» ko'rinishiga qaytadi.
@@ -226,7 +271,7 @@ export const MODULES: UnistayModule[] = [
     standalone: 'off',
     source: 'postgres',
     prompt: '10',
-    api: ['/api/admin/tasks'],
+    api: ['/api/admin/tasks', '/api/staff-activity'],
   },
   {
     // 10: «Tizim holati» — server, baza, fayl, zaxira va xatolar. UNISTAY_MODULES=-system-status — bo'lim yopiladi.
@@ -370,6 +415,7 @@ export const MODULES: UnistayModule[] = [
       'siteContent',
       'avatarAdmin',
       'pushAdmin',
+      'topicQuizzes',
     ],
     actions: [
       'news',
@@ -383,6 +429,7 @@ export const MODULES: UnistayModule[] = [
       'avatarAdmin',
       'avatarOrder',
       'reminders',
+      'topicQuiz',
     ],
   },
   {

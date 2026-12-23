@@ -38,7 +38,18 @@ describe('modullar ro‘yxati', () => {
       expect(['on', 'off']).toContain(m.standalone);
       expect(m.roles.length).toBeGreaterThan(0);
     }
-    expect(standaloneModules()).toEqual(['auth', 'account', 'accounts', 'courses', 'quizzes']);
+    expect(standaloneModules()).toEqual([
+      'auth',
+      'account',
+      'accounts',
+      'signup',
+      'course-groups',
+      'course-access',
+      'courses',
+      'quizzes',
+      'lesson-points',
+      'ranking',
+    ]);
   });
 
   it('har bir API yo‘li biror modulga yozilgan (yangi yo‘l avval ro‘yxatga kiritiladi)', () => {
@@ -86,7 +97,7 @@ describe('modullar ro‘yxati', () => {
     expect(standaloneApiAllowed('/api/unknown')).toBe(false);
     expect(standaloneViewAllowed(null)).toBe(true);
     expect(standaloneViewAllowed('legacyLesson')).toBe(true);
-    for (const v of ['leaderboard', 'staff', 'me', 'roster', 'news', 'backup'])
+    for (const v of ['staff', 'studentsHub', 'me', 'roster', 'news', 'backup'])
       expect(standaloneViewAllowed(v)).toBe(false);
     for (const a of ['enroll', 'beginQuiz', 'submitQuiz', 'profile'])
       expect(standaloneActionAllowed(a)).toBe(true);
@@ -98,10 +109,11 @@ describe('modullar ro‘yxati', () => {
     expect(standalonePageAllowed('/privacy')).toBe(true);
     // menyuda yashiriladi, lekin asosiy yo'l bo'limlari ochiq
     expect(standaloneClosed()).toEqual(
-      expect.arrayContaining(['arena', 'live', 'library', 'services', 'ranking', 'chat']),
+      expect.arrayContaining(['arena', 'live', 'library', 'services', 'chat']),
     );
     expect(standaloneClosed()).not.toContain('lessons');
     expect(standaloneClosed()).not.toContain('tests');
+    expect(standaloneClosed()).not.toContain('ranking');
   });
 });
 

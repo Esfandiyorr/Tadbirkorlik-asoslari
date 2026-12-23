@@ -317,6 +317,14 @@ export async function changeGroup(a: Actor, userId: string, group: string, reaso
         where id = $1`,
       [userId, next, next && u.role === 'student' ? 'university' : 'independent'],
     );
+    // xodim guruhni o'zi belgiladi — kutayotgan so'rov o'z kuchini yo'qotadi; guruhdan chiqarilgan o'quvchi kursda
+    // guruhsiz davom etadi (signup.ts, course_members)
+    await c.query(
+      next
+        ? 'update course_members set group_request = null, requested_at = null where user_id = $1'
+        : 'insert into course_members (user_id) values ($1) on conflict (user_id) do nothing',
+      [userId],
+    );
     await correction(c, { userId, field: 'group', old: u.group_id, next, reason, actor: a.id });
   });
   await audit('account.group_changed', a.id, userId);
@@ -514,5 +522,6 @@ export async function anonymize(userId: string) {
     await c.query('delete from mfa_recovery_codes where user_id = $1', [userId]);
     await c.query('delete from external_identities where user_id = $1', [userId]);
     await c.query('delete from group_staff where user_id = $1', [userId]);
+    await c.query('delete from course_members where user_id = $1', [userId]);
   });
 }

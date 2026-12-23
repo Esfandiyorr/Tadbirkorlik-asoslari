@@ -130,6 +130,8 @@ export const LEVEL_NAMES: Record<string, readonly [string, string, string]> = {
   Master: ['Usta', 'Master', 'Мастер'],
 };
 export const ROLE_NAMES: Record<string, readonly [string, string, string]> = {
+  // 🐘 mustaqil (UZCLOUD) rejim: «talaba» tushunchasi yo'q — o'zi ro'yxatdan o'tgan har kim oddiy foydalanuvchi
+  user: ['Foydalanuvchi', 'User', 'Пользователь'],
   independent: ['Mustaqil o‘quvchi', 'Independent learner', 'Самостоятельный ученик'],
   student: ['Talaba', 'Student', 'Студент'],
   teacher: ['O‘qituvchi', 'Teacher', 'Преподаватель'],
@@ -156,9 +158,14 @@ const named = (
 export const levelLabel = (lang: Lang, name: string) =>
   named(lang, LEVEL_NAMES[name], 'points.level-' + name.toLowerCase() + '.label', name);
 /** Rol nomi: student → Talaba, teacher → O‘qituvchi, admin → Administrator. */
-export function roleLabel(lang: Lang, role?: string, learnerType?: string) {
+export function roleLabel(lang: Lang, role?: string, learnerType?: string, mode?: string) {
   if (!role) return '';
-  const id = role === 'student' && learnerType === 'independent' ? 'independent' : role;
+  const id =
+    role === 'student' && mode === 'standalone'
+      ? 'user'
+      : role === 'student' && learnerType === 'independent'
+        ? 'independent'
+        : role;
   return named(lang, ROLE_NAMES[id], 'common.role-' + id + '.label', role);
 }
 export const badgeLabel = (lang: Lang, id: string, fallback: string) =>

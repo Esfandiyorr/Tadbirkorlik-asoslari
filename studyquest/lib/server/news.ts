@@ -116,6 +116,8 @@ export function nextGame(
 export async function liveGame(now = Date.now()): Promise<LiveGame | null> {
   // 🔒 09: kunlik jonli test va poyga yopilgan — e'lon, eslatma va banner chiqmaydi (lib/arena/closed.ts)
   if (!oldGamesOpen()) return null;
+  // 🐘 mustaqil rejimda jadval asl bazada emas — jonli testlar faqat Arena'da
+  if (standalone()) return null;
   // 🏁 jonli test o'rniga rejalashtirilgan jamoaviy poyga — qaysi biri oldin bo'lsa, o'sha
   const [quiz, race] = await Promise.all([
     quizGame(now),

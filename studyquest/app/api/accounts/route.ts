@@ -15,6 +15,12 @@ import {
 } from '@/lib/server/unistay/accounts';
 import { jsonBody, ok, route } from '@/lib/server/unistay/route';
 import { sessionActor } from '@/lib/server/unistay/sessions';
+import {
+  courseGroupList,
+  decideGroupRequest,
+  groupRequests,
+  setCourseGroup,
+} from '@/lib/server/unistay/course-groups';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,12 +31,17 @@ export const dynamic = 'force-dynamic';
      GET ?group=        — talabalar ro'yxati;
      GET ?user=ID       — talabaning baholari va tuzatishlar tarixi;
      GET ?view=deletion — o'chirish so'rovlari (admin);
-     POST { action }    — create | link | group | role | status | assign | score | deletion. */
+     GET ?view=groupRequests — guruhga qo'shilish so'rovlari (o'qituvchi — o'z guruhlari, admin — hammasi);
+     GET ?view=courseGroups  — kursda tanlanadigan guruhlar (admin);
+     POST { action }    — create | link | group | role | status | assign | score | deletion |
+                          groupRequest (so'rovni tasdiqlash/rad etish) | courseGroup (admin). */
 
 export const GET = route(async (req: NextRequest) => {
   const a = await sessionActor(req);
   const q = req.nextUrl.searchParams;
   if (q.get('view') === 'deletion') return ok({ requests: await deletionRequests(a) });
+  if (q.get('view') === 'groupRequests') return ok({ requests: await groupRequests(a) });
+  if (q.get('view') === 'courseGroups') return ok({ groups: await courseGroupList(a) });
   const user = q.get('user');
   if (user) return ok(await studentGrades(a, user.slice(0, 140)));
   return ok(await listStudents(a, (q.get('group') || '').slice(0, 140)));
@@ -69,6 +80,13 @@ const input = z.discriminatedUnion('action', [
     reason,
   }),
   z.object({
+    action: z.literal('groupRequest'),
+    userId: id,
+    group: z.string().min(1).max(140),
+    approve: z.boolean(),
+  }),
+  z.object({ action: z.literal('courseGroup'), group: z.string().max(140), on: z.boolean() }),
+  z.object({
     action: z.literal('deletion'),
     requestId: z.number().int().positive(),
     approve: z.boolean(),
@@ -102,6 +120,11 @@ export const POST = route(async (req: NextRequest) => {
     case 'deletion':
       await decideDeletion(a, p.requestId, p.approve, p.note);
       break;
+    case 'groupRequest':
+      await decideGroupRequest(a, p.userId, p.group, p.approve);
+      break;
+    case 'courseGroup':
+      return ok(await setCourseGroup(a, p.group, p.on));
   }
   return ok();
 });

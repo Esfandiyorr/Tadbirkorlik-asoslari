@@ -86,7 +86,7 @@ docker compose ps        # db, app, worker «healthy/running»; migrate «exited
 docker compose logs migrate
 ```
 
-Migratsiya jurnalida `qo‘llandi: 0001_core.sql`, `qo‘llandi: 0002_accounts.sql` va `qo‘llandi: 0003_backups.sql` ko‘rinishi kerak.
+Migratsiya jurnalida `qo‘llandi: 0001_core.sql`, `qo‘llandi: 0002_accounts.sql` va shu tartibda oxirgisi `qo‘llandi: 0008_lesson_points.sql` ko‘rinishi kerak.
 
 **5. Birinchi administratorni yarating.** Parol buyruq qatorida berilmaydi — so‘ralganda yoziladi.
 
@@ -104,7 +104,15 @@ docker compose exec app node scripts/unistay-user.mjs --login ustoz --assign-gro
 docker compose exec app node scripts/unistay-user.mjs --login ustoz --unassign-group AP-223   # ruxsat darhol tugaydi
 ```
 
-**6. Talaba yarating.** Odatiy yo‘l — saytning o‘zida: o‘qituvchi yoki administrator **Hisoblar → Yangi hisob** orqali talaba yaratadi va bir martalik taklif havolasini oladi (72 soat, bir marta ishlaydi). Talaba havolani ochib, parolni o‘zi qo‘yadi. Havolani faqat talabaning o‘ziga bering. Serverdan ham yaratish mumkin:
+**6. Foydalanuvchilar o‘zi ro‘yxatdan o‘tadi.** Kirish oynasida **«Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting»**: ism, familiya, login va parol (kamida 10 belgi). Hisob shu zahoti ochiladi va odam saytdan oddiy foydalanuvchi sifatida foydalanadi — «talabamisiz?» degan savol yo‘q. Bitta manzildan soatiga 100 tagacha urinish.
+
+«Tadbirkorlik asoslari» kursini o‘qimoqchi bo‘lgan foydalanuvchi **kurs ichida** guruhini tanlaydi yoki **«Guruhim yo‘q»** ni bosadi — darslar darhol ochiladi. Guruh so‘rovi o‘sha guruh o‘qituvchisiga boradi: **Hisoblar → Guruhga qo‘shilish so‘rovlari → Tasdiqlash / Rad etish**. Tasdiqlangachgina foydalanuvchi guruh ro‘yxati, guruh reytingi va o‘qituvchi jurnalida ko‘rinadi. Rad etilsa — kursni guruhsiz davom ettiradi. Guruhga o‘qituvchi biriktirilmagan bo‘lsa, so‘rovni faqat administrator ko‘radi. Pullik kurslar avvalgidek administrator ruxsati bilan ochiladi.
+
+Kurs ichida tanlanadigan guruhlarni administrator belgilaydi: **Hisoblar → Kursdagi guruhlar** (nomini yozib «Qo‘shish», keraksizini «Yashirish»). Har guruhga o‘qituvchi biriktiring (yuqoridagi `--assign-group`).
+
+Ro‘yxatdan o‘tishni vaqtincha yopish: `.env` da `UNISTAY_MODULES=-signup` va `docker compose up -d`. Kursda guruh tanlashni yopish: `-course-groups`.
+
+**Hisobni xodim yaratishi ham mumkin.** O‘qituvchi yoki administrator **Hisoblar → Yangi hisob** orqali talaba yaratadi va bir martalik taklif havolasini oladi (72 soat, bir marta ishlaydi). Talaba havolani ochib, parolni o‘zi qo‘yadi. Havolani faqat talabaning o‘ziga bering. Serverdan ham yaratish mumkin:
 
 ```sh
 docker compose exec app node scripts/unistay-user.mjs --login ali.valiyev --name "Ali Valiyev" --role student --group AP-223
@@ -409,8 +417,48 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 - `auth` — kirish, seanslar, ikki bosqichli kirish, bir martalik havolalar;
 - `account` — o‘z hisobim: qurilmalar, e-pochta, reytingda ko‘rinish, hisobni o‘chirish so‘rovi;
 - `accounts` — xodim uchun «Hisoblar»: talabalar, taklif havolasi, baholar, tuzatishlar (sabab va mas’ul bilan);
+- `signup` — o‘zi ro‘yxatdan o‘tish (hisob darhol ochiladi, 6-qadam);
+- `course-groups` — kurs ichida guruh tanlash va o‘qituvchi tasdig‘i (6-qadam);
 - `courses` — kurslar va darslar;
-- `quizzes` — testlar.
+- `quizzes` — testlar;
+- `lesson-points` — darslar bali, «Mavzular holati» va xodimning «Ballar» sahifasi (pastda);
+- `ranking` — reyting va yutuqlar. O‘quvchi faqat o‘z guruhini ko‘radi, o‘qituvchi — biriktirilgan guruhlarini, administrator — hammani.
+
+**Ball qoidasi avvalgidek** (dars dvigateli o‘zgarmagan). Har mavzu 100 ball: slaydlar 30, faol o‘qish vaqti 20 (1 soat), test 50 (2 ta hisoblanadigan urinish). Ball faqat mavzu ball uchun ochiq paytda qo‘shiladi, haftaning yakshanbasi 23:59 dan keyin mavzu o‘qish rejimiga o‘tadi. Yangi serverda boshlang‘ich holat: 1–7-mavzular o‘qish rejimida, 8–15 yopiq.
+
+Xodim **Ballar** sahifasida (`#ballar`, ikki bosqichli kirish shart):
+
+- mavzuni yopadi, o‘qish rejimiga o‘tkazadi yoki «Hammaga ochiq» qilib ball berishni boshlaydi;
+- o‘z guruhlarining natijasini ko‘radi (jadval har 30 soniyada yangilanadi);
+- amaliy baho qo‘yadi (1–5, har biri +2 ball) yoki testga ikkinchi urinish beradi. Har o‘zgarish mas’uli bilan tuzatishlar tarixiga yoziladi.
+
+Umumiy ballni brauzer emas, server hisoblaydi. Vaqt bali haqiqiy o‘tgan vaqtdan tez o‘smaydi. Guruhsiz va tasdiq kutayotgan foydalanuvchi ham ball yig‘adi, lekin reytingda faqat guruhga qo‘shilgach ko‘rinadi.
+
+Cheklov: 8-mavzuda test 25 ball, qolgan 25 ball o‘qituvchi baholaydigan logotip topshirig‘i uchun ajratilgan. Bu topshiriq yopilgani uchun 8-mavzudan eng ko‘pi 75 ball olinadi.
+
+**Tavsiya etilgan to‘plam.** Quyidagi bo‘limlar 2026-12-23 da to‘rt xil foydalanuvchi (administrator, guruh o‘qituvchisi, guruh a’zosi, guruhsiz foydalanuvchi) bilan brauzerda sinaldi. Bu — 01–10-topshiriqlarning hammasi. `.env` da:
+
+```sh
+UNISTAY_MODULES=+backups,+admin,+admin-tasks,+staff-duties,+system-status,+support,+announcements,+library,+services,+exam,+arena,+lesson-questions,+lesson-resume,+mistakes,+content,+cms,+skins
+```
+
+Yoqilgach darhol ko‘rinadi: kutubxona, «Adminga xabar», e’lonlar, «Bugungi ishlar», administrator paneli. Qolganini administrator **Boshqaruv → Sayt boshqaruvi** da ochadi:
+
+- **Dars bo‘limlari** — Arena, savol berish, xatolar daftari va «Davom etish» (yopiq, sinov guruhlari yoki hammaga);
+- **Pullik xizmatlar** — «Ko‘rsatish» va «Ishga tushirish»;
+- **Yakuniy test savollari** — savollar bazasi bo‘sh, savollarni yuklash kerak;
+- **Dizayn va kontent** — matn, rasm, logotip va dizaynlar. Nashr avval faqat administratorga ko‘rinadi; «Tiklash va zaxira» → «Hammaga ochiq» dan keyin hammaga;
+- **Dizayn va kontent → Dizaynlar** — «Daftar» dizayni kimga ochilishi va standart dizayn. To‘lov moduli yopiq ekan, kimlar foydalanishini «hamma» qilib qo‘yish kerak;
+- **Kurslar va narxlar** — hamma kurslar bitta ro‘yxatda: bepul yoki pullik, narxi, shartlari, qaysi guruh yoki odamga bepul, qatnashish so‘rovlari. Bu qism (`course-access`) to‘lov modulisiz ham standart yoqilgan, pul saytdan tashqarida qabul qilinadi. Yangi kurs ro‘yxatga o‘zi qo‘shiladi. Qoida: `lib/server/course-access.ts` (`courseRule`), dars, video, yakuniy test, dars fayllari va e’lon auditoriyasi shu qoidadan o‘tadi;
+- **Avatarlar, Bildirishnomalar, Mavzu testlari, Mavzu videolari, O‘yin maydoni, 2-e’lon oynasi**.
+
+Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `payments` (Click, Payme va obuna — 15-topshiriq), `teaching` (kurs muharriri va eski o‘qituvchi paneli — 16-topshiriq; guruhlar va ballar uchun «Hisoblar» va «Ballar» sahifalari ishlaydi).
+
+**Rasm va fayllar qayerda.** Administrator yuklagan rasmlar, buyurtma fayllari va cheklar `documents` jadvalida har biri alohida qatorda (`collection = 'site_file'`), dizayn rasmlari va kitoblar — fayllar papkasida. Sozlamalar yozuviga (`site/root`) rasm tushmaydi; avval tushganlari birinchi saqlashda o‘zi ko‘chadi (`lib/server/unistay/site-store.ts`). Hammasi kunlik zaxiraga kiradi.
+
+**Bildirishnomalar.** Kalit birinchi so‘rovda o‘zi yaratiladi va bazada turadi. Xabar brauzer egasining xizmati (Google, Apple, Mozilla) orqali boradi, faqat «Yoqish» ni bosgan odamga. Ilova ichki tarmoqda qoladi va internetga chiqmaydi: xabarni Caddy’ga beradi, Caddy esa faqat shu xizmatlarning manzillariga uzatadi (`Caddyfile`, oxirgi qism; `UNISTAY_PUSH_RELAY`). Xabar matni shifrlangan, xizmat uni o‘qiy olmaydi.
+
+**Xodim himoyasi.** Ikki bosqichli kirishi yoqilmagan administrator va o‘qituvchiga faqat o‘z darslari va profili ochiq, qolgan hamma bo‘lim `403 MFA_REQUIRED` qaytaradi (`lib/server/unistay/access.ts`, `openWithoutMfa` — ruxsat ro‘yxati, yangi bo‘lim avtomatik himoyada). «Adminga xabar» yozishmalarini va kirish yordami so‘rovlarini faqat administrator va «Yordam xodimi» o‘qiydi. Darsdan berilgan savol guruhga biriktirilgan o‘qituvchiga boradi, u bo‘lmasa — administratorga.
 
 **O‘chiq, lekin tayyor:**
 
@@ -425,7 +473,7 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 - `announcements` — guruh, kurs, Premium yoki tanlangan odamlarga atalgan e’lonlar;
 - `system-status` — «Tizim holati»: baza, fayllar papkasi, zaxira, tiklash sinovi, fon ishlari, antivirus va oxirgi 7 kunlik server xatolari. Zaxira va tiklash ma’lumoti 7-bo‘limdagi zaxira jurnalidan olinadi. Tashqi kuzatuv (masalan, server o‘chib qolganini telefonga xabar qilish) bunga kirmaydi — sayt o‘chsa, bu sahifa ham ochilmaydi.
 
-10-topshiriqni sinash uchun: `UNISTAY_MODULES=+admin,+admin-tasks,+staff-duties,+announcements,+system-status,+support,+services,+library,+lesson-questions,+payments,+content`. PostgreSQL sinovi aynan shu ro‘yxat bilan o‘tgan (server qismi). Bu rejimda panel oynalari brauzerda hali sinalmagan — avval sinov serverida ko‘rib chiqing. Orqaga qaytarish: kerakli modul oldiga `-` qo‘ying (masalan, `-admin-tasks`). Yozilgan ma’lumot o‘chmaydi.
+10-topshiriqni sinash uchun: `UNISTAY_MODULES=+admin,+admin-tasks,+staff-duties,+announcements,+system-status,+support,+services,+library,+lesson-questions,+payments,+content`. PostgreSQL sinovi aynan shu ro‘yxat bilan o‘tgan (server qismi). Orqaga qaytarish: kerakli modul oldiga `-` qo‘ying (masalan, `-admin-tasks`). Yozilgan ma’lumot o‘chmaydi.
 
 Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`.
 
@@ -472,8 +520,7 @@ Qo‘shimcha himoya uchun ClamAV konteyneri qo‘shib, `UNISTAY_CLAMAV=clamav:33
 
 ## 9. Ma’lum cheklovlar (02–05-bosqich)
 
-- **Taqdimot ichidagi test va ballar.** Eski taqdimot ichidagi test va slayd ballari mustaqil rejimda saqlanmaydi: taqdimot «o‘qish rejimi»da ochiladi va Firebase’ga ulanmaydi. Server baholaydigan test (`quizzes` moduli) natijani bazada saqlaydi. Eski saytda to‘plangan mavzu ballari import bilan ko‘chadi (10-bo‘lim). Taqdimotni yangi bazaga ulash — 08-topshiriq.
-- **Mavzular holati.** «Mavzular holati» (o‘qituvchi ochadi yoki yopadi) hali yoqilmagan. Mavzular katalogdagi boshlang‘ich holatda.
+- **8-mavzuning logotip topshirig‘i** (25 ball) yopiq, shuning uchun bu mavzudan eng ko‘pi 75 ball olinadi (8-bo‘lim). Eski saytda to‘plangan mavzu ballari import bilan ko‘chadi (10-bo‘lim).
 - **Yopiq modullarga so‘rovlar.** Ba’zi ixtiyoriy oynalar (yangiliklar, promo, sayt matnlari) yopiq modullarni so‘raydi va `404` oladi. Ular jim o‘tkazib yuboriladi; keyingi bosqichlarda bu so‘rovlar umuman yuborilmaydi.
 - **Firebase kutubxonasi.** Brauzer to‘plamida Firebase kutubxonasi kodi hali bor, lekin mustaqil rejimda ishga tushmaydi va Google’ga so‘rov yubormaydi. Bu sinov bilan tekshirilgan.
 - **Login urinishlari cheklovi.** Cheklov (kirish, 2FA kodi, tiklash, havola) bitta ilova nusxasining xotirasida va qayta ishga tushirishda nolga tushadi. Bir nechta nusxa ishga tushirilsa, cheklov bazaga ko‘chiriladi.

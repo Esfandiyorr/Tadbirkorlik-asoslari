@@ -20,7 +20,8 @@ Oxirgi yangilanish: 2026-12-23, eski dvigateldan ochiq Firebase qoidalari matni 
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Saytga chiqarilmagan kod yo‘q.
 - **Saytga chiqarilgan yangi ish:** «texnik ishlar» yo‘lagi va dizayn muharriri tuzatishi (`4c7631b` → `562b75d`, 4 commit). Undan oldin qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
-- **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
+- **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. **`unistay.uz` 2026-12-23 dan shu serverda** (kod `5d27944`, tarmoq `claude/bold-hypatia-4zksoh`). `tadbirkorlik-asoslari.uz` hali Vercel’da, Firebase rejimida.
+  - Egasining qarori (2026-12-23): eski Firebase ma’lumotlari ko‘chirilmaydi, hamma yangidan ro‘yxatdan o‘tadi.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
 - **Uzilish, zaxira va tiklash (04):** mahalliy sinovlar o‘tdi; Firebase rejimidagi qismlari (01, 02) jonli saytda. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
 - **Eski akkauntlar importi (05):** mustaqil rejimda; sun’iy eksportda sinovdan o‘tdi, modul o‘chiq. Haqiqiy Firebase eksporti olinmagan (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan.
@@ -871,6 +872,69 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 - **Baza yo‘qolsa:** zaxiradan tiklash, `UZCLOUD.md`.
 
 ## Jurnal
+
+### 2026-12-23 — 11–25-promtlarni qayta yozish uchun asos
+
+- `prompts/11-25-asos.md`: tayyor ishlar, o‘zgargan tushunchalar, har promt uchun hozirgi holat va egasining qarorlari.
+- Egasining qarori: odam saytga foydalanuvchi bo‘lib kiradi. Guruhlar bazasi butun sayt uchun **bitta va umumiy**, foydalanuvchi guruhini kurs ichida shu ro‘yxatdan tanlaydi. Hozir shunday ishlaydi, har kursga alohida guruh ochilmaydi.
+
+### 2026-12-23 — kurslar va narxlar bitta joyda, «Daftar» yuqori menyusi
+
+- Egasining talabi: «qaysilari pullik, qaysilari bepul, narx belgilash — hammasi bitta joyda». «Sayt boshqaruvi → Kurslar va narxlar» (mustaqil rejim): har kurs bepul yoki pullik, narx, shartlar, bepul guruhlar va odamlar, so‘rovlar. «Tadbirkorlik asoslari» ham pullik qilinishi mumkin.
+- **Topilgan teshik:** qo‘shimcha (pullik) kurslarning dars fayllari (`/legacy/restoran-*.html`) havola orqali ruxsatsiz ochilardi. Endi hamma kurs fayllari asosiy kursdagi kabi vaqtli ruxsat bilan ochiladi (`course-assets.ts`).
+- Katta ekranda sahifa butun oynani egallaydi (ikkala dizayn): 1300 va 1510 pikselli chegara olib tashlandi, «Daftar» bosh sahifasida yozuv va rasm ekranga mos kattalashadi.
+- «Hisoblar»: administrator odamni guruhdan chiqaradi yoki boshqa guruhga o‘tkazadi («Guruhi» tugmasi). Ballari saqlanadi, darslar ochiq qoladi.
+- «Daftar» dizaynida yuqori menyu yozuvlari ustma-ust tushardi va xodim bo‘limlari ko‘rinmasdi. Endi sig‘maganlari va «Boshqaruv», «Hisoblar», «Ballar», «Zaxiralar» «Yana» menyusida.
+
+### 2026-12-23 — UZCLOUD: 01–10 dan qolgan bo‘limlar yoqishga tayyor
+
+- Egasining topshirig‘i: 11-topshiriqdan oldin yozilgan hamma bo‘lim yangi serverda ishlasin. `content`, `cms`, `skins` modullari sinab chiqildi: to‘rt xil foydalanuvchi, 115 ta tekshiruv (amallar, ruxsatlar va sahifalar).
+- Topilgan va tuzatilgan kamchiliklar:
+  - avatar egaligi, bildirishnoma kaliti va «bir marta yuborish» belgisi faqat Firebase’da saqlanardi — endi PostgreSQL’da;
+  - rasm va fayl baytlari sozlamalar bilan bitta yozuvda turardi, har kichik saqlash hammasini qayta yozardi — endi har biri alohida qatorda, eskilari o‘zi ko‘chadi;
+  - pullik kursga so‘rov va ruxsat to‘lov moduli bilan birga yopiq edi (jonli saytda tugma ishlamasdi) — alohida `course-access` moduli, administratorda «Kursga ruxsat» oynasi;
+  - o‘qituvchining «Bugungi ishlar» sahifasida u ko‘rmaydigan «Adminga xabarlar» bo‘limi xato ko‘rsatardi; kirish yordami so‘rovlari ham endi unga berilmaydi;
+  - ilova konteyneri internetga chiqmagani uchun bildirishnoma yetib bormasdi — Caddy orqali faqat push xizmatlariga ochiq tor yo‘l qilindi (mahalliy Docker’da soxta push serveri bilan sinaldi);
+  - boshqa guruhdagi odam tanlagan avatar «band» ko‘rinadi, egasi aytilmaydi.
+- Yangi sinovlar: `unistay-content-postgres.test.ts` (4 ta), `unistay-staff-gate-postgres.test.ts` ga pullik kurs.
+- Hali yopiq: `payments` (15-topshiriq), `teaching` (16-topshiriq). Haqiqiy telefonga bildirishnoma yuborish serverda sinalmagan.
+
+### 2026-12-23 — unistay.uz UZCLOUD serveriga ko‘chirildi
+
+- Egasining ruxsati bilan. Cloudflare’da `unistay.uz` CNAME (Vercel) o‘rniga A yozuvi qo‘yildi, `www` va pochta yozuvlari o‘zgarmadi, proksi o‘chiq (DNS only).
+- Serverda tekshirildi: `unistay.uz` va `www.unistay.uz` HTTPS bilan 200 qaytaradi, `www` asosiy manzilga yo‘naltiriladi. `sinov.unistay.uz` endi ishlatilmaydi.
+- Yoqilgan bo‘limlar: `UZCLOUD.md`, 8-bo‘limdagi tavsiya etilgan to‘plam. Eski Firebase ma’lumotlari ko‘chirilmagan (egasining qarori).
+- Orqaga qaytish: A yozuvini o‘chirib, `unistay.uz` CNAME ni Vercel manziliga qaytarish. Vercel loyihasi 2–3 hafta o‘chirilmaydi.
+- Ochiq ishlar: UzCloud shartnomasi (sinov muddati 2026-12-25 gacha), nusxalarni serverdan tashqarida saqlash, yakuniy test savollari, to‘lov va bildirishnomalar.
+
+### 2026-12-23 — UZCLOUD: yopiq bo‘limlar brauzerda sinaldi, xodim himoyasi kuchaytirildi
+
+- 14 ta modul birga yoqilib, to‘rt xil foydalanuvchi bilan 60 dan ortiq amal va sahifa tekshirildi: xabar, savol, buyurtma, e’lon, jonli test, kutubxona, administrator paneli.
+- Topilgan va yopilgan kamchiliklar (bo‘limlar yoqilishidan oldin, ma’lumot chiqmagan):
+  - ikki bosqichli kirishi yo‘q xodim foydalanuvchilar yozishmasini o‘qiy olardi;
+  - o‘qituvchi hamma guruhning «Adminga xabar» yozishmalarini ko‘rardi;
+  - darsdan berilgan savol guruh o‘qituvchisiga bormasdi.
+- Administrator panelida faqat yoqilgan modullarning bo‘limlari ko‘rinadi.
+- To‘plam va yoqish tartibi: `UZCLOUD.md`, 8-bo‘lim.
+
+### 2026-12-23 — UZCLOUD: darslar bali yangi serverda
+
+- Sabab: taqdimot ichidagi ballar mustaqil rejimda saqlanmas edi, reyting ham ishlamasdi. Bu unistay.uz ko‘chirilishidan oldin topildi.
+- Dars dvigateli (`rt-engine.js`) o‘zgarmadi. Uning bazaga so‘rovlari `scripts/legacy-points.js` orqali `/api/lesson-points` ga keladi, ballni server hisoblaydi (`lib/unistay/lesson-score.ts`). Formula 15 mavzuda ham eski hisob bilan solishtirildi.
+- Yangi: `lesson_points` va `lesson_point_days` jadvallari (migratsiya `0008`), xodimning «Ballar» sahifasi, `lesson-points` va `ranking` modullari yoqildi.
+- Eski o‘qituvchi paneli (`teaching`) yopiq qoldi: u hamma foydalanuvchini guruhga qaramay yuklaydi.
+- Texnik ishlar rejimida `/api/health` ochiq qoladi (oldin 403 qaytarib, Docker saytni ishga tushirmasdi).
+- Server: `sinov.unistay.uz` da ishga tushirildi. HTTPS, kunlik zaxira va nusxadan tiklash haqiqiy serverda tekshirildi. SSH faqat kalit bilan. `unistay.uz` hali Vercel’da.
+- Sinovlar mahalliy: 587 ta birlik, 101 ta PostgreSQL, 7 ta brauzer qabul sinovi o‘tdi.
+
+### 2026-12-23 — UZCLOUD: o‘zi ro‘yxatdan o‘tish va kursda guruh tanlash
+
+- Egasining talabi: «talaba» tushunchasi yo‘q, saytga istagan odam o‘zi ro‘yxatdan o‘tadi. Faqat mustaqil (UZCLOUD) rejimda, Firebase rejimi o‘zgarmadi.
+- `signup` moduli: ism, familiya, login, parol → hisob darhol ochiladi (`/api/auth/register`).
+- `course-groups` moduli: «Tadbirkorlik asoslari» kursi ichida guruh yoki «Guruhim yo‘q» tanlanadi, darslar shu zahoti ochiladi (`/api/course-group`, `course_members` jadvali, migratsiya `0007`). Guruh ro‘yxati, reyting va jurnalga — guruh o‘qituvchisi yoki administrator tasdiqlagach.
+- «Hisoblar» sahifasida: «Guruhga qo‘shilish so‘rovlari» (o‘qituvchi, administrator) va «Kursdagi guruhlar» (administrator).
+- Guruhsiz foydalanuvchiga guruh a’zolarining ismi va bali reytingda berilmaydi (ro‘yxatdan o‘tish hammaga ochiq bo‘lgani uchun).
+- Sinovlar mahalliy: 581 ta birlik, 93 ta PostgreSQL, 6 ta brauzer qabul sinovi o‘tdi. Haqiqiy serverda hali sinalmagan.
 
 ### 2026-12-23 — tepadagi «Texnik ishlar olib borilmoqda» yo‘lagi olib tashlandi (jonli saytda)
 

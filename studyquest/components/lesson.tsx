@@ -161,10 +161,17 @@ function LessonPlanView({ lesson }: { lesson: LessonType }) {
 }
 function OriginalLessonView({ id, at }: { id: string; at?: number }) {
   const { premium } = usePremium();
-  const { data, lang, dark, setDark, call, toast, request } = useApp(),
+  const { data, lang, dark, setDark, call, toast, request, refresh } = useApp(),
     mainLocked = useCourseLocked(),
     meta = data!.lessons.find((x) => x.id === id),
     extraCourse = !!data!.courses.find((c) => c.id === meta?.courseId)?.extra,
+    // 🏅 mustaqil rejim: asosiy kurs o'quvchisining bali saytning o'z serverida
+    serverPoints =
+      data?.mode === 'standalone' &&
+      data.user?.role === 'student' &&
+      !extraCourse &&
+      !!meta?.legacyFile &&
+      !!data.enabledModules?.includes('lesson-points'),
     paidLocked = usePaidLocked(meta?.courseId),
     // Asosiy va pullik kurslarda kirish shartlari alohida tekshiriladi.
     courseLocked = (mainLocked && !extraCourse) || paidLocked,
@@ -235,6 +242,17 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
           );
           const original = await response.json();
           if (!response.ok) throw new Error(original.error);
+          // 🏅 mustaqil rejim: dvigatel ballni saytning o'z serveriga yozadi — boshlang'ich holatni shu yerdan
+          // oladi (public/legacy/points-guard.js). Olinmasa dars ochilmaydi: aks holda ball jimgina yo'qolardi.
+          if (serverPoints) {
+            const r = await request('/api/lesson-points?open=1&lesson=' + encodeURIComponent(id));
+            const state = await r.json();
+            if (!r.ok) throw new Error(state.error);
+            (window as { __sqLessonPoints?: unknown }).__sqLessonPoints = {
+              ...state,
+              loadedAt: Date.now(),
+            };
+          }
           if (alive) setDetail(original);
           return;
         }
@@ -254,7 +272,34 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
       alive = false;
       loaded.current = '';
     };
-  }, [id, meta?.id, data?.limited, courseLocked, call, request, attempt]);
+  }, [id, meta?.id, data?.limited, courseLocked, call, request, attempt, serverPoints]);
+  // 🏅 ball o'zgardi (server saqladi): sahifadagi ball va o'qish tarixi yangilanadi — ko'pi bilan 15 soniyada bir
+  // marta va darsdan chiqqanda
+  const pointsDirty = useRef(false);
+  useEffect(() => {
+    if (!serverPoints) return;
+    const saved = (e: MessageEvent) => {
+      if (
+        e.origin === location.origin &&
+        e.data?.source === 'studyquest-legacy' &&
+        e.data.type === 'points' &&
+        e.data.topic === id
+      )
+        pointsDirty.current = true;
+    };
+    const update = () => {
+      if (!pointsDirty.current) return;
+      pointsDirty.current = false;
+      void refresh().catch(() => {});
+    };
+    window.addEventListener('message', saved);
+    const timer = setInterval(update, 15_000);
+    return () => {
+      window.removeEventListener('message', saved);
+      clearInterval(timer);
+      update();
+    };
+  }, [id, serverPoints, refresh]);
   const refreshLessonAccess = !!detail?.legacyFile && !extraCourse && !courseLocked;
   useEffect(() => {
     if (!refreshLessonAccess) return;
@@ -679,8 +724,13 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
                 '/legacy/' +
                 lesson.legacyFile +
                 '?sqEmbed=lesson' +
-                // demo va mustaqil (UZCLOUD) rejim: taqdimot Firebase'ga ulanmaydi (scripts/legacy-demo.js)
-                (data?.mode === 'demo' || data?.mode === 'standalone' ? '&sqDemo=1' : '') +
+                // mustaqil (UZCLOUD) rejimda o'quvchi: ball saytning o'z serverida (scripts/legacy-points.js);
+                // demo, xodim va qo'shimcha fanlar: taqdimot hech qayerga yozmaydi (scripts/legacy-demo.js)
+                (serverPoints
+                  ? '&sqPg=1'
+                  : data?.mode === 'demo' || data?.mode === 'standalone'
+                    ? '&sqDemo=1'
+                    : '') +
                 // 🎚 test va ball yopilgan talaba — taqdimot 📖 o'qish rejimida (ball berilmaydi)
                 (data?.user?.closed?.includes('tests') ? '&sqRead=1' : '') +
                 '#' +

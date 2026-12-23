@@ -8,8 +8,16 @@ import { useAdminView, useL } from './common';
 import type { CourseAccessAdminView } from '@/lib/server/course-access';
 import { courseReceiptUrl, MAIN_COURSE_ID } from '@/lib/course-access';
 import { ReceiptPreviewButton } from '../receipt';
+import { CourseManager } from './course-manager';
 
 export function CourseAccessAdmin({ openTab }: { openTab?: (tab: string) => void }) {
+  const L = useL();
+  const { data } = useApp();
+  if (data?.enabledModules) return <CourseManager />;
+  return <LegacyCourseAccess openTab={openTab} />;
+}
+
+function LegacyCourseAccess({ openTab }: OpenTab) {
   const L = useL();
   const { data } = useApp();
   // asosiy fan va pullik fanlar (restoran kursi …): har biri bo'yicha kim qatnasha oladi — alohida

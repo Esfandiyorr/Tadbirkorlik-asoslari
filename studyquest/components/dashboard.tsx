@@ -52,6 +52,8 @@ import { ExamPrep } from './exam';
 import { SupportChat, SupportInbox } from './support-chat';
 import { CourseOverview } from './course-overview';
 import { PointsRing, PointsBreakdown } from './points-ui';
+import { readsInbox } from '@/lib/admin/duties';
+import { MAIN_COURSE_ID } from '@/lib/course-access';
 import { t } from '@/lib/i18n';
 import { isPlayApp } from '@/lib/play-app';
 import { accessOf, courseTotals, dueText, durationText, num, topicPoints, tr } from '@/lib/points';
@@ -367,6 +369,7 @@ function LearnerHome() {
   const d = data!,
     u = d.user,
     staff = u?.role === 'teacher' || u?.role === 'admin',
+    inbox = readsInbox(u, !!d.enabledModules),
     hasAcademic = !!u?.readingHistory,
     university = u?.learnerType !== 'independent';
   const name =
@@ -553,13 +556,15 @@ function LearnerHome() {
             ? u?.classId ||
               legacy?.group ||
               tr(lang, 'Talaba', 'Student', 'Студент', 'home.student.text')
-            : tr(
-                lang,
-                'Mustaqil o‘quvchi',
-                'Independent learner',
-                'Самостоятельный ученик',
-                'home.independent-learner.text',
-              )}
+            : data?.mode === 'standalone'
+              ? tr(lang, 'Foydalanuvchi', 'User', 'Пользователь', 'home.user.text')
+              : tr(
+                  lang,
+                  'Mustaqil o‘quvchi',
+                  'Independent learner',
+                  'Самостоятельный ученик',
+                  'home.independent-learner.text',
+                )}
       </p>
       {hasAcademic && (
         <>
@@ -592,8 +597,8 @@ function LearnerHome() {
         )}
         {!u?.closed?.includes('chat') && (
           <button onClick={() => navigate(adminChatPath(d))}>
-            {staff ? <Inbox size={18} /> : <Send size={18} />}
-            {staff
+            {inbox ? <Inbox size={18} /> : <Send size={18} />}
+            {inbox
               ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие', 'home.inbox.button')
               : tr(
                   lang,
@@ -877,13 +882,21 @@ function GuestHome() {
             )}
           </li>
           <li>
-            {tr(
-              lang,
-              'Talaba hisobini o‘qituvchi tasdiqlaydi; mustaqil o‘quvchi guruhsiz o‘qiydi.',
-              'The teacher approves student accounts; independent learners study without a group.',
-              'Аккаунт студента подтверждает преподаватель; самостоятельные ученики учатся без группы.',
-              'guest.teacher-approves-student-accounts.text',
-            )}
+            {data?.mode === 'standalone'
+              ? tr(
+                  lang,
+                  'Ro‘yxatdan o‘tib, saytdan darhol foydalanasiz; kursda guruhingizni tanlaysiz yoki guruhsiz o‘qiysiz.',
+                  'Sign up and use the site right away; in the course choose your group or study without one.',
+                  'После регистрации сайт доступен сразу; в курсе выберите группу или учитесь без неё.',
+                  'guest.sign-up-use-site.text',
+                )
+              : tr(
+                  lang,
+                  'Talaba hisobini o‘qituvchi tasdiqlaydi; mustaqil o‘quvchi guruhsiz o‘qiydi.',
+                  'The teacher approves student accounts; independent learners study without a group.',
+                  'Аккаунт студента подтверждает преподаватель; самостоятельные ученики учатся без группы.',
+                  'guest.teacher-approves-student-accounts.text',
+                )}
           </li>
         </ol>
       </section>
@@ -976,6 +989,7 @@ export function CourseList({
     hasAcademic = !!u?.readingHistory,
     university = u?.learnerType !== 'independent',
     staff = u?.role === 'teacher' || u?.role === 'admin',
+    inbox = readsInbox(u, !!d.enabledModules),
     // ✉️ «Adminga xabar» — kirgan foydalanuvchiga (administrator bu bo'limni yopmagan bo'lsa)
     canWrite = !!u && !u.closed?.includes('chat'),
     ranking = sub === 'ranking',
@@ -1089,7 +1103,22 @@ export function CourseList({
             {tr(lang, 'FAN MAVZULARI', 'COURSE TOPICS', 'ТЕМЫ КУРСА', 'courses.course-topics.text')}
           </span>
           <h1>{course.title}</h1>
-          {course.paid && d.user?.role === 'admin' && (
+          {/* 🗂 mustaqil rejim: kursning narxi va kimga ochiqligi — bitta bosishda */}
+          {d.user?.role === 'admin' && d.enabledModules?.includes('course-access') && (
+            <p className="course-paid-note" role="note">
+              <a href="#admin/courseAccess">
+                {course.paid ? '💳 ' : '🟢 '}
+                {tr(
+                  lang,
+                  'Narxi va kimga ochiqligini boshqarish',
+                  'Manage the price and who has access',
+                  'Управлять ценой и доступом',
+                  'courses.manage-price-access.link',
+                )}
+              </a>
+            </p>
+          )}
+          {course.paid && d.user?.role === 'admin' && !d.enabledModules && (
             <p className="course-paid-note" role="note">
               💳{' '}
               {tr(
@@ -1234,8 +1263,8 @@ export function CourseList({
             className={message ? 'on' : ''}
             onClick={() => navigate('course/' + course.id + '/' + ADMIN_TAB)}
           >
-            {staff ? <Inbox size={17} /> : <Send size={17} />}
-            {staff
+            {inbox ? <Inbox size={17} /> : <Send size={17} />}
+            {inbox
               ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие', 'courses.inbox.button')
               : tr(
                   lang,
@@ -1249,7 +1278,7 @@ export function CourseList({
       </div>
       {message ? (
         u ? (
-          staff ? (
+          inbox ? (
             <SupportInbox />
           ) : (
             <SupportChat />
@@ -1295,7 +1324,11 @@ export function CourseList({
         )
       ) : (
         <>
-          {course.paid ? <PaidCourseGate courseId={course.id} /> : !course.extra && <CourseGate />}
+          {course.extra || (course.paid && course.id !== MAIN_COURSE_ID) ? (
+            <PaidCourseGate courseId={course.id} />
+          ) : (
+            <CourseGate />
+          )}
           <CourseOverview data={d} course={course} lessons={courseLessons} />
           <CourseLessons
             key={course.id}

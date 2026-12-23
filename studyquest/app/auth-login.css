@@ -557,3 +557,8 @@
   line-height: 1.45;
   color: rgb(255 255 255 / 0.82);
 }
+.la-page[data-auth='standalone'] .la-hint a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
