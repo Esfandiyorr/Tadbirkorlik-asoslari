@@ -64,8 +64,7 @@ function Frame({ onClose, children }: { onClose?: () => void; children: ReactNod
       </header>
       <div className="la-column">
         <h1 className="la-brand">
-          <span className="la-www">www.</span>tadbirkorlik-asoslari
-          <span className="la-uz">.uz</span>
+          unistay<span className="la-uz">.uz</span>
         </h1>
         <LoginArt />
         {children}
