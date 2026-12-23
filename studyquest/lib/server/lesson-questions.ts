@@ -9,6 +9,8 @@ import { sendPush } from './push';
 import { notifyTexts } from './cms/notify';
 import { ModuleDisabled } from './unistay/mode';
 import { learnConfig, partOpenFor, learnKilled } from './learn-config';
+import { standalone } from './unistay/mode';
+import { groupTeacher } from './unistay/access';
 import { legacyAccess } from './legacy-access';
 import { requirePaidCourse } from './course-access';
 import { course as mainCourse, extraCourses, extraLessons, lessons } from '../seed';
@@ -221,7 +223,9 @@ async function routeFor(a: Actor, c: Course): Promise<Route> {
     if (owner) return { to: owner.id, toName: owner.name || 'O‘qituvchi', route: 'course' };
     if (a.classId) {
       const g = (await repo.get('classes', a.classId)) as { teacherId?: string } | null;
-      const t = await staffUser(g?.teacherId);
+      // 🐘 mustaqil rejimda o'qituvchi guruhga «Hisoblar» orqali biriktiriladi (group_staff)
+      const t =
+        (await staffUser(g?.teacherId)) || (standalone() ? await groupTeacher(a.classId) : null);
       if (t) return { to: t.id, toName: t.name || 'O‘qituvchi', route: 'group' };
     }
   } catch {

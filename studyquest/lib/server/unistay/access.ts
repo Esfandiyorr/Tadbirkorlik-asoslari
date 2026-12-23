@@ -48,6 +48,43 @@ export async function staffGroups(userId: string) {
   ).map((r) => r.group_id);
 }
 
+/** Guruhga biriktirilgan faol o'qituvchi (bir nechta bo'lsa — birinchi biriktirilgani): savollar unga boradi. */
+export async function groupTeacher(group: string) {
+  const [t] = await query<{ id: string; name: string }>(
+    `select u.id, u.display_name as name from group_staff g join users u on u.id = g.user_id
+      where g.group_id = $1 and u.role = 'teacher' and u.status = 'active'
+      order by g.created_at, u.id limit 1`,
+    [group],
+  );
+  return t || null;
+}
+
+/* 🔐 Ikki bosqichli kirishi yoqilmagan xodimga faqat o'z darslari va profili ochiq: dars va asosiy holat so'rovlari.
+   Ro'yxat — RUXSAT berilganlar; yangi bo'lim qo'shilsa, u avtomatik himoyada bo'ladi (lib/server/auth.ts, actor). */
+const OPEN_VIEWS = new Set(['', 'legacyLesson']);
+const OPEN_ACTIONS = new Set([
+  'profile',
+  'enroll',
+  'getLesson',
+  'beginLesson',
+  'slide',
+  'completeLesson',
+  'beginQuiz',
+  'submitQuiz',
+]);
+export function openWithoutMfa(req: { method: string; nextUrl: URL }) {
+  const { pathname: path, searchParams: q } = req.nextUrl;
+  // POST /api/platform amali so'rov ichida — uni yo'l o'zi requireStaffMfa bilan tekshiradi
+  if (path === '/api/platform') return req.method === 'POST' || OPEN_VIEWS.has(q.get('view') || '');
+  if (req.method !== 'GET') return false;
+  return path === '/api/learn' || (path === '/api/announcements' && !q.get('view'));
+}
+/** /api/platform POST: xodim amali ikki bosqichli kirishsiz bajarilmaydi. */
+export function requireStaffMfa(a: Actor, action: unknown) {
+  if (!mfaReady(a) && !OPEN_ACTIONS.has(String(action)))
+    throw new ApiError(403, mfaRequiredMessage, 'MFA_REQUIRED');
+}
+
 const LEARNERS = ['student', 'independent'];
 
 /** Qamrov bo'yicha foydalanuvchiga yetib bo'ladimi (SQL sharti, $1 — actor id, $2 — qamrov). */

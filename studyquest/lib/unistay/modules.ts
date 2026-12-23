@@ -249,7 +249,8 @@ export const MODULES: UnistayModule[] = [
     standalone: 'off',
     source: 'postgres',
     prompt: '10',
-    api: ['/api/admin/staff'],
+    // /api/staff-activity — xodimlar amallari jurnali
+    api: ['/api/admin/staff', '/api/staff-activity'],
   },
   {
     // 10: «Bugungi ishlar». UNISTAY_MODULES=-admin-tasks — panel eski «Bugungi ishlar» ko'rinishiga qaytadi.
@@ -259,7 +260,7 @@ export const MODULES: UnistayModule[] = [
     standalone: 'off',
     source: 'postgres',
     prompt: '10',
-    api: ['/api/admin/tasks'],
+    api: ['/api/admin/tasks', '/api/staff-activity'],
   },
   {
     // 10: «Tizim holati» — server, baza, fayl, zaxira va xatolar. UNISTAY_MODULES=-system-status — bo'lim yopiladi.

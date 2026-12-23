@@ -873,6 +873,16 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 
 ## Jurnal
 
+### 2026-12-23 — UZCLOUD: yopiq bo‘limlar brauzerda sinaldi, xodim himoyasi kuchaytirildi
+
+- 14 ta modul birga yoqilib, to‘rt xil foydalanuvchi bilan 60 dan ortiq amal va sahifa tekshirildi: xabar, savol, buyurtma, e’lon, jonli test, kutubxona, administrator paneli.
+- Topilgan va yopilgan kamchiliklar (bo‘limlar yoqilishidan oldin, ma’lumot chiqmagan):
+  - ikki bosqichli kirishi yo‘q xodim foydalanuvchilar yozishmasini o‘qiy olardi;
+  - o‘qituvchi hamma guruhning «Adminga xabar» yozishmalarini ko‘rardi;
+  - darsdan berilgan savol guruh o‘qituvchisiga bormasdi.
+- Administrator panelida faqat yoqilgan modullarning bo‘limlari ko‘rinadi.
+- To‘plam va yoqish tartibi: `UZCLOUD.md`, 8-bo‘lim.
+
 ### 2026-12-23 — UZCLOUD: darslar bali yangi serverda
 
 - Sabab: taqdimot ichidagi ballar mustaqil rejimda saqlanmas edi, reyting ham ishlamasdi. Bu unistay.uz ko‘chirilishidan oldin topildi.

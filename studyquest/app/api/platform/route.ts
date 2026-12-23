@@ -20,7 +20,7 @@ import { repository, demo, configured, legacyDb } from '@/lib/server/repository'
 import { AVATAR_SHOP_DEFAULT } from '@/lib/avatars';
 import { standalone, ModuleDisabled } from '@/lib/server/unistay/mode';
 import { redactSecrets } from '@/lib/server/unistay/redact';
-import { permit } from '@/lib/server/unistay/access';
+import { permit, requireStaffMfa } from '@/lib/server/unistay/access';
 import {
   boardFilter,
   ownPoints,
@@ -922,7 +922,11 @@ async function perform(
     const p = z.object({ action: z.string().max(40), input: z.unknown() }).parse(JSON.parse(input));
     seen.action = p.action;
     seen.input = p.input;
-    if (standalone() && !standaloneActionAllowed(p.action)) throw new ModuleDisabled(p.action);
+    if (standalone()) {
+      if (!standaloneActionAllowed(p.action)) throw new ModuleDisabled(p.action);
+      // 🔐 xodim amali ikki bosqichli kirishsiz bajarilmaydi (unistay/access.ts)
+      requireStaffMfa(await actor(req), p.action);
+    }
     if (p.action === 'siteSettings') {
       const a = await staffActor(req);
       administrator(a);

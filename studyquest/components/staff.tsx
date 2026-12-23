@@ -284,7 +284,7 @@ export function Staff({
       row.scrollTo({ left: on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2 });
   }, [tab]);
   // Yuqoridagi bo'limlar: kam va tushunarli. Bir-biriga yaqin ishlar bitta tugma ostida (ichida kichik tugmalar).
-  const tabGroups: { id: string; label: string; Icon: LucideIcon; tabs: [string, string][] }[] = [
+  const allTabs: { id: string; label: string; Icon: LucideIcon; tabs: [string, string][] }[] = [
     ...(!desk
       ? []
       : [
@@ -354,6 +354,21 @@ export function Staff({
         ]
       : []),
   ];
+  // 🐘 mustaqil rejimda tugma faqat o'z moduli yoqilganda ko'rinadi (lib/unistay/modules.ts)
+  const tabModules: Record<string, string[]> = {
+    academic: ['teaching'],
+    report: ['teaching'],
+    editor: ['teaching'],
+    access: ['lesson-points', 'teaching'],
+    accountHelp: ['support'],
+    platform: ['content'],
+  };
+  const tabGroups = allTabs.filter(
+    (g) =>
+      !d.enabledModules ||
+      !tabModules[g.id] ||
+      tabModules[g.id].some((m) => d.enabledModules!.includes(m)),
+  );
   const currentGroup = tabGroups.find((g) => g.tabs.some(([id]) => id === tab));
   const updateQuestion = (i: number, patch: Partial<Question>) =>
     setQuiz({

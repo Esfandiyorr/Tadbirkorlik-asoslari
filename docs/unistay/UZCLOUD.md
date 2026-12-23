@@ -436,6 +436,22 @@ Umumiy ballni brauzer emas, server hisoblaydi. Vaqt bali haqiqiy o‘tgan vaqtda
 
 Cheklov: 8-mavzuda test 25 ball, qolgan 25 ball o‘qituvchi baholaydigan logotip topshirig‘i uchun ajratilgan. Bu topshiriq yopilgani uchun 8-mavzudan eng ko‘pi 75 ball olinadi.
 
+**Tavsiya etilgan to‘plam.** Quyidagi bo‘limlar 2026-12-23 da to‘rt xil foydalanuvchi (administrator, guruh o‘qituvchisi, guruh a’zosi, guruhsiz foydalanuvchi) bilan brauzerda sinaldi. `.env` da:
+
+```sh
+UNISTAY_MODULES=+backups,+admin,+admin-tasks,+staff-duties,+system-status,+support,+announcements,+library,+services,+exam,+arena,+lesson-questions,+lesson-resume,+mistakes
+```
+
+Yoqilgach darhol ko‘rinadi: kutubxona, «Adminga xabar», e’lonlar, «Bugungi ishlar», administrator paneli. Qolganini administrator **Boshqaruv → Sayt boshqaruvi** da ochadi:
+
+- **Dars bo‘limlari** — Arena, savol berish, xatolar daftari va «Davom etish» (yopiq, sinov guruhlari yoki hammaga);
+- **Pullik xizmatlar** — «Ko‘rsatish» va «Ishga tushirish»;
+- **Yakuniy test savollari** — savollar bazasi bo‘sh, savollarni yuklash kerak.
+
+Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali tayyor emas: `payments` (to‘lov va obuna), `teaching` (eski o‘qituvchi paneli va kurs muharriri), `content` (rasm yuklash, bildirishnomalar).
+
+**Xodim himoyasi.** Ikki bosqichli kirishi yoqilmagan administrator va o‘qituvchiga faqat o‘z darslari va profili ochiq, qolgan hamma bo‘lim `403 MFA_REQUIRED` qaytaradi (`lib/server/unistay/access.ts`, `openWithoutMfa` — ruxsat ro‘yxati, yangi bo‘lim avtomatik himoyada). «Adminga xabar» yozishmalarini faqat administrator va «Yordam xodimi» o‘qiydi. Darsdan berilgan savol guruhga biriktirilgan o‘qituvchiga boradi, u bo‘lmasa — administratorga.
+
 **O‘chiq, lekin tayyor:**
 
 - `files` — yopiq fayllar (turi va hajmi tekshiriladi, ixtiyoriy ClamAV, 5 daqiqalik imzoli havola);
@@ -449,7 +465,7 @@ Cheklov: 8-mavzuda test 25 ball, qolgan 25 ball o‘qituvchi baholaydigan logoti
 - `announcements` — guruh, kurs, Premium yoki tanlangan odamlarga atalgan e’lonlar;
 - `system-status` — «Tizim holati»: baza, fayllar papkasi, zaxira, tiklash sinovi, fon ishlari, antivirus va oxirgi 7 kunlik server xatolari. Zaxira va tiklash ma’lumoti 7-bo‘limdagi zaxira jurnalidan olinadi. Tashqi kuzatuv (masalan, server o‘chib qolganini telefonga xabar qilish) bunga kirmaydi — sayt o‘chsa, bu sahifa ham ochilmaydi.
 
-10-topshiriqni sinash uchun: `UNISTAY_MODULES=+admin,+admin-tasks,+staff-duties,+announcements,+system-status,+support,+services,+library,+lesson-questions,+payments,+content`. PostgreSQL sinovi aynan shu ro‘yxat bilan o‘tgan (server qismi). Bu rejimda panel oynalari brauzerda hali sinalmagan — avval sinov serverida ko‘rib chiqing. Orqaga qaytarish: kerakli modul oldiga `-` qo‘ying (masalan, `-admin-tasks`). Yozilgan ma’lumot o‘chmaydi.
+10-topshiriqni sinash uchun: `UNISTAY_MODULES=+admin,+admin-tasks,+staff-duties,+announcements,+system-status,+support,+services,+library,+lesson-questions,+payments,+content`. PostgreSQL sinovi aynan shu ro‘yxat bilan o‘tgan (server qismi). Orqaga qaytarish: kerakli modul oldiga `-` qo‘ying (masalan, `-admin-tasks`). Yozilgan ma’lumot o‘chmaydi.
 
 Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`.
 
