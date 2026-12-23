@@ -879,7 +879,7 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 - `tests/rules.test.js` yopiq qoidalarga moslandi: 45 tekshiruv emulyatorda o‘tdi.
 - Chiqarishdan oldin: birlik va PostgreSQL sinovlari 666 o‘tdi; oddiy yig‘ilma xatosiz; brauzer to‘plami 182 o‘tdi, 1 yiqildi, 28 tasi o‘tkazib yuborildi. Yiqilgani (`platform.spec.ts`, eski talaba tizimiga kirish) sinovning o‘zidagi zaiflik: og‘ir yuklamada sahifa yangilanib, yozilgan ism yo‘qolgan. Sinov tuzatildi, yuklama ostida 8/8, keyin kirish va ruxsat fayllari 23/23 o‘tdi. CI (`verify`, `standalone`, `sinovlar`) `4c7631b` da yashil.
 - Egasining buyrug‘i bilan chiqarildi: `1d8649c` → `4c7631b`, push 07:23:19 UTC, yangi joylashtirish 07:23:24 da yaratildi, 07:24:33 da tayyor. Jonli `rt-engine.js` da ochiq yozish qoidasi yo‘q (oldin 5 qatorda bor edi); bosh sahifa va kurslar kompyuter va telefon o‘lchamida ochiladi.
-- **Hali qilinmagan:** yopiq qoidalar Firebase’da e’lon qilinmagan va notanish ma’lumot o‘chirilmagan — baza Google tomonidan o‘chirilgan (423). Google’ga javob xati qoralama holatida, egasining tasdig‘ini kutyapti.
+- **Hali qilinmagan:** yopiq qoidalar Firebase’da e’lon qilinmagan va notanish ma’lumot o‘chirilmagan — baza Google tomonidan o‘chirilgan (423). Google’ga javob xati egasining tasdig‘i bilan 2026-12-23 da yuborildi, javob kutilmoqda. Baza ochilsa, 24 soat ichida (xatdagi va’da): administrator kiradi, qoidalar e’lon qilinadi, notanish ma’lumot o‘chiriladi va Google’ga javob yoziladi.
 
 ### 2026-12-22 — 10.1–10.3 jonli saytda
 
