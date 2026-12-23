@@ -418,8 +418,14 @@ test('a student logs in with «Familiya Ism» and the old password through the o
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto('/#login', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#student-login')).toBeAttached();
-  await page.getByLabel('Ism familiya').fill('Valiyev Ali');
-  await page.getByLabel('Parol').fill('9999');
+  // og'ir yuklamada sahifa yangilanib, yozilgan ism yo'qolib qolishi mumkin (fillName bilan bir xil sabab)
+  await expect(async () => {
+    await page.getByLabel('Ism familiya').fill('Valiyev Ali');
+    await page.getByLabel('Parol').fill('9999');
+    await page.waitForTimeout(150);
+    await expect(page.getByLabel('Ism familiya')).toHaveValue('Valiyev Ali', { timeout: 500 });
+    await expect(page.getByLabel('Parol')).toHaveValue('9999', { timeout: 500 });
+  }).toPass({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Kirish', exact: true }).click();
   await expect(page.locator('.la-error')).toHaveText('Ism familiya yoki parol noto‘g‘ri.', {
     timeout: 30000,
