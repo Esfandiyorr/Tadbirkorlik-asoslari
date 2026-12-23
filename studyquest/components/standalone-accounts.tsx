@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Copy, GraduationCap, KeyRound, ListChecks, UserPlus } from 'lucide-react';
+import { Copy, GraduationCap, KeyRound, ListChecks, UserPlus, UsersRound } from 'lucide-react';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
 import { navigate } from './dashboard';
@@ -37,6 +37,7 @@ type Grades = {
   corrections: { field: string; reason: string; at: number; old: unknown; new: unknown }[];
 };
 type Deletion = { id: number; userId: string; name: string; requestedAt: number };
+const WRONG_GROUP = 'Adashib qo‘shilgan';
 type JoinRequest = { id: string; name: string; login: string; group: string; at: number };
 type CourseGroup = { id: string; selectable: boolean };
 type Link = { name: string; url: string; expiresAt: number; first: boolean };
@@ -58,6 +59,8 @@ export function StandaloneAccounts() {
     [joins, setJoins] = useState<JoinRequest[]>([]),
     [courseGroups, setCourseGroups] = useState<CourseGroup[]>([]),
     [newGroup, setNewGroup] = useState(''),
+    // 🎓 guruhdan chiqarish yoki boshqa guruhga o'tkazish
+    [move, setMove] = useState<{ student: Student; to: string; reason: string } | null>(null),
     [form, setForm] = useState({ name: '', login: '', group: '', role: 'student' }),
     [busy, setBusy] = useState(false);
   const when = (ms: number) =>
@@ -413,6 +416,28 @@ export function StandaloneAccounts() {
                     >
                       {L('Baholar', 'Grades', 'Оценки')}
                     </Button>
+                    {admin && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        aria-label={
+                          L('Guruhini o‘zgartirish', 'Change group', 'Изменить группу') +
+                          ': ' +
+                          s.name
+                        }
+                        onClick={() => {
+                          setMove({ student: s, to: '', reason: WRONG_GROUP });
+                          requestAnimationFrame(() =>
+                            document
+                              .querySelector('[data-card="move-group"]')
+                              ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+                          );
+                        }}
+                      >
+                        {L('Guruhi', 'Group', 'Группа')}
+                      </Button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -429,6 +454,94 @@ export function StandaloneAccounts() {
           )}
         </div>
       </section>
+      {move && (
+        <section className="panel profile-card" data-card="move-group">
+          <h2>
+            <UsersRound size={18} aria-hidden="true" />{' '}
+            {L('Guruhini o‘zgartirish', 'Change group', 'Изменить группу')} · {move.student.name}
+          </h2>
+          <p className="muted">
+            {move.student.group
+              ? L(
+                  `Hozir ${move.student.group} guruhida. Guruhdan chiqarilsa, kursda guruhsiz o‘qiydi, ballari saqlanadi va keyin to‘g‘ri guruhini o‘zi tanlay oladi.`,
+                  `Now in ${move.student.group}. If removed, they keep learning without a group, keep their points and can choose the right group later.`,
+                  `Сейчас в группе ${move.student.group}. После исключения человек учится без группы, баллы сохраняются, позже он сможет выбрать нужную группу.`,
+                )
+              : L('Hozir guruhda emas.', 'Not in a group now.', 'Сейчас не состоит в группе.')}
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void act(async () => {
+                await api('/api/accounts', 'POST', {
+                  action: 'group',
+                  userId: move.student.id,
+                  group: move.to,
+                  reason: move.reason.trim(),
+                });
+                toast(
+                  move.to
+                    ? L(
+                        `${move.student.name} — ${move.to} guruhiga o‘tkazildi`,
+                        `${move.student.name} moved to ${move.to}`,
+                        `${move.student.name}: переведён(а) в ${move.to}`,
+                      )
+                    : L(
+                        `${move.student.name} guruhdan chiqarildi`,
+                        `${move.student.name} removed from the group`,
+                        `${move.student.name}: исключён(а) из группы`,
+                      ),
+                );
+                setMove(null);
+                await load();
+              });
+            }}
+          >
+            <label>
+              {L('Yangi guruhi', 'New group', 'Новая группа')}
+              <select
+                className="input"
+                value={move.to}
+                onChange={(e) => setMove({ ...move, to: e.target.value })}
+              >
+                <option value="">
+                  {L(
+                    '— guruhdan chiqarish (guruhsiz) —',
+                    '— remove from group —',
+                    '— исключить из группы —',
+                  )}
+                </option>
+                {list?.groups
+                  .filter((g) => g !== move.student.group)
+                  .map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label>
+              {L('Sababi', 'Reason', 'Причина')}
+              <input
+                className="input"
+                minLength={5}
+                maxLength={300}
+                required
+                value={move.reason}
+                onChange={(e) => setMove({ ...move, reason: e.target.value })}
+              />
+            </label>
+            <div className="row-actions">
+              <Button type="submit" disabled={busy || (!move.to && !move.student.group)}>
+                {L('Saqlash', 'Save', 'Сохранить')}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setMove(null)}>
+                {L('Bekor qilish', 'Cancel', 'Отмена')}
+              </Button>
+            </div>
+          </form>
+        </section>
+      )}
       {grades && (
         <section className="panel profile-card" data-card="grades">
           <h2>

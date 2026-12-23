@@ -153,11 +153,13 @@
   }
   :root[data-skin='daftar'] {
     --side-w: 0px;
+    /* sahifa cheti: katta ekranda ham kontent butun oynaga yoyiladi */
+    --d-edge: clamp(28px, 2.4vw, 56px);
   }
   [data-skin='daftar'] .app-header {
     height: 76px;
     gap: 14px;
-    padding: 0 max(28px, calc((100vw - 1300px) / 2));
+    padding: 0 var(--d-edge);
     background: color-mix(in srgb, var(--d-page) 92%, transparent);
     border-bottom: 1px solid var(--d-line);
   }
@@ -283,8 +285,10 @@
     flex: none;
   }
   [data-skin='daftar'] .app-main {
-    max-width: 1300px;
-    margin-inline: auto;
+    padding-inline: var(--d-edge);
+  }
+  [data-skin='daftar'] .app-footer {
+    padding-inline: var(--d-edge);
   }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
@@ -307,8 +311,6 @@
 .daftar-home {
   display: grid;
   gap: 30px;
-  max-width: 1240px;
-  margin: 0 auto;
   padding-bottom: 24px;
   color: var(--d-text);
   font-family: var(--d-font-text);
@@ -342,7 +344,7 @@
   margin: 0 0 16px;
   font-family: var(--d-font-title);
   font-weight: 400;
-  font-size: clamp(38px, 4.3vw, 58px);
+  font-size: clamp(38px, 4.3vw, 88px);
   line-height: 1.1;
   letter-spacing: 0;
   color: var(--d-title);
@@ -873,6 +875,35 @@ button.dh-task:hover .dh-task-text b {
   display: block;
   font-size: 14px;
   color: var(--d-text);
+}
+/* 🖥 katta ekran: yozuv va rasm oynaga mos kattalashadi, rasm bir ekranga sig'adi */
+@media (min-width: 1440px) {
+  .dh-hero {
+    column-gap: 4vw;
+  }
+  .dh-date {
+    font-size: clamp(26px, 1.7vw, 38px);
+  }
+  .dh-lead {
+    font-size: clamp(18px, 1.15vw, 26px);
+  }
+  .dh-stat dd {
+    font-size: clamp(34px, 2.3vw, 54px);
+  }
+  .dh-stat dt {
+    font-size: clamp(15px, 0.95vw, 21px);
+  }
+  .dh-stat dt small {
+    font-size: clamp(14px, 0.85vw, 18px);
+  }
+  .dh-pic {
+    justify-self: center;
+    width: min(100%, calc((100dvh - 210px) * 1.54));
+  }
+  .dh-card h2,
+  .dh-links h2 {
+    font-size: clamp(27px, 1.7vw, 38px);
+  }
 }
 @media (max-width: 1099px) {
   .dh-links nav {

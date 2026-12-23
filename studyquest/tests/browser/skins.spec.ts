@@ -582,6 +582,10 @@ test('Daftar top menu: nothing overlaps at any width or language, the rest and s
       await expect.poll(overlaps, { message: lang + ' ' + width }).toEqual([]);
     }
   }
+  // 🖥 katta ekranda sahifa butun oynani egallaydi, rasm esa bir ekranga sig'adi
+  const home = (await p.locator('.daftar-home').boundingBox())!;
+  expect(home.width).toBeGreaterThan(1920 * 0.93);
+  expect((await p.locator('.dh-pic-stage').boundingBox())!.height).toBeLessThan(700);
   const more = p.locator('.daftar-more');
   await more.getByRole('button', { name: 'Yana' }).click();
   await more.getByRole('link', { name: 'Boshqaruv' }).click();
