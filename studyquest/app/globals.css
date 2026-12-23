@@ -291,7 +291,7 @@ a:focus-visible {
   font-size: 12px;
   color: var(--muted);
 }
-/* yon menyu egallagan kenglik: ish maydoni va tepadagi xabar yo'lagi (.db-notice) shu qiymatdan foydalanadi */
+/* yon menyu egallagan kenglik: ish maydoni shu qiymatdan foydalanadi */
 :root {
   --side-w: 244px;
 }

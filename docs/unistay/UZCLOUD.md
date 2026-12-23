@@ -148,7 +148,7 @@ DNS hali qaratilmagan bo‘lsa, sertifikat olinmaydi. Caddy jurnalida (`docker c
 | Tekshiruv | Buyruq yoki manzil | Kutilgan natija |
 |---|---|---|
 | Umumiy holat | `GET /api/health` | 200 va `status: ok`. Baza ishlamasa yoki migratsiya qo‘llanmagan bo‘lsa — 503 |
-| Brauzer xabari uchun | `GET /api/status` | `{"db":"ok"}` yoki `{"db":"down"}` |
+| Baza holati | `GET /api/status` | `{"db":"ok"}` yoki `{"db":"down"}` |
 | Konteynerlar | `docker compose ps` | `app` — healthy (obrazdagi HEALTHCHECK `/api/health` ni so‘raydi) |
 | Jurnallar | `docker compose logs -f --tail=200 app worker` | — |
 

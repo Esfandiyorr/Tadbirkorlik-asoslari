@@ -17,7 +17,7 @@ Oxirgi yangilanish: 2026-12-23, eski dvigateldan ochiq Firebase qoidalari matni 
 - **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `4c7631b` (ochiq qoidalar matnini olib tashlash, 2026-12-23, egasining buyrug‘i bilan). Undan oldin `1d8649c` (10.1–10.3, 2026-12-22) va `9e4d00e` (10 va ikki kichik tuzatish).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - Sayt buni to‘g‘ri ko‘rsatadi: `/api/status` → `{"db":"down"}`.
-- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Saytga chiqarilmagan kod yo‘q.
+- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Saytga chiqarilmagan kod: «texnik ishlar» yo‘lagini olib tashlash (2026-12-23).
 - **Saytga chiqarilgan yangi ish:** qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
@@ -871,6 +871,12 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 - **Baza yo‘qolsa:** zaxiradan tiklash, `UZCLOUD.md`.
 
 ## Jurnal
+
+### 2026-12-23 — tepadagi «Texnik ishlar olib borilmoqda» yo‘lagi olib tashlandi
+
+- Egasining talabi: baza ishlamayotgani haqidagi umumiy yo‘lak saytdan butunlay olindi (`components/db-notice.tsx`, uslubi va ikki matni). U endi baza yana to‘xtaganda ham chiqmaydi.
+- Xabar faqat baza kerak bo‘lgan amalning o‘zida qoladi (masalan, kirish yoki javob yuborish). `/api/status` kuzatuv uchun qoladi.
+- Sinovlar: birlik va PostgreSQL 666 o‘tdi; `db-notice` va `outage` brauzer sinovlari yangi holatga moslandi, 6/6 o‘tdi. Kod dev tarmog‘ida, jonli saytga hali chiqarilmagan.
 
 ### 2026-12-23 — ochiq Firebase qoidalari matni olib tashlandi (jonli saytda)
 
