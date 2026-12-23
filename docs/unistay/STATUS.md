@@ -10,15 +10,15 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-22, 10.1–10.3 jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-23, eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
-- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `1d8649c` (10.1–10.3, 2026-12-22, egasining «saytga chiqar» buyrug‘i bilan). Undan oldin `9e4d00e` (10 va ikki kichik tuzatish).
+- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `4c7631b` (ochiq qoidalar matnini olib tashlash, 2026-12-23, egasining buyrug‘i bilan). Undan oldin `1d8649c` (10.1–10.3, 2026-12-22) va `9e4d00e` (10 va ikki kichik tuzatish).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - Sayt buni to‘g‘ri ko‘rsatadi: `/api/status` → `{"db":"down"}`.
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Saytga chiqarilmagan kod yo‘q.
-- **Saytga chiqarilgan yangi ish:** 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
+- **Saytga chiqarilgan yangi ish:** qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
@@ -871,6 +871,15 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 - **Baza yo‘qolsa:** zaxiradan tiklash, `UZCLOUD.md`.
 
 ## Jurnal
+
+### 2026-12-23 — ochiq Firebase qoidalari matni olib tashlandi (jonli saytda)
+
+- Eski dvigatelda (`_reyting-manba/engine_js.txt` → `rt-engine.js`) «hammaga ochiq» o‘qish-yozish qoidalari matni qolib ketgan edi. Jonli saytdagi panel uni ko‘rsatmasdi (yig‘ish paytida yopilardi), lekin asl manbada va fayl ichida turgan edi. Endi panel matni faqat `studyquest/database.rules.json` dan olinadi (`inject.py`).
+- `sync-legacy.mjs` endi qoidalar mos kelmasa yoki ochiq yozish qoidasi topilsa saytni yig‘maydi.
+- `tests/rules.test.js` yopiq qoidalarga moslandi: 45 tekshiruv emulyatorda o‘tdi.
+- Chiqarishdan oldin: birlik va PostgreSQL sinovlari 666 o‘tdi; oddiy yig‘ilma xatosiz; brauzer to‘plami 182 o‘tdi, 1 yiqildi, 28 tasi o‘tkazib yuborildi. Yiqilgani (`platform.spec.ts`, eski talaba tizimiga kirish) sinovning o‘zidagi zaiflik: og‘ir yuklamada sahifa yangilanib, yozilgan ism yo‘qolgan. Sinov tuzatildi, yuklama ostida 8/8, keyin kirish va ruxsat fayllari 23/23 o‘tdi. CI (`verify`, `standalone`, `sinovlar`) `4c7631b` da yashil.
+- Egasining buyrug‘i bilan chiqarildi: `1d8649c` → `4c7631b`, push 07:23:19 UTC, yangi joylashtirish 07:23:24 da yaratildi, 07:24:33 da tayyor. Jonli `rt-engine.js` da ochiq yozish qoidasi yo‘q (oldin 5 qatorda bor edi); bosh sahifa va kurslar kompyuter va telefon o‘lchamida ochiladi.
+- **Hali qilinmagan:** yopiq qoidalar Firebase’da e’lon qilinmagan va notanish ma’lumot o‘chirilmagan — baza Google tomonidan o‘chirilgan (423). Google’ga javob xati qoralama holatida, egasining tasdig‘ini kutyapti.
 
 ### 2026-12-22 — 10.1–10.3 jonli saytda
 
