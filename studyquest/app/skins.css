@@ -171,13 +171,68 @@
     height: auto;
   }
   [data-skin='daftar'] .daftar-nav {
+    position: relative;
     display: flex;
     flex: 1;
     justify-content: center;
     gap: 4px;
     min-width: 0;
   }
-  [data-skin='daftar'] .daftar-nav a {
+  /* yozuvlar kengligini o'lchash uchun ko'rinmas qator (components/daftar-home.tsx) */
+  [data-skin='daftar'] .daftar-ruler {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    gap: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  [data-skin='daftar'] .daftar-ruler span {
+    flex: none;
+  }
+  [data-skin='daftar'] .daftar-more {
+    position: relative;
+  }
+  /* ichida hech narsa bo'lmasa (mehmon, hammasi sig'gan) — tugma ham yo'q */
+  [data-skin='daftar'] .daftar-more:not(:has(.daftar-more-panel a)) {
+    display: none;
+  }
+  [data-skin='daftar'] .daftar-more > button {
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  [data-skin='daftar'] .daftar-more > button[aria-expanded='true'],
+  [data-skin='daftar'] .daftar-more:has(.daftar-more-panel a.active) > button {
+    background: var(--d-soft);
+    color: var(--d-title);
+  }
+  [data-skin='daftar'] .daftar-more-panel:not([hidden]) {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    display: grid;
+    gap: 2px;
+    min-width: 230px;
+    max-height: calc(100vh - 100px);
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid var(--d-line);
+    border-radius: 18px;
+    background: var(--d-card);
+    box-shadow: 0 18px 44px rgb(0 0 0 / 16%);
+  }
+  [data-skin='daftar'] .daftar-nav .daftar-more-panel a {
+    gap: 10px;
+    border-radius: 12px;
+  }
+  [data-skin='daftar'] .daftar-nav a,
+  [data-skin='daftar'] .daftar-ruler span,
+  [data-skin='daftar'] .daftar-more > button {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -236,8 +291,15 @@
   [data-skin='daftar'] .app-header .search-wrap {
     display: none;
   }
-  [data-skin='daftar'] .daftar-nav a {
+  [data-skin='daftar'] .daftar-nav a,
+  [data-skin='daftar'] .daftar-ruler span,
+  [data-skin='daftar'] .daftar-more > button {
     padding: 0 10px;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  [data-skin='daftar'] .app-header .search-wrap {
+    flex-basis: 160px;
   }
 }
 

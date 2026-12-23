@@ -53,13 +53,16 @@ import { applyLegacyUpdate } from '@/lib/server/legacy-student';
 import {
   cancelCourseRequest,
   courseAccessAdmin,
+  courseBoard,
   courseEntry,
+  coursePaid,
   courseShop,
   MAIN_COURSE,
   manageCourseAccess,
   paidView,
   requestCourseAccess,
   requirePaidCourse,
+  withPrices,
 } from '@/lib/server/course-access';
 import {
   isMainLesson,
@@ -501,11 +504,12 @@ export async function GET(req: NextRequest) {
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'courseAccessAdmin') {
+      const boss = await staffActorOf(req);
       return NextResponse.json(
-        await courseAccessAdmin(
-          await staffActorOf(req),
-          req.nextUrl.searchParams.get('course') || undefined,
-        ),
+        // 🐘 «Kurslar va narxlar»: hamma kurslar ro'yxati
+        req.nextUrl.searchParams.get('list')
+          ? await courseBoard(boss)
+          : await courseAccessAdmin(boss, req.nextUrl.searchParams.get('course') || undefined),
         {
           headers: { 'Cache-Control': 'private, no-store' },
         },
@@ -587,10 +591,10 @@ export async function GET(req: NextRequest) {
         check(owner, 404, 'Asl dars topilmadi');
         // ⏳ tayyorlanayotgan darsda taqdimot yo'q — faqat reja (sahifaning o'zi ko'rsatadi)
         check(!extra.draft, 404, 'Bu mashg‘ulot hali tayyorlanmoqda.');
-        if (owner!.paid) {
+        if (await coursePaid(owner!.id)) {
           // 💳 pullik kurs: administrator yoki u ruxsat bergan qatnashchi
           await requirePaidCourse(a, owner!.id);
-          return NextResponse.json(extra);
+          return lessonResponse(extra, extra.id);
         }
         // 🔒 yopiq kurs: faqat o'qituvchi va administrator. Tejamkor (readOnly) so'rovda Firestore'dagi rol
         // ko'rinmaydi — bir marta tekshiriladi
@@ -604,7 +608,7 @@ export async function GET(req: NextRequest) {
             )?.role || role;
         check(seesCourse(owner!, role), 403, 'Bu fan hali ochilmagan.');
         check(role !== 'student' || !owner!.closed, 403, 'Bu fan hali ochilmagan.');
-        return NextResponse.json(extra);
+        return lessonResponse(extra, extra.id);
       }
       const lesson = lessons.find((l) => l.id === wanted);
       check(lesson?.legacyFile, 404, 'Asl dars topilmadi');
@@ -681,7 +685,7 @@ export async function GET(req: NextRequest) {
     if (!hasSession)
       return NextResponse.json(
         withStandalone({
-          ...(await service.publicData()),
+          ...(await withPrices(await service.publicData())),
           mode,
           // 💳 pullik kurslar: mehmonga narx ko'rinadi, darslar — kirib, ruxsat olgach
           paid: await paidView().catch(() => ({})),
@@ -825,7 +829,7 @@ export async function GET(req: NextRequest) {
     if (ready.length) (state as { servicesReady?: unknown }).servicesReady = ready;
     return NextResponse.json(
       withStandalone({
-        ...state,
+        ...(await withPrices(state as { courses?: unknown })),
         mode,
         courseShop: await courseShop(MAIN_COURSE),
         ...(a.role === 'admin' && !standalone()
@@ -978,7 +982,7 @@ async function perform(
       // 📺 yangi video — talabalarga bildirishnoma (sozlamada yoqilgan bo'lsa)
       const v = (p.input || {}) as { op?: string; t?: string; title?: string };
       const topic = v.op === 'add' ? videoTopics().find((x) => x.id === v.t) : undefined;
-      if (topic && !topic.paid && !topic.closed)
+      if (topic && !(await coursePaid(topic.courseId)) && !topic.closed)
         after(() =>
           videoPush(topic, typeof v.title === 'string' ? v.title.trim() : undefined).catch(
             () => {},

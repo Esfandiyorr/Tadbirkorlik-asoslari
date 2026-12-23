@@ -873,6 +873,12 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 
 ## Jurnal
 
+### 2026-12-23 — kurslar va narxlar bitta joyda, «Daftar» yuqori menyusi
+
+- Egasining talabi: «qaysilari pullik, qaysilari bepul, narx belgilash — hammasi bitta joyda». «Sayt boshqaruvi → Kurslar va narxlar» (mustaqil rejim): har kurs bepul yoki pullik, narx, shartlar, bepul guruhlar va odamlar, so‘rovlar. «Tadbirkorlik asoslari» ham pullik qilinishi mumkin.
+- **Topilgan teshik:** qo‘shimcha (pullik) kurslarning dars fayllari (`/legacy/restoran-*.html`) havola orqali ruxsatsiz ochilardi. Endi hamma kurs fayllari asosiy kursdagi kabi vaqtli ruxsat bilan ochiladi (`course-assets.ts`).
+- «Daftar» dizaynida yuqori menyu yozuvlari ustma-ust tushardi va xodim bo‘limlari ko‘rinmasdi. Endi sig‘maganlari va «Boshqaruv», «Hisoblar», «Ballar», «Zaxiralar» «Yana» menyusida.
+
 ### 2026-12-23 — UZCLOUD: 01–10 dan qolgan bo‘limlar yoqishga tayyor
 
 - Egasining topshirig‘i: 11-topshiriqdan oldin yozilgan hamma bo‘lim yangi serverda ishlasin. `content`, `cms`, `skins` modullari sinab chiqildi: to‘rt xil foydalanuvchi, 115 ta tekshiruv (amallar, ruxsatlar va sahifalar).

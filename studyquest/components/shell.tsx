@@ -269,6 +269,75 @@ export function StudyQuest() {
     { id: 'badges', label: t(lang, 'badges', 'menu.achievements.label'), icon: Medal },
   ].filter((n) => open(n.id));
   const signedIn = !!user || !!legacy;
+  // 🧰 savollar va xodim bo'limlari: yon menyuda, «Daftar» dizaynida esa yuqoridagi «Yana» ichida
+  const tools = (
+    <>
+      <QuestionsNavLink active={mainView === 'savollar'} />
+      <DeskNavLink active={mainView === 'ishlar'} />
+      {(role === 'teacher' || role === 'admin') && teacherOn && (
+        <a className={view === 'teacher' ? 'active' : ''} href="#teacher">
+          <GraduationCap size={19} />
+          {t(lang, 'teacher', 'menu.teacher.label')}
+        </a>
+      )}
+      {user?.cms?.some((p) => p === 'text' || p === 'image') && (
+        <a
+          href="#home"
+          role="button"
+          onClick={(e) => {
+            e.preventDefault();
+            setMenu(false);
+            startEditor();
+          }}
+        >
+          <PencilRuler size={19} />
+          {tr(lang, 'Saytni tahrirlash', 'Edit the site', 'Править сайт', 'menu.edit-site.button')}
+        </a>
+      )}
+      {role !== 'admin' && user?.cms?.includes('view') && (
+        <a className={view === 'studiya' ? 'active' : ''} href="#studiya">
+          <Palette size={19} />
+          {tr(
+            lang,
+            'Dizayn va kontent',
+            'Design and content',
+            'Дизайн и контент',
+            'menu.design-studio.label',
+          )}
+        </a>
+      )}
+      {accountsOn && (
+        <a className={view === 'hisoblar' ? 'active' : ''} href="#hisoblar">
+          <UsersRound size={19} />
+          {tr(lang, 'Hisoblar', 'Accounts', 'Аккаунты', 'menu.accounts.label')}
+        </a>
+      )}
+      {pointsOn && (
+        <a className={view === 'ballar' ? 'active' : ''} href="#ballar">
+          <Trophy size={19} />
+          {tr(lang, 'Ballar', 'Points', 'Баллы', 'menu.points.label')}
+        </a>
+      )}
+      {backupsOn && (
+        <a className={view === 'zaxiralar' ? 'active' : ''} href="#zaxiralar">
+          <DatabaseBackup size={19} />
+          {tr(lang, 'Zaxiralar', 'Backups', 'Копии', 'menu.backups.label')}
+        </a>
+      )}
+      {importOn && (
+        <a className={view === 'import' ? 'active' : ''} href="#import">
+          <FileUp size={19} />
+          {tr(lang, 'Import', 'Import', 'Импорт', 'menu.import.label')}
+        </a>
+      )}
+      {role === 'admin' && adminOn && (
+        <a className={mainView === 'admin' ? 'active' : ''} href="#admin">
+          <Shield size={19} />
+          {t(lang, 'admin', 'menu.administration.label')}
+        </a>
+      )}
+    </>
+  );
   const adminCourse = data.courses.find((c) => !c.extra) || data.courses[0];
   const shut = viewFeature(view);
   let content;
@@ -462,76 +531,7 @@ export function StudyQuest() {
               )}
             </a>
           ))}
-          <QuestionsNavLink active={mainView === 'savollar'} />
-          <DeskNavLink active={mainView === 'ishlar'} />
-          {(role === 'teacher' || role === 'admin') && teacherOn && (
-            <a className={view === 'teacher' ? 'active' : ''} href="#teacher">
-              <GraduationCap size={19} />
-              {t(lang, 'teacher', 'menu.teacher.label')}
-            </a>
-          )}
-          {user?.cms?.some((p) => p === 'text' || p === 'image') && (
-            <a
-              href="#home"
-              role="button"
-              onClick={(e) => {
-                e.preventDefault();
-                setMenu(false);
-                startEditor();
-              }}
-            >
-              <PencilRuler size={19} />
-              {tr(
-                lang,
-                'Saytni tahrirlash',
-                'Edit the site',
-                'Править сайт',
-                'menu.edit-site.button',
-              )}
-            </a>
-          )}
-          {role !== 'admin' && user?.cms?.includes('view') && (
-            <a className={view === 'studiya' ? 'active' : ''} href="#studiya">
-              <Palette size={19} />
-              {tr(
-                lang,
-                'Dizayn va kontent',
-                'Design and content',
-                'Дизайн и контент',
-                'menu.design-studio.label',
-              )}
-            </a>
-          )}
-          {accountsOn && (
-            <a className={view === 'hisoblar' ? 'active' : ''} href="#hisoblar">
-              <UsersRound size={19} />
-              {tr(lang, 'Hisoblar', 'Accounts', 'Аккаунты', 'menu.accounts.label')}
-            </a>
-          )}
-          {pointsOn && (
-            <a className={view === 'ballar' ? 'active' : ''} href="#ballar">
-              <Trophy size={19} />
-              {tr(lang, 'Ballar', 'Points', 'Баллы', 'menu.points.label')}
-            </a>
-          )}
-          {backupsOn && (
-            <a className={view === 'zaxiralar' ? 'active' : ''} href="#zaxiralar">
-              <DatabaseBackup size={19} />
-              {tr(lang, 'Zaxiralar', 'Backups', 'Копии', 'menu.backups.label')}
-            </a>
-          )}
-          {importOn && (
-            <a className={view === 'import' ? 'active' : ''} href="#import">
-              <FileUp size={19} />
-              {tr(lang, 'Import', 'Import', 'Импорт', 'menu.import.label')}
-            </a>
-          )}
-          {role === 'admin' && adminOn && (
-            <a className={mainView === 'admin' ? 'active' : ''} href="#admin">
-              <Shield size={19} />
-              {t(lang, 'admin', 'menu.administration.label')}
-            </a>
-          )}
+          {tools}
         </nav>
         <NewsBox className="sidebar-news" />
         <div className="sidebar-bottom">
@@ -573,6 +573,8 @@ export function StudyQuest() {
               links={nav.map((n) => ({ id: n.id, label: n.label }))}
               active={mainView === 'course' ? 'courses' : mainView}
               cabinet={tr(lang, 'Kabinet', 'Account', 'Кабинет', 'menu.account.text')}
+              more={tr(lang, 'Yana', 'More', 'Ещё', 'menu.more.button')}
+              tools={tools}
             />
           )}
           <Button

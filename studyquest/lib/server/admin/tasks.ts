@@ -7,7 +7,7 @@ import { repository } from '../repository';
 import { siteGet, siteUpdate } from '../site-content';
 import { AccountHelp } from '../account-help';
 import { appAdmin } from '../app-store';
-import { accessCourses, courseAccessAdmin } from '../course-access';
+import { courseAccessAdmin, courseCatalog } from '../course-access';
 import { askAct, askInbox, unanswered } from '../lesson-questions';
 import { libraryWork } from '../library';
 import { paymentReview } from '../payment-review';
@@ -193,12 +193,13 @@ async function payments({ a, now }: Ctx): Promise<Draft[]> {
   });
 }
 async function access({ a, now }: Ctx): Promise<Draft[]> {
-  const all = await Promise.all(accessCourses.map((c) => courseAccessAdmin(a, c.id)));
+  const courses = await courseCatalog();
+  const all = await Promise.all(courses.map((c) => courseAccessAdmin(a, c.id)));
   return all.flatMap((v) =>
     v.requests.map((r): Draft => ({
       key: `c:${v.course}:${r.uid}`,
       section: 'access',
-      title: `Kursga kirish so‘rovi: ${accessCourses.find((c) => c.id === v.course)?.title || v.course}`,
+      title: `Kursga kirish so‘rovi: ${courses.find((c) => c.id === v.course)?.title || v.course}`,
       detail: who(r.name, r.group),
       at: r.at,
       status: r.payment ? 'To‘lov tasdig‘ini kutmoqda' : 'Ruxsat kutmoqda',

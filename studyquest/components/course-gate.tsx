@@ -19,12 +19,16 @@ import { formatSum, priceAmount } from '@/lib/services';
 import { EmoText } from './emo';
 import type { Vars } from '@/lib/cms/runtime';
 
-function useCoursePayments() {
-  const { data } = useApp();
+/** Narx va shartlar ko'rinadimi (Play Market ilovasida — yo'q, Google qoidasi). */
+function usePriceShown() {
   const [show, setShow] = useState(false);
   useEffect(() => setShow(!isPlayApp()), []);
-  // to'lov moduli yopiq bo'lsa (mustaqil rejim) — narx va chek yuklash ko'rsatilmaydi, so'rov yuborish qoladi
-  return show && (!data?.enabledModules || data.enabledModules.includes('payments'));
+  return show;
+}
+function useCoursePayments() {
+  const { data } = useApp();
+  // to'lov moduli yopiq bo'lsa (mustaqil rejim) — chek yuklash yo'q: narx, shartlar va so'rov yuborish qoladi
+  return usePriceShown() && (!data?.enabledModules || data.enabledModules.includes('payments'));
 }
 
 function CoursePrice({ shop }: { shop?: CourseShop }) {
@@ -401,6 +405,9 @@ export function CourseGate({ compact }: { compact?: boolean }) {
   const { data, lang } = useApp();
   const locked = useCourseLocked();
   const showPayments = useCoursePayments();
+  // 💳 administrator asosiy kursni pullik qilgan (mustaqil rejim)
+  if (data?.user && data.paid?.[MAIN_COURSE_ID]?.ok === false)
+    return <PaidCourseCard courseId={MAIN_COURSE_ID} compact={compact} />;
   if (data?.user && data.enabledModules?.includes('course-groups') && data.user.role === 'student')
     return <CourseJoin compact={compact} />;
   if (locked) return <CourseGateCard compact={compact} showPayments={showPayments} />;
@@ -617,6 +624,122 @@ export function PaidCourseGate({ courseId, compact }: { courseId: string; compac
   return usePaidLocked(courseId) ? <PaidCourseCard courseId={courseId} compact={compact} /> : null;
 }
 
+/** 🎓 Kurs ba'zi guruhlarga bepul ochilgan: guruhini tanlaydi, o'qituvchi tasdiqlagach darslar ochiladi. */
+function FreeGroup({ free }: { free: string[] }) {
+  const { data, lang, request, toast, refresh } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
+  const [groups, setGroups] = useState<string[]>([]),
+    [pick, setPick] = useState(''),
+    [busy, setBusy] = useState(false);
+  const waiting = data?.course?.group || '';
+  useEffect(() => {
+    let live = true;
+    void request('/api/course-group')
+      .then((r) => r.json())
+      .then((v: { groups?: string[] }) => live && setGroups(v.groups || []))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [request]);
+  async function choose(group: string) {
+    setBusy(true);
+    try {
+      const r = await request('/api/course-group', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ group }),
+      });
+      const v = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(v.error || 'Xatolik');
+      setPick('');
+      await refresh();
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (waiting)
+    return (
+      <div className="course-gate-pending" role="status">
+        <span>
+          🎓{' '}
+          {free.includes(waiting)
+            ? L(
+                '{group} guruhiga so‘rov yuborildi. O‘qituvchi tasdiqlagach, kurs sizga bepul ochiladi.',
+                'Your request to join {group} was sent. The course opens for free once your teacher approves.',
+                'Запрос в группу {group} отправлен. После подтверждения преподавателя курс откроется бесплатно.',
+                'courses.free-group-waiting.text',
+                { group: waiting },
+              )
+            : L(
+                '{group} guruhiga so‘rov yuborildi.',
+                'Your request to join {group} was sent.',
+                'Запрос в группу {group} отправлен.',
+                'courses.group-waiting.text',
+                { group: waiting },
+              )}
+        </span>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => void choose('')}>
+          {L(
+            'So‘rovni bekor qilish',
+            'Cancel request',
+            'Отменить запрос',
+            'courses.cancel-group-request.button',
+          )}
+        </Button>
+      </div>
+    );
+  const open = groups.filter((g) => free.includes(g));
+  if (!open.length) return null;
+  return (
+    <form
+      className="course-gate-ask"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (pick) void choose(pick);
+      }}
+    >
+      <label htmlFor="free-group-pick">
+        {L(
+          'Bu guruhlarga kurs bepul. Guruhingiz shu yerdami?',
+          'The course is free for these groups. Is yours here?',
+          'Для этих групп курс бесплатный. Ваша среди них?',
+          'courses.free-groups.label',
+        )}
+      </label>
+      <select
+        id="free-group-pick"
+        className="input"
+        value={pick}
+        disabled={busy}
+        onChange={(e) => setPick(e.target.value)}
+      >
+        <option value="">
+          {L('Guruhni tanlang', 'Choose a group', 'Выберите группу', 'courses.choose-group.option')}
+        </option>
+        {open.map((g) => (
+          <option key={g} value={g}>
+            {g}
+          </option>
+        ))}
+      </select>
+      <div className="course-gate-actions">
+        <Button type="submit" variant="outline" disabled={busy || !pick}>
+          {L(
+            'So‘rov yuborish',
+            'Send request',
+            'Отправить запрос',
+            'courses.send-group-request.button',
+          )}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boolean }) {
   const { data, lang, request, toast, refresh } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
@@ -628,7 +751,8 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
     [note, setNote] = useState(''),
     [asking, setAsking] = useState(false),
     [busy, setBusy] = useState(false);
-  const showPayments = useCoursePayments();
+  const showPayments = useCoursePayments(),
+    showPrice = usePriceShown();
   const pay = showPayments && !!(state?.price || state?.how);
   useEffect(() => setPending(state?.pending || null), [state?.pending]);
   async function act(op: 'request' | 'cancel') {
@@ -709,7 +833,7 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
             { title: course?.title || '' },
           )}
         </p>
-        {showPayments && <CoursePrice shop={state} />}
+        {showPrice && <CoursePrice shop={state} />}
         {!signedIn ? (
           <div className="course-gate-actions">
             <Button onClick={() => navigate('login')}>
@@ -787,7 +911,7 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
                 'courses.request-join.button',
               )}
             </Button>
-            {showPayments && (
+            {(showPayments || (showPrice && !data?.user?.closed?.includes('chat'))) && (
               <Button variant="outline" onClick={() => navigate(adminChatPath(data))}>
                 {L(
                   'Administratorga yozish',
@@ -798,6 +922,9 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
               </Button>
             )}
           </div>
+        )}
+        {signedIn && !!state?.groups?.length && !data?.user?.classId && (
+          <FreeGroup free={state.groups} />
         )}
       </div>
     </section>

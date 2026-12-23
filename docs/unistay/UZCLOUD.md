@@ -449,7 +449,7 @@ Yoqilgach darhol ko‘rinadi: kutubxona, «Adminga xabar», e’lonlar, «Bugung
 - **Yakuniy test savollari** — savollar bazasi bo‘sh, savollarni yuklash kerak;
 - **Dizayn va kontent** — matn, rasm, logotip va dizaynlar. Nashr avval faqat administratorga ko‘rinadi; «Tiklash va zaxira» → «Hammaga ochiq» dan keyin hammaga;
 - **Dizayn va kontent → Dizaynlar** — «Daftar» dizayni kimga ochilishi va standart dizayn. To‘lov moduli yopiq ekan, kimlar foydalanishini «hamma» qilib qo‘yish kerak;
-- **Kursga ruxsat** — pullik kursni odamlarga ochish: so‘rovlar, ism yoki login bo‘yicha ochish, ruxsatni olish. Bu qism (`course-access`) to‘lov modulisiz ham standart yoqilgan. Pul saytdan tashqarida qabul qilinadi;
+- **Kurslar va narxlar** — hamma kurslar bitta ro‘yxatda: bepul yoki pullik, narxi, shartlari, qaysi guruh yoki odamga bepul, qatnashish so‘rovlari. Bu qism (`course-access`) to‘lov modulisiz ham standart yoqilgan, pul saytdan tashqarida qabul qilinadi. Yangi kurs ro‘yxatga o‘zi qo‘shiladi. Qoida: `lib/server/course-access.ts` (`courseRule`), dars, video, yakuniy test, dars fayllari va e’lon auditoriyasi shu qoidadan o‘tadi;
 - **Avatarlar, Bildirishnomalar, Mavzu testlari, Mavzu videolari, O‘yin maydoni, 2-e’lon oynasi**.
 
 Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `payments` (Click, Payme va obuna — 15-topshiriq), `teaching` (kurs muharriri va eski o‘qituvchi paneli — 16-topshiriq; guruhlar va ballar uchun «Hisoblar» va «Ballar» sahifalari ishlaydi).

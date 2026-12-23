@@ -3,7 +3,7 @@ import { catalog } from '../seed';
 import type { Actor, Lesson, LessonAccess } from '../types';
 import { legacyDb, demo } from './repository';
 import { check } from './auth';
-import { requireCourse } from './course-access';
+import { MAIN_COURSE, requireCourse, requirePaidCourse } from './course-access';
 import { requireFeature } from './student-limits';
 import { standalone } from './unistay/mode';
 import { topicAccessTree } from './unistay/lesson-points';
@@ -68,7 +68,10 @@ export function canReadLegacy(
   );
 }
 export async function legacyAccess(a: Actor, l: Lesson) {
-  const account = await requireCourse(a);
+  // mustaqil rejim: bazada yaratilgan boshqa kurs darsi — o'z kursining qoidasi bilan
+  const other = standalone() && !!l.courseId && l.courseId !== MAIN_COURSE;
+  if (other) await requirePaidCourse(a, l.courseId);
+  const account = other ? a : await requireCourse(a);
   await requireFeature(account, 'lessons');
   if (account.role !== 'student' || demo() || !l.legacyFile) return;
   const topic = catalog.topics.find((x) => x.id === l.id);

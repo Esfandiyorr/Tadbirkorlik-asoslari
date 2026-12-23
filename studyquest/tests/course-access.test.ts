@@ -279,3 +279,16 @@ it('the administrator sets a separate main-course price while students with a gr
 it('the client constant for the main course matches the catalog', () => {
   expect(MAIN_COURSE_ID).toBe(MAIN_COURSE);
 });
+
+it('every course file needs permission, not only the main course', async () => {
+  const { lessonAssetTopic, isMainLesson, issueLessonAccess, validLessonAccess } =
+    await import('@/lib/server/course-assets');
+  const { extraLessons } = await import('@/lib/seed');
+  const files = extraLessons.filter((l) => l.legacyFile);
+  expect(files.length).toBeGreaterThan(5);
+  for (const l of files) expect(lessonAssetTopic('/legacy/' + l.legacyFile), l.id).toBe(l.id);
+  expect(isMainLesson(files[0].id)).toBe(false);
+  const token = issueLessonAccess(files[0].id);
+  expect(validLessonAccess(files[0].id, token)).toBe(true);
+  expect(validLessonAccess(files[1].id, token)).toBe(false);
+});

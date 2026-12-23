@@ -18,6 +18,7 @@ import {
 import { course, lessons } from '../seed';
 import catalog from '../catalog.generated.json';
 import { ApiError, administrator, check } from './auth';
+import { courseEntry, PAID_LOCKED } from './course-access';
 import { repository } from './repository';
 import { siteGet, siteTransaction, siteUpdate } from './site-content';
 
@@ -346,6 +347,9 @@ export async function examAct(a: Actor, raw: unknown, now = Date.now()) {
   const runs = async () => (await siteGet<Record<string, StoredRun>>(runsPath)) || {};
 
   if (v.op === 'start') {
+    // 💳 asosiy fan pullik qilingan bo'lsa — yakuniy test ham faqat ruxsati borlarga
+    const entry = await courseEntry(a);
+    check(entry.ok || !entry.paid, 403, PAID_LOCKED);
     if (v.mode === 'final') {
       const qs = shuffle(
         topics().flatMap((t) =>

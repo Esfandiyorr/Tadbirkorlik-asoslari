@@ -53,6 +53,7 @@ import { SupportChat, SupportInbox } from './support-chat';
 import { CourseOverview } from './course-overview';
 import { PointsRing, PointsBreakdown } from './points-ui';
 import { readsInbox } from '@/lib/admin/duties';
+import { MAIN_COURSE_ID } from '@/lib/course-access';
 import { t } from '@/lib/i18n';
 import { isPlayApp } from '@/lib/play-app';
 import { accessOf, courseTotals, dueText, durationText, num, topicPoints, tr } from '@/lib/points';
@@ -1102,7 +1103,22 @@ export function CourseList({
             {tr(lang, 'FAN MAVZULARI', 'COURSE TOPICS', 'ТЕМЫ КУРСА', 'courses.course-topics.text')}
           </span>
           <h1>{course.title}</h1>
-          {course.paid && d.user?.role === 'admin' && (
+          {/* 🗂 mustaqil rejim: kursning narxi va kimga ochiqligi — bitta bosishda */}
+          {d.user?.role === 'admin' && d.enabledModules?.includes('course-access') && (
+            <p className="course-paid-note" role="note">
+              <a href="#admin/courseAccess">
+                {course.paid ? '💳 ' : '🟢 '}
+                {tr(
+                  lang,
+                  'Narxi va kimga ochiqligini boshqarish',
+                  'Manage the price and who has access',
+                  'Управлять ценой и доступом',
+                  'courses.manage-price-access.link',
+                )}
+              </a>
+            </p>
+          )}
+          {course.paid && d.user?.role === 'admin' && !d.enabledModules && (
             <p className="course-paid-note" role="note">
               💳{' '}
               {tr(
@@ -1308,7 +1324,11 @@ export function CourseList({
         )
       ) : (
         <>
-          {course.paid ? <PaidCourseGate courseId={course.id} /> : !course.extra && <CourseGate />}
+          {course.extra || (course.paid && course.id !== MAIN_COURSE_ID) ? (
+            <PaidCourseGate courseId={course.id} />
+          ) : (
+            <CourseGate />
+          )}
           <CourseOverview data={d} course={course} lessons={courseLessons} />
           <CourseLessons
             key={course.id}

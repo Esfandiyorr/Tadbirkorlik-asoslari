@@ -279,12 +279,14 @@ export function BackOffice({
     {
       id: 'courseAccess',
       icon: '🔑',
-      title: L('Kursga ruxsat', 'Course access', 'Доступ к курсу'),
+      title: on
+        ? L('Kurslar va narxlar', 'Courses and prices', 'Курсы и цены')
+        : L('Kursga ruxsat', 'Course access', 'Доступ к курсу'),
       text: on
         ? L(
-            'Pullik kursni odamlarga ochish: qatnashish so‘rovlari va ruxsat berilganlar.',
-            'Open a paid course to people: requests to join and who has access.',
-            'Открыть платный курс людям: запросы на участие и у кого есть доступ.',
+            'Qaysi kurs bepul, qaysi biri pullik; narxi, shartlari va kimga bepul ochiqligi — hammasi shu yerda.',
+            'Which courses are free or paid, their price, terms and who gets them for free — all in one place.',
+            'Какие курсы бесплатные и платные, цена, условия и кому открыты бесплатно — всё здесь.',
           )
         : L(
             'Kursga qatnashish so‘rovlari, email bo‘yicha ruxsat, narx va to‘lov yo‘riqnomasi. Har bir talabaning ruxsati — 👥 talabalar bo‘limida.',
@@ -384,11 +386,17 @@ export function BackOffice({
     },
     courseAccess: {
       art: 'gradcap',
-      short: L(
-        'Kursga kirish so‘rovlari va ruxsatlar',
-        'Access requests and grants',
-        'Запросы и доступы',
-      ),
+      short: on
+        ? L(
+            'Bepul yoki pullik, narx va ruxsatlar',
+            'Free or paid, price and access',
+            'Бесплатно или платно, цена и доступ',
+          )
+        : L(
+            'Kursga kirish so‘rovlari va ruxsatlar',
+            'Access requests and grants',
+            'Запросы и доступы',
+          ),
     },
     quiz: {
       art: 'memo',

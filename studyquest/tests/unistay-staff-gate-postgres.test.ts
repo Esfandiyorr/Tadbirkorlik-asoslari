@@ -13,6 +13,7 @@ import {
 } from '@/lib/server/unistay/sessions';
 import { beginSetup, enableMfa } from '@/lib/server/unistay/mfa';
 import { base32Decode, totp } from '@/lib/server/unistay/totp';
+import { MAIN_COURSE_ID } from '@/lib/course-access';
 import { extraCourses, extraLessons } from '@/lib/seed';
 import { migrate } from '../scripts/unistay-migrate.mjs';
 import { GET as platformGet, POST as platformPost } from '@/app/api/platform/route';
@@ -21,7 +22,7 @@ import { GET as askGet, POST as askPost } from '@/app/api/lesson-questions/route
 import { GET as learnGet, POST as learnPost } from '@/app/api/learn/route';
 import { GET as servicesGet } from '@/app/api/services/route';
 import { GET as announceGet } from '@/app/api/announcements/route';
-import { GET as examGet } from '@/app/api/exam/route';
+import { GET as examGet, POST as examPost } from '@/app/api/exam/route';
 import { GET as staffListGet } from '@/app/api/admin/staff/route';
 import { GET as systemGet } from '@/app/api/admin/system/route';
 
@@ -234,5 +235,137 @@ describe.skipIf(!APP_URL || !OWNER_URL)('xodim himoyasi (PostgreSQL)', () => {
     expect((await call(platformGet, user.token, lesson)).status).toBe(403);
     // to'lovga oid oynalar yopiq
     expect((await call(platformGet, admin2, '/api/platform?view=premiumAdmin')).status).toBe(404);
+  });
+
+  it('kurslar va narxlar: asosiy kurs pullik qilinadi, tanlangan odam va guruhga bepul; pullik kurs bepulga o‘tadi', async () => {
+    const boss = (await account('Kurschi', 'admin', null, true)).token;
+    const post = (token: string, action: string, input: unknown) =>
+      call(platformPost, token, '/api/platform', { action, input });
+    const lesson = (token: string, id = 'm1') =>
+      call(platformGet, token, '/api/platform?view=legacyLesson&lesson=' + id).then(
+        (r) => r.status,
+      );
+    const free = await account('Bepul', 'student', null, false),
+      paying = await account('Pulli', 'student', null, false),
+      member = await account('Azo', 'student', 'AP-1', false),
+      outside = await account('Tashqi', 'student', 'BX-9', false);
+    await query(
+      `insert into groups (id, title, data) values ('AP-1', 'AP-1', '{}'), ('BX-9', 'BX-9', '{}')`,
+    );
+    // hammasi kursda o'qiyapti (guruhsizlari «Guruhim yo'q» ni bosgan)
+    for (const u of [free, paying])
+      await query('insert into course_members (user_id) values ($1)', [u.id]);
+    for (const u of [free, paying, member, outside]) expect(await lesson(u.token)).toBe(200);
+
+    const board = await call(platformGet, boss, '/api/platform?view=courseAccessAdmin&list=1');
+    expect(board.status, board.text).toBe(200);
+    const row = (id: string) => board.json.list.find((c: { id: string }) => c.id === id);
+    expect(row(MAIN_COURSE_ID)).toMatchObject({ paid: false });
+    expect(row(PAID.id)).toMatchObject({ paid: true });
+    expect(board.json.groups).toEqual(['AP-1', 'BX-9']);
+    expect(
+      (await call(platformGet, teacher, '/api/platform?view=courseAccessAdmin&list=1')).status,
+    ).toBe(403);
+    expect(
+      (
+        await post(teacher, 'courseAccessAdmin', {
+          op: 'shop',
+          course: MAIN_COURSE_ID,
+          price: '',
+          how: '',
+          paid: true,
+        })
+      ).status,
+    ).toBe(403);
+
+    // pullik: narx, shart va bitta bepul guruh (yo'q guruh nomi tashlab yuboriladi)
+    const set = await post(boss, 'courseAccessAdmin', {
+      op: 'shop',
+      course: MAIN_COURSE_ID,
+      price: '450 000 so‘m',
+      how: 'Kartaga o‘tkazing',
+      paid: true,
+      groups: ['AP-1', 'YOQ-7'],
+    });
+    expect(set.status, set.text).toBe(200);
+    expect(set.json).toMatchObject({ paid: true, groups: ['AP-1'] });
+    await post(boss, 'courseAccessAdmin', {
+      op: 'grantUser',
+      uid: free.id,
+      name: 'Bepul',
+      course: MAIN_COURSE_ID,
+    });
+    expect(await lesson(member.token)).toBe(200);
+    expect(await lesson(free.token)).toBe(200);
+    expect(await lesson(paying.token)).toBe(403);
+    expect(await lesson(outside.token)).toBe(403);
+    expect(await lesson(teacher)).toBe(200); // o'qituvchi o'z kursini ko'radi
+
+    // ruxsatsiz odam: narx va so'rov ko'rinadi, ball va yakuniy test yopiq
+    const mine = await call(platformGet, paying.token, '/api/platform');
+    expect(mine.json.course).toMatchObject({ ok: false, paid: true });
+    expect(mine.json.paid[MAIN_COURSE_ID]).toMatchObject({
+      ok: false,
+      price: '450 000 so‘m',
+      how: 'Kartaga o‘tkazing',
+      groups: ['AP-1'],
+    });
+    expect(mine.json.courses.find((c: { id: string }) => c.id === MAIN_COURSE_ID).paid).toBe(true);
+    const exam = await call(examPost, paying.token, '/api/exam', {
+      input: { op: 'start', mode: 'final' },
+    });
+    expect(exam.status, exam.text).toBe(403);
+    const ask = await post(paying.token, 'courseRequest', {
+      op: 'request',
+      course: MAIN_COURSE_ID,
+      note: 'To‘ladim',
+    });
+    expect(ask.json.pending, ask.text).toBeGreaterThan(0);
+    await post(boss, 'courseAccessAdmin', {
+      op: 'approve',
+      uid: paying.id,
+      course: MAIN_COURSE_ID,
+      paymentId: null,
+    });
+    expect(await lesson(paying.token)).toBe(200);
+
+    // narxni o'zgartirish guruhlar va pullik belgisini o'chirmaydi
+    const again = await post(boss, 'courseAccessAdmin', {
+      op: 'shop',
+      course: MAIN_COURSE_ID,
+      price: '500 000 so‘m',
+      how: '',
+    });
+    expect(again.json).toMatchObject({ paid: true, groups: ['AP-1'] });
+
+    // yana bepul: hamma qaytadi; pullik kurs esa hammaga bepul qilinadi
+    await post(boss, 'courseAccessAdmin', {
+      op: 'shop',
+      course: MAIN_COURSE_ID,
+      price: '',
+      how: '',
+      paid: false,
+    });
+    expect(await lesson(outside.token)).toBe(200);
+    expect(await lesson(outside.token, PAID_LESSON.id)).toBe(403);
+    await post(boss, 'courseAccessAdmin', {
+      op: 'shop',
+      course: PAID.id,
+      price: '',
+      how: '',
+      paid: false,
+    });
+    expect(await lesson(outside.token, PAID_LESSON.id)).toBe(200);
+    expect(
+      (
+        await post(boss, 'courseAccessAdmin', {
+          op: 'shop',
+          course: 'yoq-kurs',
+          price: '',
+          how: '',
+          paid: true,
+        })
+      ).status,
+    ).toBe(404);
   });
 });

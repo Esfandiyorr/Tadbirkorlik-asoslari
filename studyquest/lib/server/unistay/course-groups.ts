@@ -28,6 +28,10 @@ export async function courseGroups() {
   ).map((g) => g.id);
 }
 
+/** Hamma guruhlar nomi (kursni guruhga bepul ochish uchun). */
+export const allGroups = async () =>
+  (await query<{ id: string }>('select id from groups order by id')).map((g) => g.id);
+
 const adminOnly = (a: Actor) => check(permit(a, 'groups', 'update') === 'all', 403, notAllowed);
 
 /** Hamma guruhlar va kursda tanlanadimi (faqat administrator). */
