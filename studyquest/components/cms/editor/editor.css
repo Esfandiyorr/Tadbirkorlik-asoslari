@@ -282,17 +282,9 @@
 .cv-on .skin-preview-bar {
   display: none;
 }
-/* panel sahifani toraytiradi: Daftar tepa menyusi logotip ustiga chiqmasin (sayt tor ekranda ham qidiruvni yashiradi) */
+/* panel sahifani toraytiradi: menyu tepada bo'lsa qidiruv yashirinadi (sayt tor ekranda ham shunday qiladi) */
 @media (min-width: 1100px) and (max-width: 1651px) {
-  .cv-on[data-skin='daftar'] .app-header .search-wrap {
+  .cv-on[data-menu='top'] .app-header .search-wrap {
     display: none;
-  }
-  .cv-on[data-skin='daftar'] .daftar-nav {
-    justify-content: safe center;
-    overflow-x: auto;
-  }
-  .cv-on[data-skin='daftar'] .daftar-nav a {
-    flex: none;
-    padding: 0 10px;
   }
 }

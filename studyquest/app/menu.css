@@ -1,0 +1,533 @@
+/* 🧭 Menyu joyi (components/menu-place.tsx). html[data-menu]: 'side' — chapda, 'top' — tepada, 'phone' — telefon.
+   html[data-menu-mini] — chapdagi ustun belgilargacha yig'ilgan. Hamma dizaynda bir xil ishlaydi; «Daftar»
+   ranglari --d-* o'zgaruvchilaridan, boshqa dizaynlarda — umumiy ranglardan olinadi. */
+
+/* ---------- chapda ---------- */
+:root[data-menu='side'] .sidebar {
+  overflow: visible;
+  gap: 12px;
+  padding: 16px 12px 12px;
+}
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+:root[data-menu='side'] .side-head .sq-brand {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 8px;
+}
+:root[data-menu='side'] .side-head .brand-wordmark {
+  width: 104px;
+}
+.side-fold,
+.side-find,
+.menu-move {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.side-head .notification-wrap > button {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+}
+.side-fold:hover,
+.side-find:hover,
+.menu-move:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+.brand-mini {
+  display: none;
+  border-radius: 10px;
+}
+:root[data-menu='side'] .sidebar .search-wrap {
+  width: auto;
+}
+:root[data-menu='side'] .sidebar .search-box {
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  box-shadow: none;
+}
+/* natijalar ustundan kengroq — sahifa ustiga ochiladi */
+:root[data-menu='side'] .sidebar .search-results {
+  right: auto;
+  width: min(400px, 60vw);
+}
+:root[data-menu='side'] .sidebar .notification-menu {
+  left: 0;
+  right: auto;
+  top: 48px;
+  z-index: 60;
+}
+.side-scroll {
+  display: contents;
+}
+:root[data-menu='side'] .side-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px 16px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  /* past ekranda ro'yxat shu yerda aylanadi: oxiri keskin kesilmasin */
+  mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+}
+[data-skin='daftar'] .sidebar nav a:not(.active) {
+  color: var(--d-text);
+}
+:root[data-menu='side'] .sidebar .nav-label {
+  display: none;
+}
+:root[data-menu='side'] .sidebar nav {
+  gap: 3px;
+}
+:root[data-menu='side'] .sidebar nav a {
+  flex: none;
+  min-height: 44px;
+  padding: 9px 13px;
+}
+:root[data-menu='side'] .sidebar .sidebar-bottom {
+  padding-top: 14px;
+}
+.side-foot {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.side-tools {
+  display: grid;
+}
+.side-tool {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.side-tool:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+.side-tool > svg {
+  flex: none;
+}
+.side-tool > span {
+  flex: 1;
+  min-width: 0;
+}
+.side-switch {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--line-strong, #8d89a6);
+  transition: background 0.15s;
+}
+.side-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 0.15s;
+}
+.side-switch.on {
+  background: var(--d-pen, var(--violet));
+}
+.side-switch.on::after {
+  translate: 16px 0;
+}
+.side-me {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-soft);
+}
+:root[data-menu='side'] .side-me .header-profile {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+:root[data-menu='side'] .side-me .header-profile > div {
+  display: block;
+  min-width: 0;
+}
+.side-me .header-profile :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-me .language-switch {
+  flex: none;
+  min-height: 40px;
+  padding: 0 2px;
+}
+/* past ekran (kichik noutbuk): sozlamalar bir qatorda faqat belgi — bo'limlarga ko'proq joy */
+@media (max-height: 760px) {
+  .side-tools {
+    display: flex;
+    justify-content: space-around;
+  }
+  .side-tool {
+    justify-content: center;
+    flex: 1;
+  }
+  .side-tool > span,
+  .side-tool > .side-switch {
+    display: none;
+  }
+}
+
+/* yig'ilgan ustun */
+:root[data-menu='side'][data-menu-mini] {
+  --side-w: 92px;
+}
+:root[data-menu-mini] .sidebar {
+  width: 68px;
+  padding-inline: 8px;
+}
+:root[data-menu-mini] .side-head {
+  flex-direction: column;
+  gap: 6px;
+}
+:root[data-menu-mini] .side-head .sq-brand {
+  flex: none;
+  margin: 0;
+}
+:root[data-menu-mini] .sidebar :is(.wordmark-light, .wordmark-dark) {
+  display: none;
+}
+:root[data-menu-mini] .brand-mini {
+  display: block;
+}
+:root[data-menu-mini] .side-find {
+  align-self: center;
+}
+:root[data-menu-mini] .side-scroll {
+  margin: 0;
+  padding: 0;
+}
+:root[data-menu-mini] .sidebar nav a {
+  position: relative;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  font-size: 0;
+}
+:root[data-menu-mini] .sidebar nav a .nav-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  margin: 0;
+  font-size: 11px;
+}
+:root[data-menu-mini] :is(.sidebar-news, .sidebar-bottom) {
+  display: none;
+}
+:root[data-menu-mini] .side-tools {
+  display: grid;
+}
+:root[data-menu-mini] .side-tool {
+  justify-content: center;
+  padding: 0;
+}
+:root[data-menu-mini] .side-tool > :is(span, .side-switch) {
+  display: none;
+}
+:root[data-menu-mini] .side-me {
+  flex-direction: column;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+:root[data-menu='side'][data-menu-mini] .side-me .header-profile {
+  flex: none;
+}
+:root[data-menu='side'][data-menu-mini] .side-me .header-profile > div {
+  display: none;
+}
+
+/* ---------- tepada ---------- */
+:root[data-menu='top'] {
+  --side-w: 0px;
+  /* sahifa cheti: katta ekranda ham kontent butun oynaga yoyiladi */
+  --d-edge: clamp(28px, 2.4vw, 56px);
+}
+[data-menu='top'] .app-header {
+  height: 76px;
+  gap: 14px;
+  padding: 0 var(--d-edge);
+}
+.daftar-brand {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.daftar-brand img {
+  width: 112px;
+  height: auto;
+}
+.daftar-nav {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+/* yozuvlar kengligini o'lchash uchun ko'rinmas qator (components/daftar-home.tsx) */
+.daftar-ruler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.daftar-ruler span {
+  flex: none;
+}
+.daftar-more {
+  position: relative;
+}
+/* ichida hech narsa bo'lmasa (mehmon, hammasi sig'gan) — tugma ham yo'q */
+.daftar-more:not(:has(.daftar-more-panel a)) {
+  display: none;
+}
+.daftar-more > button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.daftar-nav a,
+.daftar-ruler span,
+.daftar-more > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--d-text, var(--muted));
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.daftar-nav a:hover,
+.daftar-more > button:hover,
+.daftar-more > button[aria-expanded='true'],
+.daftar-more:has(.daftar-more-panel a.active) > button {
+  background: var(--d-soft, var(--soft-violet));
+  color: var(--d-title, var(--text));
+}
+.daftar-nav a.active {
+  background: var(--d-button, var(--brand-fill, var(--violet)));
+  color: var(--d-button-text, var(--brand-on, #fff));
+}
+.daftar-more-panel:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+  min-width: 230px;
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 16%);
+}
+.daftar-nav .daftar-more-panel a {
+  gap: 10px;
+  border-radius: 12px;
+}
+[data-menu='top'] .app-header .search-wrap {
+  order: 2;
+  flex: 0 1 230px;
+  width: auto;
+  min-width: 150px;
+}
+[data-menu='top'] .app-header .search-box {
+  width: 100%;
+  background: var(--surface);
+  box-shadow: none;
+}
+[data-menu='top'] .app-header .header-actions {
+  order: 3;
+  flex: none;
+  gap: 4px;
+}
+.daftar-cabinet {
+  order: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--d-button, var(--brand-fill, var(--violet)));
+  color: var(--d-button-text, var(--brand-on, #fff));
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  flex: none;
+}
+[data-menu='top'] .app-main {
+  padding-inline: var(--d-edge);
+}
+@media (max-width: 1279px) {
+  [data-menu='top'] .app-header .search-wrap {
+    display: none;
+  }
+  .daftar-nav a,
+  .daftar-ruler span,
+  .daftar-more > button {
+    padding: 0 10px;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  [data-menu='top'] .app-header .search-wrap {
+    flex-basis: 160px;
+  }
+}
+
+/* ---------- Kabinet → «Menyu joyi» ---------- */
+.menu-place-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 620px;
+}
+.menu-place h2 svg {
+  display: inline-block;
+  vertical-align: -4px;
+}
+.menu-place-option {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.menu-place-option small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.menu-place-option.on {
+  border-color: var(--d-pen, var(--violet));
+  box-shadow: 0 0 0 1px var(--d-pen, var(--violet));
+}
+.mp-art {
+  position: relative;
+  display: block;
+  height: 84px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.mp-art i {
+  position: absolute;
+  border-radius: 6px;
+  background: var(--line-strong, #8d89a6);
+  opacity: 0.35;
+}
+.mp-art i:first-child {
+  background: var(--d-pen, var(--violet));
+  opacity: 0.85;
+}
+.mp-art.is-left i:nth-child(1) {
+  inset: 8px auto 8px 8px;
+  width: 24%;
+}
+.mp-art.is-left i:nth-child(2) {
+  inset: 8px 8px auto calc(24% + 18px);
+  height: 30px;
+}
+.mp-art.is-left i:nth-child(3) {
+  inset: 46px 40% 8px calc(24% + 18px);
+}
+.mp-art.is-top i:nth-child(1) {
+  inset: 8px 8px auto;
+  height: 14px;
+}
+.mp-art.is-top i:nth-child(2) {
+  inset: 30px 45% 8px 8px;
+}
+.mp-art.is-top i:nth-child(3) {
+  inset: 30px 8px 8px calc(55% + 8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-switch,
+  .side-switch::after {
+    transition: none;
+  }
+}
+
+/* pastki qism qisqa sahifada ham ekranning eng pastida tursin */
+.app-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.app-workspace > * {
+  flex: none;
+  min-width: 0;
+}
+.app-workspace > .app-main {
+  flex: 1 0 auto;
+  width: 100%;
+  margin: 0;
+}

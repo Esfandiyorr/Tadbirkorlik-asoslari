@@ -5,16 +5,16 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent as RMouseEvent,
   type PointerEvent as RPointerEvent,
 } from 'react';
-import { ArrowLeftRight, Check, Images, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useApp } from './provider';
 import { OfflineSaved, useSkin } from './skin';
 import { tr } from '@/lib/points';
 import {
   heroChoices,
   heroKey,
-  heroRotation,
   nextHero,
   resolveHero,
   type Illustration,
@@ -25,12 +25,12 @@ import { HERO_KINDS, heroSlot, type HeroKind } from '@/lib/cms/slots';
 import type { LiveImage } from '@/lib/cms/types';
 import { useCmsImage } from './cms/live';
 
-/* 🖼 Shaxsiy bosh sahifa rasmi («Daftar» dizayni). Rasmni almashtirish — faqat ataylab qilingan harakat bilan:
+/* 🖼 Shaxsiy bosh sahifa rasmi («Daftar» dizayni). Rasm ustiga ikki marta bosilsa (telefonda — ikki marta tegilsa,
+   klaviaturada Enter) «rasm tanlash» oynasi ochiladi; rasm ostida tugmalar yo'q. Tez almashtirish yo'li ham bor:
      telefon va planshet: barmoqni rasm ustida ~300 ms ushlab turish → rasm sal kichrayadi (tayyor) → o'ngga
      surish (rasm barmoqqa ergashadi) → rasm kengligining 20 foizidan o'tib qo'yib yuborilsa — keyingi rasm;
-     yetmasa — joyiga qaytadi. Kompyuterda sichqoncha bilan xuddi shunday; klaviaturada ← → tugmalari;
-     rasm burchagidagi kichik tugmalar — «keyingi rasm» va «rasm tanlash» oynasi (neytral rasm shu yerda).
-   Oddiy bosish, sahifani yuqoriga-pastga aylantirish (touch-action: pan-y) va ekranni kattalashtirish
+     yetmasa — joyiga qaytadi. Kompyuterda sichqoncha bilan xuddi shunday; klaviaturada ← → tugmalari.
+   Bir marta bosish, sahifani yuqoriga-pastga aylantirish (touch-action: pan-y) va ekranni kattalashtirish
    (pinch-zoom) rasmni almashtirmaydi; bir harakatda faqat bitta rasm almashadi; ikkinchi barmoq tegsa — bekor.
    Navbat: yigit → qiz → yigit (administrator kutubxonada boshqasini ham navbatga qo'shishi mumkin).
    Tanlov hisobga yoziladi (components/skin.tsx); ko'rib chiqish rejimida — faqat shu oynada. */
@@ -38,6 +38,9 @@ import { useCmsImage } from './cms/live';
 export const HOLD_MS = 300;
 const MOVE_TOLERANCE = 8;
 export const SWIPE_RATIO = 0.2;
+/** Ikki bosish orasidagi eng uzun vaqt va masofa (bitta joyga ikki marta tegilgan bo'lsin). */
+const DOUBLE_MS = 420,
+  DOUBLE_PX = 40;
 const OUT_MS = 130;
 const IN_MS = 170;
 /** «Harakatni kamaytirish» yoqilgan yoki yengil rejim (kuchsiz qurilma, components/skin.tsx). */
@@ -172,6 +175,8 @@ function useHoldSwipe(onSwipe: () => void, onArm: () => void) {
   } | null>(null);
   const touching = useRef(new Set<number>());
   const busy = useRef(false);
+  // hozirgi harakat «bosib turish» bo'ldimi: qo'yib yuborilgandagi click ikki marta bosishga sanalmaydi
+  const held = useRef(false);
   const [phase, setPhase] = useState<Phase>('idle');
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
@@ -217,6 +222,7 @@ function useHoldSwipe(onSwipe: () => void, onArm: () => void) {
       touching.current.add(e.pointerId);
       if (touching.current.size > 1) return reset(true); // ikki barmoq (kattalashtirish) — bekor
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      held.current = false;
       if (busy.current) return;
       const id = e.pointerId;
       const target = e.currentTarget as HTMLElement;
@@ -229,6 +235,7 @@ function useHoldSwipe(onSwipe: () => void, onArm: () => void) {
           const cur = g.current;
           if (!cur || cur.id !== id) return;
           cur.armed = true;
+          held.current = true;
           try {
             target.setPointerCapture(id);
           } catch {
@@ -286,7 +293,7 @@ function useHoldSwipe(onSwipe: () => void, onArm: () => void) {
       e.preventDefault();
     },
   };
-  return { box, phase, handlers, play };
+  return { box, phase, handlers, play, held };
 }
 
 /** O'ngdagi (telefonda — tugma ostidagi) bosh sahifa rasmi. */
@@ -297,8 +304,8 @@ export function DaftarHero() {
   const skin = def?.key || '';
   const items = useHeroItems(view?.art?.items);
   const current = resolveHero(items, skin, hero, uid, view?.art?.hero[skin]);
-  const rotation = heroRotation(items, skin);
   const [picker, setPicker] = useState(false);
+  const last = useRef<{ at: number; x: number; y: number } | null>(null);
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
   // saqlanadi faqat Daftar haqiqatan qo'llangan bo'lsa (ko'rib chiqishda — faqat shu oynada)
@@ -325,13 +332,25 @@ export function DaftarHero() {
     [keep, saveHero, setHero, toast, lang],
   );
   const next = nextHero(items, skin, current, 1);
-  const { box, phase, handlers, play } = useHoldSwipe(
+  const { box, phase, handlers, play, held } = useHoldSwipe(
     () => choose(nextHero(items, skin, current, 1)),
     () => preload(next),
   );
   if (!def || !current) return null;
-  const count = rotation.length;
-  const place = rotation.findIndex((x) => x.id === current.id);
+  const pickable = heroChoices(items, skin).length > 1;
+  // ikki marta bosish (tegish) o'zimiz sanaladi: ba'zi telefonlar «dblclick» yubormaydi
+  const pressed = (e: RMouseEvent) => {
+    const prev = last.current;
+    last.current = null;
+    if (!pickable || held.current || phase !== 'idle') return;
+    if (
+      prev &&
+      e.timeStamp - prev.at < DOUBLE_MS &&
+      Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < DOUBLE_PX
+    )
+      return setPicker(true);
+    last.current = { at: e.timeStamp, x: e.clientX, y: e.clientY };
+  };
   const step = (dir: 1 | -1) => {
     const target = nextHero(items, skin, current, dir);
     if (!target || target.id === current.id) return;
@@ -340,9 +359,9 @@ export function DaftarHero() {
     else choose(target);
   };
   const label = L(
-    'Bosh sahifa rasmi: {heroName}. Almashtirish uchun bosib turib o‘ngga suring yoki ← → tugmalarini bosing.',
-    'Home picture: {heroName}. Press and hold, then swipe right, or use the ← → keys to change it.',
-    'Картинка главной: {heroName}. Удерживайте и проведите вправо или нажмите ← →, чтобы сменить.',
+    'Bosh sahifa rasmi: {heroName}. Boshqasini tanlash uchun ikki marta bosing yoki Enter tugmasini bosing, ← → — keyingi rasm.',
+    'Home picture: {heroName}. Double-click it or press Enter to choose another one, ← → for the next picture.',
+    'Картинка главной: {heroName}. Нажмите дважды или Enter, чтобы выбрать другую, ← → — следующая.',
     'home.home-picture-press-hold.text',
     { heroName: heroName(current, lang) },
   );
@@ -352,7 +371,18 @@ export function DaftarHero() {
         ref={box}
         className={'dh-pic-stage hs-' + phase}
         tabIndex={0}
-        role="group"
+        role="button"
+        aria-haspopup="dialog"
+        title={
+          pickable
+            ? L(
+                'Rasmni almashtirish: ikki marta bosing',
+                'Change the picture: double-click',
+                'Сменить картинку: нажмите дважды',
+                'home.double-press-picture.title',
+              )
+            : undefined
+        }
         aria-roledescription={L(
           'almashadigan rasm',
           'changeable picture',
@@ -368,65 +398,17 @@ export function DaftarHero() {
           } else if (e.key === 'ArrowLeft') {
             e.preventDefault();
             step(-1);
+          } else if ((e.key === 'Enter' || e.key === ' ') && pickable) {
+            e.preventDefault();
+            setPicker(true);
           }
         }}
+        onClick={pressed}
         {...handlers}
       >
         <ArtPicture key={current.id + ':' + current.version} item={current} priority />
       </div>
-      <figcaption className="dh-pic-tools">
-        {count > 1 && (
-          <button
-            type="button"
-            className="dh-pic-tool"
-            aria-label={L(
-              'Keyingi rasm',
-              'Next picture',
-              'Следующая картинка',
-              'home.next-picture.aria',
-            )}
-            title={L(
-              'Keyingi rasm',
-              'Next picture',
-              'Следующая картинка',
-              'home.next-picture-2.aria',
-            )}
-            onClick={() => step(1)}
-          >
-            <ArrowLeftRight size={18} aria-hidden="true" />
-          </button>
-        )}
-        {count > 1 && place >= 0 && (
-          <span className="dh-pic-dots" aria-hidden="true">
-            {rotation.map((x) => (
-              <i key={x.id} className={x.id === current.id ? 'on' : ''} />
-            ))}
-          </span>
-        )}
-        {heroChoices(items, skin).length > count && (
-          <button
-            type="button"
-            className="dh-pic-tool"
-            aria-haspopup="dialog"
-            aria-label={L(
-              'Rasm tanlash',
-              'Choose a picture',
-              'Выбрать картинку',
-              'home.choose-picture.aria',
-            )}
-            title={L(
-              'Rasm tanlash',
-              'Choose a picture',
-              'Выбрать картинку',
-              'home.choose-picture-2.aria',
-            )}
-            onClick={() => setPicker(true)}
-          >
-            <Images size={18} aria-hidden="true" />
-          </button>
-        )}
-      </figcaption>
-      {keep && view?.hint && <SwipeHint onClose={() => void dismissHint()} />}
+      {keep && view?.hint && <PressHint onClose={() => void dismissHint()} />}
       {picker && (
         <HeroDialog
           current={current}
@@ -441,22 +423,24 @@ export function DaftarHero() {
   );
 }
 
-/** Birinchi marta: «Rasmni bosib turib o'ngga suring» — qo'lda chizilgandek strelka bilan. Rasmni yopmaydi. */
-function SwipeHint({ onClose }: { onClose: () => void }) {
+/** Birinchi marta: «Rasmni almashtirish uchun ustiga 2 marta bosing». Rasmni yopmaydi. */
+function PressHint({ onClose }: { onClose: () => void }) {
   const { lang } = useApp();
   return (
     <div className="dh-hint" role="note">
-      <svg className="dh-hint-arrow" viewBox="0 0 96 40" aria-hidden="true">
-        <path d="M6 30 C 26 8, 52 6, 82 18" />
-        <path d="M70 8 L 84 18 L 69 27" />
+      {/* ikki halqa va barmoq uchi: ikki marta bosish */}
+      <svg className="dh-hint-tap" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="20" />
+        <circle cx="24" cy="24" r="12" />
+        <circle cx="24" cy="24" r="4.5" />
       </svg>
       <span>
         {tr(
           lang,
-          'Rasmni bosib turib o‘ngga suring',
-          'Press and hold the picture, then swipe right',
-          'Удерживайте картинку и проведите вправо',
-          'home.press-hold-picture-then.text',
+          'Rasmni almashtirish uchun ustiga 2 marta bosing',
+          'Double-click or double-tap the picture to change it',
+          'Нажмите на картинку дважды, чтобы сменить её',
+          'home.double-press-picture.text',
         )}
       </span>
       <button
@@ -611,9 +595,9 @@ export function HomeArtSettings() {
       <p className="muted">
         {tr(
           lang,
-          'Bosh sahifadagi rasm. Uni bosh sahifada bosib turib o‘ngga surib ham almashtirasiz. Profil, ball va reyting o‘zgarmaydi.',
-          'The picture on your home page. You can also change it there by pressing and swiping right. Your profile, points and rank do not change.',
-          'Картинка на главной. Её можно сменить и там: удерживайте и проведите вправо. Профиль, баллы и рейтинг не меняются.',
+          'Bosh sahifadagi rasm. Uni bosh sahifada ustiga ikki marta bosib ham almashtirasiz. Profil, ball va reyting o‘zgarmaydi.',
+          'The picture on your home page. You can also change it there: double-click the picture. Your profile, points and rank do not change.',
+          'Картинка на главной. Её можно сменить и там: нажмите на неё дважды. Профиль, баллы и рейтинг не меняются.',
           'designs.picture-on-home-page.text',
         )}
       </p>

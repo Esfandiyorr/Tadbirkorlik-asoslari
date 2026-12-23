@@ -10,14 +10,14 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-23, eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-23, saytga pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash qo‘shildi (ishchi tarmoqda, hech qaysi serverga chiqarilmagan). Oldingi: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
 - **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `562b75d` («texnik ishlar» yo‘lagi olindi, 2026-12-23, egasining «chiqar» buyrug‘i bilan). Undan oldin `4c7631b` (ochiq qoidalar matnini olib tashlash, 2026-12-23), `1d8649c` (10.1–10.3, 2026-12-22) va `9e4d00e` (10 va ikki kichik tuzatish).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - `/api/status` → `{"db":"down"}`. Saytning o‘zida umumiy xabar chiqmaydi (egasining qarori, 2026-12-23).
-- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Saytga chiqarilmagan kod yo‘q.
+- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Chiqarilmagan ish: pastki qism, «Bizning jamoa», menyu joyi, rasmni ikki marta bosish (jurnal, 2026-12-23) va `claude/bold-hypatia-4zksoh` dan qo‘shib olingan kod (`b86752d`).
 - **Saytga chiqarilgan yangi ish:** «texnik ishlar» yo‘lagi va dizayn muharriri tuzatishi (`4c7631b` → `562b75d`, 4 commit). Undan oldin qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. **`unistay.uz` 2026-12-23 dan shu serverda** (kod `5d27944`, tarmoq `claude/bold-hypatia-4zksoh`). `tadbirkorlik-asoslari.uz` hali Vercel’da, Firebase rejimida.
@@ -872,6 +872,34 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 - **Baza yo‘qolsa:** zaxiradan tiklash, `UZCLOUD.md`.
 
 ## Jurnal
+
+### 2026-12-23 — sayt pastki qismi, «Bizning jamoa», menyu joyi va rasmni ikki marta bosish
+
+Egasining topshirig‘i (11–25-promtlardan oldin). Kod faqat ishchi tarmoqda, hech qaysi serverga chiqarilmagan.
+
+- **Pastki qism.** Har sahifa oxirida 12 ta havola va ijtimoiy tarmoq belgilari. Telefonda ham bor.
+  - Yangi ochiq sahifalar (kirmasdan, uz/ru/en): `/about`, `/team`, `/contact`, `/brand`, `/partners`, `/terms`. «So‘nggi yangiliklar» — `#yangiliklar`.
+  - Matnlar saytning o‘zidan olindi, o‘ylab topilgan raqam yoki hamkor yo‘q. Kurs va mavzular soni koddan hisoblanadi.
+  - Havolalar nomi «Matnlar» bo‘limida tahrirlanadi. Sahifalar matni hozircha kodda (`lib/info-pages.ts`).
+  - Mustaqil rejimda maxfiylik siyosati ma’lumot UZCLOUD serverida saqlanishini yozadi (oldin Firebase va Vercel deyilardi).
+- **«Aloqa va jamoa»** («Sayt boshqaruvi» ichida, faqat administrator): jamoa a’zosining rasmi, ismi, lavozimi va vazifasi (uch tilda), tartibi; ijtimoiy tarmoqlar, email, telefon, manzil, ish vaqti.
+  - Havola faqat o‘sha tarmoqning manzili bo‘lsa saqlanadi. Kiritilmagan narsa saytda ko‘rinmaydi.
+  - Rasm turi faylning o‘zidan tekshiriladi, 40 kishigacha. Ruxsat serverda. PostgreSQL va eski rejimda bir xil ishlaydi.
+  - Mustaqil rejimda `content` va `admin` modullari yoqilgan bo‘lsa ko‘rinadi (`UZCLOUD.md` dagi ro‘yxatda ikkalasi bor). Yangi baza ko‘chirmasi (migratsiya) yo‘q.
+- **Menyu joyi.** Kompyuterda menyu chapda (qidiruv, bildirishnoma, tungi rejim, til va profil ham shu yerda). Foydalanuvchi uni yig‘adi yoki tepaga o‘tkazadi: menyudagi tugma yoki «Profil → Menyu joyi». Tanlov shu brauzerda saqlanadi. 1100 pikseldan tor oynada menyu chapda qoladi, telefonda o‘zgarish yo‘q.
+- **Bosh sahifa rasmi («Daftar»).** Rasm ostidagi tugma va nuqtalar olindi. Rasm ikki marta bosilsa (telefonda ikki marta tegilsa) yoki Enter bosilsa, tanlash oynasi ochiladi. Bosib turib surish ham ishlaydi.
+- **Yo‘l-yo‘lakay topilgan va tuzatilgan eski kamchiliklar:**
+  - yangi serverda nomida katta harf bor amallar (`siteSettings`, `assignClass`, `legacyResetPassword` va boshqalar) o‘chirib bo‘lmaydigan `audit_log` jurnaliga tushmasdi, faqat server chiqishida xato yozilardi. Endi tushadi. Bazani o‘zgartirish kerak emas;
+  - dars o‘quvchisida slayd raqami yangilangan zahoti bosilgan tugma yo‘qolardi.
+- Yangi kodda topilib tuzatildi: jamoa a’zosi rasmi tayyor bo‘lmasdan «Saqlash» bosilsa, rasm tushib qolardi. Endi tugma kutadi.
+- Obuna («Obuna bo‘ling») yangi serverda yopiq (`payments` moduli, 15-topshiriq). To‘lov ulanmaguncha taklif chiqmaydi — sinov bilan tekshirildi.
+- Yangi sinovlar: `tests/site-contacts.test.ts`, `tests/browser/site-footer.spec.ts`, `unistay-content-postgres.test.ts` ga jamoa va jurnal, `standalone.spec.ts` ga yangi server rejimida pastki qism, menyu va jamoa. Eski sinovlar yangi ko‘rinishga moslandi.
+- Ekran rasmlari: `screenshots-11/` (yangi server rejimi, ism va havolalar o‘ylab topilgan).
+- Sinov natijasi (yakuniy kod, 2026-12-23):
+  - unit 593 ta va PostgreSQL 113 ta o‘tdi, `tsc` toza;
+  - brauzer to‘plami (demo): 188 ta o‘tdi, 28 tasi o‘tkazib yuborildi (asosan Firebase emulyatori va yopilgan eski o‘yinlar), yiqilgani yo‘q;
+  - yangi server rejimi (ishlab chiqarish yig‘ilmasi, PostgreSQL, server qayta ishga tushiriladi): 8 tadan 8 ta.
+- Tekshirilmagan: haqiqiy telefon, Safari va UZCLOUD serveri. Foydalanish shartlari matnini egasi yoki yurist ko‘rib chiqishi kerak.
 
 ### 2026-12-23 — 11–25-promtlarni qayta yozish uchun asos
 

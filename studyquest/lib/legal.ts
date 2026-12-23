@@ -9,9 +9,16 @@ export const LEGAL_UPDATED = '2026-11-16';
 export const APP_NAME = 'Unistay';
 
 /** p — ro'yxatdan oldingi matn, ul — ro'yxat, note — ro'yxatdan keyingi izoh */
-export type LegalSection = { h: string; p?: string[]; ul?: string[]; note?: string[] };
+export type LegalSection = {
+  h: string;
+  p?: string[];
+  ul?: string[];
+  ol?: string[];
+  note?: string[];
+};
 export type LegalDoc = { title: string; lead: string; updated: string; sections: LegalSection[] };
-type Who = { operator: string; email: string };
+/** own — sayt o'z serverida (UZCLOUD) ishlayapti: ma'lumot Firebase va Vercel'ga bormaydi. */
+type Who = { operator: string; email: string; own?: boolean };
 
 const contact = (w: Who, l: LegalLang) => {
   const chat =
@@ -82,8 +89,12 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             'Мы не продаём ваши данные и не передаём их рекламодателям. Данные обрабатывают только поставщики, без которых платформа не работает:',
           ],
           ul: [
-            'Google Firebase (Google LLC) — вход в аккаунт и хранение данных;',
-            'Vercel Inc. — размещение сайта;',
+            ...(w.own
+              ? ['UZCLOUD — сервер в Узбекистане, на котором работает сайт и хранятся данные;']
+              : [
+                  'Google Firebase (Google LLC) — вход в аккаунт и хранение данных;',
+                  'Vercel Inc. — размещение сайта;',
+                ]),
             'службы push-уведомлений вашего браузера или устройства (Google, Apple, Mozilla, Microsoft) — доставка уведомлений;',
             'YouTube (Google LLC) — если вы открываете встроенное учебное видео.',
           ],
@@ -161,8 +172,12 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             'We do not sell your data and do not share it with advertisers. Data is processed only by the providers the platform needs to work:',
           ],
           ul: [
-            'Google Firebase (Google LLC) — sign-in and data storage;',
-            'Vercel Inc. — website hosting;',
+            ...(w.own
+              ? ['UZCLOUD — the server in Uzbekistan that runs the site and stores the data;']
+              : [
+                  'Google Firebase (Google LLC) — sign-in and data storage;',
+                  'Vercel Inc. — website hosting;',
+                ]),
             'the push services of your browser or device (Google, Apple, Mozilla, Microsoft) — delivering notifications;',
             'YouTube (Google LLC) — when you open an embedded lesson video.',
           ],
@@ -239,8 +254,14 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
           'Ma’lumotlaringizni sotmaymiz va reklama beruvchilarga bermaymiz. Ularni faqat platforma ishlashi uchun zarur xizmatlar qayta ishlaydi:',
         ],
         ul: [
-          'Google Firebase (Google LLC) — hisobga kirish va ma’lumotlarni saqlash;',
-          'Vercel Inc. — saytni joylashtirish;',
+          ...(w.own
+            ? [
+                'UZCLOUD — O‘zbekistondagi server: sayt shu yerda ishlaydi, ma’lumotlar shu yerda saqlanadi;',
+              ]
+            : [
+                'Google Firebase (Google LLC) — hisobga kirish va ma’lumotlarni saqlash;',
+                'Vercel Inc. — saytni joylashtirish;',
+              ]),
           'brauzeringiz yoki qurilmangizning bildirishnoma xizmatlari (Google, Apple, Mozilla, Microsoft) — bildirishnomalarni yetkazish;',
           'YouTube (Google LLC) — sayt ichidagi dars videosini ochganingizda.',
         ],
@@ -283,7 +304,7 @@ export function deleteDoc(l: LegalLang, w: Who): LegalDoc {
           h: 'Как удалить аккаунт',
           ul: [
             'Откройте приложение или сайт и войдите в аккаунт.',
-            'Перейдите в «Профиль» (нажмите на своё имя в правом верхнем углу).',
+            'Перейдите в «Профиль» (нажмите на своё имя в меню).',
             'Внизу страницы нажмите «Удалить аккаунт», при желании укажите причину и подтвердите.',
             'Запрос попадёт администратору. Аккаунт и данные удаляются в течение 30 дней; до этого запрос можно отменить в том же разделе.',
           ],
@@ -322,7 +343,7 @@ export function deleteDoc(l: LegalLang, w: Who): LegalDoc {
           h: 'How to delete your account',
           ul: [
             'Open the app or the website and sign in.',
-            'Go to “Profile” (tap your name in the top right corner).',
+            'Go to “Profile” (tap your name in the menu).',
             'At the bottom of the page press “Delete account”, optionally give a reason, and confirm.',
             'The request goes to the administrator. The account and data are deleted within 30 days; until then you can cancel the request in the same place.',
           ],
@@ -360,7 +381,7 @@ export function deleteDoc(l: LegalLang, w: Who): LegalDoc {
         h: 'Hisobni qanday o‘chirish mumkin',
         ul: [
           'Ilova yoki saytni oching va hisobingizga kiring.',
-          '«Profil» bo‘limiga o‘ting (o‘ng yuqoridagi ismingizni bosing).',
+          '«Profil» bo‘limiga o‘ting (menyudagi ismingizni bosing).',
           'Sahifa pastidagi «Hisobni o‘chirish» tugmasini bosing, xohlasangiz sababini yozing va tasdiqlang.',
           'So‘rov administratorga boradi. Hisob va ma’lumotlar 30 kun ichida o‘chiriladi; ungacha so‘rovni o‘sha joyda bekor qilish mumkin.',
         ],

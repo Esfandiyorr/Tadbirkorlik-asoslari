@@ -144,9 +144,9 @@ export function Brand() {
       <section className="bo-card">
         <h3>Bosh sahifadagi talaba rasmi</h3>
         <p className="bo-hint">
-          Qaysi rasm ko‘rinishini foydalanuvchining o‘zi tanlaydi (rasmni bosib turib o‘ngga
-          suradi). Bu yerda har variant alohida almashtiriladi, tanlovlar o‘zgarmaydi. Profil
-          avatari — alohida bo‘limda.
+          Qaysi rasm ko‘rinishini foydalanuvchining o‘zi tanlaydi (rasmga ikki marta bosadi). Bu
+          yerda har variant alohida almashtiriladi, tanlovlar o‘zgarmaydi. Profil avatari — alohida
+          bo‘limda.
         </p>
         <SlotGrid
           rows={HERO_KINDS.map((h) => ({ key: heroSlot(h), title: slotOf(heroSlot(h))!.name }))}

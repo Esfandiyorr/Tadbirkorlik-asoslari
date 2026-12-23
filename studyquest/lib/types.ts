@@ -185,6 +185,8 @@ export type Data = {
   courseShop?: CourseShop;
   /** 💼 «Pullik xizmatlar» bo'limi menyuda ko'rinadimi (yo'q — vaqtincha yopiq) — lib/server/services.ts */
   servicesShown?: boolean;
+  /** 🔗 pastki qismdagi ijtimoiy tarmoqlar (faqat administrator kiritganlari) — lib/server/site-contacts.ts */
+  social?: import('./site-contacts').SocialLinks;
   /** 🎉 natijasi yuborilgan, hali yakunlanmagan buyurtmalar — «Xizmatingiz tayyor» oynasi (lib/server/services.ts) */
   servicesReady?: import('./services').ReadyOrder[];
   /** 💳 pullik kurslar (fan id → kira oladimi, so'rov holati, narx) — lib/server/course-access.ts paidView */

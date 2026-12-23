@@ -136,6 +136,7 @@ import {
   setPremiumMark,
 } from '@/lib/server/premium';
 import { servicesReady, servicesShown } from '@/lib/server/services';
+import { contactsAdmin, manageContacts, socialLinks } from '@/lib/server/site-contacts';
 import { dbSecurityView, manageDbSecurity } from '@/lib/server/db-security';
 import { backupView, manageBackup } from '@/lib/server/backup';
 import {
@@ -537,6 +538,11 @@ export async function GET(req: NextRequest) {
         headers: { 'Cache-Control': 'private, no-store' },
       });
     }
+    if (req.nextUrl.searchParams.get('view') === 'siteContacts') {
+      return NextResponse.json(await contactsAdmin(await staffActorOf(req)), {
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
     if (req.nextUrl.searchParams.get('view') === 'appAdmin') {
       return NextResponse.json(await appAdmin(await staffActorOf(req)), {
         headers: { 'Cache-Control': 'private, no-store' },
@@ -691,6 +697,7 @@ export async function GET(req: NextRequest) {
           paid: await paidView().catch(() => ({})),
           courseShop: await courseShop(MAIN_COURSE),
           servicesShown: await servicesShown().catch(() => false),
+          social: await socialLinks(),
         }),
       );
     const a = await actor(req);
@@ -814,6 +821,8 @@ export async function GET(req: NextRequest) {
     (state as { paid?: unknown }).paid = await paidView(a).catch(() => ({}));
     // 💼 pullik xizmatlar vaqtincha yopiq bo'lsa — menyuda ko'rinmaydi
     (state as { servicesShown?: boolean }).servicesShown = await servicesShown().catch(() => false);
+    // 🔗 pastki qismdagi ijtimoiy tarmoq belgilari (administrator kiritganlari)
+    (state as { social?: unknown }).social = await socialLinks();
     // 🧑‍💼 qo'shimcha vakolatlar (menyuda «Boshqaruv» shu bo'yicha chiqadi; ruxsat har so'rovda serverda tekshiriladi)
     if (state.user) {
       const duties = await dutiesOf(a).catch(() => []);
@@ -1066,6 +1075,9 @@ async function perform(
     }
     if (p.action === 'dbSecurity') {
       return NextResponse.json(await manageDbSecurity(await staffActor(req), p.input));
+    }
+    if (p.action === 'siteContacts') {
+      return NextResponse.json(await manageContacts(await staffActor(req), p.input));
     }
     if (p.action === 'appAdmin') {
       return NextResponse.json(await manageApp(await staffActor(req), p.input));

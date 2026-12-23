@@ -27,6 +27,7 @@ import { DbSecurityAdmin } from './db-security-admin';
 import { BackupAdmin } from './backup-admin';
 import { startEditMode } from '../site-content';
 import { startEditor } from '../cms/editor-switch';
+import { ContactsAdmin } from './contacts-admin';
 import { StaffDuties } from '../admin/staff-duties';
 import { SystemStatus } from '../admin/system-status';
 import { artSrc } from '@/lib/emoji-art';
@@ -39,6 +40,7 @@ export const BO_SECTIONS = [
   'quiz',
   'content',
   'avatars',
+  'contacts',
   'news',
   'push',
   'promo',
@@ -84,6 +86,7 @@ const CARD_MODULES: Record<string, string[]> = {
   backup: ['backup'],
   live: ['legacy-accounts'],
   avatars: ['content'],
+  contacts: ['content'],
   dbSecurity: ['legacy-accounts'],
 };
 
@@ -204,6 +207,16 @@ export function BackOffice({
         'Yangi avatar rasmini yuklash, nomini o‘zgartirish, yashirish; kimda qaysi avatar, sotib olish narxi va so‘rovlari.',
         'Upload new avatar pictures, rename or hide them; who has which avatar, the price and purchase requests.',
         'Загрузка новых аватаров, переименование, скрытие; у кого какой аватар, цена и заявки на покупку.',
+      ),
+    },
+    {
+      id: 'contacts',
+      icon: '🤝',
+      title: L('Aloqa va jamoa', 'Contacts and team', 'Контакты и команда'),
+      text: L(
+        'Pastki qismdagi ijtimoiy tarmoqlar, «Biz bilan aloqa» ma’lumotlari va «Bizning jamoa» sahifasidagi odamlar: rasm, ism, vazifa.',
+        'Social links in the footer, the “Contact us” details and the people on the “Our team” page: picture, name, role.',
+        'Соцсети внизу сайта, данные страницы «Связаться с нами» и люди на странице «Наша команда»: фото, имя, роль.',
       ),
     },
     {
@@ -470,6 +483,14 @@ export function BackOffice({
         'Уведомления на телефон и сайт',
       ),
     },
+    contacts: {
+      art: 'people',
+      short: L(
+        'Ijtimoiy tarmoqlar, aloqa va jamoa a’zolari',
+        'Social links, contacts and team members',
+        'Соцсети, контакты и участники команды',
+      ),
+    },
     avatars: {
       art: 'people',
       short: L(
@@ -542,6 +563,7 @@ export function BackOffice({
         </>
       );
     else if (section === 'push') body = <PushAdmin />;
+    else if (section === 'contacts') body = <ContactsAdmin />;
     else if (section === 'app') body = <AppAdmin />;
     else if (section === 'library') body = <LibraryAdmin />;
     else if (section === 'premium')
@@ -618,7 +640,7 @@ export function BackOffice({
         'Text, pictures, news and notifications',
         'Тексты, картинки, объявления и уведомления',
       ),
-      ids: ['content', 'news', 'push', 'avatars'],
+      ids: ['content', 'contacts', 'news', 'push', 'avatars'],
     },
     {
       id: 'tech',

@@ -550,17 +550,19 @@ function DaftarLinks({ only }: { only?: string }) {
   );
 }
 
-/** Daftar: kompyuterda yuqori menyu (UniStay belgisi va asosiy bo'limlar) va «Kabinet». */
+/** Menyu tepada (components/menu-place.tsx): UniStay belgisi, asosiy bo'limlar, «Yana» va «Kabinet» — hamma dizaynda. */
 export function DaftarNav({
   links,
   active,
   cabinet,
+  cabinetHref = '#profile',
   more,
   tools,
 }: {
   links: { id: string; label: string }[];
   active: string;
   cabinet: string;
+  cabinetHref?: string;
   /** «Yana» tugmasi yozuvi */
   more: string;
   /** savollar va xodim bo'limlari (yon menyudagi bilan bir xil) */
@@ -658,7 +660,7 @@ export function DaftarNav({
           </div>
         </div>
       </nav>
-      <a className="daftar-cabinet" href="#profile">
+      <a className="daftar-cabinet" href={cabinetHref}>
         {cabinet} <ArrowUpRight size={16} aria-hidden="true" />
       </a>
     </>

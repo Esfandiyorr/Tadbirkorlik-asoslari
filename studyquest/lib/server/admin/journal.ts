@@ -74,6 +74,7 @@ const SECTION: Record<string, string> = {
   pushAdmin: 'news',
   videos: 'content',
   siteText: 'content',
+  siteContacts: 'content',
   topicQuiz: 'content',
   avatarLibrary: 'content',
   avatarAdmin: 'content',

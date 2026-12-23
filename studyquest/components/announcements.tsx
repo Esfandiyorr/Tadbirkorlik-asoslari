@@ -72,6 +72,8 @@ let shared: NewsData | null = null,
   own: NewsItem[] = [],
   merged: NewsData | null = null,
   skew = 0,
+  // oxirgi so'rov javobsiz qoldi (hali biror marta olinmagan bo'lsa — «Ma'lumot olinmadi» ko'rsatiladi)
+  failed = false,
   timer: ReturnType<typeof setTimeout> | undefined,
   inflight: Promise<void> | null = null;
 const listeners = new Set<() => void>();
@@ -108,9 +110,13 @@ async function load(fresh = false) {
         mine: v.mine,
         now: v.now,
       };
+      failed = false;
       publish();
-    }
-  } catch {}
+    } else failed = true;
+  } catch {
+    failed = true;
+  }
+  if (failed && !shared) publish();
   if (listeners.size) schedule();
 }
 export function useNews() {
@@ -135,7 +141,7 @@ export function useNews() {
     shared = { ...(shared || { live: null, news: [], now: Date.now() }), promo };
     publish();
   }, []);
-  return { data: merged, now: serverNow, setNews, setPromo };
+  return { data: merged, failed: failed && !merged, now: serverNow, setNews, setPromo };
 }
 /** E'lon o'zgardi (administrator saqladi) — hamma oynalar darhol yangilanadi. */
 export const refreshNews = () => load(true);

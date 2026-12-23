@@ -184,15 +184,15 @@ test('an active subscriber previews, cancels, applies, changes the picture and r
   await expect(home).not.toContainText('G‘oyadan ilk biznesgacha');
   // Daftar shriftlari endi yuklandi
   await expect.poll(() => urls.some((u) => u.includes('/skins/daftar/fonts/'))).toBe(true);
-  // kompyuterda yuqori menyu va «Kabinet»
-  await expect(page.locator('.daftar-nav')).toBeVisible();
+  // kompyuterda menyu chapda; foydalanuvchi tepaga o'tkazsa — yuqori menyu va «Kabinet»
+  await expect(page.locator('.daftar-nav')).toHaveCount(0);
+  await expect(page.locator('.sidebar nav a[aria-current="page"]')).toHaveText('Bosh sahifa');
+  await page.getByRole('button', { name: 'Menyuni tepaga o‘tkazish' }).click();
   await expect(page.locator('.daftar-nav a[aria-current="page"]')).toHaveText('Bosh sahifa');
-  await expect(page.locator('.app-shell > .sidebar')).toBeHidden();
-  for (const el of [
-    home.locator('.dh-primary'),
-    page.locator('.daftar-cabinet'),
-    home.locator('.dh-pic-tool').first(),
-  ]) {
+  await expect(page.locator('.app-shell > .sidebar')).toHaveCount(0);
+  // rasm ostida tugma va nuqtalar yo'q: rasm ikki marta bosilganda almashtiriladi
+  await expect(home.locator('.dh-pic button')).toHaveCount(await home.locator('.dh-hint').count());
+  for (const el of [home.locator('.dh-primary'), page.locator('.daftar-cabinet')]) {
     const b = (await el.boundingBox())!;
     expect(b.height).toBeGreaterThanOrEqual(44);
   }
@@ -452,8 +452,7 @@ test('the administrator opens designs to a pilot group and changes pictures only
     const m1 = page.locator('[data-se-visual="/skins/daftar/cover-shop.webp"] img').first();
     await expect(m1).toHaveAttribute('src', /\/api\/site\/img\//);
     await page.goto('/#home', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.dh-pic-dots i')).toHaveCount(2);
-    await page.getByRole('button', { name: 'Rasm tanlash' }).click();
+    await page.locator('.dh-pic-stage').dblclick();
     await expect(page.getByRole('dialog').getByRole('radio')).toHaveCount(4);
     await page.keyboard.press('Escape');
     // asl dizaynda muqova o'zgarmagan
@@ -558,6 +557,7 @@ test('Daftar top menu: nothing overlaps at any width or language, the rest and s
   await a.request.post('/api/skin', { data: { mode: 'all', access: 'all' } });
   expect((await a.request.put('/api/skin', { data: { skin: 'daftar' } })).ok()).toBe(true);
   const p = await a.newPage();
+  await p.addInitScript(() => localStorage.setItem('sq-menu', 'top'));
   await p.goto('/#home', { waitUntil: 'domcontentloaded' });
   await expect(p.locator('.daftar-nav')).toBeVisible();
   const overlaps = () =>

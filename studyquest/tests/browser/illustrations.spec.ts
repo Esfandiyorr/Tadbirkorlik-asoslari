@@ -102,7 +102,7 @@ async function drag(page: Page, cdp: CDPSession, from: Pt, to: Pt, hold: number,
 test.describe.configure({ mode: 'serial' });
 test.afterAll(async ({ browser }) => cleanup(browser));
 
-test('the first visit shows the swipe tip once; a phone swipe needs a 300 ms hold, a tap or scroll never swaps', async ({
+test('the first visit shows the tip once; a phone swipe needs a 300 ms hold, one tap or a scroll never swaps, two taps open the picker', async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -117,11 +117,13 @@ test('the first visit shows the swipe tip once; a phone swipe needs a 300 ms hol
   await subscriber(browser, page);
   const fresh = (await (await page.request.get('/api/skin')).json()).hint as boolean;
   await home(page);
-  const tip = page.getByRole('note').filter({ hasText: 'Rasmni bosib turib o‘ngga suring' });
+  const tip = page
+    .getByRole('note')
+    .filter({ hasText: 'Rasmni almashtirish uchun ustiga 2 marta bosing' });
   // ko'rsatma faqat birinchi marta (shu serverda oldin yopilgan bo'lsa — qaytib chiqmaydi)
   await expect(tip).toHaveCount(fresh ? 1 : 0);
   if (fresh) {
-    await expect(tip.locator('.dh-hint-arrow path')).toHaveCount(2);
+    await expect(tip.locator('.dh-hint-tap circle')).toHaveCount(3);
     // asosiy matn va tugmalarni yopmaydi
     const t = (await tip.boundingBox())!;
     const cta = (await page.locator('.dh-primary').boundingBox())!;
@@ -140,6 +142,14 @@ test('the first visit shows the swipe tip once; a phone swipe needs a 300 ms hol
   // 1) oddiy bosish — almashmaydi
   await drag(page, cdp, mid, mid, 60, 1);
   await page.waitForTimeout(400);
+  await expect(hero(page)).toHaveAttribute('data-hero', first);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // ikki marta tegish — tanlash oynasi ochiladi, rasm hali almashmagan
+  await drag(page, cdp, mid, mid, 40, 1);
+  await drag(page, cdp, mid, mid, 40, 1);
+  await expect(page.getByRole('dialog', { name: 'Bosh sahifa rasmi' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(hero(page)).toHaveAttribute('data-hero', first);
   // 2) ushlamasdan tez surish — almashmaydi
   await drag(page, cdp, mid, [mid[0] + b.width * 0.5, mid[1]], 0);
@@ -230,11 +240,11 @@ test('mouse and keyboard: a quick drag, a short hold or the context menu never s
   await expect(hero(page)).toHaveClass(/hs-idle/);
   const second = (await hero(page).getAttribute('data-hero'))!;
   expect(second).not.toBe(first);
-  // kichik tugma va klaviatura
-  await page.getByRole('button', { name: 'Keyingi rasm' }).click();
+  // klaviatura: ← → almashtiradi, Enter tanlash oynasini ochadi
+  await hero(page).focus();
+  await page.keyboard.press('ArrowRight');
   await expect(hero(page)).toHaveAttribute('data-hero', first);
   await expect(hero(page)).toHaveClass(/hs-idle/);
-  await hero(page).focus();
   await page.keyboard.press('ArrowLeft');
   await expect(hero(page)).toHaveAttribute('data-hero', second);
   await expect.poll(() => serverHero(page)).toBe(second);
@@ -247,7 +257,7 @@ test('the picker, Kabinet settings, a second device, an account switch and offli
   await subscriber(browser, page);
   await home(page);
   // tanlash oynasi: neytral faqat shu yerda
-  await page.getByRole('button', { name: 'Rasm tanlash' }).click();
+  await hero(page).dblclick();
   const dlg = page.getByRole('dialog', { name: 'Bosh sahifa rasmi' });
   await expect(dlg.getByRole('radio')).toHaveCount(3);
   await dlg.getByRole('radio', { name: /Neytral/ }).click();
@@ -416,8 +426,7 @@ test('the administrator uploads, crops, tries, replaces, reverts, archives and d
   await home(page);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await home(page);
-  await expect(page.locator('.dh-pic-dots i')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Rasm tanlash' }).click();
+  await hero(page).dblclick();
   await page
     .getByRole('dialog')
     .getByRole('radio', { name: /Sinov kutubxona rasmi/ })
@@ -645,12 +654,13 @@ test('the chosen picture changes nothing in the profile, avatar, points or ratin
     return page.locator('.dh-stats').innerText();
   };
   const before = { ...(await profile()), stats: await stats() };
-  // rasmni almashtirish (tugma) va tanlash oynasidan boshqasini tanlash
+  // rasmni almashtirish (klaviatura) va tanlash oynasidan boshqasini tanlash
   const was = await serverHero(page);
-  await page.getByRole('button', { name: 'Keyingi rasm' }).click();
+  await hero(page).focus();
+  await page.keyboard.press('ArrowRight');
   await expect.poll(() => serverHero(page)).not.toBe(was);
   await expect(hero(page)).toHaveClass(/hs-idle/);
-  await page.getByRole('button', { name: 'Rasm tanlash' }).click();
+  await hero(page).dblclick();
   await page.getByRole('dialog').getByRole('radio', { name: 'Neytral chizma' }).click();
   await expect.poll(() => serverHero(page)).toBe('neutral');
   const after = { stats: await stats(), ...(await profile()) };

@@ -1289,6 +1289,93 @@ test('10.x: kontent — administrator matn va logotipni almashtiradi, server qay
   expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
 });
 
+test('UZCLOUD: pastki qism, menyu joyi va «Bizning jamoa» — bazada saqlanadi, to‘lov ulanmaguncha obuna taklifi yo‘q', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const KT = {
+    login: 'qabul.jamoa.admin',
+    name: 'Jamoa Administratori',
+    password: 'jamoa-parol-' + crypto.randomBytes(4).toString('hex'),
+  };
+  cli(['--login', KT.login, '--name', KT.name, '--role', 'admin'], KT.password);
+  const hosts = new Set<string>();
+  // kontent moduli yopiq: havolalar va sahifalar ishlaydi, boshqaruv va yangiliklar havolasi yo'q
+  extraEnv = {};
+  await stopServer();
+  await startServer();
+  await page.goto('/team');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bizning jamoa');
+  await expect(page.locator('.team-card')).toHaveCount(0);
+  await signInAs(page, KT);
+  const foot = page.locator('.site-footer');
+  await expect(foot.getByRole('link', { name: 'Loyiha haqida' })).toBeVisible();
+  await expect(foot.getByRole('link', { name: 'So‘nggi yangiliklar' })).toHaveCount(0);
+  await expect(page.locator('.site-footer-hint')).toHaveCount(0);
+  expect((await call(page, '/api/platform?view=siteContacts')).status).toBe(404);
+
+  // modul yoqildi: administrator odam va tarmoq havolasini kiritadi
+  extraEnv = {
+    UNISTAY_MODULES: '+admin,+content',
+    STUDYQUEST_ADMIN_UIDS: await userId(KT.login),
+  };
+  await stopServer();
+  await startServer();
+  await page.reload();
+  const setup = await call(page, '/api/auth/mfa', 'PUT');
+  const secret = base32Decode(setup.json.secret as string);
+  expect((await call(page, '/api/auth/mfa', 'PATCH', { code: totp(secret) })).status).toBe(200);
+  await page.goto('/#admin/contacts');
+  await page.reload();
+  const box = page.locator('.bo-contacts');
+  await box.getByRole('button', { name: 'Odam qo‘shish' }).click();
+  await box.getByLabel('Ism va familiya').fill('Namuna Birinchi');
+  await box.getByLabel('Lavozimi', { exact: true }).fill('Dizayner');
+  await box.locator('.team-form input[type=file]').setInputFiles('public/icon-192.png');
+  await box.locator('.team-form').getByRole('button', { name: 'Saqlash' }).click();
+  await expect(box.locator('.team-admin-list img')).toBeVisible();
+  await box.getByRole('tab', { name: 'Aloqa va tarmoqlar' }).click();
+  await box.getByLabel('Telegram').fill('@namuna_kanal');
+  await box.getByRole('button', { name: 'Saqlash' }).click();
+  await expect(page.locator('.toast').last()).toContainText('Saqlandi');
+
+  // server qayta ishga tushsa ham mehmon hammasini ko'radi
+  await stopServer();
+  await startServer();
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const guest = await ctx.newPage();
+  guest.on('request', (r) => hosts.add(new URL(r.url()).host));
+  await guest.goto('/team');
+  await expect(guest.locator('.team-card h3')).toHaveText(['Namuna Birinchi']);
+  await expect
+    .poll(() =>
+      guest.locator('.team-card img').evaluate((e) => (e as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await expect(guest.locator('.site-footer-social a')).toHaveAttribute(
+    'href',
+    'https://t.me/namuna_kanal',
+  );
+  await guest.goto('/privacy');
+  await expect(guest.locator('.legal-doc')).toContainText('UZCLOUD');
+  await expect(guest.locator('.legal-doc')).not.toContainText('Firebase');
+
+  // foydalanuvchi: menyu chapda, tepaga ko'chadi va shunday qoladi; obuna taklifi chiqmaydi
+  await signInAs(guest, { login: LOGIN, password: PASSWORD });
+  await expect(guest.locator('html')).toHaveAttribute('data-menu', 'side');
+  await expect(guest.locator('.site-footer-social a')).toHaveCount(1);
+  await expect(guest.locator('.premium-side')).toHaveCount(0);
+  await expect(guest.getByText('Obuna bo‘ling')).toHaveCount(0);
+  await guest.getByRole('button', { name: 'Menyuni tepaga o‘tkazish' }).click();
+  await guest.reload();
+  await expect(guest.locator('.app-header nav a[href="#courses"]')).toBeVisible();
+  await expect(guest.locator('aside.sidebar')).toHaveCount(0);
+  expect((await call(guest, '/api/platform?view=siteContacts')).status).toBe(403);
+  await ctx.close();
+  expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
+});
+
 test('UZCLOUD: o‘zi ro‘yxatdan o‘tish → kursda guruh tanlash → o‘qituvchi tasdiqlaydi', async ({
   browser,
   page,

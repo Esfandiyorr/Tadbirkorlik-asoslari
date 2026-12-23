@@ -1137,8 +1137,7 @@ textarea.input {
     line-height: 1.25;
   }
   .stats-grid,
-  .dashboard-aside,
-  .app-footer {
+  .dashboard-aside {
     display: none !important;
   }
   /* kurslar ro'yxati va fan sahifasi ixcham: katta muqovasiz */

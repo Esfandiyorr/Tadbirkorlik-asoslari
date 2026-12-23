@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -68,9 +68,21 @@ import { StandaloneBackups } from './standalone-backups';
 import { StandalonePoints } from './standalone-points';
 import { StandaloneImport } from './standalone-import';
 import { LegacyHistory } from './standalone-legacy';
-import { useShownSkin, useSkinSettled } from './skin';
+import { useSkinSettled } from './skin';
 import { SkinSettings, SkinsPage } from './skin-settings';
 import { DaftarNav } from './daftar-home';
+import {
+  LanguageSelect,
+  MenuFold,
+  MenuPlaceSettings,
+  MenuToLeft,
+  SideTools,
+  setMenuMini,
+  useMenu,
+  useMenuMarks,
+} from './menu-place';
+import { SiteFooter } from './site-footer';
+import { NewsPage } from './news-page';
 import { BrandMark, Wordmark } from './cms/brand';
 import { useCmsPageMove } from './cms/live';
 import { Button } from './ui/button';
@@ -135,12 +147,23 @@ function FeatureClosed({ f, lang }: { f: Feature; lang: Lang }) {
   );
 }
 /** Dizayn animatsiyasi mumkin bo'lgan sahifalar (dars, test, imtihon, o'yin va boshqaruvda — yo'q). */
-const LIVELY = ['home', 'courses', 'library', 'services', 'badges', 'profile', 'dizaynlar'];
+const LIVELY = [
+  'home',
+  'courses',
+  'library',
+  'services',
+  'badges',
+  'profile',
+  'dizaynlar',
+  'yangiliklar',
+];
 export function StudyQuest() {
-  const skin = useShownSkin();
   // 07: dizayn aniqlanguncha (ko'pi bilan 1,5 s) yuklanish ekrani — sahifa asl ko'rinishdan Daftar'ga sakramaydi
   const settled = useSkinSettled();
   const move = useCmsPageMove();
+  // 🧭 menyu chapda yoki tepada (kompyuterda foydalanuvchi tanlaydi) — components/menu-place.tsx
+  const { layout, mini } = useMenu();
+  useMenuMarks();
   const {
       data,
       lang,
@@ -161,7 +184,6 @@ export function StudyQuest() {
     } = useApp(),
     [view, setView] = useState('home'),
     [menu, setMenu] = useState(false),
-    [notifications, setNotifications] = useState(false),
     [install, setInstall] = useState<any>(null),
     // Play Market ilovasi (TWA) ichidami — lib/play-app.ts; serverda doim false, brauzerda effektda aniqlanadi
     [play, setPlay] = useState(false);
@@ -275,7 +297,11 @@ export function StudyQuest() {
       <QuestionsNavLink active={mainView === 'savollar'} />
       <DeskNavLink active={mainView === 'ishlar'} />
       {(role === 'teacher' || role === 'admin') && teacherOn && (
-        <a className={view === 'teacher' ? 'active' : ''} href="#teacher">
+        <a
+          className={view === 'teacher' ? 'active' : ''}
+          aria-current={view === 'teacher' ? 'page' : undefined}
+          href="#teacher"
+        >
           <GraduationCap size={19} />
           {t(lang, 'teacher', 'menu.teacher.label')}
         </a>
@@ -295,7 +321,11 @@ export function StudyQuest() {
         </a>
       )}
       {role !== 'admin' && user?.cms?.includes('view') && (
-        <a className={view === 'studiya' ? 'active' : ''} href="#studiya">
+        <a
+          className={view === 'studiya' ? 'active' : ''}
+          aria-current={view === 'studiya' ? 'page' : undefined}
+          href="#studiya"
+        >
           <Palette size={19} />
           {tr(
             lang,
@@ -307,31 +337,51 @@ export function StudyQuest() {
         </a>
       )}
       {accountsOn && (
-        <a className={view === 'hisoblar' ? 'active' : ''} href="#hisoblar">
+        <a
+          className={view === 'hisoblar' ? 'active' : ''}
+          aria-current={view === 'hisoblar' ? 'page' : undefined}
+          href="#hisoblar"
+        >
           <UsersRound size={19} />
           {tr(lang, 'Hisoblar', 'Accounts', 'Аккаунты', 'menu.accounts.label')}
         </a>
       )}
       {pointsOn && (
-        <a className={view === 'ballar' ? 'active' : ''} href="#ballar">
+        <a
+          className={view === 'ballar' ? 'active' : ''}
+          aria-current={view === 'ballar' ? 'page' : undefined}
+          href="#ballar"
+        >
           <Trophy size={19} />
           {tr(lang, 'Ballar', 'Points', 'Баллы', 'menu.points.label')}
         </a>
       )}
       {backupsOn && (
-        <a className={view === 'zaxiralar' ? 'active' : ''} href="#zaxiralar">
+        <a
+          className={view === 'zaxiralar' ? 'active' : ''}
+          aria-current={view === 'zaxiralar' ? 'page' : undefined}
+          href="#zaxiralar"
+        >
           <DatabaseBackup size={19} />
           {tr(lang, 'Zaxiralar', 'Backups', 'Копии', 'menu.backups.label')}
         </a>
       )}
       {importOn && (
-        <a className={view === 'import' ? 'active' : ''} href="#import">
+        <a
+          className={view === 'import' ? 'active' : ''}
+          aria-current={view === 'import' ? 'page' : undefined}
+          href="#import"
+        >
           <FileUp size={19} />
           {tr(lang, 'Import', 'Import', 'Импорт', 'menu.import.label')}
         </a>
       )}
       {role === 'admin' && adminOn && (
-        <a className={mainView === 'admin' ? 'active' : ''} href="#admin">
+        <a
+          className={mainView === 'admin' ? 'active' : ''}
+          aria-current={mainView === 'admin' ? 'page' : undefined}
+          href="#admin"
+        >
           <Shield size={19} />
           {t(lang, 'admin', 'menu.administration.label')}
         </a>
@@ -385,6 +435,8 @@ export function StudyQuest() {
   // 💬 08: dars ichidan berilgan savollar (talaba) va kelgan savollar (o'qituvchi, administrator)
   else if (mainView === 'savollar')
     content = signedIn ? <QuestionsPage sub={id || ''} /> : <AuthPanel />;
+  // 📰 «So'nggi yangiliklar» — hammaga atalgan e'lonlar (pastki qismdagi havola; kirish shart emas)
+  else if (view === 'yangiliklar') content = <NewsPage />;
   // 📕 08: «Xatolarim daftari» — mavzu testlaridagi xatolar bo'yicha mashq
   else if (mainView === 'mashq') content = signedIn ? <MistakesPage /> : <AuthPanel />;
   // 🏆 Reyting endi kurs ichida (#course/<id>/ranking); eski #ranking havolalari o'sha yerga olib boradi
@@ -514,142 +566,144 @@ export function StudyQuest() {
           onClick={() => setMenu(false)}
         />
       )}
-      <aside className={'sidebar ' + (menu ? 'open' : '')}>
-        <a className="sq-brand" href="#home">
-          <Wordmark className="brand-wordmark" width={160} height={61} />
-        </a>
-        <span className="nav-label">
-          {tr(lang, 'BILIM OLISH', 'YOUR WORKSPACE', 'ОБУЧЕНИЕ', 'menu.workspace.text')}
-        </span>
-        <nav>
-          {nav.map((n) => (
-            <a key={n.id} href={'#' + n.id} className={mainView === n.id ? 'active' : ''}>
-              <n.icon size={19} />
-              {n.label}
-              {n.id === 'badges' && !!data.earned?.length && (
-                <span className="nav-badge">{data.earned.length}</span>
-              )}
+      {layout !== 'top' && (
+        <aside className={'sidebar ' + (menu ? 'open' : '')}>
+          <div className="side-head">
+            <a className="sq-brand" href="#home">
+              <Wordmark className="brand-wordmark" width={160} height={61} />
+              {layout === 'side' && <BrandMark className="brand-mini" width={36} height={36} />}
             </a>
-          ))}
-          {tools}
-        </nav>
-        <NewsBox className="sidebar-news" />
-        <div className="sidebar-bottom">
-          {/* 💎 obuna bo'lmaganlarga: nimalar ochilishi va «Obuna bo'lish» */}
-          <PremiumSideCard className="is-sidebar" />
-          <PromoBox className="sidebar-promo" />
-          <div className="sidebar-settings">
-            <div className="lang-seg" role="group" aria-label="Til / Language">
-              {(['uz', 'en', 'ru'] as Lang[]).map((l) => (
-                <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)}>
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t(lang, 'theme', 'menu.dark-mode.aria')}
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={19} />}
-            </Button>
+            {layout === 'side' && (
+              <>
+                <NotificationBell />
+                <MenuFold />
+              </>
+            )}
           </div>
-          <a className="original-link" href="#app">
-            <BrandMark slot="brand.pwa" src="/icon-192.png" width={27} height={27} />
-            <span>
-              Unistay ·{' '}
-              {tr(lang, 'Telefon ilovasi', 'Install app', 'Приложение', 'menu.install-app.label')}
+          {layout === 'side' && <SearchBox side />}
+          <div className="side-scroll">
+            <span className="nav-label">
+              {tr(lang, 'BILIM OLISH', 'YOUR WORKSPACE', 'ОБУЧЕНИЕ', 'menu.workspace.text')}
             </span>
-            <ArrowUpRight size={14} />
-          </a>
-        </div>
-      </aside>
-      <div className="app-workspace">
-        <header className="app-header">
-          {/* 📓 Daftar: kompyuterda yuqori menyu (yon menyu o'rniga) — CSS faqat [data-skin="daftar"] da ko'rsatadi */}
-          {skin === 'daftar' && (
-            <DaftarNav
-              links={nav.map((n) => ({ id: n.id, label: n.label }))}
-              active={mainView === 'course' ? 'courses' : mainView}
-              cabinet={tr(lang, 'Kabinet', 'Account', 'Кабинет', 'menu.account.text')}
-              more={tr(lang, 'Yana', 'More', 'Ещё', 'menu.more.button')}
-              tools={tools}
-            />
+            <nav
+              // yig'ilgan ustunda yozuv ko'rinmaydi — nomi sichqoncha ustida chiqadi
+              onPointerOver={(e) => {
+                const a = (e.target as Element).closest('a');
+                if (a) a.title = mini ? (a.textContent || '').trim() : '';
+              }}
+            >
+              {nav.map((n) => (
+                <a
+                  key={n.id}
+                  href={'#' + n.id}
+                  className={mainView === n.id ? 'active' : ''}
+                  aria-current={mainView === n.id ? 'page' : undefined}
+                >
+                  <n.icon size={19} />
+                  {n.label}
+                  {n.id === 'badges' && !!data.earned?.length && (
+                    <span className="nav-badge">{data.earned.length}</span>
+                  )}
+                </a>
+              ))}
+              {tools}
+            </nav>
+            <NewsBox className="sidebar-news" />
+            <div className="sidebar-bottom">
+              {/* 💎 obuna bo'lmaganlarga: nimalar ochilishi va «Obuna bo'lish» */}
+              <PremiumSideCard className="is-sidebar" />
+              <PromoBox className="sidebar-promo" />
+              <div className="sidebar-settings">
+                <div className="lang-seg" role="group" aria-label="Til / Language">
+                  {(['uz', 'en', 'ru'] as Lang[]).map((l) => (
+                    <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)}>
+                      {l.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={t(lang, 'theme', 'menu.dark-mode.aria')}
+                  onClick={() => setDark(!dark)}
+                >
+                  {dark ? <Sun size={19} /> : <Moon size={19} />}
+                </Button>
+              </div>
+              <a className="original-link" href="#app">
+                <BrandMark slot="brand.pwa" src="/icon-192.png" width={27} height={27} />
+                <span>
+                  Unistay ·{' '}
+                  {tr(
+                    lang,
+                    'Telefon ilovasi',
+                    'Install app',
+                    'Приложение',
+                    'menu.install-app.label',
+                  )}
+                </span>
+                <ArrowUpRight size={14} />
+              </a>
+            </div>
+          </div>
+          {layout === 'side' && (
+            <div className="side-foot">
+              <SideTools />
+              <div className="side-me">
+                <ProfileChip />
+                <LanguageSelect />
+              </div>
+            </div>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="mobile-menu"
-            aria-label={tr(lang, 'Menyu', 'Menu', 'Меню', 'menu.menu.aria')}
-            onClick={() => setMenu(true)}
-          >
-            <Menu size={22} />
-          </Button>
-          <SearchBox />
-          <div className="header-actions">
-            <select
-              aria-label={tr(lang, 'Til', 'Language', 'Язык', 'menu.language.aria')}
-              className="language-switch"
-              value={lang}
-              onChange={(e) => setLang(e.target.value as Lang)}
-            >
-              <option value="uz">UZ</option>
-              <option value="en">EN</option>
-              <option value="ru">RU</option>
-            </select>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="theme-toggle"
-              aria-label={t(lang, 'theme', 'menu.dark-mode-2.aria')}
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={19} />}
-            </Button>
-            <div className="notification-wrap">
+        </aside>
+      )}
+      <div className="app-workspace">
+        {layout !== 'side' && (
+          <header className="app-header">
+            {/* 🧭 menyu tepada: bo'limlar bitta qatorda, sig'magani va xodim bo'limlari «Yana» ichida */}
+            {layout === 'top' && (
+              <DaftarNav
+                links={nav.map((n) => ({ id: n.id, label: n.label }))}
+                active={mainView === 'course' ? 'courses' : mainView}
+                cabinet={
+                  signedIn
+                    ? tr(lang, 'Kabinet', 'Account', 'Кабинет', 'menu.account.text')
+                    : t(lang, 'login', 'menu.log-in.button')
+                }
+                cabinetHref={signedIn ? '#profile' : '#login'}
+                more={tr(lang, 'Yana', 'More', 'Ещё', 'menu.more.button')}
+                tools={tools}
+              />
+            )}
+            {layout === 'phone' && (
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={t(lang, 'notifications', 'menu.notifications.aria')}
-                onClick={() => setNotifications(!notifications)}
+                className="mobile-menu"
+                aria-label={tr(lang, 'Menyu', 'Menu', 'Меню', 'menu.menu.aria')}
+                onClick={() => setMenu(true)}
               >
-                <Bell size={19} />
-                {!!data.notifications?.length && <i className="notification-dot" />}
+                <Menu size={22} />
               </Button>
-              {notifications && (
-                <div className="notification-menu panel">
-                  <h3>{t(lang, 'notifications', 'menu.notifications.title')}</h3>
-                  <PushToggle compact />
-                  {data.notifications?.length ? (
-                    data.notifications.map((n: any) => <p key={n.id}>{n.title || n.message}</p>)
-                  ) : (
-                    <p>{t(lang, 'empty', 'menu.no-activity-yet.text')}</p>
-                  )}
-                </div>
-              )}
+            )}
+            <SearchBox />
+            <div className="header-actions">
+              <LanguageSelect />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="theme-toggle"
+                aria-label={t(lang, 'theme', 'menu.dark-mode-2.aria')}
+                onClick={() => setDark(!dark)}
+              >
+                {dark ? <Sun size={19} /> : <Moon size={19} />}
+              </Button>
+              {layout === 'top' && <MenuToLeft />}
+              <NotificationBell />
+              {layout === 'phone' && <ProfileChip />}
             </div>
-            <button
-              className="header-profile"
-              onClick={() => navigate(signedIn ? 'profile' : 'login')}
-              aria-label={
-                signedIn
-                  ? t(lang, 'profile', 'menu.profile.aria')
-                  : t(lang, 'login', 'menu.log-in.aria')
-              }
-            >
-              <span>{(user?.name || legacy?.name || 'T')[0]}</span>
-              <div>
-                <b>
-                  {user?.name?.split(' ')[0] ||
-                    legacy?.name ||
-                    t(lang, 'login', 'menu.log-in.button')}
-                </b>
-                <small>{roleLabel(lang, role, user?.learnerType, data?.mode) || 'Unistay'}</small>
-              </div>
-            </button>
-          </div>
-        </header>
+          </header>
+        )}
         {data.mode === 'demo' && (
           <div className="demo-banner">
             <span>{t(lang, 'demo', 'menu.demo-environment-live-scores.text')}</span>
@@ -688,10 +742,7 @@ export function StudyQuest() {
             </motion.div>
           </AnimatePresence>
         </main>
-        <footer className="app-footer">
-          <span>© {new Date().getFullYear()} Unistay</span>
-          <span>{t(lang, 'tagline', 'menu.learn-with-purpose-grow.text')}</span>
-        </footer>
+        <SiteFooter />
       </div>
       {/* 📱 Pastki menyu — telefonda asosiylari: kurslar (mavzulari bilan), kutubxona, pullik xizmatlar
           (qolgani ☰ menyuda). Kurs sahifasidagi «← Kurslar» va bosh sahifadagi «Mavzular» kartasi mavzularga olib boradi. */}
@@ -763,6 +814,73 @@ export function StudyQuest() {
       </nav>
       {view === 'home' && <NewsInbox />}
     </div>
+  );
+}
+/** 🔔 Bildirishnomalar tugmasi va oynasi (menyu qayerda bo'lsa — o'sha yerda). */
+function NotificationBell() {
+  const { data, lang } = useApp();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  return (
+    <div className="notification-wrap" ref={box}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t(lang, 'notifications', 'menu.notifications.aria')}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <Bell size={19} />
+        {!!data?.notifications?.length && <i className="notification-dot" />}
+      </Button>
+      {open && (
+        <div className="notification-menu panel">
+          <h3>{t(lang, 'notifications', 'menu.notifications.title')}</h3>
+          <PushToggle compact />
+          {data?.notifications?.length ? (
+            data.notifications.map((n: any) => <p key={n.id}>{n.title || n.message}</p>)
+          ) : (
+            <p>{t(lang, 'empty', 'menu.no-activity-yet.text')}</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+/** 👤 Profil (kirmagan bo'lsa — «Kirish»). */
+function ProfileChip() {
+  const { data, lang, legacy } = useApp();
+  const user = data?.user,
+    signedIn = !!user || !!legacy;
+  return (
+    <button
+      className="header-profile"
+      onClick={() => navigate(signedIn ? 'profile' : 'login')}
+      aria-label={
+        signedIn ? t(lang, 'profile', 'menu.profile.aria') : t(lang, 'login', 'menu.log-in.aria')
+      }
+    >
+      <span>{(user?.name || legacy?.name || 'T')[0]}</span>
+      <div>
+        <b>{user?.name?.split(' ')[0] || legacy?.name || t(lang, 'login', 'menu.log-in.button')}</b>
+        <small>{roleLabel(lang, user?.role, user?.learnerType, data?.mode) || 'Unistay'}</small>
+      </div>
+    </button>
   );
 }
 /** 🔒 «Pullik xizmatlar» vaqtincha yopiq: eski havola yoki bildirishnoma orqali kelgan talabaga xabar. */
@@ -961,6 +1079,7 @@ function Profile() {
           {standalone && <LegacyHistory />}
           {!standalone && u && <PremiumCard name={shown} {...subscription} />}
           <SkinSettings />
+          <MenuPlaceSettings />
           {!standalone && <ChangePassword />}
           {!standalone && <GoogleLinkCard />}
           {!standalone && (
@@ -1037,11 +1156,13 @@ function Profile() {
 
 /* Qidiruv: natijalar shu yerning o'zida, ochiladigan ro'yxatda (sahifa almashmaydi).
    ↑/↓ bilan tanlash, Enter — ochish, Esc — yopish. Mavzu raqami bilan ham topiladi («6» yoki «6-mavzu»). */
-function SearchBox() {
+function SearchBox({ side = false }: { side?: boolean }) {
   const { data, lang, call, toast, setLogin } = useApp(),
     [q, setQ] = useState(''),
     [open, setOpen] = useState(false),
-    [active, setActive] = useState(0);
+    [active, setActive] = useState(0),
+    [focus, setFocus] = useState(false);
+  const { mini } = useMenu();
   const norm = (v: string) =>
     v
       .toLocaleLowerCase()
@@ -1108,6 +1229,22 @@ function SearchBox() {
       toast((e as Error).message);
     }
   }
+  // yig'ilgan ustunda faqat belgi: bosilsa ustun ochiladi va yozish joyi tayyor bo'ladi
+  if (side && mini)
+    return (
+      <button
+        type="button"
+        className="side-find"
+        aria-label={t(lang, 'search', 'menu.search-lessons-courses.aria')}
+        title={t(lang, 'search', 'menu.search-lessons-courses.aria')}
+        onClick={() => {
+          setFocus(true);
+          setMenuMini(false);
+        }}
+      >
+        <Search size={19} />
+      </button>
+    );
   return (
     <div className="search-wrap">
       <label className="search-box">
@@ -1115,11 +1252,16 @@ function SearchBox() {
         <input
           value={q}
           type="search"
+          autoFocus={focus}
           role="combobox"
           aria-expanded={open && !!query}
           aria-controls="search-results"
           aria-label={t(lang, 'search', 'menu.search-lessons-courses.aria')}
-          placeholder={t(lang, 'search', 'menu.search-lessons-courses.placeholder')}
+          placeholder={
+            side
+              ? tr(lang, 'Qidirish', 'Search', 'Поиск', 'menu.search-side.placeholder')
+              : t(lang, 'search', 'menu.search-lessons-courses.placeholder')
+          }
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           onChange={(e) => {

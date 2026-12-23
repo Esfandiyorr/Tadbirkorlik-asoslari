@@ -509,13 +509,6 @@ a:focus-visible {
   margin: auto;
   padding: 33px 36px 32px;
 }
-.app-footer {
-  padding: 5px 36px 25px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--muted);
-}
 .demo-banner {
   display: flex;
   align-items: center;
@@ -2573,9 +2566,6 @@ td .input {
     top: -13px;
     background: #a77ae3;
     border-radius: 0 0 8px 8px;
-  }
-  .app-footer {
-    display: none;
   }
   .toast {
     bottom: 90px;

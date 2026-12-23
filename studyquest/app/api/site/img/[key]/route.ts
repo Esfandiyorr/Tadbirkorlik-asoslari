@@ -18,7 +18,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ key
   const media = MEDIA_KEY.test(key);
   if (
     !media &&
-    !/^(?:i[0-9a-f]{16}|(?:av|pr|nw|ps|lb|pm)-[a-z0-9-]{2,40}|lg-[0-9a-f]{16})$/.test(key)
+    !/^(?:i[0-9a-f]{16}|(?:av|pr|nw|ps|lb|pm|tm)-[a-z0-9-]{2,40}|lg-[0-9a-f]{16})$/.test(key)
   )
     return missing();
   // il-… — dizayn rasmlari kutubxonasi (har versiya o'z kaliti bilan, shuning uchun o'zgarmas kesh)

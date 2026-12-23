@@ -16,7 +16,14 @@ import {
   topicPush,
   vapidKeys,
 } from '@/lib/server/push';
+import { journalPlatform } from '@/lib/server/admin/journal';
 import { readImage, siteGet, siteUpdate, storeBlob } from '@/lib/server/site-content';
+import {
+  forgetContacts,
+  manageContacts,
+  siteContacts,
+  teamPhoto,
+} from '@/lib/server/site-contacts';
 import { closePool, query } from '@/lib/server/unistay/db';
 import { migrate } from '../scripts/unistay-migrate.mjs';
 
@@ -135,6 +142,51 @@ describe.skipIf(!APP_URL || !OWNER_URL)('sayt kontenti (PostgreSQL)', () => {
     expect(await siteGet('promo/x')).toEqual({ h: 'Yangi' });
   });
 
+  it('aloqa va jamoa: PostgreSQLda saqlanadi, rasm alohida qatorda, o‘chirilsa izi qolmaydi', async () => {
+    const one = (await manageContacts(admin, {
+      op: 'member',
+      name: 'Namuna Birinchi',
+      role: { uz: 'Dizayner' },
+    })) as { id: string };
+    await manageContacts(admin, {
+      op: 'contacts',
+      links: { telegram: '@namuna' },
+      email: '',
+      phone: '',
+      address: '',
+      hours: '',
+    });
+    await teamPhoto(admin, one.id, PNG);
+    forgetContacts();
+    const v = await siteContacts();
+    expect(v.contacts.links).toEqual({ telegram: 'https://t.me/namuna' });
+    expect(v.team[0]).toMatchObject({ name: 'Namuna Birinchi', role: { uz: 'Dizayner' } });
+    expect(v.team[0].img).toContain('/api/site/img/tm-');
+    expect(await files()).toContain('blob/tm-' + one.id);
+    expect(JSON.stringify(await root())).not.toContain(PNG.toString('base64'));
+    expect(await status(manageContacts(ali, { op: 'remove', id: one.id }))).toBe(403);
+    await manageContacts(admin, { op: 'remove', id: one.id });
+    expect((await siteContacts()).team).toEqual([]);
+    expect(await files()).not.toContain('blob/tm-' + one.id);
+  });
+  it('administrator amallari o‘chirib bo‘lmaydigan jurnalga tushadi, nomida katta harf bo‘lsa ham', async () => {
+    await journalPlatform(admin, 'siteContacts', { op: 'member', id: 'abc-1', name: 'Namuna Ism' });
+    await journalPlatform(admin, 'siteSettings', { brand: 'x' });
+    await journalPlatform(admin, 'legacyResetPassword', { uid: 'u_1', password: 'maxfiy-qiymat' });
+    const rows = await query<{ action: string; target: string; meta: object }>(
+      `select action, target, meta from audit_log where actor_id = $1 order by id`,
+      [admin.id],
+    );
+    expect(rows.map((r) => r.action)).toEqual(
+      expect.arrayContaining([
+        'content.site_contacts:member',
+        'settings.site_settings',
+        'accounts.legacy_reset_password',
+      ]),
+    );
+    // faqat maydon nomlari: ism va parolning o'zi yozilmaydi
+    expect(JSON.stringify(rows)).not.toMatch(/Namuna Ism|maxfiy-qiymat/);
+  });
   it('avatar bir vaqtda faqat bitta odamda; boshqa guruhga egasi aytilmaydi; sotuv yopiq', async () => {
     const lib = await avatarLibrary();
     const [a, b] = lib;
