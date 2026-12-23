@@ -14,11 +14,11 @@ Oxirgi yangilanish: 2026-12-23, eski dvigateldan ochiq Firebase qoidalari matni 
 
 ## Joriy holat
 
-- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `4c7631b` (ochiq qoidalar matnini olib tashlash, 2026-12-23, egasining buyrug‘i bilan). Undan oldin `1d8649c` (10.1–10.3, 2026-12-22) va `9e4d00e` (10 va ikki kichik tuzatish).
+- **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `562b75d` («texnik ishlar» yo‘lagi olindi, 2026-12-23, egasining «chiqar» buyrug‘i bilan). Undan oldin `4c7631b` (ochiq qoidalar matnini olib tashlash, 2026-12-23), `1d8649c` (10.1–10.3, 2026-12-22) va `9e4d00e` (10 va ikki kichik tuzatish).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
-  - Sayt buni to‘g‘ri ko‘rsatadi: `/api/status` → `{"db":"down"}`.
-- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Saytga chiqarilmagan kod: «texnik ishlar» yo‘lagini olib tashlash (2026-12-23).
-- **Saytga chiqarilgan yangi ish:** qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
+  - `/api/status` → `{"db":"down"}`. Saytning o‘zida umumiy xabar chiqmaydi (egasining qarori, 2026-12-23).
+- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Saytga chiqarilmagan kod yo‘q.
+- **Saytga chiqarilgan yangi ish:** «texnik ishlar» yo‘lagi va dizayn muharriri tuzatishi (`4c7631b` → `562b75d`, 4 commit). Undan oldin qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
@@ -872,11 +872,16 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 
 ## Jurnal
 
-### 2026-12-23 — tepadagi «Texnik ishlar olib borilmoqda» yo‘lagi olib tashlandi
+### 2026-12-23 — tepadagi «Texnik ishlar olib borilmoqda» yo‘lagi olib tashlandi (jonli saytda)
 
 - Egasining talabi: baza ishlamayotgani haqidagi umumiy yo‘lak saytdan butunlay olindi (`components/db-notice.tsx`, uslubi va ikki matni). U endi baza yana to‘xtaganda ham chiqmaydi.
 - Xabar faqat baza kerak bo‘lgan amalning o‘zida qoladi (masalan, kirish yoki javob yuborish). `/api/status` kuzatuv uchun qoladi.
-- Sinovlar: birlik va PostgreSQL 666 o‘tdi; `db-notice` va `outage` brauzer sinovlari yangi holatga moslandi, 6/6 o‘tdi. Kod dev tarmog‘ida, jonli saytga hali chiqarilmagan.
+- Sinovlar: birlik va PostgreSQL 666 o‘tdi; `db-notice` va `outage` brauzer sinovlari yangi holatga moslandi, 6/6 o‘tdi.
+- Chiqarishdan oldingi to‘liq to‘plamda ikki sinov yiqildi, shuning uchun chiqarish to‘xtatilib, sabablari tuzatildi:
+  - dizayn muharriri (haqiqiy kamchilik, oldindan bor edi): namuna oynasi ochilayotganda rang o‘zgartirilsa, erta yuborilgan `/api/skin` so‘rovining eski javobi qolib ketardi. Namuna oynasida erta so‘rov endi yuborilmaydi (`components/skin.tsx`);
+  - rasm sinovi: tanlov serverga yozilishini kutmasdan oynani yopardi (faqat sinov tuzatildi).
+- Qayta to‘liq to‘plam: 182 o‘tdi, 1 yiqildi (`library.spec.ts`, sinov serveri bilan aloqa uzilgan — `ECONNRESET`), 28 tasi o‘tkazib yuborildi. O‘sha fayl alohida 7/7, yiqilgan sinov ketma-ket 6/6 o‘tdi. CI (`verify`, `standalone`, `sinovlar`) `562b75d` da yashil.
+- Egasining «chiqar» buyrug‘i bilan chiqarildi: `4c7631b` → `562b75d`, push 09:44:11 UTC, yangi joylashtirish 09:44:16 da yaratildi, 09:45:53 da tayyor. Jonli saytda kompyuter va telefon o‘lchamida yo‘lak yo‘q, sahifa xatosi yo‘q.
 
 ### 2026-12-23 — ochiq Firebase qoidalari matni olib tashlandi (jonli saytda)
 
