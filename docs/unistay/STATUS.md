@@ -882,6 +882,7 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
   - rasm sinovi: tanlov serverga yozilishini kutmasdan oynani yopardi (faqat sinov tuzatildi).
 - Qayta to‘liq to‘plam: 182 o‘tdi, 1 yiqildi (`library.spec.ts`, sinov serveri bilan aloqa uzilgan — `ECONNRESET`), 28 tasi o‘tkazib yuborildi. O‘sha fayl alohida 7/7, yiqilgan sinov ketma-ket 6/6 o‘tdi. CI (`verify`, `standalone`, `sinovlar`) `562b75d` da yashil.
 - Egasining «chiqar» buyrug‘i bilan chiqarildi: `4c7631b` → `562b75d`, push 09:44:11 UTC, yangi joylashtirish 09:44:16 da yaratildi, 09:45:53 da tayyor. Jonli saytda kompyuter va telefon o‘lchamida yo‘lak yo‘q, sahifa xatosi yo‘q.
+- Chiqarishdan keyin production tarmog‘idagi CI’da `verify` yiqildi (182 o‘tdi, 1 yiqildi), garchi shu kod dev tarmog‘ida o‘tgan bo‘lsa ham: `cms-designs.spec.ts` bosh sahifadagi tugmani u chizilmasdan o‘lchagan. Sinov tuzatildi (ko‘ringan tugmani kutadi), sayt kodi o‘zgarmadi; production’ga keyingi chiqarish bilan boradi.
 
 ### 2026-12-23 — ochiq Firebase qoidalari matni olib tashlandi (jonli saytda)
 

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { BASE, cms, cmsReset, cmsThemes, openStudio, overflow, person } from './studio-helper';
 
 /* 🖌 10.3: dizayn konstruktori. Yangi dizayn nusxadan yaratiladi, ranglar/shrift/tugma/bo'limlar o'zgaradi,
@@ -113,17 +113,18 @@ test('a design is built from a copy, unreadable colours are refused, a student t
   expect(order).not.toContain('library');
   if (order.includes('points'))
     expect(order.indexOf('courses')).toBeLessThan(order.indexOf('points'));
-  // shrift va tugma shakli saytning o'zida ham qo'llangan
-  const style = await student.evaluate(() => {
-    const h = document.querySelector('.app-main h1, .app-main h2')!,
-      b = document.querySelector('.app-main .ui-btn.is-default, .app-main .resume-go');
-    return {
-      font: getComputedStyle(h).fontFamily,
-      radius: b ? parseFloat(getComputedStyle(b).borderTopLeftRadius) : -1,
-    };
-  });
-  expect(style.font).toContain('Nunito');
-  expect(style.radius).toBeGreaterThan(18);
+  // shrift va tugma shakli saytning o'zida ham qo'llangan (tugma ma'lumot kelgach chiziladi — ko'ringanini kutamiz)
+  const css = (l: Locator, prop: 'fontFamily' | 'borderTopLeftRadius') =>
+    l.evaluate((e, k) => getComputedStyle(e)[k], prop);
+  const button = student
+    .locator('.app-main .ui-btn.is-default, .app-main .resume-go')
+    .filter({ visible: true })
+    .first();
+  await expect(button).toBeVisible();
+  expect(await css(student.locator('.app-main h1, .app-main h2').first(), 'fontFamily')).toContain(
+    'Nunito',
+  );
+  expect(parseFloat(await css(button, 'borderTopLeftRadius'))).toBeGreaterThan(18);
   expect(await overflow(student)).toBeLessThanOrEqual(0);
   const phone = await person(page, 'demo-student', true);
   await phone.addInitScript(() => localStorage.setItem('sq-theme', 'dark'));
