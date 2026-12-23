@@ -1,0 +1,16 @@
+Nusxalash
+Tezlik va birinchi pilot
+01–10 · Dastlabki chiqarish sharti
+Katta modullarni yoqishdan oldin asosiy ta’lim yo‘li sust internet va kichik ekranda ishonchli ishlashini isbotla.
+01
+Kirish, bosh sahifa, dars va admin navbatida so‘rovlar soni, yuklangan baytlar, asosiy rasm ko‘rinishi va bosish kechikishini o‘lcha. Avval eng qimmat uchta sababni tuzat. Zarur indeks, sahifalash, ulanishlar havzasi va takroriy so‘rovlarni birlashtirishdan foydalan.
+02
+Birinchi ko‘rinishda kerakli tasvirni vaqtida, pastdagi rasm va og‘ir PDF o‘quvchini talab bo‘yicha yukla. Versiyalangan statik fayllarga uzoq kesh, yangilanadigan darslarga qisqa kesh qo‘y. Shaxsiy javob, chek va admin ma’lumotlari umumiy keshga tushmasin. Chiqishda shaxsiy keshni tozala.
+03
+Yengil rejimda video avtomatik boshlanmasin. Harakat va yuqori sifatli rasmlarni qisqartir. API uzilishiga takroriy urinish tugmasi ber. Yangilangan PWA keshida olib tashlangan o‘yinlar qaytib chiqmasin.
+04
+Bitta nazorat guruhiga ochishdan oldin sun’iy hisoblar bilan 25-promptdagi asosiy sinovlarni bajar. Pilotda kamida bitta dars, ikkita Arena rejimi, yordam, admin navbati va zaxiradan tiklash ishlasin. Natija yo‘qolsa yangi modullar relizini to‘xtat.
+Qabul sinovi
+Maqsadlar LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1. Real p75 ma’lumoti yetishmasa laboratoriya o‘lchovini alohida belgila. Telefon va kompyuterda oldingi va keyingi natijani ko‘rsat.
+Foyda va natija
+Talaba mobil trafikni tejaydi. Og‘ir grafikalar asosiy o‘qishga xalaqit bermaydi.
