@@ -20,7 +20,7 @@ Oxirgi yangilanish: 2026-12-23, eski dvigateldan ochiq Firebase qoidalari matni 
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Saytga chiqarilmagan kod: «texnik ishlar» yo‘lagini olib tashlash (2026-12-23).
 - **Saytga chiqarilgan yangi ish:** qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
-- **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server ishlayapti, ilova `sinov.unistay.uz` da ochilgan (2026-12-23). `unistay.uz` DNS o‘zgartirilmagan.
+- **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. **`unistay.uz` 2026-12-23 dan shu serverda** (kod `5d27944`, tarmoq `claude/bold-hypatia-4zksoh`). `tadbirkorlik-asoslari.uz` hali Vercel’da, Firebase rejimida.
   - Egasining qarori (2026-12-23): eski Firebase ma’lumotlari ko‘chirilmaydi, hamma yangidan ro‘yxatdan o‘tadi.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
 - **Uzilish, zaxira va tiklash (04):** mahalliy sinovlar o‘tdi; Firebase rejimidagi qismlari (01, 02) jonli saytda. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
@@ -872,6 +872,14 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 - **Baza yo‘qolsa:** zaxiradan tiklash, `UZCLOUD.md`.
 
 ## Jurnal
+
+### 2026-12-23 — unistay.uz UZCLOUD serveriga ko‘chirildi
+
+- Egasining ruxsati bilan. Cloudflare’da `unistay.uz` CNAME (Vercel) o‘rniga A yozuvi qo‘yildi, `www` va pochta yozuvlari o‘zgarmadi, proksi o‘chiq (DNS only).
+- Serverda tekshirildi: `unistay.uz` va `www.unistay.uz` HTTPS bilan 200 qaytaradi, `www` asosiy manzilga yo‘naltiriladi. `sinov.unistay.uz` endi ishlatilmaydi.
+- Yoqilgan bo‘limlar: `UZCLOUD.md`, 8-bo‘limdagi tavsiya etilgan to‘plam. Eski Firebase ma’lumotlari ko‘chirilmagan (egasining qarori).
+- Orqaga qaytish: A yozuvini o‘chirib, `unistay.uz` CNAME ni Vercel manziliga qaytarish. Vercel loyihasi 2–3 hafta o‘chirilmaydi.
+- Ochiq ishlar: UzCloud shartnomasi (sinov muddati 2026-12-25 gacha), nusxalarni serverdan tashqarida saqlash, yakuniy test savollari, to‘lov va bildirishnomalar.
 
 ### 2026-12-23 — UZCLOUD: yopiq bo‘limlar brauzerda sinaldi, xodim himoyasi kuchaytirildi
 
