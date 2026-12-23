@@ -873,6 +873,11 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 
 ## Jurnal
 
+### 2026-12-23 — 11–25-promtlarni qayta yozish uchun asos
+
+- `prompts/11-25-asos.md`: tayyor ishlar, o‘zgargan tushunchalar, har promt uchun hozirgi holat va egasining qarorlari.
+- Egasining qarori: odam saytga foydalanuvchi bo‘lib kiradi, **har bir kursning o‘z guruhlari** bo‘ladi va foydalanuvchi ulardan birini o‘zi tanlaydi. Hozir guruhlar butun sayt uchun umumiy — 11-topshiriqdan oldin alohida bosqich (10.4).
+
 ### 2026-12-23 — kurslar va narxlar bitta joyda, «Daftar» yuqori menyusi
 
 - Egasining talabi: «qaysilari pullik, qaysilari bepul, narx belgilash — hammasi bitta joyda». «Sayt boshqaruvi → Kurslar va narxlar» (mustaqil rejim): har kurs bepul yoki pullik, narx, shartlar, bepul guruhlar va odamlar, so‘rovlar. «Tadbirkorlik asoslari» ham pullik qilinishi mumkin.
