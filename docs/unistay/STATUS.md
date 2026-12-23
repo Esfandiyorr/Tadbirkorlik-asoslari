@@ -876,7 +876,7 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 ### 2026-12-23 — 11–25-promtlarni qayta yozish uchun asos
 
 - `prompts/11-25-asos.md`: tayyor ishlar, o‘zgargan tushunchalar, har promt uchun hozirgi holat va egasining qarorlari.
-- Egasining qarori: odam saytga foydalanuvchi bo‘lib kiradi, **har bir kursning o‘z guruhlari** bo‘ladi va foydalanuvchi ulardan birini o‘zi tanlaydi. Hozir guruhlar butun sayt uchun umumiy — 11-topshiriqdan oldin alohida bosqich (10.4).
+- Egasining qarori: odam saytga foydalanuvchi bo‘lib kiradi. Guruhlar bazasi butun sayt uchun **bitta va umumiy**, foydalanuvchi guruhini kurs ichida shu ro‘yxatdan tanlaydi. Hozir shunday ishlaydi, har kursga alohida guruh ochilmaydi.
 
 ### 2026-12-23 — kurslar va narxlar bitta joyda, «Daftar» yuqori menyusi
 
