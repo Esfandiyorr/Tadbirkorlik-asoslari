@@ -626,7 +626,7 @@ export function StudyQuest() {
                     legacy?.name ||
                     t(lang, 'login', 'menu.log-in.button')}
                 </b>
-                <small>{roleLabel(lang, role, user?.learnerType) || 'Unistay'}</small>
+                <small>{roleLabel(lang, role, user?.learnerType, data?.mode) || 'Unistay'}</small>
               </div>
             </button>
           </div>
@@ -808,7 +808,7 @@ function Profile() {
               {premium?.active && !premium.staff && <SubscriberMark />}
             </h2>
             <p>
-              {roleLabel(lang, u?.role || 'student', u?.learnerType)}
+              {roleLabel(lang, u?.role || 'student', u?.learnerType, data?.mode)}
               {group ? ' · ' + group : ''}
             </p>
             <small>ID: {u?.id || legacy?.id}</small>

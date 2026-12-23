@@ -553,13 +553,15 @@ function LearnerHome() {
             ? u?.classId ||
               legacy?.group ||
               tr(lang, 'Talaba', 'Student', 'Студент', 'home.student.text')
-            : tr(
-                lang,
-                'Mustaqil o‘quvchi',
-                'Independent learner',
-                'Самостоятельный ученик',
-                'home.independent-learner.text',
-              )}
+            : data?.mode === 'standalone'
+              ? tr(lang, 'Foydalanuvchi', 'User', 'Пользователь', 'home.user.text')
+              : tr(
+                  lang,
+                  'Mustaqil o‘quvchi',
+                  'Independent learner',
+                  'Самостоятельный ученик',
+                  'home.independent-learner.text',
+                )}
       </p>
       {hasAcademic && (
         <>
@@ -877,13 +879,21 @@ function GuestHome() {
             )}
           </li>
           <li>
-            {tr(
-              lang,
-              'Talaba hisobini o‘qituvchi tasdiqlaydi; mustaqil o‘quvchi guruhsiz o‘qiydi.',
-              'The teacher approves student accounts; independent learners study without a group.',
-              'Аккаунт студента подтверждает преподаватель; самостоятельные ученики учатся без группы.',
-              'guest.teacher-approves-student-accounts.text',
-            )}
+            {data?.mode === 'standalone'
+              ? tr(
+                  lang,
+                  'Ro‘yxatdan o‘tib, saytdan darhol foydalanasiz; kursda guruhingizni tanlaysiz yoki guruhsiz o‘qiysiz.',
+                  'Sign up and use the site right away; in the course choose your group or study without one.',
+                  'После регистрации сайт доступен сразу; в курсе выберите группу или учитесь без неё.',
+                  'guest.sign-up-use-site.text',
+                )
+              : tr(
+                  lang,
+                  'Talaba hisobini o‘qituvchi tasdiqlaydi; mustaqil o‘quvchi guruhsiz o‘qiydi.',
+                  'The teacher approves student accounts; independent learners study without a group.',
+                  'Аккаунт студента подтверждает преподаватель; самостоятельные ученики учатся без группы.',
+                  'guest.teacher-approves-student-accounts.text',
+                )}
           </li>
         </ol>
       </section>

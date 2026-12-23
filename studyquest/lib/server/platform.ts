@@ -818,6 +818,9 @@ export class Platform {
       );
   }
   async leaderboard(a: Actor, period: string, subject: string) {
+    // 🐘 mustaqil rejimda istalgan odam ro'yxatdan o'ta oladi: guruhsiz foydalanuvchiga guruh a'zolarining ismi
+    // va bali ko'rsatilmaydi (guruhga qo'shilgan o'quvchi — faqat o'z guruhini ko'radi)
+    if (standalone() && a.role === 'student' && !a.classId) return [];
     const [users, events] = await Promise.all([
       this.db.list('users'),
       this.db.list('xpTransactions'),

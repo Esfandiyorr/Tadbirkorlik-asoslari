@@ -20,7 +20,8 @@ Oxirgi yangilanish: 2026-12-22, 10.1–10.3 yakunlandi (faqat ishchi tarmoqda, s
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Unda saytga chiqarilmagan ish — 10.1–10.3.
 - **Saytga chiqarilgan yangi ish:** 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
-- **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server sotib olinmagan, DNS o‘zgartirilmagan.
+- **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server olingan va Docker o‘rnatilgan, ilova hali ishga tushirilmagan. `unistay.uz` DNS o‘zgartirilmagan.
+  - Egasining qarori (2026-12-23): eski Firebase ma’lumotlari ko‘chirilmaydi, hamma yangidan ro‘yxatdan o‘tadi.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
 - **Uzilish, zaxira va tiklash (04):** mahalliy sinovlar o‘tdi; Firebase rejimidagi qismlari (01, 02) jonli saytda. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
 - **Eski akkauntlar importi (05):** mustaqil rejimda; sun’iy eksportda sinovdan o‘tdi, modul o‘chiq. Haqiqiy Firebase eksporti olinmagan (RTDB o‘chirilgan). Haqiqiy import — egasining tasdig‘i bilan.
@@ -871,6 +872,15 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 - **Baza yo‘qolsa:** zaxiradan tiklash, `UZCLOUD.md`.
 
 ## Jurnal
+
+### 2026-12-23 — UZCLOUD: o‘zi ro‘yxatdan o‘tish va kursda guruh tanlash
+
+- Egasining talabi: «talaba» tushunchasi yo‘q, saytga istagan odam o‘zi ro‘yxatdan o‘tadi. Faqat mustaqil (UZCLOUD) rejimda, Firebase rejimi o‘zgarmadi.
+- `signup` moduli: ism, familiya, login, parol → hisob darhol ochiladi (`/api/auth/register`).
+- `course-groups` moduli: «Tadbirkorlik asoslari» kursi ichida guruh yoki «Guruhim yo‘q» tanlanadi, darslar shu zahoti ochiladi (`/api/course-group`, `course_members` jadvali, migratsiya `0007`). Guruh ro‘yxati, reyting va jurnalga — guruh o‘qituvchisi yoki administrator tasdiqlagach.
+- «Hisoblar» sahifasida: «Guruhga qo‘shilish so‘rovlari» (o‘qituvchi, administrator) va «Kursdagi guruhlar» (administrator).
+- Guruhsiz foydalanuvchiga guruh a’zolarining ismi va bali reytingda berilmaydi (ro‘yxatdan o‘tish hammaga ochiq bo‘lgani uchun).
+- Sinovlar mahalliy: 581 ta birlik, 93 ta PostgreSQL, 6 ta brauzer qabul sinovi o‘tdi. Haqiqiy serverda hali sinalmagan.
 
 ### 2026-12-22 — 10.1–10.3 yakuniy sinov
 

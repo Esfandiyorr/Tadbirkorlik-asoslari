@@ -243,7 +243,15 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
   // Firebase kalitisiz: sayt ochiladi, mustaqil rejim, login-parol oynasi
   const guest = await (await page.request.get('/api/platform')).json();
   expect(guest.mode).toBe('standalone');
-  expect(guest.enabledModules).toEqual(['auth', 'account', 'accounts', 'courses', 'quizzes']);
+  expect(guest.enabledModules).toEqual([
+    'auth',
+    'account',
+    'accounts',
+    'signup',
+    'course-groups',
+    'courses',
+    'quizzes',
+  ]);
   await page.goto('/#login');
   await expect(page.locator('[data-auth="standalone"]')).toBeVisible();
   await page.locator('#us-login').fill(LOGIN);
@@ -1276,4 +1284,105 @@ test('10.x: kontent — administrator matn va logotipni almashtiradi, server qay
   expect(await score()).toEqual(earned); // kontent bilan bog'liq hech bir amal ballga tegmagan
   await ctx.close();
   expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
+});
+
+test('UZCLOUD: o‘zi ro‘yxatdan o‘tish → kursda guruh tanlash → o‘qituvchi tasdiqlaydi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  extraEnv = {};
+  await stopServer();
+  await startServer();
+  const TJ = {
+    login: 'qabul.guruh.ustoz',
+    name: 'Guruh Ustozi',
+    password: 'ustoz-parol-' + crypto.randomBytes(4).toString('hex'),
+  };
+  const NEW = {
+    login: 'yangi.odam',
+    password: 'yangi-parol-' + crypto.randomBytes(4).toString('hex'),
+  };
+  cli(['--login', TJ.login, '--name', TJ.name, '--role', 'teacher'], TJ.password);
+  cli(['--login', TJ.login, '--assign-group', 'AP-JOIN']);
+  // administrator «Kursdagi guruhlar» da belgilagan guruh
+  await owner((c) =>
+    c.query(
+      `insert into groups (id, title, data)
+       values ('AP-JOIN', 'AP-JOIN', '{"id":"AP-JOIN","title":"AP-JOIN","selectable":true}')
+       on conflict (id) do update set data = groups.data || '{"selectable":true}'`,
+    ),
+  );
+
+  // ── istalgan odam o'zi ro'yxatdan o'tadi va darhol kiradi ──
+  const ctx = await browser.newContext();
+  const user = await ctx.newPage();
+  await user.goto('/#login');
+  await user.getByRole('button', { name: 'Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting' }).click();
+  await user.locator('#us-first').fill('Yangi');
+  await user.locator('#us-last').fill('Odam');
+  await user.locator('#us-new-login').fill(NEW.login);
+  await user.locator('#us-new-password').fill(NEW.password);
+  await user.locator('#us-repeat').fill(NEW.password + 'x');
+  await user.locator('button.la-submit').click();
+  await expect(user.locator('p.la-error')).toContainText('Parollar bir xil emas');
+  await user.locator('#us-repeat').fill(NEW.password);
+  await user.locator('button.la-submit').click();
+  await expect(user.locator('aside.sidebar')).toBeVisible();
+  expect((await ctx.cookies()).find((c) => c.name === 'us-session')).toMatchObject({
+    httpOnly: true,
+    sameSite: 'Strict',
+  });
+
+  // ── kurs: guruh tanlanmaguncha darslar yopiq; tanlagach — darhol ochiladi ──
+  await user.goto('/#lesson/m7');
+  const gate = user.locator('.course-gate');
+  await expect(gate).toContainText('Kursni boshlash');
+  await expect(gate.getByRole('button', { name: 'Guruhim yo‘q' })).toBeVisible();
+  await gate.getByLabel('Guruhingiz').selectOption('AP-JOIN');
+  const lessonFile = user.waitForResponse(
+    (r) => r.url().includes('/legacy/mavzu-7.html') && r.status() === 200,
+  );
+  await gate.getByRole('button', { name: 'Guruh bilan boshlash' }).click();
+  await lessonFile;
+  await expect(user.locator('iframe[src*="mavzu-7.html"]')).toBeVisible();
+  // so'rov o'qituvchida; foydalanuvchi hali guruhda emas
+  await user.goto('/#course/tad-asoslari');
+  await expect(user.locator('.course-gate-pending')).toContainText(
+    'AP-JOIN guruhiga qo‘shilish so‘rovi',
+  );
+  expect((await call(user, '/api/course-group')).json).toMatchObject({
+    group: '',
+    entry: { ok: true, group: 'AP-JOIN' },
+  });
+
+  // ── o'qituvchi: 2FA yoqadi va «Hisoblar» da so'rovni tasdiqlaydi ──
+  await signInAs(page, TJ);
+  await expect(page.locator('aside.sidebar')).toBeVisible();
+  await page.goto('/#profile');
+  const mfa = page.locator('[data-card="mfa"]');
+  await mfa.getByRole('button', { name: 'Sozlash' }).click();
+  await expect(mfa.locator('img.mfa-qr')).toBeVisible();
+  const secret = base32Decode(
+    ((await mfa.locator('[data-secret]').textContent()) || '').replace(/\s/g, ''),
+  );
+  await mfa.getByLabel('Ilovadagi kod').fill(totp(secret));
+  await mfa.getByRole('button', { name: 'Yoqish' }).click();
+  await mfa.getByRole('button', { name: 'Yozib oldim' }).click();
+  await page.goto('/#hisoblar');
+  const requests = page.locator('[data-card="group-requests"]');
+  await expect(requests).toContainText('Yangi Odam');
+  await expect(requests).toContainText('AP-JOIN');
+  await requests.getByRole('button', { name: 'Tasdiqlash' }).click();
+  await expect(requests).toHaveCount(0);
+  await expect(page.locator('[data-card="students"]')).toContainText('Yangi Odam');
+
+  // ── foydalanuvchi endi guruhda: so'rov kartochkasi yo'q ──
+  await user.reload();
+  await expect(user.locator('.course-gate-pending')).toHaveCount(0);
+  expect((await call(user, '/api/course-group')).json).toMatchObject({
+    group: 'AP-JOIN',
+    entry: { ok: true, via: 'student' },
+  });
+  await ctx.close();
 });

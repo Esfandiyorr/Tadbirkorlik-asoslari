@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Copy, KeyRound, UserPlus } from 'lucide-react';
+import { Copy, GraduationCap, KeyRound, ListChecks, UserPlus } from 'lucide-react';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
 import { navigate } from './dashboard';
@@ -10,7 +10,10 @@ import { api, type ApiFailure } from './standalone-account';
 /* 👥 Mustaqil (UZCLOUD) rejim: xodim uchun «Hisoblar». Ro'yxat va har amal serverda ruxsat jadvali bo'yicha
    tekshiriladi (lib/unistay/permissions.ts, app/api/accounts): o'qituvchi faqat o'ziga biriktirilgan guruhlarni
    ko'radi, administrator — hammasini. Ikki bosqichli kirish yoqilmagan xodimga talabalar ma'lumoti berilmaydi.
-   Taklif/tiklash havolasi bir martalik; uni faqat talabaning o'ziga berish kerak. */
+   Taklif/tiklash havolasi bir martalik; uni faqat talabaning o'ziga berish kerak.
+   «Guruhga qo'shilish so'rovlari»: o'zi ro'yxatdan o'tib kursda guruh tanlaganlar (o'qituvchi — o'z guruhlari,
+   administrator — hammasi). Tasdiqlangach foydalanuvchi guruh ro'yxati, reytingi va jurnaliga qo'shiladi.
+   «Kursdagi guruhlar» (administrator): foydalanuvchi kurs ichida tanlay oladigan guruhlar ro'yxati. */
 
 type Student = {
   id: string;
@@ -34,6 +37,8 @@ type Grades = {
   corrections: { field: string; reason: string; at: number; old: unknown; new: unknown }[];
 };
 type Deletion = { id: number; userId: string; name: string; requestedAt: number };
+type JoinRequest = { id: string; name: string; login: string; group: string; at: number };
+type CourseGroup = { id: string; selectable: boolean };
 type Link = { name: string; url: string; expiresAt: number; first: boolean };
 
 const ROLE_CHOICES = ['student', 'independent', 'teacher', 'mentor', 'executor', 'moderator'];
@@ -42,6 +47,7 @@ export function StandaloneAccounts() {
   const { data, lang, toast } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const admin = data?.user?.role === 'admin';
+  const joinOn = !!data?.enabledModules?.includes('course-groups');
   const [group, setGroup] = useState(''),
     [list, setList] = useState<{ groups: string[]; students: Student[] } | null>(null),
     [mfa, setMfa] = useState(false),
@@ -49,6 +55,9 @@ export function StandaloneAccounts() {
     [link, setLink] = useState<Link | null>(null),
     [grades, setGrades] = useState<Grades | null>(null),
     [deletions, setDeletions] = useState<Deletion[]>([]),
+    [joins, setJoins] = useState<JoinRequest[]>([]),
+    [courseGroups, setCourseGroups] = useState<CourseGroup[]>([]),
+    [newGroup, setNewGroup] = useState(''),
     [form, setForm] = useState({ name: '', login: '', group: '', role: 'student' }),
     [busy, setBusy] = useState(false);
   const when = (ms: number) =>
@@ -67,12 +76,45 @@ export function StandaloneAccounts() {
     setError('');
     try {
       setList(await api(`/api/accounts?group=${encodeURIComponent(group)}`));
-      if (admin)
+      if (joinOn)
+        setJoins(
+          (await api<{ requests: JoinRequest[] }>('/api/accounts?view=groupRequests')).requests,
+        );
+      if (admin) {
         setDeletions((await api<{ requests: Deletion[] }>('/api/accounts?view=deletion')).requests);
+        if (joinOn)
+          setCourseGroups(
+            (await api<{ groups: CourseGroup[] }>('/api/accounts?view=courseGroups')).groups,
+          );
+      }
     } catch (e) {
       fail(e);
     }
-  }, [group, admin, fail]);
+  }, [group, admin, joinOn, fail]);
+  const decide = (r: JoinRequest, approve: boolean) =>
+    void act(async () => {
+      await api('/api/accounts', 'POST', {
+        action: 'groupRequest',
+        userId: r.id,
+        group: r.group,
+        approve,
+      });
+      toast(
+        approve
+          ? L(
+              `${r.name} — ${r.group} guruhiga qo‘shildi`,
+              `${r.name} added to ${r.group}`,
+              `${r.name} добавлен(а) в группу ${r.group}`,
+            )
+          : L('So‘rov rad etildi', 'Request rejected', 'Запрос отклонён'),
+      );
+      await load();
+    });
+  const toggleGroup = (id: string, on: boolean) =>
+    void act(async () => {
+      await api('/api/accounts', 'POST', { action: 'courseGroup', group: id, on });
+      await load();
+    });
   useEffect(() => {
     void load();
   }, [load]);
@@ -165,6 +207,50 @@ export function StandaloneAccounts() {
               {L('Yopish', 'Close', 'Закрыть')}
             </Button>
           </div>
+        </section>
+      )}
+      {joinOn && joins.length > 0 && (
+        <section className="panel profile-card" data-card="group-requests">
+          <h2>
+            <GraduationCap size={18} aria-hidden="true" />{' '}
+            {L(
+              'Guruhga qo‘shilish so‘rovlari',
+              'Group join requests',
+              'Запросы на вступление в группу',
+            )}
+          </h2>
+          <p className="muted">
+            {L(
+              'Bu foydalanuvchilar o‘zi ro‘yxatdan o‘tib, kursda guruhingizni tanlagan. Darslar ularga allaqachon ochiq; tasdiqlasangiz guruh ro‘yxati, reytingi va jurnalingizga qo‘shiladi. Guruhingizda o‘qimaydiganlarni rad eting.',
+              'These users signed up and chose your group in the course. Lessons are already open to them; approving adds them to your group list, ranking and register. Reject anyone who is not in your group.',
+              'Эти пользователи зарегистрировались и выбрали вашу группу в курсе. Уроки им уже открыты; после подтверждения они попадут в список группы, рейтинг и журнал. Отклоните тех, кто не учится в вашей группе.',
+            )}
+          </p>
+          <ul className="session-list">
+            {joins.map((r) => (
+              <li key={r.id}>
+                <div>
+                  <b>{r.name}</b>
+                  <small>
+                    {r.group} · {r.login} · {when(r.at)}
+                  </small>
+                </div>
+                <div className="row-actions">
+                  <Button size="sm" disabled={busy} onClick={() => decide(r, true)}>
+                    {L('Tasdiqlash', 'Approve', 'Подтвердить')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => decide(r, false)}
+                  >
+                    {L('Rad etish', 'Reject', 'Отклонить')}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       <section className="panel profile-card" data-card="create">
@@ -397,6 +483,73 @@ export function StandaloneAccounts() {
           <Button variant="outline" onClick={() => setGrades(null)}>
             {L('Yopish', 'Close', 'Закрыть')}
           </Button>
+        </section>
+      )}
+      {admin && joinOn && (
+        <section className="panel profile-card" data-card="course-groups">
+          <h2>
+            <ListChecks size={18} aria-hidden="true" />{' '}
+            {L('Kursdagi guruhlar', 'Course groups', 'Группы курса')}
+          </h2>
+          <p className="muted">
+            {L(
+              'Foydalanuvchi «Tadbirkorlik asoslari» kursini boshlaganda shu ro‘yxatdan guruhini tanlaydi. Guruhga o‘qituvchi biriktiring — so‘rovlarni u tasdiqlaydi.',
+              'When a user starts the course they pick their group from this list. Assign a teacher to each group — the teacher approves the requests.',
+              'Начиная курс, пользователь выбирает группу из этого списка. Назначьте группе преподавателя — он подтверждает запросы.',
+            )}
+          </p>
+          <form
+            className="row-actions"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const id = newGroup.trim();
+              if (!id) return;
+              void act(async () => {
+                await api('/api/accounts', 'POST', { action: 'courseGroup', group: id, on: true });
+                setNewGroup('');
+                await load();
+              });
+            }}
+          >
+            <input
+              className="input"
+              placeholder={L(
+                'Guruh nomi, masalan AP-223',
+                'Group name, e.g. AP-223',
+                'Название группы, например AP-223',
+              )}
+              maxLength={40}
+              value={newGroup}
+              onChange={(e) => setNewGroup(e.target.value)}
+            />
+            <Button disabled={busy || !newGroup.trim()}>{L('Qo‘shish', 'Add', 'Добавить')}</Button>
+          </form>
+          <ul className="session-list">
+            {courseGroups.map((g) => (
+              <li key={g.id}>
+                <div>
+                  <b>{g.id}</b>
+                  <small>
+                    {g.selectable
+                      ? L('Kursda tanlanadi', 'Shown in the course', 'Доступна в курсе')
+                      : L('Kursda ko‘rinmaydi', 'Hidden in the course', 'Скрыта в курсе')}
+                  </small>
+                </div>
+                <div className="row-actions">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => toggleGroup(g.id, !g.selectable)}
+                  >
+                    {g.selectable
+                      ? L('Yashirish', 'Hide', 'Скрыть')
+                      : L('Ko‘rsatish', 'Show', 'Показать')}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {admin && !!deletions.length && (

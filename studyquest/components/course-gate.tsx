@@ -212,10 +212,195 @@ export function useCourseLocked() {
   return !!data?.user && data.course?.ok === false;
 }
 
+/* 🎓 Mustaqil (UZCLOUD) rejim: kurs ichida guruh tanlash. Tanlov bilan (guruh yoki «Guruhim yo'q») darslar darhol
+   ochiladi; guruh ro'yxati, guruh reytingi va o'qituvchi jurnaliga — o'qituvchi tasdiqlagach qo'shiladi.
+   Server: /api/course-group (lib/server/unistay/course-groups.ts). */
+function CourseJoin({ compact }: { compact?: boolean }) {
+  const { data, lang, request, toast, refresh } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
+  const entry = data?.course;
+  const join = !!entry?.join && !entry.ok;
+  const waiting = entry?.ok ? entry.group || '' : '';
+  const [groups, setGroups] = useState<string[] | null>(null),
+    [pick, setPick] = useState(''),
+    [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false);
+  const need = join || open;
+  useEffect(() => {
+    if (!need || groups) return;
+    let live = true;
+    void request('/api/course-group')
+      .then((r) => r.json())
+      .then(
+        (v: { groups?: string[] }) => live && setGroups(Array.isArray(v.groups) ? v.groups : []),
+      )
+      .catch(() => live && setGroups([]));
+    return () => {
+      live = false;
+    };
+  }, [need, groups, request]);
+  async function choose(group: string) {
+    setBusy(true);
+    try {
+      const r = await request('/api/course-group', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ group }),
+      });
+      const v = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(v.error || 'Xatolik');
+      setOpen(false);
+      setPick('');
+      await refresh();
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const chooser = (
+    <form
+      className="course-gate-ask"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (pick) void choose(pick);
+      }}
+    >
+      <label htmlFor="course-group-pick">
+        {L('Guruhingiz', 'Your group', 'Ваша группа', 'courses.your-group.label')}
+      </label>
+      <select
+        id="course-group-pick"
+        className="input"
+        value={pick}
+        disabled={busy || !groups}
+        onChange={(e) => setPick(e.target.value)}
+      >
+        <option value="">
+          {groups
+            ? L(
+                'Guruhni tanlang',
+                'Choose a group',
+                'Выберите группу',
+                'courses.choose-group.option',
+              )
+            : L('Yuklanmoqda…', 'Loading…', 'Загрузка…', 'courses.groups-loading.option')}
+        </option>
+        {(groups || []).map((g) => (
+          <option key={g} value={g}>
+            {g}
+          </option>
+        ))}
+      </select>
+      <div className="course-gate-actions">
+        <Button type="submit" disabled={busy || !pick}>
+          {join
+            ? L(
+                'Guruh bilan boshlash',
+                'Start with my group',
+                'Начать с группой',
+                'courses.start-with-group.button',
+              )
+            : L(
+                'So‘rov yuborish',
+                'Send request',
+                'Отправить запрос',
+                'courses.send-group-request.button',
+              )}
+        </Button>
+        {join ? (
+          <Button type="button" variant="outline" disabled={busy} onClick={() => void choose('')}>
+            {L('Guruhim yo‘q', 'I have no group', 'У меня нет группы', 'courses.no-group.button')}
+          </Button>
+        ) : (
+          <Button type="button" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
+            {L('Bekor qilish', 'Cancel', 'Отмена', 'courses.group-form-cancel.button')}
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+  if (join)
+    return (
+      <section className={'panel course-gate' + (compact ? ' is-compact' : '')}>
+        <span className="course-gate-lock" aria-hidden="true">
+          <GraduationCap size={26} />
+        </span>
+        <div className="course-gate-body">
+          <h2>
+            {L('Kursni boshlash', 'Start the course', 'Начать курс', 'courses.start-course.title')}
+          </h2>
+          <p>
+            {L(
+              'Guruhingizni tanlang yoki «Guruhim yo‘q» ni bosing — darslar darhol ochiladi. Guruh reytingi va o‘qituvchi jurnalida o‘qituvchingiz tasdiqlagach ko‘rinasiz.',
+              'Choose your group or press “I have no group” — lessons open right away. You appear in the group ranking and the teacher’s register once your teacher approves.',
+              'Выберите группу или нажмите «У меня нет группы» — уроки откроются сразу. В рейтинге группы и журнале преподавателя вы появитесь после его подтверждения.',
+              'courses.choose-group-lessons-open.text',
+            )}
+          </p>
+          {chooser}
+        </div>
+      </section>
+    );
+  if (compact) return null;
+  if (waiting)
+    return (
+      <section className="panel course-gate is-compact">
+        <span className="course-gate-lock" aria-hidden="true">
+          <GraduationCap size={26} />
+        </span>
+        <div className="course-gate-body">
+          <div className="course-gate-pending" role="status">
+            <p>
+              {L(
+                '{group} guruhiga qo‘shilish so‘rovi o‘qituvchiga yuborildi. Darslar ochiq; guruh reytingi va jurnalida tasdiqlangach ko‘rinasiz.',
+                'Your request to join {group} was sent to the teacher. Lessons are open; you will appear in the group ranking and register once approved.',
+                'Запрос на вступление в группу {group} отправлен преподавателю. Уроки открыты; в рейтинге группы и журнале вы появитесь после подтверждения.',
+                'courses.group-request-sent.text',
+                { group: waiting },
+              )}
+            </p>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => void choose('')}>
+              {L(
+                'So‘rovni bekor qilish',
+                'Cancel request',
+                'Отменить запрос',
+                'courses.cancel-group-request.button',
+              )}
+            </Button>
+          </div>
+        </div>
+      </section>
+    );
+  // kursda guruhsiz o'qiyapti — keyinroq guruhga qo'shilish mumkin
+  if (entry?.ok && entry.via === 'grant' && !data?.user?.classId)
+    return open ? (
+      <section className="panel course-gate is-compact">
+        <span className="course-gate-lock" aria-hidden="true">
+          <GraduationCap size={26} />
+        </span>
+        <div className="course-gate-body">{chooser}</div>
+      </section>
+    ) : (
+      <button type="button" className="course-gate-student" onClick={() => setOpen(true)}>
+        {L(
+          'Guruhingiz bormi? Guruhga qo‘shilish',
+          'Do you have a group? Join it',
+          'Есть группа? Вступить в неё',
+          'courses.join-group.button',
+        )}
+      </button>
+    );
+  return null;
+}
+
 export function CourseGate({ compact }: { compact?: boolean }) {
   const { data, lang } = useApp();
   const locked = useCourseLocked();
   const showPayments = useCoursePayments();
+  if (data?.user && data.enabledModules?.includes('course-groups') && data.user.role === 'student')
+    return <CourseJoin compact={compact} />;
   if (locked) return <CourseGateCard compact={compact} showPayments={showPayments} />;
   if (data?.user || compact) return null;
   return (

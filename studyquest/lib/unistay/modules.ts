@@ -88,6 +88,26 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/accounts'],
   },
   {
+    // istalgan odam hisob ochadi va darhol kiradi; UNISTAY_MODULES=-signup — ro'yxatdan o'tishni yopish
+    code: 'signup',
+    title: 'O‘zi ro‘yxatdan o‘tish',
+    roles: ['guest'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: 'UZCLOUD',
+    api: ['/api/auth/register'],
+  },
+  {
+    // kurs ichida guruh tanlash: darslar darhol, guruh ro'yxati/reyting/jurnal — o'qituvchi tasdig'idan keyin
+    code: 'course-groups',
+    title: 'Kursda guruh tanlash (o‘qituvchi tasdig‘i bilan)',
+    roles: ['student', 'teacher', 'admin'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: 'UZCLOUD',
+    api: ['/api/course-group'],
+  },
+  {
     code: 'files',
     title: 'Shaxsiy fayllar (yopiq ombor, vaqtli havola)',
     roles: ['independent', 'student', 'teacher', 'executor', 'admin'],

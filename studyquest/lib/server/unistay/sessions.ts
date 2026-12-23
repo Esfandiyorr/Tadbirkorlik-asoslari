@@ -38,6 +38,8 @@ const LIMITS = {
   forgotIp: { max: 20, windowMs: 60 * 60_000 },
   token: { max: 20, windowMs: 15 * 60_000 },
   password: { max: 5, windowMs: 15 * 60_000 },
+  // o'zi ro'yxatdan o'tish: bitta manzildan soatiga (sinf bitta tarmoqdan kirishi mumkin — chegara keng)
+  signup: { max: 100, windowMs: 60 * 60_000 },
 } as const;
 export type LimitKind = keyof typeof LIMITS;
 type Bucket = { count: number; until: number };

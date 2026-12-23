@@ -38,7 +38,15 @@ describe('modullar ro‘yxati', () => {
       expect(['on', 'off']).toContain(m.standalone);
       expect(m.roles.length).toBeGreaterThan(0);
     }
-    expect(standaloneModules()).toEqual(['auth', 'account', 'accounts', 'courses', 'quizzes']);
+    expect(standaloneModules()).toEqual([
+      'auth',
+      'account',
+      'accounts',
+      'signup',
+      'course-groups',
+      'courses',
+      'quizzes',
+    ]);
   });
 
   it('har bir API yo‘li biror modulga yozilgan (yangi yo‘l avval ro‘yxatga kiritiladi)', () => {

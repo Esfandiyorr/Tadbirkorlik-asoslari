@@ -86,7 +86,7 @@ docker compose ps        # db, app, worker «healthy/running»; migrate «exited
 docker compose logs migrate
 ```
 
-Migratsiya jurnalida `qo‘llandi: 0001_core.sql`, `qo‘llandi: 0002_accounts.sql` va `qo‘llandi: 0003_backups.sql` ko‘rinishi kerak.
+Migratsiya jurnalida `qo‘llandi: 0001_core.sql`, `qo‘llandi: 0002_accounts.sql` va shu tartibda oxirgisi `qo‘llandi: 0007_course_groups.sql` ko‘rinishi kerak.
 
 **5. Birinchi administratorni yarating.** Parol buyruq qatorida berilmaydi — so‘ralganda yoziladi.
 
@@ -104,7 +104,15 @@ docker compose exec app node scripts/unistay-user.mjs --login ustoz --assign-gro
 docker compose exec app node scripts/unistay-user.mjs --login ustoz --unassign-group AP-223   # ruxsat darhol tugaydi
 ```
 
-**6. Talaba yarating.** Odatiy yo‘l — saytning o‘zida: o‘qituvchi yoki administrator **Hisoblar → Yangi hisob** orqali talaba yaratadi va bir martalik taklif havolasini oladi (72 soat, bir marta ishlaydi). Talaba havolani ochib, parolni o‘zi qo‘yadi. Havolani faqat talabaning o‘ziga bering. Serverdan ham yaratish mumkin:
+**6. Foydalanuvchilar o‘zi ro‘yxatdan o‘tadi.** Kirish oynasida **«Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting»**: ism, familiya, login va parol (kamida 10 belgi). Hisob shu zahoti ochiladi va odam saytdan oddiy foydalanuvchi sifatida foydalanadi — «talabamisiz?» degan savol yo‘q. Bitta manzildan soatiga 100 tagacha urinish.
+
+«Tadbirkorlik asoslari» kursini o‘qimoqchi bo‘lgan foydalanuvchi **kurs ichida** guruhini tanlaydi yoki **«Guruhim yo‘q»** ni bosadi — darslar darhol ochiladi. Guruh so‘rovi o‘sha guruh o‘qituvchisiga boradi: **Hisoblar → Guruhga qo‘shilish so‘rovlari → Tasdiqlash / Rad etish**. Tasdiqlangachgina foydalanuvchi guruh ro‘yxati, guruh reytingi va o‘qituvchi jurnalida ko‘rinadi. Rad etilsa — kursni guruhsiz davom ettiradi. Guruhga o‘qituvchi biriktirilmagan bo‘lsa, so‘rovni faqat administrator ko‘radi. Pullik kurslar avvalgidek administrator ruxsati bilan ochiladi.
+
+Kurs ichida tanlanadigan guruhlarni administrator belgilaydi: **Hisoblar → Kursdagi guruhlar** (nomini yozib «Qo‘shish», keraksizini «Yashirish»). Har guruhga o‘qituvchi biriktiring (yuqoridagi `--assign-group`).
+
+Ro‘yxatdan o‘tishni vaqtincha yopish: `.env` da `UNISTAY_MODULES=-signup` va `docker compose up -d`. Kursda guruh tanlashni yopish: `-course-groups`.
+
+**Hisobni xodim yaratishi ham mumkin.** O‘qituvchi yoki administrator **Hisoblar → Yangi hisob** orqali talaba yaratadi va bir martalik taklif havolasini oladi (72 soat, bir marta ishlaydi). Talaba havolani ochib, parolni o‘zi qo‘yadi. Havolani faqat talabaning o‘ziga bering. Serverdan ham yaratish mumkin:
 
 ```sh
 docker compose exec app node scripts/unistay-user.mjs --login ali.valiyev --name "Ali Valiyev" --role student --group AP-223
@@ -409,6 +417,8 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 - `auth` — kirish, seanslar, ikki bosqichli kirish, bir martalik havolalar;
 - `account` — o‘z hisobim: qurilmalar, e-pochta, reytingda ko‘rinish, hisobni o‘chirish so‘rovi;
 - `accounts` — xodim uchun «Hisoblar»: talabalar, taklif havolasi, baholar, tuzatishlar (sabab va mas’ul bilan);
+- `signup` — o‘zi ro‘yxatdan o‘tish (hisob darhol ochiladi, 6-qadam);
+- `course-groups` — kurs ichida guruh tanlash va o‘qituvchi tasdig‘i (6-qadam);
 - `courses` — kurslar va darslar;
 - `quizzes` — testlar.
 

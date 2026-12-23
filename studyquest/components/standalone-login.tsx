@@ -7,13 +7,14 @@ import { LoginArt } from './cms/brand';
 import { useApp } from './provider';
 import type { Vars } from '@/lib/cms/runtime';
 
-/* 🔐 Mustaqil (UZCLOUD) rejimdagi kirish oynasi: login va parol. Hisobni o'qituvchi yoki administrator yaratadi
-   va bir martalik taklif havolasini beradi — ro'yxatdan o'tish, Google bilan kirish va eski talaba tizimi bu
-   rejimda yo'q. Parol faqat /api/auth/session ga yuboriladi, brauzerda saqlanmaydi.
-   Qadamlar: login → (xodimda yoki 2FA yoqqan talabada) autentifikator kodi; «Parolni unutdingizmi?» → e-pochtaga
-   tiklash havolasi (pochta ulanmagan bo'lsa — o'qituvchidan havola so'rash haqida xabar). */
+/* 🔐 Mustaqil (UZCLOUD) rejimdagi kirish oynasi: login va parol. Hisobni foydalanuvchi o'zi ochadi
+   («Ro'yxatdan o'tish», modul «signup»: ism, familiya, login, parol — darhol kiradi) yoki o'qituvchi/administrator
+   yaratib bir martalik taklif havolasini beradi. Google bilan kirish va eski talaba tizimi bu rejimda yo'q.
+   Parol faqat /api/auth/session va /api/auth/register ga yuboriladi, brauzerda saqlanmaydi.
+   Qadamlar: login → (xodimda yoki 2FA yoqqan foydalanuvchida) autentifikator kodi; «Parolni unutdingizmi?» →
+   e-pochtaga tiklash havolasi (pochta ulanmagan bo'lsa — o'qituvchidan havola so'rash haqida xabar). */
 
-type Step = 'login' | 'mfa' | 'forgot';
+type Step = 'login' | 'mfa' | 'forgot' | 'signup';
 
 function Frame({ onClose, children }: { onClose?: () => void; children: ReactNode }) {
   const { lang, setLang } = useApp();
@@ -77,12 +78,16 @@ const message = (err: unknown, fallback: string) =>
   err instanceof Error && err.message ? err.message : fallback;
 
 export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
-  const { lang, passwordLogin, completeMfa } = useApp();
+  const { lang, data, passwordLogin, completeMfa, refresh } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
+  const signupOn = !!data?.enabledModules?.includes('signup');
   const [step, setStep] = useState<Step>('login'),
     [login, setLogin] = useState(''),
     [password, setPassword] = useState(''),
+    [repeat, setRepeat] = useState(''),
+    [firstName, setFirstName] = useState(''),
+    [lastName, setLastName] = useState(''),
     [code, setCode] = useState(''),
     [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
@@ -156,6 +161,80 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
             'Code not accepted.',
             'Код не принят.',
             'login.code-not-accepted.error',
+          ),
+        ),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  const submitSignup = async (e: FormEvent) => {
+    e.preventDefault();
+    if (firstName.trim().length < 2 || lastName.trim().length < 2)
+      return setError(
+        L(
+          'Ism va familiyani yozing.',
+          'Enter your first and last name.',
+          'Введите имя и фамилию.',
+          'login.enter-first-last-name.error',
+        ),
+      );
+    if (login.trim().length < 3)
+      return setError(
+        L(
+          'Login o‘ylab toping (kamida 3 belgi: lotin harf, raqam, . _ -).',
+          'Choose a login (at least 3 characters: Latin letters, digits, . _ -).',
+          'Придумайте логин (не меньше 3 символов: латиница, цифры, . _ -).',
+          'login.choose-login-at-least.error',
+        ),
+      );
+    if (password.length < 10)
+      return setError(
+        L(
+          'Parol kamida 10 belgidan iborat bo‘lsin.',
+          'The password must be at least 10 characters.',
+          'Пароль должен быть не короче 10 символов.',
+          'login.password-must-be-at.error',
+        ),
+      );
+    if (password !== repeat)
+      return setError(
+        L(
+          'Parollar bir xil emas.',
+          'Passwords do not match.',
+          'Пароли не совпадают.',
+          'login.passwords-do-not-match-2.error',
+        ),
+      );
+    setBusy(true);
+    setError('');
+    try {
+      const r = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          login: login.trim(),
+          password,
+        }),
+        cache: 'no-store',
+      });
+      const v = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(v.error || '');
+      setPassword('');
+      setRepeat('');
+      await refresh();
+      done();
+    } catch (err) {
+      setError(
+        message(
+          err,
+          L(
+            'Ro‘yxatdan o‘tish bajarilmadi.',
+            'Sign-up failed.',
+            'Регистрация не выполнена.',
+            'login.sign-up-failed.error',
           ),
         ),
       );
@@ -247,6 +326,141 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
             'Use another account',
             'Войти в другой аккаунт',
             'login.use-another-account.button',
+          )}
+        </button>
+      </Frame>
+    );
+  if (step === 'signup')
+    return (
+      <Frame onClose={onClose}>
+        <form className="la-form" onSubmit={submitSignup} noValidate data-step="signup">
+          <p className="la-hint">
+            {L(
+              'Hisob oching — ro‘yxatdan o‘tgach saytdan darhol foydalanasiz. Kursni o‘qimoqchi bo‘lsangiz, guruhingizni kurs ichida tanlaysiz.',
+              'Create an account — you can use the site right after signing up. To take the course, choose your group inside the course.',
+              'Создайте аккаунт — пользоваться сайтом можно сразу после регистрации. Чтобы проходить курс, выберите группу внутри курса.',
+              'login.create-account-can-use.text',
+            )}
+          </p>
+          <div className="la-fields">
+            <label className="la-sr" htmlFor="us-first">
+              {L('Ism', 'First name', 'Имя', 'login.first-name.label')}
+            </label>
+            <input
+              id="us-first"
+              className="la-input"
+              autoComplete="given-name"
+              autoFocus
+              maxLength={60}
+              placeholder={L('Ism', 'First name', 'Имя', 'login.first-name.placeholder')}
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+            />
+            <label className="la-sr" htmlFor="us-last">
+              {L('Familiya', 'Last name', 'Фамилия', 'login.last-name.label')}
+            </label>
+            <input
+              id="us-last"
+              className="la-input"
+              autoComplete="family-name"
+              maxLength={60}
+              placeholder={L('Familiya', 'Last name', 'Фамилия', 'login.last-name.placeholder')}
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+            />
+            <label className="la-sr" htmlFor="us-new-login">
+              {L('Login', 'Login', 'Логин', 'login.login-2.label')}
+            </label>
+            <input
+              id="us-new-login"
+              className="la-input"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={120}
+              placeholder={L(
+                'Login (masalan, ali.valiyev)',
+                'Login (e.g. ali.valiyev)',
+                'Логин (например, ali.valiyev)',
+                'login.login-e-g-ali.placeholder',
+              )}
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
+            />
+            <label className="la-sr" htmlFor="us-new-password">
+              {L('Parol', 'Password', 'Пароль', 'login.password-3.label')}
+            </label>
+            <input
+              id="us-new-password"
+              className="la-input"
+              type="password"
+              autoComplete="new-password"
+              placeholder={L(
+                'Parol (kamida 10 belgi)',
+                'Password (at least 10 characters)',
+                'Пароль (не меньше 10 символов)',
+                'login.password-at-least-10.placeholder',
+              )}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <label className="la-sr" htmlFor="us-repeat">
+              {L(
+                'Parolni takrorlang',
+                'Repeat the password',
+                'Повторите пароль',
+                'login.repeat-password-2.label',
+              )}
+            </label>
+            <input
+              id="us-repeat"
+              className="la-input"
+              type="password"
+              autoComplete="new-password"
+              placeholder={L(
+                'Parolni takrorlang',
+                'Repeat the password',
+                'Повторите пароль',
+                'login.repeat-password-2.placeholder',
+              )}
+              value={repeat}
+              onChange={(e) => setRepeat(e.target.value)}
+            />
+          </div>
+          {error && (
+            <p role="alert" className="la-error">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="la-submit" disabled={busy}>
+            {busy
+              ? L('Yuborilmoqda…', 'Sending…', 'Отправка…', 'login.sending-2.button')
+              : L('Ro‘yxatdan o‘tish', 'Sign up', 'Зарегистрироваться', 'login.sign-up-2.button')}
+          </button>
+          <p className="la-hint">
+            {L(
+              'Ro‘yxatdan o‘tish orqali',
+              'By signing up you accept the',
+              'Регистрируясь, вы принимаете',
+              'login.by-signing-up-accept.text',
+            )}{' '}
+            <a href={'/privacy?lang=' + lang} target="_blank" rel="noopener">
+              {L(
+                'Maxfiylik siyosati',
+                'Privacy Policy',
+                'Политику конфиденциальности',
+                'login.privacy-policy-2.label',
+              )}
+            </a>
+            {L('ga rozilik bildirasiz.', '.', '.', 'login.ga-rozilik-bildirasiz.text')}
+          </p>
+        </form>
+        <button type="button" className="la-link" onClick={() => go('login')}>
+          {L(
+            'Hisobingiz bormi? Kirish',
+            'Have an account? Log in',
+            'Есть аккаунт? Войти',
+            'login.have-account-log-in.button',
           )}
         </button>
       </Frame>
@@ -365,14 +579,25 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
           'login.forgot-password.button',
         )}
       </button>
-      <p className="la-hint">
-        {L(
-          'Login va birinchi kirish havolasini o‘qituvchi yoki administrator beradi.',
-          'Your teacher or the administrator gives you a login and a first sign-in link.',
-          'Логин и ссылку для первого входа выдаёт преподаватель или администратор.',
-          'login.teacher-administrator-gives-login.text',
-        )}
-      </p>
+      {signupOn ? (
+        <button type="button" className="la-link" onClick={() => go('signup')}>
+          {L(
+            'Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting',
+            'No account yet? Sign up',
+            'Нет аккаунта? Зарегистрируйтесь',
+            'login.no-account-yet-sign.button',
+          )}
+        </button>
+      ) : (
+        <p className="la-hint">
+          {L(
+            'Login va birinchi kirish havolasini o‘qituvchi yoki administrator beradi.',
+            'Your teacher or the administrator gives you a login and a first sign-in link.',
+            'Логин и ссылку для первого входа выдаёт преподаватель или администратор.',
+            'login.teacher-administrator-gives-login.text',
+          )}
+        </p>
+      )}
     </Frame>
   );
 }

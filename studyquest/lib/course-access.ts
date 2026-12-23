@@ -10,6 +10,8 @@ export type CourseEntry = {
   receiptRejected?: true;
   /** 🎓 «Talabaman» deb guruhi bilan yozilgan bo'lsa — guruh (o'qituvchi tasdiqlashini kutmoqda) */
   group?: string;
+  /** 🐘 mustaqil rejim: kursga hali yozilmagan — kurs ichida guruh yoki «Guruhim yo'q» tanlanadi */
+  join?: true;
 };
 export type CourseGrant = {
   uid: string;

@@ -15,9 +15,14 @@ import { isStaffRole } from '../unistay/permissions';
 import { administrator, ApiError, check } from './auth';
 import { authAdmin, demo, repository } from './repository';
 import { imageType, siteGet, siteTransaction, siteUpdate } from './site-content';
+import { standalone } from './unistay/mode';
+import { joinedEntry, joinedIds } from './unistay/course-groups';
 // Asosiy kurs: tasdiqlangan guruhli hisoblar, xodimlar va administrator ruxsat berganlar.
 export const COURSE_LOCKED =
   'Kurs guruhi biriktirilgan talabalar uchun ochiq. Kirish uchun administratordan ruxsat so‘rang.';
+// Mustaqil rejim: kurs ichida hali guruh yoki «Guruhim yo'q» tanlanmagan.
+export const COURSE_JOIN_FIRST =
+  'Avval «Tadbirkorlik asoslari» kursida guruhingizni tanlang yoki «Guruhim yo‘q» ni bosing.';
 const keyOf = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
 
 /** Guruh so‘rov matnidan emas, tizim tasdiqlagan talaba hisobidan olinadi. */
@@ -176,12 +181,14 @@ export async function courseMembers(id: string) {
   }
   if (extra && !extra.paid) return () => !extra.closed;
   const w = where(id);
-  const [grants, raw] = await Promise.all([
+  const [grants, raw, joined] = await Promise.all([
     siteGet<Record<string, CourseGrant>>(w.grants),
     siteGet<Record<string, StoredAdmission>>(w.requests),
+    !w.paid && standalone() ? joinedIds() : null,
   ]);
   return (p: Member) =>
     (!w.paid && groupedStudent(p)) ||
+    !!joined?.has(p.id) ||
     accepted(grants?.[keyOf(p.id)], p.id) ||
     accepted(admission(raw?.[keyOf(p.id)]).grant, p.id);
 }
@@ -206,6 +213,13 @@ export async function courseOpen(a: Actor, id: string): Promise<boolean> {
 export async function courseEntry(a: Actor): Promise<CourseEntry> {
   if (a.role !== 'student') return { ok: true, via: 'staff' };
   if (groupedStudent(a)) return { ok: true, via: 'student' };
+  if (standalone()) {
+    // 🐘 mustaqil rejim: kurs ichida guruh tanlagan yoki «Guruhim yo'q» degan foydalanuvchiga darslar ochiq
+    const joined = await joinedEntry(a.id);
+    if (joined) return joined;
+    const granted = await accessEntry(a, where());
+    return granted.ok ? granted : { ok: false, pending: null, join: true };
+  }
   return accessEntry(a, where());
 }
 
@@ -220,7 +234,7 @@ export async function requireCourse(a: Actor): Promise<Actor> {
     const group = { classId: stored.classId, learnerType: stored.learnerType };
     if (!a.id.startsWith('legacy_') && groupedStudent(group)) return { ...a, ...group };
   }
-  throw new ApiError(403, COURSE_LOCKED);
+  throw new ApiError(403, standalone() ? COURSE_JOIN_FIRST : COURSE_LOCKED);
 }
 
 const MAX_REQUESTS = 1000;
