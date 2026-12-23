@@ -285,6 +285,62 @@
   color: var(--d-text);
   overflow-wrap: anywhere;
 }
+/* har bir ko'rsatkich — butun joyi bosiladigan havola */
+.dh-stat {
+  position: relative;
+}
+.dh-stat dt a {
+  color: inherit;
+  text-decoration: none;
+}
+.dh-stat dt a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.dh-stat dt a:focus-visible {
+  outline: 0;
+}
+.dh-stat dt a:focus-visible::after {
+  outline: 3px solid var(--d-pen);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.dh-stat dt small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.dh-stat dd.is-word {
+  font-size: 23px;
+  line-height: 1.7;
+}
+/* ma'lumot kelguncha qatorning balandligi saqlanadi */
+.dh-stats[aria-busy] {
+  min-height: 104px;
+}
+.dh-stats .facts-retry {
+  position: relative;
+  font-family: var(--d-font-text, inherit);
+  color: var(--d-title);
+}
+.facts-retry {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  border: 1px solid currentcolor;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .dh-stat dt a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
 .dh-pic {
   grid-area: pic;
   position: relative;
@@ -693,6 +749,9 @@ button.dh-task:hover .dh-task-text b {
   .dh-stat dd {
     font-size: clamp(34px, 2.3vw, 54px);
   }
+  .dh-stat dd.is-word {
+    font-size: clamp(23px, 1.6vw, 36px);
+  }
   .dh-stat dt {
     font-size: clamp(15px, 0.95vw, 21px);
   }
@@ -768,6 +827,13 @@ button.dh-task:hover .dh-task-text b {
   }
   .dh-stat dd {
     font-size: 26px;
+  }
+  .dh-stat dd.is-word {
+    font-size: 18px;
+    line-height: 1.66;
+  }
+  .dh-stat dt a::after {
+    inset: -4px 0;
   }
   .dh-stat dt {
     font-size: 14px;

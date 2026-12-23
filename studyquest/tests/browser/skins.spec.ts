@@ -177,7 +177,7 @@ test('an active subscriber previews, cancels, applies, changes the picture and r
   await expect(home.locator('.dh-hello')).toContainText('Salom, Madina!');
   await expect(home.locator('.dh-date')).not.toBeEmpty();
   await expect(home.locator('.dh-stat')).toHaveCount(3);
-  await expect(home.locator('.dh-stat').nth(1)).toContainText('AP-223 guruhi');
+  await expect(home.locator('.dh-stats')).toContainText('AP-223 guruhi');
   await expect(home.getByRole('heading', { name: 'Bugungi ishlar' })).toBeVisible();
   await expect(home.getByRole('heading', { name: 'E’lonlar' })).toBeVisible();
   // kursga oid batafsil ma'lumot bosh sahifada yo'q (faqat «Kurslar»da)

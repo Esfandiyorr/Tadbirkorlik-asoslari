@@ -11,13 +11,14 @@ import { openCourses, ResumeCard, useResume } from './resume';
 import { lessonHref } from '@/lib/lesson-questions';
 import { homeReminders, todayLabel } from './home-banner';
 import { useAcademicBoard } from './avatars';
+import { DaftarFacts } from './home-facts';
 import { DaftarHero, ArtPicture } from './home-art';
 import { Wordmark } from './cms/brand';
 import { Arranged, HomeOrders, HomeTop, useArrangement } from './cms/home';
 import { CmsSlot } from './cms/picture';
 import { visualSlot } from '@/lib/cms/slots';
 import { isPlayApp } from '@/lib/play-app';
-import { accessOf, courseTotals, num, tr } from '@/lib/points';
+import { accessOf, tr } from '@/lib/points';
 import { sectionArt } from '@/lib/illustrations';
 import { levelRank } from '@/lib/announce';
 import type { Lesson } from '@/lib/types';
@@ -25,7 +26,7 @@ import type { Vars } from '@/lib/cms/runtime';
 
 /* 📓 «Daftar» dizaynidagi bosh sahifa — faqat kunlik ishlar oynasi: sana, «Salom, {ism}!», bugungi vazifalar soni
    va eng yaqin muddat, bitta asosiy tugma («Bugungi ishlar»), kichik «Darsga qaytish» havolasi, ko'pi bilan 3 ta
-   ko'rsatkich (qaysi guruh yoki kursga tegishli ekani yozilgan), «Bugungi ishlar» va «E'lonlar», keyin tezkor
+   ko'rsatkich (kim qarayotganiga mos — components/home-facts.tsx), «Bugungi ishlar» va «E'lonlar», keyin tezkor
    havolalar. Kursga oid batafsil ma'lumot faqat «Kurslar» sahifasida. Hamma ma'lumot — haqiqiy (o'ylab topilmagan).
    O'ngdagi rasm — components/home-art.tsx (bosib turib o'ngga surish, tanlov hisobga saqlanadi). */
 
@@ -111,49 +112,15 @@ export function DaftarHome({
   const nearest = plans[0];
   const first =
     (u.name || '').trim().split(/\s+/)[0] || L('do‘st', 'friend', 'друг', 'home.friend.text');
-  const totals = courseTotals(d);
   const shut = u.closed || [];
   const university = u.learnerType !== 'independent' && !!u.classId;
   const ranking = university && !shut.includes('ranking');
   const board = useAcademicBoard(ranking);
-  const mates = board.rows
-    .filter((r) => r.classId === u.classId)
-    .sort((a, b) => (b.academicPoints || 0) - (a.academicPoints || 0));
-  const place = mates.findIndex((r) => r.id === u.id) + 1;
   const course = d.courses.find((c) => !c.extra) || d.courses[0];
-  const readCount = u.readingHistory
-    ? totals.read
-    : (d.progress || []).filter((p) => p.completed).length;
   const resume = lessons.find((l) => {
     const a = accessOf(d, l.id);
     return a && a.state !== 'locked' && u.readingHistory?.[l.id]?.status !== 'read';
   });
-  const stats: { key: string; value: string; label: string; of: string }[] = [
-    {
-      key: 'points',
-      value: num(u.academicPoints ?? totals.points),
-      label: L('Umumiy ball', 'Total points', 'Общий балл', 'home.total-points.label'),
-      of: L('Barcha kurslar', 'All courses', 'Все курсы', 'home.all-courses.text'),
-    },
-    ...(ranking && place
-      ? [
-          {
-            key: 'rank',
-            value: L('{place}-o‘rin', '#{place}', '{place}-е место', 'home.orin.text', { place }),
-            label: L('Guruh reytingi', 'Group rank', 'Место в группе', 'home.group-rank.label'),
-            of: L('{group} guruhi', 'Group {group}', 'Группа {group}', 'home.group.text', {
-              group: u.classId,
-            }),
-          },
-        ]
-      : []),
-    {
-      key: 'read',
-      value: `${readCount}/${lessons.length}`,
-      label: L('O‘qilgan mavzu', 'Topics read', 'Прочитано тем', 'home.topics-read.label'),
-      of: course?.title || '',
-    },
-  ].slice(0, 3);
   const lead = items.length
     ? L(
         'Bugun {count} ta vazifangiz bor.',
@@ -222,19 +189,7 @@ export function DaftarHome({
       </div>
     </div>
   );
-  const numbers = (
-    <dl className="dh-stats">
-      {stats.map((s) => (
-        <div key={s.key} className={'dh-stat is-' + s.key}>
-          <dt>
-            {s.label}
-            <small>{s.of}</small>
-          </dt>
-          <dd>{s.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  const numbers = <DaftarFacts board={board} ranking={ranking} />;
   const today = (list: ReminderCard[]) => (
     <section className="dh-card" id="bugungi-ishlar" aria-labelledby="dh-tasks-title" tabIndex={-1}>
       <header>

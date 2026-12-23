@@ -455,6 +455,23 @@
   font-size: 14px;
 }
 
+a.stat-card {
+  color: inherit;
+  text-decoration: none;
+}
+.stat-card > div {
+  min-width: 0;
+}
+.stat-of {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
 /* ---------- Muddatli mavzular ro'yxati ---------- */
 .due-list {
   display: grid;

@@ -1424,6 +1424,14 @@ test('UZCLOUD: o‘zi ro‘yxatdan o‘tish → kursda guruh tanlash → o‘qit
     sameSite: 'Strict',
   });
 
+  // ── hali kurs o'qimaydi: bosh sahifada «0 ball» emas, boshlash mumkin bo'lgan kurs turadi ──
+  const facts = user.locator('.stats-grid .stat-card');
+  await expect(facts.filter({ hasText: 'Mavzu o‘qish mumkin' })).toHaveAttribute(
+    'href',
+    '#course/tad-asoslari',
+  );
+  await expect(facts.filter({ hasText: 'Umumiy ball' })).toHaveCount(0);
+
   // ── kurs: guruh tanlanmaguncha darslar yopiq; tanlagach — darhol ochiladi ──
   await user.goto('/#lesson/m7');
   const gate = user.locator('.course-gate');

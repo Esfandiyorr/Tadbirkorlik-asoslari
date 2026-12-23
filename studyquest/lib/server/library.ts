@@ -999,6 +999,30 @@ export async function myReading(a: Actor, now = Date.now()): Promise<MyReading> 
   return { books, days: r?.d || {}, fav };
 }
 
+/** 📊 Bosh sahifadagi ko'rsatkichlar uchun (lib/server/home-facts.ts): oxirgi ochilgan, hali tugatilmagan kitob. */
+export async function currentBook(a: Actor) {
+  const { books } = await myReading(a);
+  const open = Object.entries(books)
+    .filter(([, b]) => !b.done)
+    .sort(([, x], [, y]) => y.at - x.at);
+  // olib tashlangan yoki yopilgan kitob ko'rsatilmaydi — keyingisi olinadi
+  for (const [id, b] of open.slice(0, 5)) {
+    const it = await findItem(id);
+    if (it && hasSource(it) && listed(it, { staff: isStaff(a) }))
+      return {
+        id,
+        title: it.h,
+        percent: Math.min(99, Math.max(1, Math.round((b.p / b.n) * 100))),
+      };
+  }
+  return null;
+}
+/** Hammaga ko'rinadigan materiallar soni. */
+export async function libraryCount() {
+  return Object.values(await allItems()).filter((v) => hasSource(v) && listed(v, { staff: false }))
+    .length;
+}
+
 /** ❤️ Kitobni sevimlilarga qo'shish yoki olib tashlash. */
 export async function setFavorite(a: Actor, raw: unknown, now = Date.now()) {
   const v = z

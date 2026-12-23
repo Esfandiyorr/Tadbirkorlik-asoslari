@@ -1,5 +1,6 @@
 /* 📚 08: dars ichidagi yangi bo'limlar — brauzer va server uchun umumiy turlar (server: lib/server/learn-config.ts). */
 import type { AskFeed } from './lesson-questions';
+import type { HomeMine } from './home-facts';
 
 export type LearnPart = 'ask' | 'resume' | 'mistakes' | 'arena';
 export type LearnMode = 'off' | 'pilot' | 'all';
@@ -62,6 +63,8 @@ export type LearnFeedView = {
   reports?: boolean;
   resume?: ResumeFeed | null;
   mistakes?: MistakesFeed | null;
+  /** bosh sahifadagi ko'rsatkichlar: buyurtma, kitob, Arena bali va ochiq bo'limlar */
+  mine?: HomeMine | null;
   config?: LearnConfig;
 };
 

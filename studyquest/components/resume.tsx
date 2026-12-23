@@ -74,15 +74,19 @@ export function usePlaceSaver(lesson: string, index: number, active: boolean) {
   }, [open, send]);
 }
 
-/** Foydalanuvchiga ochiq kurslar (yopiq va ruxsatsiz pullik kurslarsiz) va har birining birinchi darsi. */
+/** Foydalanuvchiga ochiq kurslar (yopiq va ruxsatsiz pullik kurslarsiz) va har birining birinchi darsi.
+    joinable — mustaqil rejimda hali guruh tanlamagan odam darrov boshlay oladigan asosiy kurs ham kiradi. */
 export function openCourses(
   d: Data,
+  joinable = false,
 ): { course: Course; first: Lesson | undefined; count: number }[] {
   const admin = d.user?.role === 'admin';
   return d.courses
     .filter((c) => !c.closed || d.user?.role === 'teacher' || admin)
     .filter((c) =>
-      c.extra ? !c.paid || admin || d.paid?.[c.id]?.ok === true : d.course?.ok !== false,
+      c.extra
+        ? !c.paid || admin || d.paid?.[c.id]?.ok === true
+        : d.course?.ok !== false || (joinable && !!d.course.join),
     )
     .map((c) => {
       const list = d.lessons

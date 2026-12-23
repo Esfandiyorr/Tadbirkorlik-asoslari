@@ -16,13 +16,10 @@ import {
   Gamepad2,
   Inbox,
   Send,
-  Award,
-  BookOpenCheck,
   BriefcaseBusiness,
   GraduationCap,
   LibraryBig,
   Lightbulb,
-  Timer,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -42,6 +39,8 @@ import { SiteVisual } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
 import { useAcademicBoard } from './avatars';
 import { HomeBanner, homeReminders } from './home-banner';
+import { FactCards } from './home-facts';
+import { studiedCourses } from '@/lib/home-facts';
 import { ResumeCard } from './resume';
 import { MistakesCard } from './mistakes';
 import { PremiumSideCard, SubscriberMark } from './premium';
@@ -56,7 +55,7 @@ import { readsInbox } from '@/lib/admin/duties';
 import { MAIN_COURSE_ID } from '@/lib/course-access';
 import { t } from '@/lib/i18n';
 import { isPlayApp } from '@/lib/play-app';
-import { accessOf, courseTotals, dueText, durationText, num, topicPoints, tr } from '@/lib/points';
+import { accessOf, courseTotals, dueText, num, topicPoints, tr } from '@/lib/points';
 import type { Course, Data, Lang, Lesson } from '@/lib/types';
 import type { Feature } from '@/lib/student-limits';
 import { Emo } from './emo';
@@ -401,73 +400,10 @@ function LearnerHome() {
       quiet={quiet}
     />
   );
-  const stats = (
-    <section className="stats-grid">
-      {hasAcademic && university ? (
-        <div className="stat-card">
-          <SiteVisual className="stat-emoji" imageKey={visualPath('home', 'points')} icon="🏅">
-            <Award size={22} />
-          </SiteVisual>
-          <div>
-            <small>
-              {tr(lang, 'Umumiy ball', 'Total points', 'Общий балл', 'home.total-points.text')}
-            </small>
-            <strong>{num(u?.academicPoints ?? totals.points)}</strong>
-          </div>
-        </div>
-      ) : null}
-      <div className="stat-card">
-        <SiteVisual className="stat-emoji" imageKey={visualPath('home', 'reading')} icon="📖">
-          <BookOpenCheck size={22} />
-        </SiteVisual>
-        <div>
-          <small>
-            {tr(lang, 'O‘qilgan mavzular', 'Topics read', 'Прочитано тем', 'home.topics-read.text')}
-          </small>
-          <strong>
-            {hasAcademic ? totals.read : (d.progress || []).filter((p) => p.completed).length}
-            <em> / {lessons.length}</em>
-          </strong>
-        </div>
-      </div>
-      {hasAcademic && (
-        <div className="stat-card">
-          <SiteVisual className="stat-emoji" imageKey={visualPath('home', 'time')} icon="⏱️">
-            <Timer size={22} />
-          </SiteVisual>
-          <div>
-            <small>
-              {tr(lang, 'O‘qish vaqti', 'Reading time', 'Время чтения', 'home.reading-time.text')}
-            </small>
-            <strong className="stat-text">{durationText(totals.seconds, lang)}</strong>
-          </div>
-        </div>
-      )}
-      {!staff && (
-        <div className="stat-card">
-          <SiteVisual className="stat-emoji" imageKey={visualPath('home', 'scoring')} icon="🎯">
-            <Target size={22} />
-          </SiteVisual>
-          <div>
-            <small>
-              {tr(
-                lang,
-                'Ball beriladigan',
-                'Earning points now',
-                'Сейчас с баллами',
-                'home.earning-points-now.text',
-              )}
-            </small>
-            <strong>
-              {active.length}
-              <em> {tr(lang, 'mavzu', 'topics', 'тем', 'home.topics-2.text')}</em>
-            </strong>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-  const due = !staff && (
+  const stats = <FactCards />;
+  // kurs o'qimaydigan odamga «0%» va bo'sh «Ball beradigan mavzular» ko'rsatilmaydi
+  const learns = studiedCourses({ d, places: feed?.resume?.by }).length > 0;
+  const due = !staff && learns && (
     <section>
       <div className="section-heading">
         <h2>
@@ -566,7 +502,7 @@ function LearnerHome() {
                   'home.independent-learner.text',
                 )}
       </p>
-      {hasAcademic && (
+      {hasAcademic && learns && (
         <>
           <PointsRing
             value={(totals.points / Math.max(1, totals.max)) * 100}

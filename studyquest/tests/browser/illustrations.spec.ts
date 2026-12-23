@@ -650,7 +650,7 @@ test('the chosen picture changes nothing in the profile, avatar, points or ratin
   const stats = async () => {
     await home(page);
     // guruh reytingi alohida so'rov bilan keyinroq keladi — kelguncha kutamiz
-    await expect(page.locator('.dh-stats')).toContainText('Guruh reytingi');
+    await expect(page.locator('.dh-stats')).toContainText('AP-223 guruhi');
     return page.locator('.dh-stats').innerText();
   };
   const before = { ...(await profile()), stats: await stats() };

@@ -10,14 +10,14 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-23, saytga pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash qo‘shildi (ishchi tarmoqda, hech qaysi serverga chiqarilmagan). Oldingi: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-24, bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (ishchi tarmoqda, hech qaysi serverga chiqarilmagan). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
 - **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `562b75d` («texnik ishlar» yo‘lagi olindi, 2026-12-23, egasining «chiqar» buyrug‘i bilan). Undan oldin `4c7631b` (ochiq qoidalar matnini olib tashlash, 2026-12-23), `1d8649c` (10.1–10.3, 2026-12-22) va `9e4d00e` (10 va ikki kichik tuzatish).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - `/api/status` → `{"db":"down"}`. Saytning o‘zida umumiy xabar chiqmaydi (egasining qarori, 2026-12-23).
-- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Chiqarilmagan ish: pastki qism, «Bizning jamoa», menyu joyi, rasmni ikki marta bosish (jurnal, 2026-12-23) va `claude/bold-hypatia-4zksoh` dan qo‘shib olingan kod (`b86752d`).
+- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Hali serverga berilmagan ish: bosh sahifadagi ko‘rsatkichlar (jurnal, 2026-12-24). Pastki qism, «Bizning jamoa», menyu joyi va rasmni ikki marta bosish `claude/bold-hypatia-4zksoh` tarmog‘ida (`00a32cc`); serverda yangilash buyrug‘ini egasi bajaradi.
 - **Saytga chiqarilgan yangi ish:** «texnik ishlar» yo‘lagi va dizayn muharriri tuzatishi (`4c7631b` → `562b75d`, 4 commit). Undan oldin qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. **`unistay.uz` 2026-12-23 dan shu serverda** (kod `5d27944`, tarmoq `claude/bold-hypatia-4zksoh`). `tadbirkorlik-asoslari.uz` hali Vercel’da, Firebase rejimida.
@@ -872,6 +872,27 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 - **Baza yo‘qolsa:** zaxiradan tiklash, `UZCLOUD.md`.
 
 ## Jurnal
+
+### 2026-12-24 — bosh sahifadagi ko‘rsatkichlar odamga moslashadi
+
+Egasining savoli: bosh sahifadagi uchta raqam bitta kursga tegishli; odam 2–3 ta kurs o‘qisa yoki umuman kurs o‘qimasa nima chiqadi? Oldin kurs o‘qimaydigan odam va o‘qituvchi «0 ball» va «0/15»ni ko‘rardi.
+
+- **Uchta joy endi o‘zi tanlanadi** (`lib/home-facts.ts`): bitta kurs — avvalgidek; ikki kurs — ikkalasi; uch va undan ko‘p — oxirgisi va «Kurslarim»; kurs o‘qimaydigan odam — buyurtmasi, o‘qiyotgan kitobi, Arena bali, ular bo‘lmasa saytda hozir ochiq narsalar (boshlash mumkin bo‘lgan kurs, kitoblar va xizmatlar soni); xodim — javob kutayotgan savollar. To‘liq jadval — `prompts/11-25-asos.md`, 6.1-bo‘lim.
+- Guruhdagi o‘rin yo‘qolmaydi: joy yetmasa umumiy ball ostida yoziladi.
+- Ikkala dizaynda bir xil tanlov: «Daftar»da 3 ta joy, asl dizaynda 4 ta karta (telefonda asl dizayn bu kartalarni avvalgidek ko‘rsatmaydi). Har biri bosiladi va o‘z bo‘limini ochadi.
+- Ma’lumot kelmasa «Ma’lumot olinmadi» va «Qayta urinish» chiqadi, «0» emas. Asl dizaynda kurs o‘qimaydigan odamga «0%» halqasi va bo‘sh «Ball beradigan mavzular» ham ko‘rsatilmaydi.
+- Server faqat so‘ragan odamning o‘z buyurtmasi, kitobi va Arena balini beradi; yopiq modul umuman o‘qilmaydi (`lib/server/home-facts.ts`). Yangi baza ko‘chirmasi yo‘q.
+- Ikkinchi (qo‘shimcha) kursda ball va o‘qilgan mavzular hisoblanmaydi, shuning uchun u yerda to‘xtagan mavzusi ko‘rinadi. Buning uchun «Dars bo‘limlari»da «Davom etish» ochiq bo‘lishi kerak; yopiq bo‘lsa faqat ruxsat berilgan pullik kurs ko‘rinadi.
+- E’lonlar va bugungi ishlar bu joyga qo‘yilmadi: ular shu sahifaning pastida turibti, ikki marta chiqardi.
+- 17–23-promtlar uchun joy tayyor: har yangi bo‘lim bitta manba qo‘shadi. Hali yo‘q bo‘limlar uchun kod yozilmadi.
+- Yangi sinovlar: `tests/home-facts.test.ts`, `tests/home-facts-postgres.test.ts`, `tests/browser/home-facts.spec.ts`.
+- Ekran rasmlari: `screenshots-11/bosh-*.jpg` (yangi server rejimi, odamlar va ma’lumotlar o‘ylab topilgan).
+- Sinov natijasi (yakuniy kod, 2026-12-24, mahalliy):
+  - unit 611 ta va PostgreSQL 114 ta o‘tdi, `tsc` toza;
+  - brauzer to‘plami (demo): 193 ta o‘tdi, 28 tasi o‘tkazib yuborildi, yiqilgani yo‘q;
+  - yangi server rejimi (ishlab chiqarish yig‘ilmasi, PostgreSQL): 8 tadan 8 ta; u yerda yangi odam «0 ball» o‘rniga boshlash mumkin bo‘lgan kursni ko‘rishi ham tekshiriladi.
+- Eski Firebase kirishining alohida sinovlari (`npm run test:auth`, GitHub’da yurmaydi): 22 tadan 8 tasi yiqiladi. Shu 8 tasi bu o‘zgarishsiz (`00a32cc`) ham xuddi shunday yiqiladi; sababi tekshirilmadi, yangi serverga aloqasi yo‘q.
+- Tekshirilmagan: haqiqiy telefon, Safari va UZCLOUD serveri.
 
 ### 2026-12-23 — sayt pastki qismi, «Bizning jamoa», menyu joyi va rasmni ikki marta bosish
 

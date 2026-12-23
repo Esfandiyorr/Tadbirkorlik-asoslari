@@ -7,13 +7,14 @@ import { learnConfig, learnKilled, setLearnConfig } from '@/lib/server/learn-con
 import { askFeed } from '@/lib/server/lesson-questions';
 import { resumeFeed, savePlace } from '@/lib/server/resume';
 import { mistakesFeed } from '@/lib/server/mistakes';
+import { homeMine } from '@/lib/server/home-facts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /* 📚 08: dars bo'limlari uchun «Bugun» ma'lumoti va administrator sozlamasi (lib/server/learn-config.ts).
-   GET   — {ask, resume, mistakes}: javob kelgan savollar yoki javob kutayotganlar soni; oxirgi o'qilgan joy;
-           «Xatolarim daftari» bo'yicha bugungi mashq taklifi.
+   GET   — {ask, resume, mistakes, mine}: javob kelgan savollar yoki javob kutayotganlar soni; oxirgi o'qilgan joy;
+           «Xatolarim daftari» bo'yicha bugungi mashq taklifi; bosh sahifadagi ko'rsatkichlar (lib/home-facts.ts).
            Administratorga — {config} ham
    POST  — {op: 'place', lesson, slide}: dars ochiq turganda joriy slayd (lib/server/resume.ts);
            administrator: {part, mode, groups} — bo'limni yopadi, sinov guruhlariga yoki hammaga ochadi
@@ -23,14 +24,15 @@ const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authoriza
 export async function GET(req: NextRequest) {
   try {
     const a = await actor(req, true);
-    const [ask, resume, mistakes, config] = await Promise.all([
+    const [ask, resume, mistakes, mine, config] = await Promise.all([
       askFeed(a).catch(() => null),
       resumeFeed(a).catch(() => null),
       mistakesFeed(a).catch(() => null),
+      homeMine(a).catch(() => null),
       a.role === 'admin' ? learnConfig().catch(() => null) : Promise.resolve(null),
     ]);
     return NextResponse.json(
-      { ask, resume, mistakes, reports: !learnKilled('ask'), ...(config ? { config } : {}) },
+      { ask, resume, mistakes, mine, reports: !learnKilled('ask'), ...(config ? { config } : {}) },
       { headers },
     );
   } catch (e) {

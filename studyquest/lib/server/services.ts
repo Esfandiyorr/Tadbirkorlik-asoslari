@@ -397,6 +397,40 @@ export async function servicesReady(a: Actor): Promise<ReadyOrder[]> {
     .sort((x, y) => y.at - x.at);
 }
 
+/** 📊 Bosh sahifadagi ko'rsatkichlar uchun (lib/server/home-facts.ts): tugamagan o'z buyurtmalari soni va eng muhimi —
+    avval tayyori, keyin muddati yaqini, keyin yangisi. Bo'lim yopiq yoki buyurtma yo'q bo'lsa — null. */
+export async function openOrder(a: Actor) {
+  if (!(await servicesShown())) return null;
+  const mine = (await siteGet<Record<string, Stored>>('serviceOrders/' + keyOf(a.id))) || {};
+  const open = Object.entries(mine)
+    .filter(
+      ([id, s]) =>
+        ID.test(id) && !!s?.kind && s.uid === a.id && !isProduct(s.kind) && isActive(statusOf(s)),
+    )
+    .map(([, s]) => ({
+      title: String(s.title || '').slice(0, 160),
+      stage: stageOf(s),
+      due: s.due || '',
+      upd: s.upd || s.at,
+    }))
+    .sort(
+      (x, y) =>
+        Number(y.stage === 'review') - Number(x.stage === 'review') ||
+        (x.due || '9').localeCompare(y.due || '9') ||
+        y.upd - x.upd,
+    );
+  if (!open.length) return null;
+  const { title, stage, due } = open[0];
+  return { n: open.length, title, stage, ...(due ? { due } : {}) };
+}
+/** Hozir buyurtma berish mumkin bo'lgan xizmatlar soni (bo'lim yopiq bo'lsa — null). */
+export async function openServices() {
+  const info = await readInfo();
+  if (!info.shown || !info.open) return null;
+  const { catalog } = await readCatalog(false);
+  return catalog.filter((x) => !x.state).length || null;
+}
+
 /** Foydalanuvchi (yoki mehmon): katalog, ko'rsatkichlar va o'z buyurtmalari. */
 export async function servicesView(a: Actor | null, now = Date.now()): Promise<ServicesView> {
   const [{ catalog, people, fans }, info, all] = await Promise.all([

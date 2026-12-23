@@ -8,11 +8,12 @@ import type { Lang } from '@/lib/types';
 
 /* 📚 08: GET /api/learn — «Savol berish» ochiqmi, javob kelgan savollar va javob kutayotganlar soni. Bir sahifada
    bir necha joy (dars paneli, «Bugun», menyu) ishlatadi — bitta so'rov, 60 soniya keshda. Xato bo'lsa bo'limlar
-   shunchaki ko'rinmaydi: sayt to'xtamaydi. */
+   shunchaki ko'rinmaydi: sayt to'xtamaydi (failed — bosh sahifa «Ma'lumot olinmadi» deb aytishi uchun). */
 type Cache = { uid: string; at: number; v: LearnFeedView };
 let cache: Cache | null = null;
 let pending: Promise<void> | null = null;
 const listeners = new Set<(v: LearnFeedView) => void>();
+const troubles = new Set<(failed: boolean) => void>();
 const TTL = 60_000;
 
 export function useLearnFeed() {
@@ -21,21 +22,25 @@ export function useLearnFeed() {
   const [feed, setFeed] = useState<LearnFeedView | null>(
     cache && cache.uid === uid ? cache.v : null,
   );
+  const [failed, setFailed] = useState(false);
   const reload = useCallback(
     async (force = true) => {
       if (!uid) return;
       if (!force && cache?.uid === uid && Date.now() - cache.at < TTL) return setFeed(cache.v);
       pending ??= (async () => {
+        let ok = false;
         try {
           const r = await request('/api/learn');
           if (!r.ok) return;
           const v = (await r.json()) as LearnFeedView;
           cache = { uid, at: Date.now(), v };
           for (const f of listeners) f(v);
+          ok = true;
         } catch {
           // tarmoq yoki server xatosi — oldingi holat qoladi
         } finally {
           pending = null;
+          for (const f of troubles) f(!ok);
         }
       })();
       await pending;
@@ -44,12 +49,14 @@ export function useLearnFeed() {
   );
   useEffect(() => {
     listeners.add(setFeed);
+    troubles.add(setFailed);
     void reload(false);
     return () => {
       listeners.delete(setFeed);
+      troubles.delete(setFailed);
     };
   }, [reload]);
-  return { feed: uid && cache?.uid === uid ? feed : null, reload };
+  return { feed: uid && cache?.uid === uid ? feed : null, failed, reload };
 }
 
 /** Dars sahifasi joyni saqlagach: keshdagi «Davom etish» darhol yangilanadi (bosh sahifa eski joyni ko'rsatmasin). */
