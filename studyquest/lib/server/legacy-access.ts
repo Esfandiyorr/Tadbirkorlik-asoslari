@@ -6,6 +6,7 @@ import { check } from './auth';
 import { requireCourse } from './course-access';
 import { requireFeature } from './student-limits';
 import { standalone } from './unistay/mode';
+import { topicAccessTree } from './unistay/lesson-points';
 
 /* 🎚 Mavzuning umumiy holati (o'qituvchi bo'limidagi «Mavzular holati»): «lock» 🔒 hammaga yopiq, «read» 📖 hammaga
    o'qish rejimi, «open» 🟢 hammaga ochiq (ball o'sha haftaning yakshanbasi 23:59 gacha, keyin 📖).
@@ -72,9 +73,9 @@ export async function legacyAccess(a: Actor, l: Lesson) {
   if (account.role !== 'student' || demo() || !l.legacyFile) return;
   const topic = catalog.topics.find((x) => x.id === l.id);
   check(topic, 404, 'Asl dars topilmadi');
-  // 🐘 mustaqil rejim: «Mavzular holati» (o'qituvchi moduli) hali yoqilmagan — katalogdagi boshlang'ich holat
+  // 🐘 mustaqil rejim: «Mavzular holati» PostgreSQL'dagi sozlamalarda (unistay/lesson-points.ts)
   const grant = standalone()
-    ? null
+    ? (await topicAccessTree())[l.id]
     : (
         await legacyDb()
           .ref('meta/access/' + l.id)

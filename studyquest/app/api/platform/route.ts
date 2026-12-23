@@ -17,13 +17,23 @@ import {
   administrator,
 } from '@/lib/server/auth';
 import { repository, demo, configured, legacyDb } from '@/lib/server/repository';
+import { AVATAR_SHOP_DEFAULT } from '@/lib/avatars';
 import { standalone, ModuleDisabled } from '@/lib/server/unistay/mode';
 import { redactSecrets } from '@/lib/server/unistay/redact';
+import { permit } from '@/lib/server/unistay/access';
+import {
+  boardFilter,
+  ownPoints,
+  pointsBoard,
+  staffRoster,
+  topicAccessTree,
+} from '@/lib/server/unistay/lesson-points';
 import { SESSION_COOKIE } from '@/lib/server/unistay/session-cookie';
 import {
   standaloneClosed,
   standaloneActionAllowed,
   standaloneModules,
+  standaloneApiAllowed,
   standaloneViewAllowed,
 } from '@/lib/unistay/modules';
 import { legacyAccess, lessonAccessStates } from '@/lib/server/legacy-access';
@@ -159,6 +169,15 @@ async function withCourse(a: Actor, target: { course?: unknown; lessonAccess?: u
     );
     return;
   }
+  // 🏅 mustaqil rejim: guruh tasdig'ini kutayotgan va guruhsiz o'quvchi ham ball yig'adi (unistay/lesson-points.ts)
+  if (standalone()) {
+    target.lessonAccess = lessonAccessStates(await topicAccessTree(), {
+      id: a.id,
+      group: a.classId || '',
+      independent: false,
+    });
+    return;
+  }
   if (!a.id.startsWith('legacy_') && !demo())
     target.lessonAccess = lessonAccessStates(
       (
@@ -253,6 +272,7 @@ async function academicBoard() {
         week: demoWeek(u.id, u.academicPoints || 0),
       }))
       .sort((a, b) => b.academicPoints - a.academicPoints || a.name.localeCompare(b.name));
+  if (standalone()) return pointsBoard();
   return new Academic(await repository()).publicBoard();
 }
 function lessonResponse(content: unknown, topic: string) {
@@ -372,7 +392,9 @@ export async function GET(req: NextRequest) {
       administrator(a);
       const roster = demo()
         ? await ownRoster()
-        : await new Academic(await repository()).roster(a).catch(() => []);
+        : standalone()
+          ? await staffRoster(a)
+          : await new Academic(await repository()).roster(a).catch(() => []);
       const count = new Map<string, number>();
       for (const s of roster)
         if (s.classId && s.learnerType !== 'independent')
@@ -398,6 +420,18 @@ export async function GET(req: NextRequest) {
     if (req.nextUrl.searchParams.get('view') === 'academic') {
       const a = await actor(req, true);
       if ((await sitePolicy()).maintenance) administrator(a);
+      // 🐘 mustaqil rejimda ro'yxatdan o'tish hammaga ochiq: o'quvchiga faqat o'z guruhi, o'qituvchiga — o'z
+      // guruhlari, administratorga — hammasi. Avatarlar bu rejimda hali yo'q.
+      if (standalone()) {
+        const [board, seen] = await Promise.all([pointsBoard(), boardFilter(a)]);
+        return NextResponse.json(
+          {
+            leaderboard: board.filter(seen),
+            avatars: { owners: {}, catalog: [], shop: AVATAR_SHOP_DEFAULT, me: null },
+          },
+          { headers: { 'Cache-Control': 'private, no-store' } },
+        );
+      }
       const [board, stored, catalog] = await Promise.all([
         academicBoard(),
         readAvatars(),
@@ -650,7 +684,11 @@ export async function GET(req: NextRequest) {
     if (req.nextUrl.searchParams.get('view') === 'roster') {
       staff(a);
       return NextResponse.json({
-        users: demo() ? [] : await new Academic(await repository()).roster(a),
+        users: demo()
+          ? []
+          : standalone()
+            ? await staffRoster(a)
+            : await new Academic(await repository()).roster(a),
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'studentsHub') {
@@ -658,7 +696,9 @@ export async function GET(req: NextRequest) {
       staff(a);
       const roster = demo()
         ? await ownRoster()
-        : await new Academic(await repository()).roster(a).catch(() => []);
+        : standalone()
+          ? await staffRoster(a)
+          : await new Academic(await repository()).roster(a).catch(() => []);
       return NextResponse.json(await studentsHubView(a, roster), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
@@ -747,6 +787,9 @@ export async function GET(req: NextRequest) {
     }
     if (demo() && a.role === 'student' && state.user)
       Object.assign(state, demoAcademic(state.user as { id: string }));
+    // 🏅 mustaqil rejim: ball, o'qish tarixi va o'qituvchi baholari — lesson_points jadvalidan
+    if (standalone() && a.role === 'student' && state.user)
+      Object.assign(state.user, await ownPoints(a));
     await withCourse(a, state as { course?: unknown; lessonAccess?: unknown });
     await withLimits(a, state as { lessonAccess?: unknown; user?: unknown });
     // 🔔 shu foydalanuvchining guruhiga yoki o'ziga atalgan eslatmalar (hammaga atalganlari — view=news da)
@@ -1056,6 +1099,8 @@ async function perform(
     if (p.action === 'topicMode') {
       const a = await staffActor(req);
       staff(a);
+      // mustaqil rejim: xodim amali — ikki bosqichli kirish shart
+      if (standalone()) permit(a, 'grades', 'update');
       const id = String((p.input as { topic?: unknown } | null)?.topic ?? '');
       const before = (await topicAccessList()).topics.find((x) => x.id === id);
       const r = await setTopicMode(p.input);
@@ -1068,6 +1113,8 @@ async function perform(
           'tad-asoslari · ' + after_.id + ' · ' + after_.title,
         ).catch(() => {});
       if (
+        // mustaqil rejimda bildirishnomalar moduli yoqilgandagina
+        (!standalone() || standaloneApiAllowed('/api/push')) &&
         before &&
         after_ &&
         before.state !== after_.state &&

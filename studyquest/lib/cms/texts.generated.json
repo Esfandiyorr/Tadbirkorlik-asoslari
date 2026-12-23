@@ -1276,6 +1276,7 @@
 {"key":"menu.notifications.aria","p":"menu","s":"Yuqori qator","k":"aria","d":["Bildirishnomalar","Notifications","Уведомления"]},
 {"key":"menu.notifications.title","p":"menu","s":"Yuqori qator","k":"title","d":["Bildirishnomalar","Notifications","Уведомления"]},
 {"key":"menu.paid-services.label","p":"menu","s":"Asosiy menyu (kompyuter)","k":"label","d":["Pullik xizmatlar","Paid services","Платные услуги"]},
+{"key":"menu.points.label","p":"menu","s":"Menyu, yuqori va pastki qism","k":"label","d":["Ballar","Points","Баллы"]},
 {"key":"menu.profile.aria","p":"menu","s":"Yuqori qator","k":"aria","d":["Profil","Profile","Профиль"]},
 {"key":"menu.profile.label","p":"menu","s":"Pastki menyu (telefon)","k":"label","d":["Profil","Profile","Профиль"]},
 {"key":"menu.search-lessons-courses.aria","p":"menu","s":"Qidiruv","k":"aria","d":["Dars yoki kurs qidiring…","Search lessons or courses…","Поиск урока или курса…"]},

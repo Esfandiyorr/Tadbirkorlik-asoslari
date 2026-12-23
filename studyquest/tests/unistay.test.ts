@@ -46,6 +46,8 @@ describe('modullar ro‘yxati', () => {
       'course-groups',
       'courses',
       'quizzes',
+      'lesson-points',
+      'ranking',
     ]);
   });
 
@@ -94,7 +96,7 @@ describe('modullar ro‘yxati', () => {
     expect(standaloneApiAllowed('/api/unknown')).toBe(false);
     expect(standaloneViewAllowed(null)).toBe(true);
     expect(standaloneViewAllowed('legacyLesson')).toBe(true);
-    for (const v of ['leaderboard', 'staff', 'me', 'roster', 'news', 'backup'])
+    for (const v of ['staff', 'studentsHub', 'me', 'roster', 'news', 'backup'])
       expect(standaloneViewAllowed(v)).toBe(false);
     for (const a of ['enroll', 'beginQuiz', 'submitQuiz', 'profile'])
       expect(standaloneActionAllowed(a)).toBe(true);
@@ -106,10 +108,11 @@ describe('modullar ro‘yxati', () => {
     expect(standalonePageAllowed('/privacy')).toBe(true);
     // menyuda yashiriladi, lekin asosiy yo'l bo'limlari ochiq
     expect(standaloneClosed()).toEqual(
-      expect.arrayContaining(['arena', 'live', 'library', 'services', 'ranking', 'chat']),
+      expect.arrayContaining(['arena', 'live', 'library', 'services', 'chat']),
     );
     expect(standaloneClosed()).not.toContain('lessons');
     expect(standaloneClosed()).not.toContain('tests');
+    expect(standaloneClosed()).not.toContain('ranking');
   });
 });
 

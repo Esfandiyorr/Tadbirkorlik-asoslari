@@ -65,6 +65,7 @@ import { LINK_HASH, StandaloneLink } from './standalone-login';
 import { StandaloneSecurity } from './standalone-account';
 import { StandaloneAccounts } from './standalone-accounts';
 import { StandaloneBackups } from './standalone-backups';
+import { StandalonePoints } from './standalone-points';
 import { StandaloneImport } from './standalone-import';
 import { LegacyHistory } from './standalone-legacy';
 import { useShownSkin, useSkinSettled } from './skin';
@@ -245,6 +246,8 @@ export function StudyQuest() {
       standalone &&
       moduleOn('accounts') &&
       ['teacher', 'mentor', 'executor', 'moderator', 'admin'].includes(String(role)),
+    // 🏅 mustaqil rejim: o'qituvchi va administrator uchun «Ballar» (mavzular holati va natijalar)
+    pointsOn = standalone && moduleOn('lesson-points') && (role === 'teacher' || role === 'admin'),
     // 💾 mustaqil rejim: administrator uchun «Zaxiralar» (modul backups)
     backupsOn = standalone && moduleOn('backups') && role === 'admin',
     // 🗂 mustaqil rejim: administrator uchun eski akkauntlar importi (modul legacy-import)
@@ -373,6 +376,14 @@ export function StudyQuest() {
     ) : (
       <AuthPanel />
     );
+  else if (view === 'ballar')
+    content = pointsOn ? (
+      <StandalonePoints />
+    ) : signedIn ? (
+      <ModuleOff lang={lang} />
+    ) : (
+      <AuthPanel />
+    );
   else if (view === 'zaxiralar')
     content = backupsOn ? (
       <StandaloneBackups />
@@ -495,6 +506,12 @@ export function StudyQuest() {
             <a className={view === 'hisoblar' ? 'active' : ''} href="#hisoblar">
               <UsersRound size={19} />
               {tr(lang, 'Hisoblar', 'Accounts', 'Аккаунты', 'menu.accounts.label')}
+            </a>
+          )}
+          {pointsOn && (
+            <a className={view === 'ballar' ? 'active' : ''} href="#ballar">
+              <Trophy size={19} />
+              {tr(lang, 'Ballar', 'Points', 'Баллы', 'menu.points.label')}
             </a>
           )}
           {backupsOn && (

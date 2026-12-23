@@ -140,6 +140,18 @@ export const MODULES: UnistayModule[] = [
     features: ['tests'],
   },
   {
+    // taqdimotli darslar bali (slayd 30, vaqt 20, test 50), «Mavzular holati», o'qituvchining «Ballar» sahifasi
+    code: 'lesson-points',
+    title: 'Darslar bali va mavzular holati',
+    roles: ['student', 'teacher', 'admin'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: 'UZCLOUD',
+    api: ['/api/lesson-points'],
+    views: ['topicAccess'],
+    actions: ['topicMode'],
+  },
+  {
     code: 'exam',
     title: 'Yakuniy imtihon va sertifikat',
     roles: ['student', 'teacher', 'admin'],
@@ -184,10 +196,11 @@ export const MODULES: UnistayModule[] = [
     code: 'ranking',
     title: 'Reyting',
     roles: ['student', 'teacher', 'admin'],
-    standalone: 'off',
+    standalone: 'on',
     source: 'postgres',
     prompt: '03',
-    views: ['leaderboard'],
+    // academic — kurs ichidagi reyting (mustaqil rejimda faqat o'z guruhi)
+    views: ['leaderboard', 'academic'],
     features: ['ranking', 'badges'],
     actions: ['challenge'],
   },

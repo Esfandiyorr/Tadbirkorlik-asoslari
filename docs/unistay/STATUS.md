@@ -20,7 +20,7 @@ Oxirgi yangilanish: 2026-12-22, 10.1–10.3 yakunlandi (faqat ishchi tarmoqda, s
 - **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Unda saytga chiqarilmagan ish — 10.1–10.3.
 - **Saytga chiqarilgan yangi ish:** 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
-- **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server olingan va Docker o‘rnatilgan, ilova hali ishga tushirilmagan. `unistay.uz` DNS o‘zgartirilmagan.
+- **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. Server ishlayapti, ilova `sinov.unistay.uz` da ochilgan (2026-12-23). `unistay.uz` DNS o‘zgartirilmagan.
   - Egasining qarori (2026-12-23): eski Firebase ma’lumotlari ko‘chirilmaydi, hamma yangidan ro‘yxatdan o‘tadi.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
 - **Uzilish, zaxira va tiklash (04):** mahalliy sinovlar o‘tdi; Firebase rejimidagi qismlari (01, 02) jonli saytda. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
@@ -872,6 +872,16 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 - **Baza yo‘qolsa:** zaxiradan tiklash, `UZCLOUD.md`.
 
 ## Jurnal
+
+### 2026-12-23 — UZCLOUD: darslar bali yangi serverda
+
+- Sabab: taqdimot ichidagi ballar mustaqil rejimda saqlanmas edi, reyting ham ishlamasdi. Bu unistay.uz ko‘chirilishidan oldin topildi.
+- Dars dvigateli (`rt-engine.js`) o‘zgarmadi. Uning bazaga so‘rovlari `scripts/legacy-points.js` orqali `/api/lesson-points` ga keladi, ballni server hisoblaydi (`lib/unistay/lesson-score.ts`). Formula 15 mavzuda ham eski hisob bilan solishtirildi.
+- Yangi: `lesson_points` va `lesson_point_days` jadvallari (migratsiya `0008`), xodimning «Ballar» sahifasi, `lesson-points` va `ranking` modullari yoqildi.
+- Eski o‘qituvchi paneli (`teaching`) yopiq qoldi: u hamma foydalanuvchini guruhga qaramay yuklaydi.
+- Texnik ishlar rejimida `/api/health` ochiq qoladi (oldin 403 qaytarib, Docker saytni ishga tushirmasdi).
+- Server: `sinov.unistay.uz` da ishga tushirildi. HTTPS, kunlik zaxira va nusxadan tiklash haqiqiy serverda tekshirildi. SSH faqat kalit bilan. `unistay.uz` hali Vercel’da.
+- Sinovlar mahalliy: 587 ta birlik, 101 ta PostgreSQL, 7 ta brauzer qabul sinovi o‘tdi.
 
 ### 2026-12-23 — UZCLOUD: o‘zi ro‘yxatdan o‘tish va kursda guruh tanlash
 

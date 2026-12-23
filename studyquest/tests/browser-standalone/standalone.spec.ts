@@ -251,6 +251,8 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
     'course-groups',
     'courses',
     'quizzes',
+    'lesson-points',
+    'ranking',
   ]);
   await page.goto('/#login');
   await expect(page.locator('[data-auth="standalone"]')).toBeVisible();
@@ -267,7 +269,7 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
   const nav = await page
     .locator('aside.sidebar nav a')
     .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(nav).toEqual(['#home', '#courses']);
+  expect(nav).toEqual(['#home', '#courses', '#badges']);
 
   // dars: 7-mavzu ochiladi, taqdimot serverdan (ruxsat cookie'si bilan) yuklanadi
   const lessonFile = page.waitForResponse(
@@ -1385,4 +1387,157 @@ test('UZCLOUD: o‘zi ro‘yxatdan o‘tish → kursda guruh tanlash → o‘qit
     entry: { ok: true, via: 'student' },
   });
   await ctx.close();
+});
+
+test('UZCLOUD ball: o‘qituvchi mavzuni ochadi → slayd va test bali serverda → reyting va «Ballar»', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  extraEnv = {};
+  await stopServer();
+  await startServer();
+  const pass = () => 'ball-parol-' + crypto.randomBytes(4).toString('hex');
+  const TB = { login: 'ball.ustoz', name: 'Ball Ustozi', password: pass() };
+  const A1 = { login: 'ball.bir', name: 'Birinchi Oquvchi', password: pass() };
+  const A2 = { login: 'ball.ikki', name: 'Ikkinchi Oquvchi', password: pass() };
+  const X1 = { login: 'ball.begona', name: 'Begona Oquvchi', password: pass() };
+  cli(['--login', TB.login, '--name', TB.name, '--role', 'teacher'], TB.password);
+  cli(['--login', TB.login, '--assign-group', 'AP-BALL']);
+  for (const [who, group] of [
+    [A1, 'AP-BALL'],
+    [A2, 'AP-BALL'],
+    [X1, 'AP-CHET'],
+  ] as const)
+    cli(
+      ['--login', who.login, '--name', who.name, '--role', 'student', '--group', group],
+      who.password,
+    );
+  const points = async (login: string) =>
+    Number(
+      (
+        await owner((c) =>
+          c.query(
+            `select p.points from lesson_points p join users u on u.id = p.user_id
+              where u.login = $1 and p.lesson_id = 'm1'`,
+            [login],
+          ),
+        )
+      ).rows[0]?.points ?? -1,
+    );
+
+  // ── o'qituvchi: 2FA → «Ballar» → 1-mavzuni ball uchun ochadi ──
+  await signInAs(page, TB);
+  await expect(page.locator('aside.sidebar a[href="#ballar"]')).toBeVisible();
+  await page.goto('/#ballar');
+  await expect(page.locator('[data-points="mfa"]')).toBeVisible();
+  await page.goto('/#profile');
+  const mfa = page.locator('[data-card="mfa"]');
+  await mfa.getByRole('button', { name: 'Sozlash' }).click();
+  await expect(mfa.locator('img.mfa-qr')).toBeVisible();
+  const secret = base32Decode(
+    ((await mfa.locator('[data-secret]').textContent()) || '').replace(/\s/g, ''),
+  );
+  await mfa.getByLabel('Ilovadagi kod').fill(totp(secret));
+  await mfa.getByRole('button', { name: 'Yoqish' }).click();
+  await mfa.getByRole('button', { name: 'Yozib oldim' }).click();
+  await page.goto('/#ballar');
+  const topicRow = page.locator('.topic-access li').filter({ hasText: 'Tadbirkorlik tafakkuri' });
+  await topicRow.getByRole('button', { name: 'Hammaga ochiq' }).click();
+  await expect(topicRow).toContainText('Ball beriladi');
+
+  // ── o'quvchi: slaydlar va test ──
+  const ctx = await browser.newContext();
+  const user = await ctx.newPage();
+  const outside = new Set<string>();
+  user.on('request', (r) => outside.add(new URL(r.url()).host));
+  await signInAs(user, A1);
+  await expect(user.locator('aside.sidebar')).toBeVisible();
+  await user.goto('/#lesson/m1');
+  await expect(user.locator('.native-document > .inner')).toBeVisible();
+  await expect.poll(() => points(A1.login)).toBe(1.7); // 1-slayd: 30 / 18
+  for (let i = 0; i < 8; i++) await user.getByRole('button', { name: 'Keyingi' }).click();
+  await expect.poll(() => points(A1.login)).toBeGreaterThanOrEqual(15); // 9 ta slayd
+  const select = user.locator('.reader-controls').getByRole('combobox');
+  await select.selectOption(String((await select.locator('option').count()) - 1)); // 10-slayd
+  const bank = (
+    (await (await user.request.get('/legacy/quiz/m1.json')).json()) as {
+      questions: { q: string; a: string[]; c: number }[];
+    }
+  ).questions;
+  const norm = (v: string) =>
+    v
+      .replace(/['‘’ʻʼ`´]/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+  await user.locator('.native-document #qtGo').click();
+  await user
+    .locator('.native-dialog')
+    .getByRole('button', { name: 'Davom etish', exact: true })
+    .click();
+  const boxes = user.locator('.native-document .qbox');
+  await expect(boxes).toHaveCount(15);
+  const reply = async (n: number, right: boolean) => {
+    const box = boxes.nth(n);
+    const text = norm(await box.locator('.q').innerText());
+    const q = bank.find((x) => text.endsWith(norm(x.q)))!;
+    expect(q, text).toBeTruthy();
+    const labels = (await box.locator('button.opt').allInnerTexts()).map(norm);
+    const at = labels.findIndex((l) => l.endsWith(norm(q.a[q.c])));
+    await box
+      .locator('button.opt')
+      .nth(right ? at : (at + 1) % labels.length)
+      .click();
+    await expect(box.locator('.fb')).toContainText(right ? 'To‘g‘ri' : 'Noto‘g‘ri');
+  };
+  await reply(0, true);
+  await reply(1, true);
+  await reply(2, false);
+  // 10 slayd (16,7) + 2 to'g'ri javob (6,7) + bir necha soniya vaqt; noto'g'ri javob ball bermaydi
+  await expect.poll(() => points(A1.login)).toBeGreaterThanOrEqual(23.3);
+  expect(await points(A1.login)).toBeLessThan(24);
+
+  // ── sahifa yangilansa: test javoblari va ball joyida, server qayta ishga tushsa ham ──
+  const before = await points(A1.login);
+  await stopServer();
+  await startServer();
+  await user.reload();
+  await expect(user.locator('.native-document > .inner')).toBeVisible();
+  await select.selectOption(String((await select.locator('option').count()) - 1));
+  await expect(boxes).toHaveCount(15); // boshlangan test davom etadi
+  await expect(user.locator('.native-document .qbox .fb').first()).toContainText('To‘g‘ri');
+  expect(await points(A1.login)).toBeGreaterThanOrEqual(before);
+
+  // ── kurs sahifasi va reyting ──
+  await user.goto('/#course/tad-asoslari/ranking');
+  const board = user.locator('.rk-page');
+  await expect(board).toContainText(A1.name);
+  await expect(board).toContainText(A2.name);
+  await expect(board).not.toContainText(X1.name);
+
+  // ── bitta kompyuterda ikkinchi odam: birinchisining testi va bali aralashmaydi ──
+  await user.goto('/#profile');
+  await user
+    .locator('.page-heading')
+    .getByRole('button', { name: /Chiqish/ })
+    .click();
+  await expect(user.locator('[data-auth="standalone"]')).toBeVisible();
+  await signInAs(user, A2);
+  await expect(user.locator('aside.sidebar')).toBeVisible();
+  await user.goto('/#lesson/m1');
+  await expect(user.locator('.native-document > .inner')).toBeVisible();
+  await expect.poll(() => points(A2.login)).toBe(1.7);
+  await select.selectOption(String((await select.locator('option').count()) - 1));
+  await expect(user.locator('.native-document #qtGo')).toBeVisible(); // yangi test, begona javoblarsiz
+
+  // ── o'qituvchi natijani ko'radi va amaliy baho qo'yadi ──
+  const table = page.locator('[data-card="points"]');
+  await table.getByRole('button', { name: 'Yangilash' }).click();
+  const line = table.locator('tr').filter({ hasText: A1.name });
+  await expect(line).toContainText('10 / 18');
+  await expect(table).not.toContainText(X1.name);
+  await line.getByLabel(/amaliy baho/).selectOption('5');
+  await expect(line.locator('b')).toHaveText(/^3[34]/); // 23,x + 10
+  await ctx.close();
+  expect([...outside].filter((h) => FOREIGN.test(h))).toEqual([]);
 });

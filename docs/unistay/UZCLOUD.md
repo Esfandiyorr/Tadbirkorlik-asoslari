@@ -86,7 +86,7 @@ docker compose ps        # db, app, worker «healthy/running»; migrate «exited
 docker compose logs migrate
 ```
 
-Migratsiya jurnalida `qo‘llandi: 0001_core.sql`, `qo‘llandi: 0002_accounts.sql` va shu tartibda oxirgisi `qo‘llandi: 0007_course_groups.sql` ko‘rinishi kerak.
+Migratsiya jurnalida `qo‘llandi: 0001_core.sql`, `qo‘llandi: 0002_accounts.sql` va shu tartibda oxirgisi `qo‘llandi: 0008_lesson_points.sql` ko‘rinishi kerak.
 
 **5. Birinchi administratorni yarating.** Parol buyruq qatorida berilmaydi — so‘ralganda yoziladi.
 
@@ -420,7 +420,21 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 - `signup` — o‘zi ro‘yxatdan o‘tish (hisob darhol ochiladi, 6-qadam);
 - `course-groups` — kurs ichida guruh tanlash va o‘qituvchi tasdig‘i (6-qadam);
 - `courses` — kurslar va darslar;
-- `quizzes` — testlar.
+- `quizzes` — testlar;
+- `lesson-points` — darslar bali, «Mavzular holati» va xodimning «Ballar» sahifasi (pastda);
+- `ranking` — reyting va yutuqlar. O‘quvchi faqat o‘z guruhini ko‘radi, o‘qituvchi — biriktirilgan guruhlarini, administrator — hammani.
+
+**Ball qoidasi avvalgidek** (dars dvigateli o‘zgarmagan). Har mavzu 100 ball: slaydlar 30, faol o‘qish vaqti 20 (1 soat), test 50 (2 ta hisoblanadigan urinish). Ball faqat mavzu ball uchun ochiq paytda qo‘shiladi, haftaning yakshanbasi 23:59 dan keyin mavzu o‘qish rejimiga o‘tadi. Yangi serverda boshlang‘ich holat: 1–7-mavzular o‘qish rejimida, 8–15 yopiq.
+
+Xodim **Ballar** sahifasida (`#ballar`, ikki bosqichli kirish shart):
+
+- mavzuni yopadi, o‘qish rejimiga o‘tkazadi yoki «Hammaga ochiq» qilib ball berishni boshlaydi;
+- o‘z guruhlarining natijasini ko‘radi (jadval har 30 soniyada yangilanadi);
+- amaliy baho qo‘yadi (1–5, har biri +2 ball) yoki testga ikkinchi urinish beradi. Har o‘zgarish mas’uli bilan tuzatishlar tarixiga yoziladi.
+
+Umumiy ballni brauzer emas, server hisoblaydi. Vaqt bali haqiqiy o‘tgan vaqtdan tez o‘smaydi. Guruhsiz va tasdiq kutayotgan foydalanuvchi ham ball yig‘adi, lekin reytingda faqat guruhga qo‘shilgach ko‘rinadi.
+
+Cheklov: 8-mavzuda test 25 ball, qolgan 25 ball o‘qituvchi baholaydigan logotip topshirig‘i uchun ajratilgan. Bu topshiriq yopilgani uchun 8-mavzudan eng ko‘pi 75 ball olinadi.
 
 **O‘chiq, lekin tayyor:**
 
@@ -482,8 +496,7 @@ Qo‘shimcha himoya uchun ClamAV konteyneri qo‘shib, `UNISTAY_CLAMAV=clamav:33
 
 ## 9. Ma’lum cheklovlar (02–05-bosqich)
 
-- **Taqdimot ichidagi test va ballar.** Eski taqdimot ichidagi test va slayd ballari mustaqil rejimda saqlanmaydi: taqdimot «o‘qish rejimi»da ochiladi va Firebase’ga ulanmaydi. Server baholaydigan test (`quizzes` moduli) natijani bazada saqlaydi. Eski saytda to‘plangan mavzu ballari import bilan ko‘chadi (10-bo‘lim). Taqdimotni yangi bazaga ulash — 08-topshiriq.
-- **Mavzular holati.** «Mavzular holati» (o‘qituvchi ochadi yoki yopadi) hali yoqilmagan. Mavzular katalogdagi boshlang‘ich holatda.
+- **8-mavzuning logotip topshirig‘i** (25 ball) yopiq, shuning uchun bu mavzudan eng ko‘pi 75 ball olinadi (8-bo‘lim). Eski saytda to‘plangan mavzu ballari import bilan ko‘chadi (10-bo‘lim).
 - **Yopiq modullarga so‘rovlar.** Ba’zi ixtiyoriy oynalar (yangiliklar, promo, sayt matnlari) yopiq modullarni so‘raydi va `404` oladi. Ular jim o‘tkazib yuboriladi; keyingi bosqichlarda bu so‘rovlar umuman yuborilmaydi.
 - **Firebase kutubxonasi.** Brauzer to‘plamida Firebase kutubxonasi kodi hali bor, lekin mustaqil rejimda ishga tushmaydi va Google’ga so‘rov yubormaydi. Bu sinov bilan tekshirilgan.
 - **Login urinishlari cheklovi.** Cheklov (kirish, 2FA kodi, tiklash, havola) bitta ilova nusxasining xotirasida va qayta ishga tushirishda nolga tushadi. Bir nechta nusxa ishga tushirilsa, cheklov bazaga ko‘chiriladi.

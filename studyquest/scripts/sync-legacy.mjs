@@ -125,7 +125,7 @@ for (const entry of fs.readdirSync(root))
               String(
                 process.env.STUDYQUEST_DEMO === 'true' && !process.argv.includes('--production'),
               ) +
-              '</script><script src="demo-guard.js"></script><script src="embed.js"></script><script src="rt-auth.js"></script>',
+              '</script><script src="demo-guard.js"></script><script src="points-guard.js"></script><script src="embed.js"></script><script src="rt-auth.js"></script>',
           )
           .replace('</head>', '<link rel="stylesheet" href="embed.css"></head>')
           .replace(
@@ -167,6 +167,7 @@ fs.copyFileSync(path.join(app, 'scripts/legacy-bridge.js'), path.join(out, 'brid
 fs.copyFileSync(path.join(app, 'scripts/live-player.js'), path.join(out, 'live-player.js'));
 fs.copyFileSync(path.join(app, 'scripts/native-engine.js'), path.join(out, 'native-engine.js'));
 fs.copyFileSync(path.join(app, 'scripts/legacy-demo.js'), path.join(out, 'demo-guard.js'));
+fs.copyFileSync(path.join(app, 'scripts/legacy-points.js'), path.join(out, 'points-guard.js'));
 fs.copyFileSync(path.join(app, 'scripts/legacy-embed.js'), path.join(out, 'embed.js'));
 fs.copyFileSync(path.join(app, 'scripts/legacy-rt-auth.js'), path.join(out, 'rt-auth.js'));
 fs.copyFileSync(path.join(app, 'scripts/legacy-embed.css'), path.join(out, 'embed.css'));
