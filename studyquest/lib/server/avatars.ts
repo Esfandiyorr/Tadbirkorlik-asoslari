@@ -14,6 +14,8 @@ import {
 import { administrator, ApiError, check } from './auth';
 import { demo, legacyDb } from './repository';
 import { siteGet, siteTransaction, siteUpdate } from './site-content';
+import { standalone } from './unistay/mode';
+import { moduleOff } from './admin/gate';
 import { activePremium, premiumLooks } from './premium';
 import { DEFAULT_LOOK, isLook } from '../premium-look';
 
@@ -22,6 +24,7 @@ import { DEFAULT_LOOK, isLook } from '../premium-look';
    Huquq tugasa (top-10 dan tushdi, obuna yoki sotib olingan muddat tugadi) — avatar AVTOMATIK bo'shatiladi:
    egalik yozuvi o'chiriladi (talaba keyin qaytib kirsa ham avtomatik qaytmaydi) va talabaga bir marta xabar chiqadi.
    Asl bazada, faqat server yozadi: meta/avatars/own/<avatar> = {s: <talaba>, at}, meta/avatars/allow/<talaba> = vaqt.
+   Mustaqil rejimda (UZCLOUD) shu ikkisi site/avatarStore ichida, PostgreSQL'da.
    site/* (brauzerlar tegolmaydi):
      site/avatarPass/<talaba>   = {uid, name, until, at, by}  — eski xarid muddati;
      site/avatarOrders/<talaba> = {order?, pass?, history?} — so‘rov, muddat va to‘lov tarixi;
@@ -83,14 +86,38 @@ function normalizeShop(raw: Partial<AvatarShop> | null): AvatarShop {
   };
 }
 
+/* 🐘 Mustaqil rejim: egalik va ruxsatlar PostgreSQL'da. */
+type OwnStore = Partial<Pick<AvatarStore, 'own' | 'allow'>>;
+const ownRef = (path = '') => 'avatarStore' + (path && '/' + path);
+/** Egalik ro'yxatini tranzaksiyada o'zgartirish (change undefined qaytarsa — yozilmaydi). */
+async function changeOwn(
+  change: (own: Record<string, Claim>) => Record<string, Claim> | undefined,
+): Promise<boolean> {
+  if (standalone()) {
+    let ok = true;
+    await siteTransaction<Record<string, Claim>>(ownRef('own'), (cur) => {
+      const next = change(cur || {});
+      if (next === undefined) ok = false;
+      return next as Record<string, Claim>;
+    });
+    return ok;
+  }
+  const r = await legacyDb()
+    .ref('meta/avatars/own')
+    .transaction((cur: Record<string, Claim> | null) => change(cur || {}));
+  return r.committed;
+}
+
 export async function readAvatars(now = Date.now()): Promise<AvatarStore> {
   const [base, premium, passes, gone, purchases, shop, looks] = await Promise.all([
     demo()
       ? Promise.resolve({ own: { ...memory.own }, allow: { ...memory.allow } })
-      : legacyDb()
-          .ref('meta/avatars')
-          .get()
-          .then((s) => (s.val() || {}) as Partial<AvatarStore>),
+      : standalone()
+        ? siteGet<OwnStore>(ownRef()).then((v) => v || {})
+        : legacyDb()
+            .ref('meta/avatars')
+            .get()
+            .then((s) => (s.val() || {}) as OwnStore),
     activePremium(now).catch(() => ({})),
     siteGet<Record<string, Pass>>('avatarPass').catch(() => null),
     siteGet<Record<string, Gone>>('avatarGone').catch(() => null),
@@ -120,7 +147,8 @@ export async function readAvatars(now = Date.now()): Promise<AvatarStore> {
       Object.entries(gone || {}).filter(([, g]) => g?.a && now - Number(g.at) < GONE_SHOWN),
     ),
     orders,
-    shop: normalizeShop(shop),
+    // to'lov moduli yopiq bo'lsa — sotib olish ham yopiq
+    shop: { ...normalizeShop(shop), ...(moduleOff('payments') ? { on: false } : {}) },
     looks,
   };
 }
@@ -157,13 +185,10 @@ export async function releaseStale(
   if (demo()) {
     for (const s of stale) if (same(memory.own, s)) delete memory.own[s[0]];
   } else
-    await legacyDb()
-      .ref('meta/avatars/own')
-      .transaction((cur: Record<string, Claim> | null) => {
-        if (!cur) return cur;
-        for (const s of stale) if (same(cur, s)) delete cur[s[0]];
-        return cur;
-      });
+    await changeOwn((cur) => {
+      for (const s of stale) if (same(cur, s)) delete cur[s[0]];
+      return cur;
+    });
   const gone: Record<string, Gone> = {};
   for (const [a, c] of stale) gone['avatarGone/' + keyOf(c.s)] = { a, at: now };
   await siteUpdate(gone).catch(() => {});
@@ -224,6 +249,29 @@ export function avatarView(
             canBuy: shop.on && place > 0,
           }
         : null,
+    },
+  };
+}
+
+/** 🙈 Mustaqil rejim: javobda faqat ko'rishga ruxsat berilgan qatorlar qoladi. Boshqa guruhdagi odam tanlagan avatar
+    «band» ko'rinadi, kim tanlagani aytilmaydi. */
+export function limitBoard<V extends object>(
+  view: V,
+  seen: (r: { classId: string }) => boolean,
+  me: string,
+): V {
+  const v = view as V & { leaderboard?: BoardRow[]; avatars?: { owners?: Record<string, string> } };
+  if (!v.leaderboard || !v.avatars?.owners) return view;
+  const leaderboard = v.leaderboard.filter(seen);
+  const known = new Set([me, ...leaderboard.map((r) => r.id)]);
+  return {
+    ...v,
+    leaderboard,
+    avatars: {
+      ...v.avatars,
+      owners: Object.fromEntries(
+        Object.entries(v.avatars.owners).map(([a, s]) => [a, known.has(s) ? s : 'band']),
+      ),
     },
   };
 }
@@ -299,18 +347,14 @@ export async function pickAvatar(
   };
   if (demo()) memory.own = apply(memory.own);
   else {
-    let conflict = false;
-    const result = await legacyDb()
-      .ref('meta/avatars/own')
-      .transaction((current) => {
-        try {
-          return apply(current || {});
-        } catch {
-          conflict = true;
-          return undefined;
-        }
-      });
-    check(!conflict && result.committed, 409, TAKEN);
+    const done = await changeOwn((current) => {
+      try {
+        return apply(current);
+      } catch {
+        return undefined;
+      }
+    });
+    check(done, 409, TAKEN);
   }
   // yangi avatar tanlandi — «bo'shatildi» xabari endi kerak emas
   if (avatar && store.gone?.[a.id]) await siteUpdate({ ['avatarGone/' + keyOf(a.id)]: null });
@@ -540,7 +584,13 @@ export async function manageAvatars(
       if (v.allow) memory.allow[v.student] = now;
       else delete memory.allow[v.student];
     } else delete memory.own[v.avatar];
-  } else if (v.op === 'allow')
+  } else if (standalone())
+    await siteUpdate(
+      v.op === 'allow'
+        ? { [ownRef('allow/' + v.student)]: v.allow ? now : null }
+        : { [ownRef('own/' + v.avatar)]: null },
+    );
+  else if (v.op === 'allow')
     await legacyDb()
       .ref('meta/avatars/allow/' + v.student)
       .set(v.allow ? now : null);

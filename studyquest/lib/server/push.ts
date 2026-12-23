@@ -4,7 +4,8 @@ import { z } from 'zod';
 import type { Actor } from '../types';
 import { administrator, check } from './auth';
 import { demo, legacyDb } from './repository';
-import { siteGet, siteUpdate, storeBlob } from './site-content';
+import { siteGet, siteTransaction, siteUpdate, storeBlob } from './site-content';
+import { standalone } from './unistay/mode';
 import { liveGame, type LiveGame } from './news';
 import { defaultNotify, notifyTexts, type NotifyText } from './cms/notify';
 
@@ -80,6 +81,10 @@ export async function vapidKeys(): Promise<Vapid> {
     if (demo()) {
       await siteUpdate({ 'push/vapid': fresh });
       v = fresh;
+    } else if (standalone()) {
+      v =
+        (await siteTransaction<Vapid>('push/vapid', (cur) => (cur?.pub && cur.d ? cur : fresh))) ||
+        fresh;
     } else {
       const r = await legacyDb()
         .ref('site/push/vapid')
@@ -271,9 +276,15 @@ async function countMine(uid: string) {
 
 /* ---------- 📤 yuborish ---------- */
 type Sender = (s: PushSub, body: Uint8Array, headers: Record<string, string>) => Promise<number>;
+/** Mustaqil rejimda ilova internetga chiqmaydi: xabar Caddy'dagi tor yo'l orqali ketadi (deploy/uzcloud/Caddyfile). */
+export function pushUrl(endpoint: string, relay = process.env.UNISTAY_PUSH_RELAY || '') {
+  if (!standalone() || !relay) return endpoint;
+  const u = new URL(endpoint);
+  return relay.replace(/\/+$/, '') + '/' + u.hostname + u.pathname + u.search;
+}
 const httpSender: Sender = async (s, body, headers) =>
   (
-    await fetch(s.e, {
+    await fetch(pushUrl(s.e), {
       method: 'POST',
       body: asBuf(body),
       headers,
@@ -690,6 +701,12 @@ async function claimOnce(key: string, now: number) {
   if (demo()) {
     ok = !(await siteGet(path));
     if (ok) await siteUpdate({ [path]: now });
+  } else if (standalone()) {
+    ok = false;
+    await siteTransaction<number>(path, (cur) => {
+      ok = !cur;
+      return cur || now;
+    });
   } else {
     const r = await legacyDb()
       .ref('site/' + path)

@@ -66,7 +66,7 @@ const KEY = 'sq-bo-section';
    bazada ishlaydigan bo'limlar: mustaqil rejimda hech qachon yoqilmaydi. */
 const CARD_MODULES: Record<string, string[]> = {
   payments: ['payments'],
-  courseAccess: ['payments'],
+  courseAccess: ['course-access', 'payments'],
   premium: ['payments'],
   services: ['services'],
   staff: ['staff-duties'],
@@ -77,13 +77,13 @@ const CARD_MODULES: Record<string, string[]> = {
   learn: ['lesson-questions', 'lesson-resume', 'mistakes', 'arena'],
   library: ['library'],
   content: ['cms', 'content'],
-  news: ['announcements', 'content'],
+  news: ['announcements'],
   push: ['content'],
   promo: ['content'],
   system: ['system-status'],
   backup: ['backup'],
   live: ['legacy-accounts'],
-  avatars: ['legacy-accounts'],
+  avatars: ['content'],
   dbSecurity: ['legacy-accounts'],
 };
 
@@ -280,11 +280,17 @@ export function BackOffice({
       id: 'courseAccess',
       icon: '🔑',
       title: L('Kursga ruxsat', 'Course access', 'Доступ к курсу'),
-      text: L(
-        'Kursga qatnashish so‘rovlari, email bo‘yicha ruxsat, narx va to‘lov yo‘riqnomasi. Har bir talabaning ruxsati — 👥 talabalar bo‘limida.',
-        'Requests to join, access by email, price and payment instructions. Giving or removing a student’s access — under “Working with students”.',
-        'Запросы на участие, доступ по email, цена и инструкция по оплате. Доступ студенту — в «Работе со студентами».',
-      ),
+      text: on
+        ? L(
+            'Pullik kursni odamlarga ochish: qatnashish so‘rovlari va ruxsat berilganlar.',
+            'Open a paid course to people: requests to join and who has access.',
+            'Открыть платный курс людям: запросы на участие и у кого есть доступ.',
+          )
+        : L(
+            'Kursga qatnashish so‘rovlari, email bo‘yicha ruxsat, narx va to‘lov yo‘riqnomasi. Har bir talabaning ruxsati — 👥 talabalar bo‘limida.',
+            'Requests to join, access by email, price and payment instructions. Giving or removing a student’s access — under “Working with students”.',
+            'Запросы на участие, доступ по email, цена и инструкция по оплате. Доступ студенту — в «Работе со студентами».',
+          ),
     },
     {
       id: 'premium',

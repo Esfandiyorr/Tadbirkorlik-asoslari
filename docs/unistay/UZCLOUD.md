@@ -436,21 +436,29 @@ Umumiy ballni brauzer emas, server hisoblaydi. Vaqt bali haqiqiy o‘tgan vaqtda
 
 Cheklov: 8-mavzuda test 25 ball, qolgan 25 ball o‘qituvchi baholaydigan logotip topshirig‘i uchun ajratilgan. Bu topshiriq yopilgani uchun 8-mavzudan eng ko‘pi 75 ball olinadi.
 
-**Tavsiya etilgan to‘plam.** Quyidagi bo‘limlar 2026-12-23 da to‘rt xil foydalanuvchi (administrator, guruh o‘qituvchisi, guruh a’zosi, guruhsiz foydalanuvchi) bilan brauzerda sinaldi. `.env` da:
+**Tavsiya etilgan to‘plam.** Quyidagi bo‘limlar 2026-12-23 da to‘rt xil foydalanuvchi (administrator, guruh o‘qituvchisi, guruh a’zosi, guruhsiz foydalanuvchi) bilan brauzerda sinaldi. Bu — 01–10-topshiriqlarning hammasi. `.env` da:
 
 ```sh
-UNISTAY_MODULES=+backups,+admin,+admin-tasks,+staff-duties,+system-status,+support,+announcements,+library,+services,+exam,+arena,+lesson-questions,+lesson-resume,+mistakes
+UNISTAY_MODULES=+backups,+admin,+admin-tasks,+staff-duties,+system-status,+support,+announcements,+library,+services,+exam,+arena,+lesson-questions,+lesson-resume,+mistakes,+content,+cms,+skins
 ```
 
 Yoqilgach darhol ko‘rinadi: kutubxona, «Adminga xabar», e’lonlar, «Bugungi ishlar», administrator paneli. Qolganini administrator **Boshqaruv → Sayt boshqaruvi** da ochadi:
 
 - **Dars bo‘limlari** — Arena, savol berish, xatolar daftari va «Davom etish» (yopiq, sinov guruhlari yoki hammaga);
 - **Pullik xizmatlar** — «Ko‘rsatish» va «Ishga tushirish»;
-- **Yakuniy test savollari** — savollar bazasi bo‘sh, savollarni yuklash kerak.
+- **Yakuniy test savollari** — savollar bazasi bo‘sh, savollarni yuklash kerak;
+- **Dizayn va kontent** — matn, rasm, logotip va dizaynlar. Nashr avval faqat administratorga ko‘rinadi; «Tiklash va zaxira» → «Hammaga ochiq» dan keyin hammaga;
+- **Dizayn va kontent → Dizaynlar** — «Daftar» dizayni kimga ochilishi va standart dizayn. To‘lov moduli yopiq ekan, kimlar foydalanishini «hamma» qilib qo‘yish kerak;
+- **Kursga ruxsat** — pullik kursni odamlarga ochish: so‘rovlar, ism yoki login bo‘yicha ochish, ruxsatni olish. Bu qism (`course-access`) to‘lov modulisiz ham standart yoqilgan. Pul saytdan tashqarida qabul qilinadi;
+- **Avatarlar, Bildirishnomalar, Mavzu testlari, Mavzu videolari, O‘yin maydoni, 2-e’lon oynasi**.
 
-Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali tayyor emas: `payments` (to‘lov va obuna), `teaching` (eski o‘qituvchi paneli va kurs muharriri), `content` (rasm yuklash, bildirishnomalar).
+Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `payments` (Click, Payme va obuna — 15-topshiriq), `teaching` (kurs muharriri va eski o‘qituvchi paneli — 16-topshiriq; guruhlar va ballar uchun «Hisoblar» va «Ballar» sahifalari ishlaydi).
 
-**Xodim himoyasi.** Ikki bosqichli kirishi yoqilmagan administrator va o‘qituvchiga faqat o‘z darslari va profili ochiq, qolgan hamma bo‘lim `403 MFA_REQUIRED` qaytaradi (`lib/server/unistay/access.ts`, `openWithoutMfa` — ruxsat ro‘yxati, yangi bo‘lim avtomatik himoyada). «Adminga xabar» yozishmalarini faqat administrator va «Yordam xodimi» o‘qiydi. Darsdan berilgan savol guruhga biriktirilgan o‘qituvchiga boradi, u bo‘lmasa — administratorga.
+**Rasm va fayllar qayerda.** Administrator yuklagan rasmlar, buyurtma fayllari va cheklar `documents` jadvalida har biri alohida qatorda (`collection = 'site_file'`), dizayn rasmlari va kitoblar — fayllar papkasida. Sozlamalar yozuviga (`site/root`) rasm tushmaydi; avval tushganlari birinchi saqlashda o‘zi ko‘chadi (`lib/server/unistay/site-store.ts`). Hammasi kunlik zaxiraga kiradi.
+
+**Bildirishnomalar.** Kalit birinchi so‘rovda o‘zi yaratiladi va bazada turadi. Xabar brauzer egasining xizmati (Google, Apple, Mozilla) orqali boradi, faqat «Yoqish» ni bosgan odamga. Ilova ichki tarmoqda qoladi va internetga chiqmaydi: xabarni Caddy’ga beradi, Caddy esa faqat shu xizmatlarning manzillariga uzatadi (`Caddyfile`, oxirgi qism; `UNISTAY_PUSH_RELAY`). Xabar matni shifrlangan, xizmat uni o‘qiy olmaydi.
+
+**Xodim himoyasi.** Ikki bosqichli kirishi yoqilmagan administrator va o‘qituvchiga faqat o‘z darslari va profili ochiq, qolgan hamma bo‘lim `403 MFA_REQUIRED` qaytaradi (`lib/server/unistay/access.ts`, `openWithoutMfa` — ruxsat ro‘yxati, yangi bo‘lim avtomatik himoyada). «Adminga xabar» yozishmalarini va kirish yordami so‘rovlarini faqat administrator va «Yordam xodimi» o‘qiydi. Darsdan berilgan savol guruhga biriktirilgan o‘qituvchiga boradi, u bo‘lmasa — administratorga.
 
 **O‘chiq, lekin tayyor:**
 

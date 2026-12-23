@@ -873,6 +873,19 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 
 ## Jurnal
 
+### 2026-12-23 — UZCLOUD: 01–10 dan qolgan bo‘limlar yoqishga tayyor
+
+- Egasining topshirig‘i: 11-topshiriqdan oldin yozilgan hamma bo‘lim yangi serverda ishlasin. `content`, `cms`, `skins` modullari sinab chiqildi: to‘rt xil foydalanuvchi, 115 ta tekshiruv (amallar, ruxsatlar va sahifalar).
+- Topilgan va tuzatilgan kamchiliklar:
+  - avatar egaligi, bildirishnoma kaliti va «bir marta yuborish» belgisi faqat Firebase’da saqlanardi — endi PostgreSQL’da;
+  - rasm va fayl baytlari sozlamalar bilan bitta yozuvda turardi, har kichik saqlash hammasini qayta yozardi — endi har biri alohida qatorda, eskilari o‘zi ko‘chadi;
+  - pullik kursga so‘rov va ruxsat to‘lov moduli bilan birga yopiq edi (jonli saytda tugma ishlamasdi) — alohida `course-access` moduli, administratorda «Kursga ruxsat» oynasi;
+  - o‘qituvchining «Bugungi ishlar» sahifasida u ko‘rmaydigan «Adminga xabarlar» bo‘limi xato ko‘rsatardi; kirish yordami so‘rovlari ham endi unga berilmaydi;
+  - ilova konteyneri internetga chiqmagani uchun bildirishnoma yetib bormasdi — Caddy orqali faqat push xizmatlariga ochiq tor yo‘l qilindi (mahalliy Docker’da soxta push serveri bilan sinaldi);
+  - boshqa guruhdagi odam tanlagan avatar «band» ko‘rinadi, egasi aytilmaydi.
+- Yangi sinovlar: `unistay-content-postgres.test.ts` (4 ta), `unistay-staff-gate-postgres.test.ts` ga pullik kurs.
+- Hali yopiq: `payments` (15-topshiriq), `teaching` (16-topshiriq). Haqiqiy telefonga bildirishnoma yuborish serverda sinalmagan.
+
 ### 2026-12-23 — unistay.uz UZCLOUD serveriga ko‘chirildi
 
 - Egasining ruxsati bilan. Cloudflare’da `unistay.uz` CNAME (Vercel) o‘rniga A yozuvi qo‘yildi, `www` va pochta yozuvlari o‘zgarmadi, proksi o‘chiq (DNS only).

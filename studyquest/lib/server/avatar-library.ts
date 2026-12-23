@@ -5,6 +5,7 @@ import { AVATAR_ID, BUILTIN_AVATARS, type AvatarItem } from '../avatars';
 import { administrator, check } from './auth';
 import { siteGet, siteUpdate, storeBlob } from './site-content';
 import { demo, legacyDb } from './repository';
+import { standalone } from './unistay/mode';
 
 /* 🎭 Avatarlar kutubxonasi (Sayt boshqaruvi → Avatarlar): asl 10 ta qahramon + administrator yuklaganlari.
    site/avatars/<id> = {n: [uz, en, ru], f: manba, v: rasm versiyasi, off: yashirilgan, c: o'zi qo'shgan, at, by};
@@ -159,6 +160,7 @@ async function releaseOwner(id: string) {
     if (memory) delete memory.own[id];
     return;
   }
+  if (standalone()) return siteUpdate({ ['avatarStore/own/' + id]: null });
   await legacyDb()
     .ref('meta/avatars/own/' + id)
     .remove();

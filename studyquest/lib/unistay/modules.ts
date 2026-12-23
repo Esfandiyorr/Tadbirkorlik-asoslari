@@ -108,6 +108,17 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/course-group'],
   },
   {
+    // pullik kurs: foydalanuvchi so'raydi, administrator ochadi. Narx, chek va to'lov — «payments» modulida
+    code: 'course-access',
+    title: 'Pullik kursga ruxsat (so‘rov va administrator tasdig‘i)',
+    roles: ['student', 'admin'],
+    standalone: 'on',
+    source: 'postgres',
+    prompt: 'UZCLOUD',
+    views: ['courseAccessAdmin'],
+    actions: ['courseAccessAdmin', 'courseRequest'],
+  },
+  {
     code: 'files',
     title: 'Shaxsiy fayllar (yopiq ombor, vaqtli havola)',
     roles: ['independent', 'student', 'teacher', 'executor', 'admin'],
@@ -404,6 +415,7 @@ export const MODULES: UnistayModule[] = [
       'siteContent',
       'avatarAdmin',
       'pushAdmin',
+      'topicQuizzes',
     ],
     actions: [
       'news',
@@ -417,6 +429,7 @@ export const MODULES: UnistayModule[] = [
       'avatarAdmin',
       'avatarOrder',
       'reminders',
+      'topicQuiz',
     ],
   },
   {

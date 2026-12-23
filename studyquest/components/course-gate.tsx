@@ -20,9 +20,11 @@ import { EmoText } from './emo';
 import type { Vars } from '@/lib/cms/runtime';
 
 function useCoursePayments() {
+  const { data } = useApp();
   const [show, setShow] = useState(false);
   useEffect(() => setShow(!isPlayApp()), []);
-  return show;
+  // to'lov moduli yopiq bo'lsa (mustaqil rejim) — narx va chek yuklash ko'rsatilmaydi, so'rov yuborish qoladi
+  return show && (!data?.enabledModules || data.enabledModules.includes('payments'));
 }
 
 function CoursePrice({ shop }: { shop?: CourseShop }) {

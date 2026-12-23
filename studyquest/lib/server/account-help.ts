@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Actor } from '../types';
 import type { Repository } from './repository';
 import { check } from './auth';
+import { standalone } from './unistay/mode';
 import { hasDuty } from './admin/duties';
 import { journal } from './admin/journal';
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -29,7 +30,8 @@ export type HelpRow = {
 /** Administrator, o'qituvchi yoki 10: «Yordam xodimi» vakolati bor xodim. */
 async function helper(a: Actor) {
   check(
-    a.role === 'teacher' || a.role === 'admin' || (await hasDuty(a, 'support')),
+    // mustaqil rejimda o'qituvchi hamma guruhning so'rovlarini ko'rmaydi («Adminga xabar» kabi)
+    (a.role === 'teacher' && !standalone()) || a.role === 'admin' || (await hasDuty(a, 'support')),
     403,
     'Bu bo‘limga ruxsat yo‘q.',
   );

@@ -44,6 +44,7 @@ describe('modullar ro‘yxati', () => {
       'accounts',
       'signup',
       'course-groups',
+      'course-access',
       'courses',
       'quizzes',
       'lesson-points',

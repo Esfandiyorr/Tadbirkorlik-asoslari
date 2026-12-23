@@ -52,6 +52,7 @@ import { ExamPrep } from './exam';
 import { SupportChat, SupportInbox } from './support-chat';
 import { CourseOverview } from './course-overview';
 import { PointsRing, PointsBreakdown } from './points-ui';
+import { readsInbox } from '@/lib/admin/duties';
 import { t } from '@/lib/i18n';
 import { isPlayApp } from '@/lib/play-app';
 import { accessOf, courseTotals, dueText, durationText, num, topicPoints, tr } from '@/lib/points';
@@ -367,6 +368,7 @@ function LearnerHome() {
   const d = data!,
     u = d.user,
     staff = u?.role === 'teacher' || u?.role === 'admin',
+    inbox = readsInbox(u, !!d.enabledModules),
     hasAcademic = !!u?.readingHistory,
     university = u?.learnerType !== 'independent';
   const name =
@@ -594,8 +596,8 @@ function LearnerHome() {
         )}
         {!u?.closed?.includes('chat') && (
           <button onClick={() => navigate(adminChatPath(d))}>
-            {staff ? <Inbox size={18} /> : <Send size={18} />}
-            {staff
+            {inbox ? <Inbox size={18} /> : <Send size={18} />}
+            {inbox
               ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие', 'home.inbox.button')
               : tr(
                   lang,
@@ -986,6 +988,7 @@ export function CourseList({
     hasAcademic = !!u?.readingHistory,
     university = u?.learnerType !== 'independent',
     staff = u?.role === 'teacher' || u?.role === 'admin',
+    inbox = readsInbox(u, !!d.enabledModules),
     // ✉️ «Adminga xabar» — kirgan foydalanuvchiga (administrator bu bo'limni yopmagan bo'lsa)
     canWrite = !!u && !u.closed?.includes('chat'),
     ranking = sub === 'ranking',
@@ -1244,8 +1247,8 @@ export function CourseList({
             className={message ? 'on' : ''}
             onClick={() => navigate('course/' + course.id + '/' + ADMIN_TAB)}
           >
-            {staff ? <Inbox size={17} /> : <Send size={17} />}
-            {staff
+            {inbox ? <Inbox size={17} /> : <Send size={17} />}
+            {inbox
               ? tr(lang, 'Kelgan xabarlar', 'Inbox', 'Входящие', 'courses.inbox.button')
               : tr(
                   lang,
@@ -1259,7 +1262,7 @@ export function CourseList({
       </div>
       {message ? (
         u ? (
-          staff ? (
+          inbox ? (
             <SupportInbox />
           ) : (
             <SupportChat />

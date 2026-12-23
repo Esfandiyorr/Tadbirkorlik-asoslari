@@ -13,6 +13,7 @@ import {
 } from '@/lib/server/unistay/sessions';
 import { beginSetup, enableMfa } from '@/lib/server/unistay/mfa';
 import { base32Decode, totp } from '@/lib/server/unistay/totp';
+import { extraCourses, extraLessons } from '@/lib/seed';
 import { migrate } from '../scripts/unistay-migrate.mjs';
 import { GET as platformGet, POST as platformPost } from '@/app/api/platform/route';
 import { GET as supportGet, POST as supportPost } from '@/app/api/support/route';
@@ -42,6 +43,8 @@ const ENV = [
 const saved: Record<string, string | undefined> = {};
 const PASSWORD = 'sinov-parol-' + crypto.randomBytes(4).toString('hex');
 const BASE = 'https://example.test';
+const PAID = extraCourses.find((c) => c.paid)!;
+const PAID_LESSON = extraLessons.find((l) => l.courseId === PAID.id && !l.draft)!;
 type Handler = (r: NextRequest) => Promise<Response>;
 
 async function call(h: Handler, token: string, url: string, body?: unknown) {
@@ -198,5 +201,38 @@ describe.skipIf(!APP_URL || !OWNER_URL)('xodim himoyasi (PostgreSQL)', () => {
     expect((await call(askGet, other, '/api/lesson-questions')).json.items).toHaveLength(0);
     const ref = encodeURIComponent(asked.json.item.ref);
     expect((await call(askGet, other, '/api/lesson-questions?ref=' + ref)).status).toBe(404);
+  });
+
+  it('pullik kurs: foydalanuvchi so‘raydi, faqat administrator ochadi va yopadi (to‘lov moduli yopiq)', async () => {
+    const lesson = '/api/platform?view=legacyLesson&lesson=' + PAID_LESSON.id;
+    const admin2 = (await account('Kassir', 'admin', null, true)).token;
+    const user = await account('Oshpaz', 'student', null, false);
+    const post = (token: string, action: string, input: unknown) =>
+      call(platformPost, token, '/api/platform', { action, input });
+    expect((await call(platformGet, user.token, lesson)).status).toBe(403);
+    const asked = await post(user.token, 'courseRequest', { op: 'request', course: PAID.id });
+    expect(asked.status, asked.text).toBe(200);
+    expect(asked.json.pending).toBeGreaterThan(0);
+
+    const view = '/api/platform?view=courseAccessAdmin&course=' + PAID.id;
+    expect((await call(platformGet, teacher, view)).status).toBe(403);
+    expect(
+      (await post(teacher, 'courseAccessAdmin', { op: 'approve', uid: user.id, course: PAID.id }))
+        .status,
+    ).toBe(403);
+    const seen = await call(platformGet, admin2, view);
+    expect(seen.json.requests.map((r: { uid: string }) => r.uid)).toEqual([user.id]);
+    const open = await post(admin2, 'courseAccessAdmin', {
+      op: 'approve',
+      uid: user.id,
+      course: PAID.id,
+      paymentId: null,
+    });
+    expect(open.status, open.text).toBe(200);
+    expect((await call(platformGet, user.token, lesson)).status).toBe(200);
+    await post(admin2, 'courseAccessAdmin', { op: 'revoke', uid: user.id, course: PAID.id });
+    expect((await call(platformGet, user.token, lesson)).status).toBe(403);
+    // to'lovga oid oynalar yopiq
+    expect((await call(platformGet, admin2, '/api/platform?view=premiumAdmin')).status).toBe(404);
   });
 });

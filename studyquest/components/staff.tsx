@@ -25,6 +25,7 @@ import {
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { adminChatPath } from './dashboard';
+import { readsInbox } from '@/lib/admin/duties';
 import { StudentsHub } from './students-hub';
 import { PlatformSettings } from './platform-settings';
 import { NativeSurface } from './native-surface';
@@ -361,14 +362,14 @@ export function Staff({
     editor: ['teaching'],
     access: ['lesson-points', 'teaching'],
     accountHelp: ['support'],
-    platform: ['content'],
+    platform: ['legacy-accounts'],
   };
-  const tabGroups = allTabs.filter(
-    (g) =>
-      !d.enabledModules ||
-      !tabModules[g.id] ||
-      tabModules[g.id].some((m) => d.enabledModules!.includes(m)),
-  );
+  const tabGroups = allTabs.filter((g) => {
+    if (!d.enabledModules) return true;
+    // hamma guruhning kirish so'rovlari — faqat administrator va «Yordam xodimi»ga
+    if (g.id === 'accountHelp' && !readsInbox(data?.user, true)) return false;
+    return !tabModules[g.id] || tabModules[g.id].some((m) => d.enabledModules!.includes(m));
+  });
   const currentGroup = tabGroups.find((g) => g.tabs.some(([id]) => id === tab));
   const updateQuestion = (i: number, patch: Partial<Question>) =>
     setQuiz({
@@ -399,12 +400,14 @@ export function Staff({
             </p>
           </div>
           <div className="row-actions">
-            <Button variant="outline" asChild>
-              <a href={'#' + adminChatPath(data)}>
-                <Inbox size={16} />
-                {L('Kelgan xabarlar', 'Inbox', 'Входящие')}
-              </a>
-            </Button>
+            {readsInbox(data?.user, !!data?.enabledModules) && (
+              <Button variant="outline" asChild>
+                <a href={'#' + adminChatPath(data)}>
+                  <Inbox size={16} />
+                  {L('Kelgan xabarlar', 'Inbox', 'Входящие')}
+                </a>
+              </Button>
+            )}
           </div>
         </div>
       )}

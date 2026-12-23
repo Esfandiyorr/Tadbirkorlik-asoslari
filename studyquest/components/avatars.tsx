@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { isClosed } from '@/lib/student-limits';
 import {
   Check,
   Crown,
@@ -654,7 +655,7 @@ export function AvatarPicker({ board, onClose }: { board: AcademicBoard; onClose
 /** 🎁 Avatar olish yo'llari: 🏆 top-10 (bepul), 💎 obuna, 💳 sotib olish (to'lovni hozircha administrator tasdiqlaydi;
    Click ulanganda — avtomatik). Play Market ilovasida narx va to'lov yo'riqnomasi ko'rsatilmaydi (Google qoidasi). */
 function AvatarWays({ board }: { board: AcademicBoard }) {
-  const { request, lang, toast } = useApp();
+  const { data, request, lang, toast } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
   const me = board.avatars.me!,
@@ -745,32 +746,34 @@ function AvatarWays({ board }: { board: AcademicBoard }) {
           </small>
         </div>
       </div>
-      <div className="av-way">
-        <span className="av-way-ico" aria-hidden="true">
-          <Crown size={18} />
-        </span>
-        <div>
-          <b>
-            {L(
-              '💎 Obuna bo‘ling',
-              '💎 Get Premium',
-              '💎 Оформите подписку',
-              'avatars.get-premium.text',
-            )}
-          </b>
-          <small>
-            {L(
-              'Obuna davomida avatar sizda turadi (taqdimot, kutubxona va boshqalar ham ochiladi)',
-              'You keep an avatar while subscribed (plus presentations, the library and more)',
-              'Аватар ваш, пока действует подписка (а ещё презентации, библиотека и другое)',
-              'avatars.keep-avatar-while-subscribed.text',
-            )}
-          </small>
+      {!isClosed(data?.user, 'premium') && (
+        <div className="av-way">
+          <span className="av-way-ico" aria-hidden="true">
+            <Crown size={18} />
+          </span>
+          <div>
+            <b>
+              {L(
+                '💎 Obuna bo‘ling',
+                '💎 Get Premium',
+                '💎 Оформите подписку',
+                'avatars.get-premium.text',
+              )}
+            </b>
+            <small>
+              {L(
+                'Obuna davomida avatar sizda turadi (taqdimot, kutubxona va boshqalar ham ochiladi)',
+                'You keep an avatar while subscribed (plus presentations, the library and more)',
+                'Аватар ваш, пока действует подписка (а ещё презентации, библиотека и другое)',
+                'avatars.keep-avatar-while-subscribed.text',
+              )}
+            </small>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => setOffer(true)}>
+            {L('Obuna', 'Premium', 'Подписка', 'avatars.premium.button')}
+          </Button>
         </div>
-        <Button size="sm" variant="outline" onClick={() => setOffer(true)}>
-          {L('Obuna', 'Premium', 'Подписка', 'avatars.premium.button')}
-        </Button>
-      </div>
+      )}
       {buyable && (
         <div className="av-way">
           <span className="av-way-ico" aria-hidden="true">

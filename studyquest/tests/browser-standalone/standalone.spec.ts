@@ -249,6 +249,7 @@ test('bo‘sh bazadan: kirish → dars → test → qayta ishga tushirish → na
     'accounts',
     'signup',
     'course-groups',
+    'course-access',
     'courses',
     'quizzes',
     'lesson-points',

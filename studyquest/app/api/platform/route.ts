@@ -74,6 +74,7 @@ import { Platform } from '@/lib/server/platform';
 import { Academic, academicRecord } from '@/lib/server/academic';
 import {
   accountAvatarView,
+  limitBoard,
   avatarAdminView,
   manageAvatars,
   orderAvatar,
@@ -421,15 +422,23 @@ export async function GET(req: NextRequest) {
       const a = await actor(req, true);
       if ((await sitePolicy()).maintenance) administrator(a);
       // 🐘 mustaqil rejimda ro'yxatdan o'tish hammaga ochiq: o'quvchiga faqat o'z guruhi, o'qituvchiga — o'z
-      // guruhlari, administratorga — hammasi. Avatarlar bu rejimda hali yo'q.
+      // guruhlari, administratorga — hammasi. Avatarlar — «content» moduli yoqilganda.
       if (standalone()) {
         const [board, seen] = await Promise.all([pointsBoard(), boardFilter(a)]);
+        const headers = { 'Cache-Control': 'private, no-store' };
+        if (!standaloneActionAllowed('avatarPick'))
+          return NextResponse.json(
+            {
+              leaderboard: board.filter(seen),
+              avatars: { owners: {}, catalog: [], shop: AVATAR_SHOP_DEFAULT, me: null },
+            },
+            { headers },
+          );
+        const [stored, catalog] = await Promise.all([readAvatars(), avatarLibrary()]);
+        const avatars = await releaseStale(board, stored, catalog).catch(() => stored);
         return NextResponse.json(
-          {
-            leaderboard: board.filter(seen),
-            avatars: { owners: {}, catalog: [], shop: AVATAR_SHOP_DEFAULT, me: null },
-          },
-          { headers: { 'Cache-Control': 'private, no-store' } },
+          limitBoard(await accountAvatarView(a, board, avatars, catalog), seen, a.id),
+          { headers },
         );
       }
       const [board, stored, catalog] = await Promise.all([
@@ -1092,13 +1101,13 @@ async function perform(
       const a = await actor(req, true);
       if ((await sitePolicy()).maintenance) administrator(a);
       const [board, catalog] = await Promise.all([academicBoard(), avatarLibrary()]);
-      return NextResponse.json(
+      const view: object =
         p.action === 'avatarPick'
           ? await pickAvatar(a, board, p.input, catalog)
           : p.action === 'avatarOrder'
             ? await orderAvatar(a, board, p.input, catalog)
-            : await manageAvatars(a, board, p.input, catalog),
-      );
+            : await manageAvatars(a, board, p.input, catalog);
+      return NextResponse.json(standalone() ? limitBoard(view, await boardFilter(a), a.id) : view);
     }
     if (p.action === 'topicMode') {
       const a = await staffActor(req);

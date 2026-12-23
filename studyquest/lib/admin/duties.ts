@@ -68,12 +68,25 @@ export const TEACHER_SECTIONS: Section[] = [
   'manual',
 ];
 
-export function sectionsFor(role: string, duties: Duty[]): Section[] {
+/** Hamma guruhning yozishmalari: mustaqil rejimda (ownGroups) o'qituvchiga berilmaydi — administrator yoki
+    «Yordam xodimi» ko'radi. */
+const EVERYONE: Section[] = ['messages', 'accounts'];
+export function sectionsFor(role: string, duties: Duty[], ownGroups = false): Section[] {
   if (role === 'admin') return [...SECTIONS];
-  const own = new Set<Section>(role === 'teacher' ? TEACHER_SECTIONS : []);
+  const own = new Set<Section>(
+    role === 'teacher' ? TEACHER_SECTIONS.filter((s) => !ownGroups || !EVERYONE.includes(s)) : [],
+  );
   for (const d of duties) for (const s of DUTY_SECTIONS[d]) own.add(s);
   return SECTIONS.filter((s) => own.has(s));
 }
+
+/** «Kelgan xabarlar» shu xodimga ochiqmi. */
+export const readsInbox = (
+  u: { role?: string; duties?: readonly string[] } | null | undefined,
+  ownGroups = false,
+) =>
+  (u?.role === 'admin' || u?.role === 'teacher') &&
+  sectionsFor(u.role, (u.duties || []) as Duty[], ownGroups).includes('messages');
 
 /** Boshqaruv sahifasi kimga ochiladi. */
 export const isStaffLike = (role: string | undefined, duties: readonly string[] | undefined) =>
