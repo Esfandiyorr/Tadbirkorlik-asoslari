@@ -113,17 +113,20 @@ test('a design is built from a copy, unreadable colours are refused, a student t
   expect(order).not.toContain('library');
   if (order.includes('points'))
     expect(order.indexOf('courses')).toBeLessThan(order.indexOf('points'));
-  // shrift va tugma shakli saytning o'zida ham qo'llangan (tugma ma'lumot kelgach chiziladi — ko'ringanini kutamiz)
+  // shrift va tugma shakli saytning o'zida ham qo'llangan
   const css = (l: Locator, prop: 'fontFamily' | 'borderTopLeftRadius') =>
     l.evaluate((e, k) => getComputedStyle(e)[k], prop);
-  const button = student
-    .locator('.app-main .ui-btn.is-default, .app-main .resume-go')
-    .filter({ visible: true })
-    .first();
-  await expect(button).toBeVisible();
   expect(await css(student.locator('.app-main h1, .app-main h2').first(), 'fontFamily')).toContain(
     'Nunito',
   );
+  expect(await overflow(student)).toBeLessThanOrEqual(0);
+  // tugma — Profilda: bosh sahifadagi yagona tugma («Yoqish») faqat bildirishnomani qo'llaydigan brauzerda chiqadi
+  await student.goto('/#profile', { waitUntil: 'domcontentloaded' });
+  const button = student
+    .locator('.app-main')
+    .getByRole('button', { name: 'Saqlash', exact: true })
+    .first();
+  await expect(button).toBeVisible();
   expect(parseFloat(await css(button, 'borderTopLeftRadius'))).toBeGreaterThan(18);
   expect(await overflow(student)).toBeLessThanOrEqual(0);
   const phone = await person(page, 'demo-student', true);

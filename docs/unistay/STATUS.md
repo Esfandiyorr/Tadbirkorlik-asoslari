@@ -899,6 +899,10 @@ Egasining topshirig‘i (11–25-promtlardan oldin). Kod faqat ishchi tarmoqda, 
   - unit 593 ta va PostgreSQL 113 ta o‘tdi, `tsc` toza;
   - brauzer to‘plami (demo): 188 ta o‘tdi, 28 tasi o‘tkazib yuborildi (asosan Firebase emulyatori va yopilgan eski o‘yinlar), yiqilgani yo‘q;
   - yangi server rejimi (ishlab chiqarish yig‘ilmasi, PostgreSQL, server qayta ishga tushiriladi): 8 tadan 8 ta.
+- GitHub’da «verify» yiqilgan edi (`f6e9780`, `b86752d`, `b92dd39`); saytda xato topilmadi, ikkita sinov tuzatildi:
+  - dizayn sinovi bosh sahifadagi «Yoqish» tugmasiga suyangan edi, u faqat bildirishnomani qo‘llaydigan brauzerda chiqadi. Endi Profildagi «Saqlash» tugmasi tekshiriladi;
+  - bildirishnoma sinovi sozlama saqlanishini kutmasdan boshqa bo‘limga o‘tardi. Endi kutadi.
+- Mahalliy brauzer to‘plami to‘liq Chromium’da yurar edi, GitHub esa yengil (headless shell) brauzerda. Endi mahalliy to‘plam ham yengil brauzerda yuradi.
 - Tekshirilmagan: haqiqiy telefon, Safari va UZCLOUD serveri. Foydalanish shartlari matnini egasi yoki yurist ko‘rib chiqishi kerak.
 
 ### 2026-12-23 — 11–25-promtlarni qayta yozish uchun asos

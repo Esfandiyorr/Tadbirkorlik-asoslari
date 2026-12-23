@@ -167,6 +167,8 @@ test('the administrator sends a notification from its own section and controls a
   await expect(page.getByText('💾 Saqlandi').first()).toBeVisible();
   await news.uncheck();
   await expect(news).not.toBeChecked();
+  // belgi darhol o'zgaradi, lekin server saqlaguncha band turadi — saqlangach boshqa bo'limga o'tamiz
+  await expect(news).toBeEnabled();
   await page.locator('.bo-head').getByRole('button', { name: 'Barcha bo‘limlar' }).click();
   await page.locator('.bo-card-btn').filter({ hasText: 'E’lonlar' }).click();
   await page.getByRole('button', { name: 'Yangi e’lon' }).click();
