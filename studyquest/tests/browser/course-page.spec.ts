@@ -293,6 +293,20 @@ test('viewer: failed lesson → retry and report; failed file → retry; offline
   await expect(page.locator('.reader-counter')).toHaveText('1 / 15');
   await page.keyboard.press('PageDown');
   await expect(page.locator('.reader-counter')).toHaveText('2 / 15');
+  // tez bosilgan tugma yo'qolmaydi: raqam ekranda yangilangan zahoti bosilgani ham hisobga olinadi
+  await page.keyboard.press('End');
+  await expect(page.locator('.reader-counter')).toHaveText('15 / 15');
+  await page.evaluate(() => {
+    const counter = document.querySelector('.reader-counter')!;
+    new MutationObserver((_, watch) => {
+      watch.disconnect();
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true, cancelable: true }),
+      );
+    }).observe(counter, { childList: true, characterData: true, subtree: true });
+  });
+  await page.keyboard.press('Home');
+  await expect(page.locator('.reader-counter')).toHaveText('2 / 15');
 
   // matn o'lchami slaydga ham qo'llanadi
   await page.getByRole('button', { name: /O‘qish va qaydlar/ }).click();

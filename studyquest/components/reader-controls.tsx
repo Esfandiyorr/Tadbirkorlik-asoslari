@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, type TouchEvent } from 'react';
+import { useLayoutEffect, useRef, type TouchEvent } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from './ui/button';
 export function ReaderHeading({
@@ -90,7 +90,8 @@ export function useReaderGestures(
     !!target.closest(
       'input,textarea,select,button,a,video,iframe,table,[contenteditable="true"],[role="button"],.qbox,.xw-grid,.task',
     );
-  useEffect(() => {
+  // ekrandagi slayd raqami bilan bir vaqtda yangilanadi: tez bosilgan keyingi tugma eski raqam bilan hisoblanmaydi
+  useLayoutEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
         !ready ||
