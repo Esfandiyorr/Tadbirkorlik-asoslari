@@ -380,97 +380,9 @@ function resetAt(cb){
    .then(function(v){ cb(+v||0); }).catch(function(){ cb(0); });
 }
 function approved(){ return !cloudOn || (S&&accountReady(S.status)); }
-function rulesTxt(){
-  return '{"rules":{"students":{".read":true,".write":true},"chat":{".read":true,".write":true},'+
-    '"media":{".read":true,".write":true},"meta":{".read":true,".write":true},'+
-    '"arena":{".read":true,".write":true},"kahoot":{".read":true,".write":true}}}';
-}
-/* Google orqali kirish yoqilgandagi qoidalar: o'qituvchi amallari (tasdiqlash, o'chirish, e'lon, qo'lda baho,
-   media ruxsati) faqat o'qituvchi hisobidan qabul qilinadi; chat, arena va ovoz berish talabalar uchun ochiq qoladi */
-/* jonli test qoidalari: savol o'z vaqtida, to'g'ri javob esa savol yopilgach o'qiladi;
-   javob — faqat qo'shilgan, tasdiqlangan talabadan, bir marta, savol ochiq paytda va server vaqti bilan */
-function khRulesDb(t){
-  var kg="root.child('kahoot').child('games').child($d)";
-  var own="auth != null && root.child('owners').child($sid).child(auth.uid).exists()";
-  return {
-    cfg:{".read":true,".write":t},
-    idx:{".read":true,".write":t},
-    res:{".read":true,".write":t},
-    bank:{".read":t,".write":t},
-    clock:{"$uid":{".write":"auth != null && auth.uid === $uid && newData.val() === now"}},
-    games:{".write":t,
-      "$d":{".read":"data.child('meta').child('end').val() <= now",
-        meta:{".read":true},
-        q:{"$i":{".read":"data.child('at').val() <= now"}},
-        k:{"$i":{".read":"data.child('cl').val() + 1500 <= now"}},
-        p:{".read":true,
-          "$sid":{".write":own+" && root.child('students').child($sid).child('status').val() === 'ok' && !data.exists() && newData.exists() && now >= "+kg+".child('meta').child('open').val() && now < "+kg+".child('meta').child('start').val()",
-            ".validate":"newData.hasChildren(['n','at']) && newData.child('at').val() === now && newData.child('n').isString() && newData.child('n').val().length <= 60",
-            n:{".validate":true},g:{".validate":"newData.isString() && newData.val().length <= 30"},at:{".validate":true},"$x":{".validate":false}}},
-        a:{"$i":{".read":kg+".child('k').child($i).child('cl').val() + 1500 <= now",
-          "$sid":{".write":own+" && "+kg+".child('p').child($sid).exists() && !data.exists() && newData.exists() && "+kg+".child('q').child($i).child('at').val() <= now && now <= "+kg+".child('k').child($i).child('cl').val()",
-            ".validate":"newData.hasChildren(['c','t']) && newData.child('t').val() === now && newData.child('c').isNumber() && newData.child('c').val() >= 0 && newData.child('c').val() <= 3",
-            c:{".validate":true},t:{".validate":true},"$x":{".validate":false}}}}}}
-  };
-}
-/* 💬 chat: talaba faqat YANGI xabar qo'sha oladi (o'z nomidan, tasdiqlangan hisobdan, server vaqti bilan).
-   Birovning (yoki o'z) xabarini o'zgartirish/o'chirish — faqat o'qituvchi. Istisno — avtomatik tozalash:
-   1 haftadan eski xabarni o'chirish va 1 kundan eski videoni xabardan ajratish (har qanday kirgan foydalanuvchi) */
-var WK_MS=7*86400000, DAY_MS=86400000;
-function chatRulesDb(t){
-  var who="newData.child('id').val()";
-  var own="root.child('owners').child("+who+").child(auth.uid).exists() && root.child('students').child("+who+").child('status').val() === 'ok'";
-  return {".read":true,".write":t,
-    "$k":{".write":"auth != null && ((!data.exists() && newData.exists() && "+own+")"+
-        " || (data.exists() && !newData.exists() && data.child('at').val() < now - "+WK_MS+")"+
-        " || (data.exists() && newData.exists() && data.child('mt').val() === 'video' && data.child('at').val() < now - "+DAY_MS+
-          " && !newData.child('mk').exists() && newData.child('id').val() === data.child('id').val() && newData.child('t').val() === data.child('t').val() && newData.child('at').val() === data.child('at').val()))",
-      ".validate":"newData.hasChildren(['id','n','at']) && newData.child('id').isString() && newData.child('n').isString() && newData.child('n').val().length <= 80"+
-        " && newData.child('at').isNumber() && newData.child('at').val() <= now + 60000"+
-        " && (!newData.child('t').exists() || (newData.child('t').isString() && newData.child('t').val().length <= 400))"}};
-}
-/* 🖼 rasm/video: faqat o'qituvchi ruxsat bergan talaba yangi fayl qo'sha oladi; o'chirish — o'qituvchi yoki muddati o'tgani
-   (video 1 kundan, rasm 1 haftadan keyin) */
-function mediaRulesDb(t){
-  var by="newData.child('by').val()";
-  return {".read":true,".write":t,
-    "$k":{".write":"auth != null && ((!data.exists() && newData.exists() && root.child('owners').child("+by+").child(auth.uid).exists() && root.child('students').child("+by+").child('media').val() === true)"+
-        " || (data.exists() && !newData.exists() && (data.child('at').val() < now - "+WK_MS+" || (data.child('t').val() === 'video' && data.child('at').val() < now - "+DAY_MS+"))))",
-      ".validate":"newData.hasChildren(['t','d','at','by']) && newData.child('d').isString() && newData.child('d').val().length <= 12000000 && newData.child('at').isNumber() && newData.child('at').val() <= now + 60000"}};
-}
-function rulesSecureTxt(){
-  var t="auth != null && auth.token.email === 'SIZNING_GMAIL@gmail.com' && auth.token.email_verified === true";
-  var own="auth != null && root.child('owners').child($sid).child(auth.uid).exists()";
-  var live="root.child('students').child($sid).child('status').exists()";
-  var claim="auth != null && auth.uid === $uid && newData.isString() && ("+
-    "newData.val() === root.child('keys').child($sid).val() || (!root.child('keys').child($sid).exists() && ("+
-    "(!root.child('students').child($sid).exists() && newData.val() === newData.parent().parent().parent().child('keys').child($sid).val()) || "+
-    "(root.child('students').child($sid).child('pk').exists() && newData.val() === root.child('students').child($sid).child('pk').val()))))";
-  var keyNew="auth != null && !data.exists() && !root.child('students').child($sid).exists() && newData.isString() && "+
-    "newData.val() === newData.parent().parent().child('owners').child($sid).child(auth.uid).val()";
-  var T_=function(x){ return "("+t+")"+(x?" || ("+x+")":""); };
-  return JSON.stringify({rules:{
-    students:{".read":true,".write":t,
-      "$sid":{".write":own+" && (!data.exists() || (!newData.exists() && data.child('status').val() === 'pending'))",
-        status:{".write":t,".validate":T_("newData.val() === 'pending' && !data.exists()")},
-        media:{".write":t,".validate":t},
-        manual:{".write":t,".validate":t},
-        pk:{".validate":t},
-        email:{".validate":t},
-        prog:{"$t":{qx:{".write":t,".validate":t},fx:{".write":t,".validate":t},
-          "$f":{".write":own+" && "+live}}},
-        "$other":{".write":own+" && "+live}}},
-    owners:{".write":t,"$sid":{"$uid":{".write":claim}}},
-    keys:{".write":t,"$sid":{".write":keyNew}},
-    priv:{".read":t,".write":t,"$sid":{".read":own,".write":own}},
-    meta:{".read":true,".write":t,pollvotes:{".write":true},cleanAt:{".write":true}},
-    kahoot:khRulesDb(t),
-    chat:chatRulesDb(t),
-    media:mediaRulesDb(t),
-    /* arena: o'yin xonalari ishlayveradi, lekin butun bo'limni (yoki rooms, public …) birdaniga o'chirish — faqat o'qituvchi */
-    arena:{".read":true,".write":t,"$sec":{"$id":{".write":true}}}}},null,2);
-}
-var RULES=rulesTxt();
+/* 🔐 Firebase qoidalari — yagona manba: studyquest/database.rules.json (inject.py shu yerga qo'yadi). Hech bir bo'limga
+   hisobsiz yozib bo'lmaydi; talabalar ro'yxati, chat va media faqat o'qituvchiga ochiq; arena — platforma kaliti bilan. */
+function rulesSecureTxt(){ return JSON.stringify(/*@DBRULES@*/null,null,2); }
 function tcTest(){
   var out=document.getElementById("rtTcDiag"); if(!out) return;
   if(!cloudOn||!BASE){ out.innerHTML='<p class="rt-note">🟠 '+T("Baza ulanmagan.","No database connected.")+'</p>'; return; }
@@ -484,7 +396,7 @@ function tcTest(){
         (bad.length?'<p class="rt-note" style="margin-top:8px">'+T("Yechim: Firebase → Realtime Database → Rules ga faqat shuni qo'ying va Publish qiling:",
           "Fix: put only this into Firebase → Realtime Database → Rules and publish:")+
           '<br><code style="display:block;margin-top:6px;font-size:11px;word-break:break-all;background:var(--chip);padding:8px;border-radius:9px">'+
-          esc(fbOn()?rulesSecureTxt():rulesTxt())+'</code></p>'
+          esc(rulesSecureTxt())+'</code></p>'
          :'<p class="rt-note" style="margin-top:8px">✅ '+T("Hammasi joyida — rasm va video yuborish ishlaydi.",
            "Everything is fine — sending images and videos works.")+'</p>')+'</div>';
       return;
@@ -502,7 +414,7 @@ function tcTest(){
 }
 /* PIN izlari va emaillarni ochiq ro'yxatdan yopiq bo'limlarga ko'chirish (yangi qoidalar joylangandan keyin bir marta) */
 /* 📋 Firebase qoidalari — o'qituvchining Gmail manzili bilan tayyor: nusxa olib, Firebase → Realtime Database → Rules ga
-   qo'yiladi. Chat/rasmlar: talaba faqat yangi xabar qo'shadi, o'chirish — o'qituvchi; arenani birdaniga o'chirib bo'lmaydi */
+   qo'yiladi */
 function tcRulesShow(){
   var out=document.getElementById("rtTcDiag"); if(!out) return;
   var em=TC_USER&&TC_USER.email?String(TC_USER.email):"", txt=rulesSecureTxt();
@@ -512,8 +424,8 @@ function tcRulesShow(){
     '<li>'+T("console.firebase.google.com → loyihangiz → <b>Realtime Database → Rules</b>.","console.firebase.google.com → your project → <b>Realtime Database → Rules</b>.")+'</li>'+
     '<li>'+T("Eski matnni to'liq o'chirib, nusxani qo'ying va <b>Publish</b> ni bosing.","Replace the whole old text with the copy and press <b>Publish</b>.")+'</li></ol>'+
     (em?'':'<p class="rt-note" style="color:var(--red)">⚠️ '+T("Matndagi SIZNING_GMAIL@gmail.com o'rniga o'z Gmail manzilingizni yozing.","Replace SIZNING_GMAIL@gmail.com with your Gmail address.")+'</p>')+
-    '<p class="rt-note">💬 '+T("Chat va rasmlar: talaba faqat o'z nomidan yangi xabar qo'sha oladi; xabarni o'zgartirish yoki o'chirish — faqat o'qituvchi (1 haftadan eski xabarlar o'zi tozalanadi). 🎮 Arenani yoki uning bo'limini birdaniga o'chirib bo'lmaydi.",
-      "Chat and images: a student can only add new messages in their own name; editing or deleting — only the teacher (messages older than a week are cleaned automatically). 🎮 The arena or its sections cannot be wiped at once.")+'</p>'+
+    '<p class="rt-note">🔐 '+T("Bu qoidalar bilan hech bir bo'limga hisobsiz yozib bo'lmaydi. Talabalar ro'yxati, chat va rasmlar faqat o'qituvchiga ochiq, o'yinlar bo'limi esa faqat platforma kaliti bilan ishlaydi.",
+      "With these rules no section accepts writes without an account. The student list, chat and images are open only to the teacher; the games section works only with a platform key.")+'</p>'+
     '<button type="button" class="btn accent sm" id="rtRulesCp">📋 '+T("Nusxa olish","Copy")+'</button>'+
     '<textarea id="rtRulesTx" readonly spellcheck="false" style="width:100%;height:220px;margin-top:8px;font:11px/1.4 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--chip);color:var(--ink)">'+esc(txt)+'</textarea></div>';
   document.getElementById("rtRulesCp").onclick=function(){

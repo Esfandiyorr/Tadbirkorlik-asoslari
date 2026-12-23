@@ -61,6 +61,8 @@ def check(root=ROOT):
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         for file in [*root.glob("*.html"), root / "platform-redirect.js"]:
             shutil.copy2(file, stage / file.name)
+        (stage / "studyquest").mkdir()
+        shutil.copy2(root / "studyquest/database.rules.json", stage / "studyquest/database.rules.json")
         (stage / "fayllar").mkdir()
         shutil.copy2(root / "fayllar/havola-isfandiyor.jpg", stage / "fayllar/havola-isfandiyor.jpg")
         injector = load("generated_injector", stage / "_reyting-manba/inject.py")

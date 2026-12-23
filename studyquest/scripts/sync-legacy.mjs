@@ -11,19 +11,16 @@ const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'),
 fs.mkdirSync(out, { recursive: true });
 const config = JSON.parse(fs.readFileSync(path.join(root, '_reyting-manba/config.json'), 'utf8'));
 
-/* 🔐 O'qituvchi panelidagi «Firebase qoidalari» (Chat tekshiruvi) endi studyquest/database.rules.json ni
-   ko'rsatadi: arena faqat platforma kaliti bilan, chat va media yopiq. Eski «hammaga ochiq» matn taklif qilinmaydi. */
-const dbRules = fs.readFileSync(path.join(app, 'database.rules.json'), 'utf8');
-function secureRulesText(src) {
-  for (const name of ['rulesTxt', 'rulesSecureTxt']) {
-    const head = 'function ' + name + '(){';
-    if (!src.includes(head)) throw new Error('rt-engine.js: ' + name + ' topilmadi');
-    src = src.replace(
-      head,
-      head + 'return ' + JSON.stringify(dbRules) + ';}\nfunction ' + name + 'Old(){',
-    );
-  }
-  return src;
+/* 🔐 O'qituvchi panelidagi «Firebase qoidalari» matni studyquest/database.rules.json dan olinadi
+   (_reyting-manba/inject.py). Qoidalar boshqacha bo'lsa yoki «hammaga ochiq» matn qaytib kirsa — sayt yig'ilmaydi. */
+const dbRules = JSON.stringify(
+  JSON.parse(fs.readFileSync(path.join(app, 'database.rules.json'), 'utf8')),
+);
+function requireClosedRules(src) {
+  if (!src.includes('function rulesSecureTxt(){ return JSON.stringify(' + dbRules + ',null,2); }'))
+    throw new Error('rt-engine.js: Firebase qoidalari database.rules.json ga mos emas (inject.py)');
+  if (/["']\.write["']\s*:\s*(?:true|["']true["'])/.test(src))
+    throw new Error('rt-engine.js: hammaga ochiq yozish qoidasi topildi');
 }
 
 /* 📝 Mavzu testlari (Sayt boshqaruvi → Mavzu testlari): asl savollar public/legacy/quiz/<mavzu>.json ga
@@ -159,7 +156,7 @@ for (const entry of fs.readdirSync(root))
           ),
       );
     if (entry === 'rt-engine.js') data = Buffer.from(adaptStudentRegistration(data.toString()));
-    if (entry === 'rt-engine.js') data = Buffer.from(secureRulesText(data.toString()));
+    if (entry === 'rt-engine.js') requireClosedRules(data.toString());
     fs.writeFileSync(path.join(out, entry), data);
   }
 fs.cpSync(path.join(root, 'fayllar'), path.join(out, 'fayllar'), { recursive: true });
