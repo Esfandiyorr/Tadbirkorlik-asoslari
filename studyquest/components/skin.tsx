@@ -1,5 +1,5 @@
 'use client';
-import './cms/preview-gate';
+import { previewing } from './cms/preview-gate';
 import { useCallback, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { useApp } from './provider';
 import { PREMIUM_CHANGED } from './premium-subscribe';
@@ -108,8 +108,9 @@ function prefetchSkin() {
   if (early || typeof fetch !== 'function') return;
   early = fetch('/api/skin', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
 }
-// brauzerda modul yuklanishi bilan (React effektlarini kutmasdan) — hisob so'rovidan ham oldinroq ketadi
-if (typeof window !== 'undefined') prefetchSkin();
+// brauzerda modul yuklanishi bilan (React effektlarini kutmasdan) — hisob so'rovidan ham oldinroq ketadi.
+// Muharrirning namuna oynasida emas: oyna ochilayotganda o'zgartirilgan rang o'rniga eski javob qolib ketardi
+if (typeof window !== 'undefined' && !previewing) prefetchSkin();
 async function takeEarly(uid: string): Promise<Response | null> {
   const e = early;
   early = null;

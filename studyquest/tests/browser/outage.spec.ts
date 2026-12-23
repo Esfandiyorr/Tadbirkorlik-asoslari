@@ -59,7 +59,7 @@ async function newQuiz(page: Page) {
   return id;
 }
 
-test('Google bazasi to‘xtaganda: bosh sahifa, kurslar va ochiq dars ochiladi, xabar ko‘rinadi', async ({
+test('Google bazasi to‘xtaganda: bosh sahifa, kurslar va ochiq dars ochiladi, umumiy xabar chiqmaydi', async ({
   page,
 }) => {
   await as(page, 'demo-student');
@@ -67,7 +67,9 @@ test('Google bazasi to‘xtaganda: bosh sahifa, kurslar va ochiq dars ochiladi, 
     expect((await page.request.post('/api/status', { data: { db: 'down' } })).ok()).toBe(true);
     for (const hash of ['', '#courses', '#lesson/m1']) {
       await page.goto('/' + hash, { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('.db-notice')).toBeVisible();
+      await expect(page.locator('main')).toBeVisible();
+      await page.waitForTimeout(1500); // xabar kechikib chiqmasligiga ishonch
+      await expect(page.getByText('Texnik ishlar olib borilmoqda')).toHaveCount(0);
       await expect(page.locator('.error-state')).toHaveCount(0);
     }
     await expect(page.locator('main')).toContainText(/Tadbirkorlik/);

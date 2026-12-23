@@ -44,6 +44,8 @@ class CatalogCompatibility(unittest.TestCase):
             for file in [*ROOT.glob("*.html"), ROOT / "platform-redirect.js", ROOT / "rt-engine.js",
                          ROOT / "rt-engine.css", ROOT / "learning-design.css"]:
                 shutil.copy2(file, root / file.name)
+            (root / "studyquest").mkdir()
+            shutil.copy2(ROOT / "studyquest/database.rules.json", root / "studyquest/database.rules.json")
             (root / "fayllar").mkdir()
             for name in ["havola-isfandiyor.jpg", "yozuv-matnlar.json"]:
                 shutil.copy2(ROOT / "fayllar" / name, root / "fayllar" / name)

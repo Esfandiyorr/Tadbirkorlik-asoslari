@@ -13,6 +13,9 @@ CONF=json.load(open(SC+'config.json',encoding='utf-8'))
 AVX=open(SC+'avatar_pic.js',encoding='utf-8').read()   # umumiy avatar moduli (tayyor rasmlar)
 YZB=open(SC+'yozuv_ball.js',encoding='utf-8').read()   # Yozuv Marafoni natija hisobi (arena bilan bir xil)
 JS=JS.replace('/*@YZBALL@*/',YZB.strip())
+# 🔐 o'qituvchi panelidagi Firebase qoidalari: yagona manba — studyquest/database.rules.json
+assert JS.count('/*@DBRULES@*/null')==1, 'engine_js.txt: qoidalar o\'rni topilmadi'
+JS=JS.replace('/*@DBRULES@*/null',json.dumps(json.load(open(BASE+'studyquest/database.rules.json',encoding='utf-8')),ensure_ascii=False,separators=(',',':')))
 
 DECKS={
  'index.html':   dict(id='',home='portal',slides=0,quiz=0),  # 🌐 portal: sayt haqida va fanlar ro'yxati

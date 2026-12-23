@@ -1038,38 +1038,6 @@
   }
 }
 
-/* ---------- 🛠 Baza ishlamayotganda: tepadagi xabar ---------- */
-.db-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 16px;
-  background: linear-gradient(90deg, #fff7e6, #fff1d6);
-  border-bottom: 1px solid #f5d08a;
-  color: #6b4400;
-  font-size: 14px;
-  line-height: 1.45;
-  position: relative;
-  z-index: 60;
-}
-/* yon menyu ekranga mahkamlangan — yo'lak uning ustini yopmasin, ish maydonidan boshlansin */
-body:has(.app-shell) .db-notice {
-  margin-left: var(--side-w);
-}
-.db-notice svg {
-  flex: 0 0 auto;
-  margin-top: 2px;
-  color: #b7791f;
-}
-.db-notice p {
-  margin: 0;
-}
-.dark .db-notice {
-  background: #2b2111;
-  border-color: #6b4f1d;
-  color: #f6d79b;
-}
-
 /* ---------- 🧭 404 va xato sahifalari ---------- */
 .oops-page {
   min-height: 100vh;

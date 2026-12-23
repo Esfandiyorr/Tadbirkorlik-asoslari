@@ -6,7 +6,7 @@ import { standalone } from '@/lib/server/unistay/mode';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/* 🩺 Saytning holati: asl baza ishlayaptimi. Brauzer tepada «texnik ishlar» xabarini shunga qarab ko'rsatadi.
+/* 🩺 Saytning holati: asl baza ishlayaptimi (kuzatuv uchun; saytning o'zida umumiy xabar ko'rsatilmaydi).
    Javob 20 soniya CDN'da saqlanadi — har bir tashrif bazani tekshirmaydi. */
 export async function GET() {
   if (standalone()) {

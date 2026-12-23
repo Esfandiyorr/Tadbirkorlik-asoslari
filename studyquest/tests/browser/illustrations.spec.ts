@@ -336,6 +336,8 @@ test('reduced motion swaps at once; a weak device gets the light mode; the origi
   await page.keyboard.press('ArrowRight');
   await expect(hero(page)).not.toHaveAttribute('data-hero', first!);
   expect(phases.some((c) => /hs-(out|in)/.test(c))).toBe(false);
+  // tanlov serverga yozilsin: oyna erta yopilsa, keyingi sinovga oldingi rasm qolib ketardi
+  await expect.poll(() => serverHero(page)).not.toBe(first);
   // doimiy bezak animatsiyalari to'xtagan, kirish animatsiyasi yo'q
   expect(await page.locator('.dh-hello').evaluate((e) => getComputedStyle(e).animationName)).toBe(
     'none',
