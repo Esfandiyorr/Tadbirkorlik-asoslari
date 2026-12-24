@@ -157,7 +157,7 @@ const named = (
 
 export const levelLabel = (lang: Lang, name: string) =>
   named(lang, LEVEL_NAMES[name], 'points.level-' + name.toLowerCase() + '.label', name);
-/** Rol nomi: student → Talaba, teacher → O‘qituvchi, admin → Administrator. */
+/** Rol nomi: student → Foydalanuvchi, teacher → O‘qituvchi, admin → Administrator. */
 export function roleLabel(lang: Lang, role?: string, learnerType?: string, mode?: string) {
   if (!role) return '';
   const id =

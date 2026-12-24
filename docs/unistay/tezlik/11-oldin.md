@@ -1,6 +1,6 @@
 # 11 — Tezlik va birinchi pilot: boshlashdan oldingi holat (2026-12-23)
 
-Bu tayyorgarlik hujjati. **11-topshiriq hali boshlanmagan**, sayt kodi o‘zgarmagan. Prompt matni: `../prompts/11-tezlik.txt`.
+Bu tayyorgarlik hujjati (o‘sha kungi holat). Natija: `11-natija.md`. Prompt matni: `../prompts/11-tezlik.txt`.
 
 ## O‘lchov sharti
 

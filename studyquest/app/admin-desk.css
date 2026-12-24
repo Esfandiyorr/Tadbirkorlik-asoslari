@@ -362,6 +362,13 @@
   gap: 18px;
   min-width: 0;
 }
+/* 11: ma'lumot kelguncha joy band turadi — pastki qism ko'rinib, keyin pastga sakramaydi */
+.dk[aria-busy='true'],
+.sy[aria-busy='true'],
+.us-wait {
+  min-height: 100svh;
+  align-content: start;
+}
 .dk h1,
 .dk h2,
 .dk p {
@@ -2094,6 +2101,9 @@
   border-radius: 12px;
   list-style: none;
   font-size: 13px;
+}
+p.us-errors {
+  display: block;
 }
 .us-errors svg {
   display: inline;

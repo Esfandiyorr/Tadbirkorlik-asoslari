@@ -10,14 +10,14 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-24, bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-24, 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (faqat ishchi tarmoqda, hech qaysi serverga chiqarilmagan; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
 - **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `562b75d` («texnik ishlar» yo‘lagi olindi, 2026-12-23, egasining «chiqar» buyrug‘i bilan). Undan oldin `4c7631b` (ochiq qoidalar matnini olib tashlash, 2026-12-23), `1d8649c` (10.1–10.3, 2026-12-22) va `9e4d00e` (10 va ikki kichik tuzatish).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - `/api/status` → `{"db":"down"}`. Saytning o‘zida umumiy xabar chiqmaydi (egasining qarori, 2026-12-23).
-- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Pastki qism, «Bizning jamoa», menyu joyi, rasmni ikki marta bosish (`00a32cc`) va bosh sahifadagi ko‘rsatkichlar (`fe321c9`) egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan. Serverda yangilash buyrug‘ini egasi bajaradi; bajarilgani hali tasdiqlanmagan.
+- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Pastki qism, «Bizning jamoa», menyu joyi, rasmni ikki marta bosish (`00a32cc`) va bosh sahifadagi ko‘rsatkichlar (`fe321c9`) egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan. Serverda yangilash buyrug‘ini egasi bajaradi; bajarilgani hali tasdiqlanmagan. 11-topshiriq hali faqat `ccr-a3ebe7bf-3dsoqf` da.
 - **Saytga chiqarilgan yangi ish:** «texnik ishlar» yo‘lagi va dizayn muharriri tuzatishi (`4c7631b` → `562b75d`, 4 commit). Undan oldin qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. **`unistay.uz` 2026-12-23 dan shu serverda** (kod `5d27944`, tarmoq `claude/bold-hypatia-4zksoh`). `tadbirkorlik-asoslari.uz` hali Vercel’da, Firebase rejimida.
@@ -43,7 +43,7 @@ Oxirgi yangilanish: 2026-12-24, bosh sahifadagi uchta ko‘rsatkich odamga mosla
 | 09 | Arena faqat ta’lim uchun | **qisman** | Barcha qismlar (09-1 … 09-6) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-09/` (pastda, «09 — qismlar bo‘yicha»). Arena standart yopiq — administrator yoqadi. Eski o‘yinlar yopildi, natijalari saqlangan. Kod jonli saytda (2026-12-21): u yerda kunlik jonli test va poyga to‘xtadi. RTDB o‘chiq, shuning uchun Arena jonli saytda ochilsa ham ishlamaydi; jonli bazada, haqiqiy sinfda va haqiqiy telefonlarda sinalmagan |
 | 10 | Bugungi ishlar va kutubxona | **qisman** | Barcha qismlar (10-1 … 10-9) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10/` (pastda, «10 — qismlar bo‘yicha»). Kod jonli saytda (2026-12-22), lekin RTDB o‘chiq ekan u yerda ishlamaydi. Haqiqiy baza, haqiqiy telefon va haqiqiy bildirishnoma bilan tekshirilmagan |
 | 10.1–10.3 | Kontent boshqaruvi, vizual muharrir, dizayn konstruktori | **qisman** | Uchala qism mahalliy sinovdan o‘tdi (pastda, 40 ta qabul sinovi): demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10x/`, yo‘riqnoma `DIZAYN-KONTENT.md`. Kod jonli saytda, yopiq sinov holatida; Firebase RTDB o‘chiq bo‘lgani uchun u yerda bo‘limga kirib bo‘lmaydi va sinalmagan. Haqiqiy telefon, Safari, UZCLOUD serveri va uning fayl omborida sinalmagan |
-| 11 | Tezlik va birinchi pilot | qisman | Kesh sarlavhalari jonli saytda bor; o‘lchov yo‘q |
+| 11 | Tezlik va birinchi pilot | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «11 — qismlar bo‘yicha»). Sekin 4G’da sahifalar 6,7–7,4 s o‘rniga 3,2–3,7 s, dars 9,6 s o‘rniga 5,6 s; LCP ≤ 2,5 s maqsadi birinchi ochilishda bajarilmadi. Haqiqiy p75, haqiqiy telefon, Safari va server tekshirilmagan. Pilot o‘tkazilmagan: ishtirokchi va sanani egasi belgilaydi |
 | 12 | Talabaning shaxsiy kabineti | qisman | Ball va progress bor; muddatlar va tavsiyalar yo‘q |
 | 13 | Bitta aqlli qidiruv | yo‘q | `dazzling-dijkstra` tarmog‘ida bo‘lim qidiruvi bor |
 | 14 | Professional xizmatlar | qisman | «Sun’iy intellekt yordamida» degan va’da olib tashlanishi kerak |
@@ -870,6 +870,70 @@ Ya’ni sahifa ≈0,15 soniya kechroq tayyor bo‘ladi: 1 837 kalit va ularni qo
 - **Butun modul:** `UNISTAY_MODULES=-cms`. API yopiladi, sayt kod standartida ishlaydi.
 - **Kod:** `git revert` — bu bo‘limdagi commitlar, oxirgisidan boshlab (`git log --oneline 9e4d00e..`). Migratsiya `0006` faqat yangi jadval qo‘shadi, eski ma’lumotga tegmaydi.
 - **Baza yo‘qolsa:** zaxiradan tiklash, `UZCLOUD.md`.
+
+## 11 — qismlar bo‘yicha
+
+Egasining 11-prompti: `docs/unistay/prompts/11-prompt.txt`. Faqat mustaqil (PostgreSQL) rejim uchun. Boshlanishi: `fe321c9`.
+
+| Qism | Mazmuni | Holat |
+|---|---|---|
+| 11-1 | Oldingi o‘lchov: 8 ta sahifa, 3 ta tarmoq, birinchi va takroriy ochilish | **bajarildi** (`tezlik/11-natija.md`) |
+| 11-2 | Uchta eng katta kechikish | **sinovdan o‘tdi** (mahalliy) |
+| 11-3 | «Foydalanish statistikasi», modul `usage-stats` | **sinovdan o‘tdi** (mahalliy), sukutda yopiq |
+| 11-4 | «Talaba» matnlari uch tilda | **sinovdan o‘tdi** (mahalliy) |
+| 11-5 | Pilot varaqasi | **tayyor**, pilot o‘tkazilmagan (`PILOT-11.md`) |
+
+### Tezlik
+
+Laboratoriya o‘lchovi, telefon, sekin 4G (150 ms, 1,6 Mbit/s), bo‘sh kesh. To‘liq jadval — `tezlik/11-natija.md`.
+
+| Sahifa | Ochildi | Hajm | Sakrash (CLS) |
+|---|---|---|---|
+| Kirish | 6,68 → 3,16 s | 1018 → 368 KB | 0 → 0 |
+| «Bugun», asl | 7,06 → 3,67 s | 1042 → 440 KB | 0,17 → 0 |
+| Kurslar | 6,93 → 3,62 s | 1041 → 471 KB | 0 → 0,01 |
+| Dars | 9,60 → 5,61 s | 1322 → 743 KB | 0,20 → 0 |
+| Kutubxona | 7,20 → 3,69 s | 1045 → 427 KB | 0,70 → 0 |
+| Xizmatlar | 7,41 → 3,64 s | 1064 → 458 KB | 0 → 0,01 |
+| «Bugungi ishlar» | 7,33 → 3,64 s | 1042 → 512 KB | 0 → 0 |
+
+- **Bo‘laklarga ajratish** (`components/part.tsx`, `parts.tsx`): sahifa ochilganda menyu va ochilayotgan bo‘lim keladi. Muharrir, administrator paneli, PDF o‘quvchi, video va tanlanmagan dizayn kerak bo‘lganda yuklanadi. Mustaqil rejimda Firebase kodi umuman yuklanmaydi (`lib/no-firebase.ts`).
+- **Parallel so‘rovlar:** hisob ma’lumoti va dizayn sahifa bilan bir vaqtda so‘raladi (`components/early-data.ts`), dars qismlari ham. Shaxsiy javoblar `no-store`, umumiy keshga yozilmaydi.
+- **Joyni oldindan band qilish:** kutubxona, dars, asl bosh sahifa, «Bugungi ishlar».
+- **Bitta bo‘lim ishlamasa:** faqat o‘sha joyda «Bu bo‘lim yuklanmadi» va «Qayta urinish», menyu va qolgan sahifa ishlaydi. Internet qaytsa o‘zi qayta urinadi.
+- `framer-motion` kutubxonasi olib tashlandi (ishlatilmasdi).
+
+### Foydalanish statistikasi
+
+- Kirgandan keyingi uchta yo‘l: xizmat tanlash, kitob ochish, kursdan birinchi darsgacha. Boshlagan, tugatgan, qayerda to‘xtagan va texnik xato alohida.
+- Kurs tanlamagan odam muvaffaqiyatsiz hisoblanmaydi: «ko‘rib chiqdi, tanlamadi» alohida son.
+- Baza (`0009_usage_counts.sql`): kun, yo‘l, bosqich, tur, son. Ism, login, IP, qidiruv matni, qurilma belgisi, xizmat, kitob va kurs nomi yo‘q. 400 kundan keyin o‘chadi.
+- Bitta tashrifda bitta bosqich bir marta sanaladi; sahifa yangilansa son o‘zgarmaydi; oyna yopilsa yoki 30 daqiqa harakat bo‘lmasa keyingi kirish yangi tashrif. Tushuntirish sahifaning o‘zida ham bor.
+- Faqat administrator ko‘radi (server tekshiradi). Xodimlar sanalmaydi.
+- Bosh sahifada administratorga 7 kunlik natija ko‘rsatkichi (6.1-qoida).
+
+### Matnlar
+
+- 270 dan ortiq joy uch tilda almashtirildi: umumiy joyda «foydalanuvchi», kurs va guruhda «qatnashchi», murojaatda «siz». Matnlar «Dizayn va kontent» dagi kalitlari bilan qoldi (1938 ta kalit).
+- Ataylab tegilmadi: dars mazmuni, huquqiy matn (`lib/legal.ts` — egasi ko‘rib chiqadi), «Biznes g‘oya» dagi mijozlar ro‘yxati, hujjat namunalari, eski yozuvlar, eski Firebase rejimidagi «Mustaqil o‘quvchi», eski alohida sahifalar (`index.html`, `arena.html`) va ichki kalitlar (`student`).
+- Yangi server rejimida 20 ta sahifa uch tilda ochib tekshirildi: eski so‘z ko‘rinmadi, telefonda yon tomonga chiqish yo‘q.
+
+### Sinov natijasi (2026-12-24, mahalliy, sun’iy hisoblar)
+
+- Unit 619 ta va PostgreSQL 120 ta o‘tdi, `tsc` toza.
+- Brauzer to‘plami (demo): 193 ta o‘tdi, 28 tasi o‘tkazib yuborildi, yiqilgani yo‘q.
+- Yangi server rejimi (ishlab chiqarish yig‘ilmasi): 9 tadan 9 ta. Yangisi — kursga yozilmagan odam ro‘yxatdan o‘tadi (guruh so‘ralmaydi), xizmat buyurtma qiladi, kitob ochadi, «Guruhim yo‘q» bilan darsni ochadi; sonlar to‘g‘ri jamlanadi; bo‘lim fayli kelmasa qolgani ishlaydi; o‘qituvchi va foydalanuvchiga statistika yopiq; modul o‘chsa menyu, manzil va API yopiladi. Guruh tasdig‘ini kutish va tasdiqlangan guruh — avvalgi «kursda guruh tanlash» sinovida.
+- Sinov paytida topilib tuzatildi: sahifa yangilanganda brauzer uzgan so‘rov «texnik xato» deb, ba’zan ikki marta sanalardi.
+- Ekran rasmlari: `screenshots-11/11-*.jpg` (odamlar va sonlar o‘ylab topilgan).
+
+### Tekshirilmagan
+
+Haqiqiy telefon, Safari, UZCLOUD serveri, haqiqiy foydalanuvchilar p75 qiymati, bir vaqtda ko‘p odam (yuklama sinovi qilinmagan, sig‘im aytilmaydi).
+
+### Ortga qaytarish
+
+- Statistika: `.env` dagi `UNISTAY_MODULES` dan `+usage-stats` ni olib tashlash. Sonlar bazada qoladi.
+- Butun ish: oldingi versiya `fe321c9` (`4a44ea2`). Yangi jadval qoladi, eski kod unga tegmaydi.
 
 ## Jurnal
 

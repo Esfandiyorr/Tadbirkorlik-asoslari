@@ -42,7 +42,15 @@ type JoinRequest = { id: string; name: string; login: string; group: string; at:
 type CourseGroup = { id: string; selectable: boolean };
 type Link = { name: string; url: string; expiresAt: number; first: boolean };
 
-const ROLE_CHOICES = ['student', 'independent', 'teacher', 'mentor', 'executor', 'moderator'];
+/** Yangi hisob roli: kalit (bazada) va ko'rinadigan nomi. */
+const ROLE_CHOICES: [string, string, string, string][] = [
+  ['student', 'Foydalanuvchi', 'User', 'Пользователь'],
+  ['independent', 'Mustaqil foydalanuvchi', 'Independent user', 'Самостоятельный пользователь'],
+  ['teacher', 'O‘qituvchi', 'Teacher', 'Преподаватель'],
+  ['mentor', 'Mentor', 'Mentor', 'Ментор'],
+  ['executor', 'Ijrochi', 'Service provider', 'Исполнитель'],
+  ['moderator', 'Moderator', 'Moderator', 'Модератор'],
+];
 
 export function StandaloneAccounts() {
   const { data, lang, toast } = useApp();
@@ -324,9 +332,9 @@ export function StandaloneAccounts() {
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
               >
-                {ROLE_CHOICES.map((r) => (
+                {ROLE_CHOICES.map(([r, uz, en, ru]) => (
                   <option key={r} value={r}>
-                    {r}
+                    {L(uz, en, ru)}
                   </option>
                 ))}
               </select>

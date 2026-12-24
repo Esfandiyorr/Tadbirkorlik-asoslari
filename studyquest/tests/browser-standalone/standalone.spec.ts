@@ -1792,15 +1792,13 @@ test('UZCLOUD 11: guruhsiz odam xizmat, kitob va darsni ochadi; sonlar jamlanadi
   await expect(poor.getByTestId('part-failed')).toHaveCount(0);
   await poor.unroute('**/_next/static/chunks/**');
   await poor.evaluate(() => (location.hash = 'library'));
-  const retry = poor.getByRole('button', { name: 'Qayta urinish' });
   const book = poor.getByText('Yo‘l kitobi').first();
-  await expect(retry.or(book).first()).toBeVisible();
-  if (await retry.isVisible()) await retry.click();
-  if (!(await book.isVisible())) {
-    await expect(retry.or(book).first()).toBeVisible();
-    if (await retry.isVisible()) await retry.click();
-  }
-  await expect(book).toBeVisible();
+  // bo'lim o'zi ham qayta urinadi: tugma ko'rinib turgan bo'lsagina bosiladi
+  await expect(async () => {
+    const retry = poor.getByRole('button', { name: 'Qayta urinish' });
+    if (await retry.isVisible()) await retry.click({ timeout: 1000 }).catch(() => {});
+    await expect(book).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout: 40_000 });
   await expect.poll(async () => (await counts())['book.look!'], { timeout: 15_000 }).toBe(1);
 
   // ── administrator: sonlar sahifasi; o'qituvchi va foydalanuvchiga yopiq ──

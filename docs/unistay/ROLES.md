@@ -79,6 +79,12 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - Mustaqil rejimda vakolat faqat xodim roliga beriladi va ikki bosqichli kirish shart. «Ijrochi» va «Moderator» rollari shu nomdagi vakolatni o‘zi beradi.
 - Kod: `studyquest/lib/admin/duties.ts`, `studyquest/lib/server/admin/duties.ts`. Sinov: `studyquest/tests/admin-duties.test.ts`.
 
+## Foydalanish statistikasi (11-topshiriq)
+
+- `GET /api/admin/usage` — faqat administrator (ikki bosqichli kirish bilan). O‘qituvchi, xodim va foydalanuvchiga `403`.
+- `POST /api/usage` — kirgan foydalanuvchining brauzeri bosqich nomini yuboradi. Kim yuborgani yozilmaydi. Administrator, o‘qituvchi va boshqa xodim rollaridan kelgan hodisa sanalmaydi.
+- Modul yopiq bo‘lsa ikkalasi ham `404`, brauzer hech narsa yubormaydi.
+
 ## Hali yo‘q yoki keyingi topshiriqlarda
 
 - **Mentor qamrovi (`assigned`).** Mentor–shogird bog‘lanishi 18-topshiriqda yaratiladi. Hozir mentor faqat o‘z hisobini ko‘radi.
