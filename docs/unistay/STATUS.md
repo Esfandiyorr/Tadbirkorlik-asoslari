@@ -1070,6 +1070,7 @@ Haqiqiy telefon, Safari, ekran o‘qigich, UZCLOUD serveri, bir vaqtda ko‘p od
 - Faqat ishchi tarmoqda (`ccr-a3ebe7bf-3dsoqf`). Server tarmog‘i `fc466fd` da qoldi: 12 va «Travel» uchun berilgan buyruq o‘zgarishsiz ishlaydi. 13 ni server tarmog‘iga qo‘shish uchun egasining alohida roziligi kerak.
 - Yangi baza ko‘chirmasi yo‘q, sababi yuqorida («Tezlik va indeks»).
 - Serverda sinash uchun kerak bo‘ladigan modul: `+smart-search`.
+- GitHub’dagi birinchi tekshiruvda (`27ddd91`) `news.spec.ts` dagi ikkita sinov yiqildi. Sababi 13 ga bog‘liq emas: sinov Toshkent vaqti bilan 23:55 da ishlagan, 10–15 daqiqadan keyingi o‘yin ertangi kunga o‘tgan va oynada to‘g‘ri «ertaga» chiqqan, sinov esa «bugun» ni kutgan. Soat 23:53 ga qo‘yilib tekshirildi: eski sinov yiqiladi, tuzatilgani o‘tadi. Saytning o‘zi o‘zgarmadi.
 
 ### 2026-12-24 — 11, 12 va «Travel» serverga chiqarishga tayyorlandi
 

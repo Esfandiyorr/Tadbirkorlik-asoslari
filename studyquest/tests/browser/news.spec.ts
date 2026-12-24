@@ -156,7 +156,8 @@ test('students see a small live quiz card twenty minutes before the start and ma
   await withLive(page, 10);
   await page.goto('/#home', { waitUntil: 'domcontentloaded' });
   // 📣 Avval — tuzilgan o'yin haqida bir martalik katta e'lon (vaqti, savollar soni, kirish tugmasi).
-  const big = page.getByRole('dialog', { name: /Jonli test — bugun/ });
+  // (yarim tunga yaqin 10 daqiqadan keyingi o'yin ertangi kunga o'tadi — «ertaga» deb to'g'ri yoziladi)
+  const big = page.getByRole('dialog', { name: /Jonli test — (bugun|ertaga)/ });
   await expect(big).toContainText('JONLI TEST');
   await expect(big).toContainText('12 ta savol');
   await expect(big.getByRole('button', { name: /O‘yinga kirish/ })).toBeVisible();
@@ -203,7 +204,7 @@ test('teachers close the card too, and a later game only shows its time', async 
   await withLive(page, 15, 'yz');
   await page.goto('/#home', { waitUntil: 'domcontentloaded' });
   // o'qituvchiga ham bir martalik katta e'lon («×» bilan yopilsa ham ko'rilgan hisoblanadi)
-  const big = page.getByRole('dialog', { name: /Yozuv marafoni — bugun/ });
+  const big = page.getByRole('dialog', { name: /Yozuv marafoni — (bugun|ertaga)/ });
   await expect(big).toContainText('YOZUV MARAFONI');
   await big.getByRole('button', { name: 'Yopish' }).click();
   await expect(big).toBeHidden();
