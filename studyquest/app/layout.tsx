@@ -22,7 +22,8 @@ export const metadata: Metadata = {
     'Unistay — o‘quv va xizmatlar platformasi: kurslar, jonli test va o‘yinlar, foydalanuvchilar bir-biriga xizmat ko‘rsatib pul ishlaydigan bozor.',
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Unistay' },
-  icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
+  // ?v — belgi almashganda oshiriladi: brauzer eski nusxani ko'rsatib turmasin
+  icons: { icon: '/icon.svg?v=2', apple: '/apple-touch-icon.png?v=2' },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#7c3aed' };
 /* ⚡ 11: mustaqil rejimda hisob ma'lumoti va tanlangan dizayn sahifa bilan bir vaqtda so'raladi — kod yuklanib

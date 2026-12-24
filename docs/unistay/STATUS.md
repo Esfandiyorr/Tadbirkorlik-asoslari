@@ -937,6 +937,10 @@ Haqiqiy telefon, Safari, UZCLOUD serveri, haqiqiy foydalanuvchilar p75 qiymati, 
 
 ## Jurnal
 
+### 2026-12-24 — sayt belgisi yashil
+
+- Egasining tanlovi: uycha va U, logotipdagi yashil (`#1E5B2B`) fonda. Brauzer varag‘i, telefon ilovasi, bildirishnoma, menyu va kurs muqovasidagi belgi birdek almashdi. Manzilga `?v=2` qo‘shildi — brauzer eski nusxani ushlab qolmasin.
+
 ### 2026-12-24 — bosh sahifadagi ko‘rsatkichlar odamga moslashadi
 
 Egasining savoli: bosh sahifadagi uchta raqam bitta kursga tegishli; odam 2–3 ta kurs o‘qisa yoki umuman kurs o‘qimasa nima chiqadi? Oldin kurs o‘qimaydigan odam va o‘qituvchi «0 ball» va «0/15»ni ko‘rardi.

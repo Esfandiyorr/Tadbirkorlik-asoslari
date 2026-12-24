@@ -1,4 +1,4 @@
-const CACHE = 'studyquest-shell-v5';
+const CACHE = 'studyquest-shell-v6';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/offline.html', '/unistay-logo.svg'])));
   self.skipWaiting();
@@ -50,8 +50,8 @@ self.addEventListener('push', (e) => {
       body: d.b || '',
       tag: d.g || 'sq',
       renotify: true,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/icon-192.png?v=2',
+      badge: '/icon-192.png?v=2',
       ...(img ? { image: img } : {}),
       data: { u: url.origin === self.location.origin ? url.href : self.location.origin + '/' },
     }),
