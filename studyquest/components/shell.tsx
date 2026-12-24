@@ -47,6 +47,7 @@ import { ConnectionNotice } from './connection-notice';
 import { LINK_HASH } from './link-hash';
 import { useSkinSettled } from './skin';
 import { DaftarNav } from './daftar-nav';
+import { SmartSearch } from './smart-search';
 import { TravelLink } from './travel-link';
 import {
   LanguageSelect,
@@ -485,7 +486,7 @@ export function StudyQuest() {
   else if (mainView === 'savollar')
     content = signedIn ? <QuestionsPage sub={id || ''} /> : <AuthPanel />;
   // 📰 «So'nggi yangiliklar» — hammaga atalgan e'lonlar (pastki qismdagi havola; kirish shart emas)
-  else if (view === 'yangiliklar') content = <NewsPage />;
+  else if (mainView === 'yangiliklar') content = <NewsPage focus={id || ''} />;
   // 📕 08: «Xatolarim daftari» — mavzu testlaridagi xatolar bo'yicha mashq
   else if (mainView === 'mashq') content = signedIn ? <MistakesPage /> : <AuthPanel />;
   // 🏆 Reyting endi kurs ichida (#course/<id>/ranking); eski #ranking havolalari o'sha yerga olib boradi
@@ -989,6 +990,11 @@ function ServicesClosed() {
 /* Qidiruv: natijalar shu yerning o'zida, ochiladigan ro'yxatda (sahifa almashmaydi).
    ↑/↓ bilan tanlash, Enter — ochish, Esc — yopish. Mavzu raqami bilan ham topiladi («6» yoki «6-mavzu»). */
 function SearchBox({ side = false }: { side?: boolean }) {
+  const { data } = useApp();
+  // 🔎 13: modul yoqilgan bo'lsa — bitta aqlli qidiruv, aks holda avvalgisi (kurs va mavzu nomi bo'yicha)
+  return data?.search ? <SmartSearch side={side} /> : <TitleSearch side={side} />;
+}
+function TitleSearch({ side = false }: { side?: boolean }) {
   const { data, lang, call, toast, setLogin } = useApp(),
     [q, setQ] = useState(''),
     [open, setOpen] = useState(false),

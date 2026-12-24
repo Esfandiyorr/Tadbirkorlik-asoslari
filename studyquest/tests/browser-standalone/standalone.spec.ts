@@ -1998,3 +1998,158 @@ test('UZCLOUD 12: yangi hisob → buyurtma → guruh so‘rovi → guruh almashd
   expect((await call(user, '/api/cabinet')).status).toBe(404);
   await ctx.close();
 });
+
+test('UZCLOUD 13: bitta qidiruv — lotin, kirill va xatoli so‘z; bosganda aniq joy; begona e’lon va pullik matn chiqmaydi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const pass = () => 'qidiruv-parol-' + crypto.randomBytes(4).toString('hex');
+  const KA = { login: 'qidiruv.admin', name: 'Qidiruv Admini', password: pass() };
+  const ONE = { login: 'qidiruv.bir', name: 'Birinchi Namuna', password: pass() };
+  const TWO = { login: 'qidiruv.ikki', name: 'Ikkinchi Namuna', password: pass() };
+  cli(['--login', KA.login, '--name', KA.name, '--role', 'admin'], KA.password);
+  cli(
+    ['--login', ONE.login, '--name', ONE.name, '--role', 'student', '--group', 'QD-1'],
+    ONE.password,
+  );
+  cli(
+    ['--login', TWO.login, '--name', TWO.name, '--role', 'student', '--group', 'QD-2'],
+    TWO.password,
+  );
+  const env = (extra: string) => ({
+    UNISTAY_MODULES: '+admin,+library,+services,+content,+announcements' + extra,
+    STUDYQUEST_ADMIN_UIDS: '',
+  });
+  extraEnv = { ...env(',+smart-search'), STUDYQUEST_ADMIN_UIDS: await userId(KA.login) };
+  await stopServer();
+  await startServer();
+  await signInAs(page, KA);
+  await expect(page.locator('aside.sidebar')).toBeVisible();
+  const setup = await call(page, '/api/auth/mfa', 'PUT');
+  const code = totp(base32Decode(setup.json.secret as string));
+  expect((await call(page, '/api/auth/mfa', 'PATCH', { code })).status).toBe(200);
+  const service = async (input: unknown) =>
+    expect((await call(page, '/api/services', 'POST', { scope: 'admin', input })).status).toBe(200);
+  await service({ op: 'show', shown: true });
+  await service({ op: 'launch', open: true });
+  const made = await page.evaluate(async () => {
+    const f = new FormData();
+    f.set(
+      'input',
+      JSON.stringify({
+        op: 'add',
+        h: 'Zangoriqayiq uchrashuvi',
+        t: 'Faqat birinchi guruh uchun yig‘ilish',
+        aud: { kind: 'group', id: 'QD-1' },
+        publish: true,
+      }),
+    );
+    const r = await fetch('/api/announcements', { method: 'POST', body: f });
+    return { status: r.status, json: await r.json() };
+  });
+  expect(made.status, JSON.stringify(made.json)).toBe(200);
+  const news = made.json.id as string;
+
+  const search = async (p: Page, q: string, more: object = {}) => {
+    const r = await call(p, '/api/search', 'POST', { q, ui: 'uz', ...more });
+    expect(r.status, q).toBe(200);
+    return r.json as unknown as {
+      hits: { id: string; state: string; text?: string }[];
+      total: number;
+    };
+  };
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const one = await ctx.newPage();
+  await signInAs(one, ONE);
+  const box = one.getByRole('combobox', { name: 'Saytdan qidirish' }).locator('visible=true');
+  const options = one.locator('.smart-results [role="option"]');
+  await expect(box).toBeVisible();
+
+  // ── uch xil yozuv va xato bilan: bir xil mavzu ──
+  for (const q of ['biznes reja', 'бизнес режа', 'biznes reia']) {
+    await box.fill(q);
+    await expect(options.filter({ hasText: 'Biznes-reja tuzish' }).first()).toBeVisible();
+  }
+  // ── dars matnidan: bosilsa aynan o'sha slayd ochiladi ──
+  await box.fill('drel sotib olmaydi');
+  await expect(options.first()).toContainText('slayd');
+  await options.first().click();
+  await expect(one).toHaveURL(/#lesson\/m2\/4$/);
+  await expect(one.locator('.native-document > .inner')).toBeVisible();
+  await one.goto('/#home'); // dars ichida menyu yo'q
+  await expect(box).toHaveValue('');
+  // ── xizmat: narxi bilan, bosilsa o'sha karta ajratib ko'rsatiladi ──
+  await box.fill('taqdimot');
+  await options
+    .filter({ has: one.locator('.smart-price') })
+    .first()
+    .click();
+  await expect(one).toHaveURL(/#services\/xizmat\/[\w-]+$/);
+  await expect(one.locator('.svc-card.is-target')).toBeInViewport();
+  // ── guruhga atalgan e'lon: egasiga chiqadi va o'sha e'lon ochiladi ──
+  await box.fill('zangoriqayiq');
+  await expect(options).toHaveCount(1);
+  await options.first().click();
+  await expect(one).toHaveURL(new RegExp('#yangiliklar/' + news + '$'));
+  await expect(one.locator('#elon-' + news)).toContainText('Zangoriqayiq');
+
+  // ── begona guruh, mehmon: natija ham, son ham yo'q; pullik dars matni topilmaydi ──
+  const empty = { hits: [], total: 0, more: false, kinds: {}, langs: {}, states: {} };
+  const ctx2 = await browser.newContext();
+  const two = await ctx2.newPage();
+  await signInAs(two, TWO);
+  await expect(two.locator('aside.sidebar')).toBeVisible();
+  const ctx3 = await browser.newContext();
+  const guest = await ctx3.newPage();
+  await guest.goto('/#home');
+  for (const p of [two, guest])
+    for (const q of ['zangoriqayiq', 'зангориқайиқ', 'Zangoriqayiq uchrashuvi'])
+      expect(await search(p, q)).toEqual(empty);
+  for (const p of [one, two, guest])
+    for (const q of ['liqillasa oyog‘i sozlanadi', 'molton ostki mato'])
+      expect(await search(p, q)).toEqual(empty);
+  const paid = (await search(guest, 'stol servirovkasi')).hits[0];
+  expect(paid).toMatchObject({ id: 'lesson:r3', state: 'locked' });
+  expect(paid).not.toHaveProperty('text');
+  // kirmagan odam ham menyudan qidira oladi
+  const open = guest.getByRole('combobox', { name: 'Saytdan qidirish' }).locator('visible=true');
+  await open.fill('maxfiylik');
+  await expect(guest.locator('.smart-results [role="option"]').first()).toContainText('Maxfiylik');
+  await guest.locator('.smart-results [role="option"]').first().click();
+  await expect(guest).toHaveURL(/\/privacy\?lang=uz$/);
+
+  // ── topilmasa: filtrni tozalash taklifi ──
+  await one.goto('/#home');
+  await box.fill('biznes');
+  await one
+    .locator('.smart-kinds')
+    .getByRole('button', { name: /^Mavzu/ })
+    .click();
+  await box.fill('maxfiylik siyosati');
+  await expect(one.locator('.smart-note')).toContainText('Hech narsa topilmadi');
+  await one.getByRole('button', { name: 'Filtrlarni tozalash' }).click();
+  await expect(options.first()).toContainText('Maxfiylik siyosati');
+
+  // ── qidirilgan so'z server jurnalida ham, bazada ham qolmaydi ──
+  const secret = 'izqolmasin' + crypto.randomBytes(3).toString('hex');
+  expect(await search(one, secret)).toEqual(empty);
+  expect(serverLog).not.toContain(secret);
+  await ctx2.close();
+  await ctx3.close();
+
+  // ── modul o'chiq: manzil yopiq, menyuda avvalgi qidiruv ──
+  extraEnv = env('');
+  await stopServer();
+  await startServer();
+  await one.reload();
+  await expect(one.locator('.search-box input:visible')).toHaveCount(1);
+  await expect(one.locator('.smart-search')).toHaveCount(0);
+  const shut = await call(one, '/api/search', 'POST', { q: 'biznes', ui: 'uz' });
+  expect([shut.status, shut.json.code]).toEqual([404, 'MODULE_DISABLED']);
+  await one.locator('.search-box input:visible').fill('6-mavzu');
+  await expect(one.locator('#search-results [role="option"]').first()).toContainText(
+    'Biznes-model',
+  );
+  await ctx.close();
+});

@@ -86,6 +86,14 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - O‘qituvchi va administratorga kelgan savollar bu yerda chiqmaydi, ular «Bugungi ishlar»da.
 - Guruh, kursga yozilish va pullik kirish huquqi alohida tekshiriladi: guruhsiz odam bepul kursni o‘qiydi, lekin guruh reytingi unga yopiq; guruh a’zoligi pullik kursni ochmaydi, agar shu guruhga ruxsat berilmagan bo‘lsa.
 
+## Qidiruv (13-topshiriq)
+
+- `POST /api/search` — mehmon ham, kirgan odam ham. Kim so‘rayotgani seansdan olinadi, so‘rovda boshqa odam yoki guruhni ko‘rsatib bo‘lmaydi. Modul yopiq bo‘lsa `404`.
+- Mehmon faqat hammaga ochiq narsani topadi. Pullik va yopiq darsning nomi chiqadi, matni qidirilmaydi.
+- Foydalanuvchi: o‘ziga ochiq kurslar, darslar, kitoblar va o‘ziga atalgan e’lonlar. Guruh e’loni faqat shu guruh a’zosiga chiqadi.
+- O‘qituvchi: hammaga yoki o‘qituvchilarga atalgan e’lonlar. Guruhga atalgan e’lon unga qidiruvda chiqmaydi, soni ham ko‘rinmaydi.
+- Buyurtma, suhbat, savol-javob matni, test savollari va javoblari hech kimga, administratorga ham qidiruvda chiqmaydi.
+
 ## Foydalanish statistikasi (11-topshiriq)
 
 - `GET /api/admin/usage` — faqat administrator (ikki bosqichli kirish bilan). O‘qituvchi, xodim va foydalanuvchiga `403`.

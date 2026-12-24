@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-24, 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-24, 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq, faqat ishchi tarmoqda (pastda, «13 — qismlar bo‘yicha»). Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
@@ -45,7 +45,7 @@ Oxirgi yangilanish: 2026-12-24, 12-topshiriq va menyudagi «Travel» tugmasi ega
 | 10.1–10.3 | Kontent boshqaruvi, vizual muharrir, dizayn konstruktori | **qisman** | Uchala qism mahalliy sinovdan o‘tdi (pastda, 40 ta qabul sinovi): demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10x/`, yo‘riqnoma `DIZAYN-KONTENT.md`. Kod jonli saytda, yopiq sinov holatida; Firebase RTDB o‘chiq bo‘lgani uchun u yerda bo‘limga kirib bo‘lmaydi va sinalmagan. Haqiqiy telefon, Safari, UZCLOUD serveri va uning fayl omborida sinalmagan |
 | 11 | Tezlik va birinchi pilot | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «11 — qismlar bo‘yicha»). Sekin 4G’da sahifalar 6,7–7,4 s o‘rniga 3,2–3,7 s, dars 9,6 s o‘rniga 5,6 s; LCP ≤ 2,5 s maqsadi birinchi ochilishda bajarilmadi. Haqiqiy p75, haqiqiy telefon, Safari va server tekshirilmagan. Pilot o‘tkazilmagan: ishtirokchi va sanani egasi belgilaydi |
 | 12 | Shaxsiy kabinet va «Bugun» | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «12 — qismlar bo‘yicha»), modul `my-cabinet` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod 2026-12-24 da server tarmog‘iga qo‘shildi, serverga 11 bilan birga bitta buyruq bilan o‘rnatiladi |
-| 13 | Bitta aqlli qidiruv | yo‘q | `dazzling-dijkstra` tarmog‘ida bo‘lim qidiruvi bor |
+| 13 | Bitta aqlli qidiruv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «13 — qismlar bo‘yicha»), modul `smart-search` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Faqat ishchi tarmoqda: server tarmog‘iga qo‘shish egasining alohida roziligi bilan |
 | 14 | Professional xizmatlar | qisman | «Sun’iy intellekt yordamida» degan va’da olib tashlanishi kerak |
 | 15 | Click, Payme, daromad | yo‘q | Hozir qo‘lda chek. To‘lov uchun butun akkauntni yopish olib tashlanishi kerak |
 | 16 | O‘qituvchi kurs yaratadi va sotadi | qisman | Muharrir bor, sotuv yo‘q |
@@ -991,7 +991,85 @@ Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy foydalanuvchilar.
 - `.env` dagi `UNISTAY_MODULES` dan `+my-cabinet` ni olib tashlash va `docker compose up -d`. Bosh sahifa va profil avvalgi holiga qaytadi, ma’lumot yo‘qolmaydi (qabul sinovida tekshirilgan).
 - Butun ish: oldingi versiya `c40e344`. Bazada o‘zgarish yo‘q.
 
+## 13 — qismlar bo‘yicha
+
+Egasining 13-prompti: `docs/unistay/prompts/13-prompt.txt`. Faqat mustaqil (PostgreSQL) rejim uchun, demo rejimda ham sinash mumkin. Boshlanishi: `fc466fd`. Modul: `smart-search`, sukutda yopiq. Yangi baza ko‘chirmasi yo‘q.
+
+| Qism | Mazmuni | Holat |
+|---|---|---|
+| 13-1 | Yozuvni tushunish: lotin, kirill, o‘/oʻ/o', bosh harf, bo‘shliq, oddiy imlo xatosi | **sinovdan o‘tdi** (mahalliy) |
+| 13-2 | Server manbalari: avval ruxsat, keyin moslik (`POST /api/search`) | **sinovdan o‘tdi** (mahalliy) |
+| 13-3 | Qidiruv oynasi: filtrlar, «Yana ko‘rsatish», eskirgan natija | **sinovdan o‘tdi** (mahalliy) |
+| 13-4 | PostgreSQL o‘lchovi va indeks qarori | **bajarildi** |
+| 13-5 | Ruxsat, oyna va yangi server rejimi sinovlari | **sinovdan o‘tdi** (mahalliy) |
+
+### Nima topiladi
+
+- Kurs, mavzu, test, kitob, qo‘llanma, xizmat, e’lon va yangilik, yordam, sayt sahifalari. Qaysi bo‘lim o‘chiq bo‘lsa, u qidiruvda ham yo‘q.
+- Tartib: aniq nom, nom boshi, nom ichida, keyin yaqin yozuv va dars matni.
+- Test: faqat nomi va boshlash sahifasi. Savol, variant va javob qidirilmaydi.
+- Dars matnidan topilsa, bosilganda aynan o‘sha slayd ochiladi. E’lon va xizmat ham o‘z joyida ochiladi va ajratib ko‘rsatiladi.
+- Turfirma (`travel.unistay.uz`) qidiruvga qo‘shilmagan.
+- Keyingi modul o‘z manbasini `lib/server/search-sources.ts` dagi ro‘yxatga bitta yozuv bilan ulaydi.
+
+### Ruxsat
+
+- Har manba o‘z bo‘limining o‘qish funksiyasidan foydalanadi, shuning uchun qidiruvdagi ruxsat bo‘limdagi ruxsat bilan bir xil. Ruxsat so‘zni solishtirishdan, sonlardan va matn parchasidan oldin tekshiriladi.
+- Pullik yoki yopiq dars ruxsatsiz odamga faqat nomi bilan chiqadi. Ichidagi so‘z yozilsa topilmaydi, soni ham chiqmaydi.
+- Nashr qilinmagan kurs, begona guruh e’loni, buyurtma, suhbat, javob kaliti va o‘chiq modul haqida natija ham, son ham yo‘q.
+- Ro‘yxat 10 soniyadan eski bo‘lsa, bosilganda server natijani qayta tekshiradi. Ruxsat o‘zgargan bo‘lsa, eski manzil ochilmaydi.
+- Qidirilgan so‘z manzilga, jurnalga, statistikaga va bazaga yozilmaydi.
+
+### Tezlik va indeks
+
+Katta sinov katalogi: 300 kurs, 3000 dars (24 MB matn), 1000 kitob, 200 e’lon. Mahalliy o‘lchov, bitta odam qidirgan holat, bir vaqtda ko‘p odam bilan sinalmagan.
+
+| Kim | Odatda (median) | 95% so‘rov shundan tez | Server yongandan keyingi birinchi qidiruv |
+|---|---|---|---|
+| Mehmon | 93 ms | 126 ms | 206 ms |
+| Foydalanuvchi | 102 ms | 135 ms | 325 ms |
+| Administrator | 190 ms | 207 ms | 4,1 s |
+
+- Administratorga hamma dars ochiq, shuning uchun birinchi qidiruv barcha matnni xotiraga tayyorlaydi. Bu server yongandan keyin bir marta bo‘ladi.
+- PostgreSQL matn qidiruvi o‘lchandi: indekssiz 3,2 s, GIN indeks bilan 1–2 ms (indeks 5,6 MB). U faqat aynan bir xil so‘zni topadi, kirill yozuvi va xatoli so‘zni topmaydi. Shuning uchun ishlatilmadi va yangi indeks qo‘shilmadi: qidiruvning bazaga so‘rovlari 0,04–2,5 ms.
+- Darslar bir necha mingdan oshsa, bu qarorni qayta ko‘rish kerak.
+
+### Bosh sahifadagi uchta raqam
+
+Qidiruvning o‘z ma’lumoti yo‘q, shuning uchun 6.1-jadvalga ko‘rsatkich qo‘shilmadi.
+
+### Sinov natijasi (2026-12-24, mahalliy, sun’iy hisoblar)
+
+- Unit 644 ta va PostgreSQL 148 ta o‘tdi, `tsc` toza. Yangilari: `search-match` (yozuv, 14 ta), `search-postgres` (ruxsat, 19 ta), `search-load-postgres` (katta katalog).
+- «O‘qituvchi», «o'qituvchi», «ўқитувчи» va xatoli yozuv bir xil natijani topadi. «biznes reja», «бизнес режа» va «biznes reia» ham.
+- Ruxsat sinovlari: begona guruh e’loni, pullik dars ichidagi noyob so‘z, nashr qilinmagan kurs, buyurtma, savol, test savoli va javobi, o‘chiq modul. Natija ham, son ham chiqmadi, o‘qituvchi va administratorda ham (o‘zlariga ochiq bo‘lmagan joyda).
+- Kursga kirish huquqi qidiruvda bitta o‘qish bilan hisoblanadi. Natijasi har kurs uchun alohida tekshiruv bilan olti xil hisobda bir xil chiqdi.
+- Brauzer to‘plami (demo): 209 ta o‘tdi, 28 tasi shu muhitga tegishli emas, yiqilgani yo‘q. Yangisi — `smart-search.spec.ts`: kech kelgan eski javob aralashmaydi, filtr va «Yana ko‘rsatish», bo‘sh natijada «Filtrlarni tozalash», uzilishda «Ma’lumot olinmadi» va «Qayta urinish», eskirgan natija bosilishi, klaviatura, tor oyna va telefon, modul yopiq holat.
+- Yangi server rejimi (ishlab chiqarish yig‘ilmasi, PostgreSQL): 11 tadan 11 ta. Yangisi — uch xil yozuv, dars slaydi, xizmat va guruh e’loniga bir bosishda o‘tish, begona guruh va mehmonga bo‘sh javob, qidirilgan so‘z server jurnalida qolmasligi, modul o‘chganda avvalgi qidiruv qaytishi.
+- Ko‘rinish 24 holatda (olti xil oyna, ikki dizayn, kunduzgi va tungi): hammasi ekranga sig‘adi. Rus tilida va bo‘sh natijada ham qaraldi. Rasmlar: `screenshots-13/`.
+
+### Tekshirilmagan
+
+Haqiqiy telefon, Safari, ekran o‘qigich, UZCLOUD serveri, bir vaqtda ko‘p odam qidirgani va haqiqiy foydalanuvchilar.
+
+### Ma’lum cheklovlar
+
+- Kitob va qo‘llanmaning nomi va tavsifi qidiriladi, faylning ichidagi matn emas.
+- Matn parchasi mavzu yozilgan tilda chiqadi.
+- Imlo xatosi to‘rt harfdan qisqa so‘zda tuzatilmaydi.
+
+### Ortga qaytarish
+
+- `.env` dagi `UNISTAY_MODULES` dan `+smart-search` ni olib tashlash va `docker compose up -d`. Menyuga avvalgi kurs va mavzu qidiruvi qaytadi, manzil yopiladi (qabul sinovida tekshirilgan).
+- Butun ish: oldingi versiya `fc466fd`. Bazada o‘zgarish yo‘q.
+
 ## Jurnal
+
+### 2026-12-24 — 13: bitta aqlli qidiruv
+
+- Faqat ishchi tarmoqda (`ccr-a3ebe7bf-3dsoqf`). Server tarmog‘i `fc466fd` da qoldi: 12 va «Travel» uchun berilgan buyruq o‘zgarishsiz ishlaydi. 13 ni server tarmog‘iga qo‘shish uchun egasining alohida roziligi kerak.
+- Yangi baza ko‘chirmasi yo‘q, sababi yuqorida («Tezlik va indeks»).
+- Serverda sinash uchun kerak bo‘ladigan modul: `+smart-search`.
 
 ### 2026-12-24 — 11, 12 va «Travel» serverga chiqarishga tayyorlandi
 

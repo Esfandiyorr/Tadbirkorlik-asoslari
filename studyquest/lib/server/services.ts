@@ -699,6 +699,11 @@ async function isAdminActor(a: Actor) {
   return stored?.role === 'admin';
 }
 /** 🔒 Bo'lim menyuda ko'rinadimi (asosiy sahifa ma'lumoti uchun). */
+/** 🔎 13: qidiruv uchun hozir buyurtma berish mumkin bo'lgan xizmatlar, bazadagi narxi bilan (bo'lim yopiq — null). */
+export async function listedServices(): Promise<ServiceCard[] | null> {
+  if (!(await readInfo()).shown) return null;
+  return (await readCatalog(false)).catalog.filter((x) => !x.state);
+}
 export async function servicesShown() {
   return (await readInfo()).shown;
 }

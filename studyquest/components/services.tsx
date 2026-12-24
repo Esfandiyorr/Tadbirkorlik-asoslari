@@ -209,6 +209,14 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
   useEffect(() => {
     void load();
   }, [load, uid]);
+  // 🔎 13: #services/xizmat/<id> — qidiruvdan kelingan xizmat kartasi ko'rinadigan joyga suriladi va ajratiladi
+  const card = sub === 'xizmat' && view?.catalog.some((k) => k.id === order) ? order : '';
+  useEffect(() => {
+    if (!card) return;
+    const el = document.getElementById('xizmat-' + card);
+    el?.scrollIntoView({ block: 'center' });
+    el?.focus({ preventScroll: true });
+  }, [card]);
   const admin = data?.user?.role === 'admin';
   const orders = view?.orders || [];
   const openOrders = orders.filter((o) => isActive(o.status)).length;
@@ -776,7 +784,10 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
                 <li key={k.id} style={{ animationDelay: Math.min(i, 12) * 45 + 'ms' }}>
                   <button
                     type="button"
-                    className="svc-card"
+                    id={'xizmat-' + k.id}
+                    className={
+                      'svc-card' + (sub === 'xizmat' && order === k.id ? ' is-target' : '')
+                    }
                     disabled={blocked || (k.state === 'paused' && !waiting)}
                     style={{ '--c1': k.tone[0], '--c2': k.tone[1] } as CSSProperties}
                     onClick={() =>

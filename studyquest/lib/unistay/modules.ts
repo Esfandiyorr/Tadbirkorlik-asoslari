@@ -308,6 +308,18 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/cabinet'],
   },
   {
+    // 13: bitta aqlli qidiruv (kurs, mavzu, test, kitob, qo'llanma, xizmat, e'lon, yordam va sahifalar). Yangi yozuv
+    // saqlamaydi, so'rov matni hech qayerda qolmaydi. Avval yopiq: UNISTAY_MODULES=+smart-search bilan ochiladi,
+    // -smart-search — menyudagi avvalgi (kurs va mavzu) qidiruvi darhol qaytadi.
+    code: 'smart-search',
+    title: 'Bitta aqlli qidiruv',
+    roles: ['guest', 'student', 'independent', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '13',
+    api: ['/api/search'],
+  },
+  {
     code: 'legacy-accounts',
     title: 'Eski hisoblar (Firebase)',
     roles: ['student', 'admin'],

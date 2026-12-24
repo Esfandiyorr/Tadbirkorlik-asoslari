@@ -185,6 +185,8 @@ export type Data = {
   courseShop?: CourseShop;
   /** 🗂 12: shaxsiy kabinet va «Bugun»dagi eng muhim ish yoqilgan (modul my-cabinet) */
   cabinet?: true;
+  /** 🔎 13: bitta aqlli qidiruv yoqilgan (modul smart-search; mehmon uchun ham) — lib/server/search.ts */
+  search?: true;
   /** 💼 «Pullik xizmatlar» bo'limi menyuda ko'rinadimi (yo'q — vaqtincha yopiq) — lib/server/services.ts */
   servicesShown?: boolean;
   /** 🔗 pastki qismdagi ijtimoiy tarmoqlar (faqat administrator kiritganlari) — lib/server/site-contacts.ts */

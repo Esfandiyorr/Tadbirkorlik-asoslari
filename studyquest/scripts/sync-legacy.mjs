@@ -47,6 +47,56 @@ function slideTitles(entry, html) {
     en: tags.map((tag) => read(tag, 'data-title-en')),
   };
 }
+// Interfeysdagi kabi bitta apostrof uslubi: o‘/g‘ — ‘, tutuq belgisi — ’ (lib/uz-text.ts bilan bir xil).
+const uzQuotes = (text) =>
+  String(text || '')
+    .replace(/([OoGg])['ʻʼ’`´](?![sS]\b)(?=[A-Za-z])/g, '$1‘')
+    // so‘z oxiridagi g‘: «mablag'», «tog'».
+    .replace(/([Gg])['ʻʼ`´](?=[\s.,;:!?)»"]|$)/g, '$1‘')
+    .replace(/([A-Za-z])['ʼ`´](?=[A-Za-z])/g, '$1’');
+/** 🔎 13: qidiruv uchun dars matni — faqat serverda o'qiladi va faqat darsi o'ziga ochiq odamga ko'rsatiladi
+    (lib/server/search.ts). Test, krossvord va masalalar slaydi hamda imtihon mashg'uloti matni umuman yozilmaydi;
+    savollar va javoblar sahifa skriptida turadi — skriptlar ham tashlanadi. */
+const slideText = {};
+const testSlide = (title) =>
+  /^TEST\b|KROSSVORD|MASALALAR|nazariy savollar|savollar taqsimoti|javoblari blankasi/i.test(title);
+const namedEntities = {
+  ...titleEntities,
+  nbsp: ' ',
+  laquo: '«',
+  raquo: '»',
+  mdash: '—',
+  ndash: '–',
+  hellip: '…',
+  times: '×',
+  rarr: '→',
+  middot: '·',
+};
+function slideTexts(entry, html) {
+  const topic = topicByFile[entry];
+  if (!topic || topic.kind === 'exam') return;
+  const { uz } = outline[topic.id];
+  const parts = html
+    .split(/<section(?=[^>]*\bclass="slide\b)/)
+    .slice(1)
+    .map((s) => s.slice(s.indexOf('>') + 1).split('</section>')[0]);
+  if (parts.length !== uz.length) throw new Error(entry + ': slaydlar soni mos emas');
+  const slides = parts.map((s, i) =>
+    testSlide(uz[i])
+      ? ''
+      : uzQuotes(
+          s
+            .replace(/<(script|style|svg|button|select|textarea)\b[\s\S]*?<\/\1>/gi, ' ')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+            .replace(/&(\w+);/g, (all, e) => namedEntities[e] ?? ' ')
+            .replace(/\s+/g, ' ')
+            .trim(),
+        ),
+  );
+  const test = uz.findIndex((t) => /^TEST\b|KROSSVORD|MASALALAR/i.test(t));
+  slideText[topic.id] = { ...(test >= 0 ? { test } : {}), slides };
+}
 fs.mkdirSync(path.join(out, 'quiz'), { recursive: true });
 /** `[` dan boshlangan massiv matnini (qatorlar ichidagi qavslarni hisobga olmay) qaytaradi. */
 function arrayLiteral(src, start) {
@@ -131,6 +181,7 @@ for (const entry of fs.readdirSync(root))
           ),
       );
     if (entry.endsWith('.html')) slideTitles(entry, data.toString());
+    if (entry.endsWith('.html')) slideTexts(entry, data.toString());
     if (entry.endsWith('.html')) data = Buffer.from(topicQuiz(entry, data.toString()));
     if (entry === 'arena.html')
       data = Buffer.from(adaptPlatformLive(adaptArenaLiveJoin(data.toString())));
@@ -183,13 +234,6 @@ for (const file of fs.readdirSync(out).filter((name) => name.endsWith('.html')))
       .replace(/rt-engine\.js\?v=[a-f0-9]+/g, 'rt-engine.js?v=' + engineVersion),
   );
 }
-// Interfeysdagi kabi bitta apostrof uslubi: o‘/g‘ — ‘, tutuq belgisi — ’ (lib/uz-text.ts bilan bir xil).
-const uzQuotes = (text) =>
-  String(text || '')
-    .replace(/([OoGg])['ʻʼ’`´](?![sS]\b)(?=[A-Za-z])/g, '$1‘')
-    // so‘z oxiridagi g‘: «mablag'», «tog'».
-    .replace(/([Gg])['ʻʼ`´](?=[\s.,;:!?)»"]|$)/g, '$1‘')
-    .replace(/([A-Za-z])['ʼ`´](?=[A-Za-z])/g, '$1’');
 /* 📚 Fanlar: config.json «courses» dagi birinchi fan — asosiy (Tadbirkorlik asoslari): uning mavzulari «topics» da,
    ball, reyting va «Mavzular holati» shu ro'yxat bilan ishlaydi. Qolgan fanlar («course» maydoni bor mavzular) —
    «more» da: ular asosiy fan hisob-kitoblariga aralashmaydi. closed: true — fan hali tayyorlanmoqda: talabalarga
@@ -288,6 +332,7 @@ fs.writeFileSync(
     ),
   ),
 );
+fs.writeFileSync(path.join(app, 'lib/lesson-text.generated.json'), JSON.stringify(slideText));
 /* 📖 Kutubxona: PDF kitoblarni sayt ichida ko'rsatish uchun pdf.js (eski brauzerlar ham — «legacy» to'plami).
    Saytga alohida fayl bo'lib qo'yiladi va faqat kitob ochilganda yuklanadi (components/book-reader.tsx). */
 const pdfjs = path.join(app, 'node_modules/pdfjs-dist/legacy/build'),

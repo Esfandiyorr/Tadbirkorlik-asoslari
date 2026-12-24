@@ -17,6 +17,7 @@ import './cms-theme.css';
 import './admin-desk.css';
 import './menu.css';
 import './site-footer.css';
+import './search.css';
 export const metadata: Metadata = {
   title: 'Unistay',
   description:

@@ -309,6 +309,31 @@ export async function courseOpen(a: Actor, id: string): Promise<boolean> {
   }
 }
 
+/** courseOpen — butun ro'yxat uchun (qidiruv): qoida o'sha, lekin har kursga alohida emas, bitta o'qish bilan. */
+export async function openCourses(
+  a: Actor,
+  list: { id: string; ownerId?: string }[],
+): Promise<Set<string>> {
+  if (a.role === 'admin') return new Set(list.map((c) => c.id));
+  const [paid, main, joined] = await Promise.all([
+    paidView(a),
+    list.some((c) => c.id === MAIN_COURSE) ? courseEntry(a) : null,
+    (await repository()).find('enrollments', 'userId', a.id),
+  ]);
+  const mine = new Set(joined.map((x) => x.courseId as string));
+  return new Set(
+    list
+      .filter((c) => {
+        if (c.id === MAIN_COURSE) return !!main?.ok;
+        if (paid[c.id]) return paid[c.id].ok;
+        const extra = extraCourses.find((x) => x.id === c.id);
+        if (extra) return !extra.closed || isStaffRole(String(a.role));
+        return mine.has(c.id) || c.ownerId === a.id;
+      })
+      .map((c) => c.id),
+  );
+}
+
 export async function courseEntry(a: Actor): Promise<CourseEntry> {
   if (a.role !== 'student') return { ok: true, via: 'staff' };
   if (standalone()) {

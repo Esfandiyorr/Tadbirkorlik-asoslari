@@ -1,4 +1,5 @@
 'use client';
+import { useEffect } from 'react';
 import { Newspaper, RefreshCw } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
@@ -9,9 +10,17 @@ import { visualPath } from '@/lib/site-visuals';
 
 /* 📰 «So'nggi yangiliklar» (#yangiliklar) — administrator joylagan e'lonlar bitta sahifada. Kirish shart emas:
    mehmonga hammaga atalganlari, kirgan odamga o'ziga atalganlari ham chiqadi (components/announcements.tsx). */
-export function NewsPage() {
+export function NewsPage({ focus = '' }: { focus?: string }) {
   const { lang } = useApp();
   const { data, failed, now } = useNews();
+  // 🔎 13: #yangiliklar/<id> — qidiruvdan kelingan e'lon ko'rinadigan joyga suriladi va ajratib ko'rsatiladi
+  const target = !!focus && !!data?.news.some((x) => x.id === focus);
+  useEffect(() => {
+    if (!target) return;
+    const el = document.getElementById('elon-' + focus);
+    el?.scrollIntoView({ block: 'center' });
+    el?.focus({ preventScroll: true });
+  }, [target, focus]);
   const L = (uz: string, en: string, ru: string, key: string) => tr(lang, uz, en, ru, key);
   const list = data?.news || [];
   return (
@@ -78,7 +87,12 @@ export function NewsPage() {
       ) : (
         <div className="news-page-list">
           {list.map((x) => (
-            <article key={x.id} className="panel news-card">
+            <article
+              key={x.id}
+              id={'elon-' + x.id}
+              tabIndex={-1}
+              className={'panel news-card' + (x.id === focus ? ' is-target' : '')}
+            >
               <SitePicture
                 className="news-card-img"
                 imageKey={visualPath('news', x.id)}

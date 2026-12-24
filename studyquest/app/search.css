@@ -1,0 +1,413 @@
+/* 🔎 13: bitta aqlli qidiruv (components/smart-search.tsx). Umumiy ko'rinishi — globals.css dagi .search-box va
+   .search-results; bu yerda faqat filtrlar, natija qatori, parcha va tor ekranlar. */
+.search-results.smart-results {
+  display: flex;
+  flex-direction: column;
+  max-height: min(560px, 76vh);
+  padding: 8px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+.app-header .smart-results {
+  right: auto;
+  width: max(100%, min(460px, calc(100vw - 32px)));
+}
+:root[data-menu='side'] .sidebar .smart-results {
+  width: min(460px, 60vw);
+}
+
+/* yozish joyi: chegara butun qutiga chiziladi, ichidagi to'rtburchakka emas */
+.smart-search .search-box input:focus-visible {
+  outline: 0 !important;
+}
+.smart-search .search-box:focus-within {
+  outline: 2px solid var(--brand-ink, var(--violet));
+  outline-offset: 1px;
+}
+
+/* ---------- filtrlar ---------- */
+.smart-filters {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  margin: -8px -8px 6px;
+  padding: 10px 10px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.smart-kinds {
+  display: flex;
+  gap: 6px;
+  margin: 0 -10px;
+  padding: 0 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.smart-kinds::-webkit-scrollbar {
+  display: none;
+}
+.search-results .smart-kinds button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.search-results .smart-kinds button small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.search-results .smart-kinds button[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--d-button, var(--brand-fill, var(--violet)));
+  color: var(--d-button-text, var(--brand-on, #fff));
+}
+.search-results .smart-kinds button[aria-pressed='true'] small {
+  color: inherit;
+}
+.smart-selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.smart-selects select {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+}
+.smart-selects select[data-on] {
+  border-color: var(--brand-ink, var(--violet));
+  color: var(--brand-ink, var(--violet));
+  font-weight: 650;
+}
+
+/* ---------- natija ---------- */
+.smart-hit {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+.smart-hit.active {
+  background: var(--soft-violet);
+}
+.smart-hit[aria-busy='true'] {
+  opacity: 0.6;
+}
+.smart-hit-body {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.search-results .smart-hit b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.3;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* bo'laklar orasidagi nuqta qator boshiga tushsa ko'rinmaydi (chapga surilib, kesiladi) */
+.search-results .smart-hit small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+  margin-left: -14px;
+  clip-path: inset(0 0 0 14px);
+  line-height: 1.4;
+}
+.smart-hit small > span {
+  position: relative;
+  max-width: 100%;
+  padding-left: 14px;
+}
+.smart-hit small > span::before {
+  position: absolute;
+  left: 5px;
+  color: var(--muted);
+  content: '·';
+}
+.smart-from {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.smart-price {
+  color: var(--text);
+  font-weight: 650;
+}
+.smart-state {
+  display: inline-flex;
+  align-items: center;
+}
+.smart-state svg {
+  margin-right: 3px;
+}
+.smart-state.done {
+  color: #17775f;
+  font-weight: 600;
+}
+.dark .smart-state.done {
+  color: #8fdcc0;
+}
+.smart-text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.smart-hit mark {
+  border-radius: 3px;
+  background: #ffe9a8;
+  color: inherit;
+  box-shadow: 0 0 0 1px #ffe9a8;
+}
+.smart-text mark {
+  color: #3a2f12;
+}
+.dark .smart-hit mark {
+  background: #5b4a16;
+  color: #ffeebb;
+  box-shadow: 0 0 0 1px #5b4a16;
+}
+.smart-hit .search-result-icon {
+  background: var(--soft-violet);
+  color: var(--brand-ink, var(--violet));
+}
+.smart-hit.active .search-result-icon {
+  background: var(--surface);
+}
+.search-result-icon.test {
+  background: #fdeede;
+  color: #9a4f0c;
+}
+.search-result-icon.book,
+.search-result-icon.guide {
+  background: #e6f0fd;
+  color: #24599f;
+}
+.search-result-icon.service {
+  background: #e3f6ef;
+  color: #17775f;
+}
+.search-result-icon.news {
+  background: #fde8ec;
+  color: #a5304d;
+}
+.search-result-icon.help,
+.search-result-icon.page {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+.dark .search-result-icon.test {
+  background: #43301b;
+  color: #f5c08d;
+}
+.dark .search-result-icon.book,
+.dark .search-result-icon.guide {
+  background: #1d3350;
+  color: #a8cbf7;
+}
+.dark .search-result-icon.service {
+  background: #173a31;
+  color: #8fdcc0;
+}
+.dark .search-result-icon.news {
+  background: #47212c;
+  color: #f7b3c2;
+}
+.dark .search-result-icon.help,
+.dark .search-result-icon.page {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+/* ---------- kutish, bo'sh natija, xato ---------- */
+.smart-wait {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+}
+.smart-wait i {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  animation: smart-wait 1.2s ease-in-out infinite alternate;
+}
+.smart-wait > i {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+.smart-wait > span {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 8px;
+}
+.smart-wait > span > i:last-child {
+  width: 45%;
+}
+@keyframes smart-wait {
+  to {
+    opacity: 0.45;
+  }
+}
+.smart-note {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 22px 18px;
+  color: var(--muted);
+  text-align: center;
+}
+.search-results .smart-note b {
+  color: var(--text);
+  font-size: 15.5px;
+  white-space: normal;
+}
+.smart-note p {
+  margin: 0;
+  font-size: 14px;
+}
+.smart-part {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+.search-results .smart-act,
+.search-results .smart-more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--brand-ink, var(--violet));
+  font-size: 14px;
+  font-weight: 650;
+}
+.smart-note .smart-act {
+  margin-top: 6px;
+}
+.search-results .smart-more {
+  flex: none;
+  width: 100%;
+  margin-top: 6px;
+}
+.search-results .smart-act:hover,
+.search-results .smart-more:hover {
+  background: var(--soft-violet);
+}
+.smart-search :is(a, button, select):focus-visible {
+  outline: 2px solid var(--brand-ink, var(--violet));
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .smart-wait i {
+    animation: none;
+  }
+}
+
+/* ---------- telefon: oyna butun kenglikda, sarlavha ostida ---------- */
+@media (max-width: 760px) {
+  .app-header .smart-search {
+    position: static;
+  }
+  .app-header .smart-results {
+    top: calc(100% + 4px);
+    right: 8px;
+    left: 8px;
+    width: auto;
+    /* pastki menyu ustini yopmasin */
+    max-height: calc(100dvh - 156px);
+  }
+}
+
+/* ---------- menyu tepada, joy tor: faqat belgi, bosilsa yozish joyi sarlavha ustida ochiladi ---------- */
+@media (min-width: 761px) and (max-width: 1279px) {
+  [data-menu='top'] .app-header .smart-search {
+    position: static;
+    display: block;
+    flex: none;
+    width: 44px;
+    min-width: 0;
+  }
+  [data-menu='top'] .app-header .smart-search:not([data-open]) .search-box {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+    cursor: pointer;
+  }
+  [data-menu='top'] .app-header .smart-search:not([data-open]) :is(input, .search-clear) {
+    position: absolute;
+    width: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-menu='top'] .app-header .smart-search[data-open] .search-box {
+    position: absolute;
+    top: 50%;
+    right: var(--d-edge, 24px);
+    z-index: 2;
+    width: min(460px, calc(100vw - 48px));
+    transform: translateY(-50%);
+    box-shadow: 0 0 0 6px var(--page);
+  }
+  [data-menu='top'] .app-header .smart-results {
+    right: var(--d-edge, 24px);
+    left: auto;
+    width: min(460px, calc(100vw - 48px));
+  }
+}
+
+/* qidiruvdan kelingan e'lon yoki xizmat kartasi */
+.news-card.is-target,
+.svc-card.is-target {
+  outline: 2px solid var(--brand-ink, var(--violet));
+  outline-offset: 3px;
+}
+.news-card.is-target:focus {
+  outline-width: 2px;
+}
