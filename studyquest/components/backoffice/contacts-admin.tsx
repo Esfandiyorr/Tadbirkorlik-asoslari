@@ -14,6 +14,8 @@ import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { SocialIcon } from '../social-icon';
 import { shrink } from '../site-content';
+import { TravelLink } from '../travel-link';
+import { TRAVEL_STYLES, type TravelLinkState, type TravelStyle } from '@/lib/travel-link';
 import {
   NO_CONTACTS,
   SOCIAL,
@@ -29,12 +31,12 @@ import type { ContactsAdminView } from '@/lib/server/site-contacts';
 import { useAdminView, useL } from './common';
 
 /* 🔗 Sayt boshqaruvi → Aloqa va jamoa: pastki qismdagi ijtimoiy tarmoqlar, «Biz bilan aloqa» sahifasi va
-   «Bizning jamoa» sahifasidagi odamlar (rasm, ism, lavozim, nima vazifa qilishi). Kiritilmagan narsa saytda
-   ko'rinmaydi. Tekshiruv va saqlash — serverda (lib/server/site-contacts.ts). */
+   «Bizning jamoa» sahifasidagi odamlar (rasm, ism, lavozim, nima vazifa qilishi), menyudagi «Travel» tugmasi.
+   Kiritilmagan narsa saytda ko'rinmaydi. Tekshiruv va saqlash — serverda (lib/server/site-contacts.ts). */
 export function ContactsAdmin() {
   const L = useL();
   const view = useAdminView<ContactsAdminView>('siteContacts', 'siteContacts');
-  const [tab, setTab] = useState<'team' | 'contacts'>('team');
+  const [tab, setTab] = useState<'team' | 'contacts' | 'travel'>('team');
   if (!view.data)
     return view.error ? (
       <div className="bo-card" role="alert">
@@ -55,6 +57,7 @@ export function ContactsAdmin() {
           [
             ['team', L('Bizning jamoa', 'Our team', 'Наша команда')],
             ['contacts', L('Aloqa va tarmoqlar', 'Contacts and networks', 'Контакты и соцсети')],
+            ['travel', L('Travel tugmasi', 'Travel button', 'Кнопка Travel')],
           ] as const
         ).map(([id, name]) => (
           <button
@@ -71,13 +74,79 @@ export function ContactsAdmin() {
       </div>
       {tab === 'team' ? (
         <Team {...view} team={view.data.team} />
-      ) : (
+      ) : tab === 'contacts' ? (
         <Contacts {...view} now={view.data.contacts} />
+      ) : (
+        <Travel {...view} now={view.data.travel} />
       )}
     </div>
   );
 }
 type View = ReturnType<typeof useAdminView<ContactsAdminView>>;
+
+/** ✈️ Menyudagi turfirma saytiga havola: yoqish-o'chirish va uchta tayyor ko'rinishdan biri. */
+function Travel({ now, act, busy }: View & { now: TravelLinkState }) {
+  const L = useL();
+  const { refresh } = useApp();
+  const wait = busy === 'travel';
+  // belgi bosilgan zahoti o'zgaradi; saqlanmasa avvalgi holatga qaytadi
+  const [f, setF] = useState(now);
+  useEffect(() => setF(now), [now]);
+  const save = (v: TravelLinkState) => {
+    setF(v);
+    void act({ op: 'travel', ...v }, 'travel', L('Saqlandi', 'Saved', 'Сохранено'))
+      .then(() => refresh())
+      .catch(() => setF(now));
+  };
+  const name: Record<TravelStyle, string> = {
+    sunset: L('Quyosh botishi', 'Sunset', 'Закат'),
+    sky: L('Osmon', 'Sky', 'Небо'),
+    sun: L('Quyosh', 'Sun', 'Солнце'),
+  };
+  return (
+    <div className="bo-form">
+      <h3>
+        {L('Menyudagi «Travel» tugmasi', 'The “Travel” menu button', 'Кнопка «Travel» в меню')}
+      </h3>
+      <p className="bo-hint">
+        {L(
+          'Turfirma saytini (travel.unistay.uz) yangi oynada ochadi. Yoqishdan oldin o‘sha sayt ishlayotganini tekshiring.',
+          'Opens the travel site (travel.unistay.uz) in a new window. Check that the site works before you turn this on.',
+          'Открывает сайт турфирмы (travel.unistay.uz) в новом окне. Перед включением проверьте, что он работает.',
+        )}
+      </p>
+      <label className="travel-admin-on">
+        <input
+          type="checkbox"
+          checked={f.on}
+          disabled={wait}
+          onChange={(e) => save({ ...f, on: e.target.checked })}
+        />
+        {L('Menyuda ko‘rsatish', 'Show in the menu', 'Показывать в меню')}
+      </label>
+      <fieldset className="travel-admin-looks" disabled={wait}>
+        <legend>{L('Ko‘rinishi', 'Look', 'Вид')}</legend>
+        {TRAVEL_STYLES.map((id) => (
+          <div key={id} className={f.style === id ? 'is-on' : ''}>
+            <label>
+              <input
+                type="radio"
+                name="travel-look"
+                checked={f.style === id}
+                onChange={() => save({ ...f, style: id })}
+              />
+              {name[id]}
+            </label>
+            <span className="travel-admin-sample" inert>
+              <TravelLink look={id} />
+              <TravelLink look={id} mini />
+            </span>
+          </div>
+        ))}
+      </fieldset>
+    </div>
+  );
+}
 
 const HINT: Record<SocialId, string> = {
   telegram: 't.me/kanal_nomi',

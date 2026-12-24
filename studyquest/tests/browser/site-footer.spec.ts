@@ -18,6 +18,7 @@ async function clean(browser: Browser) {
   const v = await (await page.request.get('/api/platform?view=siteContacts')).json();
   for (const m of v.team) await save(page, { op: 'remove', id: m.id });
   await save(page, NONE);
+  await save(page, { op: 'travel', on: false, style: 'sunset' });
   await page.context().close();
 }
 const fits = (page: Page) =>
@@ -82,9 +83,14 @@ test('the footer leads to every information page in three languages, without sig
   await foot.getByRole('link', { name: 'So‘nggi yangiliklar' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('So‘nggi yangiliklar');
   await expect(page.locator('.news-page')).toContainText('Ma’lumot olinmadi');
+  const again = page.getByRole('button', { name: 'Qayta urinish' });
+  await expect(again).toBeVisible();
   await page.unroute('**/api/platform?view=news');
-  await page.getByRole('button', { name: 'Qayta urinish' }).click();
-  await expect(page.locator('.news-page [role="alert"]')).toHaveCount(0);
+  // boshqa oyna (yon menyudagi e'lon) shu ma'lumotni o'zi qayta so'rab ulgursa, tugma bosilishidan oldin yo'qoladi
+  await expect(async () => {
+    if (await again.isVisible()) await again.click({ timeout: 1000 });
+    await expect(page.locator('.news-page [role="alert"]')).toHaveCount(0, { timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
 });
 
 test('the administrator adds people with pictures and social links; everyone sees them', async ({
@@ -275,4 +281,71 @@ test('narrow windows keep a working menu whatever was chosen; the phone keeps th
   await expect(tablet.locator('html')).toHaveAttribute('data-menu', 'side');
   await expect(tablet.locator('.sidebar a[href="#library"]')).toBeVisible();
   expect(await fits(tablet)).toBe(true);
+});
+
+test('one «Travel» button leads to the travel site from every menu place, and only the administrator turns it on', async ({
+  browser,
+}) => {
+  test.slow();
+  const u = await person(browser, 'demo-student', { viewport: { width: 1440, height: 900 } });
+  const button = u.locator('.travel-link');
+  await u.goto('/#home', { waitUntil: 'domcontentloaded' });
+  await expect(u.locator('.sidebar nav a').first()).toBeVisible();
+  await expect(button).toHaveCount(0);
+  expect((await save(u, { op: 'travel', on: true, style: 'sky' })).status()).toBe(403);
+  // 🧑‍💼 administrator: yoqadi va ko'rinishini tanlaydi — o'zining menyusida darhol chiqadi
+  const a = await person(browser, 'demo-admin', { viewport: { width: 1440, height: 900 } });
+  await a.goto('/#admin/contacts', { waitUntil: 'domcontentloaded' });
+  await a.getByRole('tab', { name: 'Travel tugmasi' }).click();
+  const show = a.getByLabel('Menyuda ko‘rsatish');
+  await expect(show).not.toBeChecked();
+  await expect(a.locator('.side-foot .travel-link')).toHaveCount(0);
+  await show.check();
+  await expect(a.locator('.side-foot .travel-link.is-sunset')).toBeVisible();
+  await a.getByRole('radio', { name: 'Osmon' }).check();
+  await expect(a.locator('.side-foot .travel-link.is-sky')).toBeVisible();
+  // 🧭 chapda: ustun pastida; bosilsa turfirma sayti yangi oynada ochiladi (tashqi saytga haqiqiy so'rov yuborilmaydi)
+  await u.reload({ waitUntil: 'domcontentloaded' });
+  await expect(button).toHaveText('Travel');
+  await expect(button).toHaveClass(/is-sky/);
+  await u
+    .context()
+    .route('https://travel.unistay.uz/**', (r) =>
+      r.fulfill({ contentType: 'text/html', body: '<h1>Turfirma</h1>' }),
+    );
+  const [trip] = await Promise.all([u.waitForEvent('popup'), button.click()]);
+  await expect(trip).toHaveURL('https://travel.unistay.uz/');
+  await trip.close();
+  await expect(u).toHaveURL(/#home$/);
+  // « ustun yig'ilganda — yozuvsiz, faqat samolyot; nomi sichqoncha ustida
+  await u.getByRole('button', { name: 'Menyuni yig‘ish' }).click();
+  await expect(button).toHaveText('');
+  await expect(button).toHaveAttribute('title', 'Travel');
+  expect((await button.boundingBox())!.width).toBe(44);
+  await expect(button.locator('svg')).toBeVisible();
+  // tepada: menyuning oxirida; tor oynada ham «Yana» ichiga tushmaydi. Til havola bilan birga boradi
+  await u.evaluate(() => localStorage.setItem('sq-menu', 'top'));
+  await u.reload({ waitUntil: 'domcontentloaded' });
+  for (const width of [1100, 1560]) {
+    await u.setViewportSize({ width, height: 800 });
+    await expect(u.locator('.daftar-nav > :last-child')).toHaveText('Travel');
+    await expect(button).toBeInViewport({ ratio: 1 });
+    expect(await fits(u)).toBe(true);
+  }
+  await u.locator('.app-header .language-switch').selectOption('en');
+  await expect(button).toHaveAttribute('href', 'https://travel.unistay.uz/?lang=en');
+  await expect(button).toHaveAccessibleName('Travel — opens in a new window');
+  // 📱 telefon: ☰ menyuda
+  const t = await person(browser, 'demo-student', { viewport: { width: 360, height: 740 } });
+  await t.goto('/#home', { waitUntil: 'domcontentloaded' });
+  await t.locator('.mobile-menu').click();
+  await expect(t.locator('.travel-link')).toHaveCount(1);
+  await expect(t.locator('.travel-link')).toBeInViewport({ ratio: 1 });
+  // o'chirilsa hamma joydan yo'qoladi
+  await a.getByLabel('Menyuda ko‘rsatish').uncheck();
+  await expect(a.locator('.side-foot .travel-link')).toHaveCount(0);
+  await u.reload({ waitUntil: 'domcontentloaded' });
+  await expect(u.locator('.daftar-nav a').first()).toBeVisible();
+  await expect(button).toHaveCount(0);
+  for (const p of [u, a, t]) await p.context().close();
 });

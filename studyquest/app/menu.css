@@ -437,6 +437,73 @@
   }
 }
 
+/* ---------- ✈️ «Travel» (components/travel-link.tsx) ----------
+   Hamma dizaynda (administrator yaratganlarida ham) va tungi rejimda bir xil yorqin ko'rinadi: rang va fon
+   menyuning umumiy havola qoidalaridan ustun turishi uchun !important. Yozuv kontrasti kamida 4,7:1. */
+.travel-link {
+  --go-from: #cf4310;
+  --go-to: #cc1f63;
+  --go-ink: #fff;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 8px !important;
+  min-height: 44px;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(100deg, var(--go-from), var(--go-to)) !important;
+  color: var(--go-ink) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.travel-link.is-sky {
+  --go-from: #0d7a8c;
+  --go-to: #2563eb;
+}
+.travel-link.is-sun {
+  --go-from: #ffc531;
+  --go-to: #ff9f1c;
+  --go-ink: #2b1a00;
+}
+.travel-link svg {
+  flex: none;
+  color: inherit !important;
+}
+.travel-link:hover {
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--go-to) 38%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .travel-link svg {
+    transition: translate 0.2s ease-out;
+  }
+  .travel-link:hover svg {
+    translate: 3px -3px;
+  }
+}
+/* tepada: «Yana»dan keyin biroz ajralib turadi */
+.daftar-nav .travel-link {
+  margin-left: 4px;
+}
+/* chapda: ustun pastida, butun eniga; yig'ilganda — faqat samolyot belgisi */
+.side-foot .travel-link {
+  border-radius: 14px !important;
+}
+.travel-link.is-mini {
+  justify-self: center;
+  width: 44px;
+  padding: 0 !important;
+}
+/* telefon: ☰ menyuda */
+.sidebar nav .travel-link {
+  min-height: 48px;
+  margin: 6px 0 10px;
+  border-radius: 14px !important;
+}
+
 /* ---------- Kabinet → «Menyu joyi» ---------- */
 .menu-place-options {
   display: grid;

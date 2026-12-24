@@ -157,8 +157,10 @@ describe.skipIf(!APP_URL || !OWNER_URL)('sayt kontenti (PostgreSQL)', () => {
       hours: '',
     });
     await teamPhoto(admin, one.id, PNG);
+    await manageContacts(admin, { op: 'travel', on: true, style: 'sun' });
     forgetContacts();
     const v = await siteContacts();
+    expect(v.travel).toEqual({ on: true, style: 'sun' });
     expect(v.contacts.links).toEqual({ telegram: 'https://t.me/namuna' });
     expect(v.team[0]).toMatchObject({ name: 'Namuna Birinchi', role: { uz: 'Dizayner' } });
     expect(v.team[0].img).toContain('/api/site/img/tm-');

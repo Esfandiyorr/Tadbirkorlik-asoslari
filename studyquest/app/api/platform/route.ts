@@ -137,7 +137,7 @@ import {
 } from '@/lib/server/premium';
 import { cabinetOn } from '@/lib/server/cabinet';
 import { servicesReady, servicesShown } from '@/lib/server/services';
-import { contactsAdmin, manageContacts, socialLinks } from '@/lib/server/site-contacts';
+import { contactsAdmin, manageContacts, socialLinks, travelLook } from '@/lib/server/site-contacts';
 import { dbSecurityView, manageDbSecurity } from '@/lib/server/db-security';
 import { backupView, manageBackup } from '@/lib/server/backup';
 import {
@@ -699,6 +699,7 @@ export async function GET(req: NextRequest) {
           courseShop: await courseShop(MAIN_COURSE),
           servicesShown: await servicesShown().catch(() => false),
           social: await socialLinks(),
+          travel: await travelLook(),
         }),
       );
     const a = await actor(req);
@@ -824,6 +825,8 @@ export async function GET(req: NextRequest) {
     (state as { servicesShown?: boolean }).servicesShown = await servicesShown().catch(() => false);
     // 🔗 pastki qismdagi ijtimoiy tarmoq belgilari (administrator kiritganlari)
     (state as { social?: unknown }).social = await socialLinks();
+    // ✈️ menyudagi «Travel» tugmasi (administrator yoqqan bo'lsa)
+    (state as { travel?: unknown }).travel = await travelLook();
     // 🧑‍💼 qo'shimcha vakolatlar (menyuda «Boshqaruv» shu bo'yicha chiqadi; ruxsat har so'rovda serverda tekshiriladi)
     if (state.user) {
       const duties = await dutiesOf(a).catch(() => []);

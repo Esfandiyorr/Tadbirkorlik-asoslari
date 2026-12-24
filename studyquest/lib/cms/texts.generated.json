@@ -1460,6 +1460,8 @@
 {"key":"menu.services.label","p":"menu","s":"Pastki menyu (telefon)","k":"label","d":["Xizmatlar","Services","Услуги"]},
 {"key":"menu.teacher.label","p":"menu","s":"Asosiy menyu (kompyuter)","k":"label","d":["O‘qituvchi","Teacher","Преподаватель"]},
 {"key":"menu.topic.text","p":"menu","s":"Qidiruv","k":"text","d":["{order}-mavzu","Topic {order2}","Тема {order2}"],"v":["order","order2"]},
+{"key":"menu.travel.aria","p":"menu","s":"«Travel» tugmasi","k":"aria","d":["{name} — yangi oynada ochiladi","{name} — opens in a new window","{name} — откроется в новом окне"],"v":["name"]},
+{"key":"menu.travel.label","p":"menu","s":"«Travel» tugmasi","k":"text","d":["Travel","Travel","Travel"]},
 {"key":"menu.try-again.button","p":"menu","s":"Menyu, yuqori va pastki qism","k":"button","d":["Qayta urinish","Try again","Повторить"]},
 {"key":"menu.workspace.text","p":"menu","s":"Asosiy menyu (kompyuter)","k":"text","d":["BILIM OLISH","YOUR WORKSPACE","ОБУЧЕНИЕ"]},
 {"key":"news.add-news-2.aria","p":"news","s":"E’lonlar","k":"aria","d":["E’lon qo‘shish","Add news","Добавить объявление"]},

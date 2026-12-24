@@ -12,11 +12,13 @@ import {
   type TeamMember,
   type TeamText,
 } from '../site-contacts';
+import { cleanTravel, TRAVEL_STYLES, type TravelLinkState, type TravelStyle } from '../travel-link';
 import { administrator, check } from './auth';
 import { imageUrl, siteGet, siteUpdate, storeBlob } from './site-content';
 
 /* 🔗 Aloqa ma'lumotlari va «Bizning jamoa». Faqat administrator «Sayt boshqaruvi → Aloqa va jamoa»da kiritadi.
      site/contacts   = {links: {telegram: 'https://…'}, email, phone, address, hours}
+     site/travel     = {on, style} — menyudagi «Travel» tugmasi (lib/travel-link.ts)
      site/team/<id>  = {name, role: {uz, en?, ru?}, text?, order, img?: versiya, at}; rasm baytlari — site/blob/tm-<id>
    Bu ma'lumotlar ochiq: pastki qism, «Biz bilan aloqa» va «Bizning jamoa» sahifalarida hammaga ko'rinadi.
    Saqlash joyi — sayt sozlamalari ombori (site-content.ts): mustaqil rejimda PostgreSQL. */
@@ -33,7 +35,7 @@ const ID = /^[a-z0-9-]{2,40}$/;
 export const TEAM_MAX = 40;
 const TTL = 60000;
 
-type Public = { contacts: SiteContacts; team: TeamMember[] };
+type Public = { contacts: SiteContacts; team: TeamMember[]; travel: TravelLinkState };
 /* Kesh globalThis da: sahifa va API alohida modul nusxalarida ishlasa ham bitta kesh bo'ladi. */
 const mem = ((
   globalThis as { __sqContacts?: { c: { v: Public; at: number } | null } }
@@ -76,11 +78,12 @@ async function readTeam(): Promise<TeamMember[]> {
 export async function siteContacts(): Promise<Public> {
   const cache = mem.c;
   if (cache && Date.now() - cache.at < TTL) return cache.v;
-  const [contacts, team] = await Promise.all([
+  const [contacts, team, travel] = await Promise.all([
     siteGet<Partial<SiteContacts>>('contacts'),
     readTeam(),
+    siteGet<unknown>('travel'),
   ]);
-  const v = { contacts: cleanContacts(contacts), team };
+  const v = { contacts: cleanContacts(contacts), team, travel: cleanTravel(travel) };
   mem.c = { v, at: Date.now() };
   return v;
 }
@@ -89,6 +92,13 @@ export const socialLinks = () =>
   siteContacts().then(
     (v) => v.contacts.links,
     () => NO_CONTACTS.links,
+  );
+
+/** «Travel» tugmasi ko'rinishi; o'chiq bo'lsa yoki ombor javob bermasa — tugma chiqmaydi. */
+export const travelLook = (): Promise<TravelStyle | undefined> =>
+  siteContacts().then(
+    ({ travel }) => (travel.on ? travel.style : undefined),
+    () => undefined,
   );
 
 export async function contactsAdmin(a: Actor) {
@@ -147,8 +157,9 @@ const input = z.discriminatedUnion('op', [
     .strict(),
   z.object({ op: z.literal('photoRemove'), id: z.string().regex(ID) }).strict(),
   z.object({ op: z.literal('remove'), id: z.string().regex(ID) }).strict(),
+  z.object({ op: z.literal('travel'), on: z.boolean(), style: z.enum(TRAVEL_STYLES) }).strict(),
 ]);
-/** Administrator: aloqa ma'lumotlari; jamoa a'zosini qo'shish, tahrirlash, joyini almashtirish, o'chirish. */
+/** Administrator: aloqa ma'lumotlari; «Travel» tugmasi; jamoa a'zosini qo'shish, tahrirlash, joyini almashtirish, o'chirish. */
 export async function manageContacts(a: Actor, raw: unknown, now = Date.now()) {
   administrator(a);
   const p = input.parse(raw);
@@ -173,6 +184,10 @@ export async function manageContacts(a: Actor, raw: unknown, now = Date.now()) {
         at: now,
       },
     });
+    return contactsAdmin(a);
+  }
+  if (p.op === 'travel') {
+    await siteUpdate({ travel: { on: p.on, style: p.style, at: now } });
     return contactsAdmin(a);
   }
   const team = (await siteGet<Record<string, StoredMember>>('team')) || {};

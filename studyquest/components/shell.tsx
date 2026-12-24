@@ -47,6 +47,7 @@ import { ConnectionNotice } from './connection-notice';
 import { LINK_HASH } from './link-hash';
 import { useSkinSettled } from './skin';
 import { DaftarNav } from './daftar-nav';
+import { TravelLink } from './travel-link';
 import {
   LanguageSelect,
   MenuFold,
@@ -669,6 +670,8 @@ export function StudyQuest() {
                 </a>
               ))}
               {tools}
+              {/* telefon: ☰ menyuda; chapdagi ustunda «Travel» pastda, doim ko'rinadigan joyda */}
+              {layout === 'phone' && data.travel && <TravelLink look={data.travel} />}
             </nav>
             <Guard quiet>
               <NewsBox className="sidebar-news" />
@@ -716,6 +719,7 @@ export function StudyQuest() {
           </div>
           {layout === 'side' && (
             <div className="side-foot">
+              {data.travel && <TravelLink look={data.travel} mini={mini} />}
               <SideTools />
               <div className="side-me">
                 <ProfileChip />
@@ -741,6 +745,7 @@ export function StudyQuest() {
                 cabinetHref={signedIn ? '#profile' : '#login'}
                 more={tr(lang, 'Yana', 'More', 'Ещё', 'menu.more.button')}
                 tools={tools}
+                travel={data.travel}
               />
             )}
             {layout === 'phone' && (

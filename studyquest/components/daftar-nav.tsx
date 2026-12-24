@@ -2,8 +2,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { Wordmark } from './cms/brand';
+import { TravelLink } from './travel-link';
+import type { TravelStyle } from '@/lib/travel-link';
 
-/** Menyu tepada (components/menu-place.tsx): UniStay belgisi, asosiy bo'limlar, «Yana» va «Kabinet» — hamma dizaynda. */
+/** Menyu tepada (components/menu-place.tsx): UniStay belgisi, asosiy bo'limlar, «Yana», «Travel» va «Kabinet» — hamma dizaynda. */
 export function DaftarNav({
   links,
   active,
@@ -11,6 +13,7 @@ export function DaftarNav({
   cabinetHref = '#profile',
   more,
   tools,
+  travel,
 }: {
   links: { id: string; label: string }[];
   active: string;
@@ -20,10 +23,13 @@ export function DaftarNav({
   more: string;
   /** savollar va xodim bo'limlari (yon menyudagi bilan bir xil) */
   tools: ReactNode;
+  /** ✈️ «Travel» tugmasi ko'rinishi (yo'q — o'chirilgan) */
+  travel?: TravelStyle;
 }) {
   const nav = useRef<HTMLElement>(null),
     ruler = useRef<HTMLDivElement>(null),
-    box = useRef<HTMLDivElement>(null);
+    box = useRef<HTMLDivElement>(null),
+    trip = useRef<HTMLAnchorElement>(null);
   // qatorga nechta havola sig'adi: qolgani «Yana» ichida (til, kenglik yoki bo'limlar soni o'zgarsa qayta hisoblanadi)
   const [fit, setFit] = useState(links.length),
     [open, setOpen] = useState(false);
@@ -38,7 +44,8 @@ export function DaftarNav({
       const gap = 4,
         sizes = Array.from(row.children, (x) => x.getBoundingClientRect().width + gap),
         button = sizes.pop() || 0;
-      let used = button,
+      // «Travel» doim ko'rinadi: joyi avvaldan ajratiladi
+      let used = button + (trip.current ? trip.current.offsetWidth + gap * 2 : 0),
         n = 0;
       while (n < sizes.length && used + sizes[n] <= width) used += sizes[n++];
       setFit(n);
@@ -48,7 +55,7 @@ export function DaftarNav({
     watch.observe(el);
     watch.observe(row); // shrift yuklanganda yozuvlar kengayadi
     return () => watch.disconnect();
-  }, [names, more]);
+  }, [names, more, travel]);
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => {
@@ -112,6 +119,7 @@ export function DaftarNav({
             {tools}
           </div>
         </div>
+        {travel && <TravelLink look={travel} ref={trip} />}
       </nav>
       <a className="daftar-cabinet" href={cabinetHref}>
         {cabinet} <ArrowUpRight size={16} aria-hidden="true" />

@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, expect, it } from 'vitest';
 import type { Actor } from '../lib/types';
+import { cleanTravel, travelHref } from '../lib/travel-link';
 import { SOCIALS, initials, socialUrl, teamText, telHref } from '../lib/site-contacts';
 import {
   TEAM_MAX,
@@ -9,6 +10,7 @@ import {
   siteContacts,
   socialLinks,
   teamPhoto,
+  travelLook,
 } from '../lib/server/site-contacts';
 import { readImage, resetSiteMemory } from '../lib/server/site-content';
 import { ABOUT, BRAND, CONTACT, PARTNERS, TEAM, termsDoc } from '../lib/info-pages';
@@ -68,6 +70,7 @@ it('only the administrator edits contacts and the team; visitors see just what w
   expect(await siteContacts()).toEqual({
     contacts: { links: {}, email: '', phone: '', address: '', hours: '' },
     team: [],
+    travel: { on: false, style: 'sunset' },
   });
   await manageContacts(admin, {
     ...none,
@@ -85,6 +88,35 @@ it('only the administrator edits contacts and the team; visitors see just what w
     await expect(manageContacts(admin, { ...none, ...bad })).rejects.toThrow(text);
   // xato so'rov hech narsani o'zgartirmagan
   expect((await contactsAdmin(admin)).contacts.email).toBe('aloqa@example.com');
+});
+
+it('keeps the «Travel» button off until the administrator turns it on, and takes only ready looks', async () => {
+  expect(await travelLook()).toBeUndefined();
+  for (const a of [who('s1', 'student'), who('t1', 'teacher')])
+    await expect(manageContacts(a, { op: 'travel', on: true, style: 'sky' })).rejects.toMatchObject(
+      { status: 403 },
+    );
+  for (const bad of [
+    { on: true, style: 'red; background:url(//example.com)' },
+    { on: 'ha', style: 'sky' },
+    { on: true, style: 'sky', url: 'https://example.com' },
+  ])
+    await expect(manageContacts(admin, { op: 'travel', ...bad })).rejects.toThrow();
+  expect(await travelLook()).toBeUndefined();
+  await add('Namuna Birinchi');
+  const saved = await manageContacts(admin, { op: 'travel', on: true, style: 'sky' });
+  expect(saved).toMatchObject({ travel: { on: true, style: 'sky' }, team: [{}] });
+  expect(await travelLook()).toBe('sky');
+  // aloqa saqlansa ham tugma holati o'zgarmaydi; o'chirilsa tanlangan ko'rinish esda qoladi
+  await manageContacts(admin, none);
+  await manageContacts(admin, { op: 'travel', on: false, style: 'sky' });
+  expect(await travelLook()).toBeUndefined();
+  expect((await contactsAdmin(admin)).travel).toEqual({ on: false, style: 'sky' });
+  expect(cleanTravel({ on: 1, style: 'yo‘q' })).toEqual({ on: false, style: 'sunset' });
+  expect([travelHref('uz'), travelHref('en')]).toEqual([
+    'https://travel.unistay.uz/',
+    'https://travel.unistay.uz/?lang=en',
+  ]);
 });
 
 it('adds, edits, orders and removes team members with their pictures', async () => {

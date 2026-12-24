@@ -185,9 +185,9 @@ export function BackOffice({
       icon: '🤝',
       title: L('Aloqa va jamoa', 'Contacts and team', 'Контакты и команда'),
       text: L(
-        'Pastki qismdagi ijtimoiy tarmoqlar, «Biz bilan aloqa» ma’lumotlari va «Bizning jamoa» sahifasidagi odamlar: rasm, ism, vazifa.',
-        'Social links in the footer, the “Contact us” details and the people on the “Our team” page: picture, name, role.',
-        'Соцсети внизу сайта, данные страницы «Связаться с нами» и люди на странице «Наша команда»: фото, имя, роль.',
+        'Pastki qismdagi ijtimoiy tarmoqlar, «Biz bilan aloqa» ma’lumotlari va «Bizning jamoa» sahifasidagi odamlar: rasm, ism, vazifa. Menyudagi «Travel» tugmasi.',
+        'Social links in the footer, the “Contact us” details and the people on the “Our team” page: picture, name, role. The “Travel” menu button.',
+        'Соцсети внизу сайта, данные страницы «Связаться с нами» и люди на странице «Наша команда»: фото, имя, роль. Кнопка «Travel» в меню.',
       ),
     },
     {

@@ -1339,6 +1339,11 @@ test('UZCLOUD: pastki qism, menyu joyi va «Bizning jamoa» — bazada saqlanadi
   await box.getByLabel('Telegram').fill('@namuna_kanal');
   await box.getByRole('button', { name: 'Saqlash' }).click();
   await expect(page.locator('.toast').last()).toContainText('Saqlandi');
+  // ✈️ menyudagi «Travel» tugmasi boshida o'chiq; yoqilsa administratorning menyusida darhol chiqadi
+  await expect(page.locator('.side-foot .travel-link')).toHaveCount(0);
+  await box.getByRole('tab', { name: 'Travel tugmasi' }).click();
+  await box.getByLabel('Menyuda ko‘rsatish').check();
+  await expect(page.locator('.side-foot .travel-link')).toBeVisible();
 
   // server qayta ishga tushsa ham mehmon hammasini ko'radi
   await stopServer();
@@ -1364,6 +1369,7 @@ test('UZCLOUD: pastki qism, menyu joyi va «Bizning jamoa» — bazada saqlanadi
   // foydalanuvchi: menyu chapda, tepaga ko'chadi va shunday qoladi; obuna taklifi chiqmaydi
   await signInAs(guest, { login: LOGIN, password: PASSWORD });
   await expect(guest.locator('html')).toHaveAttribute('data-menu', 'side');
+  await expect(guest.locator('.travel-link')).toHaveAttribute('href', 'https://travel.unistay.uz/');
   await expect(guest.locator('.site-footer-social a')).toHaveCount(1);
   await expect(guest.locator('.premium-side')).toHaveCount(0);
   await expect(guest.getByText('Obuna bo‘ling')).toHaveCount(0);
