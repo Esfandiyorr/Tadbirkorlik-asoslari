@@ -1003,7 +1003,8 @@ Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy foydalanuvchilar.
 - **Yo‘l-yo‘lakay topilgan va tuzatilgan eski xato.** «Daftar» bosh sahifasidagi uchta raqamdan birining o‘zi sahifa ochilayotgan paytda (0,2 soniyalik kirish animatsiyasida) bosilsa, bosish yo‘qolardi. GitHub’dagi `verify` shu sababli yiqildi (`78de189`). O‘lchov: darhol bosilganda 97 tadan 6 tasi yo‘qolardi, tuzatilgandan keyin 97 tadan 0. Yangi sinov: `home-facts.spec.ts`.
 - Sinov natijasi (birlashtirilgan kod, mahalliy, sun’iy hisoblar):
   - unit 630 ta va PostgreSQL 128 ta o‘tdi, `tsc` toza; yangi server rejimi 10 tadan 10 ta;
-  - brauzer to‘plami: 201 ta o‘tdi, bittasida (`cms-editor`) yuklama ostida sinov ulanishi uzildi (`ECONNRESET`), yakka holda o‘sha fayl ikki marta to‘liq o‘tdi. Raqam tuzatishidan keyin to‘plam qayta yurgiziladi, natijasi keyingi yozuvda.
+  - brauzer to‘plami: 201 ta o‘tdi, bittasida (`cms-editor`) yuklama ostida sinov ulanishi uzildi (`ECONNRESET`), yakka holda o‘sha fayl ikki marta to‘liq o‘tdi. Raqam tuzatishidan keyin to‘plam qayta yurgizildi: 203 ta o‘tdi, 28 tasi shu muhitga tegishli emas, yiqilgani yo‘q.
+- Server tarmog‘iga shu orada boshqa sessiya yashil sayt belgisini qo‘shgan (`70dd546`). U ishchi tarmoqqa olindi, hamma sinov birlashtirilgan kodda yana yurgiziladi.
 
 ### 2026-12-24 — menyuda «Travel» tugmasi (turfirma sayti)
 
@@ -1028,6 +1029,10 @@ Egasining topshirig‘i. Turfirma sayti alohida: `travel.unistay.uz`, o‘z baza
   - ko‘rinish 48 holatda (olti xil oyna, ikki dizayn, kunduzgi va tungi, ikki rol): har birida bittadan tugma, hammasi ekranda, yon tomonga surilish yo‘q. Rasmlar: `screenshots-travel/`.
 - Yo‘l-yo‘lakay: pastki qism sinovi goho yiqilardi. Yangiliklar sahifasi xatodan keyin o‘zi tiklansa, sinov yo‘qolgan «Qayta urinish» tugmasini kutib qolardi. Sayt to‘g‘ri ishlagan, sinov tuzatildi (8 marta ketma-ket o‘tdi).
 - Tekshirilmagan: haqiqiy telefon, Safari, UZCLOUD serveri va `travel.unistay.uz` ning o‘zi (sinovda uning o‘rnida soxta sahifa ochiladi).
+
+### 2026-12-24 — sayt belgisi yashil
+
+- Egasining tanlovi: uycha va U, logotipdagi yashil (`#1E5B2B`) fonda. Brauzer varag‘i, telefon ilovasi, bildirishnoma, menyu va kurs muqovasidagi belgi birdek almashdi. Manzilga `?v=2` qo‘shildi — brauzer eski nusxani ushlab qolmasin.
 
 ### 2026-12-24 — bosh sahifadagi ko‘rsatkichlar odamga moslashadi
 
