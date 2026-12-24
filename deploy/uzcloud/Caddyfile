@@ -55,7 +55,7 @@ http://caddy:8081 {
 	}
 }
 
-# Turfirma sayti (Esfandiyorr/Unistay.uz, deploy/uzcloud). U o‘chiq bo‘lsa, faqat shu manzil 502 beradi.
+# Turfirma sayti (Esfandiyorr/travel.unistay.uz, deploy/uzcloud). U o‘chiq bo‘lsa, faqat shu manzil 502 beradi.
 travel.{$UNISTAY_DOMAIN} {
 	encode zstd gzip
 	request_body {
