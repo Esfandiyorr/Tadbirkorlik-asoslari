@@ -1841,3 +1841,154 @@ test('UZCLOUD 11: guruhsiz odam xizmat, kitob va darsni ochadi; sonlar jamlanadi
   expect((await call(page, '/api/admin/usage')).status).toBe(404);
   await ctx.close();
 });
+
+test('UZCLOUD 12: yangi hisob → buyurtma → guruh so‘rovi → guruh almashdi: «Bugun» va kabinet faqat o‘zinikini ko‘rsatadi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const pass = () => 'kabinet-parol-' + crypto.randomBytes(4).toString('hex');
+  const KA = { login: 'kabinet.admin', name: 'Kabinet Admini', password: pass() };
+  const MATE = { login: 'kabinet.dosh', name: 'Guruhdosh Namuna', password: pass() };
+  const NEW = { login: 'kabinet.odam', password: pass() };
+  cli(['--login', KA.login, '--name', KA.name, '--role', 'admin'], KA.password);
+  cli(
+    ['--login', MATE.login, '--name', MATE.name, '--role', 'student', '--group', 'KB-1'],
+    MATE.password,
+  );
+  const env = (extra: string) => ({
+    UNISTAY_MODULES: '+admin,+library,+services' + extra,
+    STUDYQUEST_ADMIN_UIDS: '',
+  });
+  extraEnv = { ...env(',+my-cabinet'), STUDYQUEST_ADMIN_UIDS: await userId(KA.login) };
+  await stopServer();
+  await startServer();
+  await signInAs(page, KA);
+  await expect(page.locator('aside.sidebar')).toBeVisible();
+  const setup = await call(page, '/api/auth/mfa', 'PUT');
+  const code = totp(base32Decode(setup.json.secret as string));
+  expect((await call(page, '/api/auth/mfa', 'PATCH', { code })).status).toBe(200);
+  const boss = async (url: string, body: unknown) =>
+    expect((await call(page, url, 'POST', body)).status, url).toBe(200);
+  const service = (input: unknown) => boss('/api/services', { scope: 'admin', input });
+  await service({ op: 'show', shown: true });
+  await service({ op: 'launch', open: true });
+  for (const group of ['KB-1', 'KB-2'])
+    await boss('/api/accounts', { action: 'courseGroup', group, on: true });
+
+  // ── yangi hisob: uchta ixtiyoriy boshlanish; nol ball, guruh talabi va majburiy dars yo'q ──
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const user = await ctx.newPage();
+  await user.goto('/#login');
+  await user.getByRole('button', { name: 'Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting' }).click();
+  await user.locator('#us-first').fill('Namuna');
+  await user.locator('#us-last').fill('Kabinetchi');
+  await user.locator('#us-new-login').fill(NEW.login);
+  await user.locator('#us-new-password').fill(NEW.password);
+  await user.locator('#us-repeat').fill(NEW.password);
+  await user.locator('button.la-submit').click();
+  const today = user.getByTestId('today');
+  await expect(today.locator('.td-start a b')).toHaveText([
+    'Kutubxonani ochish',
+    'Xizmatlarni ko‘rish',
+    'Kurslarni ko‘rish',
+  ]);
+  await expect(user.locator('main')).not.toContainText(/Umumiy ball|guruhingiz/i);
+  await expect(user.getByRole('dialog')).toHaveCount(0);
+
+  // ── faqat buyurtmasi bor odam: administrator yozgach javob birinchi kartada, o'qilgach yo'qoladi ──
+  const odam = await userId(NEW.login);
+  const input = {
+    op: 'order',
+    kind: 'taqdimot',
+    title: 'Namuna taqdimot',
+    text: 'Sinov uchun yozilgan namuna matn',
+    contact: '@namuna',
+  };
+  expect((await call(user, '/api/services', 'POST', { input })).status).toBe(200);
+  const feed = async (p: Page) => (await call(p, '/api/cabinet')).json as Record<string, any>;
+  const order = (await feed(user)).orders.v[0].id as string;
+  await service({ op: 'msg', uk: odam, id: order, text: 'Nechta slayd kerak?' });
+  await user.reload();
+  await expect(today.locator('.td-first h3')).toHaveText('Namuna taqdimot');
+  await today.locator('.td-first').getByRole('link', { name: 'Xabarni o‘qish' }).click();
+  await expect(user).toHaveURL(new RegExp('#services/mine/' + order));
+  await expect(user.locator('#buyurtma-' + order)).toContainText('Nechta slayd kerak?');
+  await expect.poll(async () => (await feed(user)).orders.v[0].need).toBeUndefined();
+
+  // ── guruh so'rovi kutilmoqda: dars ochiq va o'z bali bor, guruh reytingi yopiq ──
+  await user.goto('/#lesson/m1');
+  const gate = user.locator('.course-gate');
+  await gate.getByLabel('Guruhingiz').selectOption('KB-1');
+  await gate.getByRole('button', { name: 'Guruh bilan boshlash' }).click();
+  await expect(user.locator('.native-document > .inner')).toBeVisible();
+  await owner((c) =>
+    c.query(
+      `insert into lesson_points (user_id, lesson_id, points) values ($1, 'm1', 41)
+       on conflict (user_id, lesson_id) do update set points = 41`,
+      [odam],
+    ),
+  );
+  await user.goto('/#profile');
+  await user.reload();
+  const cabinet = user.getByTestId('cabinet');
+  const group = cabinet.locator('[data-box="group"] .cb-group');
+  await expect(group).toHaveAttribute('data-state', 'pending');
+  await expect(cabinet.locator('.cb-score')).toContainText('41');
+  await user.goto('/#ranking');
+  await expect(user.getByTestId('no-group-ranking')).toBeVisible();
+  const board = async () =>
+    ((await call(user, '/api/platform?view=academic')).json.leaderboard as { name: string }[]).map(
+      (r) => r.name,
+    );
+  expect(await board()).toEqual([]);
+
+  // ── tasdiqlandi, keyin administrator boshqa guruhga o'tkazdi: eski guruh yo'qoladi, ball qoladi ──
+  await boss('/api/accounts', {
+    action: 'groupRequest',
+    userId: odam,
+    group: 'KB-1',
+    approve: true,
+  });
+  expect(await board()).toContain(MATE.name);
+  await boss('/api/accounts', {
+    action: 'group',
+    userId: odam,
+    group: 'KB-2',
+    reason: 'Sinov: guruh almashdi',
+  });
+  expect(await board()).not.toContain(MATE.name);
+  await user.goto('/#profile');
+  await user.reload();
+  await expect(group).toHaveAttribute('data-state', 'approved');
+  await expect(group).toContainText('KB-2');
+  await expect(group).not.toContainText('KB-1');
+  await expect(cabinet.locator('.cb-score')).toContainText('41');
+
+  // ── boshqa odam begona buyurtma va suhbatni ko'rmaydi; kirmagan odamga manzil yopiq ──
+  const mctx = await browser.newContext();
+  const mate = await mctx.newPage();
+  await signInAs(mate, MATE);
+  await expect(mate.locator('aside.sidebar')).toBeVisible();
+  expect((await feed(mate)).orders.v).toEqual([]);
+  await mctx.close();
+  const none = await browser.newContext();
+  expect((await none.request.get(BASE + '/api/cabinet')).status()).toBe(401);
+  await none.close();
+
+  // ── modul o'chiq: manzil yopiq, bosh sahifa va profil avvalgidek ──
+  extraEnv = env('');
+  await stopServer();
+  await startServer();
+  const asked: string[] = [];
+  user.on('request', (r) => asked.push(new URL(r.url()).pathname));
+  await user.reload();
+  await expect(user.locator('.profile-hero')).toBeVisible();
+  await expect(cabinet).toHaveCount(0);
+  await user.goto('/#home');
+  await expect(user.locator('.home-banner')).toBeVisible();
+  await expect(today).toHaveCount(0);
+  expect(asked).not.toContain('/api/cabinet');
+  expect((await call(user, '/api/cabinet')).status).toBe(404);
+  await ctx.close();
+});

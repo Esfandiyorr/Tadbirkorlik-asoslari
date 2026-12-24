@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { CheckCheck, FileUp, ListChecks, RotateCcw, ShieldCheck, Undo2 } from 'lucide-react';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
-import { navigate } from './nav';
+import { navigate, settingsPath } from './nav';
 import { Button } from './ui/button';
 import { api, type ApiFailure } from './standalone-account';
 import type { ImportView, Plan, PlanRow } from '@/lib/server/unistay/legacy-import';
@@ -27,7 +27,7 @@ const hex = (buf: ArrayBuffer) =>
     .join('');
 
 export function StandaloneImport() {
-  const { lang } = useApp();
+  const { data: site, lang } = useApp();
   const L = useCallback(
     (uz: string, en: string, ru: string) => tr(lang, uz, en, ru),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -309,7 +309,7 @@ export function StandaloneImport() {
             'Чтобы работать с импортом, включите двухэтапный вход в профиле.',
           )}
         </p>
-        <Button onClick={() => navigate('profile')}>
+        <Button onClick={() => navigate(settingsPath(site))}>
           {L('Profilga o‘tish', 'Open profile', 'Открыть профиль')}
         </Button>
       </section>

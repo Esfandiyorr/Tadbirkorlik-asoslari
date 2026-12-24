@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { ArrowUpRight, LogOut } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, LogOut } from 'lucide-react';
 import { useApp } from './provider';
 import { achievementsOf } from './achievements';
 import { navigate } from './nav';
@@ -21,7 +21,8 @@ import { Button } from './ui/button';
 import { t, roleLabel } from '@/lib/i18n';
 import { Emo } from './emo';
 
-export function Profile() {
+/** back — kabinet ichidagi «Sozlamalar» (#profile/sozlamalar): tepada kabinetga qaytish havolasi. */
+export function Profile({ back = false }: { back?: boolean }) {
   const { data, lang, call, toast, legacy, setLogin, logout, standalone } = useApp(),
     u = data?.user,
     [name, setName] = useState(u?.name || legacy?.name || ''),
@@ -43,10 +44,21 @@ export function Profile() {
     <>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">
-            {tr(lang, 'SHAXSIY SAHIFA', 'YOUR SPACE', 'ЛИЧНЫЙ КАБИНЕТ', 'cabinet.space.text')}
-          </span>
-          <h1>{t(lang, 'profile', 'cabinet.profile.title')}</h1>
+          {back ? (
+            <a className="cb-back" href="#profile">
+              <ArrowLeft size={16} aria-hidden="true" />{' '}
+              {tr(lang, 'Kabinet', 'Account', 'Кабинет', 'cabinet.account.label')}
+            </a>
+          ) : (
+            <span className="eyebrow">
+              {tr(lang, 'SHAXSIY SAHIFA', 'YOUR SPACE', 'ЛИЧНЫЙ КАБИНЕТ', 'cabinet.space.text')}
+            </span>
+          )}
+          <h1>
+            {back
+              ? tr(lang, 'Sozlamalar', 'Settings', 'Настройки', 'cabinet.settings.title')
+              : t(lang, 'profile', 'cabinet.profile.title')}
+          </h1>
         </div>
         <Button variant="outline" onClick={logout}>
           <LogOut size={16} />
@@ -68,7 +80,7 @@ export function Profile() {
             <small>ID: {u?.id || legacy?.id}</small>
           </div>
         </div>
-        {u?.readingHistory && (
+        {u?.readingHistory && !back && (
           <div className="profile-hero-stats">
             <div>
               <span>

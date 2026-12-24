@@ -16,6 +16,7 @@ import { FactCards } from './home-facts';
 import { studiedCourses } from '@/lib/home-facts';
 import { ResumeCard } from './resume';
 import { MistakesCard } from './mistakes';
+import { TodayCard, useToday } from './today';
 import { PremiumSideCard, SubscriberMark } from './premium';
 import { PointsRing } from './points-ui';
 import { readsInbox } from '@/lib/admin/duties';
@@ -68,8 +69,14 @@ export function LearnerHome() {
     </Guard>
   );
   // kurs o'qimaydigan odamga «0%» va bo'sh «Ball beradigan mavzular» ko'rsatilmaydi
-  const learns = studiedCourses({ d, places: feed?.resume?.by }).length > 0;
-  const due = !staff && learns && (
+  // 🗂 12: «Bugun» — eng muhim navbatdagi ish (modul yopiq yoki xodim bo'lsa — null, sahifa avvalgidek)
+  const mine = useToday();
+  const learns = mine ? mine.learning : studiedCourses({ d, places: feed?.resume?.by }).length > 0;
+  // «Bugun»da turgan mavzu bu ro'yxatda takrorlanmaydi
+  const listed = new Set(mine?.items.map((x) => x.key));
+  const rest = active.filter((l) => !listed.has('lesson:' + l.id));
+  const grouped = !mine || (university && !!u?.classId);
+  const due = !staff && learns && (rest.length > 0 || !active.length) && (
     <section>
       <div className="section-heading">
         <h2>
@@ -83,9 +90,9 @@ export function LearnerHome() {
           )}
         </h2>
       </div>
-      {active.length ? (
+      {rest.length ? (
         <div className="due-list">
-          {active.map((l) => {
+          {rest.map((l) => {
             const h = u?.readingHistory?.[l.id],
               p = topicPoints(h),
               a = accessOf(d, l.id),
@@ -135,10 +142,27 @@ export function LearnerHome() {
       )}
     </section>
   );
-  const courses = (
+  // 12: kurs o'qimaydigan odamga kurs kartalari, yutuq va o'qish maslahati majburlanmaydi (Kurslar — menyuda)
+  const studies = !mine || learns;
+  const courses = studies && (
     <Guard quiet>
       <HomeCourses />
     </Guard>
+  );
+  const next = mine ? (
+    <Guard quiet>
+      <TodayCard mine={mine} />
+    </Guard>
+  ) : (
+    <>
+      {/* ▶️ 08: oxirgi o'qilgan joy yoki ochiq kurslar tavsiyasi */}
+      <Guard quiet>
+        <ResumeCard />
+      </Guard>
+      <Guard quiet>
+        <MistakesCard />
+      </Guard>
+    </>
   );
   const profile = (
     <section className="profile-summary panel">
@@ -189,13 +213,13 @@ export function LearnerHome() {
         </>
       )}
       <div className="profile-quick">
-        {!u?.closed?.includes('ranking') && (
+        {!u?.closed?.includes('ranking') && grouped && (
           <button onClick={() => navigate('ranking')}>
             <Trophy size={18} />
             {t(lang, 'ranking', 'home.leaderboard.button')}
           </button>
         )}
-        {!u?.closed?.includes('badges') && (
+        {!u?.closed?.includes('badges') && studies && (
           <button onClick={() => navigate('badges')}>
             <Target size={18} />
             {t(lang, 'badges', 'home.achievements.button')}
@@ -218,7 +242,12 @@ export function LearnerHome() {
       </div>
     </section>
   );
-  const tip = <StudyTip />;
+  const tip = studies && <StudyTip />;
+  const awards = studies && (
+    <Guard quiet>
+      <AchievementsPreview />
+    </Guard>
+  );
   // 🧩 10.3: dizaynda bo'limlar tartibi belgilangan bo'lsa — aytilgan tartibda
   if (order)
     return (
@@ -238,23 +267,20 @@ export function LearnerHome() {
           blocks={{
             greeting: banner(true),
             hero: <PlacedHero />,
-            today: due,
-            continue: (
+            today: (
               <>
-                <Guard quiet>
-                  <ResumeCard />
-                </Guard>
-                <Guard quiet>
-                  <MistakesCard />
-                </Guard>
+                {mine && next}
+                {due}
               </>
             ),
+            // 12: davom ettirish — «Bugun» kartasining ichida
+            continue: mine ? null : next,
             reminders: (
               <section className="panel cms-card home-reminders-card">
                 <HomeReminders
                   lang={lang}
                   items={[
-                    ...learnCards(feed, u?.role, lang),
+                    ...(mine ? [] : learnCards(feed, u?.role, lang)),
                     ...homeReminders(
                       d,
                       lessons,
@@ -263,7 +289,7 @@ export function LearnerHome() {
                       lang,
                       open,
                       newsNow(),
-                    ),
+                    ).filter((x) => !mine || x.kind === 'note'),
                   ]}
                 />
               </section>
@@ -286,12 +312,10 @@ export function LearnerHome() {
             tips: (
               <>
                 {tip}
-                <Guard quiet>
-                  <AchievementsPreview />
-                </Guard>
+                {awards}
               </>
             ),
-            orders: (
+            orders: mine ? null : (
               <Guard quiet>
                 <HomeOrders />
               </Guard>
@@ -312,16 +336,13 @@ export function LearnerHome() {
       {banner()}
       <div className="dashboard-grid">
         <div className="dashboard-main">
-          {/* ▶️ 08: oxirgi o'qilgan joy yoki ochiq kurslar tavsiyasi */}
-          <Guard quiet>
-            <ResumeCard />
-          </Guard>
-          <Guard quiet>
-            <MistakesCard />
-          </Guard>
-          <Guard quiet>
-            <QuickLinks />
-          </Guard>
+          {next}
+          {/* yangi hisobda shu bo'limlar «Bugun» kartasining o'zida — ikkinchi marta chiqmaydi */}
+          {!mine?.fresh && (
+            <Guard quiet>
+              <QuickLinks />
+            </Guard>
+          )}
           {/* 💎 telefonda obuna taklifi shu yerda (kompyuterda — chap menyuda) */}
           <Guard quiet>
             <PremiumSideCard className="is-home" />
@@ -335,9 +356,7 @@ export function LearnerHome() {
         </div>
         <aside className="dashboard-aside">
           {profile}
-          <Guard quiet>
-            <AchievementsPreview />
-          </Guard>
+          {awards}
           {tip}
         </aside>
       </div>

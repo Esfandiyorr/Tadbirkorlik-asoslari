@@ -364,11 +364,7 @@ export async function askView(a: Actor, box: 'mine' | 'staff' | '' = ''): Promis
   const staff = isStaff(a) || (both && box !== 'mine');
   const items = staff ? await staffItems(a, duties, open) : [];
   if (!staff) {
-    const uk = keyOf(a.id);
-    const mine = (await siteGet<Record<string, Stored>>('lessonQ/' + uk)) || {};
-    for (const [id, s] of Object.entries(mine))
-      if (QID.test(id) && valid(s) && isOwn(a, uk, s) && shown(a, open, s))
-        items.push(summary(a, uk, id, s));
+    items.push(...(await ownItems(a, open)));
     // bo'lim yopiq va xabar ham yubormagan — xuddi bo'lim yo'qdek
     if (!open && !items.length && !both) throw new ModuleDisabled('lesson-questions');
   }
@@ -380,6 +376,21 @@ export async function askView(a: Actor, box: 'mine' | 'staff' | '' = ''): Promis
     waiting: staff ? items.filter(unanswered).length : 0,
     ...(both ? { both } : {}),
   };
+}
+/** Odamning o'z murojaatlari (xodimlarniki yoki boshqalarniki aralashmaydi). */
+async function ownItems(a: Actor, open: boolean) {
+  const uk = keyOf(a.id);
+  const mine = (await siteGet<Record<string, Stored>>('lessonQ/' + uk)) || {};
+  return Object.entries(mine)
+    .filter(([id, s]) => QID.test(id) && valid(s) && isOwn(a, uk, s) && shown(a, open, s))
+    .map(([id, s]) => summary(a, uk, id, s));
+}
+/** 🗂 12: shaxsiy kabinet va «Bugun» uchun — faqat o'z savollari, yangisi oldin. Bo'lim yopiq bo'lsa — null. */
+export async function myAsks(a: Actor): Promise<AskSummary[] | null> {
+  if (learnKilled('ask')) return null;
+  const { open } = await openFor(a);
+  const items = await ownItems(a, open);
+  return open || items.length ? items.sort((x, y) => y.upd - x.upd) : null;
 }
 /** Javob kutmoqda: talaba yozgan, hali xodim javob bermagan yoki o'qimagan xabar bor. */
 export const unanswered = (i: AskSummary) =>

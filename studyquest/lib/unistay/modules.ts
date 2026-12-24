@@ -296,6 +296,18 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/usage', '/api/admin/usage'],
   },
   {
+    // 12: «Shaxsiy kabinet» va «Bugun»dagi eng muhim ish. Yangi yozuv saqlamaydi: buyurtma, savol, suhbat, kitob va
+    // sertifikatlarni o'z joyidan o'qiydi. Hamma rejimda avval yopiq: UNISTAY_MODULES=+my-cabinet bilan ochiladi,
+    // -my-cabinet — bosh sahifa va «Kabinet» darhol avvalgi ko'rinishiga qaytadi.
+    code: 'my-cabinet',
+    title: 'Shaxsiy kabinet va «Bugun»',
+    roles: ['student', 'independent', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '12',
+    api: ['/api/cabinet'],
+  },
+  {
     code: 'legacy-accounts',
     title: 'Eski hisoblar (Firebase)',
     roles: ['student', 'admin'],

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Copy, GraduationCap, KeyRound, ListChecks, UserPlus, UsersRound } from 'lucide-react';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
-import { navigate } from './nav';
+import { navigate, settingsPath } from './nav';
 import { Button } from './ui/button';
 import { api, type ApiFailure } from './standalone-account';
 
@@ -161,7 +161,7 @@ export function StandaloneAccounts() {
             'Чтобы видеть данные участников, сначала включите двухэтапный вход в профиле.',
           )}
         </p>
-        <Button onClick={() => navigate('profile')}>
+        <Button onClick={() => navigate(settingsPath(data))}>
           {L('Profilga o‘tish', 'Open profile', 'Открыть профиль')}
         </Button>
       </section>

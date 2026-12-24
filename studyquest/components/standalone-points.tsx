@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RotateCcw, Trophy } from 'lucide-react';
 import { num, tr } from '@/lib/points';
 import { useApp } from './provider';
-import { navigate } from './nav';
+import { navigate, settingsPath } from './nav';
 import { Button } from './ui/button';
 import { TopicAccessPanel } from './topic-access';
 import { api, type ApiFailure } from './standalone-account';
@@ -90,7 +90,7 @@ export function StandalonePoints() {
             'Чтобы видеть баллы, сначала включите двухэтапный вход в профиле.',
           )}
         </p>
-        <Button onClick={() => navigate('profile')}>
+        <Button onClick={() => navigate(settingsPath(data))}>
           {L('Profilga o‘tish', 'Open profile', 'Открыть профиль')}
         </Button>
       </section>

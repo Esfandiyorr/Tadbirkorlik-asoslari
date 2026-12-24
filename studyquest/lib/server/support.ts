@@ -125,6 +125,14 @@ function thread(uid: string, list: SupportMessage[]): SupportThread | null {
   };
 }
 
+/** 🗂 12: shaxsiy kabinet va «Bugun» uchun: o'z suhbatidagi oxirgi xabar kimniki va qachon (matni berilmaydi).
+    Suhbat yo'q bo'lsa — null. Hech narsa o'chirilmaydi va yozilmaydi. */
+export async function mySupport(a: Who, now = Date.now()) {
+  const list = expand(await readUser(keyOf(a.id)), now);
+  const last = list[list.length - 1];
+  return last ? { at: last.at, staff: last.from === 'staff' } : null;
+}
+
 /** Foydalanuvchi o'z suhbatini; administrator/o'qituvchi — suhbatlar ro'yxatini yoki bitta suhbatni ko'radi. */
 export async function supportList(a: Who, inbox: boolean, uid?: string, now = Date.now()) {
   if (inbox) {

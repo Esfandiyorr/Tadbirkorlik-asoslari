@@ -35,6 +35,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './provider';
+import { useSeen } from './cabinet-feed';
 import { broke, reached, technical } from './usage';
 import { Button } from './ui/button';
 import { navigate } from './nav';
@@ -177,7 +178,7 @@ function Stars({ n }: { n: number | null | undefined }) {
   );
 }
 
-export function Services({ sub = '' }: { sub?: string }) {
+export function Services({ sub = '', order = '' }: { sub?: string; order?: string }) {
   const { data, lang, request, setLogin } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
@@ -211,6 +212,23 @@ export function Services({ sub = '' }: { sub?: string }) {
   const admin = data?.user?.role === 'admin';
   const orders = view?.orders || [];
   const openOrders = orders.filter((o) => isActive(o.status)).length;
+  // 🗂 12: #services/mine/<id> — aynan shu buyurtma ochiladi; undagi xabarlar o'qilgan hisoblanadi
+  const target = tab === 'mine' && orders.some((o) => o.id === order) ? order : '';
+  useEffect(() => {
+    if (!target) return;
+    const el = document.getElementById('buyurtma-' + target);
+    el?.scrollIntoView({ block: 'start' });
+    el?.focus({ preventScroll: true });
+  }, [target]);
+  useSeen(
+    'orders',
+    tab === 'mine'
+      ? Math.max(
+          0,
+          ...orders.flatMap((o) => o.msgs.filter((m) => m.from !== 'user').map((m) => m.at)),
+        )
+      : 0,
+  );
   // bo'lim hali ishga tushmagan: foydalanuvchi buyurtma o'rniga taklif yuboradi (administrator sinab ko'rishi mumkin)
   const soonMode = !!view && !view.open;
   const waiting = soonMode && !admin;
@@ -872,7 +890,12 @@ export function Services({ sub = '' }: { sub?: string }) {
           ) : (
             <ul>
               {orders.map((o) => (
-                <li key={o.id}>
+                <li
+                  key={o.id}
+                  id={'buyurtma-' + o.id}
+                  tabIndex={-1}
+                  className={o.id === target ? 'is-target' : undefined}
+                >
                   <OrderCard order={o} how={view.how || ''} onView={setView} />
                 </li>
               ))}

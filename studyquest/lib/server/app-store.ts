@@ -13,6 +13,7 @@ import { forgetLessonQuestions } from './lesson-questions';
 import { forgetDuties } from './admin/duties';
 import { forgetTasks } from './admin/tasks';
 import { forgetPlaces } from './resume';
+import { forgetCabinet } from './cabinet';
 import { forgetMistakes } from './mistakes';
 import { forgetPremiumMark } from './premium';
 import { pushPreferenceKey } from './push';
@@ -165,7 +166,7 @@ async function eraseAccount(by: Actor, r: DeleteRequest, read: Read, update: Upd
   Object.assign(site, await forgetLessonQuestions(key), forgetDuties(key));
   Object.assign(site, await forgetTasks(r.uid, key));
   // ▶️ oxirgi o'qilgan joy («Davom etish»)
-  Object.assign(site, forgetPlaces(key), forgetMistakes(key));
+  Object.assign(site, forgetPlaces(key), forgetMistakes(key), forgetCabinet(key));
   // 🔗 Google hisobi bilan bog'lanish
   if (r.uid.startsWith('legacy_')) Object.assign(site, await forgetGoogleLink(r.uid.slice(7)));
   // 💎 obuna bezagi

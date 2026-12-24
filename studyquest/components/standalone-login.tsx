@@ -7,6 +7,7 @@ import { LoginArt } from './cms/brand';
 import { useApp } from './provider';
 import type { Vars } from '@/lib/cms/runtime';
 import { LINK_HASH } from './link-hash';
+import { settingsPath } from './nav';
 
 /* 🔐 Mustaqil (UZCLOUD) rejimdagi kirish oynasi: login va parol. Hisobni foydalanuvchi o'zi ochadi
    («Ro'yxatdan o'tish», modul «signup»: ism, familiya, login, parol — darhol kiradi) yoki o'qituvchi/administrator
@@ -603,7 +604,7 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
 }
 
 export function StandaloneLink() {
-  const { lang, refresh, completeMfa } = useApp();
+  const { data, lang, refresh, completeMfa } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
   const link = useRef<{ kind: string; token: string } | null>(null),
@@ -749,7 +750,7 @@ export function StandaloneLink() {
               'login.email-confirmed-if-forget.text',
             )}
           </p>
-          <a className="la-link" href="#profile">
+          <a className="la-link" href={'#' + settingsPath(data)}>
             {L('Profilga', 'Go to profile', 'В профиль', 'login.go-profile.label')}
           </a>
         </>

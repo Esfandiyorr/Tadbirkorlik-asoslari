@@ -170,10 +170,13 @@ export function HomeBanner({
   const { feed } = useLearnFeed();
   const [reading, setReading] = useState<NewsItem | null>(null);
   const posted = newsCards(news?.news, setReading);
+  const own = homeReminders(data!, lessons, news?.live || null, news?.reminders, lang, open, n);
+  // 🗂 12: «Bugun» kartasi yoqilgan bo'lsa reja va javoblar faqat o'sha yerda (bir hodisa — bitta joyda)
+  const tidy = !!data?.cabinet && data.user?.role === 'student';
   const items = [
     ...posted.first,
-    ...learnCards(feed, data?.user?.role, lang),
-    ...homeReminders(data!, lessons, news?.live || null, news?.reminders, lang, open, n),
+    ...(tidy ? [] : learnCards(feed, data?.user?.role, lang)),
+    ...(tidy ? own.filter((x) => x.kind === 'note') : own),
     ...posted.rest,
   ];
   return (

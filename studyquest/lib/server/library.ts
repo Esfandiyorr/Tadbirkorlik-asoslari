@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { visualPath } from '../site-visuals';
 import { z } from 'zod';
 import type { Actor } from '../types';
+import type { CabinetBook } from '../cabinet';
 import {
   BOOK_CHUNK,
   BOOK_MAX,
@@ -1020,6 +1021,33 @@ export async function currentBook(a: Actor) {
       };
   }
   return null;
+}
+/** 🗂 12: shaxsiy kabinet va «Bugun» uchun — o'qilayotgan va saqlangan (❤️) kitoblar, oxirgi ochilgani oldin.
+    Olib tashlangan yoki yopilgan material chiqmaydi. */
+export async function myBooks(a: Actor): Promise<CabinetBook[]> {
+  const { books, fav = {} } = await myReading(a);
+  const at = (id: string) => Math.max(books[id]?.at || 0, fav[id] || 0);
+  const ids = [
+    ...new Set([...Object.keys(books).filter((id) => !books[id].done), ...Object.keys(fav)]),
+  ]
+    .sort((x, y) => at(y) - at(x))
+    .slice(0, 40);
+  const items = await Promise.all(ids.map(findItem));
+  return ids.flatMap((id, i) => {
+    const it = items[i];
+    if (!it || !hasSource(it) || !listed(it, { staff: isStaff(a) })) return [];
+    const b = books[id];
+    return [
+      {
+        id,
+        title: it.h,
+        at: at(id),
+        ...(fav[id] ? { saved: true as const } : {}),
+        ...(b && !b.done ? { page: b.p, pages: b.n } : {}),
+        ...(b?.done ? { done: true as const } : {}),
+      },
+    ];
+  });
 }
 /** Hammaga ko'rinadigan materiallar soni. */
 export async function libraryCount() {

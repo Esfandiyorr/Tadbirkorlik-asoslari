@@ -80,6 +80,7 @@ const Games = part(() => import('./games').then((m) => m.Games));
 const NewsPage = part(() => import('./news-page').then((m) => m.NewsPage));
 const InstallApp = part(() => import('./install-app').then((m) => m.InstallApp));
 const Profile = part(() => import('./profile-page').then((m) => m.Profile));
+const Cabinet = part(() => import('./cabinet').then((m) => m.Cabinet));
 const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
 const StandaloneLink = part(() => import('./standalone-login').then((m) => m.StandaloneLink));
 /* xodimlar bo'limlari */
@@ -502,7 +503,11 @@ export function StudyQuest() {
   else if ((mainView === 'services' || mainView === 'slides') && !play)
     content =
       services || role === 'admin' || (id === 'mine' && signedIn) ? (
-        <Services key={user?.id || legacy?.id || 'guest'} sub={id || ''} />
+        <Services
+          key={user?.id || legacy?.id || 'guest'}
+          sub={id || ''}
+          order={view.split('/')[2]}
+        />
       ) : (
         <ServicesClosed />
       );
@@ -570,6 +575,10 @@ export function StudyQuest() {
     );
   else if (view === 'app')
     content = <InstallApp prompt={install} onInstalled={() => setInstall(null)} />;
+  // 🗂 12: shaxsiy kabinet; sozlamalar — #profile/sozlamalar (modul yopiq bo'lsa — avvalgi profil sahifasi)
+  else if (mainView === 'profile' && data.cabinet && user)
+    content =
+      id === 'sozlamalar' ? <Profile key={user.id} back /> : <Cabinet key={'kabinet-' + user.id} />;
   else if (view === 'profile')
     content = signedIn ? <Profile key={user?.id || legacy?.id} /> : <AuthPanel />;
   // 🎨 Kabinet → Sozlamalar → Dizaynlar (to'g'ridan-to'g'ri havola; yopiq bo'lsa — «yoqilmagan»)
@@ -845,7 +854,9 @@ export function StudyQuest() {
             ? {
                 id: 'profile',
                 href: 'profile',
-                label: t(lang, 'profile', 'menu.profile.label'),
+                label: data.cabinet
+                  ? tr(lang, 'Kabinet', 'Account', 'Кабинет', 'menu.account.text')
+                  : t(lang, 'profile', 'menu.profile.label'),
                 icon: User,
               }
             : {

@@ -9,6 +9,7 @@ import './edu.css';
 import './arena.css';
 import './motion.css';
 import './refresh.css';
+import './cabinet.css';
 import './skins.css';
 import './daftar-icons.css';
 import './cms-fonts.css';

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Check, CheckCheck, RefreshCw, Reply, Send, X } from 'lucide-react';
 import { useApp } from './provider';
+import { useSeen } from './cabinet-feed';
 import { Button } from './ui/button';
 import { dueText, tr } from '@/lib/points';
 import type { Lang, SupportMessage, SupportThread } from '@/lib/types';
@@ -329,6 +330,8 @@ export function SupportChat() {
     void load();
   }, [load]);
   usePoll(() => void load());
+  // 🗂 12: javob o'qildi — «Bugun»da qayta chiqmaydi
+  useSeen('chat', Math.max(0, ...(list || []).filter((m) => m.from === 'staff').map((m) => m.at)));
   return (
     <div className="support-chat-layout">
       <ChatThread

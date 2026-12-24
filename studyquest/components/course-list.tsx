@@ -17,6 +17,8 @@ import { readsInbox } from '@/lib/admin/duties';
 import { MAIN_COURSE_ID } from '@/lib/course-access';
 import { t } from '@/lib/i18n';
 import { courseTotals, num, tr } from '@/lib/points';
+import { seesRanking } from '@/lib/today';
+import { NoGroupRanking } from './today';
 import { useOpenLesson, sortedLessons, CourseChip, ClosedCourseChip } from './course-bits';
 
 export function CourseList({
@@ -289,7 +291,7 @@ export function CourseList({
           <BookOpen size={17} />
           {tr(lang, 'Mavzular', 'Topics', 'Темы', 'courses.topics.button')}
         </button>
-        {!course.extra && !data?.user?.closed?.includes('ranking') && (
+        {!course.extra && !data?.user?.closed?.includes('ranking') && seesRanking(d) && (
           // 🏆 reyting — asosiy fanniki; qo'shimcha fanda (restoran kursi) hozircha ball va reyting yo'q
           <button
             role="tab"
@@ -360,7 +362,9 @@ export function CourseList({
       ) : exam ? (
         <ExamPrep courseId={course.id} />
       ) : ranking ? (
-        u ? (
+        u && !seesRanking(d) ? (
+          <NoGroupRanking />
+        ) : u ? (
           <Leaderboard embedded />
         ) : (
           <div className="soft-empty panel">

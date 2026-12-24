@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './provider';
+import { settingsPath } from './nav';
 import { Button } from './ui/button';
 import { dueText, tr } from '@/lib/points';
 import type { PremiumInfo, PremiumState } from '@/lib/library';
@@ -324,7 +325,8 @@ export function PremiumPerks({
   links?: boolean;
   onGo?: () => void;
 }) {
-  const { lang } = useApp();
+  const { data, lang } = useApp();
+  const profile = '#' + settingsPath(data);
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
   const items: [LucideIcon, string, string, string, string][] = [
@@ -342,7 +344,7 @@ export function PremiumPerks({
         'Оформление профиля — 12 вариантов, ваше имя выделяется в рейтинге',
         'premium.profile-style-pick-one.text',
       ),
-      '#profile',
+      profile,
       L(
         'Profil → 💎 Premium',
         'Profile → 💎 Premium',
@@ -364,7 +366,7 @@ export function PremiumPerks({
         'Значок Premium у имени — нажмите, чтобы поставить свою картинку',
         'premium.premium-badge-by-name-2.text',
       ),
-      '#profile',
+      profile,
       L(
         'Profildagi belgini bosing',
         'Tap the badge in Profile',

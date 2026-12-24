@@ -12,6 +12,7 @@ import { MistakesCard, mistakesCards } from './mistakes';
 import { openCourses, ResumeCard, useResume } from './resume';
 import { lessonHref } from '@/lib/lesson-questions';
 import { homeReminders, todayLabel } from './home-banner';
+import { TodayCard, todayLead, useToday } from './today';
 import { useAcademicBoard } from './avatars';
 import { DaftarFacts } from './home-facts';
 import { DaftarHero, ArtPicture } from './home-art';
@@ -150,6 +151,9 @@ export function DaftarHome({
     .slice()
     .sort((a, b) => levelRank(b.level) - levelRank(a.level) || b.at - a.at)
     .slice(0, 4);
+  // 🗂 12: «Bugun» — eng muhim navbatdagi ish (modul yopiq yoki xodim bo'lsa — null, sahifa avvalgidek)
+  const mine = useToday();
+  const memo = items.filter((x) => x.kind === 'note');
   const hello = (
     <div className="dh-hero-text">
       <p className="dh-date">{todayLabel(lang, n)}</p>
@@ -158,7 +162,13 @@ export function DaftarHome({
         <span className="dh-name">{first}</span>!
       </h1>
       <p className="dh-lead">
-        {lead} {near && <span className="dh-near">{near}</span>}
+        {mine ? (
+          todayLead(mine, lang)
+        ) : (
+          <>
+            {lead} {near && <span className="dh-near">{near}</span>}
+          </>
+        )}
       </p>
       <div className="dh-actions">
         <a
@@ -166,10 +176,21 @@ export function DaftarHome({
           href="#bugungi-ishlar"
           onClick={(e) => scrollTo(e, 'bugungi-ishlar')}
         >
-          {L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня', 'home.todays-tasks.label')}{' '}
+          {mine?.fresh
+            ? L('Boshlash', 'Start', 'Начать', 'home.start.label')
+            : L(
+                'Bugungi ishlar',
+                'Today’s tasks',
+                'Задачи на сегодня',
+                'home.todays-tasks.label',
+              )}{' '}
           <ArrowRight size={18} aria-hidden="true" />
         </a>
-        {spot ? (
+        {mine ? (
+          <a className="dh-link" href="#profile">
+            {L('Kabinet', 'Account', 'Кабинет', 'home.account.label')}
+          </a>
+        ) : spot ? (
           <a className="dh-link" href={'#' + lessonHref(spot.lesson, spot.slide)}>
             {L('Davom etish', 'Continue', 'Продолжить', 'home.continue.label')}
           </a>
@@ -271,7 +292,7 @@ export function DaftarHome({
   // 🧩 10.3: dizaynda bo'limlar tartibi belgilangan bo'lsa — aytilgan tartibda
   if (order) {
     const kind = (...k: ReminderCard['kind'][]) => items.filter((x) => k.includes(x.kind));
-    const notes = kind('note', 'reply', 'news');
+    const notes = mine ? memo : kind('note', 'reply', 'news');
     return (
       <div className={'daftar-home' + (enter ? ' dh-enter' : '')}>
         <Guard quiet>
@@ -293,12 +314,16 @@ export function DaftarHome({
           blocks={{
             greeting: hello,
             hero: <DaftarHero />,
-            today: today(
-              items.filter(
-                (x) => !['note', 'reply', 'news', 'resume', 'practice'].includes(x.kind),
-              ),
+            today: mine ? (
+              <TodayCard mine={mine} className="dh-card" />
+            ) : (
+              today(
+                items.filter(
+                  (x) => !['note', 'reply', 'news', 'resume', 'practice'].includes(x.kind),
+                ),
+              )
             ),
-            continue: (
+            continue: mine ? null : (
               <>
                 <ResumeCard />
                 <MistakesCard />
@@ -320,12 +345,12 @@ export function DaftarHome({
             ) : null,
             news: announcements,
             points: numbers,
-            courses,
+            courses: mine && !mine.learning ? null : courses,
             services: <DaftarLinks only="services" />,
             library: <DaftarLinks only="library" />,
             arena: <DaftarLinks only="arena" />,
-            tips,
-            orders: <HomeOrders />,
+            tips: mine && !mine.learning ? null : tips,
+            orders: mine ? null : <HomeOrders />,
           }}
         />
         {reader}
@@ -345,12 +370,21 @@ export function DaftarHome({
         <Guard quiet>{numbers}</Guard>
       </section>
       <div className="dh-grid">
-        {today(items)}
+        {mine ? (
+          <Guard quiet>
+            <TodayCard mine={mine} className="dh-card" notes={memo} link={false} />
+          </Guard>
+        ) : (
+          today(items)
+        )}
         {announcements}
       </div>
-      <Guard quiet>
-        <DaftarLinks />
-      </Guard>
+      {/* yangi hisobda shu bo'limlar «Bugun» kartasining o'zida — ikkinchi marta chiqmaydi */}
+      {!mine?.fresh && (
+        <Guard quiet>
+          <DaftarLinks />
+        </Guard>
+      )}
       {reader}
     </div>
   );

@@ -2,6 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Actor } from '../types';
+import type { CabinetOrder } from '../cabinet';
 import {
   ACTIVE_MAX,
   DEFAULT_PRICE,
@@ -395,6 +396,44 @@ export async function servicesReady(a: Actor): Promise<ReadyOrder[]> {
       ...(s.payOk ? { paid: true as const } : {}),
     }))
     .sort((x, y) => y.at - x.at);
+}
+
+/** 🗂 12: shaxsiy kabinet va «Bugun» uchun o'z buyurtmalari — bitta o'qish, narx, matn va fayllarsiz.
+    need — buyurtmachidan kutilayotgan ish: tayyor natijani ko'rish, narxni tasdiqlash yoki xabarga javob.
+    Bo'lim yopiq bo'lsa — null. */
+export async function myOrders(a: Actor): Promise<CabinetOrder[] | null> {
+  if (!(await servicesShown())) return null;
+  const mine = (await siteGet<Record<string, Stored>>('serviceOrders/' + keyOf(a.id))) || {};
+  return Object.entries(mine)
+    .filter(([id, s]) => ID.test(id) && !!s?.kind && s.uid === a.id && !isProduct(s.kind))
+    .map(([id, s]) => {
+      const stage = stageOf(s),
+        active = isActive(statusOf(s));
+      const last = Object.values(s.msgs || {}).sort((x, y) => y.at - x.at)[0];
+      const need =
+        stage === 'review'
+          ? ('ready' as const)
+          : active && s.total && !s.agreedAt
+            ? ('price' as const)
+            : active && last && last.from !== 'user'
+              ? ('message' as const)
+              : undefined;
+      return {
+        id,
+        title: String(s.title || '').slice(0, 160),
+        stage,
+        active,
+        at:
+          need === 'ready'
+            ? s.deliveredAt || s.upd || s.at
+            : need === 'message'
+              ? last.at
+              : s.upd || s.at,
+        ...(s.due ? { due: s.due } : {}),
+        ...(need ? { need } : {}),
+      };
+    })
+    .sort((x, y) => Number(y.active) - Number(x.active) || y.at - x.at);
 }
 
 /** 📊 Bosh sahifadagi ko'rsatkichlar uchun (lib/server/home-facts.ts): tugamagan o'z buyurtmalari soni va eng muhimi —

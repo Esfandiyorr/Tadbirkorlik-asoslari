@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-24, 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-24, 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (faqat ishchi tarmoqda, serverga qo‘yilmagan; pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
@@ -44,7 +44,7 @@ Oxirgi yangilanish: 2026-12-24, 11-topshiriq: sekin internetda tezlashtirish, «
 | 10 | Bugungi ishlar va kutubxona | **qisman** | Barcha qismlar (10-1 … 10-9) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10/` (pastda, «10 — qismlar bo‘yicha»). Kod jonli saytda (2026-12-22), lekin RTDB o‘chiq ekan u yerda ishlamaydi. Haqiqiy baza, haqiqiy telefon va haqiqiy bildirishnoma bilan tekshirilmagan |
 | 10.1–10.3 | Kontent boshqaruvi, vizual muharrir, dizayn konstruktori | **qisman** | Uchala qism mahalliy sinovdan o‘tdi (pastda, 40 ta qabul sinovi): demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10x/`, yo‘riqnoma `DIZAYN-KONTENT.md`. Kod jonli saytda, yopiq sinov holatida; Firebase RTDB o‘chiq bo‘lgani uchun u yerda bo‘limga kirib bo‘lmaydi va sinalmagan. Haqiqiy telefon, Safari, UZCLOUD serveri va uning fayl omborida sinalmagan |
 | 11 | Tezlik va birinchi pilot | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «11 — qismlar bo‘yicha»). Sekin 4G’da sahifalar 6,7–7,4 s o‘rniga 3,2–3,7 s, dars 9,6 s o‘rniga 5,6 s; LCP ≤ 2,5 s maqsadi birinchi ochilishda bajarilmadi. Haqiqiy p75, haqiqiy telefon, Safari va server tekshirilmagan. Pilot o‘tkazilmagan: ishtirokchi va sanani egasi belgilaydi |
-| 12 | Talabaning shaxsiy kabineti | qisman | Ball va progress bor; muddatlar va tavsiyalar yo‘q |
+| 12 | Shaxsiy kabinet va «Bugun» | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «12 — qismlar bo‘yicha»), modul `my-cabinet` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Serverga qo‘yilmagan: egasi 13 va keyingi promtlar bilan birga chiqaradi |
 | 13 | Bitta aqlli qidiruv | yo‘q | `dazzling-dijkstra` tarmog‘ida bo‘lim qidiruvi bor |
 | 14 | Professional xizmatlar | qisman | «Sun’iy intellekt yordamida» degan va’da olib tashlanishi kerak |
 | 15 | Click, Payme, daromad | yo‘q | Hozir qo‘lda chek. To‘lov uchun butun akkauntni yopish olib tashlanishi kerak |
@@ -934,6 +934,62 @@ Haqiqiy telefon, Safari, UZCLOUD serveri, haqiqiy foydalanuvchilar p75 qiymati, 
 
 - Statistika: `.env` dagi `UNISTAY_MODULES` dan `+usage-stats` ni olib tashlash. Sonlar bazada qoladi.
 - Butun ish: oldingi versiya `fe321c9` (`4a44ea2`). Yangi jadval qoladi, eski kod unga tegmaydi.
+
+## 12 — qismlar bo‘yicha
+
+Egasining 12-prompti: `docs/unistay/prompts/12-prompt.txt`. Faqat mustaqil (PostgreSQL) rejim uchun. Boshlanishi: `c40e344`. Modul: `my-cabinet`, sukutda yopiq. Yangi baza ko‘chirmasi yo‘q.
+
+| Qism | Mazmuni | Holat |
+|---|---|---|
+| 12-1 | Mavjud «Bugun», profil va manbalarni o‘rganish | **bajarildi** |
+| 12-2 | Server: o‘z buyurtma, savol, suhbat, kitob va sertifikatlari (`GET /api/cabinet`) | **sinovdan o‘tdi** (mahalliy) |
+| 12-3 | «Bugun»: birinchi karta, navbat, yangi hisobga boshlanish | **sinovdan o‘tdi** (mahalliy) |
+| 12-4 | «Kabinet»: 8 ta bo‘lim | **sinovdan o‘tdi** (mahalliy) |
+| 12-5 | Guruh almashishi, yopiq reyting, rasm tanlovi | **sinovdan o‘tdi** (mahalliy) |
+
+### «Bugun»
+
+- Tartib (`lib/today.ts`): muddati o‘tgan yoki bugun tugaydigan ish → javob kelgan yoki kutilayotgan buyurtma va savol → davom ettiriladigan mashg‘ulot va kitob. Muddat Asia/Tashkent vaqtida hisoblanadi.
+- Bir hodisa bitta kartada: bugun tugaydigan mavzu «davom etish» bo‘lib ikkinchi marta chiqmaydi va pastdagi muddatlar ro‘yxatida ham takrorlanmaydi. Har qatorda bitta tugma.
+- Yangi hisobda uchta ixtiyoriy yo‘l: «Kutubxonani ochish», «Xizmatlarni ko‘rish», «Kurslarni ko‘rish». Yopiq bo‘limning tugmasi chiqmaydi.
+- Kurs o‘qimaydigan odamga nol ball, bo‘sh reyting, guruh talabi, kurs kartalari va yutuqlar ko‘rsatilmaydi.
+- Manba javob bermasa «Ma’lumot olinmadi» va «Qayta urinish» chiqadi, qolgan ishlar joyida turadi.
+- Xodimning «Bugungi ishlar» sahifasi alohida qoldi.
+
+### «Kabinet»
+
+- Profil o‘rnida ochiladi. Bo‘limlar: Kurslarim, Guruhim, Muddatlar, Buyurtmalarim, Savollarim, Saqlanganlar, Yutuqlar va sertifikatlar, Sozlamalar. Ism, parol, ikki bosqichli kirish, dizayn va rasm sozlamalari avvalgi sahifada, «Sozlamalar» ichida.
+- Kurs oxirgi mavzu va slaydni, kitob oxirgi betni, savol aynan o‘sha suhbatni, buyurtma aynan o‘sha buyurtmani ochadi.
+- «Guruhim» faqat holatni ko‘rsatadi (tasdiqlangan, tasdiq kutilmoqda, guruhsiz). Tanlash kurs ichida. Kursga kirmagan odamda bu bo‘lim yo‘q.
+- Ma’lumot ikkinchi joyga yozilmaydi: har bo‘lim o‘z manbasidan o‘qiydi. Yangi yozuv faqat bitta — suhbat va buyurtma xabari qachon o‘qilgani (`cabinetSeen`), hisob o‘chirilsa u ham o‘chadi.
+- Buyurtma matni, aloqa ma’lumoti va savol matni kabinet javobiga kirmaydi, faqat nomi va holati.
+
+### Guruh, reyting va rasm
+
+- Guruh tasdig‘i kutilayotganda o‘z bali va darslari ochiq, guruh reytingi yopiq. Server ham birorta qator bermaydi.
+- Administrator guruhni almashtirsa eski guruhdoshlar shu zahoti yo‘qoladi, shaxsiy ball va reytingda yashirinish sozlamasi qoladi.
+- «Daftar» rasmi obuna yoki guruh almashganda saqlanadi. Avatar ham endi esda qoladi: huquq qaytsa va rasmni boshqa odam olmagan bo‘lsa, o‘zi qaytadi (oldin qayta tanlash kerak edi).
+
+### Bosh sahifadagi uchta raqam
+
+12-topshiriq yangi ma’lumot turi qo‘shmadi, faqat borlarini yig‘di, shuning uchun 6.1-jadvalga yangi ko‘rsatkich qo‘shilmadi.
+
+### Sinov natijasi (2026-12-24, mahalliy, sun’iy hisoblar)
+
+- Unit 629 ta va PostgreSQL 128 ta o‘tdi, `tsc` toza.
+- Brauzer to‘plami (demo): 200 ta o‘tdi, 28 tasi o‘tkazib yuborildi, 1 tasi yiqildi — `news.spec.ts`, jonli o‘yin kartasi. Sababi 12-topshiriqqa bog‘liq emas: sahifa yuklanayotgan ~50 ms ichida manzil o‘zgarsa, Next.js uni eski manzilga qaytarib yozadi (30 urinishdan 3 tasida takrorlandi). Sinov endi avval sahifa ochilishini kutadi; tuzatilgach shu fayl to‘rt marta ketma-ket o‘tdi. Saytning o‘zida bu juda qisqa oraliqda bosilgan havola yo‘qolishi mumkin; tuzatilmadi.
+- Yangi server rejimi (ishlab chiqarish yig‘ilmasi, PostgreSQL): 10 tadan 10 ta. Yangisi — ro‘yxatdan o‘tgan yangi odam uchta ixtiyoriy yo‘lni ko‘radi; buyurtma beradi, administrator javobi birinchi kartaga chiqadi va o‘qilgach yo‘qoladi; guruh so‘rovi kutilayotganda bali ko‘rinadi, reyting yopiq; administrator guruhni almashtirsa eski guruhdosh yo‘qoladi, ball qoladi; boshqa odam begona buyurtmani ko‘rmaydi; modul o‘chsa manzil yopiladi va avvalgi sahifalar qaytadi.
+- Promptdagi besh xil hisob: `tests/cabinet-postgres.test.ts` (server) va `tests/browser/today.spec.ts` (ekran).
+- Ko‘rinish: telefon va kompyuter, asl va «Daftar», yorug‘ va tungi — yon tomonga chiqish va sahifa xatosi yo‘q; rus tilida telefonda ham. Ekran rasmlari: `screenshots-12/12-*.jpg` (odamlar va ma’lumotlar o‘ylab topilgan).
+
+### Tekshirilmagan
+
+Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy foydalanuvchilar.
+
+### Ortga qaytarish
+
+- `.env` dagi `UNISTAY_MODULES` dan `+my-cabinet` ni olib tashlash va `docker compose up -d`. Bosh sahifa va profil avvalgi holiga qaytadi, ma’lumot yo‘qolmaydi (qabul sinovida tekshirilgan).
+- Butun ish: oldingi versiya `c40e344`. Bazada o‘zgarish yo‘q.
 
 ## Jurnal
 

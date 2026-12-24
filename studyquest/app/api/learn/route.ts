@@ -24,15 +24,30 @@ const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authoriza
 export async function GET(req: NextRequest) {
   try {
     const a = await actor(req, true);
+    // 12: «bo'lim yopiq» (null) va «o'qib bo'lmadi» farqlanadi — bosh sahifa va kabinet «Ma'lumot olinmadi» deydi
+    const lost: string[] = [];
+    const part = <T>(name: string, job: Promise<T>) =>
+      job.catch(() => {
+        lost.push(name);
+        return null;
+      });
     const [ask, resume, mistakes, mine, config] = await Promise.all([
-      askFeed(a).catch(() => null),
-      resumeFeed(a).catch(() => null),
-      mistakesFeed(a).catch(() => null),
+      part('ask', askFeed(a)),
+      part('resume', resumeFeed(a)),
+      part('mistakes', mistakesFeed(a)),
       homeMine(a).catch(() => null),
       a.role === 'admin' ? learnConfig().catch(() => null) : Promise.resolve(null),
     ]);
     return NextResponse.json(
-      { ask, resume, mistakes, mine, reports: !learnKilled('ask'), ...(config ? { config } : {}) },
+      {
+        ask,
+        resume,
+        mistakes,
+        mine,
+        reports: !learnKilled('ask'),
+        ...(lost.length ? { lost } : {}),
+        ...(config ? { config } : {}),
+      },
       { headers },
     );
   } catch (e) {

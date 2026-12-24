@@ -229,6 +229,16 @@ export async function examView(a: Actor | null, now = Date.now()): Promise<ExamV
   };
 }
 
+/** 🗂 12: shaxsiy kabinet uchun — odamning o'z sertifikatlari (yangisi oldin). */
+export async function myCerts(a: Actor) {
+  const runs = (await siteGet<Record<string, StoredRun>>('examRuns/' + keyOf(a.id))) || {};
+  return Object.entries(runs)
+    .map(([id, r]) => runView(id, r))
+    .filter((r): r is ExamRun & { cert: string } => !!r?.cert)
+    .sort((x, y) => y.at - x.at)
+    .map((r) => ({ id: r.cert, at: r.at, pct: r.pct }));
+}
+
 /** Administrator: hamma savollar (to'g'ri javobi bilan) va ko'rsatkichlar. */
 export async function examAdmin(a: Actor): Promise<ExamAdminView> {
   administrator(a);

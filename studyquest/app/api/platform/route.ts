@@ -135,6 +135,7 @@ import {
   setPremiumLook,
   setPremiumMark,
 } from '@/lib/server/premium';
+import { cabinetOn } from '@/lib/server/cabinet';
 import { servicesReady, servicesShown } from '@/lib/server/services';
 import { contactsAdmin, manageContacts, socialLinks } from '@/lib/server/site-contacts';
 import { dbSecurityView, manageDbSecurity } from '@/lib/server/db-security';
@@ -840,6 +841,8 @@ export async function GET(req: NextRequest) {
       withStandalone({
         ...(await withPrices(state as { courses?: unknown })),
         mode,
+        // 🗂 12: shaxsiy kabinet va «Bugun»dagi eng muhim ish (modul yopiq bo'lsa — hech narsa o'zgarmaydi)
+        ...(cabinetOn() ? { cabinet: true } : {}),
         courseShop: await courseShop(MAIN_COURSE),
         ...(a.role === 'admin' && !standalone()
           ? { legacyMigration: await (await repository()).get('migrations', 'legacy-v1') }

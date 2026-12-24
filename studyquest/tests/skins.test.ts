@@ -186,6 +186,16 @@ it('the choice follows the subscription period: extension keeps it, a gap asks a
   // administrator obunani olib qo'ysa — darhol asl dizayn
   await managePremium(admin, { op: 'revoke', uid: ali.id }, now + 71 * DAY);
   expect((await skinView(ali, now + 71 * DAY)).skin).toBe('asl');
+  // 12: obuna yoki guruh almashsa ham tanlagan rasmi saqlanadi — dizaynni qayta yoqsa, o'sha rasm chiqadi
+  await grant(ali, 30, now + 72 * DAY);
+  await setSkin(ali, { skin: 'daftar', hero: 'neutral' }, now + 72 * DAY);
+  await managePremium(admin, { op: 'revoke', uid: ali.id }, now + 73 * DAY);
+  await grant(ali, 30, now + 80 * DAY);
+  const moved = { ...ali, classId: 'SN-202' };
+  expect(await setSkin(moved, { skin: 'daftar' }, now + 80 * DAY)).toMatchObject({
+    skin: 'daftar',
+    hero: 'neutral',
+  });
 });
 
 it('the module opens to pilot groups, closes again and has a server kill switch', async () => {

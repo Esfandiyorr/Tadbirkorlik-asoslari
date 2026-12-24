@@ -436,10 +436,10 @@ Umumiy ballni brauzer emas, server hisoblaydi. Vaqt bali haqiqiy o‘tgan vaqtda
 
 Cheklov: 8-mavzuda test 25 ball, qolgan 25 ball o‘qituvchi baholaydigan logotip topshirig‘i uchun ajratilgan. Bu topshiriq yopilgani uchun 8-mavzudan eng ko‘pi 75 ball olinadi.
 
-**Tavsiya etilgan to‘plam.** Quyidagi bo‘limlar 2026-12-23 da to‘rt xil foydalanuvchi (administrator, guruh o‘qituvchisi, guruh a’zosi, guruhsiz foydalanuvchi) bilan brauzerda sinaldi. Bu — 01–10-topshiriqlarning hammasi. `usage-stats` (11-topshiriq) 2026-12-24 da qo‘shildi va xuddi shunday mahalliy brauzer sinovidan o‘tdi. `.env` da:
+**Tavsiya etilgan to‘plam.** Quyidagi bo‘limlar 2026-12-23 da to‘rt xil foydalanuvchi (administrator, guruh o‘qituvchisi, guruh a’zosi, guruhsiz foydalanuvchi) bilan brauzerda sinaldi. Bu — 01–10-topshiriqlarning hammasi. `usage-stats` (11-topshiriq) va `my-cabinet` (12-topshiriq) 2026-12-24 da qo‘shildi va xuddi shunday mahalliy brauzer sinovidan o‘tdi. `.env` da:
 
 ```sh
-UNISTAY_MODULES=+backups,+admin,+admin-tasks,+staff-duties,+system-status,+support,+announcements,+library,+services,+exam,+arena,+lesson-questions,+lesson-resume,+mistakes,+content,+cms,+skins,+usage-stats
+UNISTAY_MODULES=+backups,+admin,+admin-tasks,+staff-duties,+system-status,+support,+announcements,+library,+services,+exam,+arena,+lesson-questions,+lesson-resume,+mistakes,+content,+cms,+skins,+usage-stats,+my-cabinet
 ```
 
 Yoqilgach darhol ko‘rinadi: kutubxona, «Adminga xabar», e’lonlar, «Bugungi ishlar», administrator paneli. Qolganini administrator **Boshqaruv → Sayt boshqaruvi** da ochadi:
@@ -472,6 +472,7 @@ Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `paym
 - `staff-duties` — «Xodimlar va vakolatlar» va o‘zgarishlar jurnali;
 - `announcements` — guruh, kurs, Premium yoki tanlangan odamlarga atalgan e’lonlar;
 - `usage-stats` — «Foydalanish statistikasi» (11-topshiriq), faqat administratorga. Kirgandan keyingi uchta yo‘l: xizmat tanlash, kitob ochish, kursdan birinchi darsgacha. Har yo‘lda nechta tashrif boshlagani, tugatgani, qayerda to‘xtagani va qayerda texnik xato chiqqani ko‘rinadi. Odam emas, tashrif sanaladi; ism, login, IP, qidiruv matni, qurilma belgisi, xizmat, kitob va kurs nomi yozilmaydi — bazada faqat kunlik sonlar (`usage_counts`), 400 kundan keyin o‘chadi. Yo‘li: **Boshqaruv → Sayt boshqaruvi → Foydalanish statistikasi**. Darhol to‘xtatish: `UNISTAY_MODULES` dan `+usage-stats` ni olib tashlash (yig‘ilgan sonlar bazada qoladi);
+- `my-cabinet` — «Bugun» kartasi va «Kabinet» (12-topshiriq), foydalanuvchilarga. Bosh sahifada eng muhim keyingi ish birinchi turadi, profil o‘rnida sakkiz bo‘limli kabinet ochiladi. Yopiq modulning ma’lumoti kabinetda ham ko‘rinmaydi: masalan, `library` o‘chiq bo‘lsa kitoblar chiqmaydi. Darhol qaytarish: `UNISTAY_MODULES` dan `+my-cabinet` ni olib tashlash — avvalgi bosh sahifa va profil qaytadi, hech narsa o‘chmaydi;
 - `system-status` — «Tizim holati»: baza, fayllar papkasi, zaxira, tiklash sinovi, fon ishlari, antivirus va oxirgi 7 kunlik server xatolari. Zaxira va tiklash ma’lumoti 7-bo‘limdagi zaxira jurnalidan olinadi. Tashqi kuzatuv (masalan, server o‘chib qolganini telefonga xabar qilish) bunga kirmaydi — sayt o‘chsa, bu sahifa ham ochilmaydi.
 
 10-topshiriqni sinash uchun: `UNISTAY_MODULES=+admin,+admin-tasks,+staff-duties,+announcements,+system-status,+support,+services,+library,+lesson-questions,+payments,+content`. PostgreSQL sinovi aynan shu ro‘yxat bilan o‘tgan (server qismi). Orqaga qaytarish: kerakli modul oldiga `-` qo‘ying (masalan, `-admin-tasks`). Yozilgan ma’lumot o‘chmaydi.

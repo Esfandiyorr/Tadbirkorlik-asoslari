@@ -65,6 +65,8 @@ export type LearnFeedView = {
   mistakes?: MistakesFeed | null;
   /** bosh sahifadagi ko'rsatkichlar: buyurtma, kitob, Arena bali va ochiq bo'limlar */
   mine?: HomeMine | null;
+  /** 12: serverda o'qib bo'lmagan qismlar (null — yopiq degani, bu esa xato) */
+  lost?: string[];
   config?: LearnConfig;
 };
 

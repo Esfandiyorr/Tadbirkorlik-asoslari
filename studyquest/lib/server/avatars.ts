@@ -15,7 +15,7 @@ import { administrator, ApiError, check } from './auth';
 import { demo, legacyDb } from './repository';
 import { siteGet, siteTransaction, siteUpdate } from './site-content';
 import { standalone } from './unistay/mode';
-import { moduleOff } from './admin/gate';
+import { moduleOff, moduleOpened } from './admin/gate';
 import { activePremium, premiumLooks } from './premium';
 import { DEFAULT_LOOK, isLook } from '../premium-look';
 
@@ -55,6 +55,8 @@ export type AvatarStore = {
   /** talaba id → sotib olingan muddat tugash vaqti */
   pass?: Record<string, number>;
   gone?: Record<string, Gone>;
+  /** oxirgi yo'qotilgan avatar tanlovi (muddatsiz) — huquqi qaytsa, shu rasm qaytariladi (12) */
+  kept?: Record<string, Gone>;
   orders?: Record<string, AvatarOrder>;
   shop?: AvatarShop;
   /** 💎 obunachilar tanlagan profil bezagi: foydalanuvchi kaliti → bezak */
@@ -146,6 +148,7 @@ export async function readAvatars(now = Date.now()): Promise<AvatarStore> {
     gone: Object.fromEntries(
       Object.entries(gone || {}).filter(([, g]) => g?.a && now - Number(g.at) < GONE_SHOWN),
     ),
+    kept: gone || {},
     orders,
     // to'lov moduli yopiq bo'lsa — sotib olish ham yopiq
     shop: { ...normalizeShop(shop), ...(moduleOff('payments') ? { on: false } : {}) },
@@ -168,6 +171,51 @@ function rules(board: BoardRow[], store: AvatarStore, catalog: AvatarItem[], now
   return { top, eligible, owners, premium, pass };
 }
 
+/** ↩️ 12: obuna yoki guruh almashganda rasm tanlovi yo'qolmasin — huquqi qaytgan odamga o'zi tanlagan avatar
+    qaytariladi (u hali bo'sh, kutubxonada bor va odam boshqasini tanlamagan bo'lsa). */
+async function giveBack(
+  board: BoardRow[],
+  store: AvatarStore,
+  catalog: AvatarItem[],
+  now: number,
+): Promise<AvatarStore> {
+  if (!moduleOpened('my-cabinet') || !Object.keys(store.kept || {}).length) return store;
+  const { eligible } = rules(board, store, catalog, now);
+  const holders = (own: Record<string, Claim>) => new Set(Object.values(own).map((c) => c?.s));
+  const usable = new Set(catalog.filter((x) => !x.off).map((x) => x.id));
+  const has = holders(store.own);
+  const back = Object.entries(store.kept!)
+    .filter(([s, g]) => g?.a && usable.has(g.a) && !store.own[g.a]?.s && !has.has(s) && eligible(s))
+    // bitta avatarni ikki kishi yo'qotgan bo'lsa — oxirgi egasiga
+    .sort(([, x], [, y]) => y.at - x.at);
+  if (!back.length) return store;
+  const given: [string, string][] = [];
+  const apply = (cur: Record<string, Claim>) => {
+    given.length = 0;
+    const next = { ...cur },
+      busy = holders(cur);
+    for (const [s, g] of back) {
+      if (next[g.a]?.s || busy.has(s)) continue;
+      next[g.a] = { s, at: now };
+      busy.add(s);
+      given.push([s, g.a]);
+    }
+    return given.length ? next : undefined;
+  };
+  if (demo()) memory.own = apply(memory.own) || memory.own;
+  else if (!(await changeOwn(apply))) return store;
+  await siteUpdate(Object.fromEntries(given.map(([s]) => ['avatarGone/' + s, null])));
+  const own = { ...store.own },
+    gone = { ...store.gone },
+    kept = { ...store.kept };
+  for (const [s, a] of given) {
+    own[a] = { s, at: now };
+    delete gone[s];
+    delete kept[s];
+  }
+  return { ...store, own, gone, kept };
+}
+
 /** 🔄 Huquqi tugaganlarning avatarini bo'shatadi (egalik yozuvi o'chadi, talabaga xabar qoladi). Reyting bo'sh
     kelsa (baza javob bermadi) — hech narsa o'chirilmaydi. Yangilangan holatni qaytaradi. */
 export async function releaseStale(
@@ -179,7 +227,7 @@ export async function releaseStale(
   if (!board.length) return store;
   const { eligible } = rules(board, store, catalog, now);
   const stale = Object.entries(store.own).filter(([, c]) => c?.s && !eligible(c.s));
-  if (!stale.length) return store;
+  if (!stale.length) return giveBack(board, store, catalog, now);
   const same = (cur: Record<string, Claim>, [a, c]: [string, Claim]) =>
     cur[a]?.s === c.s && cur[a]?.at === c.at;
   if (demo()) {
@@ -196,7 +244,11 @@ export async function releaseStale(
   for (const [a] of stale) delete own[a];
   const notes = { ...store.gone };
   for (const [a, c] of stale) notes[c.s] = { a, at: now };
-  return { ...store, own, gone: notes };
+  const kept = {
+    ...store.kept,
+    ...Object.fromEntries(stale.map(([a, c]) => [c.s, { a, at: now }])),
+  };
+  return giveBack(board, { ...store, own, gone: notes, kept }, catalog, now);
 }
 
 /** Reyting qatorlariga amaldagi avatarni qo'shadi va talabaning o'z holatini qaytaradi. */
@@ -357,7 +409,9 @@ export async function pickAvatar(
     check(done, 409, TAKEN);
   }
   // yangi avatar tanlandi — «bo'shatildi» xabari endi kerak emas
-  if (avatar && store.gone?.[a.id]) await siteUpdate({ ['avatarGone/' + keyOf(a.id)]: null });
+  // (o'zi olib tashlagan bo'lsa ham — keyin o'zi qaytib qolmasin)
+  if (store.kept?.[a.id] && (avatar || moduleOpened('my-cabinet')))
+    await siteUpdate({ ['avatarGone/' + keyOf(a.id)]: null });
   return avatarView(board, await readAvatars(now), a.id, catalog, now);
 }
 

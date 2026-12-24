@@ -12,6 +12,9 @@ export function adminChatPath(d: Pick<Data, 'courses'> | null | undefined) {
   const c = d?.courses.find((x) => !x.extra) || d?.courses[0];
   return c ? 'course/' + c.id + '/' + ADMIN_TAB : 'courses';
 }
+/** ⚙️ Ism, parol, ikki bosqichli kirish va boshqa sozlamalar: kabinet yoqilgan bo'lsa — uning ichida (12). */
+export const settingsPath = (d: Pick<Data, 'cabinet'> | null | undefined) =>
+  d?.cabinet ? 'profile/sozlamalar' : 'profile';
 export function ProgressBar({ value }: { value: number }) {
   return (
     <div

@@ -143,6 +143,34 @@ it('releases the avatar automatically when a student leaves the top ten — it d
   );
 });
 
+it('12: with the cabinet on, a lost avatar comes back when the right returns and the picture is free', async () => {
+  const now = Date.UTC(2026, 10, 14, 9, 0);
+  const lose = board([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 10, 12]);
+  const read = async (b: BoardRow[], at: number) =>
+    (await releaseStale(b, await readAvatars(at), CAT, at)).own;
+  process.env.UNISTAY_MODULES = '+my-cabinet';
+  try {
+    await pickAvatar(student(10), ranked, { avatar: 'po' }, CAT, now);
+    expect(await read(lose, now + 1)).toEqual({});
+    // xabar 14 kun turadi, tanlov esa keyin ham esda: 60 kundan keyin huquq qaytdi
+    const later = now + 60 * DAY;
+    expect((await read(ranked, later)).po?.s).toBe('legacy_s10');
+    expect((await readAvatars(later)).own.po?.s).toBe('legacy_s10');
+    expect((await readAvatars(later)).kept).toEqual({});
+    // yo'qotgan paytida boshqasi olgan bo'lsa — egasidan tortib olinmaydi
+    await read(lose, later + 1);
+    await pickAvatar(student(11), lose, { avatar: 'po' }, CAT, later + 2);
+    const both = board([10, 11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12]);
+    expect((await read(both, later + 3)).po?.s).toBe('legacy_s11');
+    // o'zi boshqa avatar tanlasa — eski tanlov unutiladi va qaytib kelmaydi
+    await pickAvatar(student(10), both, { avatar: 'joy' }, CAT, later + 4);
+    await pickAvatar(student(11), both, { avatar: null }, CAT, later + 5);
+    expect(await read(both, later + 6)).toEqual({ joy: { s: 'legacy_s10', at: later + 4 } });
+  } finally {
+    delete process.env.UNISTAY_MODULES;
+  }
+});
+
 it('Premium and a bought pass let students outside the top ten hold an avatar while they last', async () => {
   const now = Date.UTC(2026, 10, 14, 9, 0);
   // 💎 obuna

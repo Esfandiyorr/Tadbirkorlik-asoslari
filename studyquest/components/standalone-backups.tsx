@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { CloudUpload, Download, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
-import { navigate } from './nav';
+import { navigate, settingsPath } from './nav';
 import { Button } from './ui/button';
 import { api, type ApiFailure } from './standalone-account';
 import type { BackupsView } from '@/lib/server/unistay/backups';
@@ -21,7 +21,7 @@ const mb = (n: number | null | undefined) =>
       : Math.max(1, Math.round(n / 1024)) + ' KB';
 
 export function StandaloneBackups() {
-  const { lang } = useApp();
+  const { data: site, lang } = useApp();
   const L = useCallback(
     (uz: string, en: string, ru: string) => tr(lang, uz, en, ru),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -129,7 +129,7 @@ export function StandaloneBackups() {
             'Чтобы видеть копии, сначала включите двухэтапный вход в профиле.',
           )}
         </p>
-        <Button onClick={() => navigate('profile')}>
+        <Button onClick={() => navigate(settingsPath(site))}>
           {L('Profilga o‘tish', 'Open profile', 'Открыть профиль')}
         </Button>
       </section>

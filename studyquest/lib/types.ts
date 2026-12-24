@@ -183,6 +183,8 @@ export type Data = {
   /** 🔑 kursga kirish (talaba bo'lmaganlar uchun: administrator ruxsati) — lib/server/course-access.ts */
   course?: CourseEntry;
   courseShop?: CourseShop;
+  /** 🗂 12: shaxsiy kabinet va «Bugun»dagi eng muhim ish yoqilgan (modul my-cabinet) */
+  cabinet?: true;
   /** 💼 «Pullik xizmatlar» bo'limi menyuda ko'rinadimi (yo'q — vaqtincha yopiq) — lib/server/services.ts */
   servicesShown?: boolean;
   /** 🔗 pastki qismdagi ijtimoiy tarmoqlar (faqat administrator kiritganlari) — lib/server/site-contacts.ts */

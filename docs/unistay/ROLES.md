@@ -79,6 +79,13 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - Mustaqil rejimda vakolat faqat xodim roliga beriladi va ikki bosqichli kirish shart. «Ijrochi» va «Moderator» rollari shu nomdagi vakolatni o‘zi beradi.
 - Kod: `studyquest/lib/admin/duties.ts`, `studyquest/lib/server/admin/duties.ts`. Sinov: `studyquest/tests/admin-duties.test.ts`.
 
+## Shaxsiy kabinet (12-topshiriq)
+
+- `GET /api/cabinet` — kirgan odamning faqat o‘z buyurtmalari, savollari, suhbat holati, kitoblari va sertifikatlari. So‘rovda boshqa odamni ko‘rsatib bo‘lmaydi. Kirmagan odamga `401`, modul yopiq bo‘lsa `404`.
+- `POST /api/cabinet` — faqat o‘z suhbati yoki buyurtma xabarini «o‘qildi» deb belgilaydi.
+- O‘qituvchi va administratorga kelgan savollar bu yerda chiqmaydi, ular «Bugungi ishlar»da.
+- Guruh, kursga yozilish va pullik kirish huquqi alohida tekshiriladi: guruhsiz odam bepul kursni o‘qiydi, lekin guruh reytingi unga yopiq; guruh a’zoligi pullik kursni ochmaydi, agar shu guruhga ruxsat berilmagan bo‘lsa.
+
 ## Foydalanish statistikasi (11-topshiriq)
 
 - `GET /api/admin/usage` — faqat administrator (ikki bosqichli kirish bilan). O‘qituvchi, xodim va foydalanuvchiga `403`.

@@ -182,6 +182,8 @@ test('students see a small live quiz card twenty minutes before the start and ma
   await card.getByRole('button', { name: 'Qatnashmayman' }).click();
   await expect(card).toBeHidden();
   await page.reload({ waitUntil: 'domcontentloaded' });
+  // sahifa to'liq ochilgach tekshiriladi (yuklanayotganda karta baribir yo'q, manzil ham hali almashmaydi)
+  await expect(page.locator('.rk-page')).toBeVisible();
   // yon menyuda jonli test e'loni yo'q (bildirishnoma va eslatma kartasi yetarli)
   await expect(page.locator('.sidebar-news .news-live')).toHaveCount(0);
   await expect(card).toBeHidden();

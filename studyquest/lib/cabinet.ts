@@ -1,0 +1,55 @@
+/* 🗂 12: shaxsiy kabinet va «Bugun» — brauzer va server uchun umumiy turlar (server: lib/server/cabinet.ts). */
+import type { AskStatus } from './lesson-questions';
+import type { OrderStage } from './services';
+
+export type CabinetOrder = {
+  id: string;
+  title: string;
+  stage: OrderStage;
+  /** hali yakunlanmagan va bekor qilinmagan */
+  active: boolean;
+  at: number;
+  /** YYYY-MM-DD (Toshkent kuni) */
+  due?: string;
+  /** buyurtmachidan kutilayotgan ish: tayyor natija, narxni tasdiqlash, jamoa xabari */
+  need?: 'ready' | 'price' | 'message';
+};
+export type CabinetAsk = {
+  ref: string;
+  title: string;
+  status: AskStatus;
+  at: number;
+  /** o'qilmagan javob bor */
+  reply?: true;
+  /** xodim javobi kutilmoqda */
+  wait?: true;
+  /** dars savoli emas, muammo haqida xabar */
+  report?: true;
+};
+/** «Adminga xabar» suhbati: oxirgi xabar kimniki. */
+export type CabinetChat = { at: number; reply?: true; wait?: true };
+export type CabinetBook = {
+  id: string;
+  title: string;
+  at: number;
+  /** ❤️ saqlangan */
+  saved?: true;
+  /** o'qilayotgan bet va jami betlar */
+  page?: number;
+  pages?: number;
+  done?: true;
+};
+export type CabinetCert = { id: string; at: number; pct: number };
+/** Bitta manba: kelgan bo'lsa — v, serverda o'qib bo'lmagan bo'lsa — ok: false. Bo'lim yopiq bo'lsa maydon yo'q. */
+export type Part<T> = { ok: true; v: T } | { ok: false };
+/** GET /api/cabinet — faqat so'ragan odamning o'z ma'lumoti. */
+export type CabinetFeed = {
+  orders?: Part<CabinetOrder[]>;
+  asks?: Part<CabinetAsk[]>;
+  chat?: Part<CabinetChat | null>;
+  books?: Part<CabinetBook[]>;
+  certs?: Part<CabinetCert[]>;
+};
+/** O'qib bo'lgan qism (bo'lim yopiq yoki xato bo'lsa — undefined). */
+export const got = <T>(p: Part<T> | undefined): T | undefined => (p?.ok ? p.v : undefined);
+export const lost = (p: Part<unknown> | undefined) => p?.ok === false;
