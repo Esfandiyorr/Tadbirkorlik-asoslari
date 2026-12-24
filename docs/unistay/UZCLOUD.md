@@ -64,7 +64,7 @@ Server tayyor bo‘lgach (egasining tasdig‘i bilan), SSH orqali bajariladi.
 **2. Kodni oling:**
 
 ```sh
-git clone https://github.com/Esfandiyorr/Tadbirkorlik-asoslari.git unistay
+git clone https://github.com/Esfandiyorr/Unistay.uz.git unistay
 cd unistay/deploy/uzcloud
 ```
 

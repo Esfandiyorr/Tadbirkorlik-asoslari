@@ -54,3 +54,16 @@ http://caddy:8081 {
 		respond 502
 	}
 }
+
+# Turfirma sayti (Esfandiyorr/travel.unistay.uz, deploy/uzcloud). U o‘chiq bo‘lsa, faqat shu manzil 502 beradi.
+travel.{$UNISTAY_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 28MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy turfirma:3000
+}
