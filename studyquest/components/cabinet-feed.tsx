@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { useApp } from './provider';
 import { feedStore } from './feed-store';
-import type { CabinetFeed } from '@/lib/cabinet';
+import type { CabinetFeed, CabinetMe } from '@/lib/cabinet';
 
 /* 🗂 12: GET /api/cabinet — o'z buyurtmalari, savollari, kitoblari va sertifikatlari. Bosh sahifa va kabinet bitta
    so'rovni ishlatadi; boshqa bo'limda biror ish qilib qaytganda eskisi ko'rinib qolmasin — kesh 1 soniya.
@@ -12,6 +12,12 @@ export const useCabinet = () => {
   const { data } = useApp();
   return store.useFeed(!!data?.cabinet);
 };
+
+/** Profil rasmi almashdi yoki o'chdi: kabinet va sozlamalar darhol yangisini ko'rsatadi. */
+export const patchMe = (uid: string, change: Partial<CabinetMe>) =>
+  store.patch(uid, (v) =>
+    v.me?.ok ? { ...v, me: { ok: true, v: { ...v.me.v, ...change } } } : null,
+  );
 
 /** «Adminga xabar» yoki «Buyurtmalarim» ochildi: undagi javob o'qildi — «Bugun»da qayta chiqmaydi. stamp — oxirgi
     xabar vaqti (yangi javob kelsa yana belgilanadi); 0 — hali yuklanmagan. */

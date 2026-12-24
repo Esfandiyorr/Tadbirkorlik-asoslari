@@ -8,7 +8,7 @@ const BASE = () => test.info().project.use.baseURL;
 const main = 'tad-asoslari';
 const ok = (v: unknown) => ({ ok: true, v });
 const day = (n: number) => new Date(Date.now() + 18e6 + n * 864e5).toISOString().slice(0, 10);
-const empty = () => ({
+const empty = (): Record<string, unknown> => ({
   orders: ok([]) as unknown,
   asks: ok([]) as unknown,
   chat: ok(null) as unknown,
@@ -115,6 +115,8 @@ const place = (course: string, lesson: string, topic: number, slide: number, at:
 
 test.beforeAll(({ browser }) => skins(browser, 'all'));
 test.afterAll(({ browser }) => skins(browser, 'off'));
+// sinov tugaganda yo'lda qolgan so'rov (masalan, /api/learn) keyingi natijani buzmasin
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
 
 for (const skin of ['asl', 'daftar'] as const)
   test(`a new account starts from the library, services and optional courses (${skin})`, async ({
@@ -245,6 +247,7 @@ test('two courses: both open at the last slide, the cabinet leads to settings an
     'Kurslarim',
     'Guruhim',
     'Muddatlar',
+    'So‘nggi faollik',
     'Buyurtmalarim',
     'Savollarim',
     'Saqlanganlar',
@@ -268,6 +271,111 @@ test('two courses: both open at the last slide, the cabinet leads to settings an
   await out.click();
   await expect(page.getByPlaceholder('Parol')).toBeVisible();
   expect((await (await page.request.get('/api/platform')).json()).user ?? null).toBeNull();
+});
+
+for (const skin of ['asl', 'daftar'] as const)
+  test(`the profile photo: choose, place, save, see it in settings, remove (${skin})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    const feed = empty();
+    const about = (more = {}) =>
+      (feed.me = ok({
+        since: Date.parse('2026-09-12T08:00:00Z'),
+        login: 'sinov.odam',
+        ...more,
+      }));
+    about();
+    let photo: Buffer | null = null,
+      fail = true;
+    await page.route(
+      (u) => u.pathname === '/api/cabinet/photo',
+      async (route) => {
+        const r = route.request();
+        if (r.method() === 'GET')
+          return photo
+            ? route.fulfill({ contentType: 'image/webp', body: photo })
+            : route.fulfill({ status: 404, json: {} });
+        if (r.method() === 'DELETE') {
+          photo = null;
+          about();
+          return route.fulfill({ json: { ok: true } });
+        }
+        if (fail) {
+          fail = false;
+          return route.fulfill({ status: 503, json: { error: 'Server band' } });
+        }
+        photo = r.postDataBuffer();
+        about({ photo: 'rasm1' });
+        return route.fulfill({ json: { ok: true, photo: 'rasm1' } });
+      },
+    );
+    await open(page, { skin, platform: alone, feed }, 'profile');
+    const head = page.locator('.cb-head');
+    await expect(head).toContainText('12-sentabr, 2026');
+    await expect(head).toContainText('sinov.odam');
+    await expect(head.locator('.cb-face img')).toHaveCount(0);
+    await head.getByRole('button', { name: 'Rasm qo‘yish' }).click();
+    const box = page.getByRole('dialog', { name: 'Profil rasmi' });
+    await expect(box).toContainText('faqat o‘zingiz ko‘rasiz');
+    // rasm bo'lmagan fayl: tushunarli xabar, oyna yopilmaydi
+    await box
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('matn') });
+    await expect(box.getByRole('alert')).toBeVisible();
+    await box.locator('input[type=file]').setInputFiles('public/skins/daftar/cover-crm-360.webp');
+    const stage = box.getByRole('img', { name: /surib/ });
+    await expect(stage).toBeVisible();
+    await expect(box.getByRole('alert')).toHaveCount(0);
+    const look = () => stage.evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+    const before = await look();
+    await box.getByRole('slider').fill('2');
+    await stage.press('ArrowLeft');
+    expect(await look()).not.toBe(before);
+    await fits(page);
+    // birinchi urinish saqlanmadi: sabab yoziladi, rasm joyida turadi; ikkinchisi saqlanadi
+    await box.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(box.getByRole('alert')).toHaveText('Server band');
+    await box.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(box).toHaveCount(0);
+    const face = head.locator('.cb-face img');
+    await expect(face).toHaveAttribute('src', '/api/cabinet/photo?v=rasm1');
+    expect(await face.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(300);
+    await head.getByRole('link', { name: 'Tahrirlash' }).click();
+    await expect(page.locator('.profile-avatar img')).toBeVisible();
+    await page.locator('.cb-back').click();
+    await head.getByRole('button', { name: 'Rasmni almashtirish' }).click();
+    await box.getByRole('button', { name: 'Rasmni o‘chirish' }).click();
+    await expect(box).toHaveCount(0);
+    await expect(face).toHaveCount(0);
+  });
+
+test('the latest activity lists real actions by date and opens the rest on request', async ({
+  page,
+}) => {
+  const now = Date.now(),
+    DAY = 864e5;
+  const feed = empty();
+  feed.orders = ok([{ id: 'o1', title: 'Taqdimot', stage: 'work', active: true, at: now }]);
+  feed.books = ok(
+    [1, 2, 3, 4, 5].map((n) => ({ id: 'k' + n, title: 'Kitob ' + n, at: now - n * DAY, page: n })),
+  );
+  await open(page, { platform: alone, feed }, 'profile');
+  const box = page.locator('[data-box=activity]');
+  await expect(box.locator('li')).toHaveCount(5);
+  await expect(box.locator('li b')).toHaveText([
+    'Taqdimot',
+    'Kitob 1',
+    'Kitob 2',
+    'Kitob 3',
+    'Kitob 4',
+  ]);
+  await expect(box.locator('time').nth(0)).toHaveText('Bugun');
+  await expect(box.locator('time').nth(1)).toHaveText('Kecha');
+  await expect(box.locator('time').nth(2)).toHaveText('2 kun oldin');
+  await expect(box.locator('li a').first()).toHaveAttribute('href', '#services/mine/o1');
+  await box.getByRole('button', { name: 'Yana 1 ta' }).click();
+  await expect(box.locator('li')).toHaveCount(6);
 });
 
 test('a broken source says so and can be tried again; the rest stays', async ({ page }) => {

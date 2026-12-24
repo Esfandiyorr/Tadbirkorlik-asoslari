@@ -5,7 +5,7 @@
 export type LegalLang = 'uz' | 'ru' | 'en';
 export const LEGAL_LANGS: LegalLang[] = ['uz', 'ru', 'en'];
 export const legalLang = (v: unknown): LegalLang => (v === 'ru' || v === 'en' ? v : 'uz');
-export const LEGAL_UPDATED = '2026-11-16';
+export const LEGAL_UPDATED = '2026-12-24';
 export const APP_NAME = 'Unistay';
 
 /** p — ro'yxatdan oldingi matn, ul — ro'yxat, note — ro'yxatdan keyingi izoh */
@@ -59,6 +59,11 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             'Данные аккаунта: имя и фамилия, учебная группа (для студентов университета), адрес электронной почты (если вы регистрируетесь по email) и пароль — пароль хранится только в зашифрованном (хешированном) виде.',
             'Учебные данные: какие темы и слайды вы прочитали, время чтения, ответы на тесты и задания, баллы, оценки, достижения и место в рейтинге.',
             'Содержимое, которое вы создаёте: сообщения в переписке с администратором, загруженные работы, выбранный аватар.',
+            ...(w.own
+              ? [
+                  'Фото профиля (по желанию): на сайте его видите только вы в личном кабинете. Данные съёмки и место из файла удаляются. Фото можно заменить или удалить в любой момент; при удалении аккаунта оно удаляется тоже.',
+                ]
+              : []),
             'Личные заметки и закладки: сохраняются в вашем аккаунте; локальные черновики и настройки чтения — в браузере. Категории уведомлений сохраняются для аккаунта. Запрос помощи со входом содержит указанные вами имя, группу, контакт и сообщение; их видят преподаватели и администратор.',
             'Игры и живой тест: участие, ответы и результаты.',
             'Платные услуги и подписка: текст заказа, желаемый срок, телефон или Telegram (если указали), приложенные файлы и готовый результат, переписка по заказу, оплаченная сумма, ваш комментарий и скриншот чека (если чек поддельный — запись о блокировке с именем и датой), ваша оценка и отзыв, а также срок действия подписки. Заказ, файлы и переписку видит только администратор; при подготовке результата текст заказа и ваши файлы могут обрабатываться инструментами искусственного интеллекта. Файлы удаляются через 90 дней после сдачи работы или сразу при отмене; заказ можно удалить самому.',
@@ -142,6 +147,11 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             'Account data: first and last name, study group (for university students), email address (if you register by email) and password — the password is stored only in hashed form.',
             'Learning data: topics and slides you read, reading time, answers to tests and assignments, points, grades, achievements and leaderboard position.',
             'Content you create: messages in the conversation with the administrator, uploaded work, your chosen avatar.',
+            ...(w.own
+              ? [
+                  'Profile photo (optional): on the site only you see it, in your own account page. Camera details and location are removed from the file. You can change or delete the photo at any time; it is also deleted together with the account.',
+                ]
+              : []),
             'Private notes and bookmarks are saved to your account; local drafts and reading preferences stay in your browser. Notification category choices are stored for your account. Sign-in help requests include the name, group, contact and message you submit; teachers and administrators can see these requests.',
             'Games and the live quiz: participation, answers and results.',
             'Paid services and Premium: the order text, the wanted date, a phone number or Telegram (if you add one), files you attach and the delivered result, the order conversation, the amount you paid, your note and the receipt screenshot (if the receipt is fake — a block record with your name and date), your rating and review, and the period of your Premium. Only the administrator sees the order, its files and the conversation; to prepare the result, the order text and your files may be processed with artificial intelligence tools. Files are deleted 90 days after delivery or at once if the order is cancelled; you can delete an order yourself.',
@@ -224,6 +234,11 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
           'Hisob ma’lumotlari: ism va familiya, o‘quv guruhi (universitet talabalari uchun), email manzil (email orqali ro‘yxatdan o‘tsangiz) va parol — parol faqat shifrlangan (xeshlangan) ko‘rinishda saqlanadi.',
           'O‘qish ma’lumotlari: qaysi mavzu va slaydlarni o‘qiganingiz, o‘qish vaqti, test va topshiriq javoblari, ballar, baholar, yutuqlar va reytingdagi o‘rningiz.',
           'Siz yaratgan kontent: administrator bilan yozishmadagi xabarlar, yuklagan ishlaringiz, tanlagan avataringiz.',
+          ...(w.own
+            ? [
+                'Profil rasmi (ixtiyoriy): saytda uni faqat o‘zingiz, kabinetingizda ko‘rasiz. Fayl ichidagi suratga olish ma’lumotlari va joylashuv olib tashlanadi. Rasmni istalgan payt almashtirasiz yoki o‘chirasiz; hisob o‘chirilsa, u ham o‘chadi.',
+              ]
+            : []),
           'Shaxsiy qaydlar va belgilangan slaydlar hisobingizga saqlanadi; mahalliy qoralama va o‘qish sozlamalari brauzerda qoladi. Bildirishnoma bo‘yicha tanlovlar hisobga saqlanadi. Kirish bo‘yicha yordam so‘rovida siz yozgan ism, guruh, aloqa va xabar bo‘ladi; ularni o‘qituvchi va administrator ko‘radi.',
           'O‘yinlar va jonli test: ishtirok, javoblar va natijalar.',
           'Pullik xizmatlar va obuna: buyurtma matni, kerakli sana, telefon yoki Telegram (yozsangiz), siz biriktirgan fayllar va tayyor natija, buyurtma bo‘yicha yozishma, to‘lagan summangiz, izohingiz va chek skrinshoti (chek soxta bo‘lsa — blok haqida yozuv: ism va sana), bahoyingiz va fikringiz hamda obunangiz muddati. Buyurtma, fayllar va yozishmani faqat administrator ko‘radi; natijani tayyorlashda buyurtma matni va fayllaringiz sun’iy intellekt vositalarida qayta ishlanishi mumkin. Fayllar ish topshirilgandan 90 kun keyin yoki bekor qilinganda darhol o‘chiriladi; buyurtmani o‘zingiz ham o‘chira olasiz.',

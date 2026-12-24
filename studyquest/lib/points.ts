@@ -139,6 +139,32 @@ export function dueText(due: number, lang: Lang, now = Date.now()) {
   return { date, left, urgent: ms < 2 * 86400000 };
 }
 
+/** Sana: «12-sentabr, 2026» (Toshkent vaqti). */
+export function dateText(at: number, lang: Lang) {
+  const d = new Date(at + TZ),
+    day = d.getUTCDate(),
+    m = d.getUTCMonth(),
+    y = d.getUTCFullYear();
+  return tr(
+    lang,
+    `${day}-${monthsUz[m]}, ${y}`,
+    `${monthsEn[m]} ${day}, ${y}`,
+    `${day} ${monthsRu[m]} ${y}`,
+  );
+}
+/** Qachon bo'lgani kun aniqligida: «Bugun», «Kecha», «3 kun oldin», undan eskisi — sana (Toshkent kuni). */
+export function agoText(at: number, lang: Lang, now = Date.now()) {
+  const day = (t: number) => Math.floor((t + TZ) / 86400000);
+  const n = Math.max(0, day(now) - day(at));
+  if (n === 0) return tr(lang, 'Bugun', 'Today', 'Сегодня', 'points.ago-today.text');
+  if (n === 1) return tr(lang, 'Kecha', 'Yesterday', 'Вчера', 'points.ago-yesterday.text');
+  if (n < 7)
+    return tr(lang, '{n} kun oldin', '{n} days ago', '{n} дн. назад', 'points.ago-days.text', {
+      n,
+    });
+  return dateText(at, lang);
+}
+
 export type Hint = { key: 'slides' | 'time' | 'test' | 'task'; text: string; points: number };
 /** Qolgan ballni qanday olish mumkin — aniq qadamlar. */
 export function pointHints(h: ReadingHistory | undefined, lang: Lang): Hint[] {

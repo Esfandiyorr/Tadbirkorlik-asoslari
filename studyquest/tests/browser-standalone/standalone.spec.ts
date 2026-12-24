@@ -1985,11 +1985,24 @@ test('UZCLOUD 12: yangi hisob → buyurtma → guruh so‘rovi → guruh almashd
   const leaver = await octx.newPage();
   await signInAs(leaver, MATE);
   await leaver.goto('/#profile');
+  // profil rasmi: qo'yiladi, qayta ochilganda ham turadi, boshqa odamga berilmaydi
+  const face = leaver.locator('.cb-head .cb-face img');
+  await leaver.getByRole('button', { name: 'Rasm qo‘yish' }).click();
+  const photo = leaver.getByRole('dialog', { name: 'Profil rasmi' });
+  await photo.locator('input[type=file]').setInputFiles('public/skins/daftar/cover-crm-360.webp');
+  await photo.getByRole('button', { name: 'Saqlash' }).click();
+  await expect(photo).toHaveCount(0);
+  await expect(face).toBeVisible();
+  await leaver.reload();
+  await expect(face).toBeVisible();
+  await expect.poll(() => face.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBe(512);
+  expect((await user.request.get(BASE + '/api/cabinet/photo')).status()).toBe(404);
   await leaver.locator('.cb-head').getByRole('button', { name: 'Chiqish' }).click();
   await expect(leaver.getByTestId('cabinet')).toHaveCount(0);
   await expect
     .poll(async () => (await leaver.request.get(BASE + '/api/cabinet')).status())
     .toBe(401);
+  expect((await leaver.request.get(BASE + '/api/cabinet/photo')).status()).toBe(401);
   await octx.close();
 
   // ── modul o'chiq: manzil yopiq, bosh sahifa va profil avvalgidek ──

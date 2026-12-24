@@ -40,6 +40,8 @@ export type CabinetBook = {
   done?: true;
 };
 export type CabinetCert = { id: string; at: number; pct: number };
+/** O'zi haqida: ro'yxatdan o'tgan vaqti, logini, tasdiqlangan e-pochtasi, profil rasmi (fayl belgisi). */
+export type CabinetMe = { since: number; login?: string; email?: string; photo?: string };
 /** Bitta manba: kelgan bo'lsa — v, serverda o'qib bo'lmagan bo'lsa — ok: false. Bo'lim yopiq bo'lsa maydon yo'q. */
 export type Part<T> = { ok: true; v: T } | { ok: false };
 /** GET /api/cabinet — faqat so'ragan odamning o'z ma'lumoti. */
@@ -49,6 +51,8 @@ export type CabinetFeed = {
   chat?: Part<CabinetChat | null>;
   books?: Part<CabinetBook[]>;
   certs?: Part<CabinetCert[]>;
+  /** faqat mustaqil rejimda */
+  me?: Part<CabinetMe>;
 };
 /** O'qib bo'lgan qism (bo'lim yopiq yoki xato bo'lsa — undefined). */
 export const got = <T>(p: Part<T> | undefined): T | undefined => (p?.ok ? p.v : undefined);

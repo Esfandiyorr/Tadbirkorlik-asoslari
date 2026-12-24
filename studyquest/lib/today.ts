@@ -330,9 +330,9 @@ export const freshAccount = (i: TodayInput, items: TodayItem[], places?: Record<
   !items.length &&
   !learns(i.d, places) &&
   !feedLost(i.feed).length;
-/** Serverda o'qib bo'lmagan manbalar. */
+/** Serverda o'qib bo'lmagan manbalar («me» — kabinet tepasidagi ma'lumot, bugungi ishlarga aloqasi yo'q). */
 export const feedLost = (feed: CabinetFeed | null) =>
-  (Object.keys(feed || {}) as (keyof CabinetFeed)[]).filter((k) => lost(feed![k]));
+  (Object.keys(feed || {}) as (keyof CabinetFeed)[]).filter((k) => k !== 'me' && lost(feed![k]));
 
 /** Bugun odamning o'zi bajaradigan ishlar soni (kutish va eslatib turish kirmaydi). */
 export const toDo = (items: TodayItem[]) => items.filter((x) => !x.quiet).length;

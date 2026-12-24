@@ -54,7 +54,8 @@ export async function myFiles(a: Actor) {
     created_at: Date;
   }>(
     `select id, purpose, content_type, size, created_at from files
-      where owner_id = $1 and deleted_at is null order by created_at desc limit 200`,
+      where owner_id = $1 and purpose <> 'portrait' and deleted_at is null
+      order by created_at desc limit 200`,
     [a.id],
   );
   return rows.map((r) => ({
@@ -68,8 +69,9 @@ export async function myFiles(a: Actor) {
 
 /** Faylga yetib bo'ladimi: egasi orqali qamrov tekshiriladi. Yo'q yoki ruxsat yo'q — bir xil 404. */
 async function reachFile(a: Actor, fileId: string) {
+  // profil rasmini egasidan boshqa hech kim ocholmaydi — uning o'z yo'li bor (portrait.ts)
   const [f] = await query<{ owner_id: string | null }>(
-    'select owner_id from files where id = $1 and deleted_at is null',
+    `select owner_id from files where id = $1 and purpose <> 'portrait' and deleted_at is null`,
     [fileId],
   );
   if (!f?.owner_id) throw notFound();
@@ -102,7 +104,7 @@ export async function openSigned(a: Actor, fileId: string, exp: string, sig: str
 
 export async function deleteFile(a: Actor, fileId: string) {
   const [f] = await query<{ owner_id: string | null }>(
-    'select owner_id from files where id = $1 and deleted_at is null',
+    `select owner_id from files where id = $1 and purpose <> 'portrait' and deleted_at is null`,
     [fileId],
   );
   const scope = permit(a, 'files', 'delete');

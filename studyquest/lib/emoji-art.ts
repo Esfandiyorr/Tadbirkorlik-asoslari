@@ -77,6 +77,12 @@ const BY_EMOJI: Record<string, string> = {
   '🙏': 'thanks',
   '♿': 'accessible',
   '🔁': 'repeat',
+  // kabinet
+  '📅': 'calendar',
+  '⏱️': 'clock',
+  '🔔': 'bell',
+  '⚙️': 'gear',
+  '🧭': 'compass',
 };
 
 /** bitta emoji turli joyda turli ma'noda: mehmon sahifasidagi «Testlar» kartasi — kolba emas, topshiriqlar ro'yxati */

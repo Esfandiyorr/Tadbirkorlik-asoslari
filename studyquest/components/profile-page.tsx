@@ -16,6 +16,7 @@ import { GoogleLinkCard } from './google-link-card';
 import { StandaloneSecurity } from './standalone-account';
 import { LegacyHistory } from './standalone-legacy';
 import { BackToCabinet } from './cabinet-back';
+import { Face } from './portrait';
 import { SkinSettings } from './skin-settings';
 import { MenuPlaceSettings } from './menu-place';
 import { Button } from './ui/button';
@@ -65,7 +66,7 @@ export function Profile({ back = false }: { back?: boolean }) {
       </div>
       <section className="profile-hero">
         <div className="profile-hero-id">
-          <div className="profile-avatar">{initials}</div>
+          <div className="profile-avatar">{back ? <Face /> : initials}</div>
           <div>
             <h2>
               {shown}

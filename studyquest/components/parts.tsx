@@ -28,6 +28,13 @@ export const NewsList = part(() => import('./news-list').then((m) => m.NewsList)
 export const HeroDialog = part(() => import('./home-art-picker').then((m) => m.HeroDialog), {
   wait,
 });
+/* 🖼 Kabinetdagi profil rasmini qo'yish oynasi */
+export const PortraitEditor = part(
+  () => import('./portrait-editor').then((m) => m.PortraitEditor),
+  {
+    wait,
+  },
+);
 /* ✏️ Administrator uchun eski matn/rasm tahriri */
 export const SiteEdit = part(() => import('./site-edit').then((m) => m.EditMode), {
   wait,

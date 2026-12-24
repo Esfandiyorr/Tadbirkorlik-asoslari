@@ -1,5 +1,9 @@
 import crypto from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import pg from 'pg';
+import sharp from 'sharp';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { closePool, query } from '@/lib/server/unistay/db';
@@ -18,7 +22,8 @@ import {
   decideGroupRequest,
   setCourseGroup,
 } from '@/lib/server/unistay/course-groups';
-import { changeGroup } from '@/lib/server/unistay/accounts';
+import { anonymize, changeGroup } from '@/lib/server/unistay/accounts';
+import { deleteFile, fileLink, myFiles } from '@/lib/server/unistay/private-files';
 import { staffRoster } from '@/lib/server/unistay/lesson-points';
 import { adminServices, manageServices, servicesView } from '@/lib/server/services';
 import { setLearnConfig } from '@/lib/server/learn-config';
@@ -31,6 +36,11 @@ import type { CabinetFeed } from '@/lib/cabinet';
 import type { Data } from '@/lib/types';
 import { migrate } from '../scripts/unistay-migrate.mjs';
 import { GET as cabinetGet, POST as cabinetPost } from '@/app/api/cabinet/route';
+import {
+  DELETE as photoDelete,
+  GET as photoGet,
+  POST as photoPost,
+} from '@/app/api/cabinet/photo/route';
 import { GET as platformGet } from '@/app/api/platform/route';
 
 /* 🗂 12: shaxsiy kabinet va «Bugun» mustaqil rejimda (PostgreSQL): yangi hisob, faqat buyurtmasi bor odam, guruhsiz
@@ -55,7 +65,9 @@ const ENV = [
   'PLATFORM_ACCESS_SECRET',
   'STUDYQUEST_DEMO',
   'UNISTAY_MODULES',
+  'UNISTAY_FILES_DIR',
 ];
+const files = mkdtempSync(join(tmpdir(), 'unistay-kabinet-'));
 const saved: Record<string, string | undefined> = {};
 const PASSWORD = 'sinov-parol-' + crypto.randomBytes(4).toString('hex');
 const BASE = 'https://example.test';
@@ -79,6 +91,35 @@ const seen = (who: Who, what: string) =>
   );
 const platform = async (who: Who, q = '') =>
   (await platformGet(request(who, '/api/platform' + q))).json();
+const photo = {
+  get: (who: Who | null, etag = '') =>
+    photoGet(
+      new NextRequest(BASE + '/api/cabinet/photo', {
+        headers: {
+          ...(who ? { cookie: SESSION_COOKIE + '=' + who.token } : {}),
+          ...(etag ? { 'if-none-match': etag } : {}),
+        },
+      }),
+    ),
+  put: (who: Who | null, body: Buffer) =>
+    photoPost(
+      new NextRequest(BASE + '/api/cabinet/photo', {
+        method: 'POST',
+        body: new Uint8Array(body),
+        headers: {
+          'content-type': 'image/png',
+          'content-length': String(body.length),
+          ...(who ? { cookie: SESSION_COOKIE + '=' + who.token } : {}),
+        },
+      }),
+    ),
+  drop: (who: Who) => photoDelete(request(who, '/api/cabinet/photo', { method: 'DELETE' })),
+};
+const picture = (background: string, size = 300) =>
+  sharp({ create: { width: size, height: size, channels: 3, background } })
+    .withExif({ IFD0: { Copyright: 'sinov-maxfiy' } })
+    .png()
+    .toBuffer();
 const actorOf = (who: Who) => sessionActor(request(who, '/'));
 
 async function account(name: string, role = 'student', group: string | null = null): Promise<Who> {
@@ -117,6 +158,7 @@ describe.skipIf(!APP_URL || !OWNER_URL)('shaxsiy kabinet (PostgreSQL)', () => {
     process.env.PLATFORM_ACCESS_SECRET = 'sinov-kaliti-' + crypto.randomBytes(16).toString('hex');
     delete process.env.STUDYQUEST_DEMO;
     process.env.UNISTAY_MODULES = ON;
+    process.env.UNISTAY_FILES_DIR = files;
     (globalThis as { studyquestRepository?: unknown }).studyquestRepository = undefined;
     await closePool();
     const c = new pg.Client({ connectionString: OWNER_URL });
@@ -150,6 +192,7 @@ describe.skipIf(!APP_URL || !OWNER_URL)('shaxsiy kabinet (PostgreSQL)', () => {
   afterAll(async () => {
     (globalThis as { studyquestRepository?: unknown }).studyquestRepository = undefined;
     await closePool();
+    rmSync(files, { recursive: true, force: true });
     for (const k of ENV)
       if (saved[k] === undefined) delete process.env[k];
       else process.env[k] = saved[k];
@@ -174,6 +217,8 @@ describe.skipIf(!APP_URL || !OWNER_URL)('shaxsiy kabinet (PostgreSQL)', () => {
       chat: { ok: true, v: null },
       books: { ok: true, v: [] },
       certs: { ok: true, v: [] },
+      // tepadagi ma'lumot: faqat o'zining logini va sanasi; e-pochta va rasm yo'q
+      me: { ok: true, v: { login: 'sinov.yangi', since: expect.any(Number) } },
     });
     const d = (await platform(yangi)) as Data;
     expect(d.course).toMatchObject({ ok: false, join: true });
@@ -319,6 +364,90 @@ describe.skipIf(!APP_URL || !OWNER_URL)('shaxsiy kabinet (PostgreSQL)', () => {
     await changeGroup(boss, ikki.id, 'SN-1', 'Eski guruhiga qaytdi');
     expect(await names(dost)).toEqual(['Dost']);
     expect((await staffRoster(boss)).find((u) => u.id === ikki.id)?.classId).toBe('SN-1');
+  });
+
+  it('shows only a confirmed e-mail in the header', async () => {
+    await query(`update users set email = 'dost@example.test' where id = $1`, [dost.id]);
+    expect(JSON.stringify((await cabinet(dost)).json.me)).not.toContain('example.test');
+    await query(`update users set email_verified_at = now() where id = $1`, [dost.id]);
+    expect((await cabinet(dost)).json.me).toMatchObject({ v: { email: 'dost@example.test' } });
+    expect(JSON.stringify((await cabinet(yangi)).json)).not.toContain('example.test');
+  });
+
+  it('keeps the profile photo for its owner only', async () => {
+    expect((await photo.get(null)).status).toBe(401);
+    expect((await photo.put(null, await picture('#aa3355'))).status).toBe(401);
+    expect((await photo.get(yangi)).status).toBe(404);
+    // rasm bo'lmagan, juda kichik va SVG fayllar rad etiladi
+    for (const bad of [
+      Buffer.from('bu rasm emas'),
+      Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'),
+      await picture('#aa3355', 40),
+    ])
+      expect((await photo.put(yangi, bad)).status).toBe(400);
+    expect((await photo.put(yangi, Buffer.alloc(4 * 1024 * 1024 + 1))).status).toBe(413);
+
+    const r = await photo.put(yangi, await picture('#aa3355'));
+    expect(r.status).toBe(200);
+    const first = (await r.json()).photo as string;
+    expect((await cabinet(yangi)).json.me).toMatchObject({ v: { photo: first } });
+    const mine = await photo.get(yangi);
+    expect(mine.headers.get('content-type')).toBe('image/webp');
+    expect(mine.headers.get('cache-control')).toBe('private, no-cache');
+    const bytes = Buffer.from(await mine.arrayBuffer());
+    expect(await sharp(bytes).metadata()).toMatchObject({ width: 512, height: 512 });
+    expect(bytes.includes('sinov-maxfiy')).toBe(false);
+    expect((await photo.get(yangi, mine.headers.get('etag')!)).status).toBe(304);
+
+    // boshqa foydalanuvchi ham, administrator ham ko'rmaydi: o'z rasmi so'raladi, u yo'q
+    for (const other of [mijoz, admin]) {
+      expect((await photo.get(other, mine.headers.get('etag')!)).status).toBe(404);
+      await expect(fileLink(await actorOf(other), first)).rejects.toMatchObject({ status: 404 });
+      expect(JSON.stringify(await platform(other))).not.toContain(first);
+    }
+    // umumiy fayllar bo'limida ko'rinmaydi va u yerdan o'chirilmaydi
+    const me = await actorOf(yangi);
+    expect(JSON.stringify(await myFiles(me))).not.toContain(first);
+    await expect(deleteFile(me, first)).rejects.toMatchObject({ status: 404 });
+
+    // yangisi qo'yilsa eskisi o'chadi; «O'chirish» hammasini oladi
+    const second = (await (await photo.put(yangi, await picture('#2255aa'))).json()).photo;
+    expect(second).not.toBe(first);
+    const left = () =>
+      query(
+        `select id from files where owner_id = $1 and purpose = 'portrait' and deleted_at is null`,
+        [yangi.id],
+      );
+    expect(await left()).toEqual([{ id: second }]);
+    expect((await photo.drop(yangi)).status).toBe(200);
+    expect(await left()).toEqual([]);
+    expect((await photo.get(yangi)).status).toBe(404);
+    expect((await cabinet(yangi)).json.me).not.toHaveProperty('v.photo');
+  });
+
+  it('closes the photo address with the module and limits uploads', async () => {
+    const body = await picture('#118855');
+    process.env.UNISTAY_MODULES = '';
+    for (const r of [
+      await photo.get(mijoz),
+      await photo.put(mijoz, body),
+      await photo.drop(mijoz),
+    ]) {
+      expect(r.status).toBe(404);
+      expect(await r.json()).toMatchObject({ code: 'MODULE_DISABLED' });
+    }
+    process.env.UNISTAY_MODULES = ON;
+    let last = 200;
+    for (let i = 0; i < 21; i++) last = (await photo.put(mijoz, Buffer.from('rasm emas'))).status;
+    expect(last).toBe(429);
+  });
+
+  it('removes the photo together with the account', async () => {
+    expect((await photo.put(dost, await picture('#777711'))).status).toBe(200);
+    await anonymize(dost.id);
+    expect(
+      await query(`select id from files where owner_id = $1 and deleted_at is null`, [dost.id]),
+    ).toEqual([]);
   });
 
   it('forgets the “read” marks together with the account', async () => {

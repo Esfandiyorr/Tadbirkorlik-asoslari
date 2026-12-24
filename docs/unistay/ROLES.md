@@ -84,6 +84,7 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - `GET /api/cabinet` — kirgan odamning faqat o‘z buyurtmalari, savollari, suhbat holati, kitoblari va sertifikatlari. So‘rovda boshqa odamni ko‘rsatib bo‘lmaydi. Kirmagan odamga `401`, modul yopiq bo‘lsa `404`.
 - `POST /api/cabinet` — faqat o‘z suhbati yoki buyurtma xabarini «o‘qildi» deb belgilaydi.
 - O‘qituvchi va administratorga kelgan savollar bu yerda chiqmaydi, ular «Bugungi ishlar»da.
+- `GET`, `POST`, `DELETE /api/cabinet/photo` — profil rasmi, faqat o‘ziniki. Kimniki ekani seansdan olinadi, so‘rovda boshqa odamni ko‘rsatib bo‘lmaydi. Rasm o‘qituvchi va administratorga ham berilmaydi, «Fayllar»da ko‘rinmaydi va imzoli havolasi yo‘q. Kirmagan odamga `401`, modul yopiq bo‘lsa `404`. Bir soatda 20 tagacha yuklash.
 - Guruh, kursga yozilish va pullik kirish huquqi alohida tekshiriladi: guruhsiz odam bepul kursni o‘qiydi, lekin guruh reytingi unga yopiq; guruh a’zoligi pullik kursni ochmaydi, agar shu guruhga ruxsat berilmagan bo‘lsa.
 
 ## Qidiruv (13-topshiriq)

@@ -598,7 +598,7 @@ export function Lost({ retry }: { retry: () => void }) {
 }
 
 /** Yangi hisob: nimadan boshlash mumkin. Yopiq bo'lim tugmasi chiqmaydi; kurs — ixtiyoriy. */
-function TodayStart() {
+export function TodayStart() {
   const { data, lang } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);

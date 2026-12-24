@@ -1,43 +1,36 @@
 'use client';
-import { useState, type ReactNode } from 'react';
-import {
-  ArrowRight,
-  Award,
-  Bookmark,
-  CalendarClock,
-  GraduationCap,
-  LogOut,
-  MessageCircleQuestion,
-  PackageCheck,
-  Settings,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { useApp } from './provider';
 import { achievementsOf } from './achievements';
+import { Activity } from './cabinet-activity';
 import { useCabinet } from './cabinet-feed';
+import { Head } from './cabinet-head';
+import { Box, Line, Pic, Source, useClosed, type T } from './cabinet-parts';
+import { useCmsImage } from './cms/live';
+import { CmsImg } from './cms/picture';
 import { useLearnFeed } from './learn-feed';
+import { useMenu } from './menu-place';
 import { adminChatPath } from './nav';
-import { daysText, hashOf, Lost, useMine, type Mine } from './today';
-import { SubscriberMark, usePremium } from './premium';
+import { daysText, hashOf, Lost, TodayStart, useMine, type Mine } from './today';
+import { PremiumSideCard } from './premium';
 import { useSkin } from './skin';
 import { skinsShown } from './skin-names';
-import { Button } from './ui/button';
-import { got, lost, type Part } from '@/lib/cabinet';
+import { got, lost } from '@/lib/cabinet';
+import { courseSlot } from '@/lib/cms/slots';
 import { lessonHref } from '@/lib/lesson-questions';
-import { roleLabel, t } from '@/lib/i18n';
-import { courseTotals, dueText, num, tr } from '@/lib/points';
+import { dueText, tr } from '@/lib/points';
 import { STAGE_LABEL } from '@/lib/services';
 import { bookHref, deadlines, groupState, learns } from '@/lib/today';
 import { studiedCourses } from '@/lib/home-facts';
-import type { Vars } from '@/lib/cms/runtime';
 
-/* 🗂 12: shaxsiy kabinet (#profile) — tarix va boshqaruv bitta joyda: 8 ta ixcham bo'lim, har biri o'z joyiga olib
-   boradi (dars — aynan slaydga, kitob — betga, savol — o'sha suhbatga, buyurtma — o'sha buyurtmaga). Navbatdagi ish
-   — «Bugun»da. Bu yerda hech narsa saqlanmaydi: hammasi o'z bo'limidan o'qiladi (GET /api/cabinet, /api/learn).
-   Yopiq bo'lim umuman chiqmaydi; o'qib bo'lmagani «Ma'lumot olinmadi» va «Qayta urinish» bilan turadi. */
-type T = (uz: string, en: string, ru: string, key?: string, vars?: Vars) => string;
-const SHOWN = 4;
+/* 🗂 12: shaxsiy kabinet (#profile) — tarix va boshqaruv bitta joyda. Tepada profil kartasi (cabinet-head.tsx), keyin
+   kurslar yo'li va rasmli bo'limlar, yon ustunda guruh, muddatlar va so'nggi faollik (cabinet-activity.tsx), oxirida
+   sozlamalar. Har qator o'z joyiga olib boradi (dars — aynan slaydga, kitob — betga, savol — o'sha suhbatga,
+   buyurtma — o'sha buyurtmaga). Bu yerda hech narsa saqlanmaydi: hammasi o'z bo'limidan o'qiladi (GET /api/cabinet,
+   /api/learn). Yopiq bo'lim umuman chiqmaydi; o'qib bo'lmagani «Ma'lumot olinmadi» va «Qayta urinish» bilan turadi. */
+const SHOWN = 3,
+  DUE = 4;
 
 export function Cabinet() {
   const mine = useMine();
@@ -48,152 +41,63 @@ export function Cabinet() {
   return (
     <div className="cabinet" data-testid="cabinet">
       <Head mine={mine} L={L} />
-      <div className="cb-grid">
+      <div className="cb-cols">
         <Courses mine={mine} L={L} />
-        {/* tegishli bo'limlar: guruh — kursga yozilganga, muddatlar — kursi yoki muddatli ishi borga */}
-        {student && <Group L={L} />}
-        {student && <Deadlines mine={mine} L={L} />}
-        <Orders mine={mine} L={L} />
-        <Asks mine={mine} L={L} />
-        <Saved mine={mine} L={L} />
-        <Awards mine={mine} L={L} />
-        <Setup L={L} />
+        <div className="cb-side">
+          {/* guruh — kursga yozilganga, muddatlar — kursi yoki muddatli ishi borga, boshlash — kurssiz odamga */}
+          {student && <Group L={L} />}
+          {student && <Deadlines mine={mine} L={L} />}
+          {student && <Start mine={mine} L={L} />}
+          <Premium />
+          <Activity mine={mine} L={L} />
+        </div>
+        <div className="cb-tiles">
+          <Orders mine={mine} L={L} />
+          <Asks mine={mine} L={L} />
+          <Saved mine={mine} L={L} />
+          <Awards mine={mine} L={L} />
+        </div>
       </div>
+      <Setup L={L} />
     </div>
   );
 }
 
-function Head({ mine, L }: { mine: Mine; L: T }) {
-  const { data, lang, logout } = useApp();
-  const { premium } = usePremium();
-  const d = data!,
-    u = d.user!;
-  const staff = u.role !== 'student' || !!u.duties?.length;
-  const totals = courseTotals(d);
-  const state = premium?.state;
+/** Obuna kartasi: chap menyuda turgan bo'lsa takrorlanmaydi; ko'rinish qoidasi — o'zida (premium.tsx). */
+function Premium() {
+  const { layout, mini } = useMenu();
+  return layout === 'side' && !mini ? null : <PremiumSideCard className="is-cabinet" />;
+}
+
+function Start({ mine, L }: { mine: Mine; L: T }) {
+  if (mine.learning || mine.waiting) return null;
   return (
-    <header className="cb-head">
-      <span className="profile-avatar" aria-hidden="true">
-        {u.name
-          .split(' ')
-          .map((x) => x[0])
-          .slice(0, 2)
-          .join('')}
-      </span>
-      <div className="cb-who">
-        <h1>{L('Kabinet', 'Account', 'Кабинет', 'cabinet.account.title')}</h1>
-        <p>
-          {u.name}
-          {state?.active && !state.staff && <SubscriberMark />}
-          {' · '}
-          {roleLabel(lang, u.role, u.learnerType, d.mode)}
-        </p>
-        {/* shaxsiy natija guruh tasdiqlanmagan bo'lsa ham ochiq; kurs o'qimaydigan odamga soxta «0» chiqmaydi */}
-        {u.role === 'student' && u.readingHistory && mine.learning && (
-          <p className="cb-score">
-            <b>{num(u.academicPoints ?? totals.points)}</b>{' '}
-            {L('ball', 'points', 'баллов', 'cabinet.points.text')} ·{' '}
-            <b>
-              {totals.read}/{totals.lessons}
-            </b>{' '}
-            {L('mavzu o‘qilgan', 'topics read', 'тем прочитано', 'cabinet.read-count.text')}
-          </p>
-        )}
-      </div>
-      {staff ? (
-        <a className="cb-main" href="#ishlar">
-          {L('Bugungi ishlar', 'Work queue', 'Рабочие задачи', 'cabinet.work-queue.label')}{' '}
-          <ArrowRight size={17} aria-hidden="true" />
-        </a>
-      ) : (
-        <a className="cb-main" href="#home">
-          {mine.todo
-            ? L('Bugun: {n} ta ish', 'Today: {n}', 'Сегодня: {n}', 'cabinet.today.text', {
-                n: mine.todo,
-              })
-            : L('Bugun', 'Today', 'Сегодня', 'cabinet.today.label')}{' '}
-          <ArrowRight size={17} aria-hidden="true" />
-        </a>
+    <Box
+      id="start"
+      pic="🧭"
+      title={L(
+        'Nimadan boshlash',
+        'Where to start',
+        'С чего начать',
+        'cabinet.where-to-start.title',
       )}
-      <Button variant="outline" className="cb-out" onClick={() => void logout()}>
-        <LogOut size={16} aria-hidden="true" />
-        {t(lang, 'logout', 'cabinet.log-out.button')}
-      </Button>
-    </header>
+    >
+      <TodayStart />
+    </Box>
   );
 }
 
-/** Bitta bo'lim: sarlavha, ko'pi bilan bir necha qator va bitta «hammasi» havolasi. */
-function Box({
-  id,
-  icon: Icon,
-  title,
-  all,
-  children,
-}: {
-  id: string;
-  icon: LucideIcon;
-  title: string;
-  all?: { href: string; label: string };
-  children: ReactNode;
-}) {
-  return (
-    <section className="cb-box panel" data-box={id} aria-labelledby={'cb-' + id}>
-      <h2 id={'cb-' + id}>
-        <Icon size={19} aria-hidden="true" /> {title}
-      </h2>
-      {children}
-      {all && (
-        <a className="cb-all" href={hashOf(all.href)}>
-          {all.label} <ArrowRight size={15} aria-hidden="true" />
-        </a>
-      )}
-    </section>
-  );
+/** Kurs rasmi: administrator qo'ygan muqova yoki kurs belgisi. */
+function CoursePic({ id, service }: { id: string; service: boolean }) {
+  const placed = useCmsImage(courseSlot(id));
+  if (placed)
+    return (
+      <span className="cb-pic cb-cover" aria-hidden="true">
+        <CmsImg img={placed} sizes="72px" />
+      </span>
+    );
+  return <Pic id={service ? 'course-service' : 'course'} icon={service ? '🤵' : '🚀'} />;
 }
-function Line({
-  href,
-  title,
-  note,
-  mark,
-}: {
-  href: string;
-  title: string;
-  note?: string;
-  /** diqqat: new — yangilik (javob keldi, natija tayyor), late — muddati bugun yoki o'tgan */
-  mark?: 'new' | 'late' | false;
-}) {
-  return (
-    <li>
-      <a href={hashOf(href)}>
-        <span>
-          <b>{title}</b>
-          {note && <small className={mark ? 'is-' + mark : undefined}>{note}</small>}
-        </span>
-        <ArrowRight size={16} aria-hidden="true" />
-      </a>
-    </li>
-  );
-}
-/** Manba holati: yo'lda, o'qib bo'lmadi yoki kelgan ro'yxat. */
-function Source<V>({
-  part,
-  mine,
-  children,
-}: {
-  part: Part<V> | undefined;
-  mine: Mine;
-  children: (v: V) => ReactNode;
-}) {
-  const v = got(part);
-  if (v !== undefined) return children(v);
-  return mine.waiting ? <p className="cb-wait" aria-busy="true" /> : <Lost retry={mine.retry} />;
-}
-/** Bo'lim yopiq: javob kelgan, lekin shu maydon yo'q (xato emas). */
-const useClosed = () => {
-  const { feed } = useCabinet();
-  return (part: Part<unknown> | undefined) => !!feed && !part;
-};
 
 function Courses({ mine, L }: { mine: Mine; L: T }) {
   const { data } = useApp();
@@ -206,30 +110,23 @@ function Courses({ mine, L }: { mine: Mine; L: T }) {
   return (
     <Box
       id="courses"
-      icon={GraduationCap}
+      pic="🎓"
       title={L('Kurslarim', 'My courses', 'Мои курсы', 'cabinet.my-courses.aria')}
+      count={list.length}
       all={{
         href: 'courses',
         label: L('Hamma kurslar', 'All courses', 'Все курсы', 'cabinet.all-courses.label'),
       }}
     >
       {list.length > 0 ? (
-        <ul>
-          {list.slice(0, SHOWN).map((c) => {
+        <ol className="cb-road">
+          {list.slice(0, 4).map((c) => {
             const p = places?.[c.id];
-            const read =
-              c.fact.kind === 'read'
-                ? L(
-                    '{read}/{total} mavzu',
-                    '{read}/{total} topics',
-                    'Темы: {read}/{total}',
-                    'cabinet.topics-read-of.text',
-                    {
-                      read: c.fact.read,
-                      total: c.fact.total,
-                    },
-                  )
-                : '';
+            const course = d.courses.find((x) => x.id === c.id);
+            const read = c.fact.kind === 'read' ? c.fact.read : null,
+              total = c.fact.total;
+            const done = read !== null && total > 0 && read >= total;
+            const state = done ? 'done' : p || read ? 'now' : 'new';
             const spot =
               p &&
               L(
@@ -239,16 +136,43 @@ function Courses({ mine, L }: { mine: Mine; L: T }) {
                 'cabinet.topic-slide.text',
                 { topic: p.topic, slide: p.slide + 1 },
               );
+            const topics =
+              read !== null &&
+              L(
+                '{read}/{total} mavzu',
+                '{read}/{total} topics',
+                'Темы: {read}/{total}',
+                'cabinet.topics-read-of.text',
+                { read, total },
+              );
             return (
-              <Line
-                key={c.id}
-                href={p ? lessonHref(p.lesson, p.slide) : 'course/' + c.id}
-                title={d.courses.find((x) => x.id === c.id)?.title || c.id}
-                note={[spot, read].filter(Boolean).join(' · ')}
-              />
+              <li key={c.id} data-state={state}>
+                <a href={hashOf(p ? lessonHref(p.lesson, p.slide) : 'course/' + c.id)}>
+                  <CoursePic id={c.id} service={course?.illustration === 'service'} />
+                  <span className="cb-road-text">
+                    <b>{course?.title || c.id}</b>
+                    <small>{[spot, topics].filter(Boolean).join(' · ')}</small>
+                    {read !== null && (
+                      <i className="cb-bar" aria-hidden="true">
+                        <i style={{ width: (total ? (read * 100) / total : 0) + '%' }} />
+                      </i>
+                    )}
+                  </span>
+                  <span className="cb-tag" data-tag={state}>
+                    {done
+                      ? L('Tugallangan', 'Completed', 'Пройден', 'cabinet.completed.text')
+                      : state === 'now'
+                        ? L('O‘qilmoqda', 'In progress', 'В процессе', 'cabinet.in-progress.text')
+                        : L('Boshlanmagan', 'Not started', 'Не начат', 'cabinet.not-started.text')}
+                  </span>
+                  <span className="cb-go" aria-hidden="true">
+                    <ArrowRight size={18} />
+                  </span>
+                </a>
+              </li>
             );
           })}
-        </ul>
+        </ol>
       ) : (
         !failed && (
           <p className="cb-empty">
@@ -277,7 +201,7 @@ function Group({ L }: { L: T }) {
   return (
     <Box
       id="group"
-      icon={Users}
+      pic="👥"
       title={L('Guruhim', 'My group', 'Моя группа', 'cabinet.my-group.aria')}
       all={{
         href: 'course/' + g.course,
@@ -381,12 +305,13 @@ function Deadlines({ mine, L }: { mine: Mine; L: T }) {
   return (
     <Box
       id="deadlines"
-      icon={CalendarClock}
+      pic="📅"
       title={L('Muddatlar', 'Deadlines', 'Сроки', 'cabinet.deadlines.aria')}
+      count={list.length}
     >
       {list.length > 0 ? (
         <ul>
-          {list.slice(0, all ? 50 : SHOWN).map((x) => {
+          {list.slice(0, all ? 50 : DUE).map((x) => {
             const when = x.kind === 'order' ? null : dueText(x.due, lang);
             return (
               <Line
@@ -431,9 +356,9 @@ function Deadlines({ mine, L }: { mine: Mine; L: T }) {
           </p>
         )
       )}
-      {!all && list.length > SHOWN && (
+      {!all && list.length > DUE && (
         <button type="button" className="cb-all" onClick={() => setAll(true)}>
-          {L('Yana {n} ta', '{n} more', 'Ещё {n}', 'cabinet.more.text', { n: list.length - SHOWN })}
+          {L('Yana {n} ta', '{n} more', 'Ещё {n}', 'cabinet.more.text', { n: list.length - DUE })}
         </button>
       )}
       {failed && <Lost retry={mine.retry} />}
@@ -446,14 +371,15 @@ function Orders({ mine, L }: { mine: Mine; L: T }) {
   const { feed } = useCabinet();
   const closed = useClosed();
   if (closed(feed?.orders)) return null;
-  const has = !!got(feed?.orders)?.length;
+  const n = got(feed?.orders)?.length;
   return (
     <Box
       id="orders"
-      icon={PackageCheck}
+      pic="🧾"
       title={L('Buyurtmalarim', 'My orders', 'Мои заказы', 'cabinet.my-orders.aria')}
+      count={n}
       all={
-        has
+        n
           ? {
               href: 'services/mine',
               label: L('Hamma buyurtmalar', 'All orders', 'Все заказы', 'cabinet.all-orders.label'),
@@ -534,8 +460,9 @@ function Asks({ mine, L }: { mine: Mine; L: T }) {
   return (
     <Box
       id="asks"
-      icon={MessageCircleQuestion}
+      pic="💬"
       title={L('Savollarim', 'My questions', 'Мои вопросы', 'cabinet.my-questions.aria')}
+      count={asks.length + (chat ? 1 : 0)}
       all={
         !noAsks && asks.length > 0
           ? {
@@ -548,7 +475,15 @@ function Asks({ mine, L }: { mine: Mine; L: T }) {
               ),
             }
           : noChat
-            ? undefined
+            ? {
+                href: 'savollar',
+                label: L(
+                  'Savol berish',
+                  'Ask a question',
+                  'Задать вопрос',
+                  'cabinet.ask-question.label',
+                ),
+              }
             : {
                 href: adminChatPath(data),
                 label: L(
@@ -575,7 +510,7 @@ function Asks({ mine, L }: { mine: Mine; L: T }) {
               mark={chat.reply && 'new'}
             />
           )}
-          {asks.slice(0, SHOWN).map((x) => (
+          {asks.slice(0, chat ? SHOWN - 1 : SHOWN).map((x) => (
             <Line
               key={x.ref}
               href={'savollar/' + x.ref}
@@ -608,8 +543,9 @@ function Saved({ mine, L }: { mine: Mine; L: T }) {
   return (
     <Box
       id="saved"
-      icon={Bookmark}
+      pic="📚"
       title={L('Saqlanganlar', 'Saved', 'Сохранённое', 'cabinet.saved.aria')}
+      count={got(feed?.books)?.length}
       all={{
         href: 'library',
         label: L(
@@ -675,7 +611,7 @@ function Awards({ mine, L }: { mine: Mine; L: T }) {
   return (
     <Box
       id="awards"
-      icon={Award}
+      pic="🏆"
       title={L(
         'Yutuqlar va sertifikatlar',
         'Achievements and certificates',
@@ -746,40 +682,77 @@ function Awards({ mine, L }: { mine: Mine; L: T }) {
 function Setup({ L }: { L: T }) {
   // dizayn tanlash hammaga ochiq emas (06): yopiq bo'lsa qulfli sahifaga olib boradigan qator chiqmaydi
   const { view, ready } = useSkin();
-  return (
-    <Box
-      id="settings"
-      icon={Settings}
-      title={L('Sozlamalar', 'Settings', 'Настройки', 'cabinet.settings.aria')}
-    >
-      <ul>
-        <Line
-          href="profile/sozlamalar"
-          title={L(
-            'Profil va xavfsizlik',
-            'Profile and security',
-            'Профиль и безопасность',
-            'cabinet.profile-security.aria',
-          )}
-          note={L(
-            'Ism, parol, bildirishnomalar',
-            'Name, password, notifications',
-            'Имя, пароль, уведомления',
-            'cabinet.name-password-notifications.text',
-          )}
-        />
-        {ready && skinsShown(view) && (
-          <Line
-            href="dizaynlar"
-            title={L('Sayt ko‘rinishi', 'Site design', 'Вид сайта', 'cabinet.site-design.aria')}
-            note={L(
+  const tiles = [
+    {
+      id: 'security',
+      pic: '🛡️',
+      href: 'profile/sozlamalar',
+      title: L(
+        'Profil va xavfsizlik',
+        'Profile and security',
+        'Профиль и безопасность',
+        'cabinet.profile-security.aria',
+      ),
+      note: L(
+        'Ism, parol, bildirishnomalar',
+        'Name, password, notifications',
+        'Имя, пароль, уведомления',
+        'cabinet.name-password-notifications.text',
+      ),
+    },
+    ...(ready && skinsShown(view)
+      ? [
+          {
+            id: 'design',
+            pic: '🎨',
+            href: 'dizaynlar',
+            title: L('Sayt ko‘rinishi', 'Site design', 'Вид сайта', 'cabinet.site-design.aria'),
+            note: L(
               'Dizayn va rasm tanlash',
               'Choose a design and picture',
               'Выбор дизайна и картинки',
               'cabinet.choose-design-picture.text',
-            )}
-          />
-        )}
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'app',
+      pic: '🚀',
+      href: 'app',
+      title: L(
+        'Ilovani o‘rnatish',
+        'Install the app',
+        'Установить приложение',
+        'cabinet.install-app.aria',
+      ),
+      note: L(
+        'Telefon yoki kompyuterga',
+        'On your phone or computer',
+        'На телефон или компьютер',
+        'cabinet.on-phone-computer.text',
+      ),
+    },
+  ];
+  return (
+    <Box
+      id="settings"
+      pic="⚙️"
+      title={L('Sozlamalar', 'Settings', 'Настройки', 'cabinet.settings.aria')}
+    >
+      <ul className="cb-setup">
+        {tiles.map((x) => (
+          <li key={x.id}>
+            <a href={hashOf(x.href)}>
+              <Pic id={x.id} icon={x.pic} />
+              <span>
+                <b>{x.title}</b>
+                <small>{x.note}</small>
+              </span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
       </ul>
     </Box>
   );

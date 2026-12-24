@@ -146,6 +146,7 @@ const AREA: Record<string, [string, string, MediaCat]> = {
   edu: ['library', 'O‘quv dasturlari rasmlari', 'library'],
   arena: ['arena', 'Arena rasmlari', 'arena'],
   games: ['arena', 'Arena rasmlari', 'arena'],
+  cabinet: ['cabinet', 'Kabinet rasmlari', 'icon'],
 };
 const ID = '[A-Za-z0-9_-]{1,80}';
 /** Kalit bo'yicha joy ma'lumoti; noma'lum kalit — null (server saqlamaydi). */

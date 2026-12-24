@@ -3,6 +3,7 @@ import type { CabinetAsk, CabinetChat, CabinetFeed, CabinetOrder, Part } from '.
 import type { Actor } from '../types';
 import type { Feature } from '../student-limits';
 import { moduleOff, moduleOpened } from './admin/gate';
+import { aboutMe } from './cabinet-me';
 import { myCerts } from './exam';
 import { myAsks, unanswered } from './lesson-questions';
 import { myBooks } from './library';
@@ -10,6 +11,7 @@ import { myOrders } from './services';
 import { siteGet, siteUpdate } from './site-content';
 import { closedFor } from './student-limits';
 import { mySupport } from './support';
+import { standalone } from './unistay/mode';
 
 /* 🗂 12: shaxsiy kabinet va «Bugun» uchun bitta yig'indi. Bu yerda yangi ma'lumot saqlanmaydi: buyurtma, savol,
    suhbat, kitob va sertifikat o'z joyidan o'qiladi (kurs, guruh va muddatlar /api/platform va /api/learn dan keladi).
@@ -66,11 +68,11 @@ export async function cabinetFeed(a: Actor, now = Date.now()): Promise<CabinetFe
   const out: CabinetFeed = {};
   const add = async <K extends keyof CabinetFeed>(
     key: K,
-    module: string,
+    module: string | null,
     feature: Feature | null,
     load: () => Promise<unknown>,
   ) => {
-    if (moduleOff(module) || (feature && shut.has(feature))) return;
+    if ((module && moduleOff(module)) || (feature && shut.has(feature))) return;
     let part: Part<unknown> = { ok: false };
     try {
       const v = await load();
@@ -89,6 +91,7 @@ export async function cabinetFeed(a: Actor, now = Date.now()): Promise<CabinetFe
     ...(a.role === 'admin' ? [] : [add('chat', 'support', 'chat', () => chat(a, now))]),
     add('books', 'library', 'library', () => myBooks(a)),
     add('certs', 'exam', null, () => myCerts(a)),
+    ...(standalone() ? [add('me', null, null, () => aboutMe(a))] : []),
   ]);
   return out;
 }
