@@ -1075,6 +1075,7 @@ Egasi saytga foydalanuvchi bo‘lib kirib, ikki narsani topdi: «Dizaynlar» sah
 - Baza va API o‘zgarmadi. Sinovlar: `today.spec.ts`, `skins.spec.ts`, «UZCLOUD 12» (chiqqandan keyin seans serverda ham yopiladi). Ko‘rinish ikki dizaynda, kompyuter va telefonda (390 va 360 px), tungi rejimda ko‘rildi.
 - To‘liq sinov: 644 oddiy, 148 baza, 11/11 qabul, brauzerda 209 o‘tdi (28 o‘tkazib yuborilgan, xato yo‘q), GitHub tekshiruvlari ham o‘tdi.
 - Egasi «ha» degach, kod `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. Serverga o‘rnatish buyrug‘ini egasi bajaradi (baza ko‘chirmasi va yangi modul yo‘q).
+- **Serverga o‘rnatildi** (2026-12-25, buyruqni egasi bajardi). Faqat o‘qib tekshirildi: baza va zaxira `ok`, yangi kod saytda, bosh sahifa telefon va kompyuterda xatosiz ochiladi. Kabinetning o‘zi kirgan holda tekshirilmagan (mehmon sifatida ko‘rildi). «Travel» tugmasi hali o‘chiq, uni administrator yoqadi.
 
 ### 2026-12-24 — 13: bitta aqlli qidiruv
 
