@@ -1164,7 +1164,7 @@ async function perform(
       await recordStaffActivity(
         a,
         'limits:' + (input.op || 'set'),
-        (input.scope === 'g' ? 'guruh ' : 'talaba ') + String(input.key || '').slice(0, 80),
+        (input.scope === 'g' ? 'guruh ' : 'foydalanuvchi ') + String(input.key || '').slice(0, 80),
       ).catch(() => {});
       return NextResponse.json(r);
     }
@@ -1245,7 +1245,7 @@ async function perform(
     }
     if (p.action === 'syncLegacy') {
       administrator(a);
-      check(!demo(), 409, 'Demo muhit jonli talabalar bazasiga ulanmaydi.');
+      check(!demo(), 409, 'Demo muhit jonli foydalanuvchilar bazasiga ulanmaydi.');
       return NextResponse.json(await new Academic(await repository()).sync(a));
     }
     return NextResponse.json(

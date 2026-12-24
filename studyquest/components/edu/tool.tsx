@@ -2,7 +2,7 @@
 import { useMemo, type ComponentType } from 'react';
 import dynamic from 'next/dynamic';
 import { useApp } from '../provider';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import type { ArenaMe } from '../arena-online';
 import { builtinItem, mergeCatalog, T3 } from '@/lib/edu/catalog';

@@ -68,7 +68,7 @@ export function BackupAdmin() {
   };
 
   const sourceName: Record<string, string> = {
-    rtdb: L('talabalar bazasi', 'student database', 'база студентов'),
+    rtdb: L('foydalanuvchilar bazasi', 'user database', 'база пользователей'),
     firestore: 'Firestore',
     auth: L('kirish tizimi', 'sign-in', 'вход'),
     files: L('fayllar', 'files', 'файлы'),
@@ -143,9 +143,9 @@ export function BackupAdmin() {
         <ul className="bo-backup-has">
           <li>
             {L(
-              'Talabalar bazasi: hisoblar, ballar, sozlamalar, shuningdek yuklangan rasmlar, to‘lov cheklari, kutubxona PDF’lari va xizmat fayllari (ular shu bazada saqlanadi)',
-              'Student database: accounts, points, settings, plus uploaded pictures, payment receipts, library PDFs and service files (they are stored in this database)',
-              'База студентов: аккаунты, баллы, настройки, а также загруженные картинки, чеки, PDF библиотеки и файлы услуг (они хранятся в этой базе)',
+              'Foydalanuvchilar bazasi: hisoblar, ballar, sozlamalar, shuningdek yuklangan rasmlar, to‘lov cheklari, kutubxona PDF’lari va xizmat fayllari (ular shu bazada saqlanadi)',
+              'User database: accounts, points, settings, plus uploaded pictures, payment receipts, library PDFs and service files (they are stored in this database)',
+              'База пользователей: аккаунты, баллы, настройки, а также загруженные картинки, чеки, PDF библиотеки и файлы услуг (они хранятся в этой базе)',
             )}
           </li>
           <li>
@@ -164,9 +164,9 @@ export function BackupAdmin() {
           </li>
           <li>
             {L(
-              'Faylga tushmaydi: PIN va parol izlari, tokenlar, bildirishnoma kalitlari. Yangi bazada talabalar parolni qayta o‘rnatadi.',
-              'Not included: PIN and password hashes, tokens, notification keys. Students set a new password on the new database.',
-              'Не попадает в файл: хеши PIN и паролей, токены, ключи уведомлений. В новой базе студенты задают пароль заново.',
+              'Faylga tushmaydi: PIN va parol izlari, tokenlar, bildirishnoma kalitlari. Yangi bazada foydalanuvchilar parolni qayta o‘rnatadi.',
+              'Not included: PIN and password hashes, tokens, notification keys. Users set a new password on the new database.',
+              'Не попадает в файл: хеши PIN и паролей, токены, ключи уведомлений. В новой базе пользователи задают пароль заново.',
             )}
           </li>
         </ul>
@@ -288,9 +288,9 @@ export function BackupAdmin() {
       </section>
       <p className="bo-hint">
         {L(
-          '🔒 Zaxirada o‘quvchilarning shaxsiy ma’lumotlari bor. Faylni hech kimga yubormang va ochiq joyga qo‘ymang.',
-          '🔒 Backups contain students’ personal data. Do not send the file to anyone or put it in a public place.',
-          '🔒 В копии есть личные данные студентов. Никому не отправляйте файл и не выкладывайте его в открытый доступ.',
+          '🔒 Zaxirada foydalanuvchilarning shaxsiy ma’lumotlari bor. Faylni hech kimga yubormang va ochiq joyga qo‘ymang.',
+          '🔒 Backups contain users’ personal data. Do not send the file to anyone or put it in a public place.',
+          '🔒 В копии есть личные данные пользователей. Никому не отправляйте файл и не выкладывайте его в открытый доступ.',
         )}
       </p>
     </div>

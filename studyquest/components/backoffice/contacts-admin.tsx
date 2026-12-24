@@ -415,9 +415,9 @@ function Team({ team, act, busy, setData }: View & { team: TeamMember[] }) {
                   maxLength={600}
                   value={f.text}
                   placeholder={L(
-                    'Darslarni tayyorlaydi va talabalar savoliga javob beradi.',
-                    'Darslarni tayyorlaydi va talabalar savoliga javob beradi.',
-                    'Darslarni tayyorlaydi va talabalar savoliga javob beradi.',
+                    'Darslarni tayyorlaydi va qatnashchilar savoliga javob beradi.',
+                    'Darslarni tayyorlaydi va qatnashchilar savoliga javob beradi.',
+                    'Darslarni tayyorlaydi va qatnashchilar savoliga javob beradi.',
                   )}
                   onChange={(e) => setF({ ...f, text: e.target.value })}
                 />

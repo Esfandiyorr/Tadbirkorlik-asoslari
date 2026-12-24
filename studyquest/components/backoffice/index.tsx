@@ -4,7 +4,7 @@ import { ArrowLeft, ChevronDown, Search, X } from 'lucide-react';
 import { Button } from '../ui/button';
 import { AvatarAdmin } from '../avatar-admin';
 import { AnnounceAdmin } from './announce-admin';
-import { PromoAdmin } from '../promo';
+import { PromoAdmin } from './promo-admin';
 import { useApp } from '../provider';
 import { useL } from './common';
 import { LiveAdmin } from './live-admin';
@@ -30,39 +30,9 @@ import { startEditor } from '../cms/editor-switch';
 import { ContactsAdmin } from './contacts-admin';
 import { StaffDuties } from '../admin/staff-duties';
 import { SystemStatus } from '../admin/system-status';
+import { UsageStats } from '../admin/usage-stats';
 import { artSrc } from '@/lib/emoji-art';
-
-/* 🛠 Sayt boshqaruvi (administrator): saytdagi matn, rasm, avatar, test va jonli testni dasturchiga yozmasdan
-   o'zgartirish uchun yagona joy. Har bir ish — alohida kartochka; ichida qisqa izoh va oddiy shakllar. */
-
-export const BO_SECTIONS = [
-  'live',
-  'quiz',
-  'content',
-  'avatars',
-  'contacts',
-  'news',
-  'push',
-  'promo',
-  'video',
-  'app',
-  'library',
-  'premium',
-  'payments',
-  'courseAccess',
-  'services',
-  'exam',
-  'learn',
-  'staff',
-  'edu',
-  'dbSecurity',
-  'backup',
-  'system',
-] as const;
-export type BoSection = (typeof BO_SECTIONS)[number];
-export const isBoSection = (v: string | undefined): v is BoSection =>
-  (BO_SECTIONS as readonly string[]).includes(v || '');
-const KEY = 'sq-bo-section';
+import { KEY, type BoSection } from './sections';
 /* 🐘 Mustaqil rejim: kartochka faqat o'z moduli yoqilganda ko'rinadi — bosilganda «yoqilmagan» chiqadigan bo'lim
    administratorni chalg'itmasin. Ro'yxatda yo'q kartochka doim ko'rinadi. «legacy-accounts» — faqat eski (Firebase)
    bazada ishlaydigan bo'limlar: mustaqil rejimda hech qachon yoqilmaydi. */
@@ -83,6 +53,7 @@ const CARD_MODULES: Record<string, string[]> = {
   push: ['content'],
   promo: ['content'],
   system: ['system-status'],
+  usage: ['usage-stats'],
   backup: ['backup'],
   live: ['legacy-accounts'],
   avatars: ['content'],
@@ -174,9 +145,9 @@ export function BackOffice({
       icon: '📺',
       title: L('Mavzu videolari', 'Topic videos', 'Видео по темам'),
       text: L(
-        'Mavzuga YouTube havolasini qo‘ying — talabalar videoni sayt ichidagi pleyerda ko‘radi (8-mavzuda alohida slaydda ham).',
-        'Add a YouTube link to a topic — students watch it in the player on the site (in topic 8 also on its own slide).',
-        'Добавьте ссылку YouTube к теме — студенты смотрят видео в плеере на сайте (в теме 8 — и на отдельном слайде).',
+        'Mavzuga YouTube havolasini qo‘ying — foydalanuvchilar videoni sayt ichidagi pleyerda ko‘radi (8-mavzuda alohida slaydda ham).',
+        'Add a YouTube link to a topic — users watch it in the player on the site (in topic 8 also on its own slide).',
+        'Добавьте ссылку YouTube к теме — пользователи смотрят видео в плеере на сайте (в теме 8 — и на отдельном слайде).',
       ),
     },
     {
@@ -284,9 +255,9 @@ export function BackOffice({
       icon: '💬',
       title: L('Dars bo‘limlari (sinov)', 'Lesson features (pilot)', 'Разделы урока (пилот)'),
       text: L(
-        '«Savol berish» (talaba dars ichidan o‘qituvchiga yozadi) va «Xatolarim daftari»: yopish, sinov guruhlariga yoki hammaga ochish.',
-        '“Ask a question” (students write to the teacher from inside a lesson) and “My mistakes”: close, open for pilot groups or for everyone.',
-        '«Задать вопрос» (студент пишет преподавателю прямо из урока) и «Мои ошибки»: закрыть, открыть пилотным группам или всем.',
+        '«Savol berish» (qatnashchi dars ichidan o‘qituvchiga yozadi) va «Xatolarim daftari»: yopish, sinov guruhlariga yoki hammaga ochish.',
+        '“Ask a question” (participants write to the teacher from inside a lesson) and “My mistakes”: close, open for pilot groups or for everyone.',
+        '«Задать вопрос» (участник пишет преподавателю прямо из урока) и «Мои ошибки»: закрыть, открыть пилотным группам или всем.',
       ),
     },
     {
@@ -302,9 +273,9 @@ export function BackOffice({
             'Какие курсы бесплатные и платные, цена, условия и кому открыты бесплатно — всё здесь.',
           )
         : L(
-            'Kursga qatnashish so‘rovlari, email bo‘yicha ruxsat, narx va to‘lov yo‘riqnomasi. Har bir talabaning ruxsati — 👥 talabalar bo‘limida.',
-            'Requests to join, access by email, price and payment instructions. Giving or removing a student’s access — under “Working with students”.',
-            'Запросы на участие, доступ по email, цена и инструкция по оплате. Доступ студенту — в «Работе со студентами».',
+            'Kursga qatnashish so‘rovlari, email bo‘yicha ruxsat, narx va to‘lov yo‘riqnomasi. Har bir odamning ruxsati — «👥 Foydalanuvchilar bilan ishlash» bo‘limida.',
+            'Requests to join, access by email, price and payment instructions. Giving or removing a person’s access — under “Working with users”.',
+            'Запросы на участие, доступ по email, цена и инструкция по оплате. Доступ каждого — в «Работе с пользователями».',
           ),
     },
     {
@@ -312,9 +283,9 @@ export function BackOffice({
       icon: '💎',
       title: L('Obuna sozlamalari', 'Premium settings', 'Настройки подписки'),
       text: L(
-        'Obuna uchun karta va izoh, faol obunachilar soni. Cheklar — «To‘lovlar»da, kimda obuna borligi — 👥 talabalar bo‘limida.',
-        'The card and note for Premium, number of subscribers. Receipts are under “Payments”, subscribers under “Working with students”.',
-        'Карта и примечание для подписки, число подписчиков. Чеки — в «Платежах», подписчики — в «Работе со студентами».',
+        'Obuna uchun karta va izoh, faol obunachilar soni. Cheklar — «To‘lovlar»da, kimda obuna borligi — «👥 Foydalanuvchilar bilan ishlash» bo‘limida.',
+        'The card and note for Premium, number of subscribers. Receipts are under “Payments”, subscribers under “Working with users”.',
+        'Карта и примечание для подписки, число подписчиков. Чеки — в «Платежах», подписчики — в «Работе с пользователями».',
       ),
     },
     {
@@ -358,6 +329,16 @@ export function BackOffice({
       ),
     },
     {
+      id: 'usage',
+      icon: '📈',
+      title: L('Foydalanish statistikasi', 'Usage statistics', 'Статистика использования'),
+      text: L(
+        'Nechta tashrif xizmat, kitob va birinchi darsgacha yetdi, qayerda to‘xtadi va qayerda xato chiqdi. Kimligi yozilmaydi.',
+        'How many visits reached a service, a book and the first lesson, where they stopped and where errors appeared. No identities are stored.',
+        'Сколько визитов дошло до услуги, книги и первого урока, где остановились и где были ошибки. Личности не записываются.',
+      ),
+    },
+    {
       id: 'backup',
       icon: '💾',
       title: L('Zaxira nusxalar', 'Backups', 'Резервные копии'),
@@ -369,7 +350,10 @@ export function BackOffice({
     },
   ];
   const cards = allCards.filter(
-    (c) => !on || !CARD_MODULES[c.id] || CARD_MODULES[c.id].some((m) => on.includes(m)),
+    (c) =>
+      // «Foydalanish statistikasi» faqat mustaqil rejimda (PostgreSQL) bor
+      (!on && c.id !== 'usage') ||
+      (!!on && (!CARD_MODULES[c.id] || CARD_MODULES[c.id].some((m) => on.includes(m)))),
   );
   // Kartochkadagi rasm va bir qatorli izoh (to'liq izoh bo'lim ochilganda tepada chiqadi).
   const meta: Record<string, { art: string; short: string }> = {
@@ -523,6 +507,14 @@ export function BackOffice({
         'Кто чем управляет, журнал',
       ),
     },
+    usage: {
+      art: 'barchart',
+      short: L(
+        'Xizmat, kitob va darsgacha yo‘l',
+        'The way to a service, book and lesson',
+        'Путь до услуги, книги и урока',
+      ),
+    },
     system: {
       art: 'checklist',
       short: L(
@@ -579,6 +571,7 @@ export function BackOffice({
     else if (section === 'dbSecurity') body = <DbSecurityAdmin />;
     else if (section === 'backup') body = <BackupAdmin />;
     else if (section === 'system') body = <SystemStatus />;
+    else if (section === 'usage') body = <UsageStats />;
     else if (section === 'staff') body = <StaffDuties />;
     return (
       <section
@@ -781,14 +774,6 @@ export function BackOffice({
       )}
     </section>
   );
-}
-
-/** Boshqa joydan (masalan, yon menyudagi e'lonlar oynasidagi «+») kerakli bo'limni ochish. */
-export function openBackOffice(section: BoSection) {
-  try {
-    sessionStorage.setItem(KEY, section);
-    sessionStorage.setItem('sq-staff-tab', 'site');
-  } catch {}
 }
 
 /** Avatarlar: kutubxona (qo'shish, nom, rasm, yashirish) va kimda qaysi avatar (ruxsat, bo'shatish). */

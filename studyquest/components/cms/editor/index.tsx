@@ -827,7 +827,7 @@ function HeroPane({
   const desk = useDesk();
   return (
     <>
-      <PaneHead title="Talaba rasmi" onClose={onClose} />
+      <PaneHead title="Bosh sahifa illustratsiyasi" onClose={onClose} />
       <p className="ad-text">
         Yigit, qiz va neytral rasm alohida almashtiriladi. Foydalanuvchi qaysi birini tanlagan
         bo‘lsa, o‘shanisi ko‘rinaveradi; profil avatari bunga bog‘liq emas.
@@ -927,7 +927,7 @@ function LayoutPane({
       <PaneHead title="Bosh sahifa bo‘limlari" onClose={onClose} />
       <p className="bo-hint">
         «{desk.designName(design)}» dizaynida. Bu yerda o‘zingizning bosh sahifangiz turibdi;
-        talabaniki qanday chiqishini «Oldindan ko‘rish»da tekshiring.
+        foydalanuvchiniki qanday chiqishini «Oldindan ko‘rish»da tekshiring.
       </p>
       {design.startsWith('d-') ? (
         <p className="ad-text">

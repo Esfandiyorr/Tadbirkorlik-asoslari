@@ -86,7 +86,7 @@ export function MaterialForm({
       : link && !/^https:\/\/\S+$/.test(link)
         ? 'Havola https:// bilan boshlansin.'
         : f.access === 'course' && !f.course
-          ? 'Kurs talabalariga ochish uchun kursni tanlang.'
+          ? 'Kurs qatnashchilariga ochish uchun kursni tanlang.'
           : to && to !== 'draft' && !hosted && !link
             ? 'Fayl yuklang yoki havola qo‘shing.'
             : (to ? to !== 'draft' : item?.state === 'published') &&
@@ -369,7 +369,7 @@ export function MaterialForm({
               disabled={!mayHost(f.rights || undefined)}
               onChange={(e) => set({ dl: e.target.checked })}
             />
-            Talaba faylni yuklab ola oladi
+            Foydalanuvchi faylni yuklab ola oladi
           </label>
         )}
         <ImagePick value={cover} onChange={setCover} max={600} label="Muqova rasmi" />

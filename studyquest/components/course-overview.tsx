@@ -1,8 +1,11 @@
 'use client';
+import { useEffect } from 'react';
 import { Award, BookCheck, ClipboardList, GraduationCap, PlayCircle } from 'lucide-react';
 import catalog from '@/lib/catalog.generated.json';
 import { useApp } from './provider';
 import { useLearnFeed } from './learn-feed';
+import { reached } from './usage';
+import { courseBegan } from '@/lib/home-facts';
 import { useOutlines } from './topic-sections';
 import { Button } from './ui/button';
 import { PointsRing } from './points-ui';
@@ -31,7 +34,7 @@ export function CourseOverview({
   const { lang } = useApp();
   // pullik kurs, ruxsat yo'q — «Davom etish» o'rniga sahifadagi to'lov oynasi ko'rinadi
   const locked = usePaidLocked(course.id);
-  const { feed } = useLearnFeed();
+  const { feed, failed } = useLearnFeed();
   const outlines = useOutlines();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
@@ -41,6 +44,12 @@ export function CourseOverview({
     teacher = main ? String((catalog as { teacherName?: string }).teacherName || '') : '',
     place = feed?.resume?.open ? feed.resume.by?.[course.id] : null,
     s = courseSummary(data, course, lessons, outlines, place);
+  // 📈 11: «kursdan birinchi darsgacha» — faqat shu kursni hali boshlamaganlar sanaladi (kurs nomi yozilmaydi)
+  const fresh =
+    !!u && (!!feed || failed) && !courseBegan(data, course.id, feed?.resume?.by?.[course.id]);
+  useEffect(() => {
+    if (fresh) reached('lesson', 'pick');
+  }, [fresh]);
   const personal = !!u && !staff,
     pct = s.testable ? Math.round((s.mastered / s.testable) * 100) : 0,
     level = masteryLevel(pct);

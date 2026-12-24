@@ -55,7 +55,7 @@ function validStudent(student: any) {
       typeof student.surname === 'string' &&
       student.status,
     404,
-    'Talaba topilmadi.',
+    'Foydalanuvchi topilmadi.',
   );
 }
 /** Yangi parol yozuvi. keepUid — o'zi parolini almashtirgan talabaning shu brauzeri tizimda qoladi (qayta kirish
@@ -152,7 +152,7 @@ export async function changeStudentPassword(
   check(
     actor.role === 'student' && /^legacy_[a-zA-Z0-9_-]{1,100}$/.test(actor.id),
     403,
-    'Talaba hisobingiz bilan kiring.',
+    'O‘z hisobingiz bilan kiring.',
   );
   const { currentPassword, newPassword } = z
     .object({ currentPassword: z.string().min(4).max(128), newPassword: personalPassword })
@@ -259,7 +259,7 @@ export async function deleteStudent(
   check(
     confirmation.trim() === [student.name, student.surname].join(' ').trim(),
     400,
-    'Tasdiqlash uchun talabaning ism-familiyasini aynan kiriting.',
+    'Tasdiqlash uchun foydalanuvchining ism-familiyasini aynan kiriting.',
   );
   const archive = { ...student };
   delete archive.pk;

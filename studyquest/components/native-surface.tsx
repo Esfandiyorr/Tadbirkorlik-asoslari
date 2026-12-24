@@ -18,6 +18,10 @@ type Props = {
   id?: string;
   className?: string;
   onLoad?: () => void;
+  /** mazmun birinchi marta ko'rindi */
+  onReady?: () => void;
+  /** kutish muddati o'tdi — mazmun ochilmadi */
+  onFail?: () => void;
   fit?: boolean;
   contentLang?: 'uz' | 'en';
   /** faol slayd nomi (taqdimotdagi data-title) — dars oynasidagi «ball qatori» uchun */
@@ -67,7 +71,19 @@ const layoutProperties = new Set([
 ]);
 
 export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function NativeSurface(
-  { src, title, id, className = '', onLoad, fit = false, onTitle, contentLang, failureContext },
+  {
+    src,
+    title,
+    id,
+    className = '',
+    onLoad,
+    onReady,
+    onFail,
+    fit = false,
+    onTitle,
+    contentLang,
+    failureContext,
+  },
   forwardedRef,
 ) {
   const frame = useRef<HTMLIFrameElement>(null),
@@ -86,6 +102,12 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
     [attempt, setAttempt] = useState(0),
     [dialog, setDialog] = useState<Dialog | null>(null),
     [answer, setAnswer] = useState('');
+  const outcome = useRef({ onReady, onFail });
+  outcome.current = { onReady, onFail };
+  useEffect(() => {
+    if (loaded) outcome.current.onReady?.();
+    else if (failed) outcome.current.onFail?.();
+  }, [loaded, failed]);
   const fileTarget = useRef('');
   const frameAt = useRef(0);
   useEffect(() => {
@@ -449,7 +471,12 @@ export const NativeSurface = forwardRef<HTMLIFrameElement, Props>(function Nativ
     setDialog(null);
   }
   return (
-    <div className={'native-surface ' + className + (fit ? ' native-fit' : '')} aria-label={title}>
+    <div
+      className={
+        'native-surface ' + className + (fit ? ' native-fit' : '') + (loaded ? '' : ' is-wait')
+      }
+      aria-label={title}
+    >
       {failed && !loaded && !error && (
         <LoadFailure
           message={tr(

@@ -204,9 +204,9 @@ export function VideoAdmin() {
             </div>
             <p className="bo-hint">
               {L(
-                'Talabalar videoni dars oynasi tepasidagi «📺 Video» tugmasi orqali ko‘radi; 8-mavzuda u «📺 Video dars» slaydida ham chiqadi. Video YouTube’da «Ochiq» yoki «Havola orqali» bo‘lishi va joylashtirishga (embed) ruxsat berilgan bo‘lishi kerak.',
-                'Students open the video with the “📺 Video” button above the lesson; in topic 8 it also appears on the “📺 Video lesson” slide. The video must be Public or Unlisted on YouTube and allow embedding.',
-                'Студенты открывают видео кнопкой «📺 Видео» над уроком; в теме 8 оно также на слайде «📺 Видеоурок». Видео должно быть открытым или доступным по ссылке и разрешать встраивание.',
+                'Qatnashchilar videoni dars oynasi tepasidagi «📺 Video» tugmasi orqali ko‘radi; 8-mavzuda u «📺 Video dars» slaydida ham chiqadi. Video YouTube’da «Ochiq» yoki «Havola orqali» bo‘lishi va joylashtirishga (embed) ruxsat berilgan bo‘lishi kerak.',
+                'Participants open the video with the “📺 Video” button above the lesson; in topic 8 it also appears on the “📺 Video lesson” slide. The video must be Public or Unlisted on YouTube and allow embedding.',
+                'Участники открывают видео кнопкой «📺 Видео» над уроком; в теме 8 оно также на слайде «📺 Видеоурок». Видео должно быть открытым или доступным по ссылке и разрешать встраивание.',
               )}
             </p>
           </form>

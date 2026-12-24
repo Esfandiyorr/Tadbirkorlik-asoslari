@@ -68,7 +68,7 @@ test('a library problem report is assigned, answered with a hidden staff note an
   // administrator: ichki izoh va biriktirish
   await admin.goto('/#savollar/' + ref, { waitUntil: 'domcontentloaded' });
   const desk = admin.locator('.ask-desk');
-  await expect(desk).toContainText('talabaga ko‘rinmaydi');
+  await expect(desk).toContainText('qatnashchiga ko‘rinmaydi');
   await desk.getByLabel('Ichki izoh', { exact: true }).fill('MAXFIY-' + RUN);
   await desk.getByRole('button', { name: 'Izohni saqlash' }).click();
   await expect(desk.locator('.ask-notes')).toContainText('MAXFIY-' + RUN);

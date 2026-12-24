@@ -429,7 +429,11 @@ type Fields = Pick<
 /** Kurs va mavzu haqiqatan bormi; mavzu shu kursnikimi. */
 async function checkPlace(v: Fields) {
   check(!v.lesson || v.course, 400, 'Avval kursni tanlang.');
-  check(v.access !== 'course' || v.course, 400, 'Kurs talabalariga ochish uchun kursni tanlang.');
+  check(
+    v.access !== 'course' || v.course,
+    400,
+    'Kurs qatnashchilariga ochish uchun kursni tanlang.',
+  );
   if (!v.course) return;
   const known = v.course === mainCourse.id || extraCourses.some((c) => c.id === v.course);
   const repo = known && !v.lesson ? null : await repository();
@@ -856,7 +860,7 @@ async function openFile(
       403,
       why === 'premium'
         ? 'Bu material obunachilar uchun. 💎 Obuna bo‘lib oching.'
-        : 'Bu material shu kursga ruxsati bor talabalar uchun.',
+        : 'Bu material shu kursga ruxsati bor qatnashchilar uchun.',
     );
   const f = item!.file;
   check(f?.ready, 404, 'Fayl topilmadi.');

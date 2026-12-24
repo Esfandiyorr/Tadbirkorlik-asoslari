@@ -24,13 +24,15 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from './provider';
+import { broke, reached, technical } from './usage';
 import { SitePicture, SiteVisual } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
 import { Button } from './ui/button';
 import { ReportProblem } from './report-problem';
-import { navigate } from './dashboard';
-import { openBackOffice } from './backoffice';
-import { PremiumBadge, PremiumOffer } from './premium';
+import { navigate } from './nav';
+import { openBackOffice } from './backoffice/sections';
+import { PremiumBadge } from './premium';
+import { PremiumOffer } from './parts';
 import { BookReader } from './book-reader';
 import { tr } from '@/lib/points';
 import { downloadFile } from '@/lib/library-upload';
@@ -168,12 +170,16 @@ export function Library({ sub = '' }: { sub?: string }) {
     request('/api/platform?view=library')
       .then(async (r) => {
         const v = await r.json();
-        if (!r.ok) throw new Error(v.error);
+        if (!r.ok) throw Object.assign(new Error(v.error), { status: r.status });
         if (!live) return;
         setView(v);
         setError('');
       })
-      .catch((e) => live && setError((e as Error).message));
+      .catch((e) => {
+        if (!live) return;
+        setError((e as Error).message);
+        if (technical(e)) broke('book', 'look');
+      });
     return () => {
       live = false;
     };
@@ -202,6 +208,8 @@ export function Library({ sub = '' }: { sub?: string }) {
     (s === 'reading' && !!mine?.books[x.id] && !mine.books[x.id].done) ||
     (s === 'done' && !!mine?.books[x.id]?.done);
   const needle = searchText(q.trim());
+  // ro'yxat hali kelmagan: joyi oldindan band qilinadi — kelganda sahifa sakramaydi, sanoqlar «0» ko'rinmaydi
+  const wait = !view && !error;
   const list = items
     .filter(
       (x) =>
@@ -225,6 +233,12 @@ export function Library({ sub = '' }: { sub?: string }) {
   const reading = sub.startsWith('read/') ? sub.slice(5) : '';
   const detailId = reading ? '' : sub;
   const opened = items.find((x) => x.id === (reading || detailId));
+  // 📈 11: bo'lim ko'rildi, kitob tanlandi (qaysi kitob ekani yozilmaydi)
+  const step =
+    !view || !signedIn ? '' : !sub ? 'look' : detailId && opened && isBook(opened) ? 'pick' : '';
+  useEffect(() => {
+    if (step) reached('book', step);
+  }, [step]);
   const continuing = items
     .filter((x) => isBook(x) && !!mine?.books[x.id] && !mine.books[x.id].done)
     .sort((a, b) => (mine!.books[b.id].at || 0) - (mine!.books[a.id].at || 0))
@@ -363,10 +377,17 @@ export function Library({ sub = '' }: { sub?: string }) {
             >
               <s.icon size={17} aria-hidden="true" />
               <span>{s.label}</span>
-              <em>{s.n}</em>
+              {view && <em>{s.n}</em>}
             </button>
           ))}
         </nav>
+        {wait && (
+          <nav className="lib-side-list lib-kinds is-wait" aria-hidden="true">
+            <button type="button" disabled tabIndex={-1}>
+              <span>…</span>
+            </button>
+          </nav>
+        )}
         {!!items.length && (
           <>
             <p className="lib-side-h">{L('Turlari', 'Types', 'Типы', 'library.types.text')}</p>
@@ -490,7 +511,7 @@ export function Library({ sub = '' }: { sub?: string }) {
           </section>
         )}
 
-        <div className="lib-list-head">
+        <div className="lib-list-head" hidden={wait}>
           <h2>{title}</h2>
           <div className="lib-list-tools">
             <select
@@ -629,7 +650,13 @@ export function Library({ sub = '' }: { sub?: string }) {
             </Button>
           </div>
         )}
-        {!view && !error && <div className="skeleton h-64" />}
+        {wait && (
+          <div className="part-wait" role="status" aria-busy="true">
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
         {view && !!(reading || detailId) && !opened && (
           <div className="lib-gone" role="status">
             <span>
@@ -1453,9 +1480,9 @@ function BookSheet({
           {x.why === 'course' && (
             <p className="lib-closed">
               {L(
-                'Bu material shu kursga ruxsati bor talabalar uchun ochiladi.',
-                'This item opens for students who have access to the course.',
-                'Материал открыт студентам, у которых есть доступ к курсу.',
+                'Bu material shu kursga ruxsati bor qatnashchilar uchun ochiladi.',
+                'This item opens for participants who have access to the course.',
+                'Материал открыт участникам, у которых есть доступ к курсу.',
                 'library.this-item-opens-for.text',
               )}
             </p>

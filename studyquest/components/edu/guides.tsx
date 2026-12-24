@@ -19,7 +19,7 @@ export const GUIDES: Record<string, { goal: string; time: string; steps: string[
     time: '10–15 daqiqa',
     steps: [
       'Doska markaziga asosiy tushunchani yozing.',
-      'Talabalar unga bog‘liq so‘z va iboralarni aytadi — tarmoq qilib qo‘shing.',
+      'Qatnashchilar unga bog‘liq so‘z va iboralarni aytadi — tarmoq qilib qo‘shing.',
       'Har tarmoqdan kichik tarmoqlar chiqaring.',
       'Yakunda klaster asosida 3–4 gaplik xulosa tuzing.',
     ],
@@ -149,8 +149,8 @@ export const GUIDES: Record<string, { goal: string; time: string; steps: string[
     time: '40–60 daqiqa',
     steps: [
       'Mavzu 3–5 qismga bo‘linadi; uy guruhlari tuziladi.',
-      'Har talaba o‘z qismini o‘rganadi (10 daq.).',
-      'Bir xil qismli talabalar ekspert guruhida muhokama qiladi (10 daq.).',
+      'Har qatnashchi o‘z qismini o‘rganadi (10 daq.).',
+      'Bir xil qismli qatnashchilar ekspert guruhida muhokama qiladi (10 daq.).',
       'Uy guruhiga qaytib, bir-biriga tushuntiradi; yakunda qisqa test.',
     ],
   },

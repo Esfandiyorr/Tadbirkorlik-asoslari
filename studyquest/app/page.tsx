@@ -1,7 +1,7 @@
 import { StudyQuest } from '@/components/shell';
 import { SkinLayer } from '@/components/skin';
 import { SafeBar } from '@/components/cms/safe-bar';
-import { SkinPreviewBar } from '@/components/skin-settings';
+import { SkinPreviewBar } from '@/components/skin-preview-bar';
 export default function Page() {
   return (
     <>

@@ -13,7 +13,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useApp } from '../provider';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { ReportProblem } from '../report-problem';
 import { ArenaHeroArt, ModeArt } from './art';
@@ -282,9 +282,9 @@ export function ArenaHomePage() {
         {!home.official && (
           <small>
             {L(
-              'Talaba ochgan xonada ball Arena reytingiga qo‘shilmaydi.',
-              'Points from student-run rooms are not added to the Arena ranking.',
-              'Баллы в комнатах студентов не идут в рейтинг Арены.',
+              'Foydalanuvchi ochgan xonada ball Arena reytingiga qo‘shilmaydi.',
+              'Points from user-run rooms are not added to the Arena ranking.',
+              'Баллы в комнатах пользователей не идут в рейтинг Арены.',
               'arena.points-from-student-run.text',
             )}
           </small>
@@ -500,9 +500,9 @@ export function ArenaHomePage() {
             </b>
             <small>
               {L(
-                'Metodlar, so‘rovnoma, so‘zlar buluti, talaba xizmatlari',
-                'Methods, polls, word cloud, student services',
-                'Методы, опросы, облако слов, сервисы студента',
+                'Metodlar, so‘rovnoma, so‘zlar buluti, foydali xizmatlar',
+                'Methods, polls, word cloud, useful services',
+                'Методы, опросы, облако слов, полезные сервисы',
                 'arena.methods-polls-word-cloud.text',
               )}
             </small>

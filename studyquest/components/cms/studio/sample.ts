@@ -3,7 +3,7 @@ import type { Data, Lesson, Role, User } from '@/lib/types';
 /* 🧪 Oldindan ko'rish uchun sun'iy foydalanuvchilar. Hech biri bazada yo'q: ism, guruh, ball va natijalar shu
    yerda o'ylab topilgan. Kurs va mavzular ro'yxati — saytning hammaga ochiq ma'lumoti. */
 export const VIEWERS = [
-  { id: 'student', name: 'Oddiy talaba' },
+  { id: 'student', name: 'Oddiy foydalanuvchi' },
   { id: 'premium', name: 'Premium foydalanuvchi' },
   { id: 'independent', name: 'Mustaqil foydalanuvchi' },
   { id: 'teacher', name: 'O‘qituvchi' },
@@ -13,7 +13,7 @@ export type Viewer = (typeof VIEWERS)[number]['id'];
 export const SAMPLE_ID = 'namuna';
 const DAY = 86_400_000;
 const NAME: Record<Exclude<Viewer, 'guest'>, string> = {
-  student: 'Namuna Talaba',
+  student: 'Namuna Foydalanuvchi',
   premium: 'Namuna Premium',
   independent: 'Namuna Foydalanuvchi',
   teacher: 'Namuna O‘qituvchi',
@@ -140,7 +140,7 @@ export function sampleView(url: URL, who: Viewer): unknown | undefined {
             },
             {
               id: SAMPLE_ID,
-              name: 'Namuna Talaba',
+              name: 'Namuna Foydalanuvchi',
               classId: 'NM-101',
               academicPoints: 245,
               today: 8,

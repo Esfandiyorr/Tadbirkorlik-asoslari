@@ -302,7 +302,7 @@ function run({ write }) {
       if (c) {
         const fn = owner(n);
         if (SKIP.has(fn)) return void ts.forEachChild(n, go);
-        const reg = /auth-panel/.test(rel) && registerStep(n);
+        const reg = /legacy-auth/.test(rel) && registerStep(n);
         const [page, section] = place(rel, fn, reg);
         const kind = kindOf(n);
         let texts,

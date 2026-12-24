@@ -207,7 +207,7 @@ export const BLOCKS = [
 export type BlockId = (typeof BLOCKS)[number];
 export const BLOCK_TITLE: Record<BlockId, string> = {
   greeting: 'Salomlashuv',
-  hero: 'Talaba illustratsiyasi',
+  hero: 'Bosh sahifa illustratsiyasi',
   today: 'Bugungi vazifalar',
   continue: 'Darsni davom ettirish',
   reminders: 'Eslatmalar',

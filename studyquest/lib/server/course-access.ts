@@ -21,7 +21,7 @@ import { standalone } from './unistay/mode';
 import { allGroups, joinedEntry, joinedIds } from './unistay/course-groups';
 // Asosiy kurs: tasdiqlangan guruhli hisoblar, xodimlar va administrator ruxsat berganlar.
 export const COURSE_LOCKED =
-  'Kurs guruhi biriktirilgan talabalar uchun ochiq. Kirish uchun administratordan ruxsat so‘rang.';
+  'Kurs guruhi biriktirilgan qatnashchilar uchun ochiq. Kirish uchun administratordan ruxsat so‘rang.';
 // Mustaqil rejim: kurs ichida hali guruh yoki «Guruhim yo'q» tanlanmagan.
 export const COURSE_JOIN_FIRST =
   'Avval «Tadbirkorlik asoslari» kursida guruhingizni tanlang yoki «Guruhim yo‘q» ni bosing.';

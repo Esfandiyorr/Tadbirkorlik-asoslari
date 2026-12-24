@@ -133,7 +133,7 @@ export const ROLE_NAMES: Record<string, readonly [string, string, string]> = {
   // 🐘 mustaqil (UZCLOUD) rejim: «talaba» tushunchasi yo'q — o'zi ro'yxatdan o'tgan har kim oddiy foydalanuvchi
   user: ['Foydalanuvchi', 'User', 'Пользователь'],
   independent: ['Mustaqil o‘quvchi', 'Independent learner', 'Самостоятельный ученик'],
-  student: ['Talaba', 'Student', 'Студент'],
+  student: ['Foydalanuvchi', 'User', 'Пользователь'],
   teacher: ['O‘qituvchi', 'Teacher', 'Преподаватель'],
   admin: ['Administrator', 'Administrator', 'Администратор'],
 };
@@ -145,7 +145,7 @@ export const BADGE_NAMES: Record<string, readonly [string, string, string]> = {
   streak: ['7 kunlik seriya', 'Seven-day streak', 'Серия из 7 дней'],
   explorer: ['Bilim izlovchi', 'Knowledge explorer', 'Исследователь знаний'],
   course: ['Kurs ustasi', 'Course master', 'Мастер курса'],
-  top: ['Guruh yetakchisi', 'Top student', 'Лидер группы'],
+  top: ['Guruh yetakchisi', 'Group leader', 'Лидер группы'],
   teacher: ['Ustoz e’tirofi', 'Teacher approved', 'Признание преподавателя'],
 };
 const named = (

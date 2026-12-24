@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { useApp } from './provider';
+import { PREMIUM_CHANGED } from './premium-event';
 import { Button } from './ui/button';
 import { ReceiptPick } from './receipt';
 import { tr } from '@/lib/points';
@@ -12,7 +13,6 @@ import { PLANS, type MyClaim, type PlanId } from '@/lib/premium-plans';
 import type { PremiumInfo, PremiumState } from '@/lib/library';
 import type { Vars } from '@/lib/cms/runtime';
 
-export const PREMIUM_CHANGED = 'sq-premium-changed';
 type View = {
   state: PremiumState;
   info: PremiumInfo;

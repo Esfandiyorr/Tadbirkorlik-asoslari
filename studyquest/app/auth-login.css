@@ -1,4 +1,4 @@
-/* 🔑 Kirish sahifasi (components/auth-panel.tsx): bitta ustun — sarlavha, ikki maydon, «Kirish», ostida
+/* 🔑 Kirish sahifasi (components/legacy-auth.tsx): bitta ustun — sarlavha, ikki maydon, «Kirish», ostida
    «Ro‘yxatdan o‘tish» va «Mehmon». Ranglar — saytning avvalgi binafsha ranglari (tungi rejimda ham shu). */
 .la-page {
   position: relative;

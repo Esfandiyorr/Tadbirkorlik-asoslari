@@ -136,9 +136,9 @@ export function TopicQuizAdmin() {
         })),
       },
       L(
-        'Test saqlandi ✅ Talabalar bir daqiqa ichida yangi savollarni ko‘radi.',
-        'Test saved ✅ Students see the new questions within a minute.',
-        'Тест сохранён ✅ Студенты увидят новые вопросы в течение минуты.',
+        'Test saqlandi ✅ Qatnashchilar bir daqiqa ichida yangi savollarni ko‘radi.',
+        'Test saved ✅ Participants see the new questions within a minute.',
+        'Тест сохранён ✅ Участники увидят новые вопросы в течение минуты.',
       ),
     );
   }
@@ -219,9 +219,9 @@ export function TopicQuizAdmin() {
           </div>
           <p className="bo-hint">
             {L(
-              `Savollar soni o‘zgarmaydi (${topic.count} ta) — test bali shunga bog‘liq. Savolni almashtirish uchun matni va javoblarini yangisiga o‘zgartiring. Matnda <b>qalin</b> va <i>qiya</i> teglarini ishlatish mumkin. Saqlangach talabalar bir daqiqa ichida yangi savollarni ko‘radi; testni boshlab qo‘ygan talaba uni yangidan boshlaydi.`,
-              `The number of questions stays the same (${topic.count}) — the test score depends on it. To replace a question, change its text and answers. You may use <b>bold</b> and <i>italic</i> tags. Students see the new questions within a minute; anyone who has started the test starts again.`,
-              `Количество вопросов не меняется (${topic.count}) — от него зависит балл. Чтобы заменить вопрос, измените текст и ответы. Можно использовать теги <b> и <i>. Студенты увидят изменения в течение минуты; начатый тест начнётся заново.`,
+              `Savollar soni o‘zgarmaydi (${topic.count} ta) — test bali shunga bog‘liq. Savolni almashtirish uchun matni va javoblarini yangisiga o‘zgartiring. Matnda <b>qalin</b> va <i>qiya</i> teglarini ishlatish mumkin. Saqlangach qatnashchilar bir daqiqa ichida yangi savollarni ko‘radi; testni boshlab qo‘ygan qatnashchi uni yangidan boshlaydi.`,
+              `The number of questions stays the same (${topic.count}) — the test score depends on it. To replace a question, change its text and answers. You may use <b>bold</b> and <i>italic</i> tags. Participants see the new questions within a minute; anyone who has started the test starts again.`,
+              `Количество вопросов не меняется (${topic.count}) — от него зависит балл. Чтобы заменить вопрос, измените текст и ответы. Можно использовать теги <b> и <i>. Участники увидят изменения в течение минуты; начатый тест начнётся заново.`,
             )}
           </p>
           {dirty && (

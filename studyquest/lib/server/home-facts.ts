@@ -6,6 +6,7 @@ import { arenaStore } from './arena/store';
 import { learnConfig, partOpenFor } from './learn-config';
 import { currentBook, libraryCount } from './library';
 import { openOrder, openServices } from './services';
+import { usageWeek } from './usage';
 
 /* 📊 Bosh sahifadagi ko'rsatkichlarning server qismi (qaysi biri chiqishini lib/home-facts.ts tanlaydi).
    Har bo'lim bitta manba beradi; bo'lim moduli o'chiq bo'lsa manba umuman o'qilmaydi. Bitta manbadagi xato
@@ -30,6 +31,7 @@ const SOURCES: { [K in Key]-?: Source<K> } = {
   },
   library: { module: 'library', load: () => shared('library', libraryCount) },
   services: { module: 'services', load: () => shared('services', openServices) },
+  usage: { module: 'usage-stats', load: usageWeek },
 };
 
 /** Hamma uchun bir xil sonlar 5 daqiqa xotirada: har bosh sahifa ochilganda baza o'qilmaydi. Bo'lim yopiq bo'lsa (null)

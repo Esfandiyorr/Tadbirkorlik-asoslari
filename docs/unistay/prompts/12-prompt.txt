@@ -1,0 +1,68 @@
+12-PROMPT — Shaxsiy kabinet va «Bugun»
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Kursga kirmagan odamga ham foydali boshlanish. «Bugun» keyingi ishni
+ko‘rsatadi, kabinet tarix va boshqaruvni jamlaydi.
+
+Vazifa
+1. Mavjud profil, yutuqlar, ball, eslatmalar, buyurtmalar va «Bugun»
+sahifasini bog‘la. Xodimning «Bugungi ishlar» bo‘limini alohida saqla.
+Bir xil ma’lumotni ikki joyga yozma.
+2. Birinchi kartaga eng muhim navbatdagi amalni chiqar. Avval muddati
+o‘tgan yoki bugun tugaydigan ish, so‘ng javob kutayotgan buyurtma yoki
+savol, undan keyin davom ettiriladigan mashg‘ulot. Har qatorda bitta
+tushunarli tugma bo‘lsin. Muddatni Asia/Tashkent vaqtida hisobla. Bir
+hodisa bitta kartaga tushsin.
+3. Kursi yo‘q odamga faol buyurtma, saqlangan kitob, javob, tegishli
+e’lon yoki tezkor xizmatni ko‘rsat. Yangi hisobda «Kutubxonani ochish»,
+«Xizmatlarni ko‘rish» va ixtiyoriy «Kurslarni ko‘rish» bo‘lsin. Soxta nol
+ball, bo‘sh reyting, guruh tanlash talabi va majburiy dars oynasini
+chiqarma.
+4. Kabinetda «Kurslarim», «Guruhim», «Muddatlar», «Buyurtmalarim»,
+«Savollarim», «Saqlanganlar», «Yutuqlar va sertifikatlar», «Sozlamalar»ni
+ixcham joylashtir. Tegishli bo‘limlarni och. Kursdan oxirgi mavzu va
+slaydga, kitobdan oxirgi betga, xabardan aynan suhbatga o‘tilsin.
+«Guruhim»da holat ko‘rinsin, yangi tanlov uchun kurs ichiga olib bor.
+5. Guruh so‘rovi kutilayotganda shaxsiy natija ochiq, guruh jurnali va
+reytingi yopiq qolsin. Reytingda yashirinish sozlamasini saqla. Xizmat
+uzilganda «Ma’lumot olinmadi» va «Qayta urinish»ni ko‘rsat. Obuna yoki
+guruh almashganda foydalanuvchining rasm tanlovini saqla.
+
+Sinov
+Yangi hisob, faqat buyurtmasi bor hisob, guruhsiz o‘quvchi, javob
+kutayotgan foydalanuvchi va ikki kursi bor odamni tekshir. Har bir hisob
+faqat o‘z vazifasini ko‘rsin. Administrator guruhni o‘zgartirganda eski
+guruh ma’lumoti yo‘qolsin, shaxsiy ball saqlansin.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat. Keyingi bosqichga o‘tma.

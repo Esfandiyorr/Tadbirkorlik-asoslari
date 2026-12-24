@@ -496,7 +496,7 @@ test('sign-up asks «Are you a student?» and saves the chosen group in the orig
   await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
   await fillName(page, 'Aziz', 'Karimov');
   await page.getByRole('button', { name: 'Davom etish' }).click();
-  await page.getByRole('button', { name: /Ha, talabaman/ }).click();
+  await page.getByRole('button', { name: /Ha, guruhim bor/ }).click();
   await page.getByLabel('yoki o‘zingiz yozing').fill('YES-123');
   await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
   await expect(page.locator('.la-pending')).toContainText('Hisobingiz tasdiqlanishi kutilmoqda');
@@ -549,17 +549,17 @@ test('a non-student signs up independently and can sign in to request access', a
   await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
   await fillName(page, 'Aziz', 'Karimov');
   await page.getByRole('button', { name: 'Davom etish' }).click();
-  await expect(page.getByRole('button', { name: /Yo‘q, talaba emasman/ })).toContainText(
+  await expect(page.getByRole('button', { name: /Yo‘q, guruhim yo‘q/ })).toContainText(
     'administratordan ruxsat so‘raysiz.',
   );
-  await page.getByRole('button', { name: /Yo‘q, talaba emasman/ }).click();
-  // adashib bosilmasin: avval ogohlantirish — «Men talabaman» guruh tanlashga qaytaradi
-  const ask = page.getByRole('alertdialog', { name: /Universitet talabasi emasmisiz/ });
+  await page.getByRole('button', { name: /Yo‘q, guruhim yo‘q/ }).click();
+  // adashib bosilmasin: avval ogohlantirish — «Guruhim bor» guruh tanlashga qaytaradi
+  const ask = page.getByRole('alertdialog', { name: /Guruhingiz yo‘qligi aniqmi/ });
   await expect(ask).toContainText('guruh reytingiga yozilmaydi');
-  await ask.getByRole('button', { name: /Men talabaman/ }).click();
+  await ask.getByRole('button', { name: /Guruhim bor/ }).click();
   await expect(page.getByRole('heading', { name: 'Guruhingiz' })).toBeVisible();
   await page.locator('.la-back').click();
-  await page.getByRole('button', { name: /Yo‘q, talaba emasman/ }).click();
+  await page.getByRole('button', { name: /Yo‘q, guruhim yo‘q/ }).click();
   expect(created).toHaveLength(0);
   await page.getByRole('button', { name: /mustaqil hisob ochish/ }).click();
   await expect(page.getByRole('button', { name: 'Kirilmoqda…' })).toBeVisible({ timeout: 30000 });
@@ -705,7 +705,7 @@ test('class reports load only on request or for CSV and are reused between tabs'
   });
   await page.goto('/#admin/site');
   await expect(
-    page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }),
+    page.getByRole('button', { name: 'Foydalanuvchilar bilan ishlash', exact: true }),
   ).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(reports).toBe(0);

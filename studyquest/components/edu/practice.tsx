@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { PracticeQuiz, quizById, type MyQuiz } from './live-quiz';
 import { useL } from './ui';

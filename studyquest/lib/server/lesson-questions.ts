@@ -671,7 +671,11 @@ async function ask(
   v: { lesson: string; slide?: number; text: string; rid: string },
   now: number,
 ): Promise<{ item: AskThread; created?: boolean }> {
-  check(!isStaff(a), 403, 'Savolni talaba yuboradi — xodimlar «Savollar» bo‘limida javob beradi.');
+  check(
+    !isStaff(a),
+    403,
+    'Savolni qatnashchi yuboradi — xodimlar «Savollar» bo‘limida javob beradi.',
+  );
   return openThread(a, v.rid, v.text, now, async () => {
     const { lesson, course } = await lessonContext(a, v.lesson);
     const slide =
@@ -727,13 +731,13 @@ async function openThread(
   );
   const record: Stored = {
     uid: a.id,
-    name: (a.name || 'Talaba').slice(0, 120),
+    name: (a.name || 'Qatnashchi').slice(0, 120),
     group: (a.classId || '').slice(0, 60),
     ...ctx,
     status: 'sent',
     at: now,
     upd: now,
-    msgs: [{ by: 's', n: (a.name || 'Talaba').slice(0, 80), x: body, at: now, k: rid }],
+    msgs: [{ by: 's', n: (a.name || 'Qatnashchi').slice(0, 80), x: body, at: now, k: rid }],
     su: 0,
     tu: 1,
     rid,

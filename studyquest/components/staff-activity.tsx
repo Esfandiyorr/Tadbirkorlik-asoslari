@@ -42,9 +42,9 @@ export function StaffActivity() {
       'Правила доступа обновлены',
     ),
     'course:students': L(
-      'Talabalar uchun kirish yangilandi',
-      'Student entry updated',
-      'Вход студентов обновлён',
+      'Foydalanuvchilar uchun kirish yangilandi',
+      'User entry updated',
+      'Вход пользователей обновлён',
     ),
     'course:shop': L(
       'Kurs to‘lov ma’lumoti yangilandi',

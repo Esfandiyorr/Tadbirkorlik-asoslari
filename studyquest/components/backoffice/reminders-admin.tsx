@@ -127,9 +127,9 @@ export function RemindersAdmin({
           </h3>
           <p className="bo-hint">
             {L(
-              'Bosh sahifadagi binafsha bannerda «Eslatmalar» bir nechta soniyada almashib turadi. Eslatmani hammaga, tanlangan guruhlarga yoki tanlangan talabalarga yozasiz — boshqalar uni ko‘rmaydi.',
-              'The “Reminders” on the purple home banner change every few seconds. Write a reminder for everyone, chosen groups or chosen students — nobody else sees it.',
-              '«Напоминания» на фиолетовом баннере главной меняются каждые несколько секунд. Пишите всем, выбранным группам или студентам — другие их не увидят.',
+              'Bosh sahifadagi binafsha bannerda «Eslatmalar» bir nechta soniyada almashib turadi. Eslatmani hammaga, tanlangan guruhlarga yoki tanlangan foydalanuvchilarga yozasiz — boshqalar uni ko‘rmaydi.',
+              'The “Reminders” on the purple home banner change every few seconds. Write a reminder for everyone, chosen groups or chosen users — nobody else sees it.',
+              '«Напоминания» на фиолетовом баннере главной меняются каждые несколько секунд. Пишите всем, выбранным группам или пользователям — другие их не увидят.',
             )}
           </p>
           <div className="reminders-auto">
@@ -257,7 +257,7 @@ export function RemindersAdmin({
               [
                 ['all', L('Hammaga', 'Everyone', 'Всем')],
                 ['groups', '👥 ' + L('Guruhlarga', 'Groups', 'Группам')],
-                ['users', '👤 ' + L('Talabalarga', 'Students', 'Студентам')],
+                ['users', '👤 ' + L('Foydalanuvchilarga', 'Users', 'Пользователям')],
               ] as const
             ).map(([id, label]) => (
               <label key={id}>
@@ -321,7 +321,7 @@ export function RemindersAdmin({
               </ul>
             )}
             <label>
-              {L('Talabani qidiring', 'Find a student', 'Найдите студента')}
+              {L('Foydalanuvchini qidiring', 'Find a user', 'Найдите пользователя')}
               <input
                 className="input"
                 value={q}

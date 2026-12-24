@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { CheckCheck, FileUp, ListChecks, RotateCcw, ShieldCheck, Undo2 } from 'lucide-react';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
-import { navigate } from './dashboard';
+import { navigate } from './nav';
 import { Button } from './ui/button';
 import { api, type ApiFailure } from './standalone-account';
 import type { ImportView, Plan, PlanRow } from '@/lib/server/unistay/legacy-import';

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Play } from 'lucide-react';
 import { useApp } from '../provider';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { ModeArt } from './art';
 import { MODE_INFO } from './home';
@@ -111,9 +111,9 @@ export function ArenaCreate({ mode: initialMode }: { mode?: string }) {
           <small>
             {home && !home.official
               ? L(
-                  'Talaba xonasi: natija Arena reytingiga qo‘shilmaydi.',
-                  'Student room: results are not added to the Arena ranking.',
-                  'Комната студента: результаты не идут в рейтинг.',
+                  'Foydalanuvchi xonasi: natija Arena reytingiga qo‘shilmaydi.',
+                  'User room: results are not added to the Arena ranking.',
+                  'Комната пользователя: результаты не идут в рейтинг.',
                   'arena.student-room-results-not.text',
                 )
               : L(

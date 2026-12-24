@@ -101,9 +101,9 @@ export function PlatformSettings() {
       <h3>{L('Boshqaruv bo‘limlari', 'Management sections', 'Разделы управления')}</h3>
       <p>
         {L(
-          'Talabalar va baholar: tasdiqlash, bloklash, guruh, baholar, natijalar, parolni tiklash va hisobni o‘chirish. Kurslar, darslar va testlar: o‘quv materiallarini tahrirlash. Tahlil va CSV: natijalar hisoboti. Kursni boshqarish: e’lonlar, topshiriqlar va Arena sozlamalari.',
-          'Students and grades: approve, block, group, grades, results, password reset and account removal. Courses, lessons and tests: edit learning materials. Analytics and CSV: results report. Course management: announcements, assignments and Arena settings.',
-          'Студенты и оценки: подтверждение, блокировка, группа, оценки, результаты, сброс пароля и удаление аккаунта. Курсы, уроки и тесты: редактирование материалов. Аналитика и CSV: отчёт о результатах. Управление курсом: объявления, задания и настройки Арены.',
+          'Foydalanuvchilar bilan ishlash: tasdiqlash, bloklash, guruh, baholar, natijalar, parolni tiklash va hisobni o‘chirish. Kurslar, darslar va testlar: o‘quv materiallarini tahrirlash. Tahlil va CSV: natijalar hisoboti. Kursni boshqarish: e’lonlar, topshiriqlar va Arena sozlamalari.',
+          'Working with users: approve, block, group, grades, results, password reset and account removal. Courses, lessons and tests: edit learning materials. Analytics and CSV: results report. Course management: announcements, assignments and Arena settings.',
+          'Работа с пользователями: подтверждение, блокировка, группа, оценки, результаты, сброс пароля и удаление аккаунта. Курсы, уроки и тесты: редактирование материалов. Аналитика и CSV: отчёт о результатах. Управление курсом: объявления, задания и настройки Арены.',
         )}
       </p>
     </section>

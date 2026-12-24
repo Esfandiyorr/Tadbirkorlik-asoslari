@@ -143,7 +143,7 @@ function Inside({ openSection }: { openSection?: (s: ImageSection | 'backup') =>
           <SitePictures openSection={openSection} />
         </details>
         <details className="bo-card st-fold">
-          <summary>Daftar dizayni illustratsiyalari (talaba tanlaydigan rasmlar)</summary>
+          <summary>Daftar dizayni illustratsiyalari (foydalanuvchi tanlaydigan rasmlar)</summary>
           <div className="bo-section">
             <IllustrationAdmin />
           </div>

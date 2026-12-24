@@ -407,7 +407,8 @@ function CardForm({
               </label>
             ))}
             <small>
-              Baholanadigan ishni talaba o‘rniga bajarish xizmati yo‘q — faqat yordam turlari.
+              Baholanadigan ishni foydalanuvchi o‘rniga bajarish xizmati yo‘q — faqat yordam
+              turlari.
             </small>
           </fieldset>
         )}

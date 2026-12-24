@@ -171,9 +171,9 @@ export function AvatarLibraryAdmin({ onChange }: { onChange?: () => void }) {
       <h2>🖼 {L('Avatarlar kutubxonasi', 'Avatar library', 'Библиотека аватаров')}</h2>
       <p className="muted">
         {L(
-          'Bu yerda kutubxonadagi qahramonlarni boshqarasiz. Yashirilgan avatar talabalarga ko‘rinmaydi va undan foydalanayotgan talabadan ham olinadi.',
-          'Manage the characters in the library here. A hidden avatar is not shown to students and is taken from whoever uses it.',
-          'Здесь вы управляете героями библиотеки. Скрытый аватар не виден студентам и снимается с того, кто его использует.',
+          'Bu yerda kutubxonadagi qahramonlarni boshqarasiz. Yashirilgan avatar foydalanuvchilarga ko‘rinmaydi va undan foydalanayotgan foydalanuvchidan ham olinadi.',
+          'Manage the characters in the library here. A hidden avatar is not shown to users and is taken from whoever uses it.',
+          'Здесь вы управляете героями библиотеки. Скрытый аватар не виден пользователям и снимается с того, кто его использует.',
         )}
       </p>
       <form className="bo-form bo-avatar-new" onSubmit={(e) => void add(e)}>

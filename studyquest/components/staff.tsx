@@ -11,7 +11,6 @@ import {
   BookOpen,
   Users,
   Trash2,
-  ArrowRight,
   Inbox,
   LayoutGrid,
   LockOpen,
@@ -24,18 +23,19 @@ import {
 } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
-import { adminChatPath } from './dashboard';
+import { adminChatPath } from './nav';
 import { readsInbox } from '@/lib/admin/duties';
 import { StudentsHub } from './students-hub';
 import { PlatformSettings } from './platform-settings';
 import { NativeSurface } from './native-surface';
 import { TopicAccessPanel } from './topic-access';
-import { BackOffice, openBackOffice, type BoSection } from './backoffice';
+import { BackOffice } from './backoffice';
+import { openBackOffice, type BoSection } from './backoffice/sections';
 import { StaffTasks } from './staff-tasks';
 import { DeskHome } from './admin/desk';
 import { AccountHelpAdmin } from './account-help';
 import { t, badgeLabel } from '@/lib/i18n';
-import type { Data, Lesson, Question, Quiz, Progress, Attempt } from '@/lib/types';
+import type { Data, Question, Progress, Attempt } from '@/lib/types';
 const blankQuestion = (): Question => ({
   id: crypto.randomUUID(),
   type: 'choice',
@@ -308,7 +308,7 @@ export function Staff({
       : []),
     {
       id: 'academic',
-      label: L('Talabalar bilan ishlash', 'Students', 'Работа со студентами'),
+      label: L('Foydalanuvchilar bilan ishlash', 'Working with users', 'Работа с пользователями'),
       Icon: Users,
       tabs: [['academic', '']],
     },
@@ -500,9 +500,9 @@ export function Staff({
           ) : (
             <p>
               {L(
-                'Bu hisobot barcha talabalarning progressi va test natijalarini o‘qiydi — ma’lumotlar bazasining kunlik bepul kvotasidan ko‘p sarflaydi. Kerak bo‘lganda yuklang.',
-                'This report reads every student’s progress and quiz results and uses a lot of the database’s free daily quota. Load it when you need it.',
-                'Отчёт читает прогресс и результаты всех студентов и расходует много бесплатной дневной квоты базы. Загружайте его по необходимости.',
+                'Bu hisobot barcha qatnashchilarning progressi va test natijalarini o‘qiydi — ma’lumotlar bazasining kunlik bepul kvotasidan ko‘p sarflaydi. Kerak bo‘lganda yuklang.',
+                'This report reads every participant’s progress and quiz results and uses a lot of the database’s free daily quota. Load it when you need it.',
+                'Отчёт читает прогресс и результаты всех участников и расходует много бесплатной дневной квоты базы. Загружайте его по необходимости.',
               )}
             </p>
           )}
@@ -1315,7 +1315,7 @@ export function Staff({
                   'Learner ID for class',
                   'ID ученика для группы',
                 )}
-                placeholder={L('Talaba ID', 'Student ID', 'ID студента')}
+                placeholder={L('Qatnashchi ID', 'Participant ID', 'ID участника')}
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value)}
               />

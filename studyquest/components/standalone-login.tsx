@@ -6,6 +6,7 @@ import type { Lang } from '@/lib/types';
 import { LoginArt } from './cms/brand';
 import { useApp } from './provider';
 import type { Vars } from '@/lib/cms/runtime';
+import { LINK_HASH } from './link-hash';
 
 /* 🔐 Mustaqil (UZCLOUD) rejimdagi kirish oynasi: login va parol. Hisobni foydalanuvchi o'zi ochadi
    («Ro'yxatdan o'tish», modul «signup»: ism, familiya, login, parol — darhol kiradi) yoki o'qituvchi/administrator
@@ -600,11 +601,6 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
     </Frame>
   );
 }
-
-/* 🔗 Bir martalik havola: #taklif=… (birinchi parol), #tiklash=… (yangi parol), #email=… (e-pochtani tasdiqlash).
-   Kalit manzildan darhol olib tashlanadi (tarix, skrinshot va ulashishda qolmasin) va faqat POST bilan
-   /api/auth/link ga yuboriladi. */
-export const LINK_HASH = /^(taklif|tiklash|email)=([A-Za-z0-9_-]{10,100})$/;
 
 export function StandaloneLink() {
   const { lang, refresh, completeMfa } = useApp();

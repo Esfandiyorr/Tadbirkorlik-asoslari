@@ -111,13 +111,13 @@ export const MEDIA_CAT_INFO: Record<MediaCat, MediaCatInfo> = {
   },
   home: { title: 'Bosh sahifa rasmlari', size: '1400 × 900 px', ratio: '3:2', format: 'WebP, PNG' },
   boy: {
-    title: 'Yigit talaba illustratsiyalari',
+    title: 'Yigit illustratsiyalari',
     size: '1200 × 900 px',
     ratio: '4:3',
     format: 'PNG yoki WebP, shaffof fon',
   },
   girl: {
-    title: 'Qiz talaba illustratsiyalari',
+    title: 'Qiz illustratsiyalari',
     size: '1200 × 900 px',
     ratio: '4:3',
     format: 'PNG yoki WebP, shaffof fon',

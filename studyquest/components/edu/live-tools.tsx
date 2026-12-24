@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Maximize2, Play, Plus, ThumbsUp, Trash2, Users } from 'lucide-react';
 import { useApp } from '../provider';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { rt, type ArenaMe } from '../arena-online';
 import {
@@ -2005,8 +2005,8 @@ export function TimerTool({ me }: { me: ArenaMe | null }) {
         >
           📱{' '}
           {L(
-            'Talabalar telefonida ham ko‘rsatish (PIN)',
-            'Show on students’ phones too (PIN)',
+            'Qatnashchilar telefonida ham ko‘rsatish (PIN)',
+            'Show on participants’ phones too (PIN)',
             'Показать на телефонах (PIN)',
           )}
         </Button>
@@ -2259,7 +2259,7 @@ export function PeerSetupForm({ me }: { me: ArenaMe | null }) {
         />
       </label>
       <label className="edu-field">
-        {L('Har ishni nechta talaba baholaydi', 'Reviewers per work', 'Сколько рецензентов')}
+        {L('Har ishni nechta qatnashchi baholaydi', 'Reviewers per work', 'Сколько рецензентов')}
         <select className="input" value={k} onChange={(e) => setK(+e.target.value)}>
           {[1, 2, 3].map((n) => (
             <option key={n}>{n}</option>

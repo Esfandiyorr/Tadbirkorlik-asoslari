@@ -16,7 +16,7 @@ import {
   MoveUpRight,
   Users,
 } from 'lucide-react';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { rt, type ArenaMe } from '../arena-online';
 import { roomPath, usePoll, useBase, hostSave, closeRoom } from './room';

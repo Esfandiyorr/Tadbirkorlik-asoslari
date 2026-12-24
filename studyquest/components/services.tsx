@@ -12,7 +12,6 @@ import {
 import { createPortal } from 'react-dom';
 import { artSrc } from '@/lib/emoji-art';
 import {
-  BarChart3,
   BriefcaseBusiness,
   CreditCard,
   Download,
@@ -20,11 +19,9 @@ import {
   Eye,
   FileCheck2,
   Gem,
-  Globe,
   Lightbulb,
   LockKeyhole,
   Package,
-  Palette,
   Paperclip,
   PencilLine,
   Plus,
@@ -38,12 +35,13 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './provider';
+import { broke, reached, technical } from './usage';
 import { Button } from './ui/button';
-import { navigate } from './dashboard';
-import { openBackOffice } from './backoffice';
+import { navigate } from './nav';
+import { openBackOffice } from './backoffice/sections';
 import { SiteVisual } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
-import { PremiumOffer } from './premium';
+import { PremiumOffer } from './parts';
 import { ReceiptPick, Receipts, uploadReceipt } from './receipt';
 import { ProductBuy } from './product-buy';
 import { saveOrderFile, sendOrderFile, servicesAct } from './service-files';
@@ -199,11 +197,12 @@ export function Services({ sub = '' }: { sub?: string }) {
     try {
       const r = await request('/api/services'),
         v = await r.json();
-      if (!r.ok) throw new Error(v.error);
+      if (!r.ok) throw Object.assign(new Error(v.error), { status: r.status });
       setView(v);
       setError('');
     } catch (e) {
       setError((e as Error).message);
+      if (technical(e)) broke('service', 'look');
     }
   }, [request]);
   useEffect(() => {
@@ -229,6 +228,11 @@ export function Services({ sub = '' }: { sub?: string }) {
     // kirganda oyna chiqadi (taklif allaqachon yuborilgan bo'lsa — faqat sahifadagi tugma orqali)
     if (!before) setSoon([]);
   }, [waiting]);
+  // 📈 11: bo'lim ko'rildi (hali ochilmagan bo'lsa — sanalmaydi)
+  const counted = !!view?.open && tab === 'order';
+  useEffect(() => {
+    if (counted) reached('service', 'look');
+  }, [counted]);
   const go = (t: Tab) => navigate('services' + (t === 'order' ? '' : '/' + t));
   const groups = (Object.keys(SERVICE_GROUPS) as ServiceGroup[]).filter((g) =>
     view?.catalog.some((k) => k.group === g),
@@ -1337,7 +1341,12 @@ function OrderForm({
   const first = useRef<HTMLInputElement>(null);
   useEffect(() => {
     first.current?.focus();
+    reached('service', 'pick');
   }, []);
+  const filling = !!(f.title || f.text);
+  useEffect(() => {
+    if (filling) reached('service', 'fill');
+  }, [filling]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && !busy && onClose();
     window.addEventListener('keydown', key);
@@ -1374,6 +1383,7 @@ function OrderForm({
         ...(f.due ? { due: f.due } : {}),
         ...(f.contact.trim() ? { contact: f.contact.trim() } : {}),
       });
+      reached('service', 'done');
       let view = r.view;
       const made = view.orders?.find((o) => o.id === r.id);
       let failed = 0;
@@ -1385,7 +1395,8 @@ function OrderForm({
                 ` ${i + 1}/${files.length} · ${Math.round(x * 100)}%`,
             ),
           );
-        } catch {
+        } catch (err) {
+          if (technical(err)) broke('service', 'done');
           failed++;
         }
       }
@@ -1411,6 +1422,7 @@ function OrderForm({
       onDone(view);
     } catch (err) {
       setError((err as Error).message);
+      if (technical(err)) broke('service', 'done');
     } finally {
       setBusy('');
     }

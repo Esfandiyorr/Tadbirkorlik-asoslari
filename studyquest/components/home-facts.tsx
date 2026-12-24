@@ -5,6 +5,7 @@ import {
   BookMarked,
   BookOpenCheck,
   Briefcase,
+  ChartNoAxesColumn,
   Gamepad2,
   GraduationCap,
   LibraryBig,
@@ -41,6 +42,7 @@ const ICONS: Record<HomeFact['kind'], LucideIcon> = {
   time: Timer,
   earning: Target,
   questions: MessageCircleQuestion,
+  usage: ChartNoAxesColumn,
   order: PackageCheck,
   book: BookMarked,
   arena: Gamepad2,
@@ -187,6 +189,25 @@ function view(f: HomeFact, lang: Lang, card: boolean): View {
         of: L('Darslardan kelgan', 'From lessons', 'Из уроков', 'home.fact-questions.text'),
         href: 'savollar',
         icon: ['questions', '💬'],
+      };
+    case 'usage':
+      return {
+        value: Math.round((f.done / f.started) * 100) + '%',
+        label: L(
+          'Boshlagan ishini tugatgan',
+          'Finished what they started',
+          'Завершили начатое',
+          'home.fact-usage.label',
+        ),
+        of: L(
+          '7 kunda {started} tadan {done} tasi',
+          '{done} of {started} in 7 days',
+          '{done} из {started} за 7 дней',
+          'home.fact-usage.text',
+          { done: num(f.done), started: num(f.started) },
+        ),
+        href: 'ishlar/foydalanish',
+        icon: ['usage', '📈'],
       };
     case 'order': {
       const more =

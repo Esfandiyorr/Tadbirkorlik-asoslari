@@ -378,9 +378,9 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
           <p className="muted">
             {acc.mfaRequired
               ? L(
-                  '⚠️ Xodim hisobi: talabalar ma’lumotlarini ko‘rish uchun ikki bosqichli kirish majburiy. Hozir yoqing.',
-                  '⚠️ Staff account: two-step sign-in is required to see student data. Turn it on now.',
-                  '⚠️ Аккаунт сотрудника: для доступа к данным студентов нужен двухэтапный вход. Включите его.',
+                  '⚠️ Xodim hisobi: foydalanuvchilar ma’lumotlarini ko‘rish uchun ikki bosqichli kirish majburiy. Hozir yoqing.',
+                  '⚠️ Staff account: two-step sign-in is required to see user data. Turn it on now.',
+                  '⚠️ Аккаунт сотрудника: для доступа к данным пользователей нужен двухэтапный вход. Включите его.',
                   'cabinet.staff-account-two-step.text',
                 )
               : L(

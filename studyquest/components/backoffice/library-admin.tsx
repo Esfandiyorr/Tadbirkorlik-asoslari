@@ -496,9 +496,9 @@ export function LibraryAdmin({ initial = '' }: { initial?: string }) {
           }
           text={
             {
-              published: 'Material talabalarga ochiladi.',
+              published: 'Material foydalanuvchilarga ochiladi.',
               archived:
-                'Talabalar ro‘yxatidan olinadi, havola ochilmaydi. Keyin qayta nashr qilish mumkin.',
+                'Foydalanuvchilar ro‘yxatidan olinadi, havola ochilmaydi. Keyin qayta nashr qilish mumkin.',
               draft: 'Material tuzatish uchun qaytadi.',
               review: 'Tasdiqlangach nashr qilinadi.',
               checked: 'Keyingi eslatma bir yildan keyin chiqadi.',

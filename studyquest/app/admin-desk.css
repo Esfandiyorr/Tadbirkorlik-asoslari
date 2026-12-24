@@ -1968,3 +1968,152 @@
     content: attr(data-label);
   }
 }
+
+/* 📈 11: «Foydalanish statistikasi» */
+.us {
+  display: grid;
+  gap: 16px;
+}
+.us-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.us-days button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+.us-days button[aria-pressed='true'] {
+  border-color: var(--violet);
+  background: var(--violet);
+  color: var(--us-on, #fff);
+}
+.us-paths {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+}
+.us-path {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.us-path h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+}
+.us-path p {
+  margin: 0;
+}
+.us-sum {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+}
+.us-sum dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.us-sum dd {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+.us-sum small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.us-steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.us-steps li {
+  display: grid;
+  gap: 5px;
+}
+.us-step {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.us-step b {
+  font-weight: 600;
+}
+.us-step em {
+  font-style: normal;
+  font-weight: 700;
+}
+.us-bar {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+.us-bar i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: inherit;
+  background: var(--violet);
+}
+.us-steps small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.us-steps small.is-worst {
+  color: var(--text);
+  font-weight: 600;
+}
+.us-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.us-errors {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ad-amber);
+  border-radius: 12px;
+  list-style: none;
+  font-size: 13px;
+}
+.us-errors svg {
+  display: inline;
+  vertical-align: -3px;
+  color: var(--ad-amber);
+}
+.us-how {
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.us-how summary {
+  min-height: 24px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.us-how ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-left: 18px;
+}

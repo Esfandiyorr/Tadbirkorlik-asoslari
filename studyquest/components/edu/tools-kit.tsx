@@ -2,15 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileUp, Shuffle } from 'lucide-react';
 import { useApp } from '../provider';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
-import {
-  COURSE_TOPICS,
-  courseQuestions,
-  parsePairs,
-  TOPIC_NAMES,
-  type MCQ,
-} from '@/lib/edu/material';
+import { COURSE_TOPICS, courseQuestions, TOPIC_NAMES, type MCQ } from '@/lib/edu/material';
 import { docxText } from '@/lib/edu/docx';
 import {
   makeTickets,
@@ -30,7 +24,6 @@ import {
   PrintButton,
   readResults,
   save,
-  shuffle,
   uid,
   useL,
 } from './ui';
@@ -258,7 +251,8 @@ export function Tickets() {
           📊 Excel
         </Button>
         <Button onClick={() => setDraw(Math.floor(Math.random() * tickets.length))}>
-          🎲 {L('Talabaga tasodifiy bilet', 'Random ticket for a student', 'Случайный билет')}
+          🎲{' '}
+          {L('Qatnashchiga tasodifiy bilet', 'Random ticket for a participant', 'Случайный билет')}
         </Button>
       </div>
       {draw !== null && tickets[draw] && (

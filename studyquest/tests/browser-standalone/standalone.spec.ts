@@ -1637,3 +1637,209 @@ test('UZCLOUD ball: o‘qituvchi mavzuni ochadi → slayd va test bali serverda 
   await ctx.close();
   expect([...outside].filter((h) => FOREIGN.test(h))).toEqual([]);
 });
+
+test('UZCLOUD 11: guruhsiz odam xizmat, kitob va darsni ochadi; sonlar jamlanadi; bitta bo‘lim ishlamasa qolgani ochiladi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const pass = () => 'yol-parol-' + crypto.randomBytes(4).toString('hex');
+  const KS = { login: 'yol.admin', name: 'Yol Admini', password: pass() };
+  const TS = { login: 'yol.ustoz', name: 'Yol Ustozi', password: pass() };
+  const NEW = { login: 'yol.odam', password: pass() };
+  cli(['--login', KS.login, '--name', KS.name, '--role', 'admin'], KS.password);
+  cli(['--login', TS.login, '--name', TS.name, '--role', 'teacher'], TS.password);
+  const chief = await userId(KS.login);
+  const env = (extra: string) => ({
+    UNISTAY_MODULES: '+admin,+library,+services' + extra,
+    STUDYQUEST_ADMIN_UIDS: chief,
+  });
+  extraEnv = env(',+usage-stats');
+  await stopServer();
+  await startServer();
+  const counts = async () =>
+    Object.fromEntries(
+      (
+        await owner((c) => c.query(`select path, step, kind, n from usage_counts order by 1, 2, 3`))
+      ).rows.map((r) => [`${r.path}.${r.step}${r.kind === 'error' ? '!' : ''}`, r.n]),
+    );
+
+  // ── administrator: xizmat ochadi va bitta kitob qo'yadi ──
+  await signInAs(page, KS);
+  await expect(page.locator('aside.sidebar')).toBeVisible();
+  const setup = await call(page, '/api/auth/mfa', 'PUT');
+  const secret = base32Decode(setup.json.secret as string);
+  expect((await call(page, '/api/auth/mfa', 'PATCH', { code: totp(secret) })).status).toBe(200);
+  for (const input of [
+    { op: 'show', shown: true },
+    { op: 'launch', open: true },
+  ])
+    expect((await call(page, '/api/services', 'POST', { scope: 'admin', input })).status).toBe(200);
+  await page.evaluate(async (b64) => {
+    const send = async (body: FormData) => {
+      const r = await fetch('/api/site/library', { method: 'POST', body }),
+        v = await r.json();
+      if (!r.ok) throw new Error(v.error);
+      return v as { id: string; up?: string };
+    };
+    const act = (input: unknown) => {
+      const f = new FormData();
+      f.set('input', JSON.stringify(input));
+      return send(f);
+    };
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const begun = await act({
+      op: 'add',
+      kind: 'textbook',
+      h: 'Yo‘l kitobi',
+      access: 'signed',
+      rights: 'own',
+      state: 'published',
+      upload: { size: bytes.length, pages: 3 },
+    });
+    const part = new FormData();
+    part.set('book', begun.id);
+    part.set('n', '0');
+    part.set('up', begun.up || '');
+    part.set('chunk', new Blob([bytes]), 'part.bin');
+    await send(part);
+    await act({ op: 'finish', id: begun.id });
+  }, fs.readFileSync('tests/fixtures/book.pdf').toString('base64'));
+  // xodimning o'zi bo'limlarni ochsa sanalmaydi
+  await page.goto('/#library');
+  await expect(page.getByText('Yo‘l kitobi').first()).toBeVisible();
+
+  // ── yangi odam: ro'yxatdan o'tishda ham, kirganda ham guruh so'ralmaydi ──
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const user = await ctx.newPage();
+  await user.goto('/#login');
+  await user.getByRole('button', { name: 'Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting' }).click();
+  await expect(user.locator('[data-auth="standalone"] select')).toHaveCount(0);
+  await expect(user.locator('[data-auth="standalone"]')).not.toContainText(
+    /talaba|guruhingizni tanlang/i,
+  );
+  await user.locator('#us-first').fill('Namuna');
+  await user.locator('#us-last').fill('Yolchi');
+  await user.locator('#us-new-login').fill(NEW.login);
+  await user.locator('#us-new-password').fill(NEW.password);
+  await user.locator('#us-repeat').fill(NEW.password);
+  await user.locator('button.la-submit').click();
+  await expect(user.locator('.app-header, .topbar').first()).toBeVisible();
+  await expect(user.locator('main h1').first()).toBeVisible();
+  await expect(user.locator('main')).not.toContainText(/talaba/i);
+
+  // ── kursga yozilmasdan: xizmat buyurtmasi va kitob ──
+  await user.goto('/#services');
+  await user.locator('.svc-card').filter({ hasText: 'Taqdimot' }).first().click();
+  const form = user.getByRole('dialog', { name: /Taqdimot/ });
+  await form.getByLabel('Mavzu yoki ish nomi').fill('Namuna mavzu');
+  await form.getByLabel(/Nima kerak/).fill('Sinov uchun yozilgan namuna matn, 12 ta slayd');
+  await form.getByRole('button', { name: /Buyurtma berish/ }).click();
+  await expect.poll(() => new URL(user.url()).hash).toBe('#services/mine');
+  await user.goto('/#library');
+  await user.getByText('Yo‘l kitobi').first().click();
+  await expect.poll(() => new URL(user.url()).hash).toMatch(/^#library\/[^/]+$/);
+  await user.goto('/' + new URL(user.url()).hash.replace('#library/', '#library/read/'));
+  await expect(user.locator('canvas').first()).toBeVisible();
+
+  // ── kurs: «Guruhim yo'q» bilan ham dars darhol ochiladi ──
+  await user.goto('/#courses');
+  await expect(user.locator('main a[href^="#course/"], main .course-card').first()).toBeVisible();
+  await user.goto('/#course/tad-asoslari');
+  await expect(user.locator('main h1').first()).toBeVisible();
+  await user.goto('/#lesson/m1');
+  await user.locator('.course-gate').getByRole('button', { name: 'Guruhim yo‘q' }).click();
+  await expect(user.locator('.native-document > .inner')).toBeVisible();
+  const whole = {
+    'book.done': 1,
+    'book.look': 1,
+    'book.pick': 1,
+    'book.read': 1,
+    'lesson.done': 1,
+    'lesson.look': 1,
+    'lesson.open': 1,
+    'lesson.pick': 1,
+    'service.done': 1,
+    'service.fill': 1,
+    'service.look': 1,
+    'service.pick': 1,
+  };
+  await expect.poll(counts, { timeout: 15_000 }).toEqual(whole);
+  // sahifa yangilansa — o'sha tashrif, son o'zgarmaydi
+  await user.goto('/#library');
+  await user.reload();
+  await expect(user.getByText('Yo‘l kitobi').first()).toBeVisible();
+
+  // ── yangi oyna — yangi tashrif: xizmatni tanladi, lekin buyurtma bermadi ──
+  const again = await ctx.newPage();
+  await again.goto('/#services');
+  await again.locator('.svc-card').filter({ hasText: 'Taqdimot' }).first().click();
+  await expect(again.getByRole('dialog', { name: /Taqdimot/ })).toBeVisible();
+  await expect
+    .poll(counts, { timeout: 15_000 })
+    .toEqual({ ...whole, 'service.look': 2, 'service.pick': 2 });
+
+  // ── bitta bo'limning fayli kelmadi: faqat o'sha joyda xabar, menyu va qolgan sahifa ishlaydi ──
+  const poor = await ctx.newPage();
+  await poor.goto('/#home');
+  await expect(poor.locator('main h1').first()).toBeVisible();
+  await poor.waitForTimeout(1500); // bosh sahifaning o‘z bo‘laklari kelib bo‘lsin
+  await poor.route('**/_next/static/chunks/**', (r) => r.abort());
+  await poor.evaluate(() => (location.hash = 'library'));
+  await expect(poor.getByTestId('part-failed')).toContainText('Bu bo‘lim yuklanmadi');
+  await poor.evaluate(() => (location.hash = 'home'));
+  await expect(poor.locator('main h1').first()).toBeVisible();
+  await expect(poor.getByTestId('part-failed')).toHaveCount(0);
+  await poor.unroute('**/_next/static/chunks/**');
+  await poor.evaluate(() => (location.hash = 'library'));
+  const retry = poor.getByRole('button', { name: 'Qayta urinish' });
+  const book = poor.getByText('Yo‘l kitobi').first();
+  await expect(retry.or(book).first()).toBeVisible();
+  if (await retry.isVisible()) await retry.click();
+  if (!(await book.isVisible())) {
+    await expect(retry.or(book).first()).toBeVisible();
+    if (await retry.isVisible()) await retry.click();
+  }
+  await expect(book).toBeVisible();
+  await expect.poll(async () => (await counts())['book.look!'], { timeout: 15_000 }).toBe(1);
+
+  // ── administrator: sonlar sahifasi; o'qituvchi va foydalanuvchiga yopiq ──
+  await page.goto('/#admin/usage');
+  const stats = page.getByTestId('usage-stats');
+  const service = stats.locator('[data-path="service"]');
+  await expect(service.getByTestId('started')).toHaveText('2');
+  await expect(service.getByTestId('finished')).toContainText('1');
+  await expect(service.locator('[data-step="pick"]')).toContainText('1 tasi shu yerda to‘xtagan');
+  await expect(stats.locator('[data-path="book"] .us-errors')).toContainText('Texnik xato');
+  await expect(stats.locator('[data-path="lesson"]').getByTestId('finished')).toContainText('100%');
+  expect((await call(user, '/api/admin/usage')).status).toBe(403);
+  const tctx = await browser.newContext();
+  const teacher = await tctx.newPage();
+  await signInAs(teacher, TS);
+  await expect(teacher.locator('aside.sidebar')).toBeVisible();
+  expect((await call(teacher, '/api/admin/usage')).status).toBe(403);
+  await tctx.close();
+
+  // ── modul o'chiq: kartochka, manzil va API yopiq, brauzer ham hech narsa yubormaydi ──
+  extraEnv = env('');
+  await stopServer();
+  await startServer();
+  const posted: string[] = [];
+  const calm = await ctx.newPage();
+  calm.on('request', (r) => posted.push(new URL(r.url()).pathname));
+  await calm.goto('/#library');
+  await expect(calm.getByText('Yo‘l kitobi').first()).toBeVisible();
+  await calm.waitForTimeout(2500);
+  expect(posted).not.toContain('/api/usage');
+  expect((await call(calm, '/api/usage', 'POST', { e: [['book', 'look', 'step']] })).status).toBe(
+    404,
+  );
+  await page.goto('/#admin');
+  await page.reload();
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await expect(page.getByText('Foydalanish statistikasi')).toHaveCount(0);
+  await page.goto('/#admin/usage');
+  await expect(page.getByTestId('usage-stats')).toHaveCount(0);
+  expect((await call(page, '/api/admin/usage')).status).toBe(404);
+  await ctx.close();
+});

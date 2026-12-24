@@ -132,14 +132,14 @@ test('administrator finds original students, views fifteen histories and resets 
   const row = page.locator('.academic-table tbody tr').first();
   await expect(row).toContainText('Ali Valiyev');
   await expect(row).toContainText('375.5');
-  await page.getByRole('textbox', { name: 'Talabani qidirish' }).fill('Ali');
+  await page.getByRole('textbox', { name: 'Foydalanuvchini qidirish' }).fill('Ali');
   await row.getByRole('button', { name: 'Natijalar', exact: true }).click();
   const details = page.getByRole('dialog', { name: 'Talaba natijalari', exact: true });
   await expect(details.locator('.academic-topic-card')).toHaveCount(15);
   await expect(details).toContainText('alice@example.test');
   await details.getByRole('button', { name: 'Yopish' }).click();
   await row.getByRole('button', { name: 'Parolni tiklash', exact: true }).click();
-  const form = page.getByRole('dialog', { name: 'Talaba parolini tiklash', exact: true });
+  const form = page.getByRole('dialog', { name: 'Foydalanuvchi parolini tiklash', exact: true });
   await expect(form.getByLabel('Yangi parol', { exact: true })).toHaveValue('1111');
   await form.getByLabel('Yangi parol', { exact: true }).fill('NewPassword-123');
   await form.getByRole('button', { name: 'Yangi parolni saqlash', exact: true }).click();
@@ -151,8 +151,8 @@ test('administrator finds original students, views fifteen histories and resets 
   await expect(row).toContainText('375.5');
   await expect(page.locator('.credential-setup')).toContainText('Avvalgi shaxsiy kodlar saqlanadi');
   await page.screenshot({ path: 'tests/artifacts/admin-student-roster.png', fullPage: true });
-  await row.getByRole('button', { name: 'Talabani o‘chirish', exact: true }).click();
-  const removal = page.getByRole('dialog', { name: 'Talabani o‘chirish', exact: true });
+  await row.getByRole('button', { name: 'Foydalanuvchini o‘chirish', exact: true }).click();
+  const removal = page.getByRole('dialog', { name: 'Foydalanuvchini o‘chirish', exact: true });
   await removal.getByLabel('Tasdiqlash uchun ism-familiya', { exact: true }).fill('Ali');
   await expect(
     removal.getByRole('button', { name: 'Hisobni o‘chirish', exact: true }),

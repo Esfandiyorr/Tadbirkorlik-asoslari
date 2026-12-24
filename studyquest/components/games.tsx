@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { ArrowLeft, Users } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
-import { navigate } from './dashboard';
+import { navigate } from './nav';
 import { NativeSurface } from './native-surface';
 import { BrandGame } from './brand-game';
 import { ROOM_CODE, staffIdentity, staffPlayer, type ArenaMe } from './arena-online';
@@ -274,9 +274,9 @@ function LegacyGames({ sub = '' }: { sub?: string }) {
           <p className="arena-note">
             👩‍🏫{' '}
             {L(
-              'Siz o‘qituvchi sifatida o‘ynayapsiz: talabalar sizni «Hozir onlayn» ro‘yxatida ko‘radi va o‘yinga taklif qila oladi. Natijangiz reytingga qo‘shilmaydi.',
-              'You are playing as a teacher: students see you under “Online now” and can invite you. Your results are not added to the ranking.',
-              'Вы играете как преподаватель: студенты видят вас в списке «Сейчас онлайн» и могут пригласить. Результаты не идут в рейтинг.',
+              'Siz o‘qituvchi sifatida o‘ynayapsiz: foydalanuvchilar sizni «Hozir onlayn» ro‘yxatida ko‘radi va o‘yinga taklif qila oladi. Natijangiz reytingga qo‘shilmaydi.',
+              'You are playing as a teacher: users see you under “Online now” and can invite you. Your results are not added to the ranking.',
+              'Вы играете как преподаватель: пользователи видят вас в списке «Сейчас онлайн» и могут пригласить. Результаты не идут в рейтинг.',
             )}
           </p>
         )}

@@ -793,6 +793,70 @@ a:focus-visible {
   height: 100%;
   border-radius: 8px;
   background: linear-gradient(90deg, #ab7aef, #8d59e8);
+  transition: width 0.6s ease-out;
+  animation: progress-fill 0.6s ease-out;
+}
+@keyframes progress-fill {
+  from {
+    width: 0;
+  }
+}
+/* 🧩 11: bo'lim almashganda yengil harakat (o'lchami dizayn sozlamasidan — components/cms/live.ts) */
+.page-move {
+  animation: page-move var(--move-s, 0.16s) ease-out;
+}
+@keyframes page-move {
+  from {
+    opacity: 0;
+    transform: translateY(var(--move-y, 5px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-track > div,
+  .page-move {
+    animation: none;
+    transition: none;
+  }
+}
+/* Bo'lim yuklanguncha joyi band: pastki qism sakramaydi. Chiziqlar kutish 0,25 soniyadan cho'zilsa ko'rinadi. */
+.part-wait {
+  min-height: 100dvh;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.part-wait > i {
+  display: block;
+  height: 120px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--surface-soft), var(--border), var(--surface-soft));
+  background-size: 200% 100%;
+  animation:
+    shimmer 1.5s infinite,
+    part-show 0.2s 0.25s backwards;
+}
+.part-wait > i:first-child {
+  height: 44px;
+  width: min(320px, 70%);
+}
+@keyframes part-show {
+  from {
+    opacity: 0;
+  }
+}
+.part-failed {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 20px;
+  text-align: center;
+}
+.part-failed h2 {
+  font-size: 20px;
+}
+.part-failed p {
+  max-width: 46ch;
+  color: var(--muted);
 }
 .course-grid {
   display: grid;

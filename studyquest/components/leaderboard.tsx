@@ -2,13 +2,8 @@
 import { useMemo, useState } from 'react';
 import { CalendarDays, CalendarRange, Trophy, Users } from 'lucide-react';
 import { useApp } from './provider';
-import {
-  AvatarFigure,
-  AvatarPicker,
-  avatarName,
-  useAcademicBoard,
-  type BoardEntry,
-} from './avatars';
+import { AvatarFigure, avatarName, useAcademicBoard, type BoardEntry } from './avatars';
+import { AvatarPicker } from './parts';
 import { num, tr } from '@/lib/points';
 import { lookOf } from '@/lib/premium-look';
 import type { Vars } from '@/lib/cms/runtime';
@@ -146,7 +141,7 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
             <b>{mine ? myIndex + 1 : '—'}</b>
             {mine && (
               <span>
-                / {visible.length} {L('talaba', 'students', 'студ.', 'points.students.text')}
+                / {visible.length} {L('kishi', 'people', 'чел.', 'points.students.text')}
               </span>
             )}
           </div>

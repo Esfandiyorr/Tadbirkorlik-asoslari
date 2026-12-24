@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useApp } from './provider';
-import { adminChatPath } from './dashboard';
+import { adminChatPath } from './nav';
 import { Button } from './ui/button';
 import { tr, dueText } from '@/lib/points';
 import type { StaffSummary } from '@/lib/server/staff-summary';

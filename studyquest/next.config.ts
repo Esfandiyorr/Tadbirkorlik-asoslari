@@ -1,13 +1,27 @@
 import type { NextConfig } from 'next';
 const STATIC = 'public, max-age=86400, stale-while-revalidate=604800',
   WEEK = 'public, max-age=604800, stale-while-revalidate=2592000';
+/* 🐘 Mustaqil rejim uchun yig'ish (yangi server): Firebase kodi brauzerga umuman yuklanmaydi — lib/no-firebase.ts.
+   Eski (Firebase) rejimdagi yig'ishga ta'sir qilmaydi. */
+const standalone =
+  process.env.UNISTAY_BACKEND === 'postgres' || process.env.NEXT_OUTPUT === 'standalone';
 const config: NextConfig = {
   // 🐳 UZCLOUD (Docker): NEXT_OUTPUT=standalone bilan yig'ilganda — mustaqil server.js (deploy/uzcloud/Dockerfile).
   // Vercel yig'ishiga ta'sir qilmaydi.
   ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
   poweredByHeader: false,
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
-  turbopack: { root: process.cwd() },
+  turbopack: {
+    root: process.cwd(),
+    ...(standalone
+      ? {
+          resolveAlias: {
+            'firebase/app': './lib/no-firebase.ts',
+            'firebase/auth': './lib/no-firebase.ts',
+          },
+        }
+      : {}),
+  },
   async headers() {
     return [
       {
@@ -38,6 +52,11 @@ const config: NextConfig = {
       {
         source:
           '/:name(unistay-logo|unistay-wordmark|unistay-wordmark-dark|icon|icon-192|icon-512|maskable-512|apple-touch-icon|terdu-logo|premium-belgi).:ext(svg|png|webp)',
+        headers: [{ key: 'Cache-Control', value: STATIC }],
+      },
+      // slaydlardagi rasm: har slaydda qayta so'ralmasin
+      {
+        source: '/legacy/:name(logo_tersu).:ext(png)',
         headers: [{ key: 'Cache-Control', value: STATIC }],
       },
       { source: '/pdfjs/:path*', headers: [{ key: 'Cache-Control', value: WEEK }] },

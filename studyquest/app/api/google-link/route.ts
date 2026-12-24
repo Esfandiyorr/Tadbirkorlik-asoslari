@@ -22,7 +22,7 @@ async function google(req: NextRequest): Promise<GoogleIdentity> {
   check(
     d.firebase?.sign_in_provider === 'google.com' && !isOwnerIdentity(d),
     403,
-    'Profilni faqat Google orqali kirgan talaba ulay oladi.',
+    'Profilni faqat Google orqali kirgan foydalanuvchi ulay oladi.',
   );
   return { uid: d.uid, email: d.email };
 }

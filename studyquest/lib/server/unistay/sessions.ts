@@ -40,6 +40,8 @@ const LIMITS = {
   password: { max: 5, windowMs: 15 * 60_000 },
   // o'zi ro'yxatdan o'tish: bitta manzildan soatiga (sinf bitta tarmoqdan kirishi mumkin — chegara keng)
   signup: { max: 100, windowMs: 60 * 60_000 },
+  // 11: jamlangan foydalanish sonlari — bitta odam sonlarni sun'iy ko'paytira olmasin
+  usage: { max: 60, windowMs: 10 * 60_000 },
 } as const;
 export type LimitKind = keyof typeof LIMITS;
 type Bucket = { count: number; until: number };

@@ -1,6 +1,5 @@
 'use client';
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   BadgeCheck,
   ChevronRight,
@@ -9,20 +8,16 @@ import {
   LibraryBig,
   Palette,
   UserRound,
-  X,
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { dueText, tr } from '@/lib/points';
 import type { PremiumInfo, PremiumState } from '@/lib/library';
-import { isPlayApp } from '@/lib/play-app';
-import { CLOSED_TEXT, isClosed } from '@/lib/student-limits';
-import { LOOKS, lookOf } from '@/lib/premium-look';
-import { PREMIUM_CHANGED, PremiumSubscribe } from './premium-subscribe';
-import { ImagePick } from './image-pick';
-import { Emo } from './emo';
+import { isClosed } from '@/lib/student-limits';
+import { PREMIUM_CHANGED } from './premium-event';
 import type { Vars } from '@/lib/cms/runtime';
+import { PremiumMarkEditor, PremiumMine, PremiumOffer } from './parts';
 
 /* 💎 Obuna (premium): holatini o'qish, «obuna bo'lish» oynasi va kichik belgi. Talaba o'zi obuna bo'ladi
    (components/premium-subscribe.tsx): karta → «To'lov qildim» → avval chek, keyin summa va so'rov → obuna administrator tasdiqlagach ochiladi;
@@ -37,7 +32,7 @@ export type PremiumData = {
 };
 
 /** Obuna tugash sanasi — yili bilan («26.11.2027»), Toshkent vaqti: 1 yillik obunada yil muhim. */
-const untilDate = (t: number) =>
+export const untilDate = (t: number) =>
   new Intl.DateTimeFormat('ru-RU', {
     timeZone: 'Asia/Tashkent',
     day: '2-digit',
@@ -46,53 +41,67 @@ const untilDate = (t: number) =>
   }).format(t);
 
 /* 🏅 Ism yonidagi Premium belgisi: hamma joyda bitta holat (bosh sahifa, profil) — bir marta o'qiladi. */
-const MARK_DEFAULT = '/premium-belgi.webp';
+export const MARK_DEFAULT = '/premium-belgi.webp';
 let myMark: { uid: string; src: string | null } | null = null;
-let markLoading = false;
 const markListeners = new Set<() => void>();
-function setMyMark(uid: string, src: string | null) {
+export function setMyMark(uid: string, src: string | null) {
   myMark = { uid, src };
   markListeners.forEach((f) => f());
 }
+/* Obuna holati bitta so'rov bilan olinadi: yon menyu, bosh sahifa va profil bir vaqtda so'rasa ham serverga bir marta
+   boradi. Mustaqil rejimda to'lov moduli o'chiq bo'lsa — umuman so'ralmaydi. */
+type Request = ReturnType<typeof useApp>['request'];
+const SHARE_MS = 10_000;
+let shared: { uid: string; at: number; v: Promise<PremiumData | null> } | null = null;
+function loadPremium(uid: string, request: Request, fresh = false): Promise<PremiumData | null> {
+  if (!fresh && shared?.uid === uid && Date.now() - shared.at < SHARE_MS) return shared.v;
+  const v = request('/api/platform?view=premium').then(async (r) => {
+    if (!r.ok) return null;
+    const got = (await r.json()) as PremiumData | null;
+    // kutilmagan javob (holatsiz) — sahifa buzilmasin
+    if (!got || typeof got !== 'object' || !got.state) return null;
+    setMyMark(uid, got.mark || null);
+    return got;
+  });
+  const mine = { uid, at: Date.now(), v };
+  shared = mine;
+  // olinmagan javob saqlanmaydi — keyingi joy qayta so'raydi
+  v.catch(() => shared === mine && (shared = null));
+  return v;
+}
+const paymentsOn = (d: ReturnType<typeof useApp>['data']) =>
+  !d?.enabledModules || d.enabledModules.includes('payments');
 function useMyMark() {
   const { data, request } = useApp();
   const uid = data?.user?.id || '';
+  const on = paymentsOn(data);
   const [, rerender] = useReducer((x: number) => x + 1, 0);
   useEffect(() => {
     markListeners.add(rerender);
-    if (uid && myMark?.uid !== uid && !markLoading) {
-      markLoading = true;
-      request('/api/platform?view=premium')
-        .then((r) => (r.ok ? (r.json() as Promise<PremiumData>) : null))
-        .then((v) => setMyMark(uid, v?.mark || null))
-        .catch(() => {})
-        .finally(() => (markLoading = false));
-    }
+    if (uid && on && myMark?.uid !== uid) loadPremium(uid, request).catch(() => {});
     return () => void markListeners.delete(rerender);
-  }, [uid, request]);
+  }, [uid, on, request]);
   return myMark?.uid === uid ? myMark.src : null;
 }
 
-/** Kirgan foydalanuvchining obuna holati (mehmonda — null). */
+/** Kirgan foydalanuvchining obuna holati (mehmonda va to'lov moduli o'chiq bo'lsa — null). */
 export function usePremium() {
   const { data, request } = useApp();
-  const signedIn = !!data?.user;
+  const uid = data?.user?.id || '';
+  const on = paymentsOn(data);
   const [premium, setPremium] = useState<PremiumData | null>(null);
-  const load = useCallback(async () => {
-    if (!signedIn) return setPremium(null);
-    try {
-      const r = await request('/api/platform?view=premium');
-      if (r.ok) {
-        const v = (await r.json()) as PremiumData;
-        // kutilmagan javob (holatsiz) — sahifa buzilmasin
-        if (!v || typeof v !== 'object' || !v.state) return setPremium(null);
-        setPremium(v);
-        if (data?.user?.id) setMyMark(data.user.id, v.mark || null);
-      }
-    } catch {}
-  }, [signedIn, request, data?.user?.id]);
+  const load = useCallback(
+    async (fresh = true) => {
+      if (!uid || !on) return setPremium(null);
+      try {
+        const v = await loadPremium(uid, request, fresh);
+        if (v) setPremium(v);
+      } catch {}
+    },
+    [uid, on, request],
+  );
   useEffect(() => {
-    void load();
+    void load(false);
     // boshqa joyda obuna bo'linsa (obuna oynasi) — hamma joyda yangilanadi
     const again = () => void load();
     window.addEventListener(PREMIUM_CHANGED, again);
@@ -165,149 +174,8 @@ export function SubscriberMark({ editable = true }: { editable?: boolean }) {
       >
         {img}
       </button>
-      {open && <MarkEditor current={mark} onClose={() => setOpen(false)} />}
+      {open && <PremiumMarkEditor current={mark} onClose={() => setOpen(false)} />}
     </>
-  );
-}
-
-/** Belgini almashtirish oynasi: telefondan rasm (256 px gacha kichraytiriladi) yoki asl TerDU belgisi. */
-function MarkEditor({ current, onClose }: { current: string | null; onClose: () => void }) {
-  const { lang, call, toast, data } = useApp();
-  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
-    tr(lang, uz, en, ru, key, vars);
-  const [pick, setPick] = useState<Blob | null>(null);
-  const [busy, setBusy] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
-  async function save(img: string | null) {
-    setBusy(true);
-    try {
-      const v = (await call('premiumMark', { img })) as PremiumData;
-      if (data?.user?.id) setMyMark(data.user.id, v.mark || null);
-      toast(
-        img
-          ? L(
-              '🏅 Belgingiz saqlandi',
-              '🏅 Your badge is saved',
-              '🏅 Значок сохранён',
-              'premium.badge-saved.message',
-            )
-          : L(
-              'Asl belgi qaytarildi',
-              'The original badge is back',
-              'Возвращён исходный значок',
-              'premium.original-badge-back.message',
-            ),
-      );
-      onClose();
-    } catch (e) {
-      toast((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function upload() {
-    if (!pick) return;
-    const base64 = await new Promise<string>((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result).split(',')[1] || '');
-      r.onerror = () =>
-        reject(
-          new Error(
-            L(
-              'Rasm o‘qilmadi',
-              'Could not read',
-              'Не удалось прочитать',
-              'premium.could-not-read.error',
-            ),
-          ),
-        );
-      r.readAsDataURL(pick);
-    });
-    await save(base64);
-  }
-  return createPortal(
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section
-        className="panel mark-editor"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="mark-editor-h"
-      >
-        <button
-          ref={closeRef}
-          type="button"
-          className="av-close"
-          aria-label={L('Yopish', 'Close', 'Закрыть', 'premium.close.aria')}
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-        <h2 id="mark-editor-h">
-          {L(
-            'Premium belgingiz',
-            'Your Premium badge',
-            'Ваш значок Premium',
-            'premium.premium-badge.title',
-          )}
-        </h2>
-        <p className="muted">
-          {L(
-            'Ismingizdan keyin turadigan belgi. Telefoningizdan istalgan rasmni yuklab qo‘yishingiz mumkin — uni faqat o‘zingiz ko‘rasiz.',
-            'The badge after your name. Upload any picture from your phone — only you see it.',
-            'Значок после вашего имени. Загрузите любую картинку с телефона — её видите только вы.',
-            'premium.badge-after-name-upload.text',
-          )}
-        </p>
-        <div className="mark-editor-now">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img loading="lazy" decoding="async" src={current || MARK_DEFAULT} alt="" />
-          <small>
-            {current
-              ? L('Sizning belgingiz', 'Your badge', 'Ваш значок', 'premium.badge.text')
-              : L('Asl belgi', 'Original badge', 'Исходный значок', 'premium.original-badge.text')}
-          </small>
-        </div>
-        <ImagePick
-          value={pick}
-          onChange={setPick}
-          max={256}
-          label={L(
-            '📷 Telefondan rasm tanlash',
-            '📷 Choose a picture',
-            '📷 Выбрать картинку',
-            'premium.choose-picture.label',
-          )}
-          hint={L(
-            'Kvadrat rasm (masalan, logotip yoki stiker) yaxshi ko‘rinadi.',
-            'A square picture (a logo or a sticker) looks best.',
-            'Лучше всего — квадратная картинка (логотип или стикер).',
-            'premium.square-picture-logo-sticker.text',
-          )}
-        />
-        <div className="mark-editor-actions">
-          <Button disabled={!pick || busy} onClick={() => void upload()}>
-            {L('Saqlash', 'Save', 'Сохранить', 'premium.save.button')}
-          </Button>
-          {current && (
-            <Button variant="outline" disabled={busy} onClick={() => void save(null)}>
-              {L(
-                'Asl belgiga qaytarish',
-                'Back to the original',
-                'Вернуть исходный',
-                'premium.back-original.button',
-              )}
-            </Button>
-          )}
-        </div>
-      </section>
-    </div>,
-    document.body,
   );
 }
 
@@ -443,300 +311,6 @@ export function PremiumSideCard({ className = '' }: { className?: string }) {
       </section>
       {offer && <PremiumOffer info={premium.info} onClose={() => setOffer(false)} />}
     </>
-  );
-}
-
-/** «💎 Obuna bo'lish» oynasi: nimalar ochiladi, narx va qanday to'lash. */
-export function PremiumOffer({
-  info,
-  onClose,
-}: {
-  info: PremiumInfo | null | undefined;
-  onClose: () => void;
-}) {
-  const { lang, data } = useApp();
-  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
-    tr(lang, uz, en, ru, key, vars);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
-  const signedIn = !!data?.user;
-  // Play Market ilovasida narx va to'lov yo'riqnomasi ko'rsatilmaydi (Google qoidasi) — lib/play-app.ts
-  const [play, setPlay] = useState(false);
-  useEffect(() => setPlay(isPlayApp()), []);
-  return createPortal(
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section
-        className="panel premium-offer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="premium-h"
-      >
-        <button
-          ref={closeRef}
-          type="button"
-          className="av-close"
-          aria-label={L('Yopish', 'Close', 'Закрыть', 'premium.close-2.aria')}
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-        <span className="premium-offer-crown" aria-hidden="true">
-          💎
-        </span>
-        <h2 id="premium-h">
-          {L(
-            'Obuna bilan ko‘proq imkoniyat',
-            'More with Premium',
-            'Больше с подпиской',
-            'premium.more-with-premium.title',
-          )}
-        </h2>
-        <PremiumPerks />
-        {signedIn && isClosed(data?.user, 'premium') ? (
-          <p className="premium-offer-how" role="status">
-            🔒 {L(CLOSED_TEXT.uz, CLOSED_TEXT.en, CLOSED_TEXT.ru, 'status.feature-closed.text')}
-          </p>
-        ) : signedIn && !play ? (
-          <div className="premium-plans">
-            <PremiumSubscribe />
-          </div>
-        ) : signedIn ? (
-          <p className="premium-offer-how">
-            {L(
-              'Obuna saytda (www.tadbirkorlik-asoslari.uz) ochiladi. Ochilgach, shu hisob bilan ilovada ham ishlaydi.',
-              'Premium is bought on the website (www.tadbirkorlik-asoslari.uz). Then it works in the app with this account too.',
-              'Подписка оформляется на сайте (www.tadbirkorlik-asoslari.uz). Затем работает и в приложении с этим аккаунтом.',
-              'premium.premium-bought-on-website.text',
-            )}
-          </p>
-        ) : (
-          play && (
-            <p className="premium-offer-how">
-              {L(
-                'Bu imkoniyatlar obunachilar uchun. Obunangiz bo‘lsa, shu hisob bilan kirganingizda hammasi o‘zi ochiladi.',
-                'These features are for subscribers. If you have Premium, everything opens once you sign in with that account.',
-                'Эти возможности доступны подписчикам. Если у вас есть подписка, всё откроется после входа в этот аккаунт.',
-                'premium.these-features-for-subscribers.text',
-              )}
-            </p>
-          )
-        )}
-        <div className="premium-offer-actions">
-          {!signedIn && (
-            <Button
-              onClick={() => {
-                onClose();
-                location.hash = 'login';
-              }}
-            >
-              {L('Kirish', 'Sign in', 'Войти', 'premium.sign-in.button')}
-            </Button>
-          )}
-          <Button variant="outline" onClick={onClose}>
-            {L('Yopish', 'Close', 'Закрыть', 'premium.close.button')}
-          </Button>
-        </div>
-      </section>
-    </div>,
-    document.body,
-  );
-}
-
-/** 💎 Profil sahifasidagi Premium kartasi: obunachi — bezagini tanlaydi (5 xil); obunasi yo'q — taklif. */
-export function PremiumCard({
-  name,
-  premium,
-  reload,
-}: { name: string } & ReturnType<typeof usePremium>) {
-  const { lang, call, toast } = useApp();
-  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
-    tr(lang, uz, en, ru, key, vars);
-  const [offer, setOffer] = useState(false);
-  const [busy, setBusy] = useState('');
-  if (!premium || premium.state.staff) return null;
-  const st = premium.state;
-  return (
-    <section className="panel profile-card premium-card" aria-labelledby="premium-card-h">
-      <h2 id="premium-card-h">
-        <Emo e="💎" /> Premium{' '}
-        {st.active && st.until ? (
-          <small className="muted">
-            ·{' '}
-            {L('{date} gacha', 'until {date}', 'до {date}', 'premium.until-2.text', {
-              date: dueText(st.until, lang, Date.now()).date,
-            })}
-          </small>
-        ) : null}
-      </h2>
-      {st.active ? (
-        <>
-          <p className="muted">
-            {L(
-              'Profil bezagini tanlang — reytingda ismingiz shunday ko‘rinadi.',
-              'Pick your profile style — this is how your name looks in the leaderboard.',
-              'Выберите оформление — так ваше имя выглядит в рейтинге.',
-              'premium.pick-profile-style-this.text',
-            )}
-          </p>
-          <ul className="pm-looks ranking-list rk-list" role="radiogroup">
-            {LOOKS.map((l) => {
-              const on = lookOf(st.look).id === l.id;
-              return (
-                <li key={l.id} className={'rk-row pm pm-' + l.id + (on ? ' is-on' : '')}>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    disabled={!!busy}
-                    onClick={async () => {
-                      setBusy(l.id);
-                      try {
-                        await call('premiumLook', { look: l.id });
-                        await reload();
-                        toast(
-                          L(
-                            '💎 Bezak saqlandi',
-                            '💎 Style saved',
-                            '💎 Оформление сохранено',
-                            'premium.style-saved.message',
-                          ),
-                        );
-                      } catch (e) {
-                        toast((e as Error).message);
-                      } finally {
-                        setBusy('');
-                      }
-                    }}
-                  >
-                    <span className="rk-who">
-                      <b>
-                        <span className="rk-name">{name}</span>
-                        <span className="pm-chip">{l.icon}</span>
-                      </b>
-                      <small>
-                        {tr(lang, ...l.name)} — {tr(lang, ...l.text)}
-                      </small>
-                    </span>
-                    <span className="pm-look-check" aria-hidden="true">
-                      {on ? '✓' : ''}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      ) : (
-        <>
-          <p>
-            {L(
-              'Obuna bo‘lganlarga quyidagilar ochiladi:',
-              'Premium opens the following:',
-              'С подпиской открывается:',
-              'premium.premium-opens-following.text',
-            )}
-          </p>
-          <PremiumPerks />
-          <Button onClick={() => setOffer(true)}>
-            💎{' '}
-            {L('Obuna bo‘lish', 'Get Premium', 'Оформить подписку', 'premium.get-premium.button')}
-          </Button>
-        </>
-      )}
-      {offer && <PremiumOffer info={premium.info} onClose={() => setOffer(false)} />}
-    </section>
-  );
-}
-
-/** 💎 Obunachining imkoniyatlari: har biri qayerda ochilishi bilan (chap menyudagi «Imkoniyatlarim»). */
-function PremiumMine({
-  until,
-  onClose,
-  onExtend,
-}: {
-  until: number;
-  onClose: () => void;
-  onExtend: () => void;
-}) {
-  const { lang } = useApp();
-  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
-    tr(lang, uz, en, ru, key, vars);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
-  return createPortal(
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section
-        className="panel premium-offer premium-mine"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="premium-mine-h"
-      >
-        <button
-          ref={closeRef}
-          type="button"
-          className="av-close"
-          aria-label={L('Yopish', 'Close', 'Закрыть', 'premium.close-3.aria')}
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          loading="lazy"
-          decoding="async"
-          className="premium-mine-badge"
-          src="/premium-belgi.webp"
-          alt=""
-          width={64}
-          height={64}
-        />
-        <h2 id="premium-mine-h">
-          {L(
-            'Premium imkoniyatlaringiz',
-            'Your Premium perks',
-            'Ваши возможности Premium',
-            'premium.premium-perks.title',
-          )}
-        </h2>
-        {until > 0 && (
-          <p className="muted">
-            {L(
-              'Obunangiz {date} gacha amal qiladi.',
-              'Your Premium is active until {date}.',
-              'Подписка действует до {date}.',
-              'premium.premium-active-until.text',
-              { date: untilDate(until) },
-            )}
-          </p>
-        )}
-        <PremiumPerks links onGo={onClose} />
-        <div className="premium-offer-actions">
-          <Button variant="outline" onClick={onExtend}>
-            💎{' '}
-            {L(
-              'Obunani uzaytirish',
-              'Extend Premium',
-              'Продлить подписку',
-              'premium.extend-premium.button',
-            )}
-          </Button>
-          <Button onClick={onClose}>
-            {L('Yopish', 'Close', 'Закрыть', 'premium.close-2.button')}
-          </Button>
-        </div>
-      </section>
-    </div>,
-    document.body,
   );
 }
 

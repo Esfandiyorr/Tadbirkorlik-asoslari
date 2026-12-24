@@ -140,9 +140,9 @@ function Plan({ data, busy, act, reload }: Props & { reload: () => Promise<void>
     if (
       !window.confirm(
         L(
-          `${khHM(g.start)} dagi jonli test bekor qilinib, o‘rniga jamoaviy poyga qo‘yilsinmi?\n\nPoyga o‘sha vaqtda o‘zi boshlanadi; kirganlar 2–5 kishilik jamoalarga avtomatik bo‘linadi. Boshlanguncha /poyga sahifasida «🙋 Ixtiyoriy»ni tanlasangiz — talabalar jamoani o‘zi tanlaydi yoki «Aralash»ni bosadi.`,
-          `Cancel the ${khHM(g.start)} live quiz and put a team race instead?\n\nThe race starts by itself at that time; players are split into teams of 2–5. Before it starts you can pick “🙋 Optional” on the /poyga page — students then choose a team or “Mixed”.`,
-          `Отменить живой тест в ${khHM(g.start)} и поставить командную гонку?\n\nГонка начнётся сама; игроки делятся на команды по 2–5. До старта на странице /poyga можно выбрать «🙋 По желанию» — студенты сами выберут команду или «Вперемешку».`,
+          `${khHM(g.start)} dagi jonli test bekor qilinib, o‘rniga jamoaviy poyga qo‘yilsinmi?\n\nPoyga o‘sha vaqtda o‘zi boshlanadi; kirganlar 2–5 kishilik jamoalarga avtomatik bo‘linadi. Boshlanguncha /poyga sahifasida «🙋 Ixtiyoriy»ni tanlasangiz — foydalanuvchilar jamoani o‘zi tanlaydi yoki «Aralash»ni bosadi.`,
+          `Cancel the ${khHM(g.start)} live quiz and put a team race instead?\n\nThe race starts by itself at that time; players are split into teams of 2–5. Before it starts you can pick “🙋 Optional” on the /poyga page — users then choose a team or “Mixed”.`,
+          `Отменить живой тест в ${khHM(g.start)} и поставить командную гонку?\n\nГонка начнётся сама; игроки делятся на команды по 2–5. До старта на странице /poyga можно выбрать «🙋 По желанию» — пользователи сами выберут команду или «Вперемешку».`,
         ),
       )
     )
@@ -499,9 +499,9 @@ function RaceSwitch({ data, busy, act }: Props) {
             on
               ? L('Yozuv marafoni yopilsinmi?', 'Close the typing marathon?', 'Закрыть марафон?')
               : L(
-                  'Yozuv marafoni talabalarga ochilsinmi?',
-                  'Open the typing marathon for students?',
-                  'Открыть марафон студентам?',
+                  'Yozuv marafoni foydalanuvchilarga ochilsinmi?',
+                  'Open the typing marathon for users?',
+                  'Открыть марафон пользователям?',
                 ),
           ) &&
           void act(
@@ -515,7 +515,7 @@ function RaceSwitch({ data, busy, act }: Props) {
       >
         {on
           ? L('Yopish', 'Close', 'Закрыть')
-          : L('Talabalarga ochish', 'Open for students', 'Открыть')}
+          : L('Foydalanuvchilarga ochish', 'Open for users', 'Открыть')}
       </Button>
       <small className="muted">
         {L(
@@ -625,9 +625,9 @@ function Create({ data, busy, act, done }: Props & { done: () => void }) {
       </div>
       <label>
         {L(
-          'Talabalarga eslatma (ixtiyoriy)',
-          'Note to students (optional)',
-          'Заметка для студентов (необязательно)',
+          'Foydalanuvchilarga eslatma (ixtiyoriy)',
+          'Note to users (optional)',
+          'Заметка для пользователей (необязательно)',
         )}
         <input
           maxLength={140}

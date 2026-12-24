@@ -203,7 +203,7 @@ async function readFirestore(
 
 /** Butunlay olinmaydigan bo'limlar (asl baza yo'li → nega). */
 const SECRET_PATHS: [string[], string][] = [
-  [['keys'], 'talaba parol va PIN izlari'],
+  [['keys'], 'foydalanuvchi parol va PIN izlari'],
   [['owners'], 'kirgan qurilmalar (parol izi nusxasi bilan)'],
   [['site', 'push', 'vapid'], 'bildirishnoma imzo kaliti'],
   [['site', 'push', 'subs'], 'bildirishnoma obunalari (maxfiy kalit)'],

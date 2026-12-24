@@ -117,7 +117,7 @@ export function roleTitle(p: Pick<StaffPerson, 'role' | 'chief'>) {
     moderator: 'Moderator',
     partner: 'Hamkor',
     independent: 'Mustaqil foydalanuvchi',
-    student: 'Talaba',
+    student: 'Foydalanuvchi',
   };
   return names[p.role] || 'Foydalanuvchi';
 }

@@ -80,7 +80,8 @@ export const MODULES: UnistayModule[] = [
   },
   {
     code: 'accounts',
-    title: 'Hisoblarni boshqarish: talaba yaratish, kirish havolasi, guruh, rol, baho tuzatish',
+    title:
+      'Hisoblarni boshqarish: foydalanuvchi yaratish, kirish havolasi, guruh, rol, baho tuzatish',
     roles: ['teacher', 'admin'],
     standalone: 'on',
     source: 'postgres',
@@ -284,8 +285,19 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/admin/system'],
   },
   {
+    // 11: «Foydalanish statistikasi» — uchta yo'l bo'yicha kunlik jamlangan sonlar (kim ekani yozilmaydi).
+    // UNISTAY_MODULES=-usage-stats — sanash ham, bo'lim ham darhol to'xtaydi; yig'ilgan sonlar bazada qoladi.
+    code: 'usage-stats',
+    title: 'Foydalanish statistikasi',
+    roles: ['admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '11',
+    api: ['/api/usage', '/api/admin/usage'],
+  },
+  {
     code: 'legacy-accounts',
-    title: 'Eski talaba hisoblari (Firebase)',
+    title: 'Eski hisoblar (Firebase)',
     roles: ['student', 'admin'],
     standalone: 'off',
     source: 'none',
@@ -520,7 +532,7 @@ export const MODULES: UnistayModule[] = [
   },
   {
     code: 'marketplace',
-    title: 'Talabalar bozori',
+    title: 'Foydalanuvchilar bozori',
     roles: ['student', 'partner', 'moderator', 'admin'],
     standalone: 'off',
     source: 'postgres',

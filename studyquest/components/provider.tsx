@@ -1,6 +1,7 @@
 'use client';
 import './cms/preview-gate';
 import { responseError } from '@/lib/outcome';
+import { takeEarly } from './early-data';
 import { SiteContentLayer } from './site-content';
 import {
   createContext,
@@ -151,7 +152,9 @@ export function Provider({
     try {
       // mustaqil rejimda o'qituvchi/administrator bo'limi hali yoqilmagan — oddiy holat so'raladi
       const staffView = !standaloneMode && /^#(?:admin|teacher)(?:\/|$)/.test(location.hash);
-      const r = await request('/api/platform' + (staffView ? '?view=staff' : ''));
+      // sahifa bilan birga yuborilgan birinchi so'rov (bo'lsa) — faqat bir marta ishlatiladi
+      const first = standaloneMode ? await takeEarly('platform') : null;
+      const r = first || (await request('/api/platform' + (staffView ? '?view=staff' : '')));
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
       if (version !== refreshVersion.current) return;

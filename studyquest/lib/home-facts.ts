@@ -9,7 +9,7 @@ import { accessOf, courseTotals } from './points';
      - 2 ta kurs              — ball va har bir kursdagi holati (o'rni ball ostida yoziladi);
      - 3 va undan ko'p kurs   — ball, oxirgi o'qilgan kurs, «Kurslarim»;
      - kurs o'qimaydigan      — buyurtmasi, o'qiyotgan kitobi, Arena bali; ular bo'lmasa saytda hozir ochiq narsalar;
-     - o'qituvchi, administrator — javob kutayotgan savollar va yuqoridagilar.
+     - o'qituvchi, administrator — javob kutayotgan savollar, (administratorga) 7 kunlik foydalanish va yuqoridagilar.
    Faqat haqiqiy ma'lumot: serverdan kelmagan narsa «0» bo'lib emas, umuman chiqmaydi (chaqiruvchi «Ma'lumot olinmadi»
    deydi). E'lonlar va bugungi ishlar bu yerga qo'yilmaydi — ular shu sahifaning o'zida, pastda.
 
@@ -25,6 +25,8 @@ export type HomeMine = {
   arena?: number;
   library?: number;
   services?: number;
+  /** administrator: 7 kunda boshlangan va oxiriga yetgan yo'llar (tashriflar soni) */
+  usage?: { done: number; started: number };
 };
 
 export type HomeFact =
@@ -38,6 +40,7 @@ export type HomeFact =
   | { kind: 'time'; course: string; seconds: number }
   | { kind: 'earning'; course: string; n: number }
   | { kind: 'questions'; n: number }
+  | { kind: 'usage'; done: number; started: number }
   | { kind: 'order'; n: number; title: string; stage: OrderStage; days?: number }
   | { kind: 'book'; id: string; title: string; percent: number }
   | { kind: 'arena'; points: number }
@@ -75,6 +78,16 @@ export function daysLeft(due: string, now: number) {
 }
 
 type Studied = { id: string; at: number; fact: HomeFact & { kind: 'read' | 'stop' } };
+
+/** Shu kursda hech bo'lmasa bitta dars ochilganmi. */
+export function courseBegan(d: Data, id: string, place?: Place | null) {
+  const main = d.courses.find((c) => !c.extra) || d.courses[0];
+  return (
+    !!place ||
+    (d.progress || []).some((p) => p.courseId === id) ||
+    (id === main?.id && !!d.user?.readingHistory && courseTotals(d, id).started > 0)
+  );
+}
 
 /** Odam haqiqatan o'qiyotgan kurslar: tugatilmaganlari oldin, ular ichida oxirgi o'qilgani birinchi. */
 export function studiedCourses({ d, places = {} }: Pick<FactsInput, 'd' | 'places'>): Studied[] {
@@ -160,6 +173,7 @@ export function homeFacts(i: FactsInput): HomeFact[] {
   if (staff)
     return [
       ...(i.waiting ? [{ kind: 'questions' as const, n: i.waiting }] : []),
+      ...(mine?.usage && u.role === 'admin' ? [{ kind: 'usage' as const, ...mine.usage }] : []),
       ...order,
       ...personal,
       ...site(),

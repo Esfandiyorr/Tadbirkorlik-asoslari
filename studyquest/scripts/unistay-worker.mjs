@@ -36,6 +36,11 @@ export const HANDLERS = {
     );
     return { removed: r.rowCount };
   },
+  /** foydalanish sonlari (jamlangan, shaxsiy ma'lumotsiz) 400 kun saqlanadi */
+  'usage.cleanup': async (db) => {
+    const r = await db.query(`delete from usage_counts where day < current_date - 400`);
+    return { removed: r.rowCount };
+  },
   /** kunlik zaxira (scripts/unistay-backup.mjs); xato yoki qisman — ogohlantirish ishi */
   'backup.daily': async (db, payload) => {
     try {
@@ -52,7 +57,7 @@ export const HANDLERS = {
   /** ogohlantirish: audit jurnali + (sozlangan bo'lsa) mas'ul shaxsga xat. Xat matnida shaxsiy ma'lumot yo'q. */
   'backup.alert': async (db, payload) => sendBackupAlert(db, payload.run ?? null),
 };
-export const DAILY = ['sessions.cleanup', 'jobs.cleanup'];
+export const DAILY = ['sessions.cleanup', 'jobs.cleanup', 'usage.cleanup'];
 
 /** Zaxira ogohlantirishi kuniga bir marta (dedupe_key), keyingi muvaffaqiyatsizliklar shu xatga qo'shiladi. */
 async function alertLater(db, run) {

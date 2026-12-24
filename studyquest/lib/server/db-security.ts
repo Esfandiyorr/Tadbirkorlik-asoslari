@@ -28,10 +28,10 @@ export function buildRules(email: string) {
 
 /** Sayt (yangi platforma va eski sahifalar) ishlatadigan eng yuqori darajadagi bo'limlar. */
 export const KNOWN_ROOTS: Record<string, string> = {
-  students: 'talabalar ro‘yxati',
-  owners: 'talaba hisobiga kirgan qurilmalar',
+  students: 'foydalanuvchilar ro‘yxati',
+  owners: 'foydalanuvchi hisobiga kirgan qurilmalar',
   keys: 'parol izlari (yopiq)',
-  priv: 'talabalar emaili (yopiq)',
+  priv: 'foydalanuvchilar emaili (yopiq)',
   meta: 'sayt sozlamalari, e’lonlar',
   kahoot: 'jonli testlar',
   arena: 'o‘yin maydoni',
@@ -288,7 +288,7 @@ export async function manageDbSecurity(a: Actor, input: unknown, io = dbSecurity
               .map((k) => 'arena/' + k),
             'meta/pollvotes',
           ].join(', ') +
-          (moved ? '; ' + moved + ' ta talaba yozuvidan maxfiy maydonlar olindi' : ''),
+          (moved ? '; ' + moved + ' ta foydalanuvchi yozuvidan maxfiy maydonlar olindi' : ''),
       );
     } else if (v.op === 'drop') {
       const key = String(v.key || '');

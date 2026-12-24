@@ -83,12 +83,12 @@ test('a task is created, planned, assigned and finished; the second administrato
   await page.context().setOffline(false);
   await form.getByRole('button', { name: 'Qo‘shish' }).click();
   await expect(form).toBeHidden();
-  await page.getByPlaceholder('Nomi yoki talaba bo‘yicha qidiring').fill(title);
+  await page.getByPlaceholder('Nomi yoki foydalanuvchi bo‘yicha qidiring').fill(title);
   await expect(page.locator('.dk-row')).toHaveCount(1);
 
   // ikkinchi administrator eski holatni ochib turibdi
   await other.goto('/#admin', { waitUntil: 'domcontentloaded' });
-  await other.getByPlaceholder('Nomi yoki talaba bo‘yicha qidiring').fill(title);
+  await other.getByPlaceholder('Nomi yoki foydalanuvchi bo‘yicha qidiring').fill(title);
   await expect(row(other, title)).toHaveCount(1);
 
   await row(page, title).getByRole('button', { name: 'Biriktirish' }).click();

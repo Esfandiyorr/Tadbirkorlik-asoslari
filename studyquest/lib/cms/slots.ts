@@ -120,8 +120,8 @@ const FIXED = new Map(BRAND_SLOTS.map((x) => [x.key, x]));
 export const HERO_KINDS = ['boy', 'girl', 'neutral'] as const;
 export type HeroKind = (typeof HERO_KINDS)[number];
 export const HERO_TITLE: Record<HeroKind, string> = {
-  boy: 'Yigit talaba',
-  girl: 'Qiz talaba',
+  boy: 'Yigit',
+  girl: 'Qiz',
   neutral: 'Neytral',
 };
 export const heroSlot = (h: HeroKind) => 'home.hero.' + h;
@@ -181,7 +181,7 @@ export function slotOf(key: string): ImageSlot | null {
     return {
       key,
       p: 'home',
-      s: 'Talaba illustratsiyasi',
+      s: 'Bosh sahifa illustratsiyasi',
       name: HERO_TITLE[m[1] as HeroKind] + ' rasmi',
       cat: m[1] === 'girl' ? 'girl' : m[1] === 'boy' ? 'boy' : 'home',
       size: '1200 × 900 px',

@@ -214,9 +214,9 @@ export function AccountHelpAdmin() {
       <h2>{L('Hisobga kirish bo‘yicha yordam', 'Sign-in help requests', 'Помощь со входом')}</h2>
       <p>
         {L(
-          'Hisob egasini tekshiring. Kerak bo‘lsa mavjud “Talabalar va baholar” bo‘limida kirishni tiklang, so‘ng javob yozing.',
-          'Verify account ownership. If needed, use the existing student records to restore access, then reply.',
-          'Проверьте владельца. При необходимости восстановите вход через существующий раздел студентов, затем ответьте.',
+          'Hisob egasini tekshiring. Kerak bo‘lsa “Foydalanuvchilar bilan ishlash” bo‘limida kirishni tiklang, so‘ng javob yozing.',
+          'Verify account ownership. If needed, restore access under “Working with users”, then reply.',
+          'Проверьте владельца. При необходимости восстановите вход в разделе «Работа с пользователями», затем ответьте.',
         )}
       </p>
       <Button variant="outline" onClick={load}>

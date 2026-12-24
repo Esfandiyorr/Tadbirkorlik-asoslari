@@ -1,7 +1,7 @@
 'use client';
 import { ArrowLeft, Lock, Wrench } from 'lucide-react';
 import { useApp } from '../provider';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { ArenaHeroArt } from './art';
 import { ArenaHomePage, JoinForm } from './home';

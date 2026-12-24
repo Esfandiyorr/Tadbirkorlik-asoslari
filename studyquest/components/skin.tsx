@@ -1,8 +1,9 @@
 'use client';
 import { previewing } from './cms/preview-gate';
 import { useCallback, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
+import { takeEarly as takeEarlyData } from './early-data';
 import { useApp } from './provider';
-import { PREMIUM_CHANGED } from './premium-subscribe';
+import { PREMIUM_CHANGED } from './premium-event';
 import { DEFAULT_SKIN, skinOf } from '@/lib/skins';
 import type { Illustration } from '@/lib/illustrations';
 import { themeVars } from '@/lib/cms/theme';
@@ -106,7 +107,9 @@ const SKIN_WAIT_MS = 1500;
 let early: Promise<Response | null> | null = null;
 function prefetchSkin() {
   if (early || typeof fetch !== 'function') return;
-  early = fetch('/api/skin', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
+  early =
+    takeEarlyData('skin') ||
+    fetch('/api/skin', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
 }
 // brauzerda modul yuklanishi bilan (React effektlarini kutmasdan) — hisob so'rovidan ham oldinroq ketadi.
 // Muharrirning namuna oynasida emas: oyna ochilayotganda o'zgartirilgan rang o'rniga eski javob qolib ketardi

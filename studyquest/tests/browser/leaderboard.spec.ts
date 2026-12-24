@@ -57,7 +57,7 @@ test('top ten rows are coloured, the rest plain, and every student sees their pl
   await expect(mine).toContainText('Siz');
   const card = page.locator('.rk-mine');
   await expect(card.locator('.rk-mine-place')).toContainText('5');
-  await expect(card.locator('.rk-mine-place')).toContainText('/ 12 talaba');
+  await expect(card.locator('.rk-mine-place')).toContainText('/ 12 kishi');
   await expect(card.locator('.rk-mine-score')).toContainText('490');
   await expect(card).toContainText('4-o‘ringacha 32,5 ball qoldi');
 

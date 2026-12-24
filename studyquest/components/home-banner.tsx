@@ -7,11 +7,11 @@ import {
   canJoinLive,
   gameName,
   gamePath,
-  NewsItemReader,
   useNews,
   type LiveGame,
   type NewsItem,
 } from './announcements';
+import { NewsItemReader } from './parts';
 import { SubscriberMark } from './premium';
 import { accessOf, topicPoints, tr } from '@/lib/points';
 import { DEFAULT_REMINDERS, remindersFor, type Reminders } from '@/lib/reminders';

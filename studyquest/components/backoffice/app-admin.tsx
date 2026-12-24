@@ -269,8 +269,8 @@ export function AppAdmin() {
           <>
             <p className="bo-warn">
               {L(
-                'Tasdiqlansa, talabaning hisobi, ballari va o‘qish tarixi butunlay o‘chadi — tiklab bo‘lmaydi. Baholar kerak bo‘lsa, avval «Talabalar va baholar → CSV» orqali saqlab oling. So‘rovga 30 kun ichida javob bering.',
-                'Approving deletes the student’s account, points and reading history for good. If you need the grades, export them first (“Students and grades → CSV”). Answer each request within 30 days.',
+                'Tasdiqlansa, foydalanuvchining hisobi, ballari va o‘qish tarixi butunlay o‘chadi — tiklab bo‘lmaydi. Baholar kerak bo‘lsa, avval «Foydalanuvchilar bilan ishlash → CSV» orqali saqlab oling. So‘rovga 30 kun ichida javob bering.',
+                'Approving deletes the user’s account, points and reading history for good. If you need the grades, export them first (“Working with users → CSV”). Answer each request within 30 days.',
                 'После подтверждения аккаунт, баллы и история чтения удаляются безвозвратно. Если оценки нужны — сначала выгрузите CSV. Отвечайте на запрос в течение 30 дней.',
               )}
             </p>
@@ -331,9 +331,9 @@ export function AppAdmin() {
         ) : (
           <p className="bo-hint">
             {L(
-              'Hozircha so‘rov yo‘q. Talaba «Profil → Hisobni o‘chirish» ni bossa, so‘rovi shu yerda chiqadi.',
-              'No requests yet. When a student presses “Profile → Delete account”, the request appears here.',
-              'Запросов пока нет. Когда студент нажмёт «Профиль → Удалить аккаунт», запрос появится здесь.',
+              'Hozircha so‘rov yo‘q. Foydalanuvchi «Profil → Hisobni o‘chirish» ni bossa, so‘rovi shu yerda chiqadi.',
+              'No requests yet. When a user presses “Profile → Delete account”, the request appears here.',
+              'Запросов пока нет. Когда пользователь нажмёт «Профиль → Удалить аккаунт», запрос появится здесь.',
             )}
           </p>
         )}

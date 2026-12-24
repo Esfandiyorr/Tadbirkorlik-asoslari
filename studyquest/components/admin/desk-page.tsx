@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useRef, type ReactNode } from 'react';
-import { ArrowLeft, ListChecks } from 'lucide-react';
+import { type ReactNode } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { useApp } from '../provider';
 import { SupportInbox } from '../support-chat';
 import { AccountHelpAdmin } from '../account-help';
@@ -9,6 +9,7 @@ import { LibraryAdmin } from '../backoffice/library-admin';
 import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
 import { SystemStatus } from './system-status';
+import { UsageStats } from './usage-stats';
 import { WorkOrders } from './work-orders';
 
 /* 🗂 10: #ishlar — «Bugungi ishlar» va undan ochiladigan ish joylari. Administrator va o'qituvchidan tashqari faqat
@@ -17,6 +18,8 @@ import { WorkOrders } from './work-orders';
 type Place = {
   id: string;
   need: Section;
+  /** faqat shu modul yoqilgan bo'lsa ochiladi */
+  module?: string;
   title: string;
   body: (id: string, admin: boolean) => ReactNode;
 };
@@ -42,6 +45,13 @@ const PLACES: Place[] = [
     body: (id) => <LibraryAdmin initial={id} />,
   },
   { id: 'tizim', need: 'system', title: 'Tizim holati', body: () => <SystemStatus /> },
+  {
+    id: 'foydalanish',
+    need: 'system',
+    module: 'usage-stats',
+    title: 'Foydalanish statistikasi',
+    body: () => <UsageStats />,
+  },
 ];
 export function DeskPage({ sub }: { sub: string }) {
   const { data } = useApp();
@@ -55,7 +65,12 @@ export function DeskPage({ sub }: { sub: string }) {
     );
   const [id, ...rest] = sub.split('/');
   const mine = sectionsFor(user.role, user.duties || [], !!data?.enabledModules);
-  const place = PLACES.find((p) => p.id === id && mine.includes(p.need));
+  const place = PLACES.find(
+    (p) =>
+      p.id === id &&
+      mine.includes(p.need) &&
+      (!p.module || !!data?.enabledModules?.includes(p.module)),
+  );
   if (!place) return <DeskHome />;
   return (
     <div className="dk">
@@ -66,39 +81,4 @@ export function DeskPage({ sub }: { sub: string }) {
       {place.body(rest.join('/'), user.role === 'admin')}
     </div>
   );
-}
-
-/** Menyu bandi: vakolatli xodimga (administrator va o'qituvchining o'z paneli bor). */
-export function DeskNavLink({ active }: { active: boolean }) {
-  const { data } = useApp();
-  const u = data?.user;
-  if (!u?.duties?.length || u.role === 'admin' || u.role === 'teacher') return null;
-  return (
-    <a className={active ? 'active' : ''} href="#ishlar">
-      <ListChecks size={19} />
-      Bugungi ishlar
-    </a>
-  );
-}
-
-/** Administrator kirganda birinchi bo'lib «Bugungi ishlar» chiqadi: hozirgina kirgan bo'lsa yoki sayt manzilsiz (ilova
-    belgisidan, tadbirkorlik-asoslari.uz) ochilsa. Aniq sahifa so'ralgan bo'lsa (#home, #library, …) — o'sha ochiladi. */
-export function useDeskFirst(who: 'loading' | 'out' | 'admin' | 'other') {
-  const start = useRef<string | null>(null);
-  const wasOut = useRef(false);
-  const done = useRef(false);
-  useEffect(() => {
-    if (start.current === null) start.current = location.hash;
-    if (who === 'loading') return;
-    if (who === 'out') {
-      wasOut.current = true;
-      done.current = false;
-      return;
-    }
-    if (done.current) return;
-    done.current = true;
-    if (who !== 'admin') return;
-    const here = /^#?(home|login|courses)?$/.test(location.hash);
-    if (here && (wasOut.current || !start.current)) location.hash = 'admin';
-  }, [who]);
 }

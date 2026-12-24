@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { CreditCard, GraduationCap, Hand, Lock, ReceiptText } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
-import { adminChatPath, navigate } from './dashboard';
+import { adminChatPath, navigate } from './nav';
 import { ReceiptPick } from './receipt';
 import { dueText, tr } from '@/lib/points';
 import { isPlayApp } from '@/lib/play-app';
@@ -576,9 +576,9 @@ function CourseGateCard({ compact, showPayments }: { compact?: boolean; showPaym
           <>
             <p>
               {L(
-                'Kurs guruhi biriktirilgan talabalar uchun ochiq. Darslarga kirish uchun administratordan ruxsat so‘rang.',
-                'The course is open to students with an assigned group. Ask the administrator for permission to access the lessons.',
-                'Курс открыт для студентов с назначенной группой. Для доступа к урокам запросите разрешение администратора.',
+                'Kurs guruhi biriktirilgan qatnashchilar uchun ochiq. Darslarga kirish uchun administratordan ruxsat so‘rang.',
+                'The course is open to participants with an assigned group. Ask the administrator for permission to access the lessons.',
+                'Курс открыт для участников с назначенной группой. Для доступа к урокам запросите разрешение администратора.',
                 'courses.course-open-students-with.text',
               )}
             </p>
@@ -598,9 +598,9 @@ function CourseGateCard({ compact, showPayments }: { compact?: boolean; showPaym
         <button type="button" className="course-gate-student" onClick={() => void asStudent()}>
           <GraduationCap size={15} aria-hidden="true" />
           {L(
-            'Guruhi biriktirilgan talaba hisobingiz bilan kiring',
-            'Sign in with your student account associated with a group',
-            'Войдите в свой студенческий аккаунт с назначенной группой',
+            'Kurs guruhiga qo‘shilgan hisobingiz bilan kiring',
+            'Sign in with the account that has a course group',
+            'Войдите в аккаунт, у которого есть группа курса',
             'courses.sign-in-with-student.button',
           )}
         </button>

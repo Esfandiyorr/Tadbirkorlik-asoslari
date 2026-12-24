@@ -275,12 +275,9 @@ test('the picker, Kabinet settings, a second device, an account switch and offli
   await page.goto('/#profile', { waitUntil: 'domcontentloaded' });
   const box = page.locator('#bosh-sahifa-rasmi');
   await expect(box.getByRole('heading', { name: 'Bosh sahifa rasmi' })).toBeVisible();
-  await box.getByRole('radio', { name: /Talaba qiz/ }).click();
+  await box.getByRole('radio', { name: /^Qiz/ }).click();
   await expect(page.locator('.toast')).toContainText('Rasm saqlandi');
-  await expect(box.getByRole('radio', { name: /Talaba qiz/ })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
+  await expect(box.getByRole('radio', { name: /^Qiz/ })).toHaveAttribute('aria-checked', 'true');
   expect(await serverHero(page)).toBe('girl');
 
   // internet yo'q: rasm darhol almashadi, qurilmada kutadi, internet qaytganda hisobga yoziladi
@@ -386,7 +383,7 @@ test('the administrator uploads, crops, tries, replaces, reverts, archives and d
     }).observe(document, { subtree: true, childList: true, characterData: true });
   });
   const studio = await openStudio(admin, 'Rasmlar kutubxonasi');
-  await unfold(studio, 'Daftar dizayni illustratsiyalari (talaba tanlaydigan rasmlar)');
+  await unfold(studio, 'Daftar dizayni illustratsiyalari (foydalanuvchi tanlaydigan rasmlar)');
   const lib = admin.locator('#dizayn-rasmlari');
   await expect(lib.getByRole('heading', { name: 'Rasmlar kutubxonasi' })).toBeVisible();
   await expect(lib.locator('.ill-item')).toHaveCount(3);

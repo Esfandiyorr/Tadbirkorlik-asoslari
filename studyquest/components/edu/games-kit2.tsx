@@ -1378,9 +1378,9 @@ export function RandomGroups() {
       <div className="edu-two">
         <label className="edu-field">
           {L(
-            'Talabalar (har qatorda bittasi; daraja ixtiyoriy: «Ism | 1–5»)',
-            'Students (one per line; optional level “Name | 1–5”)',
-            'Студенты (по строке; уровень «Имя | 1–5»)',
+            'Qatnashchilar (har qatorda bittasi; daraja ixtiyoriy: «Ism | 1–5»)',
+            'Participants (one per line; optional level “Name | 1–5”)',
+            'Участники (по строке; уровень «Имя | 1–5»)',
           )}
           <textarea
             className="input"
@@ -1483,7 +1483,7 @@ export function RandomGroups() {
                 downloadCsv('guruhlar.csv', [
                   [
                     L('Guruh', 'Group', 'Группа'),
-                    L('Talaba', 'Student', 'Студент'),
+                    L('Qatnashchi', 'Participant', 'Участник'),
                     L('Sardor', 'Leader', 'Лидер'),
                   ],
                   ...res.flatMap((g, gi) =>
@@ -1521,9 +1521,9 @@ export function RandomGroups() {
           <p className="edu-hint">
             👑 —{' '}
             {L(
-              'guruh sardori. Talabani boshqa guruhga sudrab o‘tkazish mumkin.',
-              'group leader. Drag a student to move them.',
-              'лидер группы. Перетаскивайте студентов.',
+              'guruh sardori. Qatnashchini boshqa guruhga sudrab o‘tkazish mumkin.',
+              'group leader. Drag a participant to move them.',
+              'лидер группы. Перетаскивайте участников.',
             )}
           </p>
         </>

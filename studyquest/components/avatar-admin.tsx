@@ -83,9 +83,9 @@ export function AvatarAdmin() {
           <h2>🎭 {L('Avatarlar', 'Avatars', 'Аватары')}</h2>
           <p className="muted">
             {L(
-              `Avatarni umumiy reytingning 1–${AVATAR_TOP}-o‘rinlaridagi talabalar, siz ruxsat berganlar, 💎 obunachilar va avatarni 💳 sotib olganlar tanlaydi. Bitta avatar faqat bitta talabada bo‘ladi. Huquq tugasa (top-${AVATAR_TOP} dan tushdi, obuna yoki sotib olingan muddat tugadi) — avatar avtomatik bo‘shatiladi va talabaga xabar chiqadi.`,
-              `Students in places 1–${AVATAR_TOP}, students you allow, 💎 subscribers and those who 💳 bought one can choose an avatar. Each avatar belongs to one student. When the right ends (left the top ${AVATAR_TOP}, Premium or the bought period ended) the avatar is freed automatically and the student is told.`,
-              `Аватар выбирают студенты с 1–${AVATAR_TOP}-го места, те, кому вы разрешили, 💎 подписчики и 💳 купившие. Один аватар — у одного студента. Когда право заканчивается (выпал из топ-${AVATAR_TOP}, закончилась подписка или оплаченный срок), аватар освобождается автоматически, студент получает сообщение.`,
+              `Avatarni umumiy reytingning 1–${AVATAR_TOP}-o‘rinlaridagi foydalanuvchilar, siz ruxsat berganlar, 💎 obunachilar va avatarni 💳 sotib olganlar tanlaydi. Bitta avatar faqat bitta foydalanuvchida bo‘ladi. Huquq tugasa (top-${AVATAR_TOP} dan tushdi, obuna yoki sotib olingan muddat tugadi) — avatar avtomatik bo‘shatiladi va foydalanuvchiga xabar chiqadi.`,
+              `Users in places 1–${AVATAR_TOP}, users you allow, 💎 subscribers and those who 💳 bought one can choose an avatar. Each avatar belongs to one user. When the right ends (left the top ${AVATAR_TOP}, Premium or the bought period ended) the avatar is freed automatically and the user is told.`,
+              `Аватар выбирают пользователи с 1–${AVATAR_TOP}-го места, те, кому вы разрешили, 💎 подписчики и 💳 купившие. Один аватар — у одного пользователя. Когда право заканчивается (выпал из топ-${AVATAR_TOP}, закончилась подписка или оплаченный срок), аватар освобождается автоматически, пользователь получает сообщение.`,
             )}
           </p>
         </div>
@@ -227,9 +227,9 @@ export function AvatarAdmin() {
             )}
             <p className="muted avatar-admin-hint">
               {L(
-                `Talaba to‘lab «To‘lov qildim» tugmasini bosadi — shu yerda chiqadi. To‘lovni tekshirib «To‘lov tasdiqlandi»ni bosing: avatar huquqi ${days} kunga beriladi (muddat tugasa, avatar o‘zi bo‘shaydi). Click ulanganda bu avtomatik bo‘ladi.`,
-                `A student pays and presses “I paid” — the request appears here. Check the payment and press “Paid”: the avatar right is given for ${days} days (then the avatar is freed). With Click connected this becomes automatic.`,
-                `Студент оплачивает и нажимает «Я оплатил» — запрос появляется здесь. Проверьте оплату и нажмите «Оплачено»: право на аватар выдаётся на ${days} дн. (потом аватар освободится). После подключения Click это будет автоматически.`,
+                `Foydalanuvchi to‘lab «To‘lov qildim» tugmasini bosadi — shu yerda chiqadi. To‘lovni tekshirib «To‘lov tasdiqlandi»ni bosing: avatar huquqi ${days} kunga beriladi (muddat tugasa, avatar o‘zi bo‘shaydi). Click ulanganda bu avtomatik bo‘ladi.`,
+                `A user pays and presses “I paid” — the request appears here. Check the payment and press “Paid”: the avatar right is given for ${days} days (then the avatar is freed). With Click connected this becomes automatic.`,
+                `Пользователь оплачивает и нажимает «Я оплатил» — запрос появляется здесь. Проверьте оплату и нажмите «Оплачено»: право на аватар выдаётся на ${days} дн. (потом аватар освободится). После подключения Click это будет автоматически.`,
               )}
             </p>
             {!!view.passes?.length && (
@@ -292,16 +292,16 @@ export function AvatarAdmin() {
                   onChange={(e) => setShop({ ...shop, on: e.target.checked })}
                 />
                 {L(
-                  'Avatar sotuvi yoqilgan (talabaga «Sotib olish» tugmasi chiqadi)',
-                  'Avatar sales on (students see “Buy”)',
-                  'Продажа аватаров включена (студенты видят «Купить»)',
+                  'Avatar sotuvi yoqilgan (foydalanuvchiga «Sotib olish» tugmasi chiqadi)',
+                  'Avatar sales on (users see “Buy”)',
+                  'Продажа аватаров включена (пользователи видят «Купить»)',
                 )}
               </label>
               <label>
                 {L(
-                  'Narx (talabaga ko‘rinadi)',
-                  'Price (shown to students)',
-                  'Цена (видна студентам)',
+                  'Narx (foydalanuvchiga ko‘rinadi)',
+                  'Price (shown to users)',
+                  'Цена (видна пользователям)',
                 )}
                 <input
                   className="input"
@@ -348,9 +348,9 @@ export function AvatarAdmin() {
           <p className="muted avatar-admin-allow">
             🎭{' '}
             {L(
-              'Alohida talabaga avatar tanlashga ruxsat — «👥 Talabalar bilan ishlash» bo‘limida (talabani tanlang → «Avatar»).',
-              'Avatar permission for a single student is under “👥 Working with students” (pick the student → “Avatar”).',
-              'Разрешение на аватар отдельному студенту — в «👥 Работе со студентами» (выберите студента → «Аватар»).',
+              'Alohida foydalanuvchiga avatar tanlashga ruxsat — «👥 Foydalanuvchilar bilan ishlash» bo‘limida (foydalanuvchini tanlang → «Avatar»).',
+              'Avatar permission for a single user is under “👥 Working with users” (pick the user → “Avatar”).',
+              'Разрешение на аватар отдельному пользователю — в «👥 Работе с пользователями» (выберите пользователя → «Аватар»).',
             )}{' '}
             ({view.allowed.length} {L('ta ruxsat berilgan', 'allowed', 'с разрешением')})
           </p>

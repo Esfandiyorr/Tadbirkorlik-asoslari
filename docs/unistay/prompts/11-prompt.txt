@@ -1,0 +1,70 @@
+11-PROMPT — Sekin internet, foydalanish statistikasi va birinchi sinov
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Yangi foydalanuvchi guruh tanlamasdan xizmatni topa olishi va ruxsati bor
+darsni sust internetda ham ocha olishi kerak.
+
+Vazifa
+1. Manbada sekin internetda ochilish 7 soniyadan oshgani yozilgan. Avval
+bir xil qurilma, tarmoq va kesh sharoitida o‘lcha. Kirish, «Bugun»,
+kurslar, dars, kutubxona, xizmat va «Bugungi ishlar» yo‘llarida vaqt,
+so‘rovlar, uzatilgan baytlar va yuklangan JavaScript hajmini solishtir.
+Sovuq va takroriy ochilishni ajrat.
+2. Eng katta uchta kechikish sababini dalil bilan top va tuzat. CMS
+muharriri, og‘ir PDF, video va tanlanmagan dizaynni zaruratgacha yuklama.
+Birinchi ko‘rinadigan muhim rasmni kechiktirma. Shaxsiy javoblarni umumiy
+keshga qo‘yma. Bitta bo‘lim ishlamasa qolgan sahifa ochilsin.
+3. Administratorga «Foydalanish statistikasi» qo‘sh. Kirishdan keyin
+uchta alohida yo‘lni sanab ber — xizmatni tanlash, kitob ochish va
+kursdan birinchi darsgacha borish. Boshlaganlar, yakunlaganlar, qayerda
+chiqqanlar va texnik xatolarni ajrat. Kurs tanlamagan odamni
+muvaffaqiyatsiz deb hisoblama. Ism, login, IP, xabar, qidiruv matni yoki
+qurilma izi yig‘ma. Faqat jamlangan hodisa sonlarini saqla. Bir martalik
+sessiya va takroriy kirishlar qanday sanalishini tushuntir.
+4. «Talaba» va «Talabamisiz?» kabi eski interfeys matnlarini uch tilda,
+e’lon shablonlari, dars oynalari, eski bo‘limlar va CMSda tekshir.
+Kontekstga qarab «foydalanuvchi», «qatnashchi» yoki «siz» ishlat. Asl
+dars mazmuni, foydalanuvchi matni, tarixiy yozuv va student kabi ichki
+kalitlarni ommaviy almashtirma.
+
+Sinov
+20–30 kishilik pilot uchun vazifalar va fikr olish varaqasini tayyorla.
+Ishtirokchilar va sanani men belgilayman, taklif yuborma. Alohida
+sinovlarda kursga kirmaslik, guruhsiz o‘qish, javob kutish va
+tasdiqlangan guruhni tekshir. Kirishda guruh talab qilinmasin. O‘qituvchi
+va admin yo‘lini ham sinab ko‘r. Oldin va keyin natijalarini ber.
+Maqsadlar LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1. Haqiqiy p75 yetishmasa
+laboratoriya natijasini alohida yoz.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat. Keyingi bosqichga o‘tma.

@@ -2,14 +2,14 @@
 import { useState } from 'react';
 import { Check, Eye, Palette, RotateCcw, X } from 'lucide-react';
 import { useApp } from './provider';
+import { nameOf, saveable } from './skin-names';
 import { Button } from './ui/button';
 import { useSkin, type SkinView } from './skin';
-import { HomeArtSettings } from './home-art';
+import { HomeArtSettings } from './home-art-picker';
 import { tr } from '@/lib/points';
 import { DEFAULT_SKIN, skinName, skinNote, skinOf } from '@/lib/skins';
 import { DesignSwatch } from './cms/swatch';
 import type { Vars } from '@/lib/cms/runtime';
-import type { Lang } from '@/lib/types';
 
 /* 🎨 «Kabinet → Sozlamalar → Dizaynlar»: faol Premium obunachi (yoki administrator hammaga ochgan bo'lsa — har bir
    foydalanuvchi) «Asl dizayn» va «Daftar» orasidan tanlaydi.
@@ -244,71 +244,6 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
 
 const skinsShown = (v: SkinView | null): v is SkinView =>
   !!v?.module && (v.open || v.staff || !!v.designs?.length || !!v.season);
-const saveable = (v: SkinView, key: string) =>
-  key === DEFAULT_SKIN || v.open || !!v.designs?.some((d) => d.id === key);
-const nameOf = (v: SkinView, key: string, lang: Lang) => {
-  const def = skinOf(key);
-  return def ? skinName(def, lang) : v.designs?.find((d) => d.id === key)?.name || '';
-};
-
-/** Ko'rib chiqilayotganda pastdagi kichik panel: istalgan sahifada «Qo'llash» yoki «Bekor qilish». */
-export function SkinPreviewBar() {
-  const { lang, toast } = useApp();
-  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
-    tr(lang, uz, en, ru, key, vars);
-  const { view, preview, setPreview, save } = useSkin();
-  const [busy, setBusy] = useState(false);
-  const name = preview && view ? nameOf(view, preview, lang) : '';
-  if (!preview || !name || !view?.module) return null;
-  return (
-    <div
-      className="skin-preview-bar"
-      role="region"
-      aria-label={L(
-        'Dizaynni ko‘rib chiqish',
-        'Design preview',
-        'Предпросмотр дизайна',
-        'designs.design-preview.aria',
-      )}
-    >
-      <span>
-        <Eye size={16} aria-hidden="true" />{' '}
-        {L('Ko‘rib chiqilmoqda', 'Previewing', 'Просмотр', 'designs.previewing.text')}:{' '}
-        <b>{name}</b>
-      </span>
-      {saveable(view, preview) && (
-        <Button
-          size="sm"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await save(preview);
-              toast(
-                L(
-                  'Dizayn saqlandi',
-                  'Design saved',
-                  'Дизайн сохранён',
-                  'designs.design-saved-2.message',
-                ),
-              );
-            } catch (e) {
-              toast((e as Error).message);
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <Check size={15} /> {L('Qo‘llash', 'Apply', 'Применить', 'designs.apply-2.button')}
-        </Button>
-      )}
-      <Button size="sm" variant="outline" disabled={busy} onClick={() => void setPreview(null)}>
-        <X size={15} /> {L('Bekor qilish', 'Cancel', 'Отмена', 'designs.cancel-2.button')}
-      </Button>
-    </div>
-  );
-}
-
 /** #dizaynlar — to'g'ridan-to'g'ri havola: modul yopiq yoki obuna yo'q bo'lsa «Bu bo'lim hozircha yoqilmagan». */
 export function SkinsPage() {
   const { lang } = useApp();

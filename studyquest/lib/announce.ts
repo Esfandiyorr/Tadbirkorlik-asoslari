@@ -12,8 +12,8 @@ export const AUDIENCES = [
 export type AudienceKind = (typeof AUDIENCES)[number];
 export const AUDIENCE_NAME: Record<AudienceKind, string> = {
   all: 'Barcha foydalanuvchilar',
-  students: 'Barcha talabalar',
-  course: 'Kurs talabalari',
+  students: 'Barcha foydalanuvchilar',
+  course: 'Kurs qatnashchilari',
   group: 'Guruh',
   teachers: 'O‘qituvchilar',
   premium: 'Premium obunachilar',

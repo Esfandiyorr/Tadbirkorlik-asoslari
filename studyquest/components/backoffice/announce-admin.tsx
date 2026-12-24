@@ -14,7 +14,8 @@ import {
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { SitePicture } from '../site-content';
-import { NewsAdmin, markLocalSeen, refreshNews } from '../announcements';
+import { markLocalSeen, refreshNews } from '../announcements';
+import { NewsAdmin } from './news-admin';
 import { visualPath } from '@/lib/site-visuals';
 import { Confirm, LoadFail, Pager, isStale, timeText, useAdminData } from '../admin/kit';
 import { AnnounceForm, announceSend } from './announce-form';
@@ -229,7 +230,7 @@ export function AnnounceAdmin({ openLive }: { openLive?: () => void }) {
           title={ask.op === 'off' ? 'E’lonni arxivlash' : 'E’lonni o‘chirish'}
           text={
             ask.op === 'off'
-              ? `«${ask.item.h}» talabalarga ko‘rinmay qoladi. Keyin qayta nashr qilish mumkin.`
+              ? `«${ask.item.h}» foydalanuvchilarga ko‘rinmay qoladi. Keyin qayta nashr qilish mumkin.`
               : `«${ask.item.h}» butunlay o‘chadi. Qaytarib bo‘lmaydi.`
           }
           count={1}

@@ -52,7 +52,7 @@ export const RESOURCE_TITLES: Record<Resource, string> = {
   grades: 'Baho, ball, urinish',
   files: 'Shaxsiy fayllar',
   orders: 'Xizmat buyurtmalari',
-  students: 'Talabalar ro‘yxati',
+  students: 'Foydalanuvchilar ro‘yxati',
   groups: 'Guruhlar',
   roles: 'Rollar',
   invites: 'Taklif va tiklash havolasi',
@@ -66,7 +66,7 @@ export const RESOURCE_TITLES: Record<Resource, string> = {
 export const ROLE_TITLES: Record<Role, string> = {
   guest: 'Mehmon',
   independent: 'Mustaqil foydalanuvchi',
-  student: 'Talaba',
+  student: 'Foydalanuvchi',
   teacher: 'O‘qituvchi',
   mentor: 'Mentor',
   executor: 'Ijrochi',

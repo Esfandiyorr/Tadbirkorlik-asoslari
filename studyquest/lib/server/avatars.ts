@@ -67,7 +67,7 @@ const memory = ((globalThis as { __sqAvatars?: AvatarStore }).__sqAvatars ??= {
   allow: {},
 });
 const STUDENT = /^[A-Za-z0-9_-]{1,120}$/;
-const TAKEN = 'Bu avatarni boshqa talaba tanlagan. Boshqasini tanlang.';
+const TAKEN = 'Bu avatarni boshqa odam tanlagan. Boshqasini tanlang.';
 const DAY = 86400000;
 /** «Avataringiz bo'shatildi» xabari shuncha vaqt ko'rinadi (yangi avatar tanlaganda darhol yo'qoladi). */
 const GONE_SHOWN = 14 * DAY;
@@ -318,7 +318,7 @@ export async function pickAvatar(
   check(
     a.role === 'student' || a.role === 'admin',
     403,
-    'Avatarni talaba yoki administrator tanlay oladi.',
+    'Avatarni foydalanuvchi yoki administrator tanlay oladi.',
   );
   const { avatar } = pickInput.parse(raw);
   check(
@@ -335,7 +335,7 @@ export async function pickAvatar(
   check(
     eligible(a.id),
     403,
-    'Avatar umumiy reytingda 1–10-o‘rinlardagi talabalarga, obunachilarga va avatarni sotib olganlarga beriladi.',
+    'Avatar umumiy reytingda 1–10-o‘rinlardagi foydalanuvchilarga, obunachilarga va avatarni sotib olganlarga beriladi.',
   );
   const apply = (own: Record<string, Claim>) => {
     const next = { ...own };
@@ -371,7 +371,7 @@ export async function grantAvatarPass(
   by: string,
   now = Date.now(),
 ) {
-  check(STUDENT.test(uid), 400, 'Talaba noto‘g‘ri');
+  check(STUDENT.test(uid), 400, 'Foydalanuvchi noto‘g‘ri');
   const legacy = await legacyPass(uid);
   const result = await siteTransaction<StoredPurchase>(purchasePath(uid), (raw) => {
     const { order: _, ...record } = purchase(raw);
@@ -424,7 +424,7 @@ export async function reviewAvatarOrder(
   now = Date.now(),
 ) {
   administrator(a);
-  check(STUDENT.test(p.student), 400, 'Talaba noto‘g‘ri');
+  check(STUDENT.test(p.student), 400, 'Foydalanuvchi noto‘g‘ri');
   const [legacy, shop] =
     p.op === 'approve'
       ? await Promise.all([legacyPass(p.student), siteGet<Partial<AvatarShop>>('avatarShop')])
@@ -470,7 +470,7 @@ export async function orderAvatar(
   catalog: AvatarItem[],
   now = Date.now(),
 ) {
-  check(a.role === 'student', 403, 'Avatarni faqat talabalar oladi.');
+  check(a.role === 'student', 403, 'Avatarni faqat foydalanuvchilar oladi.');
   const v = orderInput.parse(raw);
   const path = purchasePath(a.id);
   if (v.op === 'cancel') {
@@ -482,7 +482,7 @@ export async function orderAvatar(
     const store = await readAvatars(now);
     check(store.shop?.on !== false, 409, 'Avatar sotuvi hozircha yopiq.');
     const row = board.find((r) => r.id === a.id);
-    check(row, 403, 'Avatar umumiy reytingdagi (tasdiqlangan) talabalar uchun.');
+    check(row, 403, 'Avatar umumiy reytingdagi (tasdiqlangan) foydalanuvchilar uchun.');
     if (!rules(board, store, catalog, now).eligible(a.id)) {
       const order: AvatarOrder = {
         id: randomUUID().replace(/-/g, ''),

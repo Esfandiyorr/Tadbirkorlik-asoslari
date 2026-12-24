@@ -60,9 +60,9 @@ export function PremiumAdmin({
       <ol className="pa-how">
         <li>
           {L(
-            'Talaba «Obuna bo‘lish»ni bosadi, 1 oy yoki 1 yilni tanlaydi va kartaga istalgan summani to‘laydi (narx ixtiyoriy).',
-            'A student taps “Subscribe”, picks 1 month or 1 year and pays any amount to the card.',
-            'Студент нажимает «Подписаться», выбирает 1 месяц или 1 год и оплачивает любую сумму.',
+            'Foydalanuvchi «Obuna bo‘lish»ni bosadi, 1 oy yoki 1 yilni tanlaydi va kartaga istalgan summani to‘laydi (narx ixtiyoriy).',
+            'A user taps “Subscribe”, picks 1 month or 1 year and pays any amount to the card.',
+            'Пользователь нажимает «Подписаться», выбирает 1 месяц или 1 год и оплачивает любую сумму.',
           )}
         </li>
         <li>
@@ -74,9 +74,9 @@ export function PremiumAdmin({
         </li>
         <li>
           {L(
-            'Kimda obuna borligi, obuna berish, muddatni o‘zgartirish va bekor qilish — «Talabalar bilan ishlash» bo‘limida.',
-            'Who has Premium, giving it, changing the term and cancelling — under “Working with students”.',
-            'У кого подписка, выдача, изменение срока и отмена — в разделе «Работа со студентами».',
+            'Kimda obuna borligi, obuna berish, muddatni o‘zgartirish va bekor qilish — «Foydalanuvchilar bilan ishlash» bo‘limida.',
+            'Who has Premium, giving it, changing the term and cancelling — under “Working with users”.',
+            'У кого подписка, выдача, изменение срока и отмена — в разделе «Работа с пользователями».',
           )}
         </li>
       </ol>
@@ -87,9 +87,9 @@ export function PremiumAdmin({
         <Button variant="outline" onClick={() => openTab?.('academic')}>
           👥{' '}
           {L(
-            'Obunachilar (Talabalar bilan ishlash)',
-            'Subscribers (students)',
-            'Подписчики (студенты)',
+            'Obunachilar (Foydalanuvchilar bilan ishlash)',
+            'Subscribers (users)',
+            'Подписчики (пользователи)',
           )}
         </Button>
       </div>

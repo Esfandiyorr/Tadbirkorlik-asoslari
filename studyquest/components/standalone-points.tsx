@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RotateCcw, Trophy } from 'lucide-react';
 import { num, tr } from '@/lib/points';
 import { useApp } from './provider';
-import { navigate } from './dashboard';
+import { navigate } from './nav';
 import { Button } from './ui/button';
 import { TopicAccessPanel } from './topic-access';
 import { api, type ApiFailure } from './standalone-account';

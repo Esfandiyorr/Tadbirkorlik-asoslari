@@ -122,13 +122,14 @@ export function StudentsHub() {
       <div className="section-heading">
         <div>
           <h2 id="hub-title">
-            👥 {L('Talabalar bilan ishlash', 'Working with students', 'Работа со студентами')}
+            👥{' '}
+            {L('Foydalanuvchilar bilan ishlash', 'Working with users', 'Работа с пользователями')}
           </h2>
           <p className="muted">
             {L(
-              'Guruh yoki bitta talabani tanlang: bo‘limlarni ochish va yopish, baho qo‘yish, obuna, kursga ruxsat va hisob — hammasi shu yerda.',
-              'Pick a group or one student: open and close sections, grades, Premium, course access and the account — all here.',
-              'Выберите группу или одного студента: открытие и закрытие разделов, оценки, подписка, доступ к курсам и аккаунт — всё здесь.',
+              'Guruh yoki bitta qatnashchini tanlang: bo‘limlarni ochish va yopish, baho qo‘yish, obuna, kursga ruxsat va hisob — hammasi shu yerda.',
+              'Pick a group or one participant: open and close sections, grades, Premium, course access and the account — all here.',
+              'Выберите группу или одного участника: открытие и закрытие разделов, оценки, подписка, доступ к курсам и аккаунт — всё здесь.',
             )}
           </p>
         </div>
@@ -149,7 +150,7 @@ export function StudentsHub() {
           aria-pressed={mode === 'student'}
           onClick={() => setMode('student')}
         >
-          👤 {L('Talaba bilan', 'With a student', 'Со студентом')}
+          👤 {L('Foydalanuvchi bilan', 'With a user', 'С пользователем')}
         </Button>
       </div>
       {mode === 'group' ? (
@@ -159,7 +160,7 @@ export function StudentsHub() {
             <select className="input" value={group} onChange={(e) => setGroup(e.target.value)}>
               {groups.map(([g, n]) => (
                 <option key={g} value={g}>
-                  {g} · {n} {L('talaba', 'students', 'студ.')}
+                  {g} · {n} {L('kishi', 'people', 'чел.')}
                 </option>
               ))}
               {students.some((s) => !s.other && s.learnerType === 'independent') && (
@@ -173,11 +174,11 @@ export function StudentsHub() {
             <p className="muted">
               {data?.mode === 'demo'
                 ? L(
-                    'Demo muhit jonli talabalar bazasiga ulanmaydi.',
-                    'The demo does not connect to the live student database.',
-                    'Демо не подключается к реальной базе студентов.',
+                    'Demo muhit jonli foydalanuvchilar bazasiga ulanmaydi.',
+                    'The demo does not connect to the live user database.',
+                    'Демо не подключается к реальной базе пользователей.',
                   )
-                : L('Talabalar topilmadi.', 'No students found.', 'Студенты не найдены.')}
+                : L('Foydalanuvchilar topilmadi.', 'No users found.', 'Пользователи не найдены.')}
             </p>
           ) : (
             <>
@@ -185,9 +186,9 @@ export function StudentsHub() {
                 <p className="hub-hint">
                   🎓{' '}
                   {L(
-                    'Talaba adashib mustaqil hisob ochgan bo‘lsa — uni «Talabalar»dan oching va «Guruhga o‘tkazish»ni bosing. Paroli va ballari saqlanadi, o‘chirish shart emas.',
-                    'If a student opened an independent account by mistake, open them under “Students” and press “Move to a group”. The password and points are kept — no need to delete.',
-                    'Если студент по ошибке открыл самостоятельный аккаунт — откройте его в «Студенты» и нажмите «Перевести в группу». Пароль и баллы сохранятся, удалять не нужно.',
+                    'Foydalanuvchi adashib mustaqil hisob ochgan bo‘lsa — uni «Foydalanuvchilar»dan oching va «Guruhga o‘tkazish»ni bosing. Paroli va ballari saqlanadi, o‘chirish shart emas.',
+                    'If a user opened an independent account by mistake, open them under “Users” and press “Move to a group”. The password and points are kept — no need to delete.',
+                    'Если пользователь по ошибке открыл самостоятельный аккаунт — откройте его в «Пользователи» и нажмите «Перевести в группу». Пароль и баллы сохранятся, удалять не нужно.',
                   )}
                 </p>
               )}
@@ -202,7 +203,7 @@ export function StudentsHub() {
                           ['notes', '🔔 ' + L('Eslatma', 'Reminder', 'Напоминание')],
                         ] as const)
                       : []),
-                    ['list', '👤 ' + L('Talabalar', 'Students', 'Студенты')],
+                    ['list', '👤 ' + L('Foydalanuvchilar', 'Users', 'Пользователи')],
                   ] as const
                 ).map(([id, label]) => (
                   <button
@@ -220,9 +221,9 @@ export function StudentsHub() {
               {group === INDEPENDENT && tab === 'limits' ? (
                 <p className="muted">
                   {L(
-                    'Mustaqil o‘quvchilarning guruhi yo‘q — bo‘limlarni har biriga «Talaba bilan» orqali alohida yoping.',
-                    'Independent learners have no group — close sections for each one under “With a student”.',
-                    'У самостоятельных слушателей нет группы — закрывайте разделы каждому через «Со студентом».',
+                    'Mustaqil o‘quvchilarning guruhi yo‘q — bo‘limlarni har biriga «Foydalanuvchi bilan» orqali alohida yoping.',
+                    'Independent learners have no group — close sections for each one under “With a user”.',
+                    'У самостоятельных слушателей нет группы — закрывайте разделы каждому через «С пользователем».',
                   )}
                 </p>
               ) : tab === 'limits' ? (
@@ -324,16 +325,16 @@ function GroupLimits({ ctx, group, members }: { ctx: Ctx; group: string; members
     <div className="hub-block">
       <p className="muted">
         {L(
-          `«${group}» guruhidagi barcha talabalar uchun. Yopilgan bo‘lim menyuda ko‘rinmaydi va server ham ochmaydi.`,
-          `For every student in “${group}”. A closed section disappears from the menu and the server refuses it.`,
-          `Для всех студентов группы «${group}». Закрытый раздел исчезает из меню, сервер его не открывает.`,
+          `«${group}» guruhidagi barcha foydalanuvchilar uchun. Yopilgan bo‘lim menyuda ko‘rinmaydi va server ham ochmaydi.`,
+          `For every user in “${group}”. A closed section disappears from the menu and the server refuses it.`,
+          `Для всех пользователей группы «${group}». Закрытый раздел исчезает из меню, сервер его не открывает.`,
         )}
         {own > 0 &&
           ' ' +
             L(
-              `${own} ta talabaning o‘z sozlamasi bor — u guruhnikidan ustun.`,
-              `${own} students have their own setting, which wins over the group.`,
-              `У ${own} студентов своя настройка — она важнее групповой.`,
+              `${own} ta foydalanuvchining o‘z sozlamasi bor — u guruhnikidan ustun.`,
+              `${own} users have their own setting, which wins over the group.`,
+              `У ${own} пользователей своя настройка — она важнее групповой.`,
             )}
       </p>
       <div className="hub-presets">
@@ -399,15 +400,19 @@ function StudentLimits({ ctx, s }: { ctx: Ctx; s: HubStudent }) {
       'studentLimits',
       { op: 'set', scope: 'u', key: s.id, name: s.name, group: s.classId || '', f: draft },
       'limits-u',
-      L('Talaba bo‘limlari saqlandi', 'Student sections saved', 'Разделы студента сохранены'),
+      L(
+        'Foydalanuvchi bo‘limlari saqlandi',
+        'User sections saved',
+        'Разделы пользователя сохранены',
+      ),
     );
   return (
     <div className="hub-block">
       <p className="muted">
         {L(
-          '«Guruh bo‘yicha» — guruh sozlamasi amal qiladi. «Ochiq» yoki «Yopiq» — faqat shu talabaga, guruhnikidan ustun.',
-          '“As the group” follows the group setting. “Open” or “Closed” applies to this student only and wins over the group.',
-          '«Как в группе» — действует настройка группы. «Открыт» или «Закрыт» — только для этого студента, важнее групповой.',
+          '«Guruh bo‘yicha» — guruh sozlamasi amal qiladi. «Ochiq» yoki «Yopiq» — faqat shu foydalanuvchiga, guruhnikidan ustun.',
+          '“As the group” follows the group setting. “Open” or “Closed” applies to this user only and wins over the group.',
+          '«Как в группе» — действует настройка группы. «Открыт» или «Закрыт» — только для этого пользователя, важнее групповой.',
         )}
       </p>
       <div className="hub-presets">
@@ -570,9 +575,9 @@ function ReopenButton({
           'reopen' + s.id + topic.id,
           '🔁 ' +
             L(
-              'Ikkinchi urinish berildi — talaba sahifasini yangilasin',
-              'Second attempt given — the student should reload the page',
-              'Вторая попытка выдана — студенту нужно обновить страницу',
+              'Ikkinchi urinish berildi — foydalanuvchi sahifasini yangilasin',
+              'Second attempt given — the user should reload the page',
+              'Вторая попытка выдана — пользователю нужно обновить страницу',
             ),
         );
       }}
@@ -610,7 +615,7 @@ function GroupMarks({ ctx, members }: { ctx: Ctx; members: HubStudent[] }) {
         <table>
           <thead>
             <tr>
-              <th>{L('Talaba', 'Student', 'Студент')}</th>
+              <th>{L('Foydalanuvchi', 'User', 'Пользователь')}</th>
               <th>{L('Avtomatik baho', 'Automatic grade', 'Авто-оценка')}</th>
               <th>{L('Amaliy baho', 'Practical grade', 'Практическая оценка')}</th>
               <th>{L('Ball (jami)', 'Points (total)', 'Баллы (всего)')}</th>
@@ -801,16 +806,16 @@ function GroupPremium({ ctx, members }: { ctx: Ctx; members: HubStudent[] }) {
     <div className="hub-block">
       <p className="muted">
         {L(
-          `${members.length} ta talabadan ${subs} tasida obuna bor. Bu yerda obuna berasiz, uzaytirasiz yoki bekor qilasiz. To‘lov cheklari — «To‘lovlar» bo‘limida.`,
-          `${subs} of ${members.length} students have Premium. Give, extend or cancel it here. Payment receipts are under “Payments”.`,
-          `Подписка у ${subs} из ${members.length} студентов. Здесь можно выдать, продлить или отменить. Чеки — в разделе «Платежи».`,
+          `${members.length} ta foydalanuvchidan ${subs} tasida obuna bor. Bu yerda obuna berasiz, uzaytirasiz yoki bekor qilasiz. To‘lov cheklari — «To‘lovlar» bo‘limida.`,
+          `${subs} of ${members.length} users have Premium. Give, extend or cancel it here. Payment receipts are under “Payments”.`,
+          `Подписка у ${subs} из ${members.length} пользователей. Здесь можно выдать, продлить или отменить. Чеки — в разделе «Платежи».`,
         )}
       </p>
       <div className="academic-table hub-table">
         <table>
           <thead>
             <tr>
-              <th>{L('Talaba', 'Student', 'Студент')}</th>
+              <th>{L('Foydalanuvchi', 'User', 'Пользователь')}</th>
               <th>{L('Obuna', 'Premium', 'Подписка')}</th>
             </tr>
           </thead>
@@ -874,7 +879,7 @@ function StudentTable({ ctx, rows }: { ctx: Ctx; rows: HubStudent[] }) {
       <table>
         <thead>
           <tr>
-            <th>{L('Talaba', 'Student', 'Студент')}</th>
+            <th>{L('Foydalanuvchi', 'User', 'Пользователь')}</th>
             <th>{L('Guruh', 'Group', 'Группа')}</th>
             <th>{L('Ball', 'Points', 'Баллы')}</th>
             <th>{L('Holat', 'Status', 'Статус')}</th>
@@ -939,7 +944,7 @@ function StudentSearch({
       <input
         className="input"
         autoFocus
-        aria-label={L('Talabani qidirish', 'Search students', 'Поиск студентов')}
+        aria-label={L('Foydalanuvchini qidirish', 'Search users', 'Поиск пользователей')}
         placeholder={L(
           'Ism, familiya, guruh yoki email',
           'Name, surname, group or email',
@@ -950,9 +955,9 @@ function StudentSearch({
       />
       <p className="muted">
         {L(
-          `${view.students.length} ta hisob. Talabani bosing — uning hamma sozlamasi ochiladi.`,
-          `${view.students.length} accounts. Click a student to open all of their settings.`,
-          `${view.students.length} аккаунтов. Нажмите на студента, чтобы открыть все его настройки.`,
+          `${view.students.length} ta hisob. Foydalanuvchini bosing — uning hamma sozlamasi ochiladi.`,
+          `${view.students.length} accounts. Click a user to open all of their settings.`,
+          `${view.students.length} аккаунтов. Нажмите на пользователя, чтобы открыть все его настройки.`,
         )}
       </p>
       <StudentTable ctx={ctx} rows={rows} />
@@ -971,9 +976,9 @@ function ToUniversity({ ctx, s }: { ctx: Ctx; s: HubStudent }) {
       <p>
         🎓{' '}
         {L(
-          'Bu talaba guruhda o‘qisa, guruhini tanlang — hisobi, paroli va ballari saqlangan holda guruh talabasiga aylanadi.',
-          'If this learner studies in a group, pick it — they become a group student and keep the account, password and points.',
-          'Если этот слушатель учится в группе, выберите её — он станет студентом группы, аккаунт, пароль и баллы сохранятся.',
+          'Bu foydalanuvchi guruhda o‘qisa, guruhini tanlang — hisobi, paroli va ballari saqlangan holda guruhga qo‘shiladi.',
+          'If this person studies in a group, pick it — they join the group and keep the account, password and points.',
+          'Если этот пользователь учится в группе, выберите её — он войдёт в группу, аккаунт, пароль и баллы сохранятся.',
         )}
       </p>
       <div className="hub-row">
@@ -1036,7 +1041,7 @@ function StudentCard({
   return (
     <div className="hub-student">
       <Button variant="outline" size="sm" onClick={back}>
-        ← {L('Talabalar ro‘yxati', 'Student list', 'Список студентов')}
+        ← {L('Foydalanuvchilar ro‘yxati', 'User list', 'Список пользователей')}
       </Button>
       <header className="hub-student-head">
         <h3>{s.name}</h3>
@@ -1088,7 +1093,7 @@ function StudentCard({
               {L('Parolni tiklash', 'Reset password', 'Сбросить пароль')}
             </Button>
             <Button variant="outline" size="sm" onClick={remove}>
-              {L('Talabani o‘chirish', 'Remove student', 'Удалить студента')}
+              {L('Foydalanuvchini o‘chirish', 'Remove user', 'Удалить пользователя')}
             </Button>
           </div>
         )}
@@ -1196,9 +1201,9 @@ function StudentCard({
           <h4>🔔 {L('Eslatma', 'Reminder', 'Напоминание')}</h4>
           <p className="muted">
             {L(
-              'Faqat shu talabaning bosh sahifasidagi «Eslatmalar»da chiqadi.',
-              'Shown only in this student’s home page “Reminders”.',
-              'Показывается только в «Напоминаниях» на главной этого студента.',
+              'Faqat shu foydalanuvchining bosh sahifasidagi «Eslatmalar»da chiqadi.',
+              'Shown only in this user’s home page “Reminders”.',
+              'Показывается только в «Напоминаниях» на главной этого пользователя.',
             )}
           </p>
           <RemindersAdmin fixed={{ user: { id: s.id, name: s.name } }} />
@@ -1310,9 +1315,9 @@ function ResetPassword({
         role="dialog"
         aria-modal="true"
         aria-label={L(
-          'Talaba parolini tiklash',
-          'Reset the student’s password',
-          'Сброс пароля студента',
+          'Foydalanuvchi parolini tiklash',
+          'Reset the user’s password',
+          'Сброс пароля пользователя',
         )}
         onSubmit={async (e) => {
           e.preventDefault();
@@ -1323,9 +1328,9 @@ function ResetPassword({
             await call('legacyResetPassword', { id: u.legacyId, password });
             toast(
               L(
-                'Parol yangilandi. Talaba ism-familiyasi va yangi paroli bilan kiradi. Ballari saqlandi.',
-                'Password updated. The student signs in with their name and the new password. Points are kept.',
-                'Пароль обновлён. Студент входит по имени и новому паролю. Баллы сохранены.',
+                'Parol yangilandi. Foydalanuvchi ism-familiyasi va yangi paroli bilan kiradi. Ballari saqlandi.',
+                'Password updated. The user signs in with their name and the new password. Points are kept.',
+                'Пароль обновлён. Пользователь входит по имени и новому паролю. Баллы сохранены.',
               ),
             );
             done();
@@ -1342,9 +1347,9 @@ function ResetPassword({
         </p>
         <p className="muted">
           {L(
-            'Ballar va bajarilgan ishlar saqlanadi. «1111» qoldirsangiz — talaba 1111 bilan kiradi va darhol o‘ziga yangi parol qo‘yadi (shundan keyin 1111 yana ishlamaydi). Yoki kamida 8 belgili yangi parolni o‘zingiz bering.',
-            'Points and completed work are kept. Keep “1111” and the student logs in with 1111 and immediately sets a new password (after that 1111 stops working again). Or give a new password of at least 8 characters yourself.',
-            'Баллы и работы сохраняются. Оставьте «1111» — студент войдёт с 1111 и сразу задаст новый пароль (после этого 1111 снова перестанет работать). Или задайте новый пароль от 8 символов сами.',
+            'Ballar va bajarilgan ishlar saqlanadi. «1111» qoldirsangiz — foydalanuvchi 1111 bilan kiradi va darhol o‘ziga yangi parol qo‘yadi (shundan keyin 1111 yana ishlamaydi). Yoki kamida 8 belgili yangi parolni o‘zingiz bering.',
+            'Points and completed work are kept. Keep “1111” and the user logs in with 1111 and immediately sets a new password (after that 1111 stops working again). Or give a new password of at least 8 characters yourself.',
+            'Баллы и работы сохраняются. Оставьте «1111» — пользователь войдёт с 1111 и сразу задаст новый пароль (после этого 1111 снова перестанет работать). Или задайте новый пароль от 8 символов сами.',
           )}
         </p>
         <label>
@@ -1399,7 +1404,7 @@ function DeleteStudent({
         className="panel roster-reset"
         role="dialog"
         aria-modal="true"
-        aria-label={L('Talabani o‘chirish', 'Remove student', 'Удалить студента')}
+        aria-label={L('Foydalanuvchini o‘chirish', 'Remove user', 'Удалить пользователя')}
         onSubmit={async (e) => {
           e.preventDefault();
           if (busy) return;
@@ -1409,9 +1414,9 @@ function DeleteStudent({
             await call('legacyDeleteStudent', { id: u.legacyId, confirmation });
             toast(
               L(
-                'Talaba ro‘yxatdan o‘chirildi.',
-                'The student was removed from the list.',
-                'Студент удалён из списка.',
+                'Foydalanuvchi ro‘yxatdan o‘chirildi.',
+                'The user was removed from the list.',
+                'Пользователь удалён из списка.',
               ),
             );
             done();
@@ -1422,7 +1427,7 @@ function DeleteStudent({
           }
         }}
       >
-        <h2>{L('Talabani o‘chirish', 'Remove student', 'Удалить студента')}</h2>
+        <h2>{L('Foydalanuvchini o‘chirish', 'Remove user', 'Удалить пользователя')}</h2>
         <p>
           <strong>{u.name}</strong> · {u.classId || '—'}
         </p>

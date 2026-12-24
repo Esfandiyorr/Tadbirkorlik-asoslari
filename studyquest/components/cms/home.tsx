@@ -4,7 +4,9 @@ import { ArrowRight, PackageCheck, PartyPopper, X } from 'lucide-react';
 import { useApp } from '../provider';
 import { useSkin } from '../skin';
 import { StageBadge } from '../order-stage';
-import { useNews, NewsItemReader, type NewsItem } from '../announcements';
+import { useNews, type NewsItem } from '../announcements';
+import { Guard } from '../part';
+import { NewsItemReader } from '../parts';
 import { newsCards } from '../home-reminders';
 import { tr } from '@/lib/points';
 import { cleanBlocks, type BlockId } from '@/lib/cms/theme';
@@ -62,7 +64,7 @@ export function Arranged({
       {groups.map((g) => {
         const inner = g.ids.map((id) => (
           <div key={id} className={'cms-block is-' + id} data-cms-block={id}>
-            {blocks[id]}
+            <Guard quiet>{blocks[id]}</Guard>
           </div>
         ));
         return (

@@ -140,9 +140,9 @@ export function ExamAdmin() {
       </ul>
       <p className="muted exa-note">
         {L(
-          'Bo‘lim tizimga kirgan hamma uchun bepul. «Faqat imtihon uchun» belgilangan savollar mashqda ko‘rinmaydi — faqat yakuniy sinovga tushadi va to‘g‘ri javobi talabaga ko‘rsatilmaydi. Belgisiz savollar mashqda ham, yakuniy sinovda ham chiqadi. Savollar yuklanmaguncha talabalar «Testlar tez orada yuklanadi» yozuvini ko‘radi.',
-          'The section is free for every signed-in user. Questions marked “Exam-only” never appear in practice — only in the final exam, and their correct answer is never shown to students. Unmarked questions appear in both. Until questions are uploaded, students see “Questions are coming soon”.',
-          'Раздел бесплатен для всех вошедших. Вопросы с пометкой «Только для экзамена» не попадают в практику — только в итоговый тест, и правильный ответ студенту не показывается. Вопросы без пометки — и в практике, и в тесте. Пока вопросов нет, студенты видят «Вопросы скоро появятся».',
+          'Bo‘lim tizimga kirgan hamma uchun bepul. «Faqat imtihon uchun» belgilangan savollar mashqda ko‘rinmaydi — faqat yakuniy sinovga tushadi va to‘g‘ri javobi qatnashchiga ko‘rsatilmaydi. Belgisiz savollar mashqda ham, yakuniy sinovda ham chiqadi. Savollar yuklanmaguncha qatnashchilar «Testlar tez orada yuklanadi» yozuvini ko‘radi.',
+          'The section is free for every signed-in user. Questions marked “Exam-only” never appear in practice — only in the final exam, and their correct answer is never shown to participants. Unmarked questions appear in both. Until questions are uploaded, participants see “Questions are coming soon”.',
+          'Раздел бесплатен для всех вошедших. Вопросы с пометкой «Только для экзамена» не попадают в практику — только в итоговый тест, и правильный ответ участнику не показывается. Вопросы без пометки — и в практике, и в тесте. Пока вопросов нет, участники видят «Вопросы скоро появятся».',
         )}
       </p>
       {!!view.buyers.length && (

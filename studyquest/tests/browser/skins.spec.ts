@@ -408,7 +408,7 @@ test('the administrator opens designs to a pilot group and changes pictures only
     });
     // dizayn rasmlari (07) — «Rasmlar kutubxonasi»: m1 muqovasi almashtiriladi, yangi bosh sahifa rasmi qo'shiladi
     const studio = await openStudio(adminPage, 'Rasmlar kutubxonasi');
-    await unfold(studio, 'Daftar dizayni illustratsiyalari (talaba tanlaydigan rasmlar)');
+    await unfold(studio, 'Daftar dizayni illustratsiyalari (foydalanuvchi tanlaydigan rasmlar)');
     const lib = adminPage.locator('#dizayn-rasmlari');
     await expect(lib.getByRole('tab', { name: 'Bosh sahifa' })).toBeVisible();
     const sample = readFileSync(

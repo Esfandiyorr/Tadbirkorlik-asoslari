@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-/* 👥 «Talabalar bilan ishlash»: guruh yoki bitta talaba bilan ishlashning yagona joyi. */
+/* 👥 «Foydalanuvchilar bilan ishlash»: guruh yoki bitta talaba bilan ishlashning yagona joyi. */
 const as = (page: Page, id: string) => page.request.post('/api/auth/demo', { data: { id } });
 const limits = (page: Page, input: Record<string, unknown>) =>
   page.request.post('/api/platform', { data: { action: 'studentLimits', input } });
@@ -14,9 +14,9 @@ test('a group gets “reading only”: the student keeps only the presentations,
   await limits(page, { op: 'clear', scope: 'g', key: 'AP-223' });
   await limits(page, { op: 'clear', scope: 'u', key: 'demo-student' });
   await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
+  await page.getByRole('button', { name: 'Foydalanuvchilar bilan ishlash', exact: true }).click();
   const hub = page.locator('.students-hub');
-  await expect(hub.getByRole('heading', { name: /Talabalar bilan ishlash/ })).toBeVisible();
+  await expect(hub.getByRole('heading', { name: /Foydalanuvchilar bilan ishlash/ })).toBeVisible();
   await expect(hub.locator('.hub-pick select')).toHaveValue('AP-223');
   // 🎚 Bo'limlar: «Faqat taqdimotlarni o'qish» → saqlash
   await hub.getByRole('button', { name: /Faqat taqdimotlarni o‘qish/ }).click();
@@ -67,8 +67,8 @@ test('a group gets “reading only”: the student keeps only the presentations,
   );
 
   // 👤 bitta talabaga guruhdan farqli: Arena ochiq
-  await hub.getByRole('button', { name: /Talaba bilan/ }).click();
-  await hub.getByLabel('Talabani qidirish').fill('Madina');
+  await hub.getByRole('button', { name: /Foydalanuvchi bilan/ }).click();
+  await hub.getByLabel('Foydalanuvchini qidirish').fill('Madina');
   const row = hub.locator('.hub-table tbody tr').filter({ hasText: 'Madina Ergasheva' });
   await expect(row).toContainText('yopiq');
   await row.getByRole('button', { name: 'Madina Ergasheva' }).click();
@@ -77,7 +77,7 @@ test('a group gets “reading only”: the student keeps only the presentations,
     .filter({ has: page.locator('h4', { hasText: /Bo‘limlar/ }) });
   await own.getByLabel('🎮 Arena (o‘yinlar)').selectOption('on');
   await own.getByRole('button', { name: 'Saqlash' }).click();
-  await expect(page.locator('.toast')).toContainText('Talaba bo‘limlari saqlandi');
+  await expect(page.locator('.toast')).toContainText('Foydalanuvchi bo‘limlari saqlandi');
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(nav).toContainText('Arena');
@@ -127,7 +127,7 @@ test('grades, second attempts, status and Premium for a group in one place', asy
     await route.fulfill({ json: { ok: true } });
   });
   await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
+  await page.getByRole('button', { name: 'Foydalanuvchilar bilan ishlash', exact: true }).click();
   const hub = page.locator('.students-hub');
   // 📝 Baholar: kunlik mavzuga amaliy baho (5 → +10 ball) va 🔁 ikkinchi urinish
   await hub.getByRole('tab', { name: /Baholar/ }).click();
@@ -150,10 +150,10 @@ test('grades, second attempts, status and Premium for a group in one place', asy
   ]);
   // 💎 Obuna: guruhda kimda bor va kimda yo'q
   await hub.getByRole('tab', { name: /Obuna/ }).click();
-  await expect(hub).toContainText('1 ta talabadan 0 tasida obuna bor');
+  await expect(hub).toContainText('1 ta foydalanuvchidan 0 tasida obuna bor');
   await expect(hub.locator('.hub-table tbody tr')).toContainText('Obuna yo‘q');
   // 👤 Talabalar → talaba kartasi: hamma sozlama bitta joyda
-  await hub.getByRole('tab', { name: /Talabalar/ }).click();
+  await hub.getByRole('tab', { name: /Foydalanuvchilar/ }).click();
   await hub.getByRole('button', { name: 'Ali Valiyev' }).click();
   for (const h of [
     '🪪 Hisob',
@@ -178,7 +178,7 @@ test('a personal reminder from the student card reaches only that student, never
     page.request.post('/api/platform', { data: { action: 'reminders', input } });
   try {
     await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
+    await page.getByRole('button', { name: 'Foydalanuvchilar bilan ishlash', exact: true }).click();
     const hub = page.locator('.students-hub');
     // guruhga — «🔔 Eslatma» tabidan
     await hub.getByRole('tab', { name: /Eslatma/ }).click();
@@ -187,8 +187,8 @@ test('a personal reminder from the student card reaches only that student, never
     await hub.getByRole('button', { name: 'Eslatma qo‘shish' }).click();
     await expect(hub.locator('.reminders-list li')).toContainText('👥 AP-223');
     // bitta talabaga — talaba kartasidan
-    await hub.getByRole('button', { name: /Talaba bilan/ }).click();
-    await hub.getByLabel('Talabani qidirish').fill('Madina');
+    await hub.getByRole('button', { name: /Foydalanuvchi bilan/ }).click();
+    await hub.getByLabel('Foydalanuvchini qidirish').fill('Madina');
     await hub.locator('.hub-table').getByRole('button', { name: 'Madina Ergasheva' }).click();
     const card = hub
       .locator('.hub-card')
@@ -252,11 +252,11 @@ test('a student who opened an independent account by mistake is moved into a gro
     await route.fulfill({ json: { ok: true } });
   });
   await page.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
+  await page.getByRole('button', { name: 'Foydalanuvchilar bilan ishlash', exact: true }).click();
   const hub = page.locator('.students-hub');
   await hub.locator('select').first().selectOption({ label: 'Mustaqil o‘quvchilar' });
   await expect(hub.locator('.hub-hint')).toContainText('«Guruhga o‘tkazish»ni bosing');
-  await hub.getByRole('tab', { name: /Talabalar/ }).click();
+  await hub.getByRole('tab', { name: /Foydalanuvchilar/ }).click();
   await hub.getByRole('button', { name: 'Nodir Rasulov' }).click();
   const move = hub.locator('.hub-move');
   const button = move.getByRole('button', { name: /Guruhga o‘tkazish/ });

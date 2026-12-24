@@ -532,7 +532,7 @@ export async function examAct(a: Actor, raw: unknown, now = Date.now()) {
     const c: StoredCert = {
       uid: a.id,
       uk: me,
-      name: (a.name || 'Talaba').slice(0, 120),
+      name: (a.name || 'Foydalanuvchi').slice(0, 120),
       ...(a.classId ? { group: String(a.classId).slice(0, 40) } : {}),
       score: d.score,
       total: d.total,

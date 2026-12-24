@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, ArrowLeft, BookOpen, FileSpreadsheet, Printer } from 'lucide-react';
 import { useApp } from '../provider';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { downloadCsv, escHtml, printHtml } from '../edu/ui';
 import { TeamTable } from './room';

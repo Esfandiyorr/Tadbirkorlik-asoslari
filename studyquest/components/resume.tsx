@@ -124,9 +124,12 @@ function fromHistory(d: Data): Place | null {
 }
 
 /** Bosh sahifa uchun: oxirgi joy (server yozuvi yoki o'qish tarixi) yoki null. */
-export function useResume(): { open: boolean; place: Place | null } {
+export function useResume(): { open: boolean; place: Place | null; waiting?: true } {
   const { data } = useApp();
-  const { feed } = useLearnFeed();
+  const { feed, failed } = useLearnFeed();
+  // ma'lumot yo'lda: karta joyi band qilinadi (bo'lim yoqilgani ma'lum bo'lsa), kelganda sahifa sakramaydi
+  if (data?.user && !feed && !failed && data.enabledModules?.includes('lesson-resume'))
+    return { open: false, place: fromHistory(data), waiting: true };
   if (!data?.user || !feed?.resume?.open) return { open: false, place: null };
   return { open: true, place: feed.resume.last || fromHistory(data) };
 }
@@ -136,12 +139,16 @@ export function ResumeCard() {
   const { data, lang } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
-  const { open, place } = useResume();
-  if (!open || !data) return null;
+  const { open, place, waiting } = useResume();
+  if ((!open && !waiting) || !data) return null;
+  const card = (kind: string) =>
+    waiting
+      ? { className: kind + ' is-wait', inert: true, 'aria-hidden': true }
+      : { className: kind, 'aria-labelledby': 'resume-h', 'data-testid': 'resume-card' };
   if (place) {
     const pct = place.slides ? Math.round(((place.slide + 1) * 100) / place.slides) : 0;
     return (
-      <section className="resume-card" aria-labelledby="resume-h" data-testid="resume-card">
+      <section {...card('resume-card')}>
         <span className="resume-icon" aria-hidden="true">
           <PlayCircle size={26} />
         </span>
@@ -178,7 +185,7 @@ export function ResumeCard() {
   const recs = openCourses(data).slice(0, 3);
   if (!recs.length) return null;
   return (
-    <section className="resume-card is-start" aria-labelledby="resume-h" data-testid="resume-card">
+    <section {...card('resume-card is-start')}>
       <div className="resume-text">
         <p className="resume-kicker">{L('Boshlash', 'Start', 'Начать', 'home.start.text')}</p>
         <h2 id="resume-h">

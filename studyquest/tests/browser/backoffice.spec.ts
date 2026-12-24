@@ -46,7 +46,12 @@ test('the site manager opens with clear cards and leads to every admin task', as
   for (const name of ['To‘lovlar', 'Jonli test', 'Avatarlar', 'E’lonlar', 'Dizayn va kontent'])
     await expect(hub.locator('.bo-card-btn').filter({ hasText: name })).toBeVisible();
   // Tablarda bor bo'limlar (Mavzular holati, Talabalar, Platforma, eski panel) kartochka sifatida takrorlanmaydi.
-  for (const name of ['Mavzular holati', 'Talabalar bilan ishlash', 'eski panel', 'Platforma'])
+  for (const name of [
+    'Mavzular holati',
+    'Foydalanuvchilar bilan ishlash',
+    'eski panel',
+    'Platforma',
+  ])
     await expect(hub.locator('.bo-card-btn').filter({ hasText: name })).toHaveCount(0);
   // Texnik bo'limlar yig'ilgan: ochilganda ko'rinadi.
   await expect(hub.locator('.bo-card-btn').filter({ hasText: 'Baza xavfsizligi' })).toBeHidden();
@@ -141,7 +146,7 @@ test('the administrator fills the question bank, schedules daily games and creat
   const own = tashkent(Date.now() + 45 * 60000);
   await page.getByLabel('Sana').fill(own.d);
   await page.getByLabel('Vaqti', { exact: true }).fill(own.t);
-  await page.getByLabel(/Talabalarga eslatma/).fill('Iqtisod bo‘yicha');
+  await page.getByLabel(/Foydalanuvchilarga eslatma/).fill('Iqtisod bo‘yicha');
   await page.getByRole('button', { name: /Tasodifiy 15 ta/ }).click();
   await expect(page.locator('.bo-qlist em')).toHaveCount(6);
   page.once('dialog', (d) => d.accept());

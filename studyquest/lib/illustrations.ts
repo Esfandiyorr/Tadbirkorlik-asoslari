@@ -64,8 +64,8 @@ const DIMS: Record<string, [number, number]> = {
   'cover-team': [763, 507],
 };
 const HERO_NAMES: Record<string, string> = {
-  boy: 'Talaba yigit',
-  girl: 'Talaba qiz',
+  boy: 'Yigit',
+  girl: 'Qiz',
   neutral: 'Neytral chizma',
 };
 const SECTION_NAMES: Record<string, string> = {

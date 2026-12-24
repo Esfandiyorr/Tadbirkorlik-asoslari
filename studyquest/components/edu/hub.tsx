@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, KeyRound, Search, X } from 'lucide-react';
 import { useApp } from '../provider';
-import { adminChatPath, navigate } from '../dashboard';
+import { adminChatPath, navigate } from '../nav';
 import { SiteVisual } from '../site-content';
 import { ArenaOnline, type ArenaMe } from '../arena-online';
 import {
@@ -150,9 +150,9 @@ export function EduHub({
           <p>
             {toolsOnly
               ? L(
-                  `${tools} ta vosita: pedagogik metodlar, so‘rovnoma va so‘zlar buluti, talaba xizmatlari va foydali saytlar.`,
-                  `${tools} tools: teaching methods, polls and word clouds, student services and useful sites.`,
-                  `${tools} инструментов: методы, опросы и облако слов, сервисы студента и полезные сайты.`,
+                  `${tools} ta vosita: pedagogik metodlar, so‘rovnoma va so‘zlar buluti, o‘qish uchun xizmatlar va foydali saytlar.`,
+                  `${tools} tools: teaching methods, polls and word clouds, study services and useful sites.`,
+                  `${tools} инструментов: методы, опросы и облако слов, сервисы для учёбы и полезные сайты.`,
                 )
               : L(
                   `O‘yinlar, ${tools} ta interaktiv vosita, darsda ishlatiladigan metodlar va foydali saytlar — bir joyda. O‘z testingizni tuzing va kursdoshlaringizni PIN yoki havola orqali taklif qiling.`,

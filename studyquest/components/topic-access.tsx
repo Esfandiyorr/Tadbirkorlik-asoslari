@@ -50,9 +50,9 @@ export function TopicAccessPanel() {
       row.state === 'groups' &&
       !confirm(
         L(
-          `Tadbirkorlik asoslari · ${row.order + 1}-mavzu: ${row.title}. Amal barcha talabaga ta’sir qiladi: ${row.groups.length} ta guruh va ${row.students} ta talabaga berilgan alohida ruxsat umumiy holat bilan almashtiriladi. Davom etasizmi?`,
-          `Entrepreneurship · topic ${row.order + 1}: ${row.title}. This affects all students and replaces separate access of ${row.groups.length} groups and ${row.students} students. Continue?`,
-          `Предпринимательство · тема ${row.order + 1}: ${row.title}. Изменение для всех студентов заменит отдельный доступ: групп — ${row.groups.length}, студентов — ${row.students}. Продолжить?`,
+          `Tadbirkorlik asoslari · ${row.order + 1}-mavzu: ${row.title}. Amal barcha qatnashchiga ta’sir qiladi: ${row.groups.length} ta guruh va ${row.students} ta qatnashchiga berilgan alohida ruxsat umumiy holat bilan almashtiriladi. Davom etasizmi?`,
+          `Entrepreneurship · topic ${row.order + 1}: ${row.title}. This affects all participants and replaces separate access of ${row.groups.length} groups and ${row.students} participants. Continue?`,
+          `Предпринимательство · тема ${row.order + 1}: ${row.title}. Изменение для всех участников заменит отдельный доступ: групп — ${row.groups.length}, участников — ${row.students}. Продолжить?`,
         ),
       )
     )
@@ -101,7 +101,7 @@ export function TopicAccessPanel() {
         {[
           ...r.groups,
           ...(r.students
-            ? [L(`${r.students} talaba`, `${r.students} students`, `${r.students} студ.`)]
+            ? [L(`${r.students} kishi`, `${r.students} participants`, `${r.students} чел.`)]
             : []),
         ].join(', ')}
       </span>
@@ -117,9 +117,9 @@ export function TopicAccessPanel() {
           <h2>🎚 {L('Mavzular holati', 'Topic access', 'Доступ к темам')}</h2>
           <p className="muted">
             {L(
-              'Har mavzuni bir bosishda barcha talabalar uchun yoping, o‘qish rejimiga o‘tkazing yoki oching. Talabalarda sahifa 30 soniya ichida o‘zi yangilanadi.',
-              'Close a topic, switch it to reading mode or open it for every student with one click. Student pages update by themselves within 30 seconds.',
-              'Одним нажатием закройте тему, переведите её в режим чтения или откройте для всех студентов. Страницы студентов обновятся сами за 30 секунд.',
+              'Har mavzuni bir bosishda barcha qatnashchilar uchun yoping, o‘qish rejimiga o‘tkazing yoki oching. Qatnashchilarda sahifa 30 soniya ichida o‘zi yangilanadi.',
+              'Close a topic, switch it to reading mode or open it for every participant with one click. Participant pages update by themselves within 30 seconds.',
+              'Одним нажатием закройте тему, переведите её в режим чтения или откройте для всех участников. Страницы участников обновятся сами за 30 секунд.',
             )}
           </p>
         </div>
@@ -128,9 +128,9 @@ export function TopicAccessPanel() {
         <li>
           <b>🔒 {L('Yopiq', 'Closed', 'Закрыта')}</b> —{' '}
           {L(
-            'talaba ham, mehmon ham ocha olmaydi.',
-            'neither students nor guests can open it.',
-            'не откроют ни студенты, ни гости.',
+            'qatnashchi ham, mehmon ham ocha olmaydi.',
+            'neither participants nor guests can open it.',
+            'не откроют ни участники, ни гости.',
           )}
         </li>
         <li>

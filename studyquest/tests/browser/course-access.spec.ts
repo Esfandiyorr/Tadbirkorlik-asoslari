@@ -54,8 +54,8 @@ test('the sign-in page: name and password, three languages, sign-up with «Are y
   await page.getByLabel('Ism', { exact: true }).fill('Aziz');
   await page.getByLabel('Familiya').fill('Karimov');
   await page.getByRole('button', { name: 'Davom etish' }).click();
-  await expect(page.getByRole('heading', { name: 'Talabamisiz?' })).toBeVisible();
-  await page.getByRole('button', { name: /Ha, talabaman/ }).click();
+  await expect(page.getByRole('heading', { name: 'Kurs guruhingiz bormi?' })).toBeVisible();
+  await page.getByRole('button', { name: /Ha, guruhim bor/ }).click();
   const list = page.getByLabel('Ro‘yxatdan tanlang');
   await expect(list.locator('option', { hasText: 'YES-123' })).toHaveCount(1);
   const own = page.getByLabel('yoki o‘zingiz yozing');
@@ -188,9 +188,9 @@ test('the administrator can approve and revoke course access', async ({ page }) 
   await expect(row.locator('.bo-group')).toHaveText('🎓 AP-223');
   await row.getByRole('button', { name: 'Ruxsat berish: Dilnoza Karimova' }).click();
   await expect(sec).toContainText('Yangi so‘rov yo‘q.');
-  // ruxsat berilganlar soni; har biri bilan ishlash — «Talabalar bilan ishlash» bo'limida
+  // ruxsat berilganlar soni; har biri bilan ishlash — «Foydalanuvchilar bilan ishlash» bo'limida
   await expect(sec).toContainText('Ruxsat berilganlar (1)');
-  await expect(sec).toContainText('Talabalar bilan ishlash');
+  await expect(sec).toContainText('Foydalanuvchilar bilan ishlash');
   expect(sent).toEqual([{ op: 'approve', uid: 'uidX', paymentId: null }]);
 });
 

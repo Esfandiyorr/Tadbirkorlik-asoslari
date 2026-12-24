@@ -152,9 +152,9 @@ function PlainContent({ openSection }: { openSection: (section: ImageSection) =>
           </li>
           <li>
             {L(
-              'Ish tugagach «Tayyor»ni bosing. Talabalar o‘zgarishni bir daqiqa ichida ko‘radi.',
-              'Press “Done” when finished. Students see the change within a minute.',
-              'Нажмите «Готово». Студенты увидят изменения в течение минуты.',
+              'Ish tugagach «Tayyor»ni bosing. Foydalanuvchilar o‘zgarishni bir daqiqa ichida ko‘radi.',
+              'Press “Done” when finished. Users see the change within a minute.',
+              'Нажмите «Готово». Пользователи увидят изменения в течение минуты.',
             )}
           </li>
         </ol>
@@ -164,8 +164,8 @@ function PlainContent({ openSection }: { openSection: (section: ImageSection) =>
         </Button>
         <p className="bo-hint">
           {L(
-            'Bir xil yozuv saytning hamma joyida birdan o‘zgaradi. Har bir til alohida: o‘zbekcha yozuvni o‘zgartirsangiz, inglizcha va ruscha ko‘rinishi o‘zgarmaydi. Talabaning ismi, ball kabi o‘zgaruvchan yozuvlarni bu yo‘l bilan o‘zgartirib bo‘lmaydi.',
-            'The same text changes everywhere on the site at once. Each language is separate. Changing values such as student names or points is not possible this way.',
+            'Bir xil yozuv saytning hamma joyida birdan o‘zgaradi. Har bir til alohida: o‘zbekcha yozuvni o‘zgartirsangiz, inglizcha va ruscha ko‘rinishi o‘zgarmaydi. Foydalanuvchining ismi, ball kabi o‘zgaruvchan yozuvlarni bu yo‘l bilan o‘zgartirib bo‘lmaydi.',
+            'The same text changes everywhere on the site at once. Each language is separate. Changing values such as user names or points is not possible this way.',
             'Одинаковый текст меняется сразу на всём сайте. Каждый язык — отдельно. Изменяемые значения (имена, баллы) так поменять нельзя.',
           )}
         </p>

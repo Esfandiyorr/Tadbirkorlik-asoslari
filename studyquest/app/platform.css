@@ -16184,6 +16184,10 @@ html {
 }
 
 /* ▶️ 08: «Davom etish» — bosh sahifadagi oxirgi o'qilgan joy yoki ochiq kurslar tavsiyasi */
+/* ma'lumot hali kelmagan: faqat joyi band */
+.resume-card.is-wait > * {
+  visibility: hidden;
+}
 .resume-card {
   display: flex;
   flex-wrap: wrap;

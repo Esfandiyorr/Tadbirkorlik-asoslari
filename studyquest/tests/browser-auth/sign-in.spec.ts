@@ -509,7 +509,7 @@ test('new student registration asks «Are you a student?», saves the group and 
   await page.getByLabel('Ism', { exact: true }).fill('New');
   await page.getByLabel('Familiya').fill('Learner');
   await page.getByRole('button', { name: 'Davom etish' }).click();
-  await page.getByRole('button', { name: /Ha, talabaman/ }).click();
+  await page.getByRole('button', { name: /Ha, guruhim bor/ }).click();
   await page.getByLabel('Ro‘yxatdan tanlang').selectOption('AP-223');
   await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
   await expect(page.locator('.la-pending')).toContainText('Hisobingiz tasdiqlanishi kutilmoqda');
@@ -661,7 +661,7 @@ test('registering again with the same name in the same group does not create a s
   await page.getByLabel('Ism', { exact: true }).fill('Valiyev');
   await page.getByLabel('Familiya').fill('Ali');
   await page.getByRole('button', { name: 'Davom etish' }).click();
-  await page.getByRole('button', { name: /Ha, talabaman/ }).click();
+  await page.getByRole('button', { name: /Ha, guruhim bor/ }).click();
   await page.getByLabel('Ro‘yxatdan tanlang').selectOption('AP-223');
   await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
   await expect(page.locator('.la-error')).toContainText('ballaringiz o‘sha hisobda');

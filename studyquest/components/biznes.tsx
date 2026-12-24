@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Copy, LogIn, Users } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
-import { navigate } from './dashboard';
+import { navigate } from './nav';
 import { arenaBase, newCode, ROOM_CODE, rt, seg, type ArenaMe } from './arena-online';
 import { BizHeader, DecisionForm, FinalReport, MonthReport, SetupForm, mln } from './biznes-play';
 import {
@@ -355,9 +355,9 @@ function Home({
                     'Онлайн-игра с однокурсником в этой (демо) среде отключена.',
                   )
                 : L(
-                    'Kursdosh bilan o‘ynash uchun guruh arenasiga talaba hisobingiz bilan kiring.',
-                    'Sign in with your student account to play against classmates.',
-                    'Чтобы играть с однокурсником, войдите под студенческим аккаунтом.',
+                    'Kursdosh bilan o‘ynash uchun guruh arenasiga o‘z hisobingiz bilan kiring.',
+                    'Sign in to your account to play against classmates.',
+                    'Чтобы играть с однокурсником, войдите в свой аккаунт.',
                   )}
             </p>
           )}
@@ -754,9 +754,9 @@ function RoomGame({ code, me }: { code: string; me: ArenaMe | null }) {
               'Онлайн-игра с однокурсником в этой (демо) среде отключена.',
             )
           : L(
-              'Kursdosh bilan o‘ynash uchun talaba hisobingiz bilan kiring.',
-              'Sign in with your student account to play against a classmate.',
-              'Войдите под студенческим аккаунтом, чтобы играть с однокурсником.',
+              'Kursdosh bilan o‘ynash uchun o‘z hisobingiz bilan kiring.',
+              'Sign in to your account to play against a classmate.',
+              'Войдите в свой аккаунт, чтобы играть с однокурсником.',
             )}
       </p>
     );

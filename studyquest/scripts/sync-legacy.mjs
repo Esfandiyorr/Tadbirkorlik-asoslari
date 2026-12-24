@@ -198,6 +198,8 @@ const mainCourse = config.courses?.[0]?.id;
 const ofMain = (t) => !t.course || t.course === mainCourse;
 const stripNo = (title) => uzQuotes(title).replace(/^[A-Z]+\d+\s*·\s*/, '');
 const catalog = {
+  // ⚡ dars dvigatelining versiyasi: sayt uni oldindan yuklaydi (components/lesson.tsx)
+  engine: engineVersion,
   manualPts: config.manualPts || 2,
   courses: config.courses,
   more: (config.courses || []).slice(1).map((c) => ({

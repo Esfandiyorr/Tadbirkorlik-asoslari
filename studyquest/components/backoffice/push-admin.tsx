@@ -43,17 +43,17 @@ export function PushAdmin() {
         <span className={'bo-pill ' + (s.devices ? 'on' : 'off')}>📲 {s.devices}</span>
         <span>
           {L(
-            `ta qurilmada yoqilgan: 📱 ilovada — ${s.app}, 🌐 brauzerda — ${s.browser}. Odamlar: ${s.students} talaba, ${s.staff} o‘qituvchi/administrator.`,
-            `devices turned on: 📱 in the app — ${s.app}, 🌐 in a browser — ${s.browser}. People: ${s.students} students, ${s.staff} staff.`,
-            `устройств включено: 📱 в приложении — ${s.app}, 🌐 в браузере — ${s.browser}. Люди: ${s.students} студентов, ${s.staff} сотрудников.`,
+            `ta qurilmada yoqilgan: 📱 ilovada — ${s.app}, 🌐 brauzerda — ${s.browser}. Odamlar: ${s.students} foydalanuvchi, ${s.staff} o‘qituvchi/administrator.`,
+            `devices turned on: 📱 in the app — ${s.app}, 🌐 in a browser — ${s.browser}. People: ${s.students} users, ${s.staff} staff.`,
+            `устройств включено: 📱 в приложении — ${s.app}, 🌐 в браузере — ${s.browser}. Люди: ${s.students} пользователей, ${s.staff} сотрудников.`,
           )}
         </span>
       </div>
       <p className="bo-hint">
         {L(
-          'Xabar faqat «🔔 Bildirishnomalar → Yoqish» ni bosganlarga boradi: ilovani telefonga o‘rnatganlar ham, saytni brauzerda ochib yoqqanlar ham. Talabalarga bosh sahifada yoqish taklifi chiqib turadi. iPhone’da faqat «Bosh ekranga qo‘shilgan» ilovada ishlaydi.',
-          'Messages reach only people who pressed “🔔 Notifications → Turn on”: both app users and browser users. Students see an invitation on the home page. On iPhone it works only in the app added to the Home Screen.',
-          'Сообщения получат только те, кто нажал «🔔 Уведомления → Включить» — и в приложении, и в браузере. Студентам на главной показывается приглашение. На iPhone — только в приложении на экране «Домой».',
+          'Xabar faqat «🔔 Bildirishnomalar → Yoqish» ni bosganlarga boradi: ilovani telefonga o‘rnatganlar ham, saytni brauzerda ochib yoqqanlar ham. Foydalanuvchilarga bosh sahifada yoqish taklifi chiqib turadi. iPhone’da faqat «Bosh ekranga qo‘shilgan» ilovada ishlaydi.',
+          'Messages reach only people who pressed “🔔 Notifications → Turn on”: both app users and browser users. Users see an invitation on the home page. On iPhone it works only in the app added to the Home Screen.',
+          'Сообщения получат только те, кто нажал «🔔 Уведомления → Включить» — и в приложении, и в браузере. Пользователям на главной показывается приглашение. На iPhone — только в приложении на экране «Домой».',
         )}
       </p>
       <div className="bo-push-me">
@@ -233,7 +233,8 @@ function SendForm({ data, busy, act }: { data: PushAdminView; busy: string; act:
               {L('Hammaga', 'Everyone', 'Всем')} ({s.devices})
             </option>
             <option value="students">
-              {L('Faqat talabalarga', 'Students only', 'Только студентам')} ({s.studentDevices})
+              {L('Faqat foydalanuvchilarga', 'Users only', 'Только пользователям')} (
+              {s.studentDevices})
             </option>
             <option value="staff">
               {L('O‘qituvchi va administratorlarga', 'Teachers and admins', 'Преподавателям')} (
@@ -381,13 +382,16 @@ const AUTO_ROWS: {
     icon: '🟢',
     uz: [
       'Mavzu ochilganda',
-      '«Mavzular holati»da mavzu 🟢 ochilsa yoki 🔒 dan 📖 o‘qish rejimiga o‘tsa — talabalarga, ball yig‘ish muddati bilan.',
+      '«Mavzular holati»da mavzu 🟢 ochilsa yoki 🔒 dan 📖 o‘qish rejimiga o‘tsa — foydalanuvchilarga, ball yig‘ish muddati bilan.',
     ],
     en: [
       'When a topic opens',
-      'When a topic is opened (or moved from closed to reading) in “Topic access” — to students, with the deadline.',
+      'When a topic is opened (or moved from closed to reading) in “Topic access” — to users, with the deadline.',
     ],
-    ru: ['Когда открыта тема', 'Когда тему открывают в «Доступ к темам» — студентам, со сроком.'],
+    ru: [
+      'Когда открыта тема',
+      'Когда тему открывают в «Доступ к темам» — пользователям, со сроком.',
+    ],
   },
   {
     k: 'news',
@@ -408,9 +412,9 @@ const AUTO_ROWS: {
   {
     k: 'videos',
     icon: '📺',
-    uz: ['Yangi video', '«Mavzu videolari»da mavzuga video qo‘shilganda — talabalarga.'],
-    en: ['New video', 'When a video is added in “Topic videos” — to students.'],
-    ru: ['Новое видео', 'Когда в «Видео по темам» добавлено видео — студентам.'],
+    uz: ['Yangi video', '«Mavzu videolari»da mavzuga video qo‘shilganda — foydalanuvchilarga.'],
+    en: ['New video', 'When a video is added in “Topic videos” — to users.'],
+    ru: ['Новое видео', 'Когда в «Видео по темам» добавлено видео — пользователям.'],
   },
 ];
 
@@ -525,11 +529,15 @@ function History({ data }: { data: PushAdminView }) {
     x === 'all'
       ? L('hammaga', 'everyone', 'всем')
       : x === 'students'
-        ? L('talabalarga', 'students', 'студентам')
+        ? L('foydalanuvchilarga', 'users', 'пользователям')
         : x === 'staff'
           ? L('o‘qituvchilarga', 'staff', 'сотрудникам')
           : x === 'live'
-            ? L('talaba va o‘qituvchilarga', 'students and staff', 'студентам и преподавателям')
+            ? L(
+                'foydalanuvchi va o‘qituvchilarga',
+                'users and staff',
+                'пользователям и преподавателям',
+              )
             : x.startsWith('g:')
               ? '👥 ' + x.slice(2)
               : x;

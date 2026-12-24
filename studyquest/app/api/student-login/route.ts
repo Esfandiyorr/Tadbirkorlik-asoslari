@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     check(
       identity.firebase?.sign_in_provider === 'anonymous' && !isOwnerIdentity(identity),
       403,
-      'Talaba kirish usulidan foydalaning.',
+      'Saytning kirish oynasidan foydalaning.',
     );
     const text = await req.text();
     check(text.length < 8192, 413, 'So‘rov juda katta.');

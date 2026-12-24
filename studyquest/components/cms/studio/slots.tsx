@@ -142,7 +142,7 @@ export function Brand() {
         />
       </section>
       <section className="bo-card">
-        <h3>Bosh sahifadagi talaba rasmi</h3>
+        <h3>Bosh sahifa illustratsiyasi</h3>
         <p className="bo-hint">
           Qaysi rasm ko‘rinishini foydalanuvchining o‘zi tanlaydi (rasmga ikki marta bosadi). Bu
           yerda har variant alohida almashtiriladi, tanlovlar o‘zgarmaydi. Profil avatari — alohida

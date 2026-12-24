@@ -16,9 +16,11 @@ import {
   Moon,
   Sun,
 } from 'lucide-react';
+import catalog from '@/lib/catalog.generated.json';
 import { useApp } from './provider';
+import { broke, reached, technical } from './usage';
 import { Button } from './ui/button';
-import { ProgressBar, navigate } from './dashboard';
+import { ProgressBar, navigate } from './nav';
 import { t } from '@/lib/i18n';
 import type { Lang, Lesson as LessonType, LessonAccess, Question } from '@/lib/types';
 import { AccessChip, PointsBreakdown, PointsRing } from './points-ui';
@@ -39,13 +41,13 @@ import { ReadingTools } from './reading-tools';
 import { TopicVideoButton } from './topic-video';
 import { AskButton } from './lesson-ask';
 import { usePlaceSaver } from './resume';
-import { useMistakeRecorder } from './mistakes';
+import { useMistakeRecorder } from './mistake-recorder';
 import { usePremium } from './premium';
 import { LoadFailure } from './load-failure';
-/** 8-mavzu: 25 ball — o'qituvchi baholagan logotip topshirig'i (yakunlangan; ball talabaning yozuvida). */
-const LOGO_TOPIC = 'm8';
 import { CourseGate, PaidCourseGate, useCourseLocked, usePaidLocked } from './course-gate';
 import type { Vars } from '@/lib/cms/runtime';
+/** 8-mavzu: 25 ball — o'qituvchi baholagan logotip topshirig'i (yakunlangan; ball talabaning yozuvida). */
+const LOGO_TOPIC = 'm8';
 /** Taqdimotning PDF nusxasi: to'liq havola yoki asl fayllar (public/legacy/fayllar). */
 const pdfHref = (pdf: string) => (pdf.startsWith('https://') ? pdf : '/legacy/' + pdf);
 /** at — havoladagi slayd raqami (1 dan): «Darsga qaytish» savol berilgan sahifani ochadi. */
@@ -159,6 +161,8 @@ function LessonPlanView({ lesson }: { lesson: LessonType }) {
     </section>
   );
 }
+/** Taqdimot dvigateli: manzildagi versiya scripts/sync-legacy.mjs yozgan darslar fayllaridagi bilan bir xil. */
+const LESSON_ENGINE = '/legacy/rt-engine.js?v=' + catalog.engine;
 function OriginalLessonView({ id, at }: { id: string; at?: number }) {
   const { premium } = usePremium();
   const { data, lang, dark, setDark, call, toast, request, refresh } = useApp(),
@@ -230,6 +234,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
   useEffect(() => {
     if (!meta || courseLocked || loaded.current === id) return;
     loaded.current = id;
+    reached('lesson', 'open');
     setError('');
     let alive = true;
     (async () => {
@@ -237,17 +242,28 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
         // Asl taqdimotlar (15 mavzu) Firestore'ga tegmaydi: o'qish tarixi va ballar asl dvigatelda (RTDB)
         // yuritiladi; har slaydga Firestore yozuvi kunlik bepul kvotani tez tugatardi.
         if (data?.limited || meta.legacyFile) {
+          // ⚡ sekin internet: dars dvigateli (hajmi katta, versiyali va ochiq fayl) ruxsat so'rovi bilan bir vaqtda
+          // yuklana boshlaydi — taqdimot oynasi uni keshdan oladi. Ball holati ham kutib turmaydi.
+          if (meta.legacyFile)
+            void fetch(LESSON_ENGINE)
+              .then((r) => r.blob())
+              .catch(() => {});
+          const points = serverPoints
+            ? request('/api/lesson-points?open=1&lesson=' + encodeURIComponent(id))
+            : null;
+          points?.catch(() => {});
           const response = await request(
             '/api/platform?view=legacyLesson&lesson=' + encodeURIComponent(id),
           );
           const original = await response.json();
-          if (!response.ok) throw new Error(original.error);
+          if (!response.ok)
+            throw Object.assign(new Error(original.error), { status: response.status });
           // 🏅 mustaqil rejim: dvigatel ballni saytning o'z serveriga yozadi — boshlang'ich holatni shu yerdan
           // oladi (public/legacy/points-guard.js). Olinmasa dars ochilmaydi: aks holda ball jimgina yo'qolardi.
-          if (serverPoints) {
-            const r = await request('/api/lesson-points?open=1&lesson=' + encodeURIComponent(id));
+          if (points) {
+            const r = await points;
             const state = await r.json();
-            if (!r.ok) throw new Error(state.error);
+            if (!r.ok) throw Object.assign(new Error(state.error), { status: r.status });
             (window as { __sqLessonPoints?: unknown }).__sqLessonPoints = {
               ...state,
               loadedAt: Date.now(),
@@ -260,12 +276,15 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
         const lesson = await call<LessonType>('getLesson', { lessonId: id });
         const r = await call<{ progress: { last: number } }>('beginLesson', { lessonId: id });
         if (alive) {
+          if (!lesson.legacyFile) reached('lesson', 'done');
           setDetail(lesson);
           setIndex(r.progress.last);
           if (!lesson.legacyFile) await call('slide', { lessonId: id, index: r.progress.last });
         }
       } catch (e) {
-        if (alive) setError((e as Error).message);
+        if (!alive) return;
+        setError((e as Error).message);
+        if (technical(e)) broke('lesson', 'open');
       }
     })();
     return () => {
@@ -673,6 +692,14 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
           )}
         </p>
       )}
+      {!detail && !error && (
+        // asboblar qatorining o'rni — dars kelganda sahifa siljimaydi
+        <div className="reading-tools-bar" aria-hidden="true">
+          <Button variant="outline" disabled tabIndex={-1}>
+            Aa
+          </Button>
+        </div>
+      )}
       {detail && !error && (
         <ReadingTools
           key={id + ':' + (data?.user?.id || 'guest')}
@@ -736,6 +763,8 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
                 '#' +
                 (initialPosition.current + 1)
               }
+              onReady={() => reached('lesson', 'done')}
+              onFail={() => broke('lesson', 'open')}
               onTitle={setSlideTitle}
               failureContext={failureContext}
               onLoad={() => {

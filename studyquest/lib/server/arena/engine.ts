@@ -318,7 +318,7 @@ async function create(a: Actor, p: z.infer<typeof createInput>, now: number) {
     check(
       groups.every((x) => x === own),
       403,
-      'Talaba xonani faqat o‘z guruhi uchun yopa oladi.',
+      'Foydalanuvchi xonani faqat o‘z guruhi uchun yopa oladi.',
     );
     const mine = await store.ownedRooms(a.id, 10);
     check(!mine.some((r) => alive(r, now)), 409, 'Sizda ochiq xona bor — avval uni yakunlang.');

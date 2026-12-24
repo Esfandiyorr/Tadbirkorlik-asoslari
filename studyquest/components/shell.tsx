@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
   BookOpen,
@@ -17,8 +16,6 @@ import {
   ArrowUpRight,
   Sun,
   Moon,
-  LogOut,
-  Download,
   ChevronRight,
   LogIn,
   LibraryBig,
@@ -29,52 +26,30 @@ import {
   Palette,
   PencilRuler,
 } from 'lucide-react';
-import { Provider, useApp } from './provider';
-import { LiveGate, MyNews, NewsBox, NewsInbox, NewsPopup } from './announcements';
-import { ServicesReadyPopup } from './services-ready';
+import { useApp } from './provider';
+import { MyNews, NewsBox, NewsInbox } from './announcements';
 import { PromoBox } from './promo';
-import { Dashboard, CourseList, Badges, achievementsOf, navigate, ADMIN_TAB } from './dashboard';
-import { courseTotals, durationText, num, tr } from '@/lib/points';
-import { LessonView, QuizView } from './lesson';
-import { QuestionsNavLink, QuestionsPage } from './questions';
-import { DeskNavLink, DeskPage, useDeskFirst } from './admin/desk-page';
-import { MistakesPage } from './mistakes';
+import { ADMIN_TAB, navigate } from './nav';
+import { tr } from '@/lib/points';
+import { Guard, part } from './part';
+import { setUsage } from './usage';
+import { Dashboard, preloadHome } from './dashboard';
+import { QuestionsNavLink } from './questions-link';
+import { DeskNavLink, useDeskFirst } from './admin/desk-link';
 import { AuthPanel } from './auth-panel';
-import { Leaderboard } from './leaderboard';
-import { Games } from './games';
-import { Staff } from './staff';
-import { isBoSection } from './backoffice';
+import { isBoSection } from './backoffice/sections';
 import { startEditor } from './cms/editor-switch';
 import { previewing } from './cms/preview-gate';
-import { StudioPage } from './backoffice/content-admin';
-import { InstallApp } from './install-app';
-import { NativeSurface } from './native-surface';
-import { ChangePassword } from './change-password';
-import { ForcePasswordChange } from './force-password';
-import { Library } from './library';
-import { CertificatePage } from './exam';
-import { PremiumCard, PremiumSideCard, SubscriberMark, usePremium } from './premium';
-import { Services } from './services';
+import { PremiumSideCard } from './premium';
 import { isPlayApp } from '@/lib/play-app';
-import { AccountDelete } from './account-delete';
 import { PushToggle } from './push-toggle';
-import { NotificationPreferences } from './notification-preferences';
 import { ConnectionNotice } from './connection-notice';
-import { GoogleLinkCard } from './google-link-card';
-import { LINK_HASH, StandaloneLink } from './standalone-login';
-import { StandaloneSecurity } from './standalone-account';
-import { StandaloneAccounts } from './standalone-accounts';
-import { StandaloneBackups } from './standalone-backups';
-import { StandalonePoints } from './standalone-points';
-import { StandaloneImport } from './standalone-import';
-import { LegacyHistory } from './standalone-legacy';
+import { LINK_HASH } from './link-hash';
 import { useSkinSettled } from './skin';
-import { SkinSettings, SkinsPage } from './skin-settings';
-import { DaftarNav } from './daftar-home';
+import { DaftarNav } from './daftar-nav';
 import {
   LanguageSelect,
   MenuFold,
-  MenuPlaceSettings,
   MenuToLeft,
   SideTools,
   setMenuMini,
@@ -82,14 +57,77 @@ import {
   useMenuMarks,
 } from './menu-place';
 import { SiteFooter } from './site-footer';
-import { NewsPage } from './news-page';
 import { BrandMark, Wordmark } from './cms/brand';
 import { useCmsPageMove } from './cms/live';
 import { Button } from './ui/button';
 import { t, roleLabel } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
 import { CLOSED_TEXT, FEATURE_INFO, type Feature } from '@/lib/student-limits';
-import { Emo } from './emo';
+
+/* 🧩 11: bo'limlar alohida yuklanadi — sahifa ochilganda faqat menyu va ochilayotgan bo'lim keladi.
+   Boshqaruv, muharrir, dars, kutubxona va xizmatlar kodi shu bo'lim ochilgandagina olinadi (components/part.tsx). */
+const CourseList = part(() => import('./course-list').then((m) => m.CourseList));
+const Badges = part(() => import('./badges').then((m) => m.Badges));
+const LessonView = part(() => import('./lesson').then((m) => m.LessonView));
+const QuizView = part(() => import('./lesson').then((m) => m.QuizView));
+const QuestionsPage = part(() => import('./questions').then((m) => m.QuestionsPage));
+const MistakesPage = part(() => import('./mistakes-page').then((m) => m.MistakesPage));
+const Leaderboard = part(() => import('./leaderboard').then((m) => m.Leaderboard));
+const Library = part(() => import('./library').then((m) => m.Library));
+const CertificatePage = part(() => import('./exam').then((m) => m.CertificatePage));
+const Services = part(() => import('./services').then((m) => m.Services));
+const Games = part(() => import('./games').then((m) => m.Games));
+const NewsPage = part(() => import('./news-page').then((m) => m.NewsPage));
+const InstallApp = part(() => import('./install-app').then((m) => m.InstallApp));
+const Profile = part(() => import('./profile-page').then((m) => m.Profile));
+const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
+const StandaloneLink = part(() => import('./standalone-login').then((m) => m.StandaloneLink));
+/* xodimlar bo'limlari */
+const Staff = part(() => import('./staff').then((m) => m.Staff));
+const StudioPage = part(() => import('./backoffice/content-admin').then((m) => m.StudioPage));
+const DeskPage = part(() => import('./admin/desk-page').then((m) => m.DeskPage));
+const StandaloneAccounts = part(() =>
+  import('./standalone-accounts').then((m) => m.StandaloneAccounts),
+);
+const StandalonePoints = part(() => import('./standalone-points').then((m) => m.StandalonePoints));
+const StandaloneBackups = part(() =>
+  import('./standalone-backups').then((m) => m.StandaloneBackups),
+);
+const StandaloneImport = part(() => import('./standalone-import').then((m) => m.StandaloneImport));
+/* ochiladigan oynalar: sahifadan keyin keladi, kelmasa sahifaga xalal bermaydi */
+const popup = { wait: null, quiet: true };
+const LiveGate = part(() => import('./news-popup').then((m) => m.LiveGate), popup);
+const NewsPopup = part(() => import('./news-popup').then((m) => m.NewsPopup), popup);
+const ServicesReadyPopup = part(
+  () => import('./services-ready').then((m) => m.ServicesReadyPopup),
+  popup,
+);
+const ForcePasswordChange = part(
+  () => import('./force-password').then((m) => m.ForcePasswordChange),
+  { wait: null },
+);
+/** Manzildagi bo'lim bo'lagi hisob ma'lumoti kelishini kutmasdan so'raladi (bitta aylanish tejaladi). */
+const EARLY: Record<string, { preload: () => void }> = {
+  courses: CourseList,
+  course: CourseList,
+  lesson: LessonView,
+  quiz: QuizView,
+  library: Library,
+  services: Services,
+  arena: Games,
+  profile: Profile,
+  ishlar: DeskPage,
+  admin: Staff,
+  teacher: Staff,
+  savollar: QuestionsPage,
+  yangiliklar: NewsPage,
+  badges: Badges,
+};
+if (typeof window !== 'undefined') {
+  const first = location.hash.slice(1).split('/')[0];
+  if (EARLY[first]) EARLY[first].preload();
+  else if (!first || first === 'home') preloadHome();
+}
 
 /* 🎚 «Talabalar bilan ishlash» → «Bo'limlar»: menyu bandi va sahifa qaysi bo'limga tegishli. Yopilgani menyuda
    ko'rinmaydi, havola bilan ochilsa — «Bu bo'lim siz uchun yopilgan». */
@@ -188,6 +226,15 @@ export function StudyQuest() {
     // Play Market ilovasi (TWA) ichidami — lib/play-app.ts; serverda doim false, brauzerda effektda aniqlanadi
     [play, setPlay] = useState(false);
   useEffect(() => setPlay(isPlayApp()), []);
+  // 📈 11: jamlangan foydalanish sonlari — modul yoqilgan bo'lsa, faqat kirgan va xodim bo'lmagan foydalanuvchida
+  const person = data?.user,
+    counted =
+      person?.role === 'student' &&
+      !person.duties?.length &&
+      !!data?.enabledModules?.includes('usage-stats');
+  useEffect(() => {
+    if (data) setUsage(counted, person?.id || '');
+  }, [!data, counted, person?.id]);
   useEffect(() => {
     const update = () => {
       setView(location.hash.slice(1) || 'home');
@@ -536,7 +583,9 @@ export function StudyQuest() {
     ) : (
       <>
         <LiveGate />
-        <MyNews />
+        <Guard quiet>
+          <MyNews />
+        </Guard>
         <NewsPopup />
         <ServicesReadyPopup />
       </>
@@ -580,7 +629,11 @@ export function StudyQuest() {
               </>
             )}
           </div>
-          {layout === 'side' && <SearchBox side />}
+          {layout === 'side' && (
+            <Guard quiet>
+              <SearchBox side />
+            </Guard>
+          )}
           <div className="side-scroll">
             <span className="nav-label">
               {tr(lang, 'BILIM OLISH', 'YOUR WORKSPACE', 'ОБУЧЕНИЕ', 'menu.workspace.text')}
@@ -608,11 +661,17 @@ export function StudyQuest() {
               ))}
               {tools}
             </nav>
-            <NewsBox className="sidebar-news" />
+            <Guard quiet>
+              <NewsBox className="sidebar-news" />
+            </Guard>
             <div className="sidebar-bottom">
               {/* 💎 obuna bo'lmaganlarga: nimalar ochilishi va «Obuna bo'lish» */}
-              <PremiumSideCard className="is-sidebar" />
-              <PromoBox className="sidebar-promo" />
+              <Guard quiet>
+                <PremiumSideCard className="is-sidebar" />
+              </Guard>
+              <Guard quiet>
+                <PromoBox className="sidebar-promo" />
+              </Guard>
               <div className="sidebar-settings">
                 <div className="lang-seg" role="group" aria-label="Til / Language">
                   {(['uz', 'en', 'ru'] as Lang[]).map((l) => (
@@ -686,7 +745,9 @@ export function StudyQuest() {
                 <Menu size={22} />
               </Button>
             )}
-            <SearchBox />
+            <Guard quiet>
+              <SearchBox />
+            </Guard>
             <div className="header-actions">
               <LanguageSelect />
               <Button
@@ -732,17 +793,18 @@ export function StudyQuest() {
         )}
         {/* data-calm: test, imtihon, jonli o'yin, topshiriq va boshqaruvda dizayn animatsiyasi ishlamaydi (10.3) */}
         <main className="app-main" data-calm={LIVELY.includes(mainView) ? '0' : '1'}>
-          <AnimatePresence mode="wait">
-            <motion.div
-              // kutubxona ichida (kitob haqida, o'qish) sahifa qayta yuklanmasin
-              key={mainView === 'library' ? 'library' : view}
-              {...move}
-            >
-              {content}
-            </motion.div>
-          </AnimatePresence>
+          <div
+            // kutubxona ichida (kitob haqida, o'qish) sahifa qayta yuklanmasin
+            key={mainView === 'library' ? 'library' : view}
+            className="page-move"
+            style={move}
+          >
+            {content}
+          </div>
         </main>
-        <SiteFooter />
+        <Guard quiet>
+          <SiteFooter />
+        </Guard>
       </div>
       {/* 📱 Pastki menyu — telefonda asosiylari: kurslar (mavzulari bilan), kutubxona, pullik xizmatlar
           (qolgani ☰ menyuda). Kurs sahifasidagi «← Kurslar» va bosh sahifadagi «Mavzular» kartasi mavzularga olib boradi. */}
@@ -812,7 +874,11 @@ export function StudyQuest() {
             );
           })}
       </nav>
-      {view === 'home' && <NewsInbox />}
+      {view === 'home' && (
+        <Guard quiet>
+          <NewsInbox />
+        </Guard>
+      )}
     </div>
   );
 }
@@ -901,256 +967,6 @@ function ServicesClosed() {
         {tr(lang, 'Bosh sahifaga', 'Go home', 'На главную', 'services.go-home.button')}
       </Button>
     </section>
-  );
-}
-
-function Profile() {
-  const { data, lang, call, toast, legacy, setLogin, logout, standalone } = useApp(),
-    u = data?.user,
-    [name, setName] = useState(u?.name || legacy?.name || ''),
-    [visible, setVisible] = useState(u?.leaderboardVisible !== false),
-    [advanced, setAdvanced] = useState(false);
-  const subscription = usePremium();
-  const premium = subscription.premium?.state;
-  const totals = courseTotals(data!),
-    awards = achievementsOf(data!),
-    earned = awards.filter((a) => a.value >= a.goal).length,
-    group = u?.learnerType === 'independent' ? '' : u?.classId || legacy?.group || '',
-    shown = u?.name || legacy?.name || name,
-    initials = shown
-      .split(' ')
-      .map((x) => x[0])
-      .slice(0, 2)
-      .join('');
-  return (
-    <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">
-            {tr(lang, 'SHAXSIY SAHIFA', 'YOUR SPACE', 'ЛИЧНЫЙ КАБИНЕТ', 'cabinet.space.text')}
-          </span>
-          <h1>{t(lang, 'profile', 'cabinet.profile.title')}</h1>
-        </div>
-        <Button variant="outline" onClick={logout}>
-          <LogOut size={16} />
-          {t(lang, 'logout', 'cabinet.log-out.button')}
-        </Button>
-      </div>
-      <section className="profile-hero">
-        <div className="profile-hero-id">
-          <div className="profile-avatar">{initials}</div>
-          <div>
-            <h2>
-              {shown}
-              {premium?.active && !premium.staff && <SubscriberMark />}
-            </h2>
-            <p>
-              {roleLabel(lang, u?.role || 'student', u?.learnerType, data?.mode)}
-              {group ? ' · ' + group : ''}
-            </p>
-            <small>ID: {u?.id || legacy?.id}</small>
-          </div>
-        </div>
-        {u?.readingHistory && (
-          <div className="profile-hero-stats">
-            <div>
-              <span>
-                <Emo e="🏅" />
-              </span>
-              <b>{num(u.academicPoints ?? totals.points)}</b>
-              <small>
-                {tr(lang, 'Umumiy ball', 'Total points', 'Общий балл', 'cabinet.total-points.text')}
-              </small>
-            </div>
-            <div>
-              <span>
-                <Emo e="📖" />
-              </span>
-              <b>
-                {totals.read}/{totals.lessons}
-              </b>
-              <small>
-                {tr(
-                  lang,
-                  'O‘qilgan mavzular',
-                  'Topics read',
-                  'Прочитано тем',
-                  'cabinet.topics-read.text',
-                )}
-              </small>
-            </div>
-            <div>
-              <span>
-                <Emo e="⏱️" />
-              </span>
-              <b>{durationText(totals.seconds, lang)}</b>
-              <small>
-                {tr(
-                  lang,
-                  'O‘qish vaqti',
-                  'Reading time',
-                  'Время чтения',
-                  'cabinet.reading-time.text',
-                )}
-              </small>
-            </div>
-            <button onClick={() => navigate('badges')}>
-              <span>
-                <Emo e="🏆" />
-              </span>
-              <b>
-                {earned}/{awards.length}
-              </b>
-              <small>{t(lang, 'badges', 'cabinet.achievements.text')}</small>
-            </button>
-          </div>
-        )}
-      </section>
-      {/* Profilda faqat asosiy ma'lumotlar: shaxsiy ma'lumotlar, parol, bildirishnomalar, hisob.
-          Mavzular bo'yicha ballar kurs sahifasidagi mavzu kartochkalarida ko'rinadi. */}
-      <div className="profile-layout is-basic">
-        <div className="profile-side">
-          <section className="panel profile-card">
-            <h2>
-              <Emo e="⚙️" />{' '}
-              {tr(
-                lang,
-                'Shaxsiy ma’lumotlar',
-                'Personal details',
-                'Личные данные',
-                'cabinet.personal-details.title',
-              )}
-            </h2>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                try {
-                  await call('profile', { name, leaderboardVisible: visible });
-                  toast(tr(lang, 'Saqlandi', 'Saved', 'Сохранено', 'cabinet.saved.message'));
-                } catch (err) {
-                  toast((err as Error).message);
-                }
-              }}
-            >
-              <label>
-                {tr(
-                  lang,
-                  'Ism va familiya',
-                  'Full name',
-                  'Имя и фамилия',
-                  'cabinet.full-name.label',
-                )}
-                <input
-                  required
-                  className="input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={visible}
-                  onChange={(e) => setVisible(e.target.checked)}
-                />
-                {tr(
-                  lang,
-                  'Platforma reytingida ko‘rinish',
-                  'Show me on the leaderboard',
-                  'Показывать меня в рейтинге',
-                  'cabinet.show-me-on-leaderboard.label',
-                )}
-              </label>
-              <p className="muted">
-                {tr(
-                  lang,
-                  'Umumiy akademik reytingda ism-familiya, guruh va ball ko‘rinadi.',
-                  'The academic leaderboard shows your name, group and points.',
-                  'В академическом рейтинге видны имя, группа и баллы.',
-                  'cabinet.academic-leaderboard-shows-name.text',
-                )}
-              </p>
-              <Button disabled={!u}>{t(lang, 'save', 'cabinet.save.button')}</Button>
-            </form>
-          </section>
-          {/* 🛡 mustaqil rejim: parol, 2FA, qurilmalar, e-pochta, o'chirish so'rovi — app/api/account, app/api/auth/* */}
-          {standalone && <StandaloneSecurity />}
-          {/* 🕰 mustaqil rejim: eski platformadagi tarix (modul legacy-import; yo'q bo'lsa ko'rinmaydi) */}
-          {standalone && <LegacyHistory />}
-          {!standalone && u && <PremiumCard name={shown} {...subscription} />}
-          <SkinSettings />
-          <MenuPlaceSettings />
-          {!standalone && <ChangePassword />}
-          {!standalone && <GoogleLinkCard />}
-          {!standalone && (
-            <section className="panel profile-card">
-              <PushToggle />
-              <NotificationPreferences />
-            </section>
-          )}
-          {!standalone && (
-            <section className="panel profile-card">
-              <h2>
-                <Emo e="👥" />{' '}
-                {tr(
-                  lang,
-                  'Hisob va guruh',
-                  'Account and group',
-                  'Аккаунт и группа',
-                  'cabinet.account-group.title',
-                )}
-              </h2>
-              <p className="muted">
-                {u?.learnerType === 'independent'
-                  ? tr(
-                      lang,
-                      'Mustaqil ta’lim · universitet guruhi talab qilinmaydi.',
-                      'Independent learning · no university group required.',
-                      'Самостоятельное обучение · группа не требуется.',
-                      'cabinet.independent-learning-no-university.text',
-                    )
-                  : tr(
-                      lang,
-                      'Guruhni almashtirish yoki hisob ma’lumotlarini ko‘rish.',
-                      'Change your group or view account details.',
-                      'Смена группы и данные аккаунта.',
-                      'cabinet.change-group-view-account.text',
-                    )}
-              </p>
-              <Button
-                variant="outline"
-                onClick={() => (legacy ? setAdvanced(!advanced) : setLogin(true))}
-              >
-                {tr(
-                  lang,
-                  'Hisob ma’lumotlari',
-                  'Account details',
-                  'Данные аккаунта',
-                  'cabinet.account-details.button',
-                )}
-                <ArrowUpRight size={16} />
-              </Button>
-            </section>
-          )}
-          {!standalone && <AccountDelete />}
-        </div>
-      </div>
-      {advanced && (
-        <section className="panel">
-          <NativeSurface
-            className="native-workspace"
-            title={tr(
-              lang,
-              'Hisob va guruh',
-              'Account and group',
-              'Аккаунт и группа',
-              'cabinet.account-group.aria',
-            )}
-            src="/legacy/index.html?sqEmbed=account"
-          />
-        </section>
-      )}
-    </>
   );
 }
 

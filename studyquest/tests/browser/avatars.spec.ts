@@ -149,8 +149,10 @@ test('the administrator chooses an avatar without a subscription and manages stu
   const po = panel.locator('.avatar-admin-grid li').filter({ hasText: 'Po' });
   await expect(po).toContainText('Madina Ergasheva');
   await expect(po).toContainText('1-o‘rin');
-  // alohida talabaga ruxsat — «Talabalar bilan ishlash» bo'limida (bitta funksiya — bitta joyda)
-  await expect(panel.locator('.avatar-admin-allow')).toContainText('Talabalar bilan ishlash');
+  // alohida talabaga ruxsat — «Foydalanuvchilar bilan ishlash» bo'limida (bitta funksiya — bitta joyda)
+  await expect(panel.locator('.avatar-admin-allow')).toContainText(
+    'Foydalanuvchilar bilan ishlash',
+  );
   await po.getByRole('button', { name: /Bo‘shatish/ }).click();
   await expect(po).toContainText('Bo‘sh');
   await page.request.post('/api/platform', {
@@ -240,7 +242,7 @@ test('the administrator sets the avatar price and manages bought passes', async 
   await page.locator('.bo-card-btn').filter({ hasText: 'Avatarlar' }).click();
   const shop = page.locator('.avatar-admin-shop');
   await expect(shop).toContainText('Yangi so‘rov yo‘q.');
-  await shop.getByLabel('Narx (talabaga ko‘rinadi)').fill('10 000 so‘m');
+  await shop.getByLabel('Narx (foydalanuvchiga ko‘rinadi)').fill('10 000 so‘m');
   await shop.locator('.avatar-admin-shopform select').selectOption('14');
   await shop.getByLabel('Qanday to‘lanadi').fill('Click orqali to‘lang.');
   await shop.getByRole('button', { name: 'Saqlash' }).click();
@@ -253,7 +255,7 @@ test('the administrator sets the avatar price and manages bought passes', async 
   await page.reload({ waitUntil: 'domcontentloaded' });
   const passes = page.locator('.avatar-admin-shop');
   await expect(passes).toContainText('Sotib olganlar');
-  await expect(passes.getByLabel('Narx (talabaga ko‘rinadi)')).toHaveValue('10 000 so‘m');
+  await expect(passes.getByLabel('Narx (foydalanuvchiga ko‘rinadi)')).toHaveValue('10 000 so‘m');
   await expect(passes.locator('.avatar-admin-shopform select')).toHaveValue('14');
   await passes.getByRole('button', { name: 'Muddatni olib tashlash: Madina Ergasheva' }).click();
   await expect(passes).not.toContainText('Sotib olganlar');

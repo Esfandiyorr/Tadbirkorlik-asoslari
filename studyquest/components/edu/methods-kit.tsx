@@ -71,7 +71,11 @@ export function LocalBoard({
         />
         <Button variant="outline" onClick={() => setLive(true)}>
           <Users size={15} />{' '}
-          {L('Jonli (talabalar telefondan)', 'Live (students’ phones)', 'Онлайн (с телефонов)')}
+          {L(
+            'Jonli (qatnashchilar telefondan)',
+            'Live (participants’ phones)',
+            'Онлайн (с телефонов)',
+          )}
         </Button>
         <PrintButton
           onClick={() =>
@@ -1647,7 +1651,7 @@ export function Boomerang() {
           />
         </label>
         <label className="edu-field">
-          {L('Talabalar ro‘yxati', 'Students', 'Студенты')}
+          {L('Qatnashchilar ro‘yxati', 'Participants', 'Участники')}
           <textarea
             className="input"
             rows={5}

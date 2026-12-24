@@ -14,6 +14,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { useApp } from './provider';
+import { broke, reached } from './usage';
 import { tr } from '@/lib/points';
 import { loadPdfJs, type PdfDocument } from '@/lib/pdf-loader';
 import { pdfLink, type LibraryItem, type MyReading, type ReadProgress } from '@/lib/library';
@@ -102,6 +103,7 @@ export function BookReader({
   useEffect(() => {
     let alive = true;
     let opened: PdfDocument | null = null;
+    reached('book', 'read');
     setError('');
     setLoaded(0);
     (async () => {
@@ -130,7 +132,7 @@ export function BookReader({
           // ☁️ R2: imzolangan havola olinadi va pdf.js kitobni qismlab (Range) yuklaydi — katta kitob ham tez ochiladi
           const r = await request(`/api/site/library?book=${encodeURIComponent(item.id)}&url=1`);
           const v = await r.json().catch(() => ({}));
-          if (!r.ok) throw new Error(v.error || 'Xatolik');
+          if (!r.ok) throw Object.assign(new Error(v.error || 'Xatolik'), { status: r.status });
           const task = pdf.getDocument({ url: v.url, rangeChunkSize: 512 * 1024 });
           task.onProgress = (p: { loaded: number; total: number }) => {
             if (alive && p.total) setLoaded(Math.min(1, p.loaded / p.total));
@@ -146,7 +148,7 @@ export function BookReader({
             if (!r.ok) {
               const e = await r.json().catch(() => ({}));
               if (e.code === 'NEW_VERSION' && alive) staleRef.current?.();
-              throw new Error(e.error || 'Xatolik');
+              throw Object.assign(new Error(e.error || 'Xatolik'), { status: r.status });
             }
             parts[n] = new Uint8Array(await r.arrayBuffer());
             done++;
@@ -168,10 +170,15 @@ export function BookReader({
         if (!alive) return void opened.destroy();
         setRatio(vp.height / vp.width);
         setDoc(opened);
+        reached('book', 'done');
         const from = Math.min(progress?.p || 1, opened.numPages);
         if (from > 1 && !progress?.done) setResume(from);
       } catch (e) {
-        if (alive) setError((e as Error).message);
+        if (!alive) return;
+        setError((e as Error).message);
+        // ruxsat yo'qligi yoki kitob yangilangani — texnik xato emas
+        if (![401, 403, 409].includes(Number((e as { status?: number }).status)))
+          broke('book', 'read');
       }
     })();
     return () => {

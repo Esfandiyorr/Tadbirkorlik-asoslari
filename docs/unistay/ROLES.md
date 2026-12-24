@@ -37,7 +37,7 @@
 
 Amallar: `read` — ko‘rish, `create` — yaratish, `update` — o‘zgartirish, `delete` — o‘chirish. «—» — ruxsat yo‘q.
 
-| Resurs | Mehmon | Mustaqil foydalanuvchi | Talaba | O‘qituvchi | Mentor | Ijrochi | Hamkor | Moderator | Administrator |
+| Resurs | Mehmon | Mustaqil foydalanuvchi | Foydalanuvchi | O‘qituvchi | Mentor | Ijrochi | Hamkor | Moderator | Administrator |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kurslar katalogi | `read:public` | `read:public` | `read:public` | `read:public` | `read:public` | `read:public` | `read:public` | `read:public` | `read:public create:all update:all delete:all` |
 | Profil | — | `read:own update:own` | `read:own update:own` | `read:own update:own` | `read:own update:own` | `read:own update:own` | `read:own update:own` | `read:own update:own` | `read:all update:all` |
@@ -45,7 +45,7 @@ Amallar: `read` — ko‘rish, `create` — yaratish, `update` — o‘zgartiris
 | Baho, ball, urinish | — | `read:own` | `read:own` | `read:group update:group` | `read:assigned` | `read:own` | `read:own` | `read:own` | `read:all update:all` |
 | Shaxsiy fayllar | — | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:group create:own delete:own` | `read:own create:own delete:own` | `read:assigned create:own delete:own` | `read:own create:own delete:own` | `read:own create:own delete:own` | `read:all create:own delete:all` |
 | Xizmat buyurtmalari | — | `read:own create:own` | `read:own create:own` | — | — | `read:assigned update:assigned` | — | — | `read:all update:all` |
-| Talabalar ro‘yxati | — | — | — | `read:group create:group` | `read:assigned` | — | — | — | `read:all create:all update:all` |
+| Foydalanuvchilar ro‘yxati | — | — | — | `read:group create:group` | `read:assigned` | — | — | — | `read:all create:all update:all` |
 | Guruhlar | — | — | — | `read:group` | — | — | — | — | `read:all create:all update:all delete:all` |
 | Rollar | — | — | — | — | — | — | — | — | `read:all update:all` |
 | Taklif va tiklash havolasi | — | — | — | `create:group` | — | — | — | — | `create:all` |

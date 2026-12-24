@@ -350,7 +350,7 @@ export function RaceGame() {
           <div>
             <h2>O‘qituvchi boshqaruvi</h2>
             <p>
-              Talabalarga havolani bering: <b className="race-link">{link}</b>
+              Qatnashchilarga havolani bering: <b className="race-link">{link}</b>
             </p>
           </div>
           <button
@@ -381,7 +381,7 @@ export function RaceGame() {
                 onChange={() => void changeMode(false, teamsN)}
               />
               <b>🙋 Ixtiyoriy</b>
-              <span>Talaba jamoani o‘zi tanlaydi yoki «Aralash»ni bosadi</span>
+              <span>Qatnashchi jamoani o‘zi tanlaydi yoki «Aralash»ni bosadi</span>
             </label>
           </div>
           {!autoTeams && (
@@ -426,7 +426,7 @@ export function RaceGame() {
         </div>
         <p className="race-note">
           {view.status === 'none'
-            ? '«Yangi o‘yin»ni bosing — talabalar havola orqali kiradi.'
+            ? '«Yangi o‘yin»ni bosing — qatnashchilar havola orqali kiradi.'
             : view.status === 'lobby'
               ? `Kutish xonasi: ${joined.length} kishi qo‘shildi. ` +
                 (plan
@@ -434,7 +434,7 @@ export function RaceGame() {
                   : 'Hamma kirgach «Boshlash»ni bosing.') +
                 (auto
                   ? ' Boshlanganda jamoalarga avtomatik bo‘linadi.'
-                  : ` ${viewN} ta jamoa: talabalar o‘zi tanlaydi, «Aralash»dagilar (${mixed.length}) boshlanishda teng taqsimlanadi.`)
+                  : ` ${viewN} ta jamoa: qatnashchilar o‘zi tanlaydi, «Aralash»dagilar (${mixed.length}) boshlanishda teng taqsimlanadi.`)
               : view.status === 'run'
                 ? `Poyga ketyapti · ${teams.length} ta jamoa · ${view.total} ta savol · marra — o‘rtacha ${view.target} ball.`
                 : 'empty' in view && view.empty

@@ -1,9 +1,11 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useApp } from './provider';
 import { useSkin } from './skin';
-import { NewsItemReader, useNews, type NewsItem } from './announcements';
+import { useNews, type NewsItem } from './announcements';
+import { Guard } from './part';
+import { NewsItemReader } from './parts';
 import type { ReminderCard } from './home-reminders';
 import { learnCards, useLearnFeed } from './learn-feed';
 import { MistakesCard, mistakesCards } from './mistakes';
@@ -13,7 +15,6 @@ import { homeReminders, todayLabel } from './home-banner';
 import { useAcademicBoard } from './avatars';
 import { DaftarFacts } from './home-facts';
 import { DaftarHero, ArtPicture } from './home-art';
-import { Wordmark } from './cms/brand';
 import { Arranged, HomeOrders, HomeTop, useArrangement } from './cms/home';
 import { CmsSlot } from './cms/picture';
 import { visualSlot } from '@/lib/cms/slots';
@@ -273,7 +274,9 @@ export function DaftarHome({
     const notes = kind('note', 'reply', 'news');
     return (
       <div className={'daftar-home' + (enter ? ' dh-enter' : '')}>
-        <HomeTop />
+        <Guard quiet>
+          <HomeTop />
+        </Guard>
         <Arranged
           order={order}
           row={{
@@ -331,17 +334,23 @@ export function DaftarHome({
   }
   return (
     <div className={'daftar-home' + (enter ? ' dh-enter' : '')}>
-      <HomeTop />
+      <Guard quiet>
+        <HomeTop />
+      </Guard>
       <section className="dh-hero" aria-labelledby="dh-hello">
         {hello}
-        <DaftarHero />
-        {numbers}
+        <Guard quiet>
+          <DaftarHero />
+        </Guard>
+        <Guard quiet>{numbers}</Guard>
       </section>
       <div className="dh-grid">
         {today(items)}
         {announcements}
       </div>
-      <DaftarLinks />
+      <Guard quiet>
+        <DaftarLinks />
+      </Guard>
       {reader}
     </div>
   );
@@ -502,123 +511,6 @@ function DaftarLinks({ only }: { only?: string }) {
         ))}
       </nav>
     </section>
-  );
-}
-
-/** Menyu tepada (components/menu-place.tsx): UniStay belgisi, asosiy bo'limlar, «Yana» va «Kabinet» — hamma dizaynda. */
-export function DaftarNav({
-  links,
-  active,
-  cabinet,
-  cabinetHref = '#profile',
-  more,
-  tools,
-}: {
-  links: { id: string; label: string }[];
-  active: string;
-  cabinet: string;
-  cabinetHref?: string;
-  /** «Yana» tugmasi yozuvi */
-  more: string;
-  /** savollar va xodim bo'limlari (yon menyudagi bilan bir xil) */
-  tools: ReactNode;
-}) {
-  const nav = useRef<HTMLElement>(null),
-    ruler = useRef<HTMLDivElement>(null),
-    box = useRef<HTMLDivElement>(null);
-  // qatorga nechta havola sig'adi: qolgani «Yana» ichida (til, kenglik yoki bo'limlar soni o'zgarsa qayta hisoblanadi)
-  const [fit, setFit] = useState(links.length),
-    [open, setOpen] = useState(false);
-  const names = links.map((l) => l.label).join('|');
-  useLayoutEffect(() => {
-    const el = nav.current,
-      row = ruler.current;
-    if (!el || !row) return;
-    const measure = () => {
-      const width = el.clientWidth;
-      if (!width) return; // telefonda bu menyu ko'rinmaydi
-      const gap = 4,
-        sizes = Array.from(row.children, (x) => x.getBoundingClientRect().width + gap),
-        button = sizes.pop() || 0;
-      let used = button,
-        n = 0;
-      while (n < sizes.length && used + sizes[n] <= width) used += sizes[n++];
-      setFit(n);
-    };
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(el);
-    watch.observe(row); // shrift yuklanganda yozuvlar kengayadi
-    return () => watch.disconnect();
-  }, [names, more]);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      box.current?.querySelector('button')?.focus();
-    };
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('pointerdown', away);
-      document.removeEventListener('keydown', key);
-    };
-  }, [open]);
-  const link = (l: { id: string; label: string }) => (
-    <a
-      key={l.id}
-      href={'#' + l.id}
-      className={active === l.id ? 'active' : ''}
-      aria-current={active === l.id ? 'page' : undefined}
-    >
-      {l.label}
-    </a>
-  );
-  return (
-    <>
-      <a className="daftar-brand" href="#home">
-        <Wordmark width={120} height={46} alt="Unistay" />
-      </a>
-      <nav className="daftar-nav" aria-label="Menyu" ref={nav}>
-        <div className="daftar-ruler" aria-hidden="true" ref={ruler}>
-          {links.map((l) => (
-            <span key={l.id}>{l.label}</span>
-          ))}
-          <span>
-            {more} <ChevronDown size={16} />
-          </span>
-        </div>
-        {links.slice(0, fit).map(link)}
-        <div className="daftar-more" ref={box}>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="daftar-more-panel"
-            onClick={() => setOpen(!open)}
-          >
-            {more} <ChevronDown size={16} aria-hidden="true" />
-          </button>
-          <div
-            id="daftar-more-panel"
-            className="daftar-more-panel"
-            hidden={!open}
-            onClick={(e) => {
-              if ((e.target as Element).closest('a')) setOpen(false);
-            }}
-          >
-            {links.slice(fit).map(link)}
-            {tools}
-          </div>
-        </div>
-      </nav>
-      <a className="daftar-cabinet" href={cabinetHref}>
-        {cabinet} <ArrowUpRight size={16} aria-hidden="true" />
-      </a>
-    </>
   );
 }
 

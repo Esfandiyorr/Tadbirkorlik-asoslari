@@ -415,8 +415,8 @@ export function DeskHome({ onOff }: { onOff?: () => void }) {
         </h2>
         {filter.list === 'submissions' ? (
           <p className="dk-empty">
-            Talabalar topshiriq yuklaydigan bo‘lim hali yaratilmagan, shuning uchun bu yerda son
-            ko‘rsatilmaydi. Bo‘lim ochilgach, tekshirilmagan ishlar shu ro‘yxatga tushadi.
+            Foydalanuvchilar topshiriq yuklaydigan bo‘lim hali yaratilmagan, shuning uchun bu yerda
+            son ko‘rsatilmaydi. Bo‘lim ochilgach, tekshirilmagan ishlar shu ro‘yxatga tushadi.
           </p>
         ) : (
           <>
@@ -427,7 +427,7 @@ export function DeskHome({ onOff }: { onOff?: () => void }) {
                 <input
                   type="search"
                   value={filter.q}
-                  placeholder="Nomi yoki talaba bo‘yicha qidiring"
+                  placeholder="Nomi yoki foydalanuvchi bo‘yicha qidiring"
                   onChange={(e) => choose({ q: e.target.value })}
                 />
               </label>

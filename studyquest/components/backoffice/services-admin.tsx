@@ -163,9 +163,9 @@ export function ServicesAdmin({ initial = '' }: { initial?: string }) {
       !window.confirm(
         trial
           ? L(
-              'Sinov boshlansinmi? Talabalar oldindan to‘lamaydi. Har bir topshirilgan xizmat 2 000 so‘m qarz bo‘ladi.',
-              'Start the trial? Each delivered student order adds UZS 2,000 to their debt.',
-              'Начать пробный режим? Каждый выполненный студенческий заказ добавит долг в 2 000 сум.',
+              'Sinov boshlansinmi? Foydalanuvchilar oldindan to‘lamaydi. Har bir topshirilgan xizmat 2 000 so‘m qarz bo‘ladi.',
+              'Start the trial? Users do not pay in advance. Each delivered order adds UZS 2,000 to their debt.',
+              'Начать пробный режим? Пользователи не платят заранее. Каждый выполненный заказ добавит долг в 2 000 сум.',
             )
           : open
             ? L(
@@ -249,8 +249,8 @@ export function ServicesAdmin({ initial = '' }: { initial?: string }) {
         <p>
           {view.trial
             ? L(
-                'Har bir topshirilgan xizmat uchun talabaga 2 000 so‘m qarz yoziladi. To‘liq rejimda qarz to‘langani tasdiqlangach yangi buyurtma ochiladi.',
-                'Each delivered service adds UZS 2,000 of student debt. In full mode, new orders require confirmed settlement.',
+                'Har bir topshirilgan xizmat uchun foydalanuvchiga 2 000 so‘m qarz yoziladi. To‘liq rejimda qarz to‘langani tasdiqlangach yangi buyurtma ochiladi.',
+                'Each delivered service adds UZS 2,000 of user debt. In full mode, new orders require confirmed settlement.',
                 'За каждую выполненную услугу начисляется долг в 2 000 сум. В полном режиме новые заказы доступны после подтверждения оплаты.',
               )
             : view.open

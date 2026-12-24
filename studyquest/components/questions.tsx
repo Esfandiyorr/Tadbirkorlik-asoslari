@@ -117,9 +117,9 @@ export function QuestionsPage({ sub }: { sub: string }) {
           <h1 id="ask-page-h">
             {view?.staff
               ? L(
-                  'Talabalar savollari',
-                  'Student questions',
-                  'Вопросы студентов',
+                  'Qatnashchilar savollari',
+                  'Participant questions',
+                  'Вопросы участников',
                   'help.student-questions.title',
                 )
               : L('Savollarim', 'My questions', 'Мои вопросы', 'help.my-questions.title')}
@@ -127,9 +127,9 @@ export function QuestionsPage({ sub }: { sub: string }) {
           <p className="muted">
             {view?.staff
               ? L(
-                  'Darsdan kelgan savollar va muammo xabarlari. Javob talabaning «Bugun» sahifasida ko‘rinadi.',
-                  'Questions and problem reports from lessons. The answer appears on the student’s “Today” page.',
-                  'Вопросы и сообщения о проблемах из уроков. Ответ виден студенту на странице «Сегодня».',
+                  'Darsdan kelgan savollar va muammo xabarlari. Javob qatnashchining «Bugun» sahifasida ko‘rinadi.',
+                  'Questions and problem reports from lessons. The answer appears on the participant’s “Today” page.',
+                  'Вопросы и сообщения о проблемах из уроков. Ответ виден участнику на странице «Сегодня».',
                   'help.questions-problem-reports-from.text',
                 )
               : L(
@@ -593,7 +593,7 @@ function Desk({
       <h2 id="ask-desk-h">
         <Lock size={16} aria-hidden="true" /> Xodimlar uchun
       </h2>
-      <p className="muted">Bu qism talabaga ko‘rinmaydi.</p>
+      <p className="muted">Bu qism qatnashchiga ko‘rinmaydi.</p>
       <form
         className="ask-assign"
         onSubmit={(e) => {
@@ -673,49 +673,5 @@ function Desk({
         </div>
       </form>
     </section>
-  );
-}
-
-/** Menyu bandi: bo'lim ochiq bo'lsa — talabaga «Savollarim» (javoblar soni), xodimga «Savollar» (kutayotganlar). */
-export function QuestionsNavLink({ active }: { active: boolean }) {
-  const { data, lang } = useApp();
-  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
-    tr(lang, uz, en, ru, key, vars);
-  const { feed } = useLearnFeed();
-  const ask = feed?.ask;
-  if (!data?.user || !ask || !(ask.open || ask.replies)) return null;
-  const staff = data.user.role === 'teacher' || data.user.role === 'admin';
-  const n = staff ? ask.waiting || 0 : ask.replies || 0;
-  return (
-    <a className={active ? 'active' : ''} href="#savollar">
-      <MessageCircleQuestion size={19} />
-      {staff
-        ? L('Savollar', 'Questions', 'Вопросы', 'help.questions.label')
-        : L('Savollarim', 'My questions', 'Мои вопросы', 'help.my-questions-2.label')}
-      {n > 0 && (
-        <span
-          className="nav-badge"
-          aria-label={
-            staff
-              ? L(
-                  '{count} ta savol javob kutmoqda',
-                  'Questions waiting: {count}',
-                  'Ждут ответа: {count}',
-                  'help.questions-waiting.aria',
-                  { count: n },
-                )
-              : L(
-                  '{count} ta yangi javob',
-                  'New answers: {count}',
-                  'Новых ответов: {count}',
-                  'help.new-answers.aria',
-                  { count: n },
-                )
-          }
-        >
-          {n}
-        </span>
-      )}
-    </a>
   );
 }

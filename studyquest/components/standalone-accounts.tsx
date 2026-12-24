@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Copy, GraduationCap, KeyRound, ListChecks, UserPlus, UsersRound } from 'lucide-react';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
-import { navigate } from './dashboard';
+import { navigate } from './nav';
 import { Button } from './ui/button';
 import { api, type ApiFailure } from './standalone-account';
 
@@ -148,9 +148,9 @@ export function StandaloneAccounts() {
         </h1>
         <p>
           {L(
-            'Talabalar ma’lumotlarini ko‘rish uchun avval profilda ikki bosqichli kirishni (autentifikator ilova) yoqing.',
-            'To see student data, first turn on two-step sign-in (authenticator app) in your profile.',
-            'Чтобы видеть данные студентов, сначала включите двухэтапный вход в профиле.',
+            'Qatnashchilar ma’lumotlarini ko‘rish uchun avval profilda ikki bosqichli kirishni (autentifikator ilova) yoqing.',
+            'To see participant data, first turn on two-step sign-in (authenticator app) in your profile.',
+            'Чтобы видеть данные участников, сначала включите двухэтапный вход в профиле.',
           )}
         </p>
         <Button onClick={() => navigate('profile')}>
@@ -190,9 +190,9 @@ export function StandaloneAccounts() {
           />
           <p className="muted">
             {L(
-              `Bir marta ishlaydi, ${when(link.expiresAt)} gacha. Faqat talabaning o‘ziga bering (shaxsan yoki shaxsiy xabarda), guruh chatiga tashlamang.`,
-              `Works once, until ${when(link.expiresAt)}. Give it only to the student personally, not in a group chat.`,
-              `Работает один раз, до ${when(link.expiresAt)}. Передайте только самому студенту, не в общий чат.`,
+              `Bir marta ishlaydi, ${when(link.expiresAt)} gacha. Faqat qatnashchining o‘ziga bering (shaxsan yoki shaxsiy xabarda), guruh chatiga tashlamang.`,
+              `Works once, until ${when(link.expiresAt)}. Give it only to the participant personally, not in a group chat.`,
+              `Работает один раз, до ${when(link.expiresAt)}. Передайте только самому участнику, не в общий чат.`,
             )}
           </p>
           <div className="row-actions">
@@ -446,9 +446,9 @@ export function StandaloneAccounts() {
           {list && !list.students.length && (
             <p className="muted">
               {L(
-                'Talaba yo‘q. Guruh sizga biriktirilmagan bo‘lsa, administratorga murojaat qiling.',
-                'No students. If no group is assigned to you, contact the administrator.',
-                'Студентов нет. Если группа не назначена, обратитесь к администратору.',
+                'Qatnashchi yo‘q. Guruh sizga biriktirilmagan bo‘lsa, administratorga murojaat qiling.',
+                'No participants. If no group is assigned to you, contact the administrator.',
+                'Участников нет. Если группа не назначена, обратитесь к администратору.',
               )}
             </p>
           )}

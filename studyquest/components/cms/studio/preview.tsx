@@ -503,7 +503,7 @@ export function PreviewPanel({
         </label>
         {base === 'daftar' && who !== 'guest' && (
           <label>
-            <span>Talaba rasmi</span>
+            <span>Bosh sahifa illustratsiyasi</span>
             <select value={hero} onChange={(e) => setHero(e.target.value)}>
               <option value="neutral">Neytral</option>
               <option value="boy">Yigit</option>

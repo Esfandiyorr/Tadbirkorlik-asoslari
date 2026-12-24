@@ -97,8 +97,8 @@ function PartCard({
   };
   const options: [LearnMode, string, string][] = [
     ['off', 'Yopiq', 'Hech kimga ko‘rinmaydi (standart).'],
-    ['pilot', 'Sinov guruhlari', 'Faqat ko‘rsatilgan guruhlardagi talabalar va xodimlar.'],
-    ['all', 'Hammaga', 'Barcha talabalar va mustaqil o‘quvchilar.'],
+    ['pilot', 'Sinov guruhlari', 'Faqat ko‘rsatilgan guruhlardagi foydalanuvchilar va xodimlar.'],
+    ['all', 'Hammaga', 'Barcha foydalanuvchilar.'],
   ];
   return (
     <section

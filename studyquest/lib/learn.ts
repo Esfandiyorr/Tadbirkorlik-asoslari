@@ -72,7 +72,7 @@ export const LEARN_PART_INFO: Record<LearnPart, { title: string; about: string }
   ask: {
     title: 'Savol berish',
     about:
-      'Talaba dars ichidan o‘qituvchiga savol yuboradi: kurs, mavzu va slayd avtomatik biriktiriladi. Savol kurs muallifiga, bo‘lmasa guruh o‘qituvchisiga, bo‘lmasa administratorlarga boradi.',
+      'Qatnashchi dars ichidan o‘qituvchiga savol yuboradi: kurs, mavzu va slayd avtomatik biriktiriladi. Savol kurs muallifiga, bo‘lmasa guruh o‘qituvchisiga, bo‘lmasa administratorlarga boradi.',
   },
   resume: {
     title: 'Davom etish',
@@ -87,6 +87,6 @@ export const LEARN_PART_INFO: Record<LearnPart, { title: string; about: string }
   arena: {
     title: 'Arena: Jonli test',
     about:
-      '09: yangi Arena — Jonli test (klassik, Jamoaviy poyga, Brendni top). Xona kodi va QR, vaqt va ball serverda. O‘qituvchi xonasi Arena bali beradi, talaba xonasi — ballsiz. Arena bali rasmiy bahoga qo‘shilmaydi. Eski o‘yinlar alohida yopilgan.',
+      '09: yangi Arena — Jonli test (klassik, Jamoaviy poyga, Brendni top). Xona kodi va QR, vaqt va ball serverda. O‘qituvchi xonasi Arena bali beradi, qatnashchi xonasi — ballsiz. Arena bali rasmiy bahoga qo‘shilmaydi. Eski o‘yinlar alohida yopilgan.',
   },
 };

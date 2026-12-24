@@ -14,7 +14,7 @@ import { PreviewPanel } from './preview';
    foydalanuvchining oldingi dizayni o'zi qaytadi: shaxsiy tanlov hech qachon almashtirilmaydi. */
 const AUDIENCE: Record<PlanAudience, string> = {
   all: 'Hamma',
-  students: 'Universitet talabalari',
+  students: 'Guruhi bor foydalanuvchilar',
   independent: 'Mustaqil foydalanuvchilar',
   teachers: 'O‘qituvchilar',
   premium: 'Premium obunachilar',

@@ -302,10 +302,12 @@ test('Premium: a student submits payment, the administrator approves it, and the
   await page.locator('.bo-card-btn').filter({ hasText: 'Obuna sozlamalari' }).click();
   await expect(page.locator('.pa-stats')).toContainText('20 000 so‘m');
   await expect(page.getByText('Qo‘lda obuna berish')).toHaveCount(0);
-  // 👥 Talabalar bilan ishlash → talaba → 💎 Obuna: boshlangan, qancha to'lagan, muddatni o'zgartirish
-  await page.getByRole('button', { name: /Obunachilar \(Talabalar bilan ishlash\)/ }).click();
-  await page.getByRole('button', { name: /Talaba bilan/ }).click();
-  await page.getByLabel('Talabani qidirish').fill('Madina');
+  // 👥 Foydalanuvchilar bilan ishlash → talaba → 💎 Obuna: boshlangan, qancha to'lagan, muddatni o'zgartirish
+  await page
+    .getByRole('button', { name: /Obunachilar \(Foydalanuvchilar bilan ishlash\)/ })
+    .click();
+  await page.getByRole('button', { name: /Foydalanuvchi bilan/ }).click();
+  await page.getByLabel('Foydalanuvchini qidirish').fill('Madina');
   await page.locator('.hub-table').getByRole('button', { name: 'Madina Ergasheva' }).click();
   const sub = page
     .locator('.hub-card')
@@ -378,9 +380,9 @@ test('Premium: a student submits payment, the administrator approves it, and the
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
   // ✖ noqonuniy obuna: administrator chiqarib tashlaydi — obuna yopiladi, o'zi qayta obuna bo'la olmaydi
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Talabalar bilan ishlash', exact: true }).click();
-  await page.getByRole('button', { name: /Talaba bilan/ }).click();
-  await page.getByLabel('Talabani qidirish').fill('Madina');
+  await page.getByRole('button', { name: 'Foydalanuvchilar bilan ishlash', exact: true }).click();
+  await page.getByRole('button', { name: /Foydalanuvchi bilan/ }).click();
+  await page.getByLabel('Foydalanuvchini qidirish').fill('Madina');
   await page.locator('.hub-table').getByRole('button', { name: 'Madina Ergasheva' }).click();
   page.once('dialog', (d) => void d.accept());
   await sub.getByRole('button', { name: /Chiqarib tashlash/ }).click();

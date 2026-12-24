@@ -95,9 +95,9 @@ export function DbSecurityAdmin() {
         <h3>1. {L('Qoidalarni o‘rnatish', 'Publish the rules', 'Установить правила')}</h3>
         <p className="bo-hint">
           {L(
-            'Hech bir bo‘limga hisobsiz yozib bo‘lmaydi, talabalar ro‘yxati faqat sayt serveri orqali o‘qiladi, o‘yin maydoni faqat sayt kaliti bilan ochiladi. O‘qituvchi sifatida sayt egasining Google hisobi yoziladi.',
-            'No section accepts writes without an account, the student list is read only through the site server, the arena opens only with the site key. The site owner’s Google account is set as the teacher.',
-            'Ни один раздел не принимает запись без аккаунта, список студентов читается только через сервер сайта, арена открывается только ключом сайта. Учителем указывается Google-аккаунт владельца сайта.',
+            'Hech bir bo‘limga hisobsiz yozib bo‘lmaydi, foydalanuvchilar ro‘yxati faqat sayt serveri orqali o‘qiladi, o‘yin maydoni faqat sayt kaliti bilan ochiladi. O‘qituvchi sifatida sayt egasining Google hisobi yoziladi.',
+            'No section accepts writes without an account, the user list is read only through the site server, the arena opens only with the site key. The site owner’s Google account is set as the teacher.',
+            'Ни один раздел не принимает запись без аккаунта, список пользователей читается только через сервер сайта, арена открывается только ключом сайта. Учителем указывается Google-аккаунт владельца сайта.',
           )}
         </p>
         <Button
@@ -139,9 +139,9 @@ export function DbSecurityAdmin() {
           </li>
           <li>
             {L(
-              'talaba yozuvlaridagi email, PIN izi va obunalar (email va PIN izi yopiq bo‘limga ko‘chiriladi)',
-              'emails, PIN hashes and subscriptions inside student records (emails and PIN hashes move to closed sections)',
-              'email, хэши PIN и подписки в записях студентов (email и хэши переносятся в закрытые разделы)',
+              'foydalanuvchi yozuvlaridagi email, PIN izi va obunalar (email va PIN izi yopiq bo‘limga ko‘chiriladi)',
+              'emails, PIN hashes and subscriptions inside user records (emails and PIN hashes move to closed sections)',
+              'email, хэши PIN и подписки в записях пользователей (email и хэши переносятся в закрытые разделы)',
             )}
             : <b>{data.privateInStudents}</b>
           </li>
@@ -164,8 +164,8 @@ export function DbSecurityAdmin() {
             if (
               !window.confirm(
                 L(
-                  `Baza tozalansinmi?\n\n• eski chat: ${chat} ta yozuv o‘chadi\n• noma’lum arena bo‘limlari: ${arena} ta o‘chadi\n• yopiq bo‘limga ko‘chadi: ${hidden} ta talaba yozuvi\n• eski so‘rovnoma ovozlari o‘chadi\n\nOrtga qaytarib bo‘lmaydi. Avval zaxira oling.`,
-                  `Clean the database?\n\n• old chat: ${chat} records deleted\n• unknown arena sections: ${arena} deleted\n• moved to closed sections: ${hidden} student records\n• old poll votes deleted\n\nThis cannot be undone. Take a backup first.`,
+                  `Baza tozalansinmi?\n\n• eski chat: ${chat} ta yozuv o‘chadi\n• noma’lum arena bo‘limlari: ${arena} ta o‘chadi\n• yopiq bo‘limga ko‘chadi: ${hidden} ta foydalanuvchi yozuvi\n• eski so‘rovnoma ovozlari o‘chadi\n\nOrtga qaytarib bo‘lmaydi. Avval zaxira oling.`,
+                  `Clean the database?\n\n• old chat: ${chat} records deleted\n• unknown arena sections: ${arena} deleted\n• moved to closed sections: ${hidden} user records\n• old poll votes deleted\n\nThis cannot be undone. Take a backup first.`,
                   `Очистить базу?\n\n• старый чат: удалится записей — ${chat}\n• неизвестные разделы арены: ${arena}\n• перенесётся в закрытые разделы: ${hidden}\n• старые голоса опросов удалятся\n\nОтменить нельзя. Сначала сделайте резервную копию.`,
                 ),
               )

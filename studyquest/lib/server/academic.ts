@@ -170,7 +170,7 @@ export class Academic {
     check(
       a.role !== 'student' || a.learnerType === 'university',
       403,
-      'Universitet reytingi faqat universitet talabalari uchun.',
+      'Guruhlar reytingi faqat guruhi bor qatnashchilar uchun.',
     );
     const [source, users] = await Promise.all([this.read('students'), this.db.list('users')]);
     const hidden = new Set(

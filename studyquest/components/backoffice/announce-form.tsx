@@ -269,7 +269,7 @@ export function AnnounceForm({
                   <option value="">Tanlang</option>
                   {view.groups.map((g) => (
                     <option key={g.name} value={g.name}>
-                      {g.name} ({g.n} talaba)
+                      {g.name} ({g.n} kishi)
                     </option>
                   ))}
                 </select>

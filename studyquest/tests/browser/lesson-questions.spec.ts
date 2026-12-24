@@ -133,7 +133,7 @@ test('a student asks from a lesson: closed by default, pilot, offline draft sent
 
   // administrator (guruhga o'qituvchi biriktirilmagan — savol xodimlarga keldi) javob beradi
   await admin.goto('/#savollar', { waitUntil: 'domcontentloaded' });
-  await expect(admin.getByRole('heading', { name: 'Talabalar savollari' })).toBeVisible();
+  await expect(admin.getByRole('heading', { name: 'Qatnashchilar savollari' })).toBeVisible();
   await admin.locator('.ask-list a').filter({ hasText: RUN }).click();
   await expect(admin.locator('.ask-thread .ask-head .ask-chip')).toHaveText('Ko‘rib chiqilmoqda');
   await expect(admin.locator('.ask-thread .ask-head')).toContainText('3-slayd');

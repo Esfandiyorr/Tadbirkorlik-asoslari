@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Download, Pencil, Plus, Save, Trash2 } from 'lucide-react';
 import { useApp } from '../provider';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { localQuizzes, tri, useArenaApi } from './api';
 import { ARENA } from '@/lib/arena/core';

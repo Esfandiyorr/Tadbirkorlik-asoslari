@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { CloudUpload, Download, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
-import { navigate } from './dashboard';
+import { navigate } from './nav';
 import { Button } from './ui/button';
 import { api, type ApiFailure } from './standalone-account';
 import type { BackupsView } from '@/lib/server/unistay/backups';

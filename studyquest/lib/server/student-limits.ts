@@ -102,7 +102,7 @@ export async function manageLimits(a: Actor, raw: unknown, now = Date.now()) {
   staff(a);
   const p = input.parse(raw);
   const key = p.scope === 'g' ? groupLimitKey(p.key) : userLimitKey(p.key);
-  check(key && key !== '_', 400, p.scope === 'g' ? 'Guruh topilmadi.' : 'Talaba topilmadi.');
+  check(key && key !== '_', 400, p.scope === 'g' ? 'Guruh topilmadi.' : 'Foydalanuvchi topilmadi.');
   const path = 'limits/' + p.scope + '/' + key;
   if (p.op === 'clear') await siteUpdate({ [path]: null });
   else {

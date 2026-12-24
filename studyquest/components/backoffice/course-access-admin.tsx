@@ -70,15 +70,16 @@ function GrantsSummary({ count, openTab }: { count: number } & OpenTab) {
       </h3>
       <p className="bo-hint">
         {L(
-          'Har bir talaba va foydalanuvchining kursga ruxsatini «👥 Talabalar bilan ishlash» bo‘limida ko‘rasiz, berasiz yoki olib tashlaysiz.',
-          'See, grant or remove each person’s course access under “👥 Working with students”.',
-          'Доступ каждого к курсу смотрите, выдавайте и снимайте в «👥 Работе со студентами».',
+          'Har bir foydalanuvchining kursga ruxsatini «👥 Foydalanuvchilar bilan ishlash» bo‘limida ko‘rasiz, berasiz yoki olib tashlaysiz.',
+          'See, grant or remove each person’s course access under “👥 Working with users”.',
+          'Доступ каждого к курсу смотрите, выдавайте и снимайте в «👥 Работе с пользователями».',
         )}
       </p>
       {openTab && (
         <div className="bo-actions">
           <Button size="sm" variant="outline" onClick={() => openTab('academic')}>
-            👥 {L('Talabalar bilan ishlash', 'Working with students', 'Работа со студентами')}
+            👥{' '}
+            {L('Foydalanuvchilar bilan ishlash', 'Working with users', 'Работа с пользователями')}
           </Button>
         </div>
       )}
@@ -116,9 +117,9 @@ function MainCourseAccess({ openTab }: OpenTab) {
         </span>
         <span>
           {L(
-            'Guruhi biriktirilgan talabalar kursga bevosita kiradi. Boshqa foydalanuvchilarning so‘rovlarini shu yerda tasdiqlang.',
-            'Students with an assigned group can enter directly. Approve requests from other users here.',
-            'Студенты с назначенной группой входят сразу. Здесь можно одобрять запросы других пользователей.',
+            'Guruhi biriktirilgan qatnashchilar kursga bevosita kiradi. Boshqa foydalanuvchilarning so‘rovlarini shu yerda tasdiqlang.',
+            'Participants with an assigned group can enter directly. Approve requests from other users here.',
+            'Участники с назначенной группой входят сразу. Здесь можно одобрять запросы других пользователей.',
           )}
         </span>
       </div>
@@ -204,7 +205,7 @@ function MainCourseAccess({ openTab }: OpenTab) {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="talaba@gmail.com"
+              placeholder="qatnashchi@gmail.com"
               disabled={!data.email}
             />
           </label>
@@ -216,9 +217,9 @@ function MainCourseAccess({ openTab }: OpenTab) {
           <p className="bo-hint">
             {data.email
               ? L(
-                  'O‘zingiz dars o‘tadigan, lekin email yoki Google bilan ro‘yxatdan o‘tgan talabalar uchun: avval ular saytda ro‘yxatdan o‘tsin, keyin emailini shu yerga yozing.',
-                  'For your own students who registered with email or Google: let them register on the site first, then enter their email here.',
-                  'Для ваших студентов, зарегистрировавшихся через email или Google: пусть сначала зарегистрируются, затем введите их email здесь.',
+                  'O‘zingiz dars o‘tadigan, lekin email yoki Google bilan ro‘yxatdan o‘tgan qatnashchilar uchun: avval ular saytda ro‘yxatdan o‘tsin, keyin emailini shu yerga yozing.',
+                  'For your own participants who registered with email or Google: let them register on the site first, then enter their email here.',
+                  'Для ваших участников, зарегистрировавшихся через email или Google: пусть сначала зарегистрируются, затем введите их email здесь.',
                 )
               : L(
                   'Demo rejimida email bo‘yicha qidirib bo‘lmaydi — so‘rovlar ro‘yxatidan foydalaning.',
@@ -421,14 +422,14 @@ function PaidCourseAccess({ course, openTab }: { course: string } & OpenTab) {
           <p className="bo-hint">
             {data.email
               ? L(
-                  'Qatnashchi avval saytda ro‘yxatdan o‘tsin, keyin emailini yozing. TerDU talabasiga ruxsat — «Talabalar bilan ishlash» bo‘limida.',
-                  'The participant registers on the site first, then enter their email. TerSU students get access under “Working with students”.',
-                  'Участник сначала регистрируется на сайте, затем введите его email. Студентам ТерГУ доступ — в «Работе со студентами».',
+                  'Qatnashchi avval saytda ro‘yxatdan o‘tsin, keyin emailini yozing. Guruhi bor qatnashchiga ruxsat — «Foydalanuvchilar bilan ishlash» bo‘limida.',
+                  'The participant registers on the site first, then enter their email. Participants who have a group get access under “Working with users”.',
+                  'Участник сначала регистрируется на сайте, затем введите его email. Участникам с группой доступ — в «Работе с пользователями».',
                 )
               : L(
-                  'Demo rejimida email bo‘yicha qidirib bo‘lmaydi — so‘rovlardan yoki «Talabalar bilan ishlash» bo‘limidan foydalaning.',
-                  'Email lookup is unavailable in demo mode — use requests or the student list.',
-                  'В демо-режиме поиск по email недоступен — используйте запросы или список студентов.',
+                  'Demo rejimida email bo‘yicha qidirib bo‘lmaydi — so‘rovlardan yoki «Foydalanuvchilar bilan ishlash» bo‘limidan foydalaning.',
+                  'Email lookup is unavailable in demo mode — use requests or the user list.',
+                  'В демо-режиме поиск по email недоступен — используйте запросы или список пользователей.',
                 )}
           </p>
         </form>

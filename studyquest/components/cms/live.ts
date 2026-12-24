@@ -1,5 +1,5 @@
 'use client';
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type CSSProperties } from 'react';
 import { setCms, type TextMap } from '@/lib/cms/runtime';
 import {
   ANY,
@@ -219,12 +219,8 @@ export function useCmsPageMove() {
     () => 'std' as const,
   );
   const m = PAGE_MOVE[kind];
-  return {
-    initial: m.s ? { opacity: 0, y: m.y } : (false as const),
-    animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0 },
-    transition: { duration: m.s },
-  };
+  // harakatning o'zi — app/globals.css dagi .page-move (kutubxonasiz: telefonda ~40 KB kam yuklanadi)
+  return { '--move-y': m.y + 'px', '--move-s': m.s + 's' } as CSSProperties;
 }
 export const useCmsDesign = () =>
   useSyncExternalStore(

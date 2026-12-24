@@ -23,7 +23,7 @@ export function adaptStudentRegistration(source) {
       }
     }else if(choose){choose.parentElement.remove();}
   `;
-  /* 🔗 Google bilan kirish (components/auth-panel.tsx → window.SQ_GLINK = {id, code, token}): ulangan profil id bo'yicha
+  /* 🔗 Google bilan kirish (components/legacy-auth.tsx → window.SQ_GLINK = {id, code, token}): ulangan profil id bo'yicha
      olinadi, server shu brauzerni uning egasi qiladi (lib/server/google-link.ts) va kirish 1111 seansidagidek
      yakunlanadi (S.pk = "shared1111" belgisi — egalikni server tekshiradi). */
   const googleLink = `
@@ -90,7 +90,7 @@ export function adaptStudentRegistration(source) {
       'var key=modern?passwordKey(n,sn,password,h.pwSalt):Promise.resolve(pkey(n,sn,password));',
       'var key=modern?passwordKey(h.name,h.surname,password,h.pwSalt):Promise.resolve(pkey(h.name,h.surname,password));',
     ],
-    // Yangi kirish sahifasi (components/auth-panel.tsx) «Talabamisiz?» javobi va guruhni window.SQ_REG orqali beradi:
+    // Yangi kirish sahifasi (components/legacy-auth.tsx) «Talabamisiz?» javobi va guruhni window.SQ_REG orqali beradi:
     // talaba — tanlagan/yozgan guruhi bilan, talaba emas — «Mustaqil» guruhida (oddiy hisob, ball oladi).
     [
       'password=document.getElementById("rtB").value,selectedType=regType;',

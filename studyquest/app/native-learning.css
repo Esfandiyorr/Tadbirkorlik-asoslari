@@ -665,6 +665,15 @@
   min-height: 180px;
   margin: 12px;
 }
+/* yuklanish belgisi slayd o'rnining ustida turadi: slayd kelganda hech narsa pastga-tepaga siljimaydi */
+.native-surface.is-wait > .native-document {
+  min-height: 60vh;
+}
+.native-surface.is-wait > .native-loading {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+}
 .native-dialog {
   width: min(480px, 95vw);
   padding: 30px;

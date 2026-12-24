@@ -1,0 +1,65 @@
+13-PROMPT — Barcha bo‘limlar uchun bitta qidiruv
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Bir qatorda «biznes reja», «бизнес режа» yoki «biznes reia» deb yozgan
+odam tegishli, o‘ziga ochiq natijani topsin.
+
+Vazifa
+1. Hozirgi kurs va mavzu qidiruvini kengaytir. Kitob, qo‘llanma, xizmat,
+tegishli e’lon, yordam va navigatsiya sahifalarini qo‘sh. Test topilsa
+faqat ruxsat etilgan nomi va boshlash sahifasini ko‘rsat. Keyingi
+modullar o‘z manbasini shu qidiruvga ulay olsin.
+2. O‘zbek lotin va kirill yozuvlari, o‘/oʻ/o', g‘/gʻ/g', bosh harf,
+ortiqcha bo‘shliq va oddiy imlo xatolarini hisobga ol. Avval aniq nom,
+keyin nom boshidagi moslik, so‘ng yaqin natijalar. Til, tur va
+foydalanish holati bo‘yicha filtr, qisqa natijalar ro‘yxati va «Yana
+ko‘rsatish» qo‘sh. Yangi so‘rovga eski javob aralashmasin.
+3. Server ruxsatni natijalar soni, tavsiya va matn parchasi
+hisoblanishidan oldin tekshirsin. Ochiq katalogdagi pullik yoki yopiq
+dars uchun ruxsatsiz odamga faqat nomini ko‘rsat. Ruxsatsiz odam yashirin
+matn ichidagi so‘zni yozib ham uni topolmasin. Nashr qilinmagan kurs,
+begona guruh e’loni, shaxsiy buyurtma, chat, javob kaliti va o‘chiq modul
+haqida hatto taklif yoki sanoq chiqmasin.
+4. Qidiruv natijasida bitta bosish bilan kerakli joyga o‘t. Narx, nashr,
+a’zolik yoki huquq o‘zgarganda eski natijani darhol qayta tekshir. So‘rov
+matnini umumiy statistikaga saqlama. PostgreSQLdagi mavjud imkoniyatlarni
+o‘lchab, zarur indeksni yangi migratsiyada qo‘sh.
+
+Sinov
+«O‘qituvchi», «o'qituvchi», «ўқитувчи» va xatoli so‘rov bilan sinab ko‘r.
+Boshqa guruhga tegishli e’lon, pullik dars ichidagi noyob ibora va yopiq
+test javobi chiqmasin. Hech narsa topilmasa filtrni tozalashni taklif
+qil. Katta sinov katalogida javob vaqtini o‘lcha.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat. Keyingi bosqichga o‘tma.

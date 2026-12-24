@@ -5,7 +5,7 @@ import catalog from '@/lib/catalog.generated.json';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
 import { Button } from './ui/button';
-import { navigate } from './dashboard';
+import { navigate } from './nav';
 import { Avatar } from './leaderboard';
 import { withRtAuth } from '@/lib/rt-auth';
 

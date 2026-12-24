@@ -353,9 +353,9 @@ export function EduAdmin() {
         </div>
         <p className="edu-hint">
           {L(
-            'Sayt, o‘yin yoki xizmat havolasini qo‘shing: nomi, qisqa matni, havolasi va rasmi bilan. Talaba kartochkani bosganda havola yangi oynada ochiladi.',
-            'Add a website, game or service link with a name, short text, link and picture. Students open it in a new tab.',
-            'Добавляйте сайт, игру или сервис: название, текст, ссылка и картинка. Студент открывает её в новой вкладке.',
+            'Sayt, o‘yin yoki xizmat havolasini qo‘shing: nomi, qisqa matni, havolasi va rasmi bilan. Foydalanuvchi kartochkani bosganda havola yangi oynada ochiladi.',
+            'Add a website, game or service link with a name, short text, link and picture. Users open it in a new tab.',
+            'Добавляйте сайт, игру или сервис: название, текст, ссылка и картинка. Пользователь открывает её в новой вкладке.',
           )}
         </p>
         {form && (
@@ -501,9 +501,9 @@ export function EduAdmin() {
           <p className="edu-hint">
             🗂{' '}
             {L(
-              'Bu bo‘lim hozircha bo‘sh — talabalarga «Tez orada» ko‘rinadi.',
-              'This category is empty — students see “Coming soon”.',
-              'Раздел пуст — студенты видят «Скоро».',
+              'Bu bo‘lim hozircha bo‘sh — foydalanuvchilarga «Tez orada» ko‘rinadi.',
+              'This category is empty — users see “Coming soon”.',
+              'Раздел пуст — пользователи видят «Скоро».',
             )}
           </p>
         ) : (

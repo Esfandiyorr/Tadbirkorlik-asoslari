@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import qrcode from 'qrcode-generator';
 import { ArrowLeft, Copy, Printer, Send } from 'lucide-react';
 import { useApp } from '../provider';
-import { navigate } from '../dashboard';
+import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { T3, type EduItem } from '@/lib/edu/catalog';
 import { oldGamesOpen } from '@/lib/arena/closed';
