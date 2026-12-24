@@ -1065,6 +1065,16 @@ Haqiqiy telefon, Safari, ekran o‘qigich, UZCLOUD serveri, bir vaqtda ko‘p od
 
 ## Jurnal
 
+### 2026-12-25 — kabinet: orqaga qaytish va chiqish (egasining xabari)
+
+Egasi saytga foydalanuvchi bo‘lib kirib, ikki narsani topdi: «Dizaynlar» sahifasidan orqaga yo‘l yo‘q va hisobdan chiqish topilmaydi.
+
+- «Dizaynlar» sahifasining tepasida «← Kabinet» havolasi bor («Sozlamalar»dagi bilan bitta komponent: `components/cabinet-back.tsx`). Dizayn yopiq bo‘lganda chiqadigan qulfli sahifada ham bor.
+- «Chiqish» tugmasi kabinetning birinchi sahifasida, tepada. 12-topshiriqda u «Profil va xavfsizlik» ichida qolib ketgan edi; u yerda ham turibdi.
+- Yo‘lda topildi: dizayn tanlash ruxsati yo‘q odamga kabinetda «Sayt ko‘rinishi» qatori chiqib, qulfli sahifaga olib borardi. Endi qator faqat dizayn tanlay oladigan odamga chiqadi.
+- Baza va API o‘zgarmadi. Sinovlar: `today.spec.ts`, `skins.spec.ts`, «UZCLOUD 12» (chiqqandan keyin seans serverda ham yopiladi). Ko‘rinish ikki dizaynda, kompyuter va telefonda (390 va 360 px), tungi rejimda ko‘rildi.
+- Kod faqat ishchi tarmoqda. Server tarmog‘iga qo‘shish uchun egasining roziligi kerak.
+
 ### 2026-12-24 — 13: bitta aqlli qidiruv
 
 - Egasi «hammasi uchun bitta buyruq ber» degach, kod `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi (`fc466fd` dan keyin). Server buyrug‘i 12, «Travel» va 13 ni birga o‘rnatadi hamda `+usage-stats`, `+my-cabinet`, `+smart-search` ni yoqadi. Buyruq oldin zaxira oladi, bazada ko‘chirma yo‘q.

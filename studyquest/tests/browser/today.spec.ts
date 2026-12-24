@@ -256,6 +256,18 @@ test('two courses: both open at the last slide, the cabinet leads to settings an
   await expect(page.getByRole('heading', { level: 1, name: 'Sozlamalar' })).toBeVisible();
   await page.locator('.cb-back').click();
   await expect(cab).toBeVisible();
+  // obunasi yo'q odamga «Sayt ko'rinishi» qatori chiqmaydi; to'g'ridan-to'g'ri havolada ham orqaga yo'l bor
+  await expect(cab.getByRole('link', { name: 'Sayt ko‘rinishi' })).toHaveCount(0);
+  await page.goto('/#dizaynlar');
+  await expect(page.locator('.feature-closed')).toBeVisible();
+  await page.locator('.cb-back').click();
+  await expect(cab).toBeVisible();
+  // hisobdan chiqish kabinetning o'zida: bir bosishda kirish oynasi qaytadi
+  const out = cab.locator('.cb-head').getByRole('button', { name: 'Chiqish' });
+  await expect(out).toBeInViewport();
+  await out.click();
+  await expect(page.getByPlaceholder('Parol')).toBeVisible();
+  expect((await (await page.request.get('/api/platform')).json()).user ?? null).toBeNull();
 });
 
 test('a broken source says so and can be tried again; the rest stays', async ({ page }) => {

@@ -1980,6 +1980,18 @@ test('UZCLOUD 12: yangi hisob → buyurtma → guruh so‘rovi → guruh almashd
   expect((await none.request.get(BASE + '/api/cabinet')).status()).toBe(401);
   await none.close();
 
+  // ── hisobdan chiqish kabinetning o'zida: seans serverda ham yopiladi ──
+  const octx = await browser.newContext();
+  const leaver = await octx.newPage();
+  await signInAs(leaver, MATE);
+  await leaver.goto('/#profile');
+  await leaver.locator('.cb-head').getByRole('button', { name: 'Chiqish' }).click();
+  await expect(leaver.getByTestId('cabinet')).toHaveCount(0);
+  await expect
+    .poll(async () => (await leaver.request.get(BASE + '/api/cabinet')).status())
+    .toBe(401);
+  await octx.close();
+
   // ── modul o'chiq: manzil yopiq, bosh sahifa va profil avvalgidek ──
   extraEnv = env('');
   await stopServer();

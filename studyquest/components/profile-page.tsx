@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { ArrowLeft, ArrowUpRight, LogOut } from 'lucide-react';
+import { ArrowUpRight, LogOut } from 'lucide-react';
 import { useApp } from './provider';
 import { achievementsOf } from './achievements';
 import { navigate } from './nav';
@@ -15,6 +15,7 @@ import { NotificationPreferences } from './notification-preferences';
 import { GoogleLinkCard } from './google-link-card';
 import { StandaloneSecurity } from './standalone-account';
 import { LegacyHistory } from './standalone-legacy';
+import { BackToCabinet } from './cabinet-back';
 import { SkinSettings } from './skin-settings';
 import { MenuPlaceSettings } from './menu-place';
 import { Button } from './ui/button';
@@ -45,10 +46,7 @@ export function Profile({ back = false }: { back?: boolean }) {
       <div className="page-heading">
         <div>
           {back ? (
-            <a className="cb-back" href="#profile">
-              <ArrowLeft size={16} aria-hidden="true" />{' '}
-              {tr(lang, 'Kabinet', 'Account', 'Кабинет', 'cabinet.account.label')}
-            </a>
+            <BackToCabinet />
           ) : (
             <span className="eyebrow">
               {tr(lang, 'SHAXSIY SAHIFA', 'YOUR SPACE', 'ЛИЧНЫЙ КАБИНЕТ', 'cabinet.space.text')}

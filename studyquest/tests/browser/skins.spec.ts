@@ -384,6 +384,11 @@ test('Daftar fits 320–1440 px, dark mode and 200% zoom; screenshots for the re
   await page.goto('/#profile', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#dizaynlar img').first()).toBeVisible();
   await page.locator('#dizaynlar').screenshot({ path: path.join(dir, 'dizaynlar.png') });
+  // alohida sahifadan kabinetga qaytish havolasi bor
+  await page.goto('/#dizaynlar', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { level: 1, name: 'Dizaynlar' })).toBeVisible();
+  await page.locator('.cb-back').click();
+  await expect(page).toHaveURL(/#profile$/);
   await a.close();
 });
 

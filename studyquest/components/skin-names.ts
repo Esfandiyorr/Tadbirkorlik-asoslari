@@ -9,3 +9,5 @@ export const nameOf = (v: SkinView, key: string, lang: Lang) => {
   const def = skinOf(key);
   return def ? skinName(def, lang) : v.designs?.find((d) => d.id === key)?.name || '';
 };
+export const skinsShown = (v: SkinView | null): v is SkinView =>
+  !!v?.module && (v.open || v.staff || !!v.designs?.length || !!v.season);

@@ -300,6 +300,10 @@
   background: var(--d-button);
   color: var(--d-button-text);
 }
+/* hisobdan chiqish — avvalgi profil sahifasidagidek tepada, asosiy tugmadan keyin */
+.cb-head .cb-out {
+  min-height: 46px;
+}
 .cb-grid {
   columns: 2;
   column-gap: 18px;
@@ -432,8 +436,9 @@ li[id^='buyurtma-'] {
   .cb-grid {
     columns: 1;
   }
+  /* «Bugun» va «Chiqish» bitta qatorda */
   .cb-main {
-    width: 100%;
+    flex: 1 1 55%;
   }
 }
 /* kursi yo'q odamda bitta tugma qoladi — butun kenglikda */

@@ -6,6 +6,7 @@ import {
   Bookmark,
   CalendarClock,
   GraduationCap,
+  LogOut,
   MessageCircleQuestion,
   PackageCheck,
   Settings,
@@ -19,9 +20,12 @@ import { useLearnFeed } from './learn-feed';
 import { adminChatPath } from './nav';
 import { daysText, hashOf, Lost, useMine, type Mine } from './today';
 import { SubscriberMark, usePremium } from './premium';
+import { useSkin } from './skin';
+import { skinsShown } from './skin-names';
+import { Button } from './ui/button';
 import { got, lost, type Part } from '@/lib/cabinet';
 import { lessonHref } from '@/lib/lesson-questions';
-import { roleLabel } from '@/lib/i18n';
+import { roleLabel, t } from '@/lib/i18n';
 import { courseTotals, dueText, num, tr } from '@/lib/points';
 import { STAGE_LABEL } from '@/lib/services';
 import { bookHref, deadlines, groupState, learns } from '@/lib/today';
@@ -60,7 +64,7 @@ export function Cabinet() {
 }
 
 function Head({ mine, L }: { mine: Mine; L: T }) {
-  const { data, lang } = useApp();
+  const { data, lang, logout } = useApp();
   const { premium } = usePremium();
   const d = data!,
     u = d.user!;
@@ -111,6 +115,10 @@ function Head({ mine, L }: { mine: Mine; L: T }) {
           <ArrowRight size={17} aria-hidden="true" />
         </a>
       )}
+      <Button variant="outline" className="cb-out" onClick={() => void logout()}>
+        <LogOut size={16} aria-hidden="true" />
+        {t(lang, 'logout', 'cabinet.log-out.button')}
+      </Button>
     </header>
   );
 }
@@ -736,6 +744,8 @@ function Awards({ mine, L }: { mine: Mine; L: T }) {
 }
 
 function Setup({ L }: { L: T }) {
+  // dizayn tanlash hammaga ochiq emas (06): yopiq bo'lsa qulfli sahifaga olib boradigan qator chiqmaydi
+  const { view, ready } = useSkin();
   return (
     <Box
       id="settings"
@@ -758,16 +768,18 @@ function Setup({ L }: { L: T }) {
             'cabinet.name-password-notifications.text',
           )}
         />
-        <Line
-          href="dizaynlar"
-          title={L('Sayt ko‘rinishi', 'Site design', 'Вид сайта', 'cabinet.site-design.aria')}
-          note={L(
-            'Dizayn va rasm tanlash',
-            'Choose a design and picture',
-            'Выбор дизайна и картинки',
-            'cabinet.choose-design-picture.text',
-          )}
-        />
+        {ready && skinsShown(view) && (
+          <Line
+            href="dizaynlar"
+            title={L('Sayt ko‘rinishi', 'Site design', 'Вид сайта', 'cabinet.site-design.aria')}
+            note={L(
+              'Dizayn va rasm tanlash',
+              'Choose a design and picture',
+              'Выбор дизайна и картинки',
+              'cabinet.choose-design-picture.text',
+            )}
+          />
+        )}
       </ul>
     </Box>
   );

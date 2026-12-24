@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { Check, Eye, Palette, RotateCcw, X } from 'lucide-react';
 import { useApp } from './provider';
-import { nameOf, saveable } from './skin-names';
+import { BackToCabinet } from './cabinet-back';
+import { nameOf, saveable, skinsShown } from './skin-names';
 import { Button } from './ui/button';
 import { useSkin, type SkinView } from './skin';
 import { HomeArtSettings } from './home-art-picker';
@@ -242,8 +243,6 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
   );
 }
 
-const skinsShown = (v: SkinView | null): v is SkinView =>
-  !!v?.module && (v.open || v.staff || !!v.designs?.length || !!v.season);
 /** #dizaynlar — to'g'ridan-to'g'ri havola: modul yopiq yoki obuna yo'q bo'lsa «Bu bo'lim hozircha yoqilmagan». */
 export function SkinsPage() {
   const { lang } = useApp();
@@ -251,32 +250,27 @@ export function SkinsPage() {
   if (!ready) return <div className="loading-line" aria-hidden="true" />;
   if (!skinsShown(view))
     return (
-      <section className="panel feature-closed" role="status">
-        <span aria-hidden="true">🔒</span>
-        <h1>
-          {tr(
-            lang,
-            'Bu bo‘lim hozircha yoqilmagan',
-            'This section is not enabled yet',
-            'Раздел пока не включён',
-            'designs.this-section-not-enabled.title',
-          )}
-        </h1>
-      </section>
+      <>
+        <BackToCabinet />
+        <section className="panel feature-closed" role="status">
+          <span aria-hidden="true">🔒</span>
+          <h1>
+            {tr(
+              lang,
+              'Bu bo‘lim hozircha yoqilmagan',
+              'This section is not enabled yet',
+              'Раздел пока не включён',
+              'designs.this-section-not-enabled.title',
+            )}
+          </h1>
+        </section>
+      </>
     );
   return (
     <>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">
-            {tr(
-              lang,
-              'KABINET · SOZLAMALAR',
-              'ACCOUNT · SETTINGS',
-              'КАБИНЕТ · НАСТРОЙКИ',
-              'designs.account-settings.text',
-            )}
-          </span>
+          <BackToCabinet />
           <h1>{tr(lang, 'Dizaynlar', 'Designs', 'Дизайны', 'designs.designs-2.title')}</h1>
         </div>
       </div>
