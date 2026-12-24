@@ -221,6 +221,9 @@ async function orders({ a, now }: Ctx): Promise<Draft[]> {
       if (!open && (o.status !== 'done' || now - o.upd > RECENT)) return [];
       const working = o.status === 'work';
       const asked = working && o.stage !== 'new' && o.msgs.at(-1)?.from === 'user';
+      // 📅 buyurtmachi yangi muddat so'radi yoki haqli tuzatish narxini kutyapti — javob kerak
+      const move = working && o.move?.by === 'user';
+      const fix = !!o.fixAsk && admin;
       return [
         {
           key: `o:${o.uk}/${o.id}`,
@@ -228,9 +231,15 @@ async function orders({ a, now }: Ctx): Promise<Draft[]> {
           title: `Buyurtma: ${o.title}`.slice(0, 160),
           detail: who(o.name, o.group),
           at: o.upd,
-          due: working ? dateDue(o.due) : undefined,
-          status: asked ? 'Buyurtmachi yozdi' : STAGE_LABEL[o.stage][0],
-          next: asked ? 'reply' : 'check',
+          due: working ? dateDue(o.ready || o.due) : undefined,
+          status: move
+            ? 'Yangi muddat so‘raldi'
+            : fix
+              ? 'Tuzatish narxini kutmoqda'
+              : asked
+                ? 'Buyurtmachi yozdi'
+                : STAGE_LABEL[o.stage][0],
+          next: move || fix || asked ? 'reply' : 'check',
           href: `#ishlar/buyurtma/${o.uk}/${o.id}`,
           assignable: admin,
           ...(o.exec ? { who: o.exec.id, whoName: o.exec.name } : {}),

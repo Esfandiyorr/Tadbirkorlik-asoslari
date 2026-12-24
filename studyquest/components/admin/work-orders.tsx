@@ -6,7 +6,8 @@ import { Button } from '../ui/button';
 import { Chat, FileList } from '../services';
 import { sendOrderFile, servicesAct } from '../service-files';
 import { StageBadge, StageNow, StageTrack, Terms, orderKind } from '../order-stage';
-import { Notes } from '../backoffice/order-desk';
+import { MoveState, Notes } from '../backoffice/order-desk';
+import { MyMakerPage } from './my-maker';
 import { LoadFail, isStale, timeText, useAdminData } from './kit';
 import {
   FILES_PER_ORDER,
@@ -19,6 +20,33 @@ import {
 /* 🧑‍🔧 10: xizmat ijrochisining ish joyi (#ishlar/buyurtma) — faqat o'ziga biriktirilgan buyurtmalar.
    To'lov, chek va buyurtmachining aloqa ma'lumoti serverdan kelmaydi. */
 export function WorkOrders({ initial = '' }: { initial?: string }) {
+  const [tab, setTab] = useState<'orders' | 'page'>('orders');
+  return (
+    <>
+      <div className="bo-subtabs" role="tablist">
+        {(
+          [
+            ['orders', 'Buyurtmalar'],
+            ['page', 'Mening sahifam'],
+          ] as const
+        ).map(([id, name]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            className={tab === id ? 'is-on' : ''}
+            onClick={() => setTab(id)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {tab === 'orders' ? <WorkList initial={initial} /> : <MyMakerPage />}
+    </>
+  );
+}
+
+function WorkList({ initial }: { initial: string }) {
   const { data, setData, error, busy, load } = useAdminData<WorkView>('/api/services?work=1');
   const [open, setOpen] = useState(initial);
   useEffect(() => setOpen(initial), [initial]);
@@ -56,7 +84,7 @@ export function WorkOrders({ initial = '' }: { initial?: string }) {
               <b>{o.title}</b>
               <small>
                 {orderKind('uz', o)} · {o.name}
-                {o.due ? ` · muddat ${o.due}` : ''}
+                {o.ready || o.due ? ` · muddat ${o.ready || o.due}` : ''}
               </small>
             </span>
             <StageBadge stage={o.stage} />
@@ -141,7 +169,8 @@ function WorkPane({
         <p className="muted">
           {orderKind('uz', o)} · {o.name}
           {o.group ? ` (${o.group})` : ''} · {timeText(o.at)}
-          {o.due ? ` · muddat ${o.due}` : ''}
+          {o.ready || o.due ? ` · muddat ${o.ready || o.due}` : ''}
+          {o.fixes !== undefined ? ` · tuzatish ${o.fixUsed || 0}/${o.fixes}` : ''}
         </p>
       </header>
       <StageTrack stage={o.stage} />
@@ -155,6 +184,7 @@ function WorkPane({
           dir={o.terms.dir}
         />
       )}
+      <MoveState order={o} act={act} busy={!!busy} />
       <Chat
         msgs={o.msgs}
         me="team"

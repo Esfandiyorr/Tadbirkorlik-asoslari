@@ -316,6 +316,10 @@ it('old records (worker marketplace era) open as «being prepared»; account del
   ]);
   expect(await forgetServiceUser(keyOf(vali.id))).toEqual({
     ['serviceWorkers/' + keyOf(vali.id)]: null,
+    // 14: ijrochi sahifasi, baholari va namunalari ham o'chadi
+    ['serviceMakers/' + keyOf(vali.id)]: null,
+    ['serviceRatings/' + keyOf(vali.id)]: null,
+    ['serviceSamples/' + keyOf(vali.id)]: null,
   });
 });
 

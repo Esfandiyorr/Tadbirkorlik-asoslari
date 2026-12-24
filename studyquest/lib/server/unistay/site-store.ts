@@ -19,6 +19,7 @@ export const FILE_SECTIONS = [
   'blob',
   'libfile',
   'serviceFiles',
+  'serviceSamples',
   'courseReceipts',
   'premiumReceipts',
 ];
@@ -93,30 +94,35 @@ async function mutate<T>(
   f: (root: Tree) => { result: T; changed: boolean },
   files: [string, unknown][] = [],
 ): Promise<T> {
-  return transaction(async (c) => {
-    const r = await c.query(
-      'select data from documents where collection = $1 and id = $2 for update',
-      [...KEY],
-    );
-    const root = ((r.rows[0]?.data as Tree | undefined) ?? {}) as Tree;
-    // avval umumiy yozuvda qolgan fayllar alohida qatorlarga ko'chadi
-    let moved = false;
-    for (const s of FILE_SECTIONS)
-      if (root[s] !== undefined) {
-        await moveOut(c, s, root[s]);
-        delete root[s];
-        moved = true;
-      }
-    const { result, changed } = f(root);
-    for (const [at, value] of files) await fileSet(c, at, value);
-    if (changed || moved)
-      await c.query(
-        `insert into documents (collection, id, data, updated_at) values ($1, $2, $3, now())
+  return transaction((c) => mutateOn(c, f, files));
+}
+async function mutateOn<T>(
+  c: pg.PoolClient,
+  f: (root: Tree) => { result: T; changed: boolean },
+  files: [string, unknown][] = [],
+): Promise<T> {
+  const r = await c.query(
+    'select data from documents where collection = $1 and id = $2 for update',
+    [...KEY],
+  );
+  const root = ((r.rows[0]?.data as Tree | undefined) ?? {}) as Tree;
+  // avval umumiy yozuvda qolgan fayllar alohida qatorlarga ko'chadi
+  let moved = false;
+  for (const s of FILE_SECTIONS)
+    if (root[s] !== undefined) {
+      await moveOut(c, s, root[s]);
+      delete root[s];
+      moved = true;
+    }
+  const { result, changed } = f(root);
+  for (const [at, value] of files) await fileSet(c, at, value);
+  if (changed || moved)
+    await c.query(
+      `insert into documents (collection, id, data, updated_at) values ($1, $2, $3, now())
          on conflict (collection, id) do update set data = excluded.data, updated_at = now()`,
-        [...KEY, JSON.stringify(root)],
-      );
-    return result;
-  });
+      [...KEY, JSON.stringify(root)],
+    );
+  return result;
 }
 
 /** Bir nechta yo'lni birdan yozish (null — o'chirish), asl bazadagi update() kabi. */
@@ -142,7 +148,18 @@ export async function pgSiteUpdate(o: Record<string, unknown>) {
 /** Asl bazadagi transaction() kabi: change undefined qaytarsa — hech narsa yozilmaydi. Fayl bo'limlariga
     (FILE_SECTIONS) qo'llanmaydi — ular pgSiteUpdate bilan yoziladi. */
 export async function pgSiteTransaction<T>(path: string, change: (current: T | null) => T | null) {
-  return mutate<T | null>((root) => {
+  return mutate<T | null>(editor(path, change));
+}
+/** 💳 Xuddi shu, lekin chaqiruvchining o'z tranzaksiyasida: pul yozuvi va buyurtma holati birga saqlanadi yoki
+    birga bekor bo'ladi (lib/server/commerce). */
+export const pgSiteEditOn = <T>(
+  c: pg.PoolClient,
+  path: string,
+  change: (current: T | null) => T | null,
+) => mutateOn<T | null>(c, editor(path, change));
+const editor =
+  <T>(path: string, change: (current: T | null) => T | null) =>
+  (root: Tree): { result: T | null; changed: boolean } => {
     if (!parts(path).length) {
       const value = change(structuredClone(root) as T);
       if (value === undefined) return { result: root as T, changed: false };
@@ -157,5 +174,4 @@ export async function pgSiteTransaction<T>(path: string, change: (current: T | n
     if (value === null) delete parent![key];
     else parent![key] = JSON.parse(JSON.stringify(value));
     return { result: value, changed: true };
-  });
-}
+  };

@@ -1740,7 +1740,7 @@ test('UZCLOUD 11: guruhsiz odam xizmat, kitob va darsni ochadi; sonlar jamlanadi
   const form = user.getByRole('dialog', { name: /Taqdimot/ });
   await form.getByLabel('Mavzu yoki ish nomi').fill('Namuna mavzu');
   await form.getByLabel(/Nima kerak/).fill('Sinov uchun yozilgan namuna matn, 12 ta slayd');
-  await form.getByRole('button', { name: /Buyurtma berish/ }).click();
+  await form.getByRole('button', { name: /Taklif so‘rash/ }).click();
   await expect.poll(() => new URL(user.url()).hash).toBe('#services/mine');
   await user.goto('/#library');
   await user.getByText('Yo‘l kitobi').first().click();

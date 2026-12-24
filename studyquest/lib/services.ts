@@ -2,7 +2,16 @@
    yozib qo'yiladi (terms) va keyin o'zgarmaydi. Buyurtma administratorga yozishma bo'lib keladi: ko'rib chiqadi, qabul
    qiladi (narxni aytadi), ijrochiga beradi, natijani tekshirib yuboradi; buyurtmachi qabul qilib baho qo'yadi. To'lov
    natijadan keyin: chek yuboriladi, administrator tasdiqlaydi. Server — lib/server/services.ts.
-   Brauzer va server uchun umumiy turlar, yo'nalishlar katalogi va fayl qoidalari shu yerda. */
+   Brauzer va server uchun umumiy turlar, yo'nalishlar katalogi va fayl qoidalari shu yerda. Tarif, hisoblagich va
+   kelishuv nusxasi (14) — lib/service-tariff.ts. */
+import {
+  UNITS,
+  type Deal,
+  type ExtraCost,
+  type Move,
+  type Offer,
+  type Tariff,
+} from './service-tariff';
 
 export type Tri = [string, string, string];
 
@@ -451,6 +460,8 @@ export type ServiceSetting = {
   result?: string;
   price?: ServicePrice;
   days?: string;
+  /** 🧮 14: hisoblagich tarifi; ok bo'lmasa (tasdiqlanmagan) foydalanuvchiga ko'rinmaydi */
+  tariff?: Tariff;
   state?: ServiceState;
   /** odatdagi ijrochi: yangi buyurtma unga biriktiriladi */
   exec?: { id: string; name: string };
@@ -491,6 +502,7 @@ const OWN_TONE: Record<ServiceGroup, [string, string]> = {
 export type ServiceCard = ServiceKind & {
   price: ServicePrice;
   days?: string;
+  tariff?: Tariff;
   state?: ServiceState;
   own?: true;
   /** faqat administratorga: odatdagi ijrochi va versiya */
@@ -537,6 +549,7 @@ export function cardOf(
     ...(dirs ? { dirs } : {}),
     price: s.price || DEFAULT_PRICE,
     ...(s.days ? { days: String(s.days) } : {}),
+    ...(s.tariff ? { tariff: s.tariff } : {}),
     ...(state ? { state } : {}),
     ...(s.own ? { own: true as const } : {}),
     ...(s.exec ? { exec: s.exec } : {}),
@@ -645,6 +658,16 @@ export function priceText(p: ServicePrice | undefined, lang = 'uz') {
   return sum;
 }
 
+/** Kartadagi narx: tasdiqlangan tarif bo'lsa — birlik narxi, aks holda katalogdagi narx tartibi. */
+export function cardPrice(k: Pick<ServiceCard, 'price' | 'tariff'>, lang = 'uz') {
+  if (!k.tariff?.ok) return priceText(k.price, lang);
+  const i = lang === 'en' ? 1 : lang === 'ru' ? 2 : 0;
+  return `${formatSum(k.tariff.base)} / ${UNITS[k.tariff.unit][i]}`;
+}
+/** Jami oldindan ma'lum emas: buyurtma o'rniga taklif so'raladi. */
+export const asksOffer = (k: Pick<ServiceCard, 'price' | 'tariff'>) =>
+  !k.tariff?.ok && !(k.price.mode === 'fixed' && k.price.amount);
+
 /** Narx matni aniq so‘m summasi bo‘lsa, saralash uchun songa aylantiradi. */
 export function priceAmount(price?: string): number | undefined {
   const match = price
@@ -746,8 +769,25 @@ export type ServiceOrder = {
   /** kelishilgan umumiy narx (so'm) va buyurtmachi rozi bo'lgan vaqt */
   total?: number;
   agreedAt?: number;
-  /** ijrochi biriktirilgan (buyurtmachiga ismi ko'rinmaydi) */
+  /** 🤝 14: rozi bo'lingan shartlar nusxasi; ready — amaldagi tayyor bo'lish kuni (YYYY-MM-DD) */
+  deal?: Deal;
+  ready?: string;
+  /** bepul tuzatishlar soni va ishlatilgani (fixes yo'q — cheklanmagan, eski buyurtma) */
+  fixes?: number;
+  fixUsed?: number;
+  /** jamoa taklifi — rozilik kutilmoqda */
+  offer?: Offer;
+  /** qo'shimcha xarajat — alohida rozilik kutilmoqda */
+  extra?: ExtraCost;
+  /** yangi muddat so'rovi — ikkinchi tomon javobi kutilmoqda */
+  move?: Move;
+  /** bepul tuzatishlar tugagach so'ralgan tuzatish — narxi kelishilmoqda */
+  fixAsk?: { text: string; at: number };
+  /** ijrochi biriktirilgan; ochiq sahifasi bo'lsa — nomi va kaliti */
   hasExec?: true;
+  maker?: { id: string; name: string };
+  /** ijrochi shu ishdan namuna ko'rsatishga ruxsat so'ragan (yoki berilgan) */
+  sample?: { id: string; exec: string; title: string; state: 'wait' | 'yes' | 'no' };
   at: number;
   upd: number;
   /** buyurtmachi «To'lov qildim» degan vaqt va izohi (chek raqami) */
@@ -799,6 +839,11 @@ export type WorkOrder = Omit<
   | 'trialChargedAt'
   | 'total'
   | 'agreedAt'
+  | 'deal'
+  | 'offer'
+  | 'extra'
+  | 'sample'
+  | 'maker'
   | 'rating'
   | 'review'
 >;
@@ -836,6 +881,24 @@ export type ServicesView = {
   how?: string;
   /** mening buyurtmalarim */
   orders?: ServiceOrder[];
+  /** ish kunlari (1 — dushanba … 7 — yakshanba) */
+  workdays: number[];
+  /** sahifasi ochiq ijrochilar (faqat kirgan foydalanuvchiga) */
+  makers?: Maker[];
+};
+/** Ijrochining ochiq sahifasi: faqat o'zi ko'rsatishga rozi bo'lgan va administrator tasdiqlagan ma'lumot. */
+export type Maker = {
+  id: string;
+  name: string;
+  /** xizmat yo'nalishlari (katalog id lari) */
+  kinds: string[];
+  /** baholar soni va o'rtachasi (baho bo'lmasa — yo'q) */
+  votes: number;
+  avg?: number;
+};
+export type MakerPage = Maker & {
+  exp: string[];
+  samples: { id: string; title: string; kind: string }[];
 };
 export type ServicesAdminView = {
   trial: boolean;
@@ -848,8 +911,36 @@ export type ServicesAdminView = {
   orders: AdminOrder[];
   /** buyurtma biriktirsa bo'ladigan xodimlar */
   execs: { id: string; name: string }[];
+  workdays: number[];
+  /** 🧑‍🔧 ijrochilar sahifalari (tasdiq kutayotganlari oldinda) */
+  makers: AdminMaker[];
   /** ⛔ to'lovi topilmagani uchun bloklanganlar */
   bans: ServiceBan[];
   /** saqlangan fayllarning umumiy hajmi */
   used: number;
 };
+
+/* ---------- 🧑‍🔧 14: ijrochi sahifasi (server — lib/server/service-makers.ts) ---------- */
+export type MakerSample = {
+  id: string;
+  title: string;
+  kind: string;
+  /** ijrochining o'z ishi (buyurtmadan emas) */
+  own: boolean;
+  /** ish egasining javobi */
+  ask?: 'wait' | 'yes' | 'no';
+  /** administrator shaxsiy ma'lumotdan tozalanganini tekshirgan */
+  clean: boolean;
+  /** hozir hammaga ko'rinadimi */
+  shown: boolean;
+};
+type MakerDraft = {
+  exp: { id: string; text: string; ok: boolean }[];
+  samples: MakerSample[];
+  want: boolean;
+  v: number;
+};
+export type MyMaker = Maker &
+  MakerDraft & { open: boolean; orders: { ref: string; title: string }[] };
+export type AdminMaker = Maker &
+  MakerDraft & { ok: boolean; /** hozir ham vakolati bor */ can: boolean };

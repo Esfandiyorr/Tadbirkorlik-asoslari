@@ -1,0 +1,69 @@
+14-PROMPT — Professional xizmatlar va ijrochilar
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Buyurtma berishdan oldin jami narx, muddat, natija va tuzatish shartlari
+tushunarli bo‘lsin.
+
+Vazifa
+1. Mavjud 13 xizmat, buyurtma, ijrochi biriktirish, yopiq fayl, yozishma,
+tuzatish va baholash jarayonini tekshir. services modulini kengaytir.
+Kurs yoki guruh talab qilma. Akademik ishlar bo‘yicha maslahat, tahrir,
+tekshirish va formatlashga ruxsat ber. Baholanadigan ishni foydalanuvchi
+o‘rniga bajarma. Ulanmagan AI xizmatini va’da qilma.
+2. Admin har xizmat uchun hisob birligi, asosiy narx, hajm, qo‘shimcha
+xizmatlar, shoshilinchlik, ish kunlari va tuzatish sonini sozlasin.
+Tasdiqlangan tarif bo‘lmasa «Narx kelishiladi» va «Taklif so‘rash»
+chiqsin. Noma’lum narxni nol deb hisoblama.
+3. Miqdor o‘zgarsa taxminiy narx va muddat darhol ko‘rinsin. Yakuniy
+taklifni server hisoblasin. Tasdiqdan oldin «Nima olaman?», «Qachon
+tayyor?» va «Jami»ni bir oynada ko‘rsat. Qabul qilingan narx, muddat va
+shartlarni buyurtmaga nusxala. Keyingi katalog o‘zgarishi eski kelishuvga
+ta’sir qilmasin. Qo‘shimcha xarajatga alohida rozilik ol.
+4. Ijrochi sahifasida yo‘nalish, tasdiqlangan tajriba, baholar soni va
+egasi ko‘rsatishga ruxsat bergan, shaxsiy ma’lumotlardan tozalangan
+namunalar bo‘lsin. Buyurtma faylini avtomatik portfolioga qo‘shma. Faqat
+yakunlangan buyurtma egasi bir marta baholasin.
+5. Bildirishnoma sozlamalarini saqla. Muddat yaqinlashsa ijrochiga, o‘tib
+ketsa buyurtmachi va mas’ulga takrorlanmaydigan xabar ber. Yangi muddatni
+kelishish imkonini yarat. «Bugun», «Buyurtmalarim» va adminning «Bugungi
+ishlar» sahifasi bitta buyurtmaga olib borsin.
+
+Sinov va qaror
+Sun’iy tarif bilan hisobni qo‘lda tekshir. Ikki marta bosish bitta
+buyurtma yaratsin. Boshqa ijrochi faylni ko‘rmasin. Tarif o‘zgarsa eski
+buyurtma buzilmasin. Mendan tasdiq kerak bo‘lgan xizmat, narx birligi va
+muddatlar ro‘yxatini ber. 15-bosqichgacha amaldagi tashqi hisob-kitobni
+saqla.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat.

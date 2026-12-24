@@ -6,6 +6,7 @@ import { Button } from '../ui/button';
 import { SiteVisual, openSiteImageEditor } from '../site-content';
 import { servicesAct } from '../service-files';
 import { Confirm, Sheet, isStale } from '../admin/kit';
+import { TariffForm, draftOf, tariffInput, tariffProblem } from './service-tariff';
 import { visualPath } from '@/lib/site-visuals';
 import {
   BUDGET_MAX,
@@ -14,9 +15,9 @@ import {
   SERVICE_ARTS,
   SERVICE_DIRS,
   SERVICE_GROUPS,
+  cardPrice,
   formatSum,
   isActive,
-  priceText,
   type PriceMode,
   type ServiceCard,
   type ServiceDir,
@@ -129,7 +130,8 @@ export function ServicesCatalog({
                 <b>{k.name[0]}</b>
                 <span className={'sc-state is-' + st}>{STATE_NAME[st]}</span>
                 <small>
-                  {priceText(k.price)} · {k.days || 'muddat kelishiladi'}
+                  {cardPrice(k)} · {k.days || 'muddat kelishiladi'}
+                  {k.tariff && !k.tariff.ok ? ' · tarif tasdiqlanmagan' : ''}
                   {k.exec ? ` · ijrochi: ${k.exec.name}` : ''}
                 </small>
                 <small className="muted">
@@ -240,6 +242,7 @@ function CardForm({
     group: (card?.group || 'create') as ServiceGroup,
     art: (card?.art || '🚀') as string,
   }));
+  const [tariff, setTariff] = useState(() => draftOf(card?.tariff));
   const amount = Number(digits(f.amount)) || 0;
   const study = f.group === 'study';
   const problem =
@@ -253,7 +256,7 @@ function CardForm({
             ? `Narxni yozing: ${formatSum(PAY_MIN)} dan ${formatSum(BUDGET_MAX)} gacha.`
             : study && !f.dirs.length
               ? 'Kamida bitta yordam turini tanlang.'
-              : '';
+              : tariffProblem(tariff);
   const [tried, setTried] = useState(false);
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -269,6 +272,9 @@ function CardForm({
       days: f.days.trim(),
       exec: f.exec,
       dirs: study ? f.dirs : [],
+      ...(tariff.on || card?.tariff
+        ? { tariff: tariff.on ? { ...tariffInput(tariff), approve: tariff.approve } : null }
+        : {}),
     });
   }
   return (
@@ -355,6 +361,7 @@ function CardForm({
             </select>
           </label>
         </div>
+        <TariffForm d={tariff} set={setTariff} />
         {!card && (
           <>
             <label className="ad-field">

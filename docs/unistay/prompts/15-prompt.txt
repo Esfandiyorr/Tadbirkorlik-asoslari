@@ -1,0 +1,141 @@
+15-PROMPT — Qo‘lda to‘lovni tasdiqlash, Click, Payme va daromad hisobi
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Click va Payme ulanmaguncha foydalanuvchi pulni bank orqali o‘tkazadi va
+kimning kartasidan to‘laganini bildiradi. Administrator o‘z bankidagi
+haqiqiy tushumni tekshirib tasdiqlaydi. Shundan keyin tizim pulni bir
+marta hisobga olib, kursni xarid qilgan akkauntga ochadi yoki xizmat
+buyurtmasini «To‘langan» holatiga o‘tkazadi.
+
+1. To‘lov usullarini ajrat
+Mavjud course-access, payments, «Kurslar va narxlar», 14-bosqich
+buyurtmalari, chek, obuna va qo‘lda kirish berish kodini tekshir. Bitta
+buyurtma va to‘lov hisobidan foydalan. Admin «Bank o‘tkazmasi», «Click»
+va «Payme»ni alohida yoqa yoki o‘chira olsin. Dastlab yopiq sinovda faqat
+bank o‘tkazmasini yoq. Bu yo‘l payments yopiq bo‘lganda ham ishlasin.
+Premium obunani yoqma. Mavjud bepul va qo‘lda berilgan ruxsatlarni saqla.
+
+2. To‘lov oynasi
+Server xaridorni joriy seansdan, narxni «Kurslar va narxlar» yoki
+kelishilgan xizmat taklifidan olsin. Xarid allaqachon to‘langanmi,
+shaxsiy bepul ruxsat yoki tasdiqlangan guruh imtiyozi bormi, tekshir.
+Qayta pul so‘rama. Faol buyurtma bo‘lsa o‘shani och.
+Har buyurtmaga noyob raqam ber. Mahsulot, xaridor, kelishilgan summa va
+valyutani saqla. Nomi, summa, buyurtma raqami, admin tasdiqlagan qabul
+qiluvchi nomi, karta yoki hisob rekvizitlari va «Nusxalash»ni chiqar.
+Izoh yozish imkoni bo‘lsa buyurtma raqamini kiritishni tavsiya qil.
+Rekvizitlarni kod yoki oddiy CMS matniga yozma. Faqat vakolatli admin
+qayta tasdiq bilan sozlasin. Rekvizit yo‘q bo‘lsa to‘lovga undama.
+
+3. «To‘lov qildim» shakli
+Foydalanuvchi quyidagilarni yuborsin.
+- Pul yuborgan karta egasining bankda ko‘rinadigan ism-familiyasi. Boshqa
+odam to‘lab berishi mumkin.
+- Haqiqatda o‘tkazilgan summa, sana va taxminiy vaqt. Vaqt mintaqasi —
+Asia/Tashkent.
+- Ixtiyoriy tranzaksiya raqami va ixtiyoriy chek rasmi. Cheksiz ham
+so‘rov yuborilsin.
+Jo‘natuvchining to‘liq karta raqami, amal muddati, PIN, CVV yoki SMS
+kodini so‘rama. Chekdagi ortiqcha ma’lumotni yopishni eslat. Fayl turi,
+tarkibi va hajmini serverda tekshir. Chekni yopiq saqla. Faqat buyurtma
+egasi va vakolatli tekshiruvchi ko‘rsin. Shaxsiy ma’lumotni ochiq havola,
+umumiy kesh, xabarnoma yoki jurnalga chiqarma.
+«Tekshirishga yuborish»dan keyin «Tekshirilmoqda. Qayta pul o‘tkazmang»
+deb ko‘rsat. Chek yoki ismning o‘zi bilan kursni ochma. Takror bosish
+yangi so‘rov yaratmasin.
+
+4. Admin tekshiruvi
+«Bugungi ishlar → To‘lovlarni tekshirish»da bitta so‘rov bitta qatorda
+chiqsin. Unda kim uchun, kim to‘lagan, qaysi kurs yoki xizmat, kutilgan
+va bildirilgan summalar, vaqt, raqam va mavjud bo‘lsa chek ko‘rinsin.
+Faqat moliyaviy vakolati va ikki bosqichli kirishi bor admin qaror
+bersin.
+- «Tasdiqlash». Admin o‘z bankida pul tushganini, summani, vaqtni va
+mavjud jo‘natuvchi ma’lumotini solishtirsin. Bank ko‘chirmasidagi
+takrorlanmas operatsiya raqami yoki unga teng tekshiriladigan yozuvni
+biriktirsin. «Bankda tushumni tekshirdim»ni belgilab, kimga nima
+ochilishini ko‘rib tasdiqlasin.
+- «Aniqlik kiritish». Tushum topilmasa, bir necha o‘tkazma o‘xshash
+bo‘lsa yoki summa farq qilsa, savol yuborilsin. Foydalanuvchi o‘sha
+so‘rovga javob bersin. Ikkinchi to‘lov talab qilinmasin.
+- «Rad etish». Qisqa sabab majburiy. Uni foydalanuvchi ko‘rsin va xato
+ma’lumotni tuzatib qayta yubora olsin.
+
+5. Bir tushum, bir tasdiq
+Bir bank operatsiyasini boshqa buyurtmaga qayta ishlatishni PostgreSQL
+cheklovi bilan to‘s. Ism, sana va summa bir xil bo‘lishi takroriy
+to‘lovning isboti emas. Ikki admin parallel tasdiqlaganda ham bitta
+to‘lov, bitta huquq va bitta xabar yaralsin. Qaror, tushum yozuvi, kurs
+ruxsati yoki buyurtma holati va bildirishnoma navbatini bitta
+tranzaksiyada saqla. Xatoda yarim natija qolmasin.
+Xaridor akkauntiga «To‘lov tasdiqlandi» va «Kursni ochish» yoki
+«Buyurtmani ko‘rish» chiqsin. Guruh tasdig‘i, mavzu muddatlari, test va
+baholash qoidalari saqlansin. Xizmatga haq to‘lash ishni avtomatik
+«Bajarildi» qilmasin. Bitta buyurtma uchun ikki xil haqiqiy tushum
+bo‘lsa, ikkinchisini alohida tekshiruvga chiqar.
+
+6. Hisobot va qaytarish
+Kun, oy, yil, usul va mahsulot bo‘yicha tasdiqlangan tushum, qaytarish,
+provayder haqi, ijrochi yoki muallif ulushi hamda platformaga qolgan
+summani ajrat. Pulni eng kichik birlikda butun son bilan hisobla.
+Kutilayotgan va rad etilgan so‘rovlar daromadga kirmasin. Qo‘lda
+to‘lovsiz kirish berish tushum yaratmasin.
+Har qarorda mas’ul, vaqt, sabab va ichki yozuv raqamini saqla. Qo‘lda
+qaytarishda bankdan qaytarilgan pulni tekshirgach qayd et. Nizo faqat shu
+xaridga ta’sir qilsin. Boshqa kurs, bepul huquq, akkaunt va ballarni
+saqla.
+
+7. Click va Payme uchun tayyorgarlik
+Umumiy hisobga ikkita alohida ulanish tayyorla. Shartnoma va ruxsatgacha
+mahalliy taqlid bilan sina. Faqat rasmiy tasdiqlangan server xabari yoki
+provayder tekshiruvi orqali to‘lovni qabul qil. Brauzerdagi muvaffaqiyat
+sahifasi yetarli emas. Kechikkan yoki takroriy xabar qo‘lda tasdiqlangan
+xaridni qayta hisoblamasin. Ilovaga umumiy internet ochma. Keyingi
+ulanishda faqat rasmiy manzillarga zarur chiqish yo‘lini rejalashtir.
+
+Qabul sinovlari
+- Aziz uchun Anvar 100 000 so‘m o‘tkazdi. Chek biriktirilmadi. Admin
+bankdan tekshirmaguncha dars yopiq. Tasdiqdan so‘ng kurs faqat Azizga
+ochilsin, tushum 100 000 so‘m bo‘lsin.
+- Bir xil ism va summali ikki alohida tushumni ajrat. Bir tushumni ikki
+akkauntga ishlatib bo‘lmasin. Ikki admin, uzilish, qayta yuborish, kam
+yoki ortiqcha summa va qaytarishni tekshir.
+- Guruhsiz xizmat buyurtmasi, bepul kurs, boshqa odamning cheki yopiq
+ekani va Click hamda Payme o‘chiq holatini tekshir. Sinov provayderidan
+takroriy tasdiq yubor. Hisobot va huquqlarni solishtir.
+- Menga qabul qiluvchi rekvizitlarini qayerga kiritish, so‘rovni
+tekshirish va kurs ochilganini qanday bilishni uchta qisqa qadamda
+tushuntir.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat.

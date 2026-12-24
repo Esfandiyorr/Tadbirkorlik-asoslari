@@ -1,0 +1,86 @@
+16-PROMPT — O‘qituvchi kurslari, yagona guruh va sotuv
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Har kursning narxi va qatnashchilar ro‘yxati alohida yuritiladi.
+Foydalanuvchining tasdiqlangan guruhi butun UniStay bo‘yicha bitta.
+
+Vazifa
+1. teaching va teacher-courses, mavjud kurs muharriri, /api/course-group,
+course_members, course-groups, course-access va «Hisoblar»ni tekshir.
+Eski panelda barcha hisoblarni yuklaydigan yo‘llarni albatta bartaraf et.
+O‘qituvchi muharrirda faqat o‘z kurslarini, jurnalda biriktirilgan
+guruhlarini ko‘rsin. Kurs muallifligi guruhdagi odamlarning shaxsiy
+ma’lumotlariga avtomatik ruxsat bermasin.
+2. O‘qituvchi kurs nomi, tavsifi, tili, darajasi, muqovasi, darslari,
+fayllari va testini qoralamada yaratsin. Admin oldindan ko‘rib, izoh
+bilan qaytarsin, tasdiqlasin, nashr qilsin yoki arxivlasin. Qoralama
+o‘zgarganda amaldagi nashr buzilmasin. Eski ikki kursdagi havola,
+progress va ball saqlansin.
+3. Barcha yangi va mavjud kurslarda guruh tanlovi kursning ichida
+bo‘lsin. Administrator «Hisoblar»da yuritadigan yagona ro‘yxatdan
+foydalan. Har kursga alohida guruh yaratma. Foydalanuvchining
+tasdiqlangan guruhi bo‘lsa uni taklif qil va takroriy so‘rov yuborma.
+Tanlovsiz foydalanuvchi guruhni tanlasin yoki «Guruhim yo‘q» bilan
+o‘qisin. Hozirgi course_members yozuvi user_id bo‘yicha saqlanishini
+tekshir. Asosiy kursdagi qatnashuvni yo‘qotmasdan, kursga yozilishni
+foydalanuvchi va kurs juftligi bo‘yicha yagona qil. Yangi migratsiyani
+sinov nusxasida tekshir. Guruhni kurslar sonicha ko‘paytirma. Kursga
+tegishli e’lonlar faqat shu kurs a’zolariga borsin. Bir kursdagi tanlov
+boshqa kursni yoki tasdiqlangan guruhni o‘zboshimchalik bilan
+almashtirmasin.
+4. Bepul kursda tanlovdan so‘ng ruxsatli darslar darhol ochilsin. Guruh
+so‘rovi tasdiqlanmaguncha umumiy jurnal, guruh tarkibi va reyting
+berilmasin. Rad etilsa shaxsiy progress bilan guruhsiz qoladi. Guruh
+o‘zgarishi «Hisoblar → Guruhi» orqali amalga oshsin. Ballni saqla, eski
+guruh huquqini keyingi so‘rovdayoq bekor qil. Kutilayotgan so‘rov guruh
+uchun bepul imtiyoz bermasin.
+5. Yangi kurs avtomatik «Kurslar va narxlar»ga tushsin. Narx, shart,
+bepul odam va tasdiqlangan guruh istisnolarini shu manbadan ol. Har
+qanday kursni admin pullik yoki bepul qila olsin. To‘lov va maxsus
+ruxsatni darsda, video, PDF va to‘g‘ridan-to‘g‘ri faylda ham tekshir.
+Guruh o‘zgarsa shaxsiy xarid saqlansin, faqat guruhga bog‘liq imtiyozni
+qayta hisobla.
+6. Sotuvni 15 ga bog‘la. U tayyor bo‘lmaganda muharrir, bepul kurs va
+qo‘lda ruxsat ishlasin. O‘qituvchi o‘z savdosi, qaytarishlar, ulushi,
+tegishli sharhlar va pul yechish so‘rovini ko‘rsin. 80/20 faqat sinov
+misoli. Kimga o‘qituvchi vakolati berilishi va ulushni men tasdiqlayman.
+
+Sinov
+A va B kurs, ikki guruh va ikki o‘qituvchi bilan sinab ko‘r. Bitta
+foydalanuvchi ikkala kursni o‘qiganda bitta guruh, ikkita kurs yozuvi
+qolishi kerak. Noto‘g‘ri guruhdan chiqarish shaxsiy ballni o‘chirmasin.
+Begona o‘qituvchi yozuvni ko‘rmasin. Pullik darsni guruh so‘rovi bilan
+bepul ochib bo‘lmasin.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat.

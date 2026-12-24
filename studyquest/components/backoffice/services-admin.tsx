@@ -26,6 +26,7 @@ import { StageBadge, orderKind } from '../order-stage';
 import { isStale } from '../admin/kit';
 import { OrderDesk } from './order-desk';
 import { ServicesCatalog } from './services-catalog';
+import { MakersAdmin } from './makers-admin';
 import { sendOrderFile, servicesAct } from '../service-files';
 import { dueText, tr } from '@/lib/points';
 import {
@@ -53,9 +54,10 @@ import {
      buyurtma: buyurtmachi nima yozgani (birinchi xabar), yozishma, to'lovni tasdiqlash, tayyor ishni yuklash va
      «📤 Mijozga yuborish»;
    • 🗂 Katalog — services-catalog.tsx (nom, narx, muddat, natija, ijrochi, to'xtatish, arxiv);
+   • 🧑‍🔧 Ijrochilar — makers-admin.tsx (sahifani ochish, tajriba va namunalarni tekshirish);
    • 🧭 bosqich, narx, ijrochi va ichki izohlar — order-desk.tsx;
    • ⚙️ To'lov yo'riqnomasi — buyurtmachiga ko'rinadigan matn. */
-type Tab = 'chats' | 'catalog' | 'settings';
+type Tab = 'chats' | 'catalog' | 'makers' | 'settings';
 type Filter = 'todo' | 'new' | 'check' | 'work' | 'review' | 'pay' | 'done' | 'cancel' | 'all';
 
 const lastFrom = (o: AdminOrder) => o.msgs[o.msgs.length - 1]?.from;
@@ -120,6 +122,14 @@ export function ServicesAdmin({ initial = '' }: { initial?: string }) {
   if (error) return <p className="error-state">{error}</p>;
   if (!view) return <div className="skeleton" style={{ height: 220 }} />;
   const todo = view.orders.filter(needsMe).length;
+  const asking = view.makers.filter(
+    (m) =>
+      m.can &&
+      m.want &&
+      (!m.ok ||
+        m.exp.some((x) => !x.ok) ||
+        m.samples.some((s) => !s.clean && (s.own || s.ask === 'yes'))),
+  ).length;
   /** 🔒 Bo'limni vaqtincha yopish (menyudan olib tashlash, buyurtmalarni to'xtatish) yoki qayta ochish. */
   async function show(shown: boolean) {
     if (
@@ -294,6 +304,12 @@ export function ServicesAdmin({ initial = '' }: { initial?: string }) {
             ['chats', '💬 ' + L('Buyurtmalar', 'Orders', 'Заказы') + (todo ? ` (${todo})` : '')],
             ['catalog', '🗂 ' + L('Katalog', 'Catalog', 'Каталог')],
             [
+              'makers',
+              '🧑‍🔧 ' +
+                L('Ijrochilar', 'Specialists', 'Исполнители') +
+                (asking ? ` (${asking})` : ''),
+            ],
+            [
               'settings',
               '⚙️ ' + L('To‘lov yo‘riqnomasi', 'Payment instructions', 'Инструкция по оплате'),
             ],
@@ -312,6 +328,7 @@ export function ServicesAdmin({ initial = '' }: { initial?: string }) {
       </div>
       {tab === 'chats' && <Inbox view={view} reload={load} onView={setView} initial={initial} />}
       {tab === 'catalog' && <ServicesCatalog view={view} onView={setView} reload={load} />}
+      {tab === 'makers' && <MakersAdmin view={view} onView={setView} reload={load} />}
       {tab === 'settings' && <Settings view={view} onView={setView} />}
       <p className="muted svc-used">
         {L('Saqlangan fayllar hajmi', 'Stored files', 'Объём файлов')}: {fileSize(view.used || 1)}
@@ -1105,6 +1122,7 @@ function Settings({
   const L = useL();
   const { request, toast } = useApp();
   const [how, setHow] = useState(view.how);
+  const [days, setDays] = useState(view.workdays);
   const [busy, setBusy] = useState(false);
   async function save(input: Record<string, unknown>) {
     setBusy(true);
@@ -1172,6 +1190,45 @@ function Settings({
           </ul>
         </section>
       )}
+      <form
+        className="sw-days"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save({ op: 'workdays', days });
+        }}
+      >
+        <fieldset>
+          <legend>
+            {L(
+              'Ish kunlari (muddat shu kunlar bo‘yicha hisoblanadi)',
+              'Working days (deadlines are counted by these days)',
+              'Рабочие дни (срок считается по ним)',
+            )}
+          </legend>
+          {['Du', 'Se', 'Chor', 'Pay', 'Ju', 'Shan', 'Yak'].map((d, i) => (
+            <label key={d}>
+              <input
+                type="checkbox"
+                checked={days.includes(i + 1)}
+                onChange={(e) =>
+                  setDays(
+                    e.target.checked ? [...days, i + 1].sort() : days.filter((x) => x !== i + 1),
+                  )
+                }
+              />
+              {d}
+            </label>
+          ))}
+        </fieldset>
+        <Button
+          type="submit"
+          size="sm"
+          variant="outline"
+          disabled={busy || !days.length || days.join() === view.workdays.join()}
+        >
+          {L('Ish kunlarini saqlash', 'Save working days', 'Сохранить рабочие дни')}
+        </Button>
+      </form>
       <form
         onSubmit={(e) => {
           e.preventDefault();

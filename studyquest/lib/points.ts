@@ -98,6 +98,13 @@ const monthsRu = [
   'ноября',
   'декабря',
 ];
+/** Faqat sana (vaqtsiz): '2027-01-08' → «8-yanvar». */
+export function dayText(day: string, lang: Lang) {
+  const [, m, d] = day.split('-').map(Number);
+  return m >= 1 && m <= 12
+    ? tr(lang, `${d}-${monthsUz[m - 1]}`, `${monthsEn[m - 1]} ${d}`, `${d} ${monthsRu[m - 1]}`)
+    : day;
+}
 /** Muddat: «8-noyabr, 23:59» va «4 kun qoldi». */
 export function dueText(due: number, lang: Lang, now = Date.now()) {
   const d = new Date(due + TZ),

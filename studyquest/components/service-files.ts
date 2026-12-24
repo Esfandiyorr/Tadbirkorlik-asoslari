@@ -25,6 +25,27 @@ export async function servicesAct<T>(request: Req, scope: 'me' | 'admin' | 'work
   );
 }
 
+/** 🧑‍🔧 14: ijrochi sahifasi (maker — o'ziniki, makers — administrator) va namuna rasmi. */
+export const makerAction = async <T>(request: Req, scope: 'maker' | 'makers', input: unknown) =>
+  json<T>(
+    await request('/api/services', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope, input }),
+    }),
+  );
+export async function makerSample<T>(
+  request: Req,
+  s: { title: string; kind: string; order: string },
+  file: File,
+) {
+  const form = new FormData();
+  form.append('scope', 'sample');
+  for (const [k, v] of Object.entries(s)) form.append(k, v);
+  form.append('file', file);
+  return json<T>(await request('/api/services', { method: 'POST', body: form }));
+}
+
 /** Faylni buyurtmaga yuklash. who: me — buyurtmachi (talablar, namuna), admin — administrator, work — ijrochi (tayyor natija).
     o — «<buyurtmachi>/<buyurtma>»; ids — begin/finish uchun buyurtma kaliti ({id} yoki {uk, id}). */
 export async function sendOrderFile(

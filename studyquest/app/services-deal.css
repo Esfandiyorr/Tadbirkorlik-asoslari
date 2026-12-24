@@ -1,0 +1,469 @@
+/* 🧮 14: narx hisoblagichi, tasdiq oynasi, kelishuv qutilari, ijrochi sahifasi va tarif muharriri. */
+.sq-calc,
+.st-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.sq-calc legend,
+.st-form legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.sq-qty {
+  display: grid;
+  gap: 6px;
+}
+.svc-form .sq-qty label {
+  display: block;
+}
+.sq-qty > div {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.sq-qty button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+.sq-qty button:disabled {
+  opacity: 0.45;
+}
+.sq-qty input {
+  width: 96px;
+  text-align: center;
+  font-weight: 700;
+}
+.sq-extras {
+  display: grid;
+  gap: 2px;
+}
+.svc-form .sq-extras label,
+.svc-form .sq-rush {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+}
+.sq-extras label span,
+.sq-rush span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sq-extras em,
+.sq-rush em {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 13px;
+  text-align: right;
+}
+.st-extra > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.sq-extras input,
+.sq-rush input,
+.st-extra > label input,
+.st-check input {
+  accent-color: var(--violet);
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.sq-sum {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.sq-sum span {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sq-sum b {
+  color: var(--text);
+  font-size: 18px;
+}
+.sq-confirm {
+  display: grid;
+  gap: 14px;
+}
+.sq-confirm h2:focus {
+  outline: none;
+}
+.sq-confirm dl {
+  display: grid;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.sq-confirm dl > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+}
+.sq-confirm dl > div + div {
+  border-top: 1px solid var(--border);
+}
+.sq-confirm dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.sq-confirm dd {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sq-confirm dd small {
+  color: var(--muted);
+}
+.sq-confirm ul,
+.sd-copy ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sq-confirm li,
+.sd-copy li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.sq-confirm li span,
+.sd-copy li span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sq-confirm li b,
+.sd-copy li :last-child {
+  white-space: nowrap;
+}
+.sq-confirm .is-total dd b {
+  font-size: 24px;
+}
+.sd-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.sd-facts dt {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.sd-facts dd {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.os-price > b,
+.sd-sample b {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.os-price > b svg,
+.sd-sample b svg {
+  flex: none;
+  margin-top: 3px;
+}
+.sd-copy {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.sd-move {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  align-items: end;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.sd-sample {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.sd-sample img {
+  width: 100%;
+  border-radius: 10px;
+}
+.sd-sample p {
+  margin: 6px 0 10px;
+}
+.sm-link {
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--violet);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sm-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.sm-list h3,
+.sm-page h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.sm-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sm-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.sm-list button > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sm-list small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.sm-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--violet) 14%, transparent);
+  color: var(--violet);
+  font-weight: 750;
+}
+.sm-votes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sm-page section {
+  display: grid;
+  gap: 8px;
+}
+.sm-tags,
+.sm-exp,
+.sm-samples,
+.ma-list,
+.ma-rows,
+.ma-samples {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sm-tags li {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 13px;
+}
+.sm-exp {
+  display: grid;
+  gap: 6px;
+}
+.sm-exp li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sm-exp svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--violet);
+}
+.sm-samples,
+.ma-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.sm-samples li,
+.ma-samples li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  font-size: 13.5px;
+}
+.sm-samples img,
+.ma-samples img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.ma-samples li > span {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.ma-list,
+.mm {
+  display: grid;
+  gap: 14px;
+}
+.ma-list > li,
+.mm > .panel {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+.ma-list header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ma-list header small {
+  display: block;
+  color: var(--muted);
+}
+.ma-rows {
+  display: grid;
+  gap: 6px;
+}
+.ma-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ma-rows li > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.st-form .st-check,
+.mm .st-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 32px;
+}
+.st-check small {
+  display: block;
+  color: var(--muted);
+}
+.st-check.is-approve {
+  padding: 10px 12px;
+  border: 1px solid var(--ad-amber);
+  border-radius: 12px;
+  background: var(--ad-amber-soft);
+}
+.st-extra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 6px;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.st-try {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+.st-try p {
+  margin: 0;
+}
+.od-more {
+  flex-basis: 100%;
+}
+.od-more summary {
+  min-height: 32px;
+  cursor: pointer;
+}
+.od-more[open] {
+  display: grid;
+  gap: 10px;
+}
+.od-side {
+  display: grid;
+  gap: 8px;
+}
+.sw-days fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+}
+.svc-pay-admin .sw-days label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--text);
+}
+@media (max-width: 480px) {
+  .sd-sample {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sd-sample img {
+    max-width: 220px;
+  }
+}

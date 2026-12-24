@@ -266,7 +266,14 @@ export function redactSecrets(rtdb: unknown, firestore: BackupFile['firestore'])
 }
 
 /** Asl bazadagi fayllar (base64 bo'laklar): sayt rasmlari, kutubxona PDF'lari, xizmat fayllari, to'lov cheklari. */
-const FILE_SECTIONS = ['blob', 'libfile', 'serviceFiles', 'courseReceipts', 'premiumReceipts'];
+const FILE_SECTIONS = [
+  'blob',
+  'libfile',
+  'serviceFiles',
+  'serviceSamples',
+  'courseReceipts',
+  'premiumReceipts',
+];
 export function filesStatus(rtdb: unknown, rtdbStatus: SourceStatus): SourceStatus {
   if (rtdbStatus.status !== 'ok') return { status: 'missing', reason: 'rtdb' };
   const site = ((rtdb as { site?: Record<string, unknown> } | null)?.site || {}) as Record<

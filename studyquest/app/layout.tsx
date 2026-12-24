@@ -15,6 +15,7 @@ import './daftar-icons.css';
 import './cms-fonts.css';
 import './cms-theme.css';
 import './admin-desk.css';
+import './services-deal.css';
 import './menu.css';
 import './site-footer.css';
 import './search.css';

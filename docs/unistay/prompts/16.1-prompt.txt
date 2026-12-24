@@ -1,0 +1,299 @@
+16.1-PROMPT — Xizmatlar, chegirmalar va kurs daromadini taqsimlash
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+14–16-bosqichlarni bitta jarayonda bog‘la. Buyurtmachi ish namunasini
+ko‘radi, kelishilgan summani to‘laydi va asl faylni oladi. Ijrochi yoki
+o‘qituvchi o‘z ulushini, admin esa har bir summa qayerdan kelganini ko‘ra
+oladi.
+
+Avval services, payments, course-access, teaching, teacher-courses,
+«Kurslar va narxlar», «Bugungi ishlar» va mavjud moliyaviy yozuvlarni
+tekshir. Ishlayotgan qismlarni kengaytir. Bitta xarid uchun bitta buyurtma
+raqami va bitta hisob yurit. Yetishmagan bog‘lanishni ko‘rsat va mustaqil
+bajariladigan qismlarni davom ettir. Misoldagi narx, foiz va aksiyalarni
+faqat sinovda ishlat. Avval 1–3, keyin 4–6, so‘ng 7–9-bandlarni bajar. Har
+qismdan keyin tegishli sinovlarni o‘tkaz.
+
+14-BOSQICH · XIZMATLAR VA IJROCHILAR
+
+1. Tayyor ishni to‘lovdan oldin ko‘rish
+14 dagi xizmat shartlari va akademik halollik qoidalarini saqla. Ijrochi
+yangi faylni «Ko‘rib chiqishga yuborish» orqali topshirsin.
+«Buyurtmalarim»da ish versiyasi, kelishilgan narx, to‘langan qism va
+qolgan summa chiqsin. Buyurtmachi «Namunani ko‘rish», «Tuzatish so‘rash»
+yoki «Qolgan summani to‘lash»ni tanlasin.
+
+Asl nusxani yopiq saqla. Serverda alohida namuna yarat. Masalan, tanlangan
+sahifalarni kichraytirilgan tasvirga aylantir va tasvirning o‘ziga
+«UniStay · Namuna» belgisini tushir. Format mos kelmasa, ijrochi alohida
+namuna yuklasin. Xatoda asl faylni namuna sifatida yuborma. To‘lovgacha
+brauzerga asl fayl, uning manzili yoki yashirin sahifalar kelmasin. Namuna
+ham faqat vakolatli shaxslarga ochilsin.
+
+Tayyor fayl bor va yakuniy to‘lov to‘liq tasdiqlangan bo‘lsa, «Asl faylni
+yuklab olish» ochilsin. Oldindan to‘lagan yoki kelishuv bo‘yicha bepul
+xizmat olgan odamdan qayta pul so‘rama. Narx hali kelishilmagan bo‘lsa
+bepul deb hisoblama. Har yuklashda buyurtma egasi va huquqini serverda
+tekshir. Umumiy keshga saqlama. Yangi versiya chiqqanda eski namuna
+havolasini yop.
+
+2. Tuzatish, nizo va pulni qaytarish
+«Buyurtma bo‘yicha yordam»da uchta aniq amal bo‘lsin.
+- «Tuzatish so‘rash»da foydalanuvchi kerakli joyni belgilaydi, izoh va
+ixtiyoriy fayl yuboradi. Qolgan bepul tuzatishlar va yangi muddat
+ko‘rinsin. Qo‘shimcha haqni oldindan kelishtir.
+- «Administratorga murojaat»da sabab va dalillar shu buyurtmaga
+bog‘lansin. Mas’ul admin o‘z vakolati doirasida faqat shu buyurtma
+shartlari, ish versiyalari va nizoga tegishli yozishmalarni ko‘rsin.
+Ko‘rish va qarorlar tarixini saqla.
+- «Pulni qaytarishni so‘rash»da to‘langan summa, avval qaytarilgan qism va
+so‘rash mumkin bo‘lgan qoldiq ko‘rinsin. Pul olinmagan bo‘lsa bekor qilish
+yoki tuzatish yo‘lini taklif qil.
+
+Mas’ul admin izoh so‘rashi, tuzatishga yuborishi, to‘liq yoki qisman
+qaytarishni ma’qullashi yoki sabab bilan rad etishi mumkin. Tomonlar qaror
+va keyingi qadamni ko‘rsin. Nizo vaqtida faqat bahsli summani yechishni
+vaqtincha to‘xtat. Oldingi qaytarishlar va ochiq so‘rovlar jami to‘langan
+puldan oshmasin.
+
+«Qaytarish tasdiqlandi» va «Pul qaytarildi»ni alohida yurit. Bank yoki
+provayderda qaytgan pul tekshirilgach, moliyaviy vakolatli admin uni bir
+marta qayd etsin. Asl tushum saqlansin. Tuzatish yozuvini o‘sha xaridga
+bog‘la. Qaytarishning kirish huquqiga ta’sirini qarordan oldin ko‘rsat.
+Boshqa xaridlar, bepul huquqlar va ballarga tegma.
+
+3. Ijrochi kabineti
+«Yangi buyurtmalar», «Bugungi vazifalar», «Bajarilgan ishlar»,
+«Daromadim», «Komissiyalar» va «Pul yechish» bo‘limlarini yarat. Ijrochi
+faqat o‘ziga biriktirilgan ishlarni ko‘rsin. Eng yaqin muddat va
+navbatdagi amal yuqorida tursin. Bitta bosishda buyurtma yoki yozishmaga
+o‘tsin.
+
+Har ishda kelishilgan summa, chegirma, komissiya, qaytarish va ijrochiga
+hisoblangan ulushni ko‘rsat. Kutilayotgan, nizoda ushlab turilgan, yechish
+mumkin bo‘lgan, yechishga band qilingan va to‘langan summalarni ajrat.
+Yechish so‘rovi yuborilganda mablag‘ni shu zahoti band qil. Rad etilsa
+bo‘shat, amalda o‘tkazilgach uning to‘langanini bir marta qayd et.
+So‘rovlar tarixi va qaror sababini ko‘rsat. Ikki parallel so‘rov qoldiqdan
+oshmasin. Avtomatik pul o‘tkazma.
+
+15-BOSQICH · TO‘LOV, CHEGIRMALAR VA HISOBOT
+
+15 dagi qo‘lda tekshirishni saqla. Boshqa odam ham xaridor uchun to‘lashi
+mumkin. Karta egasining ism-familiyasi, summa, vaqt va ixtiyoriy chek
+tekshiruvga yordam beradi. To‘liq karta raqami, PIN, CVV yoki SMS kodini
+so‘rama. «To‘lov qildim» bosilganda «Tekshirilmoqda. Qayta pul o‘tkazmang»
+chiqsin. Vakolatli admin o‘z bankidagi haqiqiy tushumni tekshirganidan
+keyingina xaridorning buyurtmasini tasdiqlasin. Har bir bank
+operatsiyasini yagona raqam bilan faqat bir buyurtmaga bog‘la. Bank orqali
+qo‘lda tasdiqlash Click va Payme o‘chiqligida ham ishlasin.
+
+4. Promokod va chegirmalar
+Admin «Moliya → Promokodlar»da kod yaratadi, tahrirlaydi yoki to‘xtatadi.
+Chegirma foizi, boshlanish va tugash vaqti, jami va bir foydalanuvchiga
+ruxsat etilgan foydalanish soni, tegishli kurslar, xizmatlar va
+tasdiqlangan guruhlarni belgilaydi. Vaqtni Asia/Tashkent bo‘yicha ko‘rsat.
+Ishlatilgan, vaqtincha band va qolgan miqdor alohida ko‘rinsin.
+
+Sinov uchun to‘rtta namuna
+- UNISTAY20 — 20% chegirma, birinchi pullik xaridga.
+- NAVROZ — 30% chegirma, admin belgilagan bayram kunlarida.
+- TERDU — 15% chegirma, faqat tanlangan guruhlarda tasdiqlanganlarga.
+- START — 50% chegirma, koddan foydalangan dastlabki 100 alohida xaridorga
+bir martadan.
+
+«Qo‘llash» bosilganda dastlabki narx, chegirma va to‘lanadigan summa
+chiqsin. Mos kelmasa aniq sababni ayt. Server xaridor, narx, muddat, guruh
+va limitni tekshirsin. Bepul dars va bepul ruxsat birinchi xarid
+hisoblanmasin. Sinovda bir xaridga bitta chegirma qo‘lla. Ikkita mos
+kelsa, foydalanuvchi tanlasin.
+
+To‘lovga o‘tilganda limitdan joyni vaqtincha band qil va muddatni ko‘rsat.
+To‘lov haqida xabar kelmasa, muddat tugagach joyni bo‘shat. O‘z vaqtida
+tekshiruvga yuborilgan o‘tkazmada qarorgacha narx va joy saqlansin.
+Tasdiqda bir marta ishlatilgan deb hisobla. Kechikkan yoki mos kelmagan
+tushumni admin tekshiruviga chiqar. Odamdan avtomatik ravishda yana pul
+so‘rama.
+
+5. Moliyaviy boshqaruv paneli
+Vakolatli admin uchun kunlik tushum grafigi, ulushlar jadvali va tanlangan
+ko‘rsatkichga kiruvchi operatsiyalar ro‘yxatini yarat. Davr, kurs, xizmat,
+o‘qituvchi, ijrochi va to‘lov usuli bo‘yicha sarala. Faqat tasdiqlangan
+moliyaviy yozuvlardan hisobla. Kutilayotgan to‘lov, chegirma, bepul kirish
+va rad etilgan so‘rov tushumga kirmasin.
+
+Qaytarish bo‘lmagan oy uchun sinov namunasi
+Bugungi tushum                  1 250 000 so‘m
+Oylik tushum                   28 500 000 so‘m
+O‘qituvchilar ulushi           12 000 000 so‘m
+Ijrochilar ulushi               6 000 000 so‘m
+To‘lov tizimlari komissiyasi      500 000 so‘m
+Platformaga qolgan summa       10 000 000 so‘m
+
+Bugungi tushum shu oy ichida hisoblangan. Uni yana qo‘shma. Davr
+tushumidan amalda qaytarilgan pulni, qaytarishlar hisobga olingan
+o‘qituvchi va ijrochi ulushlarini hamda amaldagi to‘lov komissiyasini
+ayir. Yechib berilgan ulushni ikkinchi marta xarajatga yozma. Soliq va
+boshqa xarajatlarni alohida ko‘rsat. Qoldiqni «Sof foyda» deb atama.
+Grafik, jadval va operatsiyalar jami bir xil chiqsin.
+
+6. Referal tizimi
+«Do‘stni taklif qilish»da har bir foydalanuvchiga shaxsiy ma’lumotni
+oshkor qilmaydigan noyob havola, «Nusxalash» tugmasi va mukofot holatini
+ber. Taklifni yangi akkauntga bir marta bog‘la. Do‘stining birinchi mos
+pullik xaridi tasdiqlangach, taklif qilgan kishiga keyingi xaridi uchun
+bir martalik shaxsiy chegirma ajrat. Miqdor, muddat, mos mahsulotlar va
+qaytarishni kutish davrini admin sozlasin. Do‘stining ismi, to‘lovi va
+xarid tafsilotlarini ko‘rsatma.
+
+O‘zini taklif qilish, takroriy mukofot va soxta akkauntlarga qarshi
+tekshiruv qo‘sh. Ko‘p urinishlarni chekla. Bitta umumiy Wi-Fi yoki qurilma
+sababli talabalarni avtomatik bloklama. Bir do‘stning birinchi xaridi
+uchun faqat bitta taklifchiga mukofot berilishini bazada ham kafolatla.
+Shubhali holatni tekshiruvga chiqar. Bekor qilingan yoki to‘liq
+qaytarilgan xarid uchun ishlatilmagan bonusni bekor qil. Qisman
+qaytarishda moslikni qayta tekshir. Bonus ishlatilgan bo‘lsa admin ko‘rib
+chiqsin, foydalanuvchiga avtomatik qarz yozma.
+
+16-BOSQICH · O‘QITUVCHI VA KURSLAR
+
+7. «O‘qituvchi bo‘lish» arizasi
+Ro‘yxatdan o‘tgan har bir foydalanuvchi o‘z kabinetidan ariza yubora
+olsin. Kursga yozilish, guruh yoki Premium talab qilma. Mutaxassisligi,
+ish tajribasi, diplom va sertifikatlari, o‘qitmoqchi bo‘lgan yo‘nalishi va
+namunaviy darsi uchun joy ajrat. Qoralamani saqlash va yuborishdan oldin
+tekshirish imkonini ber.
+
+Fayl turi, tarkibi va hajmini serverda tekshir. Hujjatlarni yopiq saqla.
+Faqat ariza egasi va vakolatli tekshiruvchi ko‘rsin. Admin tasdiqlagan
+saqlash muddatini foydalanuvchiga ko‘rsat. Diplom yoki namunaviy darsni
+avtomatik e’lon qilma.
+
+«Bugungi ishlar → O‘qituvchilik arizalari»da admin qo‘shimcha ma’lumot
+so‘rasin, sabab bilan rad etsin yoki tasdiqlasin. Qaror va keyingi qadam
+ariza egasiga yetib borsin. Tasdiqda shu hisobga o‘qituvchi vakolatini bir
+marta qo‘sh. Oldingi xaridlar, guruh, progress va boshqa vakolatlar
+saqlansin. Kursni nashr qilish va guruhni biriktirish alohida
+tasdiqlansin.
+
+8. Bepul sinov darsi
+O‘qituvchi pullik kursdagi bir yoki ikkita darsni sinov uchun tanlaydi.
+Admin nashrda aniq dars va ruxsat etilgan ilovalarni tekshirib
+tasdiqlaydi. Kurs sahifasida «Bepul darsni ko‘rish» tugmasi, dars
+ro‘yxatida «Bepul» belgisi ko‘rinsin. Sinov uchun guruh tanlash, kursga
+to‘liq yozilish yoki to‘lov talab qilma.
+
+Sinov faqat tasdiqlangan dars va uning ruxsatli materiallarini ochsin.
+Qolgan video, PDF, test javoblari, yakuniy imtihon va sertifikat bevosita
+havola, API va oflayn saqlash orqali ham yopiq qolsin. Sinovning o‘zi ball
+yoki reyting bermasin. Oxirida narx va «Kursni sotib olish» chiqsin.
+Avvaldan ruxsati bor odamga «Davom etish»ni ko‘rsat. Sinov darsi
+almashtirilganda oldingi xaridorlarning huquqi saqlansin.
+
+9. O‘qituvchi va UniStay ulushlari
+Moliyaviy vakolati bor admin alohida o‘qituvchi yoki kursga ulush
+belgilasin. Avval kurs shartini, keyin o‘qituvchi shartini, so‘ng
+platformaning tasdiqlangan umumiy qoidasini tekshir. 0% ham haqiqiy
+qiymat. Hech biri belgilanmasa yangi sotuvdan oldin admin ulushlarni
+belgilasin. Eski sotuvga yangi foiz qo‘yma.
+
+Sinov misollarida birinchi raqam o‘qituvchi, ikkinchisi UniStay ulushi
+- Yangi o‘qituvchi — 70% / 30%
+- Tajribali o‘qituvchi — 80% / 20%
+- Hamkor o‘qituvchi — 90% / 10%
+- Platformaning o‘z kursi — 0% / 100%
+
+Har ikki ulush 0–100% oralig‘ida, jami 100% bo‘lsin. O‘qituvchi o‘z
+kabinetida har bir sotuv bo‘yicha amaldagi kelishuv va hisobini ko‘rsin.
+Admin saqlashdan oldin namunaviy sotuvda kim qancha olishini ko‘rsin.
+Amalda qaysi sanadan kuchga kirishi, kim o‘zgartirgani va sababini saqla.
+Xaridor narxni qabul qilganda narx, chegirma, uni kim qoplashi, hisoblash
+asosi, foizlar va qoida versiyasini buyurtmaga yoz. Ulushni faqat
+tasdiqlangan tushumdan hisobla. Keyingi o‘zgarish eski kelishuvni va
+to‘langan sotuvni o‘zgartirmasin.
+
+Sinovda chegirmadan keyingi summani bo‘l, to‘lov tizimi haqini UniStay
+ulushidan alohida ayir. 100 000 so‘mlik kursga UNISTAY20 qo‘llansa,
+xaridor 80 000 so‘m to‘laydi. 80/20 da o‘qituvchiga 64 000, UniStayga
+komissiyagacha 16 000 so‘m tegadi. Keyin 20 000 so‘m qaytarilsa, dastlabki
+nisbatda 16 000 va 4 000 so‘mni tegishli ulushlardan ayir. Qoldiqlar 48
+000 va 12 000 so‘m bo‘lsin. Haqiqiy komissiya qaytgan bo‘lsa, uni alohida
+qayd et.
+
+UMUMIY TALABLAR VA QABUL SINOVLARI
+
+Pulni eng kichik birlikda butun son bilan yurit. Yaxlitlash va qisman
+qaytarishlarda ulushlar yig‘indisi bazaga teng bo‘lsin. Eski yozuvlarda
+ulush noma’lum bo‘lsa, tekshirish uchun ajrat. Pul, huquq, limit va
+mukofot bo‘yicha bog‘liq amallarni PostgreSQL tranzaksiyalari va
+takrorlanmaslik cheklovlari bilan himoyala. Moliyaviy qaror va vakolat
+berishda ikki bosqichli kirish, tegishli ruxsat va qaror tarixini talab
+qil. Shaxsiy fayl va bank sirlarini jurnalga yozma.
+
+Ariza egasi o‘ziga o‘qituvchi vakolati bera olmasin. Ijrochi o‘z
+nizosi yoki pul yechish so‘rovi bo‘yicha qaror chiqarmasin.
+
+Yangi vazifalar adminning «Bugungi ishlar»ida takrorlanmasin.
+Foydalanuvchi har bosqichda hozirgi holat va keyingi amalni ko‘rsin. Bir
+ekranda bitta asosiy tugma bo‘lsin. Qolgan tafsilotlarni talabga ko‘ra
+och. Moliyaviy qoida va ruxsatlarni oddiy matn muharriridan o‘zgartirishga
+yo‘l qo‘yma.
+
+Quyidagi holatlarni sinov bazasida tekshir va natijasini yoz.
+1. Guruhsiz foydalanuvchi namuna ko‘radi, tuzatish so‘raydi, yangi versiya
+keladi. To‘lovgacha asl fayl hech bir so‘rovda qaytmaydi. Boshqa odam
+to‘lab bersa ham tasdiqdan keyin fayl faqat tegishli xaridorga ochiladi.
+2. Ikki admin bir tushumni tasdiqlasa, bitta tushum va bitta huquq
+yaratiladi. Takror xabar chegirma va referal mukofotini ko‘paytirmaydi.
+3. START kodi 99 marta ishlatilgan. Ikki yangi xaridor bir vaqtda oxirgi
+joyni so‘rasa, faqat bittasi oladi. TERDU kutilayotgan guruhga ishlamaydi.
+NAVROZ tugaganidan keyin yangi xaridga qo‘llanmaydi. UNISTAY20 ikkinchi
+xaridga o‘tmaydi. O‘zini taklif qilish va bitta do‘stga ikki havola
+yuborishni ham tekshir.
+4. Ijrochi begona ishni ko‘rmaydi. Nizo, qaytarish va parallel yechish
+so‘rovlarida bir pul ikki marta sarflanmaydi. To‘liq qaytarish
+takrorlansa, hisob va bonus ikkinchi marta o‘zgarmaydi.
+5. O‘qituvchilikka ariza berish vakolat bermaydi. Begona foydalanuvchi
+diplomni ko‘ra olmaydi. Ikkita sinov darsi ochiq bo‘lganda uchinchisi
+yopiq qoladi. To‘liq xarid qilgan odamga qayta to‘lov chiqmaydi.
+6. 80/20 nisbatini 90/10 ga almashtir. Eski sotuv va uning qaytarishi
+80/20 da qolsin. Yangi sotuvda 90/10, platforma kursida 0/100 ni tekshir.
+Oylik hisobotdagi namuna 10 000 000 so‘m chiqsin.
+
+Ishga tushirishdan oldin men tasdiqlaydigan sozlamalarni bitta ro‘yxatda
+ber. Unga aksiya va referal shartlari, chegirmani kim qoplashi, to‘lov
+komissiyasi, ulushlar, nizo va pul yechish muddatlari hamda hujjatlarni
+saqlash muddatini kirit.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat. Keyingi bosqichga o‘tma.

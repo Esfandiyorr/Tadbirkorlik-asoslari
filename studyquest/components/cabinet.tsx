@@ -417,7 +417,23 @@ function Orders({ mine, L }: { mine: Mine; L: T }) {
                             'новое сообщение',
                             'cabinet.new-message.text',
                           )
-                        : '')
+                        : o.need === 'extra'
+                          ? ' · ' +
+                            L(
+                              'qo‘shimcha xarajat',
+                              'extra cost',
+                              'доплата',
+                              'cabinet.extra-cost.text',
+                            )
+                          : o.need === 'move'
+                            ? ' · ' +
+                              L(
+                                'yangi muddat',
+                                'new deadline',
+                                'новый срок',
+                                'cabinet.new-deadline.text',
+                              )
+                            : '')
                     }
                     mark={!!o.need && 'new'}
                   />

@@ -239,25 +239,50 @@ export function rowOf(x: TodayItem, lang: Lang, now: number): Row {
                 ),
                 L('Narxni ko‘rish', 'See the price', 'Посмотреть цену', 'home.see-price.text'),
               ]
-            : x.need === 'message'
+            : x.need === 'extra'
               ? [
                   L(
-                    'Sizga xabar keldi',
-                    'You have a message',
-                    'Вам пришло сообщение',
-                    'home.have-message.text',
+                    'Qo‘shimcha xarajat rozilik kutmoqda',
+                    'An extra cost awaits your consent',
+                    'Доплата ждёт вашего согласия',
+                    'home.extra-cost-awaits.text',
                   ),
-                  L(
-                    'Xabarni o‘qish',
-                    'Read the message',
-                    'Прочитать сообщение',
-                    'home.read-message.text',
-                  ),
+                  L('Ko‘rish', 'Review it', 'Посмотреть', 'home.review-extra-cost.text'),
                 ]
-              : [
-                  stage,
-                  L('Buyurtmani ochish', 'Open the order', 'Открыть заказ', 'home.open-order.text'),
-                ];
+              : x.need === 'move'
+                ? [
+                    L(
+                      'Yangi muddat taklif qilindi',
+                      'A new deadline is proposed',
+                      'Предложен новый срок',
+                      'home.new-deadline-proposed.text',
+                    ),
+                    L('Javob berish', 'Answer', 'Ответить', 'home.answer-deadline.text'),
+                  ]
+                : x.need === 'message'
+                  ? [
+                      L(
+                        'Sizga xabar keldi',
+                        'You have a message',
+                        'Вам пришло сообщение',
+                        'home.have-message.text',
+                      ),
+                      L(
+                        'Xabarni o‘qish',
+                        'Read the message',
+                        'Прочитать сообщение',
+                        'home.read-message.text',
+                      ),
+                    ]
+                  : [
+                      stage,
+                      L(
+                        'Buyurtmani ochish',
+                        'Open the order',
+                        'Открыть заказ',
+                        'home.open-order.text',
+                      ),
+                    ];
       return {
         icon: PackageCheck,
         kicker: L('Buyurtma', 'Order', 'Заказ', 'home.today-order.text'),

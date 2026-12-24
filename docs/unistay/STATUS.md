@@ -46,7 +46,7 @@ Oxirgi yangilanish: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shil
 | 11 | Tezlik va birinchi pilot | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «11 — qismlar bo‘yicha»). Sekin 4G’da sahifalar 6,7–7,4 s o‘rniga 3,2–3,7 s, dars 9,6 s o‘rniga 5,6 s; LCP ≤ 2,5 s maqsadi birinchi ochilishda bajarilmadi. Haqiqiy p75, haqiqiy telefon, Safari va server tekshirilmagan. Pilot o‘tkazilmagan: ishtirokchi va sanani egasi belgilaydi |
 | 12 | Shaxsiy kabinet va «Bugun» | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «12 — qismlar bo‘yicha»), modul `my-cabinet` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod 2026-12-24 da server tarmog‘iga qo‘shildi, serverga 11 bilan birga bitta buyruq bilan o‘rnatiladi. Kabinetning yangi ko‘rinishi va profil rasmi (2026-12-25) hali serverga chiqarilmagan |
 | 13 | Bitta aqlli qidiruv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «13 — qismlar bo‘yicha»), modul `smart-search` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod server tarmog‘iga qo‘shildi, serverga 12 va «Travel» bilan birga bitta buyruq bilan o‘rnatiladi |
-| 14 | Professional xizmatlar | qisman | «Sun’iy intellekt yordamida» degan va’da olib tashlanishi kerak |
+| 14 | Professional xizmatlar | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «14 — qismlar bo‘yicha»). Narx va muddatlarni egasi tasdiqlashi kerak: tasdiqlanmagan xizmatda «Narx kelishiladi» chiqadi. Serverga chiqarilmagan |
 | 15 | Click, Payme, daromad | yo‘q | Hozir qo‘lda chek. To‘lov uchun butun akkauntni yopish olib tashlanishi kerak |
 | 16 | O‘qituvchi kurs yaratadi va sotadi | qisman | Muharrir bor, sotuv yo‘q |
 | 17 | Grant AI | yo‘q | |
@@ -1062,6 +1062,62 @@ Haqiqiy telefon, Safari, ekran o‘qigich, UZCLOUD serveri, bir vaqtda ko‘p od
 
 - `.env` dagi `UNISTAY_MODULES` dan `+smart-search` ni olib tashlash va `docker compose up -d`. Menyuga avvalgi kurs va mavzu qidiruvi qaytadi, manzil yopiladi (qabul sinovida tekshirilgan).
 - Butun ish: oldingi versiya `fc466fd`. Bazada o‘zgarish yo‘q.
+
+## 14 — qismlar bo‘yicha
+
+Egasining 14-prompti: `docs/unistay/prompts/14-prompt.txt`. Mavjud `services` moduli kengaytirildi, yangi modul va yangi baza ko‘chirmasi yo‘q.
+
+| Qism | Mazmuni | Holat |
+|---|---|---|
+| 14-1 | Har xizmatga tarif: o‘lchov birligi, narx, hajm, qo‘shimchalar, shoshilinch, ish kuni, bepul tuzatish | **sinovdan o‘tdi** (mahalliy) |
+| 14-2 | Hisoblagich va bitta tasdiq oynasi: «Nima olaman?», «Qachon tayyor?», «Jami» | **sinovdan o‘tdi** (mahalliy) |
+| 14-3 | Kelishuv nusxasi: narx, muddat va shartlar buyurtmaning o‘zida; qo‘shimcha xarajatga alohida rozilik | **sinovdan o‘tdi** (mahalliy) |
+| 14-4 | Ijrochi sahifasi: yo‘nalish, tasdiqlangan tajriba, baholar soni, egasi ruxsat bergan namunalar; bir marta baho | **sinovdan o‘tdi** (mahalliy) |
+| 14-5 | Muddat xabarlari (yaqin va o‘tgan, har biri bir marta), yangi muddatni kelishish, hamma joydan bitta buyurtmaga o‘tish | **sinovdan o‘tdi** (mahalliy) |
+
+### Qoidalar
+
+- Yakuniy narx va kunni server hisoblaydi. Brauzer ko‘rsatgan summa yoki kun farq qilsa, buyurtma olinmaydi va yangi hisob ko‘rsatiladi.
+- Tasdiqlangan tarif yo‘q bo‘lsa, «Narx kelishiladi» va «Taklif so‘rash» chiqadi. Noma’lum narx nol bo‘lib ko‘rinmaydi.
+- Buyurtma uchun kurs yoki guruh kerak emas. Akademik ishda faqat maslahat, tahrir, tekshirish va rasmiylashtirish bor; baholanadigan ishni o‘rniga yozish va «sun’iy intellekt» va’dasi yo‘q.
+- Tarif yoki katalog keyin o‘zgarsa, eski buyurtma o‘z shartlarida qoladi.
+- To‘lov 14 da avvalgidek tashqarida hal qilinadi. Yagona hisob 15 da ulanadi.
+
+### Egasi tasdiqlashi kerak
+
+«Sayt boshqaruvi → Professional xizmatlar → Katalog → xizmat → Tarif» da raqamlarni kiritib, «Tarifni tasdiqlayman» belgisini qo‘ying. Birlik ustunida taklif berilgan, narx va muddat ataylab bo‘sh.
+
+| Xizmat | Taklif qilingan birlik | Birlik narxi | Eng kam muddat (ish kuni) | Bepul tuzatish |
+|---|---|---|---|---|
+| Taqdimot | slayd | ? | ? | ? |
+| Kurs ishi (maslahat, tahrir, rasmiylashtirish) | bet | ? | ? | ? |
+| BMI (maslahat, tahrir, rasmiylashtirish) | bet | ? | ? | ? |
+| Referat va mustaqil ish (maslahat, tahrir) | bet | ? | ? | ? |
+| Ilmiy maqola (tahrir, format) | bet | ? | ? | ? |
+| Kitob chiqarish | bet | ? | ? | ? |
+| Biznes-reja | bo‘lim | ? | ? | ? |
+| Sayt yaratish | ish (narx kelishiladi) | ? | ? | ? |
+| Dizayn | dona | ? | ? | ? |
+| Tarjima | 1000 so‘z | ? | ? | ? |
+| Hujjat va rasmiylashtirish | bet | ? | ? | ? |
+| Video montaj | daqiqa | ? | ? | ? |
+| Boshqa xizmat | narx kelishiladi | — | — | — |
+
+Shularga qo‘shimcha: shoshilinch ustama foizi, qo‘shimchalar ro‘yxati va narxi, ish kunlari (hozir dushanba–shanba), har xizmatning odatdagi ijrochisi.
+
+### Sinov natijasi (2026-12-25, mahalliy, sun’iy hisoblar)
+
+- Unit 669 ta va PostgreSQL 152 ta sinov, `tsc` toza. Yangilari: `service-tariff.test.ts` (qo‘lda hisoblangan misollar), `service-deal.test.ts` (ikki bosish — bitta buyurtma, boshqa ijrochi faylni ko‘rmaydi, tarif o‘zgarsa eski buyurtma buzilmaydi, muddat xabari takrorlanmaydi, bir marta baho).
+- Brauzer to‘plami (demo): 213 ta o‘tdi, 28 tasi shu muhitga tegishli emas, yiqilgani yo‘q. Yangisi: `service-tariff.spec.ts`.
+- Ko‘rinish: telefon va kompyuter, asl va «Daftar» dizayni, kunduzgi va tungi rejimda qaraldi.
+
+### Tekshirilmagan
+
+Haqiqiy telefon, Safari, UZCLOUD serveri, haqiqiy ijrochi va buyurtmachilar.
+
+### Ortga qaytish
+
+`UNISTAY_MODULES=-services` bo‘limni darhol yopadi. Bitta xizmatda tarif olib tashlansa, u «Narx kelishiladi» holatiga qaytadi. Buyurtmalar o‘chmaydi.
 
 ## Jurnal
 

@@ -12,7 +12,7 @@ export type CabinetOrder = {
   /** YYYY-MM-DD (Toshkent kuni) */
   due?: string;
   /** buyurtmachidan kutilayotgan ish: tayyor natija, narxni tasdiqlash, jamoa xabari */
-  need?: 'ready' | 'price' | 'message';
+  need?: 'ready' | 'price' | 'extra' | 'move' | 'message';
 };
 export type CabinetAsk = {
   ref: string;

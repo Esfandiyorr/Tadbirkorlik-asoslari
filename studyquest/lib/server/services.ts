@@ -50,6 +50,39 @@ import {
   type ServicesAdminView,
   type ServicesView,
 } from '../services';
+import {
+  TARIFF_MAX,
+  UNIT_IDS,
+  WORKDAYS,
+  tashkentDay,
+  type Deal,
+  type ExtraCost,
+  type Move,
+  type Offer,
+  type Tariff,
+  type UnitId,
+} from '../service-tariff';
+import {
+  agree,
+  answerExtra,
+  answerMove,
+  askExtra,
+  askFix,
+  askMove,
+  dealOf,
+  dueAlert,
+  pending,
+  propose,
+  serverQuote,
+} from './service-deal';
+import {
+  forgetMaker,
+  makers,
+  makersAdmin,
+  ratePath,
+  sampleForOwner,
+  sampleOwner,
+} from './service-makers';
 import { ApiError, administrator, check } from './auth';
 import { demo, legacyDb, repository } from './repository';
 import { siteGet, siteTransaction, siteUpdate } from './site-content';
@@ -80,6 +113,8 @@ import { course } from '../seed';
    (payOk). Yangi to'lov tizimi yo'q; 14-bosqichdagi Click/Payme shu total va payOk'ga ulanadi.
    Ijrochi (exec): faqat o'ziga biriktirilgan buyurtmani, to'lov va aloqa ma'lumotisiz ko'radi (workView, workServices).
    Ichki izohlar (notes) buyurtmachiga qaytarilmaydi.
+   🧮 14: tarif (serviceCatalog/<xizmat>/tariff) — hisoblagich; kelishilgan shartlar nusxasi buyurtmaning deal
+   maydonida (service-deal.ts). Ijrochi sahifalari, namunalar va baholar — service-makers.ts.
    🛍 Mahsulot (yakuniy test, Premium): «To‘lov qildim» bosilgach, to‘lov tekshiruvga tushadi. Administrator
    to‘lovni tasdiqlagach (payOk), mahsulot ochiladi (granted) va buyurtma yakunlanadi.
    To‘lov topilmasa, administrator buyurtmani rad etishi yoki bloklashi (ban) mumkin. Blokda buyurtma bekor qilinadi,
@@ -100,8 +135,10 @@ type StoredFile = {
   ready?: boolean;
   discarded?: true;
   got?: Record<string, number>;
+  /** nechanchi tuzatish davrida biriktirilgan (yo'q — buyurtma berilganda) */
+  round?: number;
 };
-type Stored = {
+export type Stored = {
   uid: string;
   name: string;
   group?: string;
@@ -122,6 +159,20 @@ type Stored = {
   terms?: ServiceTerms;
   total?: number;
   agreedAt?: number;
+  /** takroriy bosishda ikkinchi buyurtma ochilmasin: brauzer bergan kalit */
+  rid?: string;
+  /** 🤝 14: kelishuv nusxasi, amaldagi muddat, tuzatishlar va javob kutayotgan so'rovlar (service-deal.ts) */
+  deal?: Deal;
+  ready?: string;
+  fixes?: number;
+  fixUsed?: number;
+  offer?: Offer;
+  extra?: ExtraCost;
+  fixAsk?: { text: string; at: number };
+  move?: Move;
+  moves?: { from?: string; to: string; by: 'user' | 'team'; at: number }[];
+  /** muddat xabari yuborilgan muddat (har muddat uchun bir marta) */
+  told?: { near?: string; late?: string };
   exec?: { id: string; name: string };
   notes?: Record<string, { by: string; text: string; at: number }>;
   at: number;
@@ -156,6 +207,7 @@ const OWN_ID = /^x[a-z0-9]{6,30}$/;
 const ORDERS_MAX = 50;
 const MSGS_MAX = 150;
 const NOTES_MAX = 50;
+export { statusOf as orderStatus };
 export const keyOf = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
 const newId = (now: number) => now.toString(36) + randomUUID().replace(/-/g, '').slice(0, 8);
 const orderPath = (uk: string, id: string) => 'serviceOrders/' + uk + '/' + id;
@@ -207,17 +259,23 @@ async function readCatalog(all: boolean) {
     );
     if (!card || (!all && card.state === 'archived')) return [];
     if (all) return [card];
-    const { exec: _, v: __, ...open } = card;
-    return [open as ServiceCard];
+    // tasdiqlanmagan tarif foydalanuvchiga umuman yuborilmaydi
+    const { exec: _, v: __, tariff, ...open } = card;
+    return [{ ...open, ...(tariff?.ok ? { tariff } : {}) } as ServiceCard];
   });
   return { catalog, people: used.total, fans: wants.total };
 }
 async function readInfo() {
-  const v = await siteGet<{ how?: string; open?: boolean; shown?: boolean; trial?: boolean }>(
-    'serviceInfo',
-  );
+  const v = await siteGet<{
+    how?: string;
+    open?: boolean;
+    shown?: boolean;
+    trial?: boolean;
+    workdays?: number[];
+  }>('serviceInfo');
   return {
     how: v?.how || '',
+    workdays: v?.workdays?.length ? Object.values(v.workdays) : WORKDAYS,
     open: v?.open === true,
     // Eski ochiq sozlama sinovda boshlaydi. To‘liq rejim aniq tanlanadi.
     trial: v?.open === true && v.trial !== false,
@@ -225,7 +283,7 @@ async function readInfo() {
     shown: v?.shown === true,
   };
 }
-async function readAll() {
+export async function readAll() {
   return ((await siteGet<All>('serviceOrders')) || {}) as All;
 }
 async function fulfil(s: Stored, id: string, approval: NonNullable<Stored['approving']>) {
@@ -318,6 +376,14 @@ function toOrder(uk: string, id: string, s: Stored): ServiceOrder {
     ...(s.terms ? { terms: s.terms } : {}),
     ...(s.total ? { total: s.total } : {}),
     ...(s.agreedAt ? { agreedAt: s.agreedAt } : {}),
+    ...(s.deal ? { deal: s.deal } : {}),
+    ...(s.ready ? { ready: s.ready } : {}),
+    ...(s.fixes !== undefined ? { fixes: s.fixes } : {}),
+    ...(s.fixUsed ? { fixUsed: s.fixUsed } : {}),
+    ...(s.offer ? { offer: s.offer } : {}),
+    ...(s.extra ? { extra: s.extra } : {}),
+    ...(s.move ? { move: s.move } : {}),
+    ...(s.fixAsk ? { fixAsk: s.fixAsk } : {}),
     ...(s.exec ? { hasExec: true as const } : {}),
     at: s.at,
     upd: s.upd || s.at,
@@ -340,7 +406,7 @@ function toOrder(uk: string, id: string, s: Stored): ServiceOrder {
     msgs: msgs(s),
   };
 }
-const flatten = (all: All) =>
+export const flatten = (all: All) =>
   Object.entries(all).flatMap(([uk, list]) =>
     UK.test(uk) && list
       ? Object.entries(list)
@@ -411,13 +477,17 @@ export async function myOrders(a: Actor): Promise<CabinetOrder[] | null> {
         active = isActive(statusOf(s));
       const last = Object.values(s.msgs || {}).sort((x, y) => y.at - x.at)[0];
       const need =
-        stage === 'review'
-          ? ('ready' as const)
-          : active && s.total && !s.agreedAt
-            ? ('price' as const)
-            : active && last && last.from !== 'user'
-              ? ('message' as const)
-              : undefined;
+        active && s.extra
+          ? ('extra' as const)
+          : active && s.move?.by === 'team'
+            ? ('move' as const)
+            : stage === 'review'
+              ? ('ready' as const)
+              : active && pending(s)
+                ? ('price' as const)
+                : active && last && last.from !== 'user'
+                  ? ('message' as const)
+                  : undefined;
       return {
         id,
         title: String(s.title || '').slice(0, 160),
@@ -429,7 +499,8 @@ export async function myOrders(a: Actor): Promise<CabinetOrder[] | null> {
             : need === 'message'
               ? last.at
               : s.upd || s.at,
-        ...(s.due ? { due: s.due } : {}),
+        // kelishilgan kun bo'lsa — o'sha, bo'lmasa buyurtmachi xohlagan kun
+        ...(s.ready || s.due ? { due: s.ready || s.due } : {}),
         ...(need ? { need } : {}),
       };
     })
@@ -449,7 +520,7 @@ export async function openOrder(a: Actor) {
     .map(([, s]) => ({
       title: String(s.title || '').slice(0, 160),
       stage: stageOf(s),
-      due: s.due || '',
+      due: s.ready || s.due || '',
       upd: s.upd || s.at,
     }))
     .sort(
@@ -484,6 +555,7 @@ export async function servicesView(a: Actor | null, now = Date.now()): Promise<S
     open: info.open,
     trial: info.trial,
     shown: info.shown,
+    workdays: info.workdays,
     catalog,
     people,
     fans,
@@ -491,9 +563,19 @@ export async function servicesView(a: Actor | null, now = Date.now()): Promise<S
   };
   if (!a) return { ...head, signedIn: false };
   const me = keyOf(a.id);
+  const pages = await makers();
   const orders = flat
     .filter((x) => x.uk === me && x.s.uid === a.id)
-    .map((x) => toOrder(x.uk, x.id, x.s))
+    .map((x): ServiceOrder => {
+      const o = toOrder(x.uk, x.id, x.s);
+      const maker = x.s.exec && pages.list.find((m) => m.id === keyOf(x.s.exec!.id));
+      const sample = sampleForOwner(pages.rows, x.uk + '/' + x.id);
+      return {
+        ...o,
+        ...(maker ? { maker: { id: maker.id, name: maker.name } } : {}),
+        ...(sample ? { sample } : {}),
+      };
+    })
     .sort((x, y) => y.at - x.at);
   const banned = !!(await siteGet<{ at?: number }>('serviceBans/' + me))?.at;
   // to'lov yo'riqnomasi (karta): «Pullik xizmatlar» bo'limidagi, bo'lmasa — oldingi «Obuna» bo'limidagi matn
@@ -505,6 +587,7 @@ export async function servicesView(a: Actor | null, now = Date.now()): Promise<S
     balance: -trialDebt(all[me], a.id) || 0,
     how,
     orders,
+    makers: pages.list,
     ...(banned ? { banned } : {}),
   };
 }
@@ -575,11 +658,9 @@ export async function listServicePayments(a: Actor) {
 /** Administrator: hamma buyurtmalar (buyurtmachi ma'lumotlari bilan, oxirgi o'zgarish bo'yicha) va sozlamalar. */
 export async function servicesAdmin(a: Actor, now = Date.now()): Promise<ServicesAdminView> {
   administrator(a);
-  const [all, { catalog, people, fans }, { how, open, shown, trial }] = await Promise.all([
-    readAll(),
-    readCatalog(true),
-    readInfo(),
-  ]);
+  const [all, { catalog, people, fans }, { how, open, shown, trial, workdays }] = await Promise.all(
+    [readAll(), readCatalog(true), readInfo()],
+  );
   const patch = sweep(all, now);
   if (Object.keys(patch).length) await siteUpdate(patch);
   let used = 0;
@@ -599,7 +680,21 @@ export async function servicesAdmin(a: Actor, now = Date.now()): Promise<Service
         .map((p) => ({ id: p.id, name: p.name })),
     )
     .catch(() => []);
-  return { open, shown, trial, catalog, people, fans, how, orders, bans, used, execs };
+  return {
+    open,
+    shown,
+    trial,
+    workdays,
+    catalog,
+    people,
+    fans,
+    how,
+    orders,
+    bans,
+    used,
+    execs,
+    makers: await makersAdmin(a),
+  };
 }
 
 /* ---------- 🧑‍🔧 ijrochi ---------- */
@@ -616,6 +711,9 @@ function toWork(uk: string, id: string, s: Stored): WorkOrder {
     trialChargedAt: _charged,
     total: _total,
     agreedAt: _agreed,
+    deal: _deal,
+    offer: _offer,
+    extra: _extra,
     rating: _rating,
     review: _review,
     ...rest
@@ -741,7 +839,18 @@ const fileBegin = { name: text(3, 180), size: z.number().int().positive() };
 const stageField = z.enum(['new', 'seen', 'accepted', 'work', 'check', 'review', 'done', 'cancel']);
 const totalField = z.number().int().min(PAY_MIN).max(BUDGET_MAX);
 const linkField = z.union([z.literal(''), z.string().trim().max(500).url().startsWith('https://')]);
+const ridField = z.string().regex(/^[a-z0-9]{6,40}$/);
+const pickField = z
+  .object({
+    qty: z.number().int().min(1).max(TARIFF_MAX.qty),
+    extras: z.array(z.string().max(20)).max(TARIFF_MAX.extras),
+    rush: z.boolean(),
+  })
+  .strict();
+const moveAsk = { to: day, why: text(3, 300) };
+const moveAnswer = { to: day, ok: z.boolean() };
 const userInput = z.discriminatedUnion('op', [
+  z.object({ op: z.literal('quote'), kind: z.string().max(40), pick: pickField }).strict(),
   z
     .object({
       op: z.literal('idea'),
@@ -761,6 +870,11 @@ const userInput = z.discriminatedUnion('op', [
         .object({ mode: z.enum(PRICE_MODES), amount: z.number().int().nonnegative().optional() })
         .strict()
         .optional(),
+      /** 🧮 14: hisoblagich tanlovi va buyurtmachi tasdiqlagan jami hamda kun (server hisobi bilan solishtiriladi) */
+      rid: ridField.optional(),
+      pick: pickField.optional(),
+      total: z.number().int().positive().max(BUDGET_MAX).optional(),
+      ready: day.optional(),
       // eski ilova versiyalari uchun (endi so'ralmaydi: narx — to'lov paytida, sinov tarifida — TRIAL_PRICE)
       budget: z.number().int().min(0).max(BUDGET_MAX).optional(),
       due: day.optional(),
@@ -778,7 +892,34 @@ const userInput = z.discriminatedUnion('op', [
     .strict(),
   z.object({ op: z.literal('cancel'), id: z.string() }).strict(),
   // administrator aytgan narxga rozilik (qaysi summaga rozi bo'lgani tekshiriladi)
-  z.object({ op: z.literal('agree'), id: z.string(), total: totalField }).strict(),
+  z
+    .object({
+      op: z.literal('agree'),
+      id: z.string(),
+      total: totalField,
+      at: z.number().int().positive().optional(),
+    })
+    .strict(),
+  // ➕ qo'shimcha xarajatga alohida rozilik yoki rad
+  z
+    .object({ op: z.literal('extra'), id: z.string(), eid: z.string().max(20), ok: z.boolean() })
+    .strict(),
+  // 📅 yangi muddat: so'rash va jamoa so'roviga javob
+  z.object({ op: z.literal('move'), id: z.string(), ...moveAsk }).strict(),
+  z.object({ op: z.literal('moveAnswer'), id: z.string(), ...moveAnswer }).strict(),
+  // ⭐ administrator yakunlagan buyurtmaga keyin (bir marta) baho
+  z
+    .object({
+      op: z.literal('rate'),
+      id: z.string(),
+      rating: z.number().int().min(1).max(5),
+      review: z.string().trim().max(500).optional(),
+    })
+    .strict(),
+  // 🖼 ijrochi namunasiga ruxsat: berish, rad etish yoki qaytarib olish
+  z
+    .object({ op: z.literal('sample'), id: z.string(), sid: z.string().max(40), ok: z.boolean() })
+    .strict(),
   z.object({ op: z.literal('msg'), id: z.string(), text: text(1, 1000) }).strict(),
   z.object({ op: z.literal('revise'), id: z.string(), text: text(3, 1000) }).strict(),
   z
@@ -879,6 +1020,12 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     return done();
   }
 
+  if (v.op === 'quote') {
+    // 🧮 tasdiqdan oldingi yakuniy taklif: faqat server hisobi, hech narsa yozilmaydi
+    const [info, kind] = await Promise.all([readInfo(), openKind(v.kind)]);
+    check(kind.tariff?.ok, 409, 'Bu xizmatda narx kelishiladi. Taklif so‘rang.');
+    return serverQuote(kind.tariff!, v.pick, now, info.workdays);
+  }
   if (v.op === 'order') {
     const info = await readInfo();
     check(
@@ -888,13 +1035,14 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     );
     // 🧪 sinov tarifi (administrator yoqqan bo'lsa): talaba buyurtmasi qat'iy TRIAL_PRICE narxda
     const trial = info.trial && a.role === 'student';
-    const kind = (await readCatalog(true)).catalog.find((k) => k.id === v.kind);
-    check(kind && kind.state !== 'archived', 400, 'Bu xizmat hozir yopiq. Boshqasini tanlang.');
-    check(
-      kind!.state !== 'paused',
-      409,
-      'Bu xizmat vaqtincha to‘xtatilgan. Keyinroq urinib ko‘ring.',
-    );
+    // 🔁 takroriy bosish yoki javobi yetib bormagan so'rov: o'sha buyurtma qaytariladi
+    const again =
+      v.rid &&
+      Object.entries((await siteGet<Record<string, Stored>>('serviceOrders/' + me)) || {}).find(
+        ([, s]) => s?.rid === v.rid,
+      );
+    if (again) return { id: again[0], ...(await done()) };
+    const kind = await openKind(v.kind);
     const price: ServicePrice = trial ? { mode: 'fixed', amount: TRIAL_PRICE } : kind!.price;
     if (v.price && !trial && (v.price.mode !== price.mode || v.price.amount !== price.amount))
       throw new ApiError(
@@ -902,21 +1050,49 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
         `Narx hozirgina o‘zgardi: ${priceText(price)}. Rozi bo‘lsangiz, qayta yuboring.`,
         'STALE',
       );
-    const dir = kind!.help
-      ? v.dir && kind!.dirs!.includes(v.dir)
+    // 🧮 tasdiqlangan tarif: jami va kunni server hisoblaydi. Buyurtmachi ko'rganidan farq qilsa — olinmaydi
+    const tariff = !trial && kind.tariff?.ok ? kind.tariff : undefined;
+    const quoted = tariff && v.pick && serverQuote(tariff, v.pick, now, info.workdays);
+    const sure = quoted && quoted.quote.total !== null ? quoted : undefined;
+    if (sure && (v.total !== sure.quote.total || (v.ready && v.ready !== sure.ready)))
+      throw new ApiError(
+        409,
+        `Hisob yangilandi: ${formatSum(sure.quote.total!)}. Ko‘rib chiqib, qayta tasdiqlang.`,
+        'STALE',
+      );
+    check(
+      !(v.pick && !tariff && !trial),
+      409,
+      'Bu xizmatda narx endi kelishiladi. Sahifani yangilab, taklif so‘rang.',
+    );
+    const fixed = !trial && !tariff && price.mode === 'fixed' ? price.amount : undefined;
+    const total = sure ? sure.quote.total! : fixed;
+    if (total)
+      check(total >= PAY_MIN && total <= BUDGET_MAX, 400, 'Jami summa chegaradan tashqarida.');
+    const dir = kind.help
+      ? v.dir && kind.dirs!.includes(v.dir)
         ? v.dir
-        : kind!.dirs![0]
+        : kind.dirs![0]
       : undefined;
     // odatdagi ijrochi hali ham shu ishga vakolatli bo'lsagina biriktiriladi
-    const exec = kind!.exec && (await execOf(kind!.exec.id).catch(() => undefined));
-    const id = newId(now);
+    const exec = kind.exec && (await execOf(kind.exec.id).catch(() => undefined));
+    let id = newId(now);
+    const terms = plain({
+      name: kind.name,
+      price: sure ? { mode: 'fixed' as const, amount: total } : price,
+      days: kind.days,
+      result: kind.result,
+      dir,
+      at: now,
+    }) as ServiceTerms;
     const order: Stored = {
       uid: a.id,
       name: (a.name || 'Foydalanuvchi').slice(0, 120),
       ...(a.classId ? { group: String(a.classId).slice(0, 40) } : {}),
       ...(a.email ? { email: a.email.slice(0, 120) } : {}),
       role: a.role,
-      kind: kind!.id,
+      ...(v.rid ? { rid: v.rid } : {}),
+      kind: kind.id,
       title: v.title,
       text: v.text,
       // narx so'ralmaydi: to'lov natija yuborilgandan keyin, istalgan summada (🧪 sinov tarifida — qat'iy narx)
@@ -925,25 +1101,25 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
       ...(v.due ? { due: v.due } : {}),
       ...(v.contact ? { contact: v.contact } : {}),
       // shartlar nusxasi: katalogdagi narx yoki muddat keyin o'zgarsa ham bu buyurtmada shu qoladi
-      terms: plain({
-        name: kind!.name,
-        price,
-        days: kind!.days,
-        result: kind!.result,
-        dir,
-        at: now,
-      }),
-      // qat'iy narx: buyurtmachi uni ko'rib buyurtma berdi — alohida rozilik so'ralmaydi
-      ...(!trial && price.mode === 'fixed' && price.amount
-        ? { total: price.amount, agreedAt: now }
-        : {}),
+      terms,
+      // qat'iy narx yoki tasdiqlangan hisob: buyurtmachi uni ko'rib buyurtma berdi — alohida rozilik so'ralmaydi
+      ...(total ? { total, agreedAt: now, deal: dealOf(total, terms, now, sure) } : {}),
+      ...(sure ? { ready: sure.ready, fixes: sure.quote.fixes } : {}),
       ...(exec ? { exec } : {}),
       status: 'work',
       stage: 'new',
       at: now,
       upd: now,
     };
+    let fresh = true;
     await siteTransaction<Record<string, Stored>>('serviceOrders/' + me, (mine) => {
+      // ikki marta bosish: ikkinchi so'rov birinchisining buyurtmasini oladi, yangisi ochilmaydi
+      const twin = v.rid && Object.entries(mine || {}).find(([, s]) => s?.rid === v.rid);
+      fresh = !twin;
+      if (twin) {
+        id = twin[0];
+        return mine;
+      }
       const debt = trialDebt(mine, a.id);
       check(
         info.trial || !debt,
@@ -963,17 +1139,18 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
       );
       return { ...mine, [id]: order };
     });
+    if (!fresh) return { id, ...(await done()) };
     if (a.role !== 'admin')
-      await siteUpdate({ ['serviceStats/' + kind!.id + '/' + me]: now }).catch(() => {});
+      await siteUpdate({ ['serviceStats/' + kind.id + '/' + me]: now }).catch(() => {});
     // buyurtma administratorga keladi: qaysi xizmat va nima yozilgan
     await notifyTeam(
-      'Yangi buyurtma · ' + kind!.name[0],
+      (total ? 'Yangi buyurtma · ' : 'Taklif so‘raldi · ') + kind.name[0],
       order.name +
         ': ' +
         v.title +
         ' — ' +
         v.text.slice(0, 140) +
-        (trial ? ' · 🧪 sinov: ' + formatSum(TRIAL_PRICE) : ''),
+        (trial ? ' · 🧪 sinov: ' + formatSum(TRIAL_PRICE) : total ? ' · ' + formatSum(total) : ''),
     );
     return { id, ...(await done()) };
   }
@@ -1051,13 +1228,7 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
   } else if (v.op === 'agree') {
     await editOrder(path, (current) => {
       check(statusOf(current) === 'work' && current.total, 409, 'Tasdiqlanadigan narx yo‘q.');
-      if (current.total !== v.total)
-        throw new ApiError(
-          409,
-          `Narx o‘zgardi: ${formatSum(current.total!)}. Yangisini ko‘rib, qayta tasdiqlang.`,
-          'STALE',
-        );
-      return { ...current, agreedAt: current.agreedAt || now, upd: now };
+      return agree(current, v, now);
     });
     await notifyTeam('Narx tasdiqlandi', s.name + ' — ' + s.title + ' · ' + formatSum(v.total));
   } else if (v.op === 'msg') {
@@ -1068,27 +1239,66 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     await notifyTeam('💬 ' + s.name, s.title + ': ' + v.text);
     await notifyExec(s, '💬 ' + s.name, s.title + ': ' + v.text);
   } else if (v.op === 'revise') {
-    check(st === 'review', 409, 'Tuzatishni natija yuborilgandan keyin so‘rash mumkin.');
-    addMsg(patch, me, v.id, s, 'user', '🔁 Tuzatish: ' + v.text, now);
-    Object.assign(patch, {
-      [path + '/status']: 'work',
-      [path + '/stage']: 'work',
-      [path + '/upd']: now,
+    // 🔁 bepul tuzatish qolgan bo'lsa ish qayta ochiladi; tugagan bo'lsa avval narxi kelishiladi
+    let free = true;
+    await editOrder(path, (current) => {
+      const r = askFix(current, v.text, now);
+      free = r.free;
+      return withMsg(
+        r.next,
+        'user',
+        (free ? '🔁 Tuzatish: ' : '➕ Qo‘shimcha tuzatish: ') + v.text,
+        now,
+      );
     });
-    await siteUpdate(patch);
-    await notifyTeam('🔁 Tuzatish so‘raldi', s.name + ' — ' + s.title + ': ' + v.text);
-    await notifyExec(s, '🔁 Tuzatish so‘raldi', s.title + ': ' + v.text);
-  } else if (v.op === 'accept') {
-    check(st === 'review', 409, 'Natija hali yuborilmagan.');
-    Object.assign(patch, {
-      [path + '/status']: 'done',
-      [path + '/doneAt']: now,
-      [path + '/rating']: v.rating,
-      [path + '/review']: v.review || null,
-      [path + '/upd']: now,
+    const head = free ? '🔁 Tuzatish so‘raldi' : '➕ Qo‘shimcha tuzatish: narxini ayting';
+    await notifyTeam(head, s.name + ' — ' + s.title + ': ' + v.text);
+    if (free) await notifyExec(s, head, s.title + ': ' + v.text);
+  } else if (v.op === 'extra') {
+    await editOrder(path, (current) => answerExtra(current, v, now));
+    await notifyTeam(
+      v.ok ? '✅ Qo‘shimcha xarajatga rozi' : '✖ Qo‘shimcha xarajat rad etildi',
+      s.name + ' — ' + s.title + (s.extra ? ' · ' + formatSum(s.extra.sum) : ''),
+    );
+    if (v.ok && s.fixAsk)
+      await notifyExec(s, '🔁 Tuzatish so‘raldi', s.title + ': ' + s.fixAsk.text);
+  } else if (v.op === 'move') {
+    await editOrder(path, (current) => askMove(current, v, 'user', now));
+    await notifyTeam('📅 Yangi muddat so‘raldi', `${s.name} — ${s.title}: ${v.to}. ${v.why}`);
+    await notifyExec(s, '📅 Yangi muddat so‘raldi', `${s.title}: ${v.to}`);
+  } else if (v.op === 'moveAnswer') {
+    await editOrder(path, (current) => answerMove(current, v, 'user', now));
+    const head = v.ok ? '✅ Yangi muddat qabul qilindi' : '✖ Yangi muddat rad etildi';
+    await notifyTeam(head, `${s.name} — ${s.title}: ${v.to}`);
+    await notifyExec(s, head, `${s.title}: ${v.to}`);
+  } else if (v.op === 'accept' || v.op === 'rate') {
+    // ⭐ faqat yakunlangan buyurtma egasi va faqat bir marta: tekshiruv yozuv bilan bitta tranzaksiyada
+    const before = await editOrder(path, (current) => {
+      if (v.op === 'accept')
+        check(statusOf(current) === 'review', 409, 'Natija hali yuborilmagan.');
+      else check(statusOf(current) === 'done', 409, 'Baho faqat yakunlangan buyurtmaga qo‘yiladi.');
+      check(!isProduct(current.kind) && !current.rating, 409, 'Siz bu buyurtmani baholagansiz.');
+      const { extra: _, fixAsk: __, move: ___, ...rest } = current;
+      return plain({
+        ...rest,
+        status: 'done' as const,
+        doneAt: current.doneAt || now,
+        rating: v.rating,
+        review: v.review || undefined,
+        upd: now,
+      });
     });
-    await siteUpdate(patch);
-    await notifyTeam('✅ Qabul qilindi · ⭐ ' + v.rating, s.name + ' — ' + s.title);
+    if (before.exec)
+      await siteUpdate({
+        [ratePath(before.exec.id, v.id)]: { n: v.rating, at: now, kind: before.kind },
+      });
+    await notifyTeam(
+      (v.op === 'accept' ? '✅ Qabul qilindi · ⭐ ' : '⭐ Baho qo‘yildi: ') + v.rating,
+      s.name + ' — ' + s.title,
+    );
+  } else if (v.op === 'sample') {
+    await sampleOwner(me + '/' + v.id, v.sid, v.ok, now);
+    await notifyTeam(v.ok ? '🖼 Namunaga ruxsat berildi' : '🖼 Namunaga ruxsat berilmadi', s.title);
   } else if (v.op === 'remove') {
     await removeOrder(me, v.id, false);
   } else {
@@ -1096,6 +1306,23 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     return 'fid' in r ? r : done();
   }
   return done();
+}
+
+/** Shu xizmatga hozir buyurtma berish mumkinmi (yopiq va to'xtatilgani — xato). */
+async function openKind(id: string): Promise<ServiceCard> {
+  const kind = (await readCatalog(true)).catalog.find((k) => k.id === id);
+  check(kind && kind.state !== 'archived', 400, 'Bu xizmat hozir yopiq. Boshqasini tanlang.');
+  check(
+    kind!.state !== 'paused',
+    409,
+    'Bu xizmat vaqtincha to‘xtatilgan. Keyinroq urinib ko‘ring.',
+  );
+  return kind!;
+}
+/** Yozishmaga xabar qo'shish — buyurtma o'zgarishi bilan bitta yozuvda. */
+function withMsg(s: Stored, from: 'user' | 'team', body: string, now: number): Stored {
+  check(Object.keys(s.msgs || {}).length < MSGS_MAX, 429, 'Yozishma juda uzun bo‘lib ketdi.');
+  return { ...s, msgs: { ...s.msgs, [msgId(now)]: { from, text: body, at: now } } };
 }
 
 async function removeOrder(uk: string, id: string, admin: boolean) {
@@ -1136,6 +1363,43 @@ const rejectPaymentInput = z
   .strict();
 type ReviewInput = z.infer<typeof confirmPaymentInput> | z.infer<typeof rejectPaymentInput>;
 
+const threeField = z.tuple([text(2, 80), z.string().trim().max(80), z.string().trim().max(80)]);
+const tariffField = z
+  .object({
+    unit: z.enum(UNIT_IDS as [UnitId, ...UnitId[]]),
+    base: z.number().int().min(100).max(BUDGET_MAX),
+    min: z.number().int().min(1).max(TARIFF_MAX.qty),
+    max: z.number().int().min(1).max(TARIFF_MAX.qty),
+    extras: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z0-9]{3,20}$/),
+            name: threeField,
+            price: z.number().int().min(100).max(BUDGET_MAX).optional(),
+            unit: z.literal(true).optional(),
+            days: z.number().int().min(0).max(TARIFF_MAX.days).optional(),
+          })
+          .strict(),
+      )
+      .max(TARIFF_MAX.extras)
+      .optional(),
+    rush: z
+      .object({
+        pct: z.number().int().min(1).max(TARIFF_MAX.pct),
+        cut: z.number().int().min(0).max(TARIFF_MAX.days),
+      })
+      .strict()
+      .optional(),
+    days: z.number().int().min(1).max(TARIFF_MAX.days),
+    per: z.number().int().min(0).max(TARIFF_MAX.qty),
+    fixes: z.number().int().min(0).max(TARIFF_MAX.fixes),
+    /** administrator «Tarifni tasdiqlayman» belgisini qo'ydi */
+    approve: z.boolean(),
+  })
+  .strict()
+  .refine((t) => t.min <= t.max, 'Eng kam hajm eng ko‘pidan katta bo‘lmasin.')
+  .refine((t) => t.base * t.min <= BUDGET_MAX, 'Narx chegaradan katta.');
 const adminInput = z.discriminatedUnion('op', [
   confirmPaymentInput,
   z.object({ op: z.literal('ban'), uk: ukField, id: z.string(), account: z.boolean() }).strict(),
@@ -1168,8 +1432,25 @@ const adminInput = z.discriminatedUnion('op', [
       id: z.string(),
       total: totalField.nullable(),
       was: z.number().int().nullable(),
+      // 🤝 to'liq taklif: tayyor bo'ladigan kun, bepul tuzatishlar va natija
+      ready: day.optional(),
+      fixes: z.number().int().min(0).max(TARIFF_MAX.fixes).optional(),
+      result: text(3, 240).optional(),
     })
     .strict(),
+  z
+    .object({
+      op: z.literal('extra'),
+      uk: ukField,
+      id: z.string(),
+      sum: totalField,
+      why: text(3, 300),
+      ready: day.optional(),
+    })
+    .strict(),
+  z.object({ op: z.literal('extraOff'), uk: ukField, id: z.string() }).strict(),
+  z.object({ op: z.literal('move'), uk: ukField, id: z.string(), ...moveAsk }).strict(),
+  z.object({ op: z.literal('moveAnswer'), uk: ukField, id: z.string(), ...moveAnswer }).strict(),
   z
     .object({
       op: z.literal('assign'),
@@ -1211,6 +1492,8 @@ const adminInput = z.discriminatedUnion('op', [
       days: z.string().trim().max(40),
       exec: z.string().max(200),
       dirs: z.array(z.enum(DIR_IDS as [ServiceDir, ...ServiceDir[]])).max(DIR_IDS.length),
+      // 🧮 yo'q — tarif o'zgarmaydi, null — olib tashlanadi
+      tariff: tariffField.nullable().optional(),
       group: z.enum(Object.keys(SERVICE_GROUPS) as [ServiceGroup, ...ServiceGroup[]]).optional(),
       art: z.enum(SERVICE_ARTS).optional(),
     })
@@ -1224,6 +1507,12 @@ const adminInput = z.discriminatedUnion('op', [
     })
     .strict(),
   z.object({ op: z.literal('info'), how: z.string().trim().max(1500) }).strict(),
+  z
+    .object({
+      op: z.literal('workdays'),
+      days: z.array(z.number().int().min(1).max(7)).min(1).max(7),
+    })
+    .strict(),
   z.object({ op: z.literal('launch'), open: z.boolean(), trial: z.boolean().optional() }).strict(),
   z.object({ op: z.literal('show'), shown: z.boolean() }).strict(),
 ]);
@@ -1361,6 +1650,47 @@ function notePatch(path: string, s: Stored, a: Actor, body: string, now: number)
     [path + '/notes/' + msgId(now)]: { by: (a.name || 'Xodim').slice(0, 80), text: body, at: now },
   };
 }
+/** Tarif: raqami o'zgarsa yangi tasdiq kerak; o'zgarmagan bo'lsa avvalgi tasdiq vaqti va ismi qoladi. */
+function tariffOf(
+  v: z.infer<typeof tariffField> | null,
+  old: Tariff | undefined,
+  a: Actor,
+  now: number,
+): Tariff | undefined {
+  if (!v) return undefined;
+  const { approve, ...t } = v;
+  // tarjimasi yozilmagan bo'lsa o'zbekcha nomi ko'rinadi
+  const next = plain({
+    ...t,
+    extras: t.extras?.length
+      ? t.extras.map((x) => ({
+          ...x,
+          name: [x.name[0], x.name[1] || x.name[0], x.name[2] || x.name[0]] as [
+            string,
+            string,
+            string,
+          ],
+        }))
+      : undefined,
+  }) as Tariff;
+  if (!approve) return next;
+  const { ok, ...was } = old || ({} as Tariff);
+  const kept = ok && canon(was) === canon(next);
+  return { ...next, ok: kept ? ok : { at: now, by: (a.name || a.id).slice(0, 80) } };
+}
+/** Maydonlar tartibiga bog'liq bo'lmagan solishtirish (PostgreSQL jsonb kalitlarni qayta tartiblaydi). */
+const canon = (x: unknown): string =>
+  Array.isArray(x)
+    ? '[' + x.map(canon).join() + ']'
+    : x && typeof x === 'object'
+      ? '{' +
+        Object.entries(x)
+          .filter(([, v]) => v !== undefined)
+          .sort(([p], [q]) => (p < q ? -1 : 1))
+          .map(([k, v]) => k + ':' + canon(v))
+          .join() +
+        '}'
+      : JSON.stringify(x);
 type ServiceInput = Extract<z.infer<typeof adminInput>, { op: 'service' }>;
 /** Katalogdagi xizmatni saqlash yoki yangisini qo'shish. Eski buyurtmalar o'z shartlari (terms) bilan qoladi. */
 async function saveService(a: Actor, v: ServiceInput, now: number) {
@@ -1396,6 +1726,7 @@ async function saveService(a: Actor, v: ServiceInput, now: number) {
       days: v.days || undefined,
       exec,
       dirs: group === 'study' ? v.dirs : undefined,
+      ...(v.tariff === undefined ? {} : { tariff: tariffOf(v.tariff, cur?.tariff, a, now) }),
       ...(base ? {} : { own: true as const, group, art: v.art || cur?.art || '🚀' }),
       at: cur?.at || now,
       by: a.id,
@@ -1406,7 +1737,7 @@ async function saveService(a: Actor, v: ServiceInput, now: number) {
     'services',
     v.id ? 'service:edit' : 'service:add',
     id,
-    v.id ? ['price', 'days', 'exec'] : [],
+    v.id ? ['price', 'days', 'exec', ...(v.tariff === undefined ? [] : ['tariff'])] : [],
     now,
   );
 }
@@ -1417,6 +1748,8 @@ const workInput = z.discriminatedUnion('op', [
   z.object({ op: z.literal('link'), uk: ukField, id: z.string(), link: linkField }).strict(),
   z.object({ op: z.literal('msg'), uk: ukField, id: z.string(), text: text(1, 1000) }).strict(),
   z.object({ op: z.literal('note'), uk: ukField, id: z.string(), text: text(1, 500) }).strict(),
+  z.object({ op: z.literal('move'), uk: ukField, id: z.string(), ...moveAsk }).strict(),
+  z.object({ op: z.literal('moveAnswer'), uk: ukField, id: z.string(), ...moveAnswer }).strict(),
   z.object({ op: z.literal('begin'), uk: ukField, id: z.string(), ...fileBegin }).strict(),
   z.object({ op: z.literal('finish'), uk: ukField, id: z.string(), fid: z.string() }).strict(),
   z.object({ op: z.literal('unfile'), uk: ukField, id: z.string(), fid: z.string() }).strict(),
@@ -1464,6 +1797,10 @@ export async function workServices(a: Actor, raw: unknown, now = Date.now()) {
     return done();
   }
   check(isActive(statusOf(s)), 409, 'Buyurtma yakunlangan yoki bekor qilingan.');
+  if (v.op === 'move' || v.op === 'moveAnswer') {
+    await moveByTeam(a, v, path, s, now, mine);
+    return done();
+  }
   if (v.op === 'msg') {
     const patch: Record<string, unknown> = { [path + '/upd']: now };
     addMsg(patch, v.uk, v.id, s, 'team', v.text, now);
@@ -1482,6 +1819,42 @@ export async function workServices(a: Actor, raw: unknown, now = Date.now()) {
   }
   const r = await fileOp(a, 'exec', v.uk, v.id, s, v, now);
   return 'fid' in r ? r : done();
+}
+
+/** 📅 Muddatni jamoa tomonidan (administrator yoki biriktirilgan ijrochi) so'rash yoki buyurtmachi so'roviga javob. */
+async function moveByTeam(
+  a: Actor,
+  v: { id: string; to: string } & ({ op: 'move'; why: string } | { op: 'moveAnswer'; ok: boolean }),
+  path: string,
+  s: Stored,
+  now: number,
+  guard: (s: Stored) => void = () => {},
+) {
+  await editOrder(path, (current) => {
+    guard(current);
+    return v.op === 'move' ? askMove(current, v, 'team', now) : answerMove(current, v, 'team', now);
+  });
+  await journal(
+    a,
+    'services',
+    v.op === 'move' ? 'order:move' : 'order:move-answer',
+    v.id,
+    ['ready'],
+    now,
+  );
+  const T = await notifyTexts();
+  if (v.op === 'move')
+    await notify(
+      [s.uid],
+      T('order-move.title'),
+      T('order-move.text', { order: s.title, date: v.to }),
+    );
+  else
+    await notify(
+      [s.uid],
+      T(v.ok ? 'order-move-yes.title' : 'order-move-no.title'),
+      T(v.ok ? 'order-move-yes.text' : 'order-move-no.text', { order: s.title, date: v.to }),
+    );
 }
 
 /** Administrator amallari: yozishma, natijani yuklash va yuborish, to'lovni tasdiqlash, bekor qilish, sozlamalar. */
@@ -1523,6 +1896,11 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
   }
   if (v.op === 'info') {
     await siteUpdate({ 'serviceInfo/how': v.how || null });
+    return done();
+  }
+  if (v.op === 'workdays') {
+    await siteUpdate({ 'serviceInfo/workdays': [...new Set(v.days)].sort() });
+    await journal(a, 'services', 'service:workdays', '', ['workdays'], now);
     return done();
   }
   if (v.op === 'unban') {
@@ -1573,22 +1951,15 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
   }
   if (v.op === 'stage' || v.op === 'total') {
     check(!isProduct(s.kind), 400, 'Bu buyurtmada bosqich yo‘q.');
-    const total = v.op === 'total' ? v.total : v.total === undefined ? undefined : v.total;
+    const total = v.total;
     const before = await editOrder(path, (current) => {
       check(statusOf(current) === 'work', 409, 'Buyurtma allaqachon topshirilgan yoki yopilgan.');
       if (v.op === 'stage') same(stageOf(current), v.was);
       else same(current.total || null, v.was);
       let next: Stored = { ...current, upd: now };
-      if (total !== undefined && total !== (current.total || null)) {
-        check(!current.trial, 409, 'Sinov tarifida narx belgilanmaydi.');
-        check(
-          !current.paidAt && !current.payOk && !current.deliveredAt,
-          409,
-          'To‘lovdan yoki natijadan keyin narxni o‘zgartirib bo‘lmaydi.',
-        );
-        const { total: _, agreedAt: __, ...rest } = next;
-        next = total ? { ...rest, total } : rest;
-      }
+      if (v.op === 'total') next = propose(next, v, now);
+      else if (total !== undefined && total !== (current.total || null))
+        next = propose(next, { total }, now);
       if (v.op === 'stage') {
         if (v.to === 'work' || v.to === 'check') agreed(next);
         next = { ...next, stage: v.to };
@@ -1603,7 +1974,7 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
       total !== undefined ? ['total'] : [],
       now,
     );
-    if (total && total !== before.total)
+    if (total && (v.op === 'total' || total !== before.total))
       await notify(
         [s.uid],
         T('order-price.title', { sum: formatSum(total) }),
@@ -1611,6 +1982,23 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
       );
     else if (v.op === 'stage' && v.to === 'accepted')
       await notify([s.uid], T('order-accepted.title'), s.title);
+  } else if (v.op === 'extra' || v.op === 'extraOff') {
+    await editOrder(path, (current) => {
+      if (v.op === 'extra') return askExtra(current, v, now);
+      const { extra: _, ...rest } = current;
+      return { ...rest, upd: now };
+    });
+    await journal(a, 'services', 'order:' + v.op, v.id, ['extra'], now);
+    if (v.op === 'extra')
+      await notify(
+        [s.uid],
+        T('order-extra.title', { sum: formatSum(v.sum) }),
+        T('order-extra.text', { order: s.title }),
+      );
+  } else if (v.op === 'move' || v.op === 'moveAnswer') {
+    await moveByTeam(a, v, path, s, now);
+    if (v.op === 'moveAnswer' && v.ok)
+      await notifyExec(s, '📅 Muddat o‘zgardi', s.title + ': ' + v.to);
   } else if (v.op === 'assign') {
     check(!isProduct(s.kind), 400, 'Bu buyurtmaga ijrochi kerak emas.');
     const to = v.to ? await execOf(v.to) : null;
@@ -1637,8 +2025,13 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
           400,
           'Avval tayyor ish faylini yuklang yoki havola qo‘ying.',
         );
-      const { expired, ...rest } = current;
-      return {
+      const { expired, ...kept } = current;
+      // topshirilgach muddat so'rovi, yakunlangach esa hamma ochiq so'rov ahamiyatini yo'qotadi
+      const { move, extra, fixAsk, ...bare } = kept;
+      const rest =
+        v.status === 'done' ? bare : v.status === 'review' ? { ...kept, move: undefined } : kept;
+      void [move, extra, fixAsk];
+      return plain({
         ...rest,
         status: v.status,
         stage: 'work' as const,
@@ -1648,7 +2041,7 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
         ...(current.trial && v.status !== 'work'
           ? { trialChargedAt: current.trialChargedAt || now }
           : {}),
-      };
+      });
     });
     if (v.status === 'review')
       await notify(
@@ -1752,7 +2145,7 @@ async function fileOp(
         ? st !== 'cancel'
         : side === 'pay'
           ? st !== 'cancel' && !s.payOk && !s.approving
-          : st === 'work',
+          : st === 'work' || !!s.fixAsk,
       409,
       side === 'pay'
         ? 'To‘lov tasdiqlangan — chek endi kerak emas.'
@@ -1770,8 +2163,11 @@ async function fileOp(
       'Chek uchun rasm (PNG, JPG, WEBP) yoki PDF yuklang.',
     );
     check(v.size <= FILE_MAX[side], 413, `Fayl ${FILE_MAX[side] / 1024 / 1024} MB dan oshmasin.`);
+    // buyurtmachi har tuzatish uchun yana shuncha fayl biriktira oladi
+    const round = side === 'in' ? s.fixUsed || 0 : 0;
     const list = Object.values(s.files || {}).filter(
-      (f) => f?.side === side && f.ready && !f.discarded,
+      (f) =>
+        f?.side === side && f.ready && !f.discarded && (side !== 'in' || (f.round || 0) === round),
     );
     check(
       list.length < FILES_PER_ORDER[side],
@@ -1789,6 +2185,7 @@ async function fileOp(
       at: now,
       by: (a.name || a.id).slice(0, 80),
       ready: false,
+      ...(round ? { round } : {}),
     };
     await siteUpdate({ [path + '/files/' + fid]: file });
     return { fid, chunk: FILE_CHUNK, chunks: file.chunks };
@@ -1883,7 +2280,10 @@ export async function serviceChunk(a: Actor, o: string, fid: string, n: number) 
 /** Hisob o'chirilganda: avvalgi (ijrochilar bozori davridagi) ijrochi profili ham qolmasin. Buyurtmalar, fayllar va
     sanoqlarni app-store.ts o'zi o'chiradi. */
 export async function forgetServiceUser(key: string, uid?: string) {
-  const patch: Record<string, unknown> = { ['serviceWorkers/' + key]: null };
+  const patch: Record<string, unknown> = {
+    ['serviceWorkers/' + key]: null,
+    ...(await forgetMaker(key)),
+  };
   // administrator qo'shgan xizmatlardagi sanoq ham (asosiylarini app-store.ts tozalaydi)
   for (const area of ['serviceStats', 'serviceInterest'])
     for (const [kind, list] of Object.entries((await siteGet<Marks>(area)) || {}))
@@ -1897,4 +2297,50 @@ export async function forgetServiceUser(key: string, uid?: string) {
   ))
     if (c?.exec?.id === uid) patch[`serviceCatalog/${id}/exec`] = null;
   return patch;
+}
+
+/* ---------- ⏰ 14: muddat xabarlari ---------- */
+const TICK_MS = 10 * 60_000;
+let ticked = 0;
+/** Muddati bugun yoki ertaga — biriktirilgan ijrochiga (bo'lmasa administratorga), o'tib ketgan — buyurtmachiga va
+    mas'ulga. Har muddat uchun bir martadan: belgi buyurtma yozuvida (told), yuborishdan oldin qo'yiladi. Tunda
+    (21:00–09:00, Toshkent) yuborilmaydi. So'rovlar orasida chaqiriladi: Docker sog'liq tekshiruvi (/api/health) va
+    xizmatlar sahifasi — 10 daqiqada ko'pi bilan bir marta. */
+export async function serviceTick(now = Date.now(), force = false) {
+  if (!force && now - ticked < TICK_MS) return { near: 0, late: 0 };
+  const hour = new Date(now + 5 * 3600_000).getUTCHours();
+  if (hour < 9 || hour >= 21) return { near: 0, late: 0 };
+  ticked = now;
+  const sent = { near: 0, late: 0 };
+  const T = await notifyTexts();
+  for (const { uk, id, s } of flatten(await readAll())) {
+    if (isProduct(s.kind) || !dueAlert(s, now)) continue;
+    let kind: ReturnType<typeof dueAlert>;
+    const before = await editOrder(orderPath(uk, id), (cur) => {
+      kind = dueAlert(cur, now);
+      return kind ? { ...cur, told: { ...cur.told, [kind]: cur.ready } } : cur;
+    }).catch(() => null);
+    if (!before || !kind) continue;
+    sent[kind]++;
+    const day = before.ready === tashkentDay(now) ? 'bugun' : 'ertaga';
+    const staff =
+      kind === 'near'
+        ? ['⏰ Muddat yaqin: ' + day, before.title]
+        : ['⚠️ Buyurtma muddati o‘tdi', `${before.title} · ${before.ready}`];
+    if (before.exec) await notifyExec(before, staff[0], staff[1]);
+    if (!before.exec || kind === 'late') await notifyTeam(staff[0], staff[1]);
+    if (kind === 'late')
+      await notify(
+        [before.uid],
+        T('order-late.title'),
+        T('order-late.text', { order: before.title }),
+        '/#services/mine/' + id,
+      );
+  }
+  return sent;
+}
+/** 🖼 Ijrochi ish egasidan namunaga ruxsat so'radi. */
+export async function sampleAsked(owner: string, title: string) {
+  const T = await notifyTexts();
+  await notify([owner], T('order-sample.title'), T('order-sample.text', { title }));
 }

@@ -85,13 +85,14 @@ test('an order shows its stage, reaches the administrator as a chat and gets the
   await expect(slides).toContainText('Natija:');
   await slides.click();
   const form = student.getByRole('dialog', { name: /Taqdimot/ });
-  const post = form.getByRole('button', { name: /Buyurtma berish/ });
+  // narxi kelishiladigan xizmatda buyurtma emas — taklif so'raladi
+  const post = form.getByRole('button', { name: /Taklif so‘rash/ });
   await expect(post).toBeDisabled();
   await form.getByLabel('Mavzu yoki ish nomi').fill('Kichik biznesda marketing');
   await form.getByLabel(/Nima kerak/).fill('12 slayd, o‘zbek tilida, oxirida 3 ta savol bo‘lsin');
   await expect(form.locator('.os-terms')).toContainText('Narxi kelishiladi');
   await form.getByRole('radio', { name: 'Tekshirish' }).check();
-  await expect(form).toContainText('Shu shartlar buyurtmangizda saqlanadi');
+  await expect(form).toContainText('Siz tasdiqlamaguningizcha ish boshlanmaydi');
   await expect(form.getByLabel(/Qancha to‘lay olasiz/)).toHaveCount(0);
   await form.getByLabel('Qachongacha kerak?').fill('2030-12-01');
   await form.getByLabel(/Telefon yoki Telegram/).fill('@ali_test');
@@ -412,7 +413,7 @@ test('before the launch a student sees «Launching soon» and sends a suggestion
   await expect(student.locator('.svc-soon')).toHaveCount(0);
   await student.locator('.mk-tabs a[href="#services"]').click();
   await expect(student.locator('.svc-card:not(.is-product)').first()).toContainText(
-    'Buyurtma berish',
+    'Taklif so‘rash',
   );
   await student.context().close();
   // asl holiga qaytarish
@@ -611,7 +612,7 @@ test('price is agreed in advance; the executor works only on the assigned order'
     await form.getByLabel('Mavzu yoki ish nomi').fill('Kafe logotipi');
     await form.getByLabel(/Nima kerak/).fill('Kafe uchun sodda logotip kerak');
     await form.getByLabel(/Telefon yoki Telegram/).fill('@maxfiy_aloqa');
-    await form.getByRole('button', { name: /Buyurtma berish/ }).click();
+    await form.getByRole('button', { name: /Taklif so‘rash/ }).click();
     const order = student.locator('.svc-order').filter({ hasText: 'Kafe logotipi' });
     await expect(order.locator('.os-badge')).toHaveText('Yangi');
 
