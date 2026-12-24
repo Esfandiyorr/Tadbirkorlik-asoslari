@@ -1073,7 +1073,8 @@ Egasi saytga foydalanuvchi bo‘lib kirib, ikki narsani topdi: «Dizaynlar» sah
 - «Chiqish» tugmasi kabinetning birinchi sahifasida, tepada. 12-topshiriqda u «Profil va xavfsizlik» ichida qolib ketgan edi; u yerda ham turibdi.
 - Yo‘lda topildi: dizayn tanlash ruxsati yo‘q odamga kabinetda «Sayt ko‘rinishi» qatori chiqib, qulfli sahifaga olib borardi. Endi qator faqat dizayn tanlay oladigan odamga chiqadi.
 - Baza va API o‘zgarmadi. Sinovlar: `today.spec.ts`, `skins.spec.ts`, «UZCLOUD 12» (chiqqandan keyin seans serverda ham yopiladi). Ko‘rinish ikki dizaynda, kompyuter va telefonda (390 va 360 px), tungi rejimda ko‘rildi.
-- Kod faqat ishchi tarmoqda. Server tarmog‘iga qo‘shish uchun egasining roziligi kerak.
+- To‘liq sinov: 644 oddiy, 148 baza, 11/11 qabul, brauzerda 209 o‘tdi (28 o‘tkazib yuborilgan, xato yo‘q), GitHub tekshiruvlari ham o‘tdi.
+- Egasi «ha» degach, kod `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. Serverga o‘rnatish buyrug‘ini egasi bajaradi (baza ko‘chirmasi va yangi modul yo‘q).
 
 ### 2026-12-24 — 13: bitta aqlli qidiruv
 
