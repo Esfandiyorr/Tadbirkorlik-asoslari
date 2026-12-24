@@ -1928,19 +1928,17 @@ test('UZCLOUD 12: yangi hisob → buyurtma → guruh so‘rovi → guruh almashd
   await gate.getByLabel('Guruhingiz').selectOption('KB-1');
   await gate.getByRole('button', { name: 'Guruh bilan boshlash' }).click();
   await expect(user.locator('.native-document > .inner')).toBeVisible();
+  // ball ochilmagan mavzuga yoziladi: ochilgan m1 da birinchi slayd saqlansa, server ballni qayta hisoblaydi
   await owner((c) =>
-    c.query(
-      `insert into lesson_points (user_id, lesson_id, points) values ($1, 'm1', 41)
-       on conflict (user_id, lesson_id) do update set points = 41`,
-      [odam],
-    ),
+    c.query(`insert into lesson_points (user_id, lesson_id, points) values ($1, 'm2', 41)`, [odam]),
   );
+  const SCORE = /^4[1-4](,\d)? ball/; // 41 va m1 dan yig'ilgani (birinchi slayd va o'qish vaqti)
   await user.goto('/#profile');
   await user.reload();
   const cabinet = user.getByTestId('cabinet');
   const group = cabinet.locator('[data-box="group"] .cb-group');
   await expect(group).toHaveAttribute('data-state', 'pending');
-  await expect(cabinet.locator('.cb-score')).toContainText('41');
+  await expect(cabinet.locator('.cb-score')).toHaveText(SCORE);
   await user.goto('/#ranking');
   await expect(user.getByTestId('no-group-ranking')).toBeVisible();
   const board = async () =>
@@ -1969,7 +1967,7 @@ test('UZCLOUD 12: yangi hisob → buyurtma → guruh so‘rovi → guruh almashd
   await expect(group).toHaveAttribute('data-state', 'approved');
   await expect(group).toContainText('KB-2');
   await expect(group).not.toContainText('KB-1');
-  await expect(cabinet.locator('.cb-score')).toContainText('41');
+  await expect(cabinet.locator('.cb-score')).toHaveText(SCORE);
 
   // ── boshqa odam begona buyurtma va suhbatni ko'rmaydi; kirmagan odamga manzil yopiq ──
   const mctx = await browser.newContext();
