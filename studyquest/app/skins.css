@@ -288,14 +288,17 @@
 /* har bir ko'rsatkich — butun joyi bosiladigan havola */
 .dh-stat {
   position: relative;
+  isolation: isolate;
 }
 .dh-stat dt a {
   color: inherit;
   text-decoration: none;
 }
+/* z-index: kirish animatsiyasi paytida raqam havolaning ustiga chiqib, bosishni o'ziga olmasin */
 .dh-stat dt a::after {
   content: '';
   position: absolute;
+  z-index: 1;
   inset: 0;
 }
 .dh-stat dt a:focus-visible {

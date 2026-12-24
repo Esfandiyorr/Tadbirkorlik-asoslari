@@ -85,6 +85,21 @@ test('one course: points, group rank and topics read, each opens its page', asyn
   await expect(page).toHaveURL(new RegExp('#course/' + main));
 });
 
+test('a figure can be pressed at once, while the page is still coming in', async ({ page }) => {
+  await open(page, 'daftar', {});
+  const third = page.locator('.dh-stats .dh-stat').nth(2);
+  await expect(third.locator('dt a')).toBeVisible();
+  // kirish animatsiyasi 200 ms: uni qotirib, raqamning o'rtasida nima bosilishini tekshiramiz
+  const under = await third.evaluate((el) => {
+    const dd = el.querySelector<HTMLElement>('dd')!;
+    dd.style.animation = 'd-rise 200ms ease-out -100ms paused both';
+    const r = dd.getBoundingClientRect(),
+      hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return [getComputedStyle(dd).animationName, hit?.closest('a')?.getAttribute('href') || ''];
+  });
+  expect(under).toEqual(['d-rise', '#course/' + main]);
+});
+
 test('two courses: both are there, the rank moves under the points', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, 'daftar', { learn: { resume: reading } });

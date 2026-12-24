@@ -10,14 +10,14 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-24, menyuda «Travel» tugmasi (turfirma sayti, sukutda o‘chiq, faqat ishchi tarmoqda; «Jurnal»da). Oldingi: 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (faqat ishchi tarmoqda, serverga qo‘yilmagan; pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-24, 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
 - **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `562b75d` («texnik ishlar» yo‘lagi olindi, 2026-12-23, egasining «chiqar» buyrug‘i bilan). Undan oldin `4c7631b` (ochiq qoidalar matnini olib tashlash, 2026-12-23), `1d8649c` (10.1–10.3, 2026-12-22) va `9e4d00e` (10 va ikki kichik tuzatish).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - `/api/status` → `{"db":"down"}`. Saytning o‘zida umumiy xabar chiqmaydi (egasining qarori, 2026-12-23).
-- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Pastki qism, «Bizning jamoa», menyu joyi, rasmni ikki marta bosish (`00a32cc`) va bosh sahifadagi ko‘rsatkichlar (`fe321c9`) egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan. Serverda yangilash buyrug‘ini egasi bajaradi; bajarilgani hali tasdiqlanmagan. 11-topshiriq (`a56b811`) ham 2026-12-24 da shu tarmoqqa qo‘shildi, GitHub tekshiruvlari o‘tgan.
+- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Pastki qism, «Bizning jamoa», menyu joyi, rasmni ikki marta bosish (`00a32cc`) va bosh sahifadagi ko‘rsatkichlar (`fe321c9`) egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan. Bular `unistay.uz` da ko‘rinadi (2026-12-24 da tekshirildi). 11 (`a56b811`), 12 (`cc9c222`) va «Travel» (`78de189`) ham 2026-12-24 da shu tarmoqqa qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; bajarilgani hali tasdiqlanmagan.
 - **Saytga chiqarilgan yangi ish:** «texnik ishlar» yo‘lagi va dizayn muharriri tuzatishi (`4c7631b` → `562b75d`, 4 commit). Undan oldin qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
 - **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. **`unistay.uz` 2026-12-23 dan shu serverda** (kod `5d27944`, tarmoq `claude/bold-hypatia-4zksoh`). `tadbirkorlik-asoslari.uz` hali Vercel’da, Firebase rejimida.
@@ -44,7 +44,7 @@ Oxirgi yangilanish: 2026-12-24, menyuda «Travel» tugmasi (turfirma sayti, suku
 | 10 | Bugungi ishlar va kutubxona | **qisman** | Barcha qismlar (10-1 … 10-9) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10/` (pastda, «10 — qismlar bo‘yicha»). Kod jonli saytda (2026-12-22), lekin RTDB o‘chiq ekan u yerda ishlamaydi. Haqiqiy baza, haqiqiy telefon va haqiqiy bildirishnoma bilan tekshirilmagan |
 | 10.1–10.3 | Kontent boshqaruvi, vizual muharrir, dizayn konstruktori | **qisman** | Uchala qism mahalliy sinovdan o‘tdi (pastda, 40 ta qabul sinovi): demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10x/`, yo‘riqnoma `DIZAYN-KONTENT.md`. Kod jonli saytda, yopiq sinov holatida; Firebase RTDB o‘chiq bo‘lgani uchun u yerda bo‘limga kirib bo‘lmaydi va sinalmagan. Haqiqiy telefon, Safari, UZCLOUD serveri va uning fayl omborida sinalmagan |
 | 11 | Tezlik va birinchi pilot | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «11 — qismlar bo‘yicha»). Sekin 4G’da sahifalar 6,7–7,4 s o‘rniga 3,2–3,7 s, dars 9,6 s o‘rniga 5,6 s; LCP ≤ 2,5 s maqsadi birinchi ochilishda bajarilmadi. Haqiqiy p75, haqiqiy telefon, Safari va server tekshirilmagan. Pilot o‘tkazilmagan: ishtirokchi va sanani egasi belgilaydi |
-| 12 | Shaxsiy kabinet va «Bugun» | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «12 — qismlar bo‘yicha»), modul `my-cabinet` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Serverga qo‘yilmagan: egasi 13 va keyingi promtlar bilan birga chiqaradi |
+| 12 | Shaxsiy kabinet va «Bugun» | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «12 — qismlar bo‘yicha»), modul `my-cabinet` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod 2026-12-24 da server tarmog‘iga qo‘shildi, serverga 11 bilan birga bitta buyruq bilan o‘rnatiladi |
 | 13 | Bitta aqlli qidiruv | yo‘q | `dazzling-dijkstra` tarmog‘ida bo‘lim qidiruvi bor |
 | 14 | Professional xizmatlar | qisman | «Sun’iy intellekt yordamida» degan va’da olib tashlanishi kerak |
 | 15 | Click, Payme, daromad | yo‘q | Hozir qo‘lda chek. To‘lov uchun butun akkauntni yopish olib tashlanishi kerak |
@@ -993,9 +993,21 @@ Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy foydalanuvchilar.
 
 ## Jurnal
 
+### 2026-12-24 — 11, 12 va «Travel» serverga chiqarishga tayyorlandi
+
+- **Saytdagi holat** (faqat o‘qib tekshirildi): `unistay.uz` da baza 8-versiya, kod `fe321c9` atrofida. 11-topshiriq server tarmog‘ida edi, lekin serverda yangilash buyrug‘i bajarilmagan. 12 va «Travel» tarmoqda ham yo‘q edi.
+- `9da672f` va `4798f38` (boshqa sessiya: `travel.` uchun Caddy va repozitoriy nomlari) ishchi tarmoqqa qo‘shildi, to‘qnashuv yo‘q. So‘ng ishchi tarmoq server tarmog‘iga qo‘shildi.
+- **Yangilash mashqi** (mahalliy PostgreSQL, sun’iy hisoblar): `fe321c9` ko‘chirmalari bilan yaratilgan baza yangi versiyaga o‘tkazildi. Faqat `0009_usage_counts.sql` qo‘llandi, eski yozuvlarning hammasi o‘zgarmadi.
+- **Serverda yoqiladigan modullar:** `+usage-stats`, `+my-cabinet`. «Travel» administrator panelida yoqiladi.
+- **Ortga qaytarish:** `UNISTAY_MODULES` dan modulni olib tashlash va `docker compose up -d`. 11 dan oldingi kodga qaytib bo‘lmaydi: eski kod 9-versiyali bazani qabul qilmaydi, buning uchun yangilashdan oldingi zaxira kerak (buyruq uni o‘zi oladi).
+- **Yo‘l-yo‘lakay topilgan va tuzatilgan eski xato.** «Daftar» bosh sahifasidagi uchta raqamdan birining o‘zi sahifa ochilayotgan paytda (0,2 soniyalik kirish animatsiyasida) bosilsa, bosish yo‘qolardi. GitHub’dagi `verify` shu sababli yiqildi (`78de189`). O‘lchov: darhol bosilganda 97 tadan 6 tasi yo‘qolardi, tuzatilgandan keyin 97 tadan 0. Yangi sinov: `home-facts.spec.ts`.
+- Sinov natijasi (birlashtirilgan kod, mahalliy, sun’iy hisoblar):
+  - unit 630 ta va PostgreSQL 128 ta o‘tdi, `tsc` toza; yangi server rejimi 10 tadan 10 ta;
+  - brauzer to‘plami: 201 ta o‘tdi, bittasida (`cms-editor`) yuklama ostida sinov ulanishi uzildi (`ECONNRESET`), yakka holda o‘sha fayl ikki marta to‘liq o‘tdi. Raqam tuzatishidan keyin to‘plam qayta yurgiziladi, natijasi keyingi yozuvda.
+
 ### 2026-12-24 — menyuda «Travel» tugmasi (turfirma sayti)
 
-Egasining topshirig‘i. Turfirma sayti alohida: `travel.unistay.uz`, o‘z bazasi va bronlari bilan. UniStay’da unga olib boradigan bitta tugma bor, boshqa sahifalarga turfirma haqida ma’lumot qo‘shilmagan. Kod faqat ishchi tarmoqda, serverga qo‘yilmagan.
+Egasining topshirig‘i. Turfirma sayti alohida: `travel.unistay.uz`, o‘z bazasi va bronlari bilan. UniStay’da unga olib boradigan bitta tugma bor, boshqa sahifalarga turfirma haqida ma’lumot qo‘shilmagan. Kod server tarmog‘ida, serverga hali o‘rnatilmagan.
 
 - **Joyi.** Ekranda doim bittadan tugma:
   - menyu tepada — «Yana»dan keyin; tor oynada ham «Yana» ichiga tushmaydi;
@@ -1008,7 +1020,7 @@ Egasining topshirig‘i. Turfirma sayti alohida: `travel.unistay.uz`, o‘z baza
 - Yozuv va fon kontrasti uchala ko‘rinishda kamida 4,7:1. Ikkala dizaynda, tungi rejimda va administrator yaratgan dizaynlarda ko‘rinishi bir xil.
 - Yangi baza ko‘chirmasi (migratsiya) yo‘q: sozlama sayt sozlamalari omborida (`site/travel`).
 - **Ortga qaytarish:** paneldagi belgini olib tashlash kifoya.
-- **Yoqishdan oldin:** `travel.unistay.uz` serverda ishlab turgan bo‘lishi kerak. Uning Caddy sozlamasi `claude/bold-hypatia-4zksoh` tarmog‘ida (`9da672f`), ishchi tarmoqqa chiqarishdan oldin qo‘shiladi.
+- **Yoqishdan oldin:** `travel.unistay.uz` serverda ishlab turgan bo‘lishi kerak. 2026-12-24 da tekshirildi: bosh sahifa, «Joylar» va «Bron holati» ochiladi.
 - Sinov natijasi (2026-12-24, mahalliy, sun’iy hisoblar):
   - unit 630 ta va PostgreSQL 128 ta o‘tdi, `tsc` toza;
   - brauzer to‘plami (demo): 202 ta o‘tdi, 28 tasi o‘tkazib yuborildi, yiqilgani yo‘q. To‘plamdan keyin faqat tugma soyasi (sichqoncha ustida) va ikkita sinov o‘zgardi, menyu sinovlari qayta yurgizildi: 5 tadan 5 ta;
