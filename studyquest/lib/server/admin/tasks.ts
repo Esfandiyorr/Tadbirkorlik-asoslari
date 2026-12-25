@@ -454,8 +454,10 @@ async function gather(a: Actor, now: number) {
         const base = pay === old ? d : old;
         drafts.set(d.key, {
           ...base,
-          title: base.section === 'orders' ? base.title : pay.title,
-          status: pay.status,
+          // buyurtma qatorida to'lov kutayotgani va summasi ham ko'rinib turadi
+          ...(base.section === 'orders'
+            ? { detail: pay.detail, status: 'To‘lov: ' + pay.status.toLowerCase() }
+            : { title: pay.title, status: pay.status }),
           next: pay.next,
           href: pay.href,
           urgent: pay.urgent || base.urgent,

@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
-import { expect, request, test, type Page } from '@playwright/test';
+import { expect, request, test, type Browser, type Page } from '@playwright/test';
 import { STANDALONE_PORT } from '../../playwright.standalone.config';
 import { base32Decode, totp } from '../../lib/server/unistay/totp';
 
@@ -2175,4 +2175,542 @@ test('UZCLOUD 13: bitta qidiruv — lotin, kirill va xatoli so‘z; bosganda ani
     'Biznes-model',
   );
   await ctx.close();
+});
+
+/* ───────────── 14–16.1: xizmat, to'lov, o'qituvchi, taklif (hamma narx va foiz — sinov misoli) ───────────── */
+
+const TRADE =
+  '+admin,+admin-tasks,+services,+finance,+files,+teaching,+teacher-courses,+trial-lessons,+order-care,' +
+  '+earnings,+promo-codes,+referral,+teacher-apply,+my-cabinet';
+const PAID_COURSE = 'restoran';
+type Chief = { page: Page; sure: () => { password: string; code: string } };
+/** Administrator kiradi, ikki bosqichli kirishni yoqadi va moliyani sozlaydi (rekvizit, usul, ulush, muddatlar). */
+async function openShop(page: Page, login: string): Promise<Chief> {
+  const who = { login, name: 'Savdo Admini', password: 'savdo-parol-' + hex() };
+  cli(['--login', who.login, '--name', who.name, '--role', 'admin'], who.password);
+  extraEnv = { UNISTAY_MODULES: TRADE, STUDYQUEST_ADMIN_UIDS: await userId(who.login) };
+  await stopServer();
+  await startServer();
+  await signInAs(page, who);
+  await expect(page.locator('aside.sidebar')).toBeVisible();
+  const setup = await call(page, '/api/auth/mfa', 'PUT');
+  const on = await call(page, '/api/auth/mfa', 'PATCH', {
+    code: totp(base32Decode(setup.json.secret as string)),
+  });
+  expect(on.status, on.text).toBe(200);
+  const codes = [...(on.json.recoveryCodes as string[])];
+  const sure = () => ({ password: who.password, code: codes.pop()! });
+  const finance = async (body: object) => {
+    const r = await call(page, '/api/finance', 'POST', { ...body, ...sure() });
+    expect(r.status, r.text).toBe(200);
+  };
+  const desk = async () =>
+    (await call(page, '/api/finance')).json as {
+      v: number;
+      data: Record<string, unknown>;
+      methods: { bank: boolean };
+    };
+  await finance({
+    op: 'requisites',
+    receiver: 'SINOV QABUL QILUVCHI',
+    card: '8600 0000 0000 0007',
+    account: '',
+    bank: 'Sinov bank',
+    mfo: '',
+    inn: '',
+    note: '',
+  });
+  if (!(await desk()).methods.bank)
+    await finance({ op: 'methods', v: (await desk()).v, bank: true, click: false, payme: false });
+  const now = await desk();
+  await finance({
+    op: 'settings',
+    v: now.v,
+    data: {
+      ...now.data,
+      docDays: 30,
+      referral: {
+        percent: 15,
+        days: 60,
+        wait: 0,
+        kinds: ['course', 'service'],
+        min: 0,
+        by: 'platform',
+      },
+    },
+  });
+  for (const kind of ['course', 'service'])
+    await finance({
+      op: 'share',
+      scope: 'platform',
+      kind,
+      ref: '',
+      percent: 80,
+      by: 'shared',
+      from: '',
+      reason: 'Sinov kelishuvi',
+    });
+  return { page, sure };
+}
+async function newcomer(browser: Browser, first: string, start = '/#login', phone = true) {
+  const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 844 } } : {});
+  const p = await ctx.newPage();
+  await p.goto(start);
+  if (!start.includes('#login')) {
+    // havoladagi belgi saqlanib, manzildan olib tashlanadi
+    await expect.poll(() => p.url()).not.toContain('taklif=');
+    await p.goto('/#login');
+  }
+  const login = 'savdo.' + hex(),
+    password = 'odam-parol-' + hex();
+  await p.getByRole('button', { name: 'Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting' }).click();
+  await p.locator('#us-first').fill(first);
+  await p.locator('#us-last').fill('Sinovov');
+  await p.locator('#us-new-login').fill(login);
+  await p.locator('#us-new-password').fill(password);
+  await p.locator('#us-repeat').fill(password);
+  await p.locator('button.la-submit').click();
+  await expect.poll(async () => (await call(p, '/api/platform')).json.user).toBeTruthy();
+  return { ctx, page: p, login, password, id: await userId(login) };
+}
+/** «To'lov qildim» shakli: kim nomidan, taxminiy vaqt (bugun, Toshkent) va yuborish. */
+async function claimInUi(page: Page, payer: string) {
+  const win = page.locator('.pw');
+  await win.getByRole('button', { name: /To‘lov qildim/ }).click();
+  await win.locator('.pw-form input').first().fill(payer);
+  await win.getByLabel('Taxminiy vaqt').fill('00:01');
+  await win.getByRole('button', { name: 'Tekshirishga yuborish' }).click();
+  await expect(win).toContainText('Tekshirilmoqda');
+}
+/** Administrator «Bugungi ishlar» dagi to'lovni ochadi, bankdagi tushumni yozadi va tasdiqlaydi. */
+async function approveInUi(page: Page, buyer: string, opRef: string) {
+  await page.goto('/#ishlar');
+  await page.reload();
+  const row = page.locator('.dk-row').filter({ hasText: 'To‘lov' }).filter({ hasText: buyer });
+  await expect(row).toHaveCount(1);
+  await row.getByRole('link').first().click();
+  const card = page.locator('.fn-claim');
+  await expect(card).toContainText(buyer);
+  await card.getByRole('button', { name: 'Tasdiqlash' }).click();
+  await card.getByLabel(/Bank operatsiyasi raqami/).fill(opRef);
+  await card.getByLabel(/Bankda tushumni tekshirdim/).check();
+  await card.getByRole('button', { name: /Tasdiqlash/ }).click();
+}
+
+test('15 + 16.1: guruhsiz odam promokod bilan to‘laydi → admin bankdan tasdiqlaydi → kurs ochiladi; taklif mukofoti; modul yopilsa — yopiq', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const hosts = new Set<string>();
+  page.on('request', (r) => hosts.add(new URL(r.url()).host));
+  const chief = await openShop(page, 'savdo.admin1');
+  const shop = await call(page, '/api/platform', 'POST', {
+    action: 'courseAccessAdmin',
+    input: {
+      op: 'shop',
+      course: PAID_COURSE,
+      price: '100 000',
+      how: '',
+      paid: true,
+      groups: [],
+    },
+  });
+  expect(shop.status, shop.text).toBe(200);
+  const s = chief.sure();
+  const promo = await call(page, '/api/promo-codes', 'POST', {
+    op: 'save',
+    id: '',
+    v: 0,
+    code: 'SINOV20',
+    percent: 20,
+    startDay: new Date(Date.now() - 86400_000).toISOString().slice(0, 10),
+    startTime: '00:00',
+    endDay: '',
+    endTime: '',
+    max: null,
+    perUser: 1,
+    first: true,
+    courses: null,
+    services: [],
+    groups: [],
+    by: 'shared',
+    note: '',
+    password: s.password,
+    code2: s.code,
+  });
+  expect(promo.status, promo.text).toBe(200);
+
+  // ── taklif qiluvchi havolasini oladi; do'sti shu havola bilan yangi hisob ochadi ──
+  const host = await newcomer(browser, 'Taklifchi');
+  await host.page.goto('/#taklif');
+  const link = await host.page.locator('.iv-link input').inputValue();
+  expect(link).toContain('?taklif=');
+  const buyer = await newcomer(browser, 'Xaridor', link.replace(/^https?:\/\/[^/]+/, ''));
+
+  // ── to'lov oynasi: kod summadan oldin tekshiriladi, chegirma aniq ko'rinadi ──
+  const b = buyer.page;
+  await b.goto('/#course/' + PAID_COURSE);
+  await b.locator('.pw-panel button').first().click();
+  const win = b.locator('.pw');
+  await win.getByLabel(/Promokod/).fill('YOQKOD');
+  await win.getByRole('button', { name: 'Qo‘llash' }).click();
+  await expect(win.getByRole('alert')).toContainText(/promokod/i);
+  await win.getByLabel(/Promokod/).fill('sinov20');
+  await win.getByRole('button', { name: 'Qo‘llash' }).click();
+  await expect(win).toContainText('80 000 so‘m');
+  await win.getByRole('button', { name: /To‘lashga o‘tish/ }).click();
+  await expect(win).toContainText('8600 0000 0000 0007');
+  // to'lovgacha dars yopiq: havola orqali ham, API orqali ham
+  const lessonUrl = '/api/platform?view=legacyLesson&lesson=r1';
+  expect((await call(b, lessonUrl)).status).toBe(403);
+  await claimInUi(b, 'Karim Sinovov');
+  expect((await call(b, lessonUrl)).status).toBe(403);
+
+  // ── admin tasdiqlaydi: bitta tushum, bitta huquq; ustma-ust bosish ikkinchisini yaratmaydi ──
+  await approveInUi(page, 'Xaridor', 'QABUL-0001');
+  await expect.poll(async () => (await call(b, lessonUrl)).status).toBe(200);
+  const money = await owner((c) =>
+    c.query(`select kind, amount, payee_share, platform_share from ledger order by id`),
+  );
+  expect(money.rows).toEqual([
+    { kind: 'income', amount: '8000000', payee_share: '0', platform_share: '8000000' },
+  ]);
+  await b.goto('/#xaridlar');
+  await expect(b.locator('main')).toContainText('To‘langan');
+  await b.goto('/#profile');
+  await expect(b.locator('[data-box="pays"], .cb-tiles')).toContainText(/To‘langan/);
+  // ishlar ro'yxatida qolmadi
+  await page.goto('/#ishlar');
+  await page.reload();
+  await expect(page.locator('.dk-list')).toBeVisible();
+  await expect(page.locator('.dk-row').filter({ hasText: 'Xaridor' })).toHaveCount(0);
+
+  // ── taklif mukofoti: bitta, faqat egasida; do'stning ismi va xaridi ko'rsatilmaydi ──
+  await host.page.reload();
+  await expect(host.page.locator('.iv')).toContainText('−15%');
+  await expect(host.page.locator('.iv')).toContainText('Tayyor');
+  await expect(host.page.locator('.iv')).not.toContainText('Xaridor');
+  // begona odam moliya bo'limini ham, promokodlarni ham ko'rmaydi
+  for (const url of ['/api/finance', '/api/promo-codes', '/api/referral?view=desk'])
+    expect((await call(host.page, url)).status, url).toBeGreaterThanOrEqual(403);
+
+  // ── modullar yopilsa: manzil va API yopiq, sotib olingan kurs esa ochiq qoladi ──
+  extraEnv = { ...extraEnv, UNISTAY_MODULES: '+admin,+services,+my-cabinet' };
+  await stopServer();
+  await startServer();
+  for (const url of [
+    '/api/pay',
+    '/api/finance',
+    '/api/promo-codes',
+    '/api/referral',
+    '/api/teacher-apply',
+    '/api/teacher-courses',
+    '/api/order-care',
+    '/api/earnings',
+    '/api/trial-lesson?id=m1',
+  ]) {
+    const r = await call(b, url);
+    expect([url, r.status, r.json.code]).toEqual([url, 404, 'MODULE_DISABLED']);
+  }
+  expect((await call(b, lessonUrl)).status).toBe(200);
+  for (const part of ['taklif', 'ariza', 'xaridlar', 'daromad', 'muharrir']) {
+    await b.goto('/#' + part);
+    await b.reload();
+    await expect(b.locator('main h1, main h2').first()).toBeVisible();
+    await expect(b.locator('.iv, .ta, .er, .cx-editor'), part).toHaveCount(0);
+  }
+  expect([...hosts].filter((h) => FOREIGN.test(h))).toEqual([]);
+  await host.ctx.close();
+  await buyer.ctx.close();
+});
+
+test('16 + 16.1: ariza → tasdiq → o‘qituvchi kursi → nashr → bepul sinov darsi → sotib olish → o‘qituvchi ulushi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const chief = await openShop(page, 'savdo.admin2');
+
+  // ── oddiy foydalanuvchi ariza yozadi: qoralama, hujjat, tekshirish, yuborish ──
+  const t = await newcomer(browser, 'Ustozbek');
+  const u = t.page;
+  await u.goto('/#ariza');
+  const form = u.locator('.ta-form');
+  await u.getByRole('button', { name: 'Tekshirib chiqish' }).click();
+  await expect(u.locator('.ta-bad').first()).toBeVisible();
+  await form.getByLabel('Mutaxassisligingiz').fill('Buxgalter');
+  await form.getByLabel('Ish tajribasi, yil').fill('6');
+  await form.getByLabel('Qayerda va nima ish qilgansiz').fill('Savdo korxonasida bosh buxgalter');
+  await form.getByLabel('Yo‘nalish').fill('Kichik biznesda soliqlar');
+  await form.getByLabel(/^Namunaviy dars: mavzusi/).fill('Aylanma soliq: reja va bitta misol');
+  await u.locator('.ta input[type=file]').setInputFiles({
+    name: 'diplom.pdf',
+    mimeType: 'application/pdf',
+    buffer: fs.readFileSync('tests/fixtures/book.pdf'),
+  });
+  await expect(u.locator('.ta-files')).toContainText('diplom.pdf');
+  await expect(u.locator('.ta-privacy')).toContainText('30 kun');
+  await u.getByRole('button', { name: 'Tekshirib chiqish' }).click();
+  await u.locator('.ta-agree input').check();
+  await u.getByRole('button', { name: 'Arizani yuborish' }).click();
+  await expect(u.locator('.ta')).toContainText('Arizangiz tekshirilmoqda');
+  // ariza vakolat bermaydi; hujjat begonaga ochilmaydi
+  expect((await call(u, '/api/teacher-courses')).status).toBe(403);
+  const file = await u.locator('.ta-files a').first().getAttribute('href');
+  const other = await newcomer(browser, 'Begona');
+  expect((await call(other.page, file!)).status).toBeGreaterThanOrEqual(403);
+
+  // ── administrator «Bugungi ishlar» dan ochadi va parol + kod bilan tasdiqlaydi ──
+  await page.goto('/#ishlar');
+  await page.reload();
+  await page
+    .locator('.dk-row')
+    .filter({ hasText: 'O‘qituvchilik arizasi' })
+    .getByRole('link')
+    .first()
+    .click();
+  const card = page.locator('.fn-claim');
+  await expect(card).toContainText('Ustozbek Sinovov');
+  await card.getByRole('button', { name: 'Tasdiqlash' }).click();
+  const s = chief.sure();
+  await card.getByLabel('Parolingiz').fill(s.password);
+  await card.getByLabel('Ilovadagi 6 xonali kod').fill(s.code);
+  await card.getByRole('button', { name: 'O‘qituvchi qilish' }).click();
+  await expect.poll(async () => (await call(u, '/api/teacher-apply')).json.already).toBe(true);
+  await u.reload();
+  await expect(u.locator('.ta')).toContainText('Siz o‘qituvchisiz');
+  // ikki bosqichli kirishsiz bo'lim ochilmaydi, o'z kabineti esa ishlaydi
+  expect((await call(u, '/api/teacher-courses')).json.code).toBe('MFA_REQUIRED');
+  expect((await call(u, '/api/cabinet')).status).toBe(200);
+  const setup = await call(u, '/api/auth/mfa', 'PUT');
+  expect(
+    (
+      await call(u, '/api/auth/mfa', 'PATCH', {
+        code: totp(base32Decode(setup.json.secret as string)),
+      })
+    ).status,
+  ).toBe(200);
+
+  // ── kurs: muharrirda ochiladi, ko'rikka boradi, administrator nashr qiladi ──
+  await u.goto('/#muharrir');
+  await u.reload();
+  await expect(u.locator('main h1').first()).toBeVisible();
+  const course = async (body: object, p = u) => {
+    const r = await call(p, '/api/teacher-courses', 'POST', body);
+    expect(r.status, r.text).toBe(200);
+    return r.json as Record<string, never>;
+  };
+  const id = (await course({ op: 'create', title: 'Soliqni sodda tushunish' })).id as string;
+  const view = (await call(u, '/api/teacher-courses?id=' + id)).json as Record<string, never>;
+  const lesson = (n: number, trial = false) => ({
+    id: 'l' + n,
+    title: n + '-dars: soliq',
+    about: 'Qisqa izoh',
+    minutes: 5,
+    pages: [{ id: 'p1', title: 'Kirish', body: `${n}-dars yopiqmatn${n}` }],
+    files: [],
+    ...(trial ? { trial: true } : {}),
+  });
+  const saved = await course({
+    op: 'save',
+    id,
+    rev: view.rev,
+    draft: {
+      ...(view.draft as object),
+      about: 'Yakka tartibdagi tadbirkor uchun soliq turlari va hisobot muddati.',
+      lessons: [lesson(1, true), lesson(2, true), lesson(3)],
+    },
+  });
+  await course({ op: 'submit', id, rev: saved.rev });
+  // o'qituvchi o'z kursini nashr qila olmaydi
+  expect(
+    (await call(u, '/api/teacher-courses', 'POST', { op: 'publish', id, version: 1, trial: {} }))
+      .status,
+  ).toBeGreaterThanOrEqual(403);
+  await course({ op: 'decide', id, version: 1, approve: true, note: '' }, page);
+  const shop = await call(page, '/api/platform', 'POST', {
+    action: 'courseAccessAdmin',
+    input: { op: 'shop', course: id, price: '100 000', how: '', paid: true, groups: [] },
+  });
+  expect(shop.status, shop.text).toBe(200);
+  await course({ op: 'publish', id, version: 1, trial: { l1: [], l2: [] } }, page);
+
+  // ── mehmon: bepul darsni ko'radi, uchinchisi yopiq, oxirida narx va sotib olish ──
+  const g = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await g.goto('/#course/' + id);
+  await expect(g.locator('.cx-free')).toHaveCount(2);
+  await g.getByRole('button', { name: 'Bepul darsni ko‘rish' }).click();
+  await expect(g.locator('.cx-reader')).toContainText('yopiqmatn1');
+  await expect(g.locator('.cx-end')).toContainText('100 000 so‘m');
+  await expect(g.getByRole('button', { name: 'Kursni sotib olish' })).toBeVisible();
+  const trial = (l: string) => call(g, `/api/trial-lesson?id=${id}-${l}`);
+  expect([
+    (await trial('l1')).status,
+    (await trial('l2')).status,
+    (await trial('l3')).status,
+  ]).toEqual([200, 200, 404]);
+  expect((await call(g, '/api/platform')).text).not.toContain('yopiqmatn3');
+  await g.goto(`/#sinov/${id}-l3`);
+  await expect(g.locator('.cx-reader')).toContainText('Bu dars endi bepul ochilmaydi');
+
+  // ── xaridor: butun to'lov yo'li, keyin hamma dars ochiq, sinov darsida «Davom etish» ──
+  const o = other.page;
+  await o.goto('/#course/' + id);
+  await o.locator('.pw-panel button').first().click();
+  await o
+    .locator('.pw')
+    .getByRole('button', { name: /To‘lashga o‘tish/ })
+    .click();
+  await claimInUi(o, 'Begona Sinovov');
+  await approveInUi(page, 'Begona', 'QABUL-0002');
+  await expect
+    .poll(async () => (await call(o, '/api/platform')).text)
+    .toContain(`"${id}":{"ok":true`);
+  await o.goto(`/#sinov/${id}-l1`);
+  await o.reload();
+  await expect(o.getByRole('button', { name: 'Davom etish' })).toBeVisible();
+  await expect(o.getByRole('button', { name: 'Kursni sotib olish' })).toHaveCount(0);
+
+  // ── o'qituvchi: o'z kabinetida shu sotuvning kelishuvi va ulushi (80 000 / 20 000) ──
+  await u.goto('/#daromad/komissiya');
+  await u.reload();
+  await expect(u.locator('.er-deals')).toContainText('80 000 so‘m');
+  await expect(u.locator('main')).not.toContainText('Begona Sinovov');
+  await g.context().close();
+  await t.ctx.close();
+  await other.ctx.close();
+});
+
+test('14 + 16.1: buyurtma → himoyalangan namuna → tuzatish → yangi versiya → to‘lov → asl fayl faqat xaridorga', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await openShop(page, 'savdo.admin3');
+  const EX = { login: 'savdo.ijro', name: 'Ijrochi Sinovov', password: 'ijro-parol-' + hex() };
+  cli(['--login', EX.login, '--name', EX.name, '--role', 'executor'], EX.password);
+  const execId = await userId(EX.login);
+  const admin = async (input: object) => {
+    const r = await call(page, '/api/services', 'POST', { scope: 'admin', input });
+    expect(r.status, r.text).toBe(200);
+  };
+  await admin({ op: 'show', shown: true });
+  await admin({ op: 'launch', open: true });
+  await owner((c) =>
+    c.query(
+      `update documents set data = jsonb_set(data, '{serviceCatalog}', $1::jsonb)
+       where collection = 'site' and id = 'root'`,
+      [JSON.stringify({ taqdimot: { price: { mode: 'fixed', amount: 150_000 }, at: 1 } })],
+    ),
+  );
+  const boss = await newcomer(browser, 'Buyurtmachi'),
+    alien = await newcomer(browser, 'Begonaxon');
+  const b = boss.page;
+  const made = await call(b, '/api/services', 'POST', {
+    scope: 'me',
+    input: { op: 'order', kind: 'taqdimot', title: 'Savdo tarixi', text: 'O‘n slayd, qisqa matn' },
+  });
+  expect(made.status, made.text).toBe(200);
+  const uk = boss.id.replace(/[^A-Za-z0-9_-]/g, '_'),
+    id = made.json.id as string;
+  await admin({ op: 'stage', uk, id, to: 'accepted', was: 'new' });
+  await admin({ op: 'assign', uk, id, to: execId, was: '' });
+
+  // ── ijrochi faylni yuklaydi va ko'rib chiqishga yuboradi; administrator topshiradi ──
+  const ctx = await browser.newContext();
+  const x = await ctx.newPage();
+  await signInAs(x, EX);
+  await expect(x.locator('aside.sidebar')).toBeVisible();
+  const setup = await call(x, '/api/auth/mfa', 'PUT');
+  await call(x, '/api/auth/mfa', 'PATCH', {
+    code: totp(base32Decode(setup.json.secret as string)),
+  });
+  const pdf = fs.readFileSync('tests/fixtures/book.pdf');
+  const put = async (name: string, note: string) => {
+    await x.goto(`/#ishlar/buyurtma/${uk}/${id}`);
+    await x.reload();
+    const input = x.locator('.svc-attach input[type=file], input[type=file]').first();
+    await input.setInputFiles({ name, mimeType: 'application/pdf', buffer: pdf });
+    await expect(x.locator('main')).toContainText(name);
+    await x.getByLabel(/Bu versiyada nima o‘zgardi/).fill(note);
+    await x.getByRole('button', { name: 'Ko‘rib chiqishga yuborish' }).click();
+    await expect(x.locator('.cr-versions')).toContainText(note);
+    await admin({ op: 'status', uk, id, status: 'review' });
+  };
+  await put('birinchi.pdf', 'Birinchi variant');
+
+  // ── buyurtmachi: suv belgili namuna; asl fayl hech bir so'rovda qaytmaydi ──
+  await b.goto('/#services/mine');
+  await b.reload();
+  const later = b.getByRole('button', { name: 'Keyinroq' });
+  if (await later.isVisible().catch(() => false)) await later.click();
+  await b.getByRole('button', { name: 'Namunani ko‘rish' }).click();
+  const picture = b.locator('.cr-paper img').first();
+  await expect(picture).toBeVisible();
+  expect(await picture.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(300);
+  const orders = async (p: Page) => (await call(p, '/api/services')).text;
+  const files = await owner(async (c) => {
+    const r = await c.query(
+      `select data #> array['serviceOrders', $1, $2] o from documents where collection = 'site' and id = 'root'`,
+      [uk, id],
+    );
+    const o = r.rows[0].o as { files: Record<string, { side: string }> };
+    return Object.entries(o.files)
+      .filter(([, f]) => f.side === 'out')
+      .map(([k]) => k);
+  });
+  expect(files.length).toBeGreaterThan(0);
+  const chunk = (p: Page, f: string) =>
+    call(p, `/api/services/file?o=${encodeURIComponent(uk + '/' + id)}&f=${f}&n=0`);
+  for (const f of files) {
+    expect((await chunk(b, f)).status).toBeGreaterThanOrEqual(403);
+    expect((await chunk(alien.page, f)).status).toBe(404);
+    expect(await orders(b)).not.toContain(f);
+  }
+  const src = (await picture.getAttribute('src'))!;
+  if (!src.startsWith('blob:')) expect((await call(alien.page, src)).status).toBe(404);
+
+  // ── tuzatish so'raladi, yangi versiya keladi ──
+  await b.locator('dialog').getByRole('button', { name: 'Tuzatish so‘rash' }).click();
+  await b.getByLabel('Nimani tuzatish kerak?').fill('Sarlavha kattaroq bo‘lsin');
+  await b.getByRole('button', { name: 'Tuzatishni yuborish' }).click();
+  await expect(b.locator('.cr-box')).toContainText('Tuzatish so‘ralgan');
+  await expect(b.locator('.cr-box')).toContainText('Sarlavha kattaroq bo‘lsin');
+  await put('ikkinchi.pdf', 'Sarlavha kattalashtirildi');
+
+  // ── boshqa odam nomidan to'lov: tasdiqdan keyin asl fayl faqat xaridorga ochiladi ──
+  await b.goto('/#home');
+  await b.goto('/#services/mine');
+  await b.reload();
+  if (await later.isVisible().catch(() => false)) await later.click();
+  await expect(b.locator('.cr-box')).toContainText('Sarlavha kattalashtirildi');
+  await b.locator('.pw-panel button').first().click();
+  const win = b.locator('.pw');
+  await win.getByRole('button', { name: /To‘lashga o‘tish/ }).click();
+  await claimInUi(b, 'Akasi Sinovov');
+  await approveInUi(page, 'Buyurtmachi', 'QABUL-0003');
+  await expect.poll(async () => (await orders(b)).includes('ikkinchi.pdf')).toBe(true);
+  await b.goto('/#home');
+  await b.goto('/#services/mine');
+  await b.reload();
+  if (await later.isVisible().catch(() => false)) await later.click();
+  const [download] = await Promise.all([
+    b.waitForEvent('download'),
+    b
+      .locator('.cr-box')
+      .getByRole('button', { name: /ikkinchi\.pdf|Asl faylni/ })
+      .first()
+      .click(),
+  ]);
+  expect(fs.readFileSync((await download.path())!).equals(pdf)).toBe(true);
+  for (const f of files) expect((await chunk(alien.page, f)).status).toBe(404);
+
+  // ── ijrochi puli: tasdiqlangan tushumdan 80% ──
+  await x.goto('/#daromad/komissiya');
+  await x.reload();
+  await expect(x.locator('.er-deals')).toContainText('120 000 so‘m');
+  await ctx.close();
+  await boss.ctx.close();
+  await alien.ctx.close();
 });

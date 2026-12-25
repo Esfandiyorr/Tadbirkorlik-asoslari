@@ -2606,6 +2606,7 @@
 {"key":"services.cancel.button","p":"services","s":"Buyurtma berish","k":"button","d":["Bekor","Cancel","Отмена"]},
 {"key":"services.cannot-open-it.text","p":"services","s":"Buyurtma bo‘yicha yordam","k":"text","d":["Ochilmayapti","Cannot open it","Не открывается"]},
 {"key":"services.change-order.button","p":"services","s":"Narx hisoblagichi","k":"button","d":["O‘zgartirish","Change","Изменить"]},
+{"key":"services.changes-requested-wait.text","p":"services","s":"Tayyor ish: versiya, to‘lov, asl fayl","k":"text","d":["Tuzatish so‘ralgan. Yangi versiya kelguncha shu versiya ko‘rinadi.","Changes requested. You see this version until the new one arrives.","Правка запрошена. Пока не придёт новая версия, видна эта."]},
 {"key":"services.changes-requested.message","p":"services","s":"Tayyor ish: versiya, to‘lov, asl fayl","k":"message","d":["Tuzatish so‘raldi.","Changes requested.","Правка запрошена."]},
 {"key":"services.changes-welcome.text","p":"services","s":"Xizmatlar sahifasi","k":"text","d":["Tuzatish mumkin","Changes welcome","Можно доработать"]},
 {"key":"services.check-order.title","p":"services","s":"Narx hisoblagichi","k":"title","d":["Buyurtmani tekshiring","Check your order","Проверьте заказ"]},

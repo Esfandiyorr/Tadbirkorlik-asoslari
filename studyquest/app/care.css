@@ -52,6 +52,25 @@
   border-left: 3px solid var(--violet);
   overflow-wrap: anywhere;
 }
+.cr-asked {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--soft-violet);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cr-asked svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--violet);
+}
+.cr-asked b {
+  display: block;
+}
 .cr-main {
   display: flex;
   flex-wrap: wrap;

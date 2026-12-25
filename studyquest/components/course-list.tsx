@@ -25,6 +25,8 @@ import { useOpenLesson, sortedLessons, CourseChip, ClosedCourseChip } from './co
 
 const MadeCourse = part(() => import('./courses/page').then((m) => m.MadeCourse));
 
+const asked = new Set<string>();
+
 export function CourseList({
   courseId,
   sub,
@@ -35,7 +37,7 @@ export function CourseList({
       'xabar' — «Adminga xabar» (xodimlarga — «Kelgan xabarlar») */
   sub?: string;
 }) {
-  const { data, lang } = useApp(),
+  const { data, lang, refresh } = useApp(),
     d = data!,
     u = d.user,
     open = useOpenLesson();
@@ -58,6 +60,14 @@ export function CourseList({
   useEffect(() => {
     if (!courseId) reached('lesson', 'look');
   }, [courseId]);
+  // 🆕 sahifa ochiq turganda nashr qilingan kurs: havolasi ochilsa ro'yxat bir marta yangilanadi
+  const missing = courseId && !course ? courseId : '';
+  useEffect(() => {
+    if (!missing || asked.has(missing)) return;
+    asked.add(missing);
+    void refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [missing]);
   if (!courseId) {
     return (
       <>

@@ -51,6 +51,8 @@ export function WorkBox({
   const outs = o.files.filter((f) => f.side === 'out');
   const now = outs.filter((f) => !w?.n || f.ver === w.n),
     before = outs.filter((f) => w?.n && f.ver !== w.n);
+  // 🔁 shu versiyaga tuzatish so'ralgan, yangisi hali kelmagan
+  const asked = w && o.status !== 'review' ? o.marks?.filter((m) => m.at > w.at).at(-1) : undefined;
   const canFix = o.status === 'review' && !o.fixAsk && !!w;
   // namuna hali ko'rilmagan — asosiy tugma «Namunani ko'rish», ko'rilgach — to'lov
   const fresh = !!w && !o.dl && !!w.pages.length && seen < w.n;
@@ -185,6 +187,22 @@ export function WorkBox({
           )}
         </dl>
         {w?.note && <p className="cr-note">{w.note}</p>}
+        {asked && (
+          <p className="cr-asked" role="status">
+            <PencilLine size={16} aria-hidden="true" />
+            <span>
+              <b>
+                {L(
+                  'Tuzatish so‘ralgan. Yangi versiya kelguncha shu versiya ko‘rinadi.',
+                  'Changes requested. You see this version until the new one arrives.',
+                  'Правка запрошена. Пока не придёт новая версия, видна эта.',
+                  'services.changes-requested-wait.text',
+                )}
+              </b>
+              {asked.text}
+            </span>
+          </p>
+        )}
         {w && (
           <div className="cr-main">
             {!!w.pages.length && (
