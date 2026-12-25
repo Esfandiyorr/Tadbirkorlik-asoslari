@@ -20,6 +20,7 @@ import { myOrders } from './services';
 import { siteGet, siteUpdate } from './site-content';
 import { closedFor } from './student-limits';
 import { mySupport } from './support';
+import { applyOn, myApplyState } from './teacher-apply';
 import { standalone } from './unistay/mode';
 
 /* 🗂 12: shaxsiy kabinet va «Bugun» uchun bitta yig'indi. Bu yerda yangi ma'lumot saqlanmaydi: buyurtma, savol,
@@ -107,7 +108,8 @@ export async function cabinetFeed(a: Actor, now = Date.now()): Promise<CabinetFe
     try {
       const v = await load();
       // null — bo'lim administrator tomonidan yopilgan (suhbat uchun esa — hali yozilmagan)
-      if (v === null && key !== 'chat') return;
+      if (v === null && key !== 'chat' && key !== 'teach') return;
+      if (v === undefined) return;
       part = { ok: true, v };
     } catch {
       console.error('Cabinet source failed:', key);
@@ -122,6 +124,7 @@ export async function cabinetFeed(a: Actor, now = Date.now()): Promise<CabinetFe
     add('books', 'library', 'library', () => myBooks(a)),
     add('certs', 'exam', null, () => myCerts(a)),
     ...(financeOn() ? [add('pays', null, null, () => pays(a))] : []),
+    ...(applyOn() ? [add('teach', null, null, () => myApplyState(a, now))] : []),
     ...(standalone() ? [add('me', null, null, () => aboutMe(a))] : []),
   ]);
   return out;

@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
     const q = req.nextUrl.searchParams;
     const n = q.get('n') || '';
     const { bytes } = await serviceChunk(
-      await actor(req, true),
+      await actor(req, true, { own: true }),
       q.get('o') || '',
       q.get('f') || '',
       /^\d{1,2}$/.test(n) ? Number(n) : -1,

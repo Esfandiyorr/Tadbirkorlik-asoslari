@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   try {
     open();
     sameOrigin(req);
-    const a = await actor(req, true);
+    const a = await actor(req, true, { own: true });
     await markSeen(a, (await jsonBody(req, input, 200)).seen);
     return NextResponse.json({ ok: true }, { headers });
   } catch (e) {

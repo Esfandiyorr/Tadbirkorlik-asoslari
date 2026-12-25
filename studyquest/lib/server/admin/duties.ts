@@ -222,5 +222,24 @@ export async function staffAct(a: Actor, raw: unknown, now = Date.now()) {
   ]);
   return staffView(a);
 }
+/** 🎓 Ijrochi yoki moderator o'qituvchi bo'lganda (ariza tasdig'i): roldan kelgan vakolati alohida vakolat bo'lib
+    qoladi. Bor bo'lsa hech narsa o'zgarmaydi. Kim qila olishini chaqiruvchi tekshiradi. */
+export async function grantDuty(a: Actor, uid: string, duty: Duty, now = Date.now()) {
+  const u = (await (await repository()).get('users', uid)) as UserRow | null;
+  let added = false;
+  await editRecord<DutyRow>('staffDuties/' + dutyKey(uid), undefined, (cur) => {
+    const own = cur?.uid === uid ? clean(cur.duties) : [];
+    added = !own.includes(duty);
+    return {
+      uid,
+      name: String(u?.name || cur?.name || 'Xodim').slice(0, 120),
+      duties: DUTIES.filter((d) => d === duty || own.includes(d)),
+      at: now,
+      by: a.id,
+      v: 0,
+    };
+  });
+  if (added) await journal(a, 'roles', 'duties', uid, ['+' + duty]);
+}
 /** Hisob o'chirilganda vakolat ham o'chadi. */
 export const forgetDuties = (key: string) => ({ ['staffDuties/' + key]: null });

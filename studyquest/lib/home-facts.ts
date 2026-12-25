@@ -32,6 +32,8 @@ export type HomeMine = {
   learners?: { n: number; courses: number };
   /** ijrochi yoki o'qituvchi: hozir yechish mumkin bo'lgan ulush, tiyin (16.1) */
   share?: number;
+  /** ishlatishga tayyor taklif chegirmasi (16.1-6) */
+  bonus?: { percent: number; until: number };
 };
 
 export type HomeFact =
@@ -48,6 +50,7 @@ export type HomeFact =
   | { kind: 'usage'; done: number; started: number }
   | { kind: 'learners'; n: number; courses: number }
   | { kind: 'share'; sum: number }
+  | { kind: 'bonus'; percent: number; until: number }
   | { kind: 'order'; n: number; title: string; stage: OrderStage; days?: number }
   | { kind: 'book'; id: string; title: string; percent: number }
   | { kind: 'arena'; points: number }
@@ -163,6 +166,8 @@ export function homeFacts(i: FactsInput): HomeFact[] {
         ]
       : [];
   const share: HomeFact[] = mine?.share ? [{ kind: 'share', sum: mine.share }] : [];
+  const bonus: HomeFact[] =
+    mine?.bonus && mine.bonus.until > i.now ? [{ kind: 'bonus', ...mine.bonus }] : [];
   const personal: HomeFact[] = [
     ...(mine?.book && !shut.includes('library') ? [{ kind: 'book' as const, ...mine.book }] : []),
     ...(mine?.arena && !shut.includes('arena')
@@ -188,12 +193,13 @@ export function homeFacts(i: FactsInput): HomeFact[] {
       ...share,
       ...(mine?.usage && u.role === 'admin' ? [{ kind: 'usage' as const, ...mine.usage }] : []),
       ...order,
+      ...bonus,
       ...personal,
       ...site(),
     ].slice(0, max);
 
   const studied = shut.includes('lessons') ? [] : studiedCourses(i);
-  if (!studied.length) return [...order, ...share, ...personal, ...site()].slice(0, max);
+  if (!studied.length) return [...order, ...share, ...bonus, ...personal, ...site()].slice(0, max);
 
   const main = d.courses.find((c) => !c.extra) || d.courses[0];
   const totals = courseTotals(d);
@@ -237,6 +243,7 @@ export function homeFacts(i: FactsInput): HomeFact[] {
       : []),
     ...(i.study && active ? [{ kind: 'earning' as const, course: main.id, n: active }] : []),
     ...share,
+    ...bonus,
     ...personal,
     ...site(studied.map((c) => c.id)),
   ];

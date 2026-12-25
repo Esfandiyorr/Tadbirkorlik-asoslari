@@ -39,6 +39,7 @@ import { careOn } from '../commerce/works';
 import { earningsOn, payoutWork } from '../commerce/earnings';
 import { madeOn } from '../unistay/course-made';
 import { courseWork } from '../unistay/teacher-courses';
+import { applyOn, applyWork } from '../teacher-apply';
 import { systemWork } from './system';
 import { journal } from './journal';
 import { editRecord } from './records';
@@ -388,6 +389,12 @@ export const SOURCES: {
   { sections: ['orders'], module: 'services', load: orders },
   { sections: ['library', 'files'], module: 'library', load: library },
   { sections: ['courses'], module: 'teacher-courses', on: madeOn, load: courses },
+  {
+    sections: ['applications'],
+    module: 'teacher-apply',
+    on: applyOn,
+    load: ({ a, now }) => applyWork(a, now),
+  },
   { sections: ['system'], module: 'system-status', load: system },
 ];
 

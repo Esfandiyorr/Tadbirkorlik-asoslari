@@ -120,6 +120,8 @@ import {
   type WorkRow,
 } from './commerce/works';
 import { caseBriefs } from './commerce/cases';
+import { mfaReady } from './unistay/access';
+import { standalone } from './unistay/mode';
 import { course } from '../seed';
 
 /* 💼 Pullik xizmatlar. Sayt daraxtida (site/…; mustaqil rejimda PostgreSQL) — brauzerlar tegolmaydi, faqat server:
@@ -2533,7 +2535,8 @@ export async function serviceChunk(a: Actor, o: string, fid: string, n: number) 
   const [uk, id] = o.split('/');
   const me = keyOf(a.id);
   const s = await load(uk || '', id || '').catch(() => null);
-  const staff = !!s && uk !== me && (await isAdminActor(a));
+  // begona fayl uchun administratordan ham ikkinchi bosqich so'raladi (o'z fayliga — yo'q)
+  const staff = !!s && uk !== me && (!standalone() || mfaReady(a)) && (await isAdminActor(a));
   const exec = !!s && uk !== me && !staff && s.exec?.id === a.id && (await hasDuty(a, 'executor'));
   if (!s || !(uk === me || staff || exec)) throw new ApiError(404, 'Fayl topilmadi.');
   check(ID.test(fid) && Number.isInteger(n) && n >= 0 && n < 64, 404, 'Fayl topilmadi.');

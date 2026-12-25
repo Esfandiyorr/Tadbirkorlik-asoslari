@@ -295,13 +295,27 @@
   :is([data-box='orders'], [data-box='purchases'], [data-stat='orders'], [data-kind='order']) {
   --tint: var(--cb-green);
 }
-.cabinet :is([data-box='asks'], [data-stat='asks'], [data-kind='ask'], [data-kind='chat']) {
+.cabinet
+  :is(
+    [data-box='asks'],
+    [data-box='invite'],
+    [data-stat='asks'],
+    [data-kind='ask'],
+    [data-kind='chat']
+  ) {
   --tint: var(--cb-pink);
 }
 .cabinet :is([data-box='saved'], [data-stat='books'], [data-box='start']) {
   --tint: var(--cb-teal);
 }
-.cabinet :is([data-box='awards'], [data-stat='badges'], [data-stat='certs'], [data-kind='cert']) {
+.cabinet
+  :is(
+    [data-box='awards'],
+    [data-box='teach'],
+    [data-stat='badges'],
+    [data-stat='certs'],
+    [data-kind='cert']
+  ) {
   --tint: var(--cb-gold);
 }
 .cabinet [data-box='settings'] {

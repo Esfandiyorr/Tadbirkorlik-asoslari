@@ -1,0 +1,304 @@
+/* 🎁🎓 16.1-6/7: «Do'stni taklif qilish» va «O'qituvchi bo'lish». Ranglar — mavzu o'zgaruvchilaridan. */
+.iv,
+.ta {
+  display: grid;
+  gap: 16px;
+  max-width: 860px;
+}
+.iv h1,
+.ta h1,
+.iv p,
+.ta p {
+  margin: 0;
+}
+.iv .panel,
+.ta .panel {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+.iv-offer {
+  max-width: 34em;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.iv-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.iv-link .ad-field {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.iv-link input {
+  text-overflow: ellipsis;
+}
+.iv-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iv-steps li {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.iv-steps svg {
+  flex: none;
+  color: var(--violet);
+}
+.iv-steps span,
+.iv-mine li span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.iv small {
+  color: var(--muted);
+}
+.iv-note,
+.iv-count {
+  color: var(--muted);
+}
+.iv-mine h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.iv-mine ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iv-mine li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.iv-mine li > b {
+  flex: none;
+  min-width: 64px;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.iv-mine li em {
+  justify-self: start;
+}
+.iv-lost {
+  justify-items: center;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .iv .panel,
+  .ta .panel {
+    padding: 16px;
+  }
+  .iv-link > button {
+    flex: 1 1 auto;
+  }
+}
+
+/* 🎓 ariza */
+.ta-form {
+  display: grid;
+  gap: 16px;
+}
+.ta h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.ta-lead {
+  max-width: 40em;
+  color: var(--muted);
+}
+.ta .ad-field small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.ta .ad-field.is-bad :is(input, textarea) {
+  border-color: var(--ad-red);
+}
+.ta .ad-field:focus {
+  outline: none;
+}
+.ta-bad {
+  color: var(--ad-red);
+  font-size: 0.86rem;
+  font-style: normal;
+}
+.ta-privacy {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.ta-privacy svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--violet);
+}
+.ta-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.ta-add .ad-field {
+  flex: 0 1 240px;
+}
+.ta-files {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ta-files li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.ta-files svg {
+  flex: none;
+}
+.ta-files li > svg {
+  color: var(--violet);
+}
+.ta-files a {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: inherit;
+}
+.ta-files b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ta-files small,
+.ta-answer small,
+.ta-next small {
+  color: var(--muted);
+}
+.ta-drop {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ad-red);
+  cursor: pointer;
+}
+.ta-drop:hover {
+  background: var(--ad-red-soft);
+}
+.ta-facts {
+  display: grid;
+  margin: 0;
+}
+.ta-facts > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 190px) 1fr;
+  gap: 4px 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--border);
+}
+.ta-facts > div:first-child {
+  border-top: 0;
+}
+.ta-facts dt {
+  color: var(--muted);
+}
+.ta-facts dd {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ta-pre {
+  white-space: pre-wrap;
+}
+.ta-agree {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.ta-agree input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--violet);
+}
+.ta-tip {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ad-amber-soft);
+}
+.ta-answer {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  white-space: pre-wrap;
+}
+.ta-next {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ta-next li {
+  display: flex;
+  gap: 12px;
+}
+.ta-next svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--line-strong);
+}
+.ta-next .is-done svg {
+  color: var(--ad-green);
+}
+.ta-next span {
+  display: grid;
+  gap: 2px;
+}
+.ta-term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .ta-facts > div {
+    grid-template-columns: 1fr;
+  }
+  .ta .ad-actions > * {
+    flex: 1 1 100%;
+  }
+}

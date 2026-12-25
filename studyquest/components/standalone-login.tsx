@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { invited } from './invite-link';
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
 import { LoginArt } from './cms/brand';
@@ -83,6 +84,7 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
   const signupOn = !!data?.enabledModules?.includes('signup');
+  const friend = !!data?.enabledModules?.includes('referral') && !!invited();
   const [step, setStep] = useState<Step>('login'),
     [login, setLogin] = useState(''),
     [password, setPassword] = useState(''),
@@ -343,6 +345,16 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
               'login.create-account-can-use.text',
             )}
           </p>
+          {friend && (
+            <p className="la-hint" role="status">
+              {L(
+                'Do‘stingizning taklif havolasi saqlandi. Yangi hisob ochsangiz, birinchi xaridingizdan keyin unga chegirma yoziladi. Ismingiz va xaridingiz unga ko‘rsatilmaydi.',
+                'Your friend’s invitation link is saved. If you create a new account, they get a discount after your first purchase. They will not see your name or purchase.',
+                'Ссылка-приглашение друга сохранена. Если вы создадите новый аккаунт, после вашей первой покупки он получит скидку. Ваше имя и покупку он не увидит.',
+                'login.friends-invitation-link-saved.text',
+              )}
+            </p>
+          )}
           <div className="la-fields">
             <label className="la-sr" htmlFor="us-first">
               {L('Ism', 'First name', 'Имя', 'login.first-name.label')}

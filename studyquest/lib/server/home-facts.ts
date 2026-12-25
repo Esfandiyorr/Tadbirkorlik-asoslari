@@ -5,6 +5,8 @@ import { moduleOff } from './admin/gate';
 import { arenaStore } from './arena/store';
 import { learnConfig, partOpenFor } from './learn-config';
 import { canEarn, freeShare } from './commerce/earnings';
+import { referralOn } from './commerce/on';
+import { freeBonuses } from './commerce/referral';
 import { currentBook, libraryCount } from './library';
 import { openOrder, openServices } from './services';
 import { myLearners } from './unistay/course-made';
@@ -38,6 +40,16 @@ const SOURCES: { [K in Key]-?: Source<K> } = {
   share: {
     module: 'earnings',
     load: async (a) => ((await canEarn(a)) ? await freeShare(a) : null),
+  },
+  bonus: {
+    module: 'referral',
+    load: async (a) => {
+      if (!referralOn()) return null;
+      const [b] = [...(await freeBonuses(a, 'course')), ...(await freeBonuses(a, 'service'))].sort(
+        (x, y) => x.until - y.until,
+      );
+      return b ? { percent: b.percent, until: b.until } : null;
+    },
   },
 };
 

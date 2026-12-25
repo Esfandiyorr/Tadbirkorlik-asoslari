@@ -562,6 +562,7 @@ export function DeskHome({ onOff }: { onOff?: () => void }) {
         </section>
       )}
       {(me.admin || sections.includes('questions')) && data.deadlines !== undefined && <Activity />}
+      {me.admin && <Desks sections={sections} />}
 
       {dialog?.kind === 'form' && (
         <TaskForm
@@ -1025,5 +1026,25 @@ function TaskForm({
         </div>
       </form>
     </Sheet>
+  );
+}
+
+/** 📂 16.1: navbat bo'sh bo'lsa ham ochiladigan bo'limlar — yopilgan yozuvlar va sozlamasi shu yerda. */
+const DESKS: { need: Section; href: string }[] = [
+  { need: 'disputes', href: '#ishlar/murojaat' },
+  { need: 'payouts', href: '#ishlar/yechish' },
+  { need: 'applications', href: '#ishlar/ariza' },
+];
+function Desks({ sections }: { sections: Section[] }) {
+  const list = DESKS.filter((d) => sections.includes(d.need));
+  if (!list.length) return null;
+  return (
+    <nav className="dk-desks" aria-label="Bo‘limlar">
+      {list.map((d) => (
+        <a key={d.need} href={d.href}>
+          {SECTION_TITLE[d.need]}
+        </a>
+      ))}
+    </nav>
   );
 }

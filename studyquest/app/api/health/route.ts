@@ -6,6 +6,7 @@ import { enabledModules } from '@/lib/unistay/modules';
 import { serviceTick } from '@/lib/server/services';
 import { noticesOn } from '@/lib/server/commerce/on';
 import { pushLater } from '@/lib/server/commerce/notices';
+import { applyOn, sweepDocs } from '@/lib/server/teacher-apply';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,8 @@ export async function GET() {
   if (h.status === 'ok' && enabledModules().some((m) => m.code === 'services')) later(serviceTick);
   // 🔔 to'lov, qaytarish va ariza xabarlari: qaror saqlangan, lekin telefonga yetmagan bo'lsa — shu yerda yuboriladi
   if (h.status === 'ok' && noticesOn()) pushLater();
+  // 🎓 ariza hujjatlari: saqlash muddati tugagani o'chiriladi (soatiga bir marta)
+  if (h.status === 'ok' && applyOn()) later(() => sweepDocs());
   return NextResponse.json(h, {
     status: h.status === 'ok' ? 200 : 503,
     headers: { 'Cache-Control': 'no-store' },

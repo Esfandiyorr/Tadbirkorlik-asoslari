@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   try {
     sameOrigin(req);
-    const a = await actor(req);
+    const a = await actor(req, false, { own: true });
     const body = await jsonBody(req, z.unknown(), 2_000);
     return NextResponse.json(await setSkin(a, body), { headers: noStore });
   } catch (e) {
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     sameOrigin(req);
-    const a = await actor(req);
+    const a = await actor(req, false, { own: true });
     const body = await jsonBody(req, z.unknown(), 1_000);
     return NextResponse.json(await setHomeArt(a, body), { headers: noStore });
   } catch (e) {

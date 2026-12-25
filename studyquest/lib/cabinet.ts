@@ -1,6 +1,7 @@
 /* 🗂 12: shaxsiy kabinet va «Bugun» — brauzer va server uchun umumiy turlar (server: lib/server/cabinet.ts). */
 import type { AskStatus } from './lesson-questions';
 import type { OrderStage } from './services';
+import type { ApplyState } from './teacher-apply';
 
 export type CabinetOrder = {
   id: string;
@@ -64,6 +65,8 @@ export type CabinetFeed = {
   books?: Part<CabinetBook[]>;
   certs?: Part<CabinetCert[]>;
   pays?: Part<CabinetPay[]>;
+  /** 🎓 o'qituvchilik arizasi (null — hali yozilmagan); o'qituvchi va administratorda bo'lim yo'q */
+  teach?: Part<{ state: ApplyState; at: number } | null>;
   /** faqat mustaqil rejimda */
   me?: Part<CabinetMe>;
 };

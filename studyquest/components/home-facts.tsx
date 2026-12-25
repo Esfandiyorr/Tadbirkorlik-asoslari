@@ -13,6 +13,7 @@ import {
   MessageCircleQuestion,
   PackageCheck,
   Target,
+  TicketPercent,
   Timer,
   Trophy,
   UsersRound,
@@ -26,7 +27,8 @@ import type { AcademicBoard } from './avatars';
 import { money } from '@/lib/commerce/money';
 import { homeFacts, type HomeFact } from '@/lib/home-facts';
 import { lessonHref } from '@/lib/lesson-questions';
-import { durationText, num, tr } from '@/lib/points';
+import { tashDay } from '@/lib/commerce/time';
+import { dayText, durationText, num, tr } from '@/lib/points';
 import { isPlayApp } from '@/lib/play-app';
 import { STAGE_LABEL } from '@/lib/services';
 import { visualPath } from '@/lib/site-visuals';
@@ -48,6 +50,7 @@ const ICONS: Record<HomeFact['kind'], LucideIcon> = {
   usage: ChartNoAxesColumn,
   learners: UsersRound,
   share: Banknote,
+  bonus: TicketPercent,
   order: PackageCheck,
   book: BookMarked,
   arena: Gamepad2,
@@ -218,6 +221,21 @@ function view(f: HomeFact, lang: Lang, card: boolean): View {
         of: L('Ulushingiz', 'Your share', 'Ваша доля', 'home.share.text'),
         href: 'daromad/yechish',
         icon: ['points', '💸'],
+      };
+    case 'bonus':
+      return {
+        value: '−' + String(f.percent).replace('.', ',') + '%',
+        label: L(
+          'Tayyor chegirmangiz',
+          'Your discount is ready',
+          'Ваша скидка готова',
+          'home.discount-ready.label',
+        ),
+        of: L('{day} gacha', 'Until {day}', 'До {day}', 'home.until-2.text', {
+          day: dayText(tashDay(f.until), lang),
+        }),
+        href: 'taklif',
+        icon: ['discount', '🏷️'],
       };
     case 'usage':
       return {

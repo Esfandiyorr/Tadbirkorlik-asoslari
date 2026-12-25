@@ -7,6 +7,7 @@ import {
   BankFacts,
   Facts2,
   Fault,
+  Honor,
   factsBody,
   factsReady,
   newFacts,
@@ -131,10 +132,13 @@ function ClaimCard({ claim: c, reload }: { claim: ClaimRow; reload: () => Promis
   const [mode, setMode] = useState<'' | 'approve' | 'ask' | 'reject'>('');
   const [facts, setFacts] = useState(() => newFacts(c.amount, c.paidAt));
   const [text, setText] = useState('');
-  const [honor, setHonor] = useState(false);
+  const [honor, setHonor] = useState<boolean | null>(null);
   const { run, busy, error, setError } = useDo(reload);
   const open = c.state === 'checking' || c.state === 'question';
   const sum = toTiyin(sumValue(facts.amount));
+  const ask = !!c.disc?.ask;
+  // chegirma saqlanmasa — to'liq narx kutiladi
+  const due = ask && honor === false ? c.expected + c.disc!.off : c.expected;
   const go = (m: typeof mode) => {
     setError('');
     setText('');
@@ -168,14 +172,19 @@ function ClaimCard({ claim: c, reload }: { claim: ClaimRow; reload: () => Promis
       )}
       {c.late && (
         <p className="fn-warn" role="status">
-          Chegirma muddati tugaganidan keyin yuborilgan — tasdiqlashda chegirmani saqlash yoki
-          saqlamaslikni o‘zingiz hal qilasiz.
+          {ask
+            ? 'Chegirma muddati tugaganidan keyin yuborilgan. Tasdiqlashda chegirmani saqlash yoki saqlamaslikni o‘zingiz tanlaysiz. Foydalanuvchidan avtomatik qo‘shimcha pul so‘ralmaydi.'
+            : 'Narx muddati tugaganidan keyin yuborilgan. Pul bankda bo‘lsa, odatdagidek tasdiqlang.'}
         </p>
       )}
       <Facts2
         rows={[
           ['Kim uchun', c.buyer.name + (c.buyer.group ? ` (${c.buyer.group})` : '')],
           ['Kim to‘lagan', c.payer],
+          [
+            'Chegirma',
+            c.disc && `${c.disc.label}: ${money(c.disc.list)} dan −${money(c.disc.off)}`,
+          ],
           ['Kutilgan summa', money(c.expected)],
           [
             'Bildirilgan summa',
@@ -244,7 +253,7 @@ function ClaimCard({ claim: c, reload }: { claim: ClaimRow; reload: () => Promis
                   id: c.id,
                   v: c.v,
                   ...factsBody(facts),
-                  ...(c.late ? { honor } : {}),
+                  ...(ask ? { honor } : {}),
                 },
                 'To‘lov tasdiqlandi',
               )
@@ -254,33 +263,32 @@ function ClaimCard({ claim: c, reload }: { claim: ClaimRow; reload: () => Promis
         >
           <h3>Tasdiqlash</h3>
           <BankFacts value={facts} onChange={setFacts} />
-          {c.late && (
-            <label className="fn-check">
-              <input type="checkbox" checked={honor} onChange={(e) => setHonor(e.target.checked)} />
-              Chegirmani shu xaridga saqlayman
-            </label>
+          {ask && (
+            <Honor
+              value={honor}
+              onChange={setHonor}
+              text={`Saqlansa kutiladi: ${money(c.expected)}. Saqlanmasa: ${money(c.expected + c.disc!.off)}.`}
+            />
           )}
           <div className="fn-effect">
             <b>Tasdiqlansa:</b>
             <ul>
               {c.second ? (
                 <li>{money(sum)} ortiqcha tushum sifatida yoziladi, yangi huquq ochilmaydi.</li>
-              ) : sum >= c.expected ? (
+              ) : sum >= due ? (
                 <>
                   <li>
                     {c.buyer.name}: {c.opens}.
                   </li>
-                  {sum > c.expected && (
-                    <li>{money(sum - c.expected)} ortiqcha — alohida tekshiruvga chiqadi.</li>
-                  )}
+                  {sum > due && <li>{money(sum - due)} ortiqcha — alohida tekshiruvga chiqadi.</li>}
                 </>
               ) : (
                 <li>
-                  Hali ochilmaydi: yana {money(c.expected - sum)} to‘lash kerakligi foydalanuvchiga
+                  Hali ochilmaydi: yana {money(due - sum)} to‘lash kerakligi foydalanuvchiga
                   yoziladi.
                 </li>
               )}
-              {c.share && sum > 0 && (
+              {c.share && sum > 0 && honor !== false && (
                 <li>
                   {c.kind === 'course' ? 'O‘qituvchi' : 'Ijrochi'} ulushi ({c.share.payee}): shu
                   to‘lovdan {money(c.share.amount)}.
@@ -290,7 +298,7 @@ function ClaimCard({ claim: c, reload }: { claim: ClaimRow; reload: () => Promis
           </div>
           <Fault text={error} />
           <div className="ad-actions">
-            <Button type="submit" disabled={busy || !factsReady(facts)}>
+            <Button type="submit" disabled={busy || !factsReady(facts) || (ask && honor === null)}>
               Tasdiqlash
             </Button>
             <Button type="button" variant="ghost" disabled={busy} onClick={() => go('')}>
@@ -364,7 +372,10 @@ function IncomeWithout({ onDone }: { onDone: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
   const [no, setNo] = useState('');
   const [facts, setFacts] = useState(() => newFacts());
-  const { run, busy, error } = useDo(onDone);
+  const [honor, setHonor] = useState<boolean | null>(null);
+  const { run, busy, error, code } = useDo(onDone);
+  // server so'ragandagina chiqadi: shu buyurtmada muddati o'tgan chegirma bor
+  const ask = code === 'HONOR' || honor !== null;
   return (
     <>
       <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
@@ -376,9 +387,16 @@ function IncomeWithout({ onDone }: { onDone: () => Promise<void> }) {
             className="fn-form"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (await run({ op: 'income', no, ...factsBody(facts) }, 'Tushum yozildi')) {
+              const body = {
+                op: 'income',
+                no,
+                ...factsBody(facts),
+                ...(honor === null ? {} : { honor }),
+              };
+              if (await run(body, 'Tushum yozildi')) {
                 setOpen(false);
                 setNo('');
+                setHonor(null);
                 setFacts(newFacts());
               }
             }}
@@ -394,10 +412,14 @@ function IncomeWithout({ onDone }: { onDone: () => Promise<void> }) {
                 value={no}
                 placeholder="US-XXXXXXXX"
                 autoCapitalize="characters"
-                onChange={(e) => setNo(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  setNo(e.target.value.toUpperCase());
+                  setHonor(null);
+                }}
               />
             </label>
             <BankFacts value={facts} onChange={setFacts} />
+            {ask && <Honor value={honor} onChange={setHonor} />}
             <Fault text={error} />
             <div className="ad-actions">
               <Button type="submit" disabled={busy || !factsReady(facts) || no.trim().length < 11}>

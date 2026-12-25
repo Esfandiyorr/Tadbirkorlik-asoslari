@@ -85,7 +85,9 @@ export async function POST(req: NextRequest) {
       }
       const who = scope === 'admin' ? 'admin' : scope === 'work' ? 'exec' : 'me';
       check(file instanceof File && file.size <= FILE_CHUNK, 400, 'Bo‘lak topilmadi.');
-      const a = await (who === 'exec' ? staffActor(req) : actor(req, who !== 'admin'));
+      const a = await (who === 'exec'
+        ? staffActor(req)
+        : actor(req, who !== 'admin', { own: who === 'me' }));
       return NextResponse.json(
         await saveServiceChunk(
           a,
@@ -112,7 +114,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ my: await makerAct(await staffActor(req), p.input) }, { headers });
     if (p.scope === 'work')
       return NextResponse.json(await workServices(await staffActor(req), p.input), { headers });
-    const a = await actor(req, true);
+    const a = await actor(req, true, { own: true });
     // 🎚 guruh yoki talabaga «Pullik xizmatlar» yopilgan bo'lsa — buyurtma berib bo'lmaydi
     await requireFeature(a, 'services');
     return NextResponse.json(await manageServices(a, p.input), { headers });

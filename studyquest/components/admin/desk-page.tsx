@@ -8,6 +8,7 @@ import { isStaffLike, sectionsFor, type Section } from '@/lib/admin/duties';
 import { LibraryAdmin } from '../backoffice/library-admin';
 import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
+import { ApplicationsDesk } from './applications';
 import { CasesDesk } from './cases';
 import { ClaimsDesk } from './finance/claims';
 import { PayoutsDesk } from './payouts';
@@ -69,6 +70,14 @@ const PLACES: Place[] = [
     module: 'earnings',
     title: 'Pul yechish so‘rovlari',
     body: (id) => <PayoutsDesk key={id} initial={id} />,
+  },
+  {
+    // 🎓 16.1: «O'qituvchi bo'lish» arizalari
+    id: 'ariza',
+    need: 'applications',
+    module: 'teacher-apply',
+    title: 'O‘qituvchilik arizalari',
+    body: (id) => <ApplicationsDesk key={id} initial={id} />,
   },
   { id: 'tizim', need: 'system', title: 'Tizim holati', body: () => <SystemStatus /> },
   {

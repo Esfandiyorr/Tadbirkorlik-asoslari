@@ -539,6 +539,15 @@ export async function anonymize(userId: string) {
               decided_by = coalesce(decided_by, user_id), v = v + 1 where user_id = $1`,
       [userId],
     );
+    // 🎓 o'qituvchilik arizasi: matni, yozishmasi va hujjatlar ro'yxati o'chadi (fayllar yuqorida o'chirilgan)
+    await c.query(
+      `update teacher_applications
+          set data = '{}'::jsonb, files = '[]'::jsonb, thread = '[]'::jsonb, docs_until = null, v = v + 1,
+              answer = case when state = 'rejected' then 'o‘chirilgan' else '' end,
+              state = case when state in ('draft', 'sent', 'question') then 'withdrawn' else state end
+        where user_id = $1`,
+      [userId],
+    );
     // 💸 pul o'tkaziladigan hisob o'chadi, ochiq yechish so'rovi bekor bo'ladi
     await c.query('delete from payee_accounts where user_id = $1', [userId]);
     await c.query(

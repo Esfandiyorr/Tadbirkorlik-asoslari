@@ -12,10 +12,12 @@ export function useDo(done: () => Promise<void> | void) {
   const { toast } = useApp();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [code, setCode] = useState('');
   const run = useCallback(
     async (body: Record<string, unknown>, ok: string, url = '/api/finance') => {
       setBusy(true);
       setError('');
+      setCode('');
       try {
         await send(url, body);
         toast(ok);
@@ -24,6 +26,7 @@ export function useDo(done: () => Promise<void> | void) {
       } catch (e) {
         const code = (e as { code?: string }).code;
         setError((e as Error).message);
+        setCode(code || '');
         // boshqa administrator ulgurgan yoki yozuv o'zgargan — ro'yxat yangilanadi
         if (code === 'DECIDED' || code === 'STALE') {
           toast((e as Error).message);
@@ -36,7 +39,7 @@ export function useDo(done: () => Promise<void> | void) {
     },
     [send, toast, done],
   );
-  return { run, busy, error, setError };
+  return { run, busy, error, setError, code };
 }
 export type Run = ReturnType<typeof useDo>['run'];
 
@@ -68,6 +71,36 @@ export const factsBody = (f: Facts) => ({
 export const factsReady = (f: Facts) =>
   f.checked && sumValue(f.amount) > 0 && f.opRef.trim().length > 2 && !!f.date && !!f.time;
 
+/** Kech kelgan to'lovda chegirma: standart javob yo'q — administrator o'zi tanlaydi. */
+export function Honor({
+  value,
+  onChange,
+  text,
+}: {
+  value: boolean | null;
+  onChange: (v: boolean) => void;
+  text?: string;
+}) {
+  return (
+    <fieldset className="fn-secret">
+      <legend>Chegirma muddati o‘tgan. Nima qilamiz?</legend>
+      <label className="fn-check">
+        <input type="radio" name="honor" checked={value === true} onChange={() => onChange(true)} />
+        Chegirmani saqlayman
+      </label>
+      <label className="fn-check">
+        <input
+          type="radio"
+          name="honor"
+          checked={value === false}
+          onChange={() => onChange(false)}
+        />
+        Saqlamayman — to‘liq narx bo‘yicha hisoblansin
+      </label>
+      {text && <small>{text}</small>}
+    </fieldset>
+  );
+}
 /** Bank ko'chirmasidagi haqiqiy raqamlar va «tekshirdim» belgisi — har pul yozuvida bir xil. */
 export function BankFacts({
   value: f,

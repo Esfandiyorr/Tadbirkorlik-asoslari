@@ -88,35 +88,48 @@ export function PayPanel({
                 'Оплата не подтверждена. Посмотрите причину.',
                 'pay.payment-not-confirmed-see.text',
               )
-            : p && !s.why
-              ? p.received > p.returned
-                ? L(
-                    'Yana {rest} to‘lash kerak.',
-                    '{rest} left to pay.',
-                    'Осталось оплатить {rest}.',
-                    'pay.left-pay.text',
-                    { rest: money(p.rest, lang) },
-                  )
-                : L('To‘lash kerak: {rest}', 'To pay: {rest}', 'К оплате: {rest}', 'pay.pay.text', {
-                    rest: money(p.rest, lang),
-                  })
-              : s.why === 'agree'
-                ? L(
-                    'Narx kelishilib, buyurtma qabul qilingach to‘lash ochiladi. Hozir pul kerak emas.',
-                    'Payment opens once the price is agreed and the order is accepted. Nothing to pay now.',
-                    'Оплата откроется, когда цена согласована и заказ принят. Сейчас платить не нужно.',
-                    'pay.payment-opens-once-price.text',
-                  )
-                : s.can && s.price
-                  ? L('Narxi: {price}', 'Price: {price}', 'Цена: {price}', 'pay.price.text', {
-                      price: money(s.price, lang),
-                    })
+            : p && !s.why && !p.received && p.until <= Date.now()
+              ? L(
+                  'Narx muddati tugadi. Oching va yangilang.',
+                  'The price has expired. Open to refresh it.',
+                  'Срок цены истёк. Откройте и обновите.',
+                  'pay.price-has-expired-open.text',
+                )
+              : p && !s.why
+                ? p.received > p.returned
+                  ? L(
+                      'Yana {rest} to‘lash kerak.',
+                      '{rest} left to pay.',
+                      'Осталось оплатить {rest}.',
+                      'pay.left-pay.text',
+                      { rest: money(p.rest, lang) },
+                    )
                   : L(
-                      'To‘lov hozircha ochilmagan.',
-                      'Payment is not open yet.',
-                      'Оплата пока не открыта.',
-                      'pay.payment-not-open-yet-2.text',
-                    );
+                      'To‘lash kerak: {rest}',
+                      'To pay: {rest}',
+                      'К оплате: {rest}',
+                      'pay.pay.text',
+                      {
+                        rest: money(p.rest, lang),
+                      },
+                    )
+                : s.why === 'agree'
+                  ? L(
+                      'Narx kelishilib, buyurtma qabul qilingach to‘lash ochiladi. Hozir pul kerak emas.',
+                      'Payment opens once the price is agreed and the order is accepted. Nothing to pay now.',
+                      'Оплата откроется, когда цена согласована и заказ принят. Сейчас платить не нужно.',
+                      'pay.payment-opens-once-price.text',
+                    )
+                  : s.can && s.price
+                    ? L('Narxi: {price}', 'Price: {price}', 'Цена: {price}', 'pay.price.text', {
+                        price: money(s.price, lang),
+                      })
+                    : L(
+                        'To‘lov hozircha ochilmagan.',
+                        'Payment is not open yet.',
+                        'Оплата пока не открыта.',
+                        'pay.payment-not-open-yet-2.text',
+                      );
   const tone =
     p?.state === 'paid'
       ? ' is-ok'

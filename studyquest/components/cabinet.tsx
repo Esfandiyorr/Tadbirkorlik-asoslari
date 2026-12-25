@@ -16,9 +16,11 @@ import { daysText, hashOf, Lost, TodayStart, useMine, type Mine } from './today'
 import { PremiumSideCard } from './premium';
 import { useSkin } from './skin';
 import { skinsShown } from './skin-names';
+import { usePayOn } from './pay/store';
 import { got, lost, type CabinetPay } from '@/lib/cabinet';
 import { courseSlot } from '@/lib/cms/slots';
 import { lessonHref } from '@/lib/lesson-questions';
+import type { ApplyState } from '@/lib/teacher-apply';
 import { dueText, tr } from '@/lib/points';
 import { STAGE_LABEL } from '@/lib/services';
 import { money } from '@/lib/commerce/money';
@@ -58,6 +60,8 @@ export function Cabinet() {
           <Asks mine={mine} L={L} />
           <Saved mine={mine} L={L} />
           <Awards mine={mine} L={L} />
+          <Teach mine={mine} L={L} />
+          <Invite L={L} />
         </div>
       </div>
       <Setup L={L} />
@@ -425,6 +429,124 @@ function Purchases({ mine, L }: { mine: Mine; L: T }) {
           </ul>
         )}
       </Source>
+    </Box>
+  );
+}
+
+/** 🎓 16.1: «O'qituvchi bo'lish» — har kimga ochiq; ariza yuborilgan bo'lsa holati shu yerda ko'rinadi. */
+function Teach({ mine, L }: { mine: Mine; L: T }) {
+  const { feed } = useCabinet();
+  if (!feed?.teach) return null;
+  const s = got(feed.teach)?.state;
+  const line: Record<ApplyState, string> = {
+    draft: L(
+      'Arizangiz qoralamada turibdi.',
+      'Your application is a draft.',
+      'Ваша заявка в черновике.',
+      'cabinet.application-draft.text',
+    ),
+    sent: L(
+      'Arizangiz tekshirilmoqda.',
+      'Your application is being reviewed.',
+      'Ваша заявка на проверке.',
+      'cabinet.application-being-reviewed.text',
+    ),
+    question: L(
+      'Administrator savol berdi.',
+      'The administrator has a question.',
+      'Администратор задал вопрос.',
+      'cabinet.administrator-has-question.text',
+    ),
+    approved: L(
+      'Arizangiz tasdiqlandi.',
+      'Your application is approved.',
+      'Ваша заявка одобрена.',
+      'cabinet.application-approved.text',
+    ),
+    rejected: L(
+      'Ariza rad etildi. Sababini ko‘ring.',
+      'Your application was declined. See why.',
+      'Заявка отклонена. Посмотрите причину.',
+      'cabinet.application-was-declined-see.text',
+    ),
+    withdrawn: '',
+  };
+  return (
+    <Box
+      id="teach"
+      pic="🎓"
+      title={L(
+        'O‘qituvchi bo‘lish',
+        'Become a teacher',
+        'Стать преподавателем',
+        'cabinet.become-teacher.aria',
+      )}
+      all={{
+        href: 'ariza',
+        label:
+          s === 'question'
+            ? L('Javob berish', 'Answer', 'Ответить', 'cabinet.answer.label')
+            : s === 'approved'
+              ? L('Keyingi qadamlar', 'Next steps', 'Следующие шаги', 'cabinet.next-steps.label')
+              : s
+                ? L(
+                    'Arizani ochish',
+                    'Open application',
+                    'Открыть заявку',
+                    'cabinet.open-application.label',
+                  )
+                : L('Ariza yozish', 'Apply', 'Подать заявку', 'cabinet.apply.label'),
+      }}
+    >
+      <Source part={feed.teach} mine={mine}>
+        {(v) => (
+          <p className="cb-empty">
+            {v?.state === 'question' ? (
+              <small className="is-new">{line.question}</small>
+            ) : v ? (
+              line[v.state]
+            ) : (
+              L(
+                'Bilganingizni boshqalarga o‘rgating. Kurs yoki guruh shart emas.',
+                'Teach others what you know. No course or group is required.',
+                'Учите других тому, что знаете. Курс или группа не нужны.',
+                'cabinet.teach-others-what-know.empty',
+              )
+            )}
+          </p>
+        )}
+      </Source>
+    </Box>
+  );
+}
+
+/** 🎁 16.1: do'stni taklif qilish — faqat modul yoqilganda va to'lov mumkin bo'lgan joyda. */
+function Invite({ L }: { L: T }) {
+  const { data } = useApp();
+  if (!usePayOn() || !data?.enabledModules?.includes('referral')) return null;
+  return (
+    <Box
+      id="invite"
+      pic="🤝"
+      title={L(
+        'Do‘stni taklif qilish',
+        'Invite a friend',
+        'Пригласить друга',
+        'cabinet.invite-friend.aria',
+      )}
+      all={{
+        href: 'taklif',
+        label: L('Havolamni olish', 'Get my link', 'Получить ссылку', 'cabinet.get-my-link.label'),
+      }}
+    >
+      <p className="cb-empty">
+        {L(
+          'Do‘stingiz birinchi xaridini qilsa, siz chegirma olasiz.',
+          'When your friend makes a first purchase, you get a discount.',
+          'Когда друг сделает первую покупку, вы получите скидку.',
+          'cabinet.when-friend-makes-first.empty',
+        )}
+      </p>
     </Box>
   );
 }

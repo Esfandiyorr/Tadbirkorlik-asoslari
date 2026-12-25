@@ -51,7 +51,8 @@ function readDemo(cookie: string) {
 export async function actor(
   req: NextRequest,
   readOnly = false,
-  options: { allowPendingLegacy?: boolean } = {},
+  /* own: so'rov faqat shu odamning o'z yozuviga tegadi — xodimdan ham ikkinchi bosqich so'ralmaydi */
+  options: { allowPendingLegacy?: boolean; own?: boolean } = {},
 ): Promise<Actor> {
   if (standalone()) {
     // 🔐 mustaqil rejim: o'z seansimiz (lib/server/unistay/sessions.ts), Firebase tokeni qabul qilinmaydi
@@ -64,7 +65,7 @@ export async function actor(
     );
     // xodim ikkinchi bosqichni yoqmaguncha faqat o'z darslari va profili (unistay/access.ts)
     const { mfaReady, mfaRequiredMessage, openWithoutMfa } = await import('./unistay/access');
-    if (!mfaReady(a) && !openWithoutMfa(req))
+    if (!options.own && !mfaReady(a) && !openWithoutMfa(req))
       throw new ApiError(403, mfaRequiredMessage, 'MFA_REQUIRED');
     return a;
   }

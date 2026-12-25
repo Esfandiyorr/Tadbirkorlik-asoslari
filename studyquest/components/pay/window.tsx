@@ -1,10 +1,11 @@
 'use client';
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Check, Clock3, Copy, CreditCard, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { Sheet } from '../admin/kit';
 import { ReceiptPick } from '../receipt';
+import { DiscountBox, Sums, discountText, type Pick } from './discount';
 import { tr } from '@/lib/points';
 import { money, toTiyin } from '@/lib/commerce/money';
 import { stamp, tashDay, tashTime } from '@/lib/commerce/time';
@@ -388,20 +389,11 @@ export function PayWindow({
   set,
   load,
   onClose,
-  extra,
 }: {
   status: PayStatus;
   set: (s: PayStatus) => void;
   load: () => Promise<void>;
   onClose: () => void;
-  /** chegirma kodi maydoni (promokodlar moduli) */
-  extra?: (o: {
-    status: PayStatus;
-    busy: boolean;
-    send: PaySend;
-    pick: { code?: string; bonus?: string };
-    setPick: (p: { code?: string; bonus?: string }) => void;
-  }) => React.ReactNode;
 }) {
   const { lang, L } = useL();
   const { request, refresh } = useApp();
@@ -410,9 +402,19 @@ export function PayWindow({
   const [error, setError] = useState('');
   const [reply, setReply] = useState('');
   const [fix, setFix] = useState(false);
-  const [pick, setPick] = useState<{ code?: string; bonus?: string }>({});
+  const [lost, setLost] = useState(false);
+  const [pick, setPick] = useState<Pick>({});
   const p = s.purchase && s.purchase.state !== 'refunded' ? s.purchase : undefined;
   const c = p?.claim;
+  // narx (va chegirma joyi) muddati oyna ochiq turganda tugasa ham ekran o'zi yangilanadi
+  const [, tick] = useState(0);
+  const until = p?.state === 'open' && !p.received ? p.until : 0;
+  useEffect(() => {
+    const left = until - Date.now();
+    if (left <= 0 || left > 86400_000) return;
+    const t = setTimeout(() => tick((n) => n + 1), left + 500);
+    return () => clearTimeout(t);
+  }, [until]);
   const send: PaySend = useCallback(
     async (body, receipt) => {
       setBusy(true);
@@ -452,7 +454,7 @@ export function PayWindow({
               'pay.connection-dropped-we-checked.error',
             ),
           );
-        } else setError((e as Error).message);
+        } else setError(discountText(e, L, lang));
         return null;
       } finally {
         setBusy(false);
@@ -687,6 +689,53 @@ export function PayWindow({
     body = <Stop s={s} />;
   else if (p) {
     const online = s.methods.filter((m) => m !== 'bank');
+    const stale = !p.received && p.until <= Date.now();
+    const discount = p.disc ? (
+      <div className="pw-pick">
+        <Sums
+          list={p.list}
+          off={p.discount}
+          name={`${p.disc.label || L('do‘st taklifi', 'referral', 'приглашение', 'pay.referral.label')}, ${p.disc.percent}%`}
+        />
+        {!p.received && (
+          <p className="pw-note">
+            {L(
+              'Chegirma joyi {stamp} gacha siz uchun band.',
+              'Your discount place is reserved until {stamp}.',
+              'Место по скидке закреплено за вами до {stamp}.',
+              'pay.discount-place-reserved-until.text',
+              { stamp: stamp(p.until) },
+            )}{' '}
+            {!c && (
+              <button
+                type="button"
+                className="sm-link"
+                disabled={busy}
+                onClick={() => void send({ op: 'drop', id: p.id })}
+              >
+                {L(
+                  'Chegirmani olib tashlash',
+                  'Remove the discount',
+                  'Убрать скидку',
+                  'pay.remove-discount.button',
+                )}
+              </button>
+            )}
+          </p>
+        )}
+      </div>
+    ) : (
+      !p.received &&
+      !c && (
+        <DiscountBox
+          s={s}
+          busy={busy}
+          pick={{}}
+          onPick={() => setError('')}
+          now={(v) => send({ op: 'open', kind: s.kind, product: s.product, ...v })}
+        />
+      )
+    );
     body = (
       <>
         {c?.state === 'rejected' && (
@@ -720,9 +769,39 @@ export function PayWindow({
             )}
           </p>
         )}
-        {s.to ? (
+        {stale ? (
+          <div className="pw-state is-ask" role="status">
+            <Clock3 size={26} aria-hidden="true" />
+            <span>
+              <b>
+                {L(
+                  'Narx muddati tugadi',
+                  'The price has expired',
+                  'Срок действия цены истёк',
+                  'pay.price-has-expired.text',
+                )}
+              </b>
+              <small>
+                {p.discount > 0
+                  ? L(
+                      'Eski summani o‘tkazmang: chegirma joyi bo‘shatildi. Avval narxni yangilang.',
+                      'Do not transfer the old amount: the discount place was released. Refresh the price first.',
+                      'Не переводите старую сумму: место по скидке освобождено. Сначала обновите цену.',
+                      'pay.do-not-transfer-old.text',
+                    )
+                  : L(
+                      'Eski summani o‘tkazmang. Avval narxni yangilang.',
+                      'Do not transfer the old amount. Refresh the price first.',
+                      'Не переводите старую сумму. Сначала обновите цену.',
+                      'pay.do-not-transfer-old-2.text',
+                    )}
+              </small>
+            </span>
+          </div>
+        ) : s.to ? (
           <>
             <Track step={0} />
+            {discount}
             <Where to={s.to} p={p} />
             <p className="pw-note">
               {L(
@@ -746,34 +825,51 @@ export function PayWindow({
             </p>
           )
         )}
-        {p.disc && (
-          <p className="pw-disc">
-            {p.disc.label}: −{money(p.discount, lang)}
-            {!p.received && (
-              <button
-                type="button"
-                className="sm-link"
-                disabled={busy}
-                onClick={() => void send({ op: 'drop', id: p.id })}
-              >
-                {L(
-                  'Chegirmani olib tashlash',
-                  'Remove the discount',
-                  'Убрать скидку',
-                  'pay.remove-discount.button',
-                )}
-              </button>
-            )}
-          </p>
-        )}
         {error && (
           <p className="form-error" role="alert">
             {error}
           </p>
         )}
         <div className="pw-actions">
-          {s.to && (
+          {stale && c?.state !== 'rejected' && (
             <Button
+              disabled={busy}
+              onClick={async () => {
+                const again =
+                  p.disc?.kind === 'promo' && p.disc.label ? { code: p.disc.label } : {};
+                const base = { op: 'open', kind: s.kind, product: s.product };
+                // kod endi ishlamasa — sababi ko'rinadi va «chegirmasiz davom etish» chiqadi
+                if (!(await send({ ...base, ...again })) && again.code) setLost(true);
+              }}
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+              {L(
+                'Narxni yangilash',
+                'Refresh the price',
+                'Обновить цену',
+                'pay.refresh-price.button',
+              )}
+            </Button>
+          )}
+          {stale && lost && (
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={async () => {
+                if (await send({ op: 'open', kind: s.kind, product: s.product })) setLost(false);
+              }}
+            >
+              {L(
+                'Chegirmasiz davom etish',
+                'Continue without a discount',
+                'Продолжить без скидки',
+                'pay.continue-without-discount.button',
+              )}
+            </Button>
+          )}
+          {(s.to || stale) && (
+            <Button
+              variant={stale && c?.state !== 'rejected' ? 'ghost' : 'default'}
               disabled={busy}
               onClick={() => {
                 setError('');
@@ -787,10 +883,17 @@ export function PayWindow({
                     'Исправить и отправить снова',
                     'pay.correct-resend.button',
                   )
-                : L('To‘lov qildim', 'I have paid', 'Я оплатил(а)', 'pay.i-have-paid.button')}
+                : stale
+                  ? L(
+                      'Men vaqtida o‘tkazganman',
+                      'I already transferred in time',
+                      'Я уже перевёл(а) вовремя',
+                      'pay.i-already-transferred-in.button',
+                    )
+                  : L('To‘lov qildim', 'I have paid', 'Я оплатил(а)', 'pay.i-have-paid.button')}
             </Button>
           )}
-          {online.map((m) => (
+          {(stale ? [] : online).map((m) => (
             <Button
               key={m}
               variant="outline"
@@ -831,7 +934,7 @@ export function PayWindow({
             'pay.transfer-money-yourself-in.text',
           )}
         </p>
-        {extra?.({ status: s, busy, send, pick, setPick })}
+        <DiscountBox s={s} busy={busy} pick={pick} onPick={setPick} />
         {error && (
           <p className="form-error" role="alert">
             {error}

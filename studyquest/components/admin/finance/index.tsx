@@ -4,6 +4,8 @@ import { useApp } from '../../provider';
 import { Button } from '../../ui/button';
 import { LoadFail, useAdminData, useSend } from '../kit';
 import { ClaimsDesk } from './claims';
+import { InvitesPanel } from './invites';
+import { PromoPanel } from './promo';
 import { DecisionList, RefundsPanel } from './refunds';
 import { ReportPanel } from './report';
 import { SettingsPanel } from './settings';
@@ -17,6 +19,8 @@ const TABS: FinanceTab[] = [
   { id: 'refunds', name: 'Qaytarish', body: () => <RefundsPanel /> },
   { id: 'report', name: 'Hisobot', body: () => <ReportPanel /> },
   { id: 'shares', name: 'Ulushlar', body: () => <SharesPanel /> },
+  { id: 'promo', name: 'Promokodlar', module: 'promo-codes', body: () => <PromoPanel /> },
+  { id: 'takliflar', name: 'Takliflar', module: 'referral', body: () => <InvitesPanel /> },
   { id: 'settings', name: 'Sozlamalar', body: () => <SettingsPanel /> },
   { id: 'log', name: 'Qarorlar', body: () => <LogPanel /> },
 ];

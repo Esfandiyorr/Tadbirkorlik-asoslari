@@ -254,15 +254,65 @@ small.pw-warn {
 .pw-thread small {
   color: var(--muted);
 }
-.pw-disc {
+.pw-pick {
+  display: grid;
+  gap: 10px;
+}
+.pw-pick:empty {
+  display: none;
+}
+.pw-pick fieldset {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pw-pick legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 700;
+}
+.pw-radio {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
-  padding: 10px 12px;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.pw-radio input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--violet);
+}
+.pw-radio small {
+  display: block;
+  color: var(--muted);
+}
+.pw-code {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.pw-code .ad-field {
+  flex: 1;
+  min-width: 0;
+}
+.pw-code input {
+  text-transform: uppercase;
+}
+.pw-sums {
+  padding: 4px 14px;
   border-radius: 12px;
   background: var(--ad-green-soft);
+}
+.pw-sums .is-off dd {
   color: var(--ad-green);
+}
+.pw-sums .is-sum dd {
+  font-size: 1.1em;
+  font-weight: 800;
 }
 .pw-panel {
   display: grid;
@@ -787,4 +837,64 @@ details.fn-ops:not([open]) {
   .fn-claim > .ad-actions > * {
     flex: 1 1 100%;
   }
+}
+/* 🏷🎁 16.1-4/6: promokod va taklif mukofoti ro'yxati (administrator) */
+.fn-codes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fn-codes > li {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.fn-codes > li > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.fn-codes > li > header em {
+  margin-left: auto;
+}
+.fn-code {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.fn-count {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.fn-count > div {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+.fn-count dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.fn-count dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fn-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0 14px;
+  max-height: 260px;
+  overflow: auto;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }

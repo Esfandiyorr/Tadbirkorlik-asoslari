@@ -155,6 +155,7 @@ export function Confirm({
   text,
   count,
   yes,
+  no = 'Bekor qilish',
   danger,
   busy,
   onYes,
@@ -165,6 +166,7 @@ export function Confirm({
   text: string;
   count?: number;
   yes: string;
+  no?: string;
   danger?: boolean;
   busy?: boolean;
   onYes: () => void;
@@ -185,7 +187,7 @@ export function Confirm({
           {yes}
         </Button>
         <Button variant="outline" onClick={onClose}>
-          Bekor qilish
+          {no}
         </Button>
       </div>
     </Sheet>

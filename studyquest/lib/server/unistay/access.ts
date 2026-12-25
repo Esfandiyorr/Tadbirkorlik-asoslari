@@ -77,6 +77,9 @@ export function openWithoutMfa(req: { method: string; nextUrl: URL }) {
   // POST /api/platform amali so'rov ichida — uni yo'l o'zi requireStaffMfa bilan tekshiradi
   if (path === '/api/platform') return req.method === 'POST' || OPEN_VIEWS.has(q.get('view') || '');
   if (req.method !== 'GET') return false;
+  // o'z kabineti, dizayni va buyurtmalari: yangi tasdiqlangan o'qituvchi oldingi xaridlarini yo'qotmasin (16.1-7)
+  if (path === '/api/cabinet' || path === '/api/skin') return true;
+  if (path === '/api/services') return !q.get('admin') && !q.get('work') && q.get('maker') !== 'me';
   return path === '/api/learn' || (path === '/api/announcements' && !q.get('view'));
 }
 /** /api/platform POST: xodim amali ikki bosqichli kirishsiz bajarilmaydi. */

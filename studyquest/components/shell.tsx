@@ -49,6 +49,7 @@ import { ConnectionNotice } from './connection-notice';
 import { LINK_HASH } from './link-hash';
 import { useSkinSettled } from './skin';
 import { DaftarNav } from './daftar-nav';
+import { useInvite } from './invite-link';
 import { SmartSearch } from './smart-search';
 import { TravelLink } from './travel-link';
 import {
@@ -87,6 +88,8 @@ const Profile = part(() => import('./profile-page').then((m) => m.Profile));
 const Cabinet = part(() => import('./cabinet').then((m) => m.Cabinet));
 const PurchasesPage = part(() => import('./pay/purchases').then((m) => m.PurchasesPage));
 const EarningsPage = part(() => import('./earnings').then((m) => m.EarningsPage));
+const InvitePage = part(() => import('./invite').then((m) => m.InvitePage));
+const TeacherApplyPage = part(() => import('./teacher-apply').then((m) => m.TeacherApplyPage));
 const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
 const StandaloneLink = part(() => import('./standalone-login').then((m) => m.StandaloneLink));
 /* xodimlar bo'limlari */
@@ -277,6 +280,8 @@ export function StudyQuest() {
           ? 'admin'
           : 'other',
   );
+  // 🎁 taklif havolasi (?taklif=…): eslab qolinadi va kirgandan keyin bir marta tekshiriladi
+  useInvite();
   // 🔗 mustaqil rejim: bir martalik taklif/tiklash/e-pochta havolasi (kalit manzildan darhol olinadi)
   if (standalone && (LINK_HASH.test(view) || view === 'havola')) return <StandaloneLink />;
   if ((loading && !data) || !settled)
@@ -662,6 +667,24 @@ export function StudyQuest() {
       <AuthPanel />
     ) : standalone && data.enabledModules?.includes('earnings') ? (
       <EarningsPage key={user.id} tab={id || ''} />
+    ) : (
+      <ModuleOff lang={lang} />
+    );
+  // 🎁 16.1: do'stni taklif qilish (modul «referral»; Play ilovasida xarid bo'lmagani uchun chegirma ham yo'q)
+  else if (mainView === 'taklif')
+    content = !user ? (
+      <AuthPanel />
+    ) : moduleOn('finance') && moduleOn('referral') && standalone && !play ? (
+      <InvitePage key={user.id} />
+    ) : (
+      <ModuleOff lang={lang} />
+    );
+  // 🎓 16.1: «O'qituvchi bo'lish» arizasi — har qanday ro'yxatdan o'tgan foydalanuvchi (modul «teacher-apply»)
+  else if (mainView === 'ariza')
+    content = !user ? (
+      <AuthPanel />
+    ) : standalone && data.enabledModules?.includes('teacher-apply') ? (
+      <TeacherApplyPage key={user.id} />
     ) : (
       <ModuleOff lang={lang} />
     );
