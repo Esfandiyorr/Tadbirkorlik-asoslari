@@ -137,13 +137,22 @@ export function BankFacts({
 }
 export type Secret = { password: string; code: string };
 /** Qayta tasdiq: rekvizit, ulush, usul va vakolat o'zgarishida parol va ikki bosqichli kod so'raladi. */
-export function Reconfirm({ value, onChange }: { value: Secret; onChange: (v: Secret) => void }) {
+export function Reconfirm({
+  value,
+  onChange,
+  words = ['Qayta tasdiqlash', 'Parolingiz', 'Ilovadagi 6 xonali kod'],
+}: {
+  value: Secret;
+  onChange: (v: Secret) => void;
+  /** foydalanuvchi sahifasida — tanlangan tilda */
+  words?: [string, string, string];
+}) {
   return (
     <fieldset className="fn-secret">
-      <legend>Qayta tasdiqlash</legend>
+      <legend>{words[0]}</legend>
       <div className="ad-grid">
         <label className="ad-field">
-          Parolingiz
+          {words[1]}
           <input
             type="password"
             required
@@ -153,7 +162,7 @@ export function Reconfirm({ value, onChange }: { value: Secret; onChange: (v: Se
           />
         </label>
         <label className="ad-field">
-          Ilovadagi 6 xonali kod
+          {words[2]}
           <input
             required
             autoComplete="one-time-code"

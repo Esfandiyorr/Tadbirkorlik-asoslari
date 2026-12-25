@@ -4,6 +4,7 @@ import { CloudOff, ReceiptText, RotateCcw } from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { BackToCabinet } from '../cabinet-back';
+import { HelpButton } from '../care/help';
 import { PayPanel } from './panel';
 import { tr } from '@/lib/points';
 import { money } from '@/lib/commerce/money';
@@ -20,6 +21,7 @@ export function PurchasesPage({ focus = '' }: { focus?: string }) {
   const [list, setList] = useState<PurchaseView[] | null>(null);
   const [error, setError] = useState('');
   const at = useRef<HTMLLIElement>(null);
+  const care = !!data?.enabledModules?.includes('order-care');
   const load = useCallback(async () => {
     try {
       const r = await request('/api/pay?my=1');
@@ -205,6 +207,9 @@ export function PurchasesPage({ focus = '' }: { focus?: string }) {
                         )}
                   </a>
                 </Button>
+              )}
+              {care && p.received > 0 && (
+                <HelpButton kind={p.kind} product={p.product} onChanged={() => void load()} />
               )}
             </li>
           ))}

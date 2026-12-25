@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import {
+  Banknote,
   LayoutDashboard,
   BookOpen,
   Gamepad2,
@@ -85,6 +86,7 @@ const InstallApp = part(() => import('./install-app').then((m) => m.InstallApp))
 const Profile = part(() => import('./profile-page').then((m) => m.Profile));
 const Cabinet = part(() => import('./cabinet').then((m) => m.Cabinet));
 const PurchasesPage = part(() => import('./pay/purchases').then((m) => m.PurchasesPage));
+const EarningsPage = part(() => import('./earnings').then((m) => m.EarningsPage));
 const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
 const StandaloneLink = part(() => import('./standalone-login').then((m) => m.StandaloneLink));
 /* xodimlar bo'limlari */
@@ -329,6 +331,11 @@ export function StudyQuest() {
     // 📚 16: o'qituvchi o'z kurslarini yozadi, administrator ko'rib chiqadi (modul teacher-courses)
     editorOn =
       standalone && moduleOn('teacher-courses') && (role === 'teacher' || role === 'admin'),
+    // 💸 16.1: ijrochi kabineti va o'qituvchining savdosi (modul earnings)
+    earnsOn =
+      standalone &&
+      !!data.enabledModules?.includes('earnings') &&
+      (role === 'teacher' || !!user?.duties?.includes('executor')),
     // 💾 mustaqil rejim: administrator uchun «Zaxiralar» (modul backups)
     backupsOn = standalone && moduleOn('backups') && role === 'admin',
     // 🗂 mustaqil rejim: administrator uchun eski akkauntlar importi (modul legacy-import)
@@ -408,6 +415,22 @@ export function StudyQuest() {
             'Course editor',
             'Редактор курсов',
             'menu.course-editor.label',
+          )}
+        </a>
+      )}
+      {earnsOn && (
+        <a
+          className={mainView === 'daromad' ? 'active' : ''}
+          aria-current={mainView === 'daromad' ? 'page' : undefined}
+          href="#daromad"
+        >
+          <Banknote size={19} />
+          {tr(
+            lang,
+            'Ish va daromad',
+            'Work and income',
+            'Работа и доход',
+            'menu.work-income.label',
           )}
         </a>
       )}
@@ -630,6 +653,15 @@ export function StudyQuest() {
       <AuthPanel />
     ) : moduleOn('finance') && standalone && !play ? (
       <PurchasesPage key={user.id} focus={id || ''} />
+    ) : (
+      <ModuleOff lang={lang} />
+    );
+  // 💸 16.1: ijrochi kabineti, o'qituvchining savdosi va pul yechish (ruxsatni server tekshiradi)
+  else if (mainView === 'daromad')
+    content = !user ? (
+      <AuthPanel />
+    ) : standalone && data.enabledModules?.includes('earnings') ? (
+      <EarningsPage key={user.id} tab={id || ''} />
     ) : (
       <ModuleOff lang={lang} />
     );

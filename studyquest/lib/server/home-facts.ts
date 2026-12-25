@@ -4,6 +4,7 @@ import type { HomeMine } from '../home-facts';
 import { moduleOff } from './admin/gate';
 import { arenaStore } from './arena/store';
 import { learnConfig, partOpenFor } from './learn-config';
+import { canEarn, freeShare } from './commerce/earnings';
 import { currentBook, libraryCount } from './library';
 import { openOrder, openServices } from './services';
 import { myLearners } from './unistay/course-made';
@@ -34,6 +35,10 @@ const SOURCES: { [K in Key]-?: Source<K> } = {
   services: { module: 'services', load: () => shared('services', openServices) },
   usage: { module: 'usage-stats', load: usageWeek },
   learners: { module: 'teacher-courses', load: myLearners },
+  share: {
+    module: 'earnings',
+    load: async (a) => ((await canEarn(a)) ? await freeShare(a) : null),
+  },
 };
 
 /** Hamma uchun bir xil sonlar 5 daqiqa xotirada: har bosh sahifa ochilganda baza o'qilmaydi. Bo'lim yopiq bo'lsa (null)

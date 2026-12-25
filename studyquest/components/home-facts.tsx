@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Award,
+  Banknote,
   BookMarked,
   BookOpenCheck,
   Briefcase,
@@ -22,6 +23,7 @@ import { useLearnFeed } from './learn-feed';
 import { openCourses } from './resume';
 import { SiteVisual } from './site-content';
 import type { AcademicBoard } from './avatars';
+import { money } from '@/lib/commerce/money';
 import { homeFacts, type HomeFact } from '@/lib/home-facts';
 import { lessonHref } from '@/lib/lesson-questions';
 import { durationText, num, tr } from '@/lib/points';
@@ -45,6 +47,7 @@ const ICONS: Record<HomeFact['kind'], LucideIcon> = {
   questions: MessageCircleQuestion,
   usage: ChartNoAxesColumn,
   learners: UsersRound,
+  share: Banknote,
   order: PackageCheck,
   book: BookMarked,
   arena: Gamepad2,
@@ -201,6 +204,20 @@ function view(f: HomeFact, lang: Lang, card: boolean): View {
         }),
         href: 'muharrir',
         icon: ['course', '🎓'],
+      };
+    case 'share':
+      return {
+        value: money(f.sum, lang),
+        word: true,
+        label: L(
+          'Yechish mumkin',
+          'Available to withdraw',
+          'Можно вывести',
+          'home.available-withdraw.label',
+        ),
+        of: L('Ulushingiz', 'Your share', 'Ваша доля', 'home.share.text'),
+        href: 'daromad/yechish',
+        icon: ['points', '💸'],
       };
     case 'usage':
       return {

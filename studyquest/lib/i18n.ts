@@ -135,6 +135,10 @@ export const ROLE_NAMES: Record<string, readonly [string, string, string]> = {
   independent: ['Mustaqil o‘quvchi', 'Independent learner', 'Самостоятельный ученик'],
   student: ['Foydalanuvchi', 'User', 'Пользователь'],
   teacher: ['O‘qituvchi', 'Teacher', 'Преподаватель'],
+  // qo'shimcha rollar (faqat mustaqil rejim, «Hisoblar» sahifasidagi nomlar bilan bir xil)
+  mentor: ['Mentor', 'Mentor', 'Ментор'],
+  executor: ['Ijrochi', 'Service provider', 'Исполнитель'],
+  moderator: ['Moderator', 'Moderator', 'Модератор'],
   admin: ['Administrator', 'Administrator', 'Администратор'],
 };
 /** Platforma yutuqlari (bazadagi inglizcha nomlar) — tanlangan tilda. */

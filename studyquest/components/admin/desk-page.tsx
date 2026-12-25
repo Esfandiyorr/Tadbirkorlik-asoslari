@@ -8,7 +8,9 @@ import { isStaffLike, sectionsFor, type Section } from '@/lib/admin/duties';
 import { LibraryAdmin } from '../backoffice/library-admin';
 import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
+import { CasesDesk } from './cases';
 import { ClaimsDesk } from './finance/claims';
+import { PayoutsDesk } from './payouts';
 import { SystemStatus } from './system-status';
 import { UsageStats } from './usage-stats';
 import { WorkOrders } from './work-orders';
@@ -52,6 +54,21 @@ const PLACES: Place[] = [
     module: 'finance',
     title: 'To‘lovlarni tekshirish',
     body: (id) => <ClaimsDesk key={id} initial={id} />,
+  },
+  {
+    // 🛟 16.1: nizo va pul qaytarish so'rovlari
+    id: 'murojaat',
+    need: 'disputes',
+    module: 'order-care',
+    title: 'Buyurtma bo‘yicha murojaatlar',
+    body: (id) => <CasesDesk key={id} initial={id} />,
+  },
+  {
+    id: 'yechish',
+    need: 'payouts',
+    module: 'earnings',
+    title: 'Pul yechish so‘rovlari',
+    body: (id) => <PayoutsDesk key={id} initial={id} />,
   },
   { id: 'tizim', need: 'system', title: 'Tizim holati', body: () => <SystemStatus /> },
   {

@@ -17,9 +17,15 @@ export function PayPanel({
   kind,
   product,
   quiet,
+  rest,
+  soft,
 }: {
   kind: ProductKind;
   product: string;
+  /** 📦 16.1: tayyor ish topshirilgan — tugma doim «Qolgan summani to'lash» */
+  rest?: boolean;
+  /** shu ekranda boshqa asosiy tugma bor */
+  soft?: boolean;
   /** hali to'lab bo'lmasa hech narsa ko'rsatilmaydi (sahifaning o'zida boshqa yo'l bor) */
   quiet?: boolean;
 }) {
@@ -123,7 +129,7 @@ export function PayPanel({
       ? L('Tafsilot', 'Details', 'Подробнее', 'pay.details.text')
       : c?.state === 'question'
         ? L('Javob berish', 'Answer', 'Ответить', 'pay.answer.text')
-        : p?.received
+        : p?.received || rest
           ? L('Qolgan summani to‘lash', 'Pay the rest', 'Оплатить остаток', 'pay.pay-rest.text')
           : p
             ? L(
@@ -143,7 +149,7 @@ export function PayPanel({
       </span>
       {(main || p?.state === 'paid' || c?.state === 'checking') && (
         <Button
-          variant={main && c?.state !== 'checking' ? 'default' : 'outline'}
+          variant={main && !soft && c?.state !== 'checking' ? 'default' : 'outline'}
           onClick={() => setOpen(true)}
         >
           {main && c?.state !== 'checking' && <CreditCard size={16} aria-hidden="true" />}

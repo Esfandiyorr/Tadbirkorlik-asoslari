@@ -1,0 +1,617 @@
+/* 📦🛟💸 16.1: tayyor ish namunasi, buyurtma bo'yicha yordam va «Ish va daromad». Hamma ranglar mavzu
+   o'zgaruvchilaridan — ikkala dizayn va qorong'i rejimda bir xil ishlaydi. */
+.cr-box {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-soft);
+}
+.cr-box.is-open {
+  border-color: var(--ad-green);
+}
+.cr-box p,
+.cr-help p,
+.cr-view p,
+.cr-sheet p,
+.cr-staff p,
+.er p {
+  margin: 0;
+}
+.cr-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.cr-facts > div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.cr-facts dt {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.cr-facts dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cr-facts dd small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.cr-facts .is-rest dd {
+  color: var(--ad-amber);
+}
+.cr-note {
+  padding-left: 12px;
+  border-left: 3px solid var(--violet);
+  overflow-wrap: anywhere;
+}
+.cr-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cr-main > button {
+  flex: 1 1 190px;
+  min-height: 48px;
+}
+.cr-box .pw-panel {
+  padding: 12px;
+  background: var(--surface);
+}
+.cr-box .pw-panel > button {
+  justify-self: stretch;
+}
+.cr-lock {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.cr-lock svg,
+.cr-hint svg,
+.cr-help p svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+/* 👁 namuna oynasi */
+.cr-view,
+.cr-sheet {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.cr-hint {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--soft-violet);
+}
+.cr-pages {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+.cr-page {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0;
+}
+.cr-paper {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  /* sahifa rasmi oq qog'oz: qorong'i rejimda ham oq qoladi */
+  background: #fff;
+}
+.cr-paper img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.cr-page.is-pick .cr-paper {
+  cursor: crosshair;
+}
+.cr-page.is-here .cr-paper {
+  outline: 3px solid var(--violet);
+}
+.cr-page figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.cr-page.is-bad {
+  gap: 10px;
+  justify-items: start;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+.cr-pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #b4461f;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+}
+.cr-pin.is-new {
+  background: #5b3fd6;
+}
+.cr-fix {
+  position: sticky;
+  bottom: -1px;
+  display: grid;
+  gap: 12px;
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.cr-spot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+.cr-terms {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.cr-terms b {
+  color: var(--text);
+}
+.cr-file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.cr-file > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* 🛟 yordam */
+.cr-help {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.cr-help.is-live {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ad-blue-soft);
+}
+.cr-help p {
+  display: flex;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.cr-help button {
+  min-height: 44px;
+}
+.cr-what {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.cr-acts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cr-acts button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cr-acts button > svg {
+  flex: none;
+  color: var(--violet);
+}
+.cr-acts button > span {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.cr-acts small {
+  line-height: 1.45;
+  color: var(--muted);
+}
+.cr-acts button:hover:not(:disabled) {
+  border-color: var(--violet);
+}
+.cr-acts button:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.cr-acts button:disabled {
+  background: var(--surface-soft);
+  cursor: default;
+}
+.cr-acts button:disabled > svg {
+  color: var(--muted);
+}
+.cr-past,
+.cr-party,
+.cr-proofs,
+.cr-versions {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cr-past > li,
+.cr-party > li {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.cr-party > li.is-ask {
+  border-color: var(--ad-amber);
+}
+.cr-party header {
+  display: grid;
+  gap: 2px;
+}
+.cr-party small {
+  color: var(--muted);
+}
+.cr-proofs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cr-proofs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  color: var(--text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* 🧑‍🔧 ijrochi va administrator: namuna va versiyalar */
+.cr-staff {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.cr-ready {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.cr-ready > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.cr-ready small,
+.cr-versions small,
+.cr-marks small {
+  color: var(--muted);
+}
+.cr-pick,
+.cr-send {
+  display: grid;
+  gap: 10px;
+}
+.cr-pick > button,
+.cr-send > button {
+  justify-self: start;
+}
+.cr-send > button {
+  min-height: 48px;
+}
+.svc-attach-btn.is-need {
+  border-color: var(--ad-amber);
+  background: var(--ad-amber-soft);
+}
+.cr-versions > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cr-versions > li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.cr-versions > li > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cr-marks {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ad-amber-soft);
+}
+.cr-marks > b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cr-marks ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 24px;
+}
+.cr-marks li {
+  overflow-wrap: anywhere;
+}
+.cr-marks li small {
+  display: block;
+}
+.cr-pre {
+  white-space: pre-wrap;
+}
+
+/* 💸 ish va daromad */
+.er {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.er h2 {
+  margin: 8px 0 0;
+  font-size: 19px;
+}
+.er-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+}
+.er-tabs a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.er-tabs a.on {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+  font-weight: 700;
+}
+.er-tabs a:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.er-empty {
+  padding: 26px 20px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  text-align: center;
+  color: var(--muted);
+}
+.er-jobs,
+.er-deals,
+.er-reviews {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.er-deals {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+.er-jobs > li,
+.er-deals > li,
+.er-reviews > li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 16px;
+}
+.er-jobs > li.is-first {
+  border-color: var(--violet);
+}
+.er-jobs header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.er-jobs header > span:first-child,
+.er-deals header {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.er :is(.er-jobs, .er-deals, .er-reviews) small {
+  color: var(--muted);
+}
+.er-due,
+.er-next {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.er-due svg,
+.er-next svg {
+  flex: none;
+  margin-top: 3px;
+}
+.er-due.is-late {
+  color: var(--ad-red);
+  font-weight: 700;
+}
+.er-next {
+  font-weight: 600;
+}
+.er-jobs .ad-actions > a {
+  min-height: 46px;
+}
+.er-sums {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.er-sums > div {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.er-sums > div.is-main {
+  border-color: transparent;
+  background: var(--ad-green-soft);
+}
+.er-sums dt,
+.er-sums small {
+  color: var(--muted);
+}
+.er-sums small {
+  line-height: 1.4;
+}
+.er-sums dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.er-sums .is-main dt,
+.er-sums .is-main small {
+  color: var(--text);
+}
+.er-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.er-deals .is-sum dt,
+.er-deals .is-sum dd {
+  color: var(--text);
+  font-weight: 800;
+}
+.er-reviews b {
+  color: var(--ad-amber);
+  letter-spacing: 0.1em;
+}
+.er-account,
+.er-ask {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+.er-account header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.er-account p {
+  display: grid;
+  gap: 2px;
+}
+.er-account small {
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .er-sums {
+    grid-template-columns: 1fr 1fr;
+  }
+  .er-sums > div.is-main {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .er-jobs .ad-actions > a {
+    flex: 1 1 100%;
+  }
+  .cr-fix {
+    position: static;
+  }
+  .er-row,
+  .cr-versions > li {
+    align-items: flex-start;
+  }
+}

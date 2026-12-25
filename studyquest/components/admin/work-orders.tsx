@@ -7,6 +7,8 @@ import { Chat, FileList } from '../services';
 import { sendOrderFile, servicesAct } from '../service-files';
 import { StageBadge, StageNow, StageTrack, Terms, orderKind } from '../order-stage';
 import { MoveState, Notes } from '../backoffice/order-desk';
+import { PartyCases, usePartyCases } from '../care/party-cases';
+import { StaffWorks } from '../care/staff-works';
 import { MyMakerPage } from './my-maker';
 import { LoadFail, isStale, timeText, useAdminData } from './kit';
 import {
@@ -184,6 +186,7 @@ function WorkPane({
           dir={o.terms.dir}
         />
       )}
+      {o.care && <OrderCases product={key} />}
       <MoveState order={o} act={act} busy={!!busy} />
       <Chat
         msgs={o.msgs}
@@ -264,13 +267,14 @@ function WorkPane({
             {o.stage === 'accepted' && (
               <Button
                 size="sm"
+                variant={o.care && o.files.length ? 'outline' : 'default'}
                 disabled={!!busy}
                 onClick={() => void act({ op: 'start' }, 'start', 'Ish boshlandi.')}
               >
                 <Play size={14} aria-hidden="true" /> Ishni boshlash
               </Button>
             )}
-            {mine && (
+            {mine && !o.care && (
               <Button
                 size="sm"
                 variant={o.stage === 'accepted' ? 'outline' : 'default'}
@@ -283,6 +287,15 @@ function WorkPane({
               </Button>
             )}
           </div>
+          {o.care && (
+            <StaffWorks
+              order={o}
+              who="exec"
+              can={mine}
+              onDone={(v) => onData(v as WorkView)}
+              reload={reload}
+            />
+          )}
           {!mine && o.status === 'work' && (
             <p className="muted">
               {o.stage === 'check'
@@ -295,4 +308,10 @@ function WorkPane({
       <Notes notes={o.notes} act={act} busy={!!busy} />
     </article>
   );
+}
+/** 🛟 Shu buyurtma bo'yicha administrator savoli yoki qarori (bo'lsa). */
+function OrderCases({ product }: { product: string }) {
+  const { cases, setCases } = usePartyCases();
+  const mine = cases?.filter((c) => c.product === product);
+  return mine?.length ? <PartyCases cases={mine} onCases={setCases} /> : null;
 }

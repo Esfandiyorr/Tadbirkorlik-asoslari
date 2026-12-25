@@ -633,7 +633,7 @@ export async function caseOne(a: Actor, id: string): Promise<CaseDetail> {
     ...(order?.kind
       ? {
           order: {
-            stage: order.stage || order.status,
+            stage: orderStatus(order) === 'review' ? 'review' : order.stage || order.status,
             text: String(order.text || '').slice(0, 2000),
             ...(order.total ? { total: toTiyin(order.total) } : {}),
             ...(order.agreedAt ? { agreedAt: order.agreedAt } : {}),

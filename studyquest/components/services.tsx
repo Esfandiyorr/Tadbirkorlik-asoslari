@@ -45,6 +45,7 @@ import { visualPath } from '@/lib/site-visuals';
 import { PremiumOffer } from './parts';
 import { ReceiptPick, Receipts, uploadReceipt } from './receipt';
 import { ProductBuy } from './product-buy';
+import { WorkBox } from './care/work-box';
 import { PayPanel } from './pay/panel';
 import { usePayOn } from './pay/store';
 import { saveOrderFile, sendOrderFile, servicesAct } from './service-files';
@@ -1906,6 +1907,13 @@ function OrderCard({
   // 💳 15: umumiy to'lov oynasi — hisob ochilgan yoki hali hech narsa to'lanmagan oddiy xizmat buyurtmasi
   const payOn = usePayOn();
   const billed = payOn && !product && (!!o.bill || (!o.trial && !o.paidAt && !o.payOk));
+  const canCancel =
+    o.status === 'work' &&
+    !o.paidAt &&
+    !o.payOk &&
+    !o.deliveredAt &&
+    !o.trialChargedAt &&
+    !((o.bill?.received || 0) > (o.bill?.returned || 0));
   // 🧪 sinov tarifida summa qat'iy, aks holda — buyurtmachi yozgani
   const pay = o.trial ? TRIAL_PRICE : Number(amount.replace(/\D/g, '')) || 0;
   return (
@@ -1982,7 +1990,18 @@ function OrderCard({
         // 🛍 yakuniy test yoki Premium: karta, summa va chek — administrator qabul qilgach o'zi ochiladi
         <ProductBuy product={o.kind as ProductId} />
       )}
-      {billed && o.status !== 'cancel' && <PayPanel kind="service" product={o.uk + '/' + o.id} />}
+      {o.care && !product ? (
+        <WorkBox
+          key={o.work?.n || 0}
+          order={o}
+          pays={billed}
+          quiet={!!(o.offer || o.extra || (o.total && !o.agreedAt))}
+          canCancel={canCancel}
+          onView={onView}
+        />
+      ) : (
+        billed && o.status !== 'cancel' && <PayPanel kind="service" product={o.uk + '/' + o.id} />
+      )}
       {!billed && !product && o.status !== 'cancel' && !delivered && !o.payOk && (
         <p className="svc-note">
           💳{' '}
@@ -2193,7 +2212,7 @@ function OrderCard({
         </p>
       )}
 
-      {(outs.length > 0 || o.link) && (
+      {!o.care && (outs.length > 0 || o.link) && (
         <div className={'svc-result' + (o.dl ? '' : ' is-locked')}>
           <b className="svc-result-title">
             📥 {L('Natija', 'Result', 'Результат', 'services.result.text')}
@@ -2249,7 +2268,8 @@ function OrderCard({
           )}
         </div>
       )}
-      {o.status === 'review' && (
+      {/* 📦 16.1: himoyalangan namunada «Qabul qilish» asl fayl ochilgach chiqadi, tuzatish — namuna ichida */}
+      {o.status === 'review' && (!o.care || o.dl) && (
         <div className="mk-review-box">
           <b>
             👀{' '}
@@ -2385,23 +2405,29 @@ function OrderCard({
             </form>
           ) : (
             <div className="svc-row svc-review-btns">
-              <Button className="svc-big-btn" onClick={() => setMode('accept')}>
-                ✅ {L('Qabul qilish', 'Accept', 'Принять', 'services.accept-2.button')}
-              </Button>
               <Button
                 className="svc-big-btn"
-                variant="outline"
-                disabled={!!o.fixAsk}
-                onClick={() => setMode('fix')}
+                variant={o.care ? 'outline' : 'default'}
+                onClick={() => setMode('accept')}
               >
-                🔁{' '}
-                {L(
-                  'Tuzatish kerak',
-                  'Needs changes',
-                  'Нужны правки',
-                  'services.needs-changes.button',
-                )}
+                ✅ {L('Qabul qilish', 'Accept', 'Принять', 'services.accept-2.button')}
               </Button>
+              {!o.care && (
+                <Button
+                  className="svc-big-btn"
+                  variant="outline"
+                  disabled={!!o.fixAsk}
+                  onClick={() => setMode('fix')}
+                >
+                  🔁{' '}
+                  {L(
+                    'Tuzatish kerak',
+                    'Needs changes',
+                    'Нужны правки',
+                    'services.needs-changes.button',
+                  )}
+                </Button>
+              )}
             </div>
           )}
         </div>
@@ -2500,33 +2526,28 @@ function OrderCard({
         <MoveAsk ready={o.ready} act={act} busy={busy} />
       )}
       <footer className="svc-order-actions">
-        {o.status === 'work' &&
-          !o.paidAt &&
-          !o.payOk &&
-          !o.deliveredAt &&
-          !o.trialChargedAt &&
-          !((o.bill?.received || 0) > (o.bill?.returned || 0)) && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={!!busy}
-              onClick={() => {
-                if (
-                  window.confirm(
-                    L(
-                      'Buyurtmani bekor qilasizmi?',
-                      'Cancel this order?',
-                      'Отменить заказ?',
-                      'services.cancel-this-order.message',
-                    ),
-                  )
+        {canCancel && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!!busy}
+            onClick={() => {
+              if (
+                window.confirm(
+                  L(
+                    'Buyurtmani bekor qilasizmi?',
+                    'Cancel this order?',
+                    'Отменить заказ?',
+                    'services.cancel-this-order.message',
+                  ),
                 )
-                  void act({ op: 'cancel' }, 'cancel');
-              }}
-            >
-              {L('Bekor qilish', 'Cancel order', 'Отменить', 'services.cancel-order.button')}
-            </Button>
-          )}
+              )
+                void act({ op: 'cancel' }, 'cancel');
+            }}
+          >
+            {L('Bekor qilish', 'Cancel order', 'Отменить', 'services.cancel-order.button')}
+          </Button>
+        )}
         {!isActive(o.status) && !hasTrialDebt(o) && (
           <Button
             size="sm"
@@ -2618,6 +2639,7 @@ export function FileList({
   remove,
   locked = false,
   big = false,
+  word,
 }: {
   files: OrderFile[];
   o: string;
@@ -2626,6 +2648,8 @@ export function FileList({
   locked?: boolean;
   /** buyurtmachiga tayyor ish: katta qator va katta «Yuklab olish» tugmasi */
   big?: boolean;
+  /** tugma matni (masalan, «Asl faylni yuklab olish») */
+  word?: string;
 }) {
   const { lang, request, toast } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
@@ -2685,7 +2709,9 @@ export function FileList({
               onClick={() => void get(f)}
             >
               <Download size={big ? 18 : 14} />{' '}
-              {state[f.id] || L('Yuklab olish', 'Download', 'Скачать', 'services.download.button')}
+              {state[f.id] ||
+                word ||
+                L('Yuklab olish', 'Download', 'Скачать', 'services.download.button')}
             </Button>
           )}
           {remove && (

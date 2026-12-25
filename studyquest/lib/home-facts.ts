@@ -30,6 +30,8 @@ export type HomeMine = {
   usage?: { done: number; started: number };
   /** o'qituvchi: saytdagi kurslari va ulardagi o'quvchilar soni (16) */
   learners?: { n: number; courses: number };
+  /** ijrochi yoki o'qituvchi: hozir yechish mumkin bo'lgan ulush, tiyin (16.1) */
+  share?: number;
 };
 
 export type HomeFact =
@@ -45,6 +47,7 @@ export type HomeFact =
   | { kind: 'questions'; n: number }
   | { kind: 'usage'; done: number; started: number }
   | { kind: 'learners'; n: number; courses: number }
+  | { kind: 'share'; sum: number }
   | { kind: 'order'; n: number; title: string; stage: OrderStage; days?: number }
   | { kind: 'book'; id: string; title: string; percent: number }
   | { kind: 'arena'; points: number }
@@ -159,6 +162,7 @@ export function homeFacts(i: FactsInput): HomeFact[] {
           },
         ]
       : [];
+  const share: HomeFact[] = mine?.share ? [{ kind: 'share', sum: mine.share }] : [];
   const personal: HomeFact[] = [
     ...(mine?.book && !shut.includes('library') ? [{ kind: 'book' as const, ...mine.book }] : []),
     ...(mine?.arena && !shut.includes('arena')
@@ -181,6 +185,7 @@ export function homeFacts(i: FactsInput): HomeFact[] {
     return [
       ...(i.waiting ? [{ kind: 'questions' as const, n: i.waiting }] : []),
       ...(mine?.learners ? [{ kind: 'learners' as const, ...mine.learners }] : []),
+      ...share,
       ...(mine?.usage && u.role === 'admin' ? [{ kind: 'usage' as const, ...mine.usage }] : []),
       ...order,
       ...personal,
@@ -188,7 +193,7 @@ export function homeFacts(i: FactsInput): HomeFact[] {
     ].slice(0, max);
 
   const studied = shut.includes('lessons') ? [] : studiedCourses(i);
-  if (!studied.length) return [...order, ...personal, ...site()].slice(0, max);
+  if (!studied.length) return [...order, ...share, ...personal, ...site()].slice(0, max);
 
   const main = d.courses.find((c) => !c.extra) || d.courses[0];
   const totals = courseTotals(d);
@@ -231,6 +236,7 @@ export function homeFacts(i: FactsInput): HomeFact[] {
       ? [{ kind: 'time' as const, course: main.id, seconds: totals.seconds }]
       : []),
     ...(i.study && active ? [{ kind: 'earning' as const, course: main.id, n: active }] : []),
+    ...share,
     ...personal,
     ...site(studied.map((c) => c.id)),
   ];

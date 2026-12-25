@@ -24,6 +24,7 @@ import { Chat, FileList } from '../services';
 import { Receipts } from '../receipt';
 import { StageBadge, orderKind } from '../order-stage';
 import { isStale } from '../admin/kit';
+import { StaffWorks } from '../care/staff-works';
 import { OrderDesk } from './order-desk';
 import { ServicesCatalog } from './services-catalog';
 import { MakersAdmin } from './makers-admin';
@@ -822,9 +823,9 @@ function AdminChat({
                 ? L('Chek hali yuborilmagan.', 'No receipt yet.', 'Чек ещё не отправлен.')
                 : o.deliveredAt || o.status !== 'work'
                   ? L(
-                      'Natija yuborilgan — buyurtmachi to‘lov qilib chek yuklaydi.',
-                      'Result sent — the client will pay and upload a receipt.',
-                      'Результат отправлен — заказчик оплатит и загрузит чек.',
+                      'Natija yuborilgan — mijoz to‘lashi kutilmoqda.',
+                      'Result sent — waiting for the client to pay.',
+                      'Результат отправлен — ожидается оплата клиента.',
                     )
                   : L(
                       'To‘lov natija yuborilgach ochiladi.',
@@ -937,14 +938,24 @@ function AdminChat({
               <ExternalLink size={14} /> {o.link}
             </a>
           )}
-          <small className="muted">
-            👁{' '}
-            {L(
-              'Mijoz to‘lovgacha ishni faqat shu havola orqali ko‘radi — Google Drive, Canva va h.k.da «faqat ko‘rish» huquqi bilan ulashing. Fayllar to‘lov qabul qilingach yuklab olinadi.',
-              'Before paying, the client only views the work via this link — share it as “view only” in Google Drive, Canva, etc. Files can be downloaded once the payment is accepted.',
-              'До оплаты заказчик видит работу только по этой ссылке — поделитесь ею в Google Drive, Canva и т. п. с правом «только просмотр». Файлы можно скачать после подтверждения оплаты.',
-            )}
-          </small>
+          {o.care ? (
+            <StaffWorks
+              order={o}
+              who="admin"
+              can={o.status === 'work' && !(o.total && !o.agreedAt)}
+              onDone={(v) => onView(v as ServicesAdminView)}
+              reload={reload}
+            />
+          ) : (
+            <small className="muted">
+              👁{' '}
+              {L(
+                'Mijoz to‘lovgacha ishni faqat shu havola orqali ko‘radi — Google Drive, Canva va h.k.da «faqat ko‘rish» huquqi bilan ulashing. Fayllar to‘lov qabul qilingach yuklab olinadi.',
+                'Before paying, the client only views the work via this link — share it as “view only” in Google Drive, Canva, etc. Files can be downloaded once the payment is accepted.',
+                'До оплаты заказчик видит работу только по этой ссылке — поделитесь ею в Google Drive, Canva и т. п. с правом «только просмотр». Файлы можно скачать после подтверждения оплаты.',
+              )}
+            </small>
+          )}
           {!!outs.length && (
             <div className={'svc-dl-state' + (o.dl ? ' is-open' : '')}>
               <span>
@@ -992,7 +1003,7 @@ function AdminChat({
           )}
           {o.status !== 'done' && (
             <div className="svc-row">
-              {o.status === 'work' && (
+              {o.status === 'work' && !o.care && (
                 <Button
                   size="sm"
                   disabled={busyNow || !ready || (!!o.total && !o.agreedAt)}
@@ -1123,6 +1134,7 @@ function Settings({
   const { request, toast } = useApp();
   const [how, setHow] = useState(view.how);
   const [days, setDays] = useState(view.workdays);
+  const [fix, setFix] = useState(String(view.fixDays || ''));
   const [busy, setBusy] = useState(false);
   async function save(input: Record<string, unknown>) {
     setBusy(true);
@@ -1194,7 +1206,7 @@ function Settings({
         className="sw-days"
         onSubmit={(e) => {
           e.preventDefault();
-          void save({ op: 'workdays', days });
+          void save({ op: 'workdays', days, ...(view.fixDays ? { fix: Number(fix) } : {}) });
         }}
       >
         <fieldset>
@@ -1220,13 +1232,33 @@ function Settings({
             </label>
           ))}
         </fieldset>
+        {!!view.fixDays && (
+          <label className="ad-field">
+            {L(
+              'Bepul tuzatishga beriladigan ish kuni',
+              'Working days given for a free revision',
+              'Рабочих дней на бесплатную правку',
+            )}
+            <input
+              className="input"
+              inputMode="numeric"
+              value={fix}
+              onChange={(e) => setFix(e.target.value.replace(/\D/g, '').slice(0, 2))}
+            />
+          </label>
+        )}
         <Button
           type="submit"
           size="sm"
           variant="outline"
-          disabled={busy || !days.length || days.join() === view.workdays.join()}
+          disabled={
+            busy ||
+            !days.length ||
+            (!!view.fixDays && !Number(fix)) ||
+            (days.join() === view.workdays.join() && Number(fix || 0) === (view.fixDays || 0))
+          }
         >
-          {L('Ish kunlarini saqlash', 'Save working days', 'Сохранить рабочие дни')}
+          {L('Muddat qoidasini saqlash', 'Save deadline rules', 'Сохранить правила срока')}
         </Button>
       </form>
       <form
