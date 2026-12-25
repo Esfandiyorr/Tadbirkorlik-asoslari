@@ -31,9 +31,10 @@ import {
 import { STATE_TITLE } from '../../admin/system';
 import { personSections, staffPeople, staffScope } from './duties';
 import { moduleOff } from './gate';
-import { financeOn } from '../commerce/on';
+import { financeOn, referralOn } from '../commerce/on';
 import { financeWork } from '../commerce/work';
 import { caseWork } from '../commerce/cases';
+import { referralWork } from '../commerce/referral';
 import { careOn } from '../commerce/works';
 import { earningsOn, payoutWork } from '../commerce/earnings';
 import { madeOn } from '../unistay/course-made';
@@ -364,6 +365,12 @@ export const SOURCES: {
     module: 'finance',
     on: financeOn,
     load: ({ a, now }) => financeWork(a, now),
+  },
+  {
+    sections: ['payments'],
+    module: 'referral',
+    on: referralOn,
+    load: ({ a }) => referralWork(a),
   },
   {
     sections: ['disputes'],

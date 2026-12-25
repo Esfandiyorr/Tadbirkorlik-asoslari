@@ -100,7 +100,8 @@ export const productOf = (a: Actor, kind: ProductKind, product: string) =>
   kind === 'course' ? courseProduct(a, product) : serviceProduct(a, product);
 
 /** Sotuvchining shu xariddagi ulushi. Sotuvchi bor, qoida yo'q — null (sotuv boshlanmaydi). */
-export async function shareOf(p: Product, list: number, amount: number) {
+export async function shareOf(p: Product, list: number, amount: number, cover?: DiscountBy | null) {
+  // cover — shu chegirmaning o'zida belgilangan (promokod, taklif bonusi); bo'lmasa ulush qoidasidagidek
   if (!p.payee) return { bps: 0, full: 0, by: 'shared' as DiscountBy, rule: null as number | null };
   const rule = await findRule({
     kind: p.kind,
@@ -108,11 +109,7 @@ export async function shareOf(p: Product, list: number, amount: number) {
     person: p.payee,
   });
   if (!rule) return null;
-  return {
-    bps: rule.bps,
-    full: payeeFull(list, amount, rule.bps, rule.by),
-    by: rule.by,
-    rule: rule.id,
-  };
+  const by = cover || rule.by;
+  return { bps: rule.bps, full: payeeFull(list, amount, rule.bps, by), by, rule: rule.id };
 }
 export const sumText = (tiyin: number) => formatSum(Math.round(tiyin / 100));

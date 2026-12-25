@@ -21,7 +21,13 @@ import {
   type Db,
   type Purchase,
 } from './core';
-import { settleDiscount } from './discounts';
+import {
+  claimDiscount,
+  decideDiscount,
+  discountHeld,
+  discountNames,
+  settleDiscount,
+} from './discounts';
 import { notice, pushLater } from './notices';
 import { syncOrder } from './orders';
 import { sumText } from './products';
@@ -60,8 +66,9 @@ const SELECT = `select p.*, c.id cid, c.v cv, c.state cstate, c.payer, c.amount 
   from pay_claims c join purchases p on p.id = c.purchase_id join users u on u.id = c.user_id
   left join users t on t.id = p.payee_id`;
 
-function rowView(r: Row): ClaimRow {
+function rowView(r: Row, disc: Awaited<ReturnType<typeof discountNames>>): ClaimRow {
   const p = purchaseRow(r);
+  const cut = claimDiscount(p, disc(p), r.late);
   const amount = Number(r.camount);
   const after = splitNet(netOf(p) + amount, { amount: p.amount, payeeFull: p.payee_full });
   return {
@@ -87,6 +94,7 @@ function rowView(r: Row): ClaimRow {
     thread: r.thread || [],
     reason: r.reason,
     late: r.late,
+    ...(cut ? { disc: cut } : {}),
     second: p.state === 'paid' && r.cstate !== 'approved',
     alike: Number(r.alike),
     opens: opensText(p),
@@ -108,13 +116,14 @@ export async function claimsView(a: Actor, done = false): Promise<ClaimRow[]> {
       ? `${SELECT} where c.state in ('approved', 'rejected') order by c.decided_at desc nulls last limit 100`
       : `${SELECT} where c.state in ('checking', 'question') order by c.updated_at limit 300`,
   );
-  return rows.map(rowView);
+  const disc = await discountNames(rows.map(purchaseRow));
+  return rows.map((r) => rowView(r, disc));
 }
 export async function claimOne(a: Actor, id: string): Promise<ClaimRow> {
   await requireFinance(a);
   const [r] = await query<Row>(`${SELECT} where c.id = $1`, [id]);
   if (!r) throw new ApiError(404, 'So‘rov topilmadi.');
-  return rowView(r);
+  return rowView(r, await discountNames([purchaseRow(r)]));
 }
 
 const at = { id: z.string().max(60), v: z.number().int().min(0) };
@@ -160,7 +169,14 @@ export function incomeFacts(v: { amount: number; opRef: string; date: string; ti
   return { at: new Date(t!), op, amount: toTiyin(v.amount) };
 }
 
-type Claim = { id: string; v: number; state: ClaimState; user_id: string; amount: string };
+type Claim = {
+  id: string;
+  v: number;
+  state: ClaimState;
+  user_id: string;
+  amount: string;
+  late: boolean;
+};
 /** Xarid, keyin so'rov qulflanadi (hamma joyda shu tartib). Boshqa administrator ulgurgan bo'lsa — aniq xabar. */
 async function openClaim(c: Db, id: string, v: number) {
   const [ref] = await rowsOf<{ purchase_id: string }>(
@@ -172,7 +188,7 @@ async function openClaim(c: Db, id: string, v: number) {
   const p = await lockPurchase(c, ref.purchase_id);
   const [cl] = await rowsOf<Claim>(
     c,
-    'select id, v, state, user_id, amount from pay_claims where id = $1 for update',
+    'select id, v, state, user_id, amount, late from pay_claims where id = $1 for update',
     [id],
   );
   if (cl.state === 'approved' || cl.state === 'rejected')
@@ -190,13 +206,13 @@ const target = (p: Pick<Purchase, 'kind' | 'product'>) =>
   p.kind === 'course' ? '/#course/' + p.product : '/#services/mine/' + p.product.split('/')[1];
 
 /** Tushumdan keyingi umumiy qadamlar: chegirma, mukofot va xaridorga xabar. Qo'lda ham, provayderda ham shu. */
-export async function afterIncome(c: Db, before: Purchase, b: Booked, key: string, honor = false) {
+export async function afterIncome(c: Db, before: Purchase, b: Booked, key: string) {
   const T = await notifyTexts();
   const p = b.purchase;
   if (b.opened) {
     // kursga yozilish — kirish huquqidan alohida yozuv; guruhni odamning o'zi keyin kurs ichida tanlaydi
     if (p.kind === 'course') await enrol(c, p.user_id, p.product);
-    await settleDiscount(c, p, honor);
+    await settleDiscount(c, p);
     await onPaid(c, p);
   }
   const kind = b.opened ? 'paid' : before.state === 'paid' ? 'second' : 'part';
@@ -226,8 +242,9 @@ export async function approveClaim(a: Actor, v: z.infer<typeof approveInput>) {
   await requireFinance(a);
   const f = incomeFacts(v);
   await transaction(async (c) => {
-    const { p, cl } = await openClaim(c, v.id, v.v);
-    check(p.state === 'open' || p.state === 'paid', 409, 'Bu buyurtma yopilgan.');
+    const { p: was, cl } = await openClaim(c, v.id, v.v);
+    check(was.state === 'open' || was.state === 'paid', 409, 'Bu buyurtma yopilgan.');
+    const p = await decideDiscount(c, a.id, was, cl.late, v.honor);
     const decision = await decide(c, {
       by: a.id,
       action: 'claim.approved',
@@ -247,7 +264,7 @@ export async function approveClaim(a: Actor, v: z.infer<typeof approveInput>) {
       decision,
       claim: cl.id,
     });
-    await afterIncome(c, p, b, cl.id, v.honor);
+    await afterIncome(c, p, b, cl.id);
   });
   pushLater();
 }
@@ -257,14 +274,15 @@ export async function recordIncome(a: Actor, v: z.infer<typeof incomeInput>) {
   await transaction(async (c) => {
     const [ref] = await rowsOf<{ id: string }>(c, 'select id from purchases where no = $1', [v.no]);
     if (!ref) throw new ApiError(404, 'Bunday buyurtma raqami yo‘q.');
-    const p = await lockPurchase(c, ref.id);
-    check(p.state === 'open' || p.state === 'paid', 409, 'Bu buyurtma yopilgan.');
+    const was = await lockPurchase(c, ref.id);
+    check(was.state === 'open' || was.state === 'paid', 409, 'Bu buyurtma yopilgan.');
     const open = await rowsOf(
       c,
       `select 1 from pay_claims where purchase_id = $1 and state in ('checking', 'question')`,
-      [p.id],
+      [was.id],
     );
     check(!open.length, 409, 'Bu buyurtma bo‘yicha ochiq so‘rov bor — o‘sha so‘rovni tasdiqlang.');
+    const p = await decideDiscount(c, a.id, was, was.price_until.getTime() < Date.now(), v.honor);
     const decision = await decide(c, {
       by: a.id,
       action: 'income.recorded',
@@ -278,7 +296,7 @@ export async function recordIncome(a: Actor, v: z.infer<typeof incomeInput>) {
       amount: f.amount,
       decision,
     });
-    await afterIncome(c, p, b, 'd' + decision, v.honor);
+    await afterIncome(c, p, b, 'd' + decision);
   });
   pushLater();
 }
@@ -306,7 +324,8 @@ export async function askClaim(a: Actor, v: z.infer<typeof askInput>) {
   });
   pushLater();
 }
-/** «Rad etish»: sababni xaridor ko'radi, tuzatib qayta yuborishi uchun narx yana bir kun saqlanadi. */
+/** «Rad etish»: sababni xaridor ko'radi, tuzatib qayta yuborishi uchun narx yana bir kun saqlanadi. Kechikib yuborilgan
+    va chegirmasi tugagan bo'lsa — cho'zilmaydi (joy boshqalarga ochilgan bo'lishi mumkin). */
 export async function rejectClaim(a: Actor, v: z.infer<typeof rejectInput>) {
   await requireFinance(a);
   const T = await notifyTexts();
@@ -317,11 +336,12 @@ export async function rejectClaim(a: Actor, v: z.infer<typeof rejectInput>) {
               updated_at = now(), v = v + 1 where id = $1`,
       [cl.id, v.reason, a.id],
     );
-    await c.query(
-      `update purchases set price_until = greatest(price_until, now() + interval '24 hours'), updated_at = now()
-        where id = $1 and state = 'open'`,
-      [p.id],
-    );
+    if (!p.disc_kind || (!cl.late && (await discountHeld(c, p))))
+      await c.query(
+        `update purchases set price_until = greatest(price_until, now() + interval '24 hours'), updated_at = now()
+          where id = $1 and state = 'open'`,
+        [p.id],
+      );
     await decide(c, { by: a.id, action: 'claim.rejected', target: 'c:' + cl.id, reason: v.reason });
     if (p.kind === 'service') await syncOrder(c, p);
     await notice(c, {

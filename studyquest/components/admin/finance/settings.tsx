@@ -34,6 +34,7 @@ export function SettingsPanel() {
     </div>
   );
 }
+const sumText = (sum: number) => sum.toLocaleString('ru-RU') + ' so‘m';
 const cardText = (v: string) => v.replace(/(\d{4})(?=\d)/g, '$1 ');
 function RequisitesCard({ d, reload }: Data) {
   const [open, setOpen] = useState(false);
@@ -232,15 +233,13 @@ function RulesCard({ d, reload }: Data) {
           ['Narx necha soat saqlanadi', s.priceHours + ' soat'],
           [MISSING.refundDays, days(s.refundDays)],
           [MISSING.holdDays, days(s.holdDays)],
-          [
-            MISSING.payoutMin,
-            s.payoutMin === null ? 'belgilanmagan' : s.payoutMin.toLocaleString('ru-RU') + ' so‘m',
-          ],
+          [MISSING.payoutMin, s.payoutMin === null ? 'belgilanmagan' : sumText(s.payoutMin)],
           [MISSING.docDays, days(s.docDays)],
           [
             MISSING.referral,
             s.referral
-              ? `${s.referral.percent}% chegirma, ${s.referral.days} kun amal qiladi, ${s.referral.wait} kun kutiladi`
+              ? `${s.referral.percent}% chegirma, ${s.referral.days} kun amal qiladi, ${s.referral.wait} kun kutiladi` +
+                (s.referral.min ? `, xarid kamida ${sumText(s.referral.min)}` : '')
               : 'belgilanmagan',
           ],
         ]}
@@ -264,6 +263,7 @@ function RulesSheet({ d, reload, onClose }: Data & { onClose: () => void }) {
     percent: String(s.referral?.percent || ''),
     days: String(s.referral?.days || ''),
     wait: s.referral ? String(s.referral.wait) : '',
+    min: String(s.referral?.min || ''),
     course: s.referral?.kinds.includes('course') ?? true,
     service: s.referral?.kinds.includes('service') ?? false,
     by: (s.referral?.by || 'platform') as DiscountBy,
@@ -301,6 +301,7 @@ function RulesSheet({ d, reload, onClose }: Data & { onClose: () => void }) {
                   days: Number(ref.days),
                   wait: Number(ref.wait || 0),
                   kinds: (['course', 'service'] as const).filter((k) => ref[k]),
+                  min: Number(ref.min || 0),
                   by: ref.by,
                 }
               : null,
@@ -347,16 +348,20 @@ function RulesSheet({ d, reload, onClose }: Data & { onClose: () => void }) {
                     ['percent', 'Chegirma, %', 'Bir martalik'],
                     ['days', 'Necha kun amal qiladi', 'Ochilgan kundan'],
                     ['wait', 'Necha kun kutiladi', 'Do‘st xaridi tasdiqlangach'],
+                    ['min', 'Do‘st xaridi kamida, so‘m', 'Bo‘sh qoldirilsa — chegarasiz'],
                   ] as const
                 ).map(([k, name, hint]) => (
                   <label className="ad-field" key={k}>
                     {name}
                     <input
-                      required
+                      required={k !== 'min'}
                       inputMode="numeric"
                       value={ref[k]}
                       onChange={(e) =>
-                        setRef({ ...ref, [k]: e.target.value.replace(/\D/g, '').slice(0, 3) })
+                        setRef({
+                          ...ref,
+                          [k]: e.target.value.replace(/\D/g, '').slice(0, k === 'min' ? 9 : 3),
+                        })
                       }
                     />
                     <small>{hint}</small>
@@ -369,7 +374,7 @@ function RulesSheet({ d, reload, onClose }: Data & { onClose: () => void }) {
                   checked={ref.course}
                   onChange={(e) => setRef({ ...ref, course: e.target.checked })}
                 />
-                Kurslarga
+                Kurslar (do‘st xaridi va chegirma)
               </label>
               <label className="fn-check">
                 <input
@@ -377,7 +382,7 @@ function RulesSheet({ d, reload, onClose }: Data & { onClose: () => void }) {
                   checked={ref.service}
                   onChange={(e) => setRef({ ...ref, service: e.target.checked })}
                 />
-                Xizmatlarga
+                Xizmatlar (do‘st xaridi va chegirma)
               </label>
               <label className="ad-field">
                 Chegirmani kim ko‘taradi

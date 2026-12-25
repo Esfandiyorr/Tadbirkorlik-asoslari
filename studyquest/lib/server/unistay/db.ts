@@ -65,8 +65,9 @@ export async function query<T extends Record<string, unknown> = Record<string, u
 }
 
 const RETRY = new Set(['40001', '40P01']); // serializatsiya to'qnashuvi, o'zaro qulf
-/** SERIALIZABLE tranzaksiya: to'qnashuvda 5 martagacha qayta urinadi (f qayta chaqirilishi xavfsiz bo'lsin). */
-export async function transaction<T>(f: (c: PoolClient) => Promise<T>): Promise<T> {
+/** SERIALIZABLE tranzaksiya: to'qnashuvda 5 martagacha qayta urinadi (f qayta chaqirilishi xavfsiz bo'lsin).
+    Ko'pchilik bitta qatorga talashadigan joyda (promokoddagi oxirgi joylar) urinishlar soni ko'proq beriladi. */
+export async function transaction<T>(f: (c: PoolClient) => Promise<T>, tries = 5): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     let client: PoolClient;
     try {
@@ -82,8 +83,10 @@ export async function transaction<T>(f: (c: PoolClient) => Promise<T>): Promise<
     } catch (e) {
       await client.query('rollback').catch(() => {});
       const code = (e as { code?: string } | null)?.code || '';
-      if (RETRY.has(code) && attempt < 4) {
-        await new Promise((r) => setTimeout(r, 10 * 2 ** attempt + Math.random() * 20));
+      if (RETRY.has(code) && attempt < tries - 1) {
+        await new Promise((r) =>
+          setTimeout(r, 10 * 2 ** Math.min(attempt, 4) + Math.random() * 20),
+        );
         continue;
       }
       throw mapError(e);

@@ -24,10 +24,13 @@ export const settingsData = z
         days: z.number().int().min(1).max(365),
         /** do'st xaridi tasdiqlangach necha kun kutiladi (qaytarish davri) */
         wait: z.number().int().min(0).max(90),
+        /** do'stning qaysi xaridi mos va chegirma nimaga ishlaydi */
         kinds: z
           .array(z.enum(['course', 'service']))
           .min(1)
           .max(2),
+        /** do'st xaridining eng kam summasi (so'm), qaytarilganidan keyin ham */
+        min: z.number().int().min(0).max(100_000_000).default(0),
         by: z.enum(['shared', 'platform', 'payee']),
       })
       .strict()

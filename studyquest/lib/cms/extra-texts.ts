@@ -161,6 +161,14 @@ const NOTIFY: [string, string, string][] = [
   ['refund-ok.text', 'Pul qaytarish', '{title} — pul bankda o‘tkazilgach yana xabar beramiz.'],
   ['refund-done.title', 'Pul qaytarish', 'Pul qaytarildi: {sum}'],
   ['refund-done.text', 'Pul qaytarish', '{title}'],
+  ['bonus-on.title', 'Do‘stni taklif qilish', 'Taklif chegirmasi ochildi'],
+  [
+    'bonus-on.text',
+    'Do‘stni taklif qilish',
+    '{percent} chegirma. Keyingi xaridingizda bir marta ishlating.',
+  ],
+  ['bonus-off.title', 'Do‘stni taklif qilish', 'Taklif chegirmasi bekor bo‘ldi'],
+  ['bonus-off.text', 'Do‘stni taklif qilish', 'Mukofot shartlari bajarilmadi.'],
 ];
 
 export const EXTRA_TEXTS: TextDef[] = [

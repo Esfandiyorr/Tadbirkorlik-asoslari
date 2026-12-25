@@ -60,7 +60,8 @@ export type PurchaseView = {
   paidAt?: number;
   claim?: ClaimView;
   refunds: { amount: number; state: 'approved' | 'done' | 'cancelled'; at: number }[];
-  disc?: { kind: 'promo' | 'bonus'; label: string };
+  /** chegirma: promokod nomi (bonusda — bo'sh) va foizi; held — joyi hali shu xaridda band */
+  disc?: { kind: 'promo' | 'bonus'; label: string; percent: number; held: boolean };
 };
 /** Nega hozir to'lab bo'lmaydi. */
 export type PayStop =
@@ -108,6 +109,8 @@ export type ClaimRow = {
   thread: ClaimNote[];
   reason: string;
   late: boolean;
+  /** chegirma; ask — joyi bo'shagan: tasdiqlashda saqlash yoki saqlamaslikni administrator tanlaydi */
+  disc?: { label: string; off: number; list: number; ask: boolean };
   /** shu xarid allaqachon to'langan: ikkinchi tushum */
   second: boolean;
   /** shu ism va summa bilan boshqa so'rovlar soni (takror deb hisoblanmaydi — faqat eslatma) */
@@ -419,3 +422,101 @@ export type PayoutTask = PayoutRow & {
 };
 /** Ulush o'tkaziladigan hisob: karta raqami emas, bank hisobi yoki kartaning o'zi — o'zi kiritadi. */
 export type PayeeAccount = { holder: string; bank: string; account: string };
+
+/* ---------- 🏷 16.1-4: promokodlar ---------- */
+/** Promokod nega mos kelmadi: brauzer shu kod bo'yicha uch tilda tushuntiradi. */
+export const PROMO_STOPS = [
+  'none',
+  'soon',
+  'ended',
+  'product',
+  'group',
+  'first',
+  'mine',
+  'limit',
+  'busy',
+  'small',
+  'bonus',
+  'one',
+] as const;
+export type PromoStop = (typeof PROMO_STOPS)[number];
+export type PromoState = 'live' | 'soon' | 'ended' | 'full' | 'stopped';
+export type PromoRow = {
+  id: string;
+  v: number;
+  code: string;
+  percent: number;
+  starts: number;
+  ends?: number;
+  /** null — cheklanmagan */
+  max: number | null;
+  perUser: number;
+  first: boolean;
+  /** null — hammasi */
+  courses: string[] | null;
+  services: string[] | null;
+  groups: string[];
+  by: DiscountBy | null;
+  note: string;
+  state: PromoState;
+  used: number;
+  held: number;
+  left: number | null;
+};
+export type PromoDesk = {
+  codes: PromoRow[];
+  courses: { id: string; title: string }[];
+  services: { id: string; title: string }[];
+  groups: string[];
+};
+/** «Qo'llash» natijasi (tiyin). */
+export type PromoCheck = {
+  code: string;
+  percent: number;
+  list: number;
+  off: number;
+  amount: number;
+};
+
+/* ---------- 🎁 16.1-6: do'stni taklif qilish ---------- */
+export type BonusState =
+  'waiting' | 'review' | 'active' | 'held' | 'used' | 'cancelled' | 'expired';
+/** Taklif qilgan odamga: do'stning ismi, xaridi va summasi bu yerda yo'q. */
+export type BonusView = {
+  id: string;
+  state: BonusState;
+  percent: number;
+  kinds: ProductKind[];
+  /** faol bo'lsa — shu vaqtgacha; kutilayotgan bo'lsa — shu kundan */
+  until?: number;
+  at: number;
+};
+export type ReferralView = {
+  /** null — administrator mukofot shartlarini hali tasdiqlamagan */
+  terms: { percent: number; days: number; wait: number; kinds: ProductKind[]; min: number } | null;
+  code?: string;
+  /** shu havola bilan ochilgan hisoblar soni (kimligi ko'rsatilmaydi) */
+  joined: number;
+  rewards: BonusView[];
+};
+export const BONUS_FLAGS = ['name', 'payer', 'same-payer', 'many', 'seller'] as const;
+export type BonusFlag = (typeof BONUS_FLAGS)[number];
+/** Moliyaviy administratorga. */
+export type BonusTask = BonusView & {
+  v: number;
+  inviter: string;
+  friend: string;
+  no: string;
+  title: string;
+  flags: BonusFlag[];
+  /** ishlatilgan bonusning manbasi qaytarilgan: ko'rib chiqish kerak */
+  revoked: boolean;
+  /** bonus qaysi xaridda ishlatilgan */
+  usedNo?: string;
+  reason: string;
+};
+export type ReferralDesk = {
+  tasks: BonusTask[];
+  recent: BonusTask[];
+  sums: { joined: number; waiting: number; active: number; used: number; cancelled: number };
+};

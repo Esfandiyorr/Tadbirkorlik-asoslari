@@ -1,6 +1,8 @@
 import 'server-only';
 import type { Db, Purchase } from './core';
+import { friendPaid, friendRefunded } from './referral';
 
-/* 🎁 Taklif mukofoti ulanish nuqtalari (16.1-6 da to'ldiriladi). */
-export async function onPaid(_c: Db, _p: Purchase): Promise<void> {}
-export async function onRefunded(_c: Db, _p: Purchase, _full: boolean): Promise<void> {}
+/* 🎁 Pul yozilgandan keyin taklif mukofotiga ta'siri. Shu tranzaksiyaning o'zida: xarid tasdiqlanmasa mukofot ham yo'q. */
+export const onPaid = (c: Db, p: Purchase): Promise<void> => friendPaid(c, p);
+export const onRefunded = (c: Db, p: Purchase, full: boolean): Promise<void> =>
+  friendRefunded(c, p, full);

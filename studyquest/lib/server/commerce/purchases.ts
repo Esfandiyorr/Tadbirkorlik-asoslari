@@ -29,14 +29,16 @@ import {
   type Purchase,
 } from './core';
 import {
+  discountHeld,
   discountInfo,
-  discountLabel,
+  discountNames,
   releaseDiscount,
   reserveDiscount,
   type DiscountPick,
 } from './discounts';
 import { notice, pushLater } from './notices';
 import { syncOrder } from './orders';
+import { promoCode } from './promo';
 import { productOf, shareOf, type Product } from './products';
 import { activeRequisites, hasCardNumber, openMethods } from './requisites';
 import { chiefIds } from './people';
@@ -82,7 +84,7 @@ export const claimView = (c: ClaimRowDb): ClaimView => ({
 async function viewAll(list: Purchase[]): Promise<PurchaseView[]> {
   if (!list.length) return [];
   const ids = list.map((p) => p.id);
-  const [claims, refunds] = await Promise.all([
+  const [claims, refunds, disc] = await Promise.all([
     query<ClaimRowDb>(
       `select distinct on (purchase_id) * from pay_claims where purchase_id = any($1)
         order by purchase_id, created_at desc, id desc`,
@@ -99,39 +101,39 @@ async function viewAll(list: Purchase[]): Promise<PurchaseView[]> {
         where purchase_id = any($1) and state <> 'cancelled' order by approved_at`,
       [ids],
     ),
+    discountNames(list),
   ]);
-  return Promise.all(
-    list.map(async (p): Promise<PurchaseView> => {
-      const claim = claims.find((x) => x.purchase_id === p.id);
-      return {
-        id: p.id,
-        no: p.no,
-        kind: p.kind,
-        product: p.product,
-        title: p.title,
-        list: p.list_amount,
-        discount: p.discount,
-        amount: p.amount,
-        received: p.received,
-        returned: p.returned,
-        rest: restOf(p),
-        until: ms(p.price_until),
-        state: p.state,
-        access: p.access,
-        at: ms(p.created_at),
-        ...(p.paid_at ? { paidAt: ms(p.paid_at) } : {}),
-        ...(claim ? { claim: claimView(claim) } : {}),
-        refunds: refunds
-          .filter((r) => r.purchase_id === p.id)
-          .map((r) => ({
-            amount: Number(r.amount),
-            state: r.state,
-            at: ms(r.done_at || r.approved_at),
-          })),
-        ...(p.disc_kind ? { disc: { kind: p.disc_kind, label: await discountLabel(p) } } : {}),
-      };
-    }),
-  );
+  return list.map((p): PurchaseView => {
+    const claim = claims.find((x) => x.purchase_id === p.id);
+    const cut = disc(p);
+    return {
+      id: p.id,
+      no: p.no,
+      kind: p.kind,
+      product: p.product,
+      title: p.title,
+      list: p.list_amount,
+      discount: p.discount,
+      amount: p.amount,
+      received: p.received,
+      returned: p.returned,
+      rest: restOf(p),
+      until: ms(p.price_until),
+      state: p.state,
+      access: p.access,
+      at: ms(p.created_at),
+      ...(p.paid_at ? { paidAt: ms(p.paid_at) } : {}),
+      ...(claim ? { claim: claimView(claim) } : {}),
+      refunds: refunds
+        .filter((r) => r.purchase_id === p.id)
+        .map((r) => ({
+          amount: Number(r.amount),
+          state: r.state,
+          at: ms(r.done_at || r.approved_at),
+        })),
+      ...(cut ? { disc: cut } : {}),
+    };
+  });
 }
 
 const ACTIVE = `select * from purchases where user_id = $1 and kind = $2 and product = $3
@@ -261,15 +263,24 @@ export async function openPurchase(
       ).length > 0;
     const picked = !!(pick.code || pick.bonus);
     check(!busy || !picked, 409, 'To‘lov yuborilgandan keyin chegirma o‘zgarmaydi.');
-    if (
-      !busy &&
-      (fresh ? picked : picked || ms(p.price_until) < Date.now() || p.list_amount !== list)
-    )
+    const stale = ms(p.price_until) < Date.now() || p.list_amount !== list;
+    // shu chegirmaning o'zi qayta bosilsa joy muddati cho'zilmaydi
+    const same = !stale && picked && (await samePick(c, p, pick));
+    if (!busy && !same && (fresh ? picked : picked || stale))
       await price(c, a, item, p, list, until, pick);
     if (kind === 'service') await syncOrder(c, await lockPurchase(c, p.id));
-  });
+    // promokoddagi oxirgi joylarga ko'pchilik talashsa ham navbat yetib borsin
+  }, 12);
   pushLater();
   return payStatus(a, kind, product);
+}
+async function samePick(c: Db, p: Purchase, pick: DiscountPick) {
+  if (pick.bonus) return p.disc_kind === 'bonus' && p.disc_ref === pick.bonus && !pick.code;
+  if (p.disc_kind !== 'promo' || !(await discountHeld(c, p))) return false;
+  const [k] = await rowsOf<{ code: string }>(c, 'select code from promo_codes where id = $1', [
+    p.disc_ref,
+  ]);
+  return k?.code === promoCode(pick.code || '');
 }
 /** Xaridga narx, chegirma va ulush shartlarini yozish (hali hech narsa to'lanmagan bo'lsa). */
 async function price(
@@ -282,9 +293,9 @@ async function price(
   pick: DiscountPick,
 ) {
   await releaseDiscount(c, p.id);
-  const d = await reserveDiscount(c, a, item, p.id, list, pick, until);
+  const d = await reserveDiscount(c, a, item, p.id, list, pick);
   const amount = list - (d?.off || 0);
-  const share = await shareOf(item, list, amount);
+  const share = await shareOf(item, list, amount, d?.by);
   check(share, 409, STOP_TEXT.share);
   await c.query(
     `update purchases set title = $2, list_amount = $3, discount = $4, amount = $5, disc_kind = $6, disc_ref = $7,
@@ -524,7 +535,7 @@ export async function submitClaim(
           facts.at,
           facts.opNo,
           file?.id || null,
-          p.state === 'open' && ms(p.price_until) < Date.now(),
+          p.state === 'open' && !p.received && ms(p.price_until) < Date.now(),
         ],
       );
       if (!r.rowCount) return;

@@ -62,7 +62,7 @@ export async function refusal(
   );
   if (claims.length) return 'busy';
   if (amount !== restOf(p)) return 'amount';
-  if (fresh && p.price_until.getTime() < Date.now()) return 'expired';
+  if (fresh && !p.received && p.price_until.getTime() < Date.now()) return 'expired';
   return null;
 }
 /** Pulni umumiy hisobga yozish: xuddi qo'lda tasdiqlashdagi yo'l, qaror qiluvchi — provayder xabari. */
