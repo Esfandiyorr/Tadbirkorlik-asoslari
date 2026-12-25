@@ -61,7 +61,7 @@ export async function groupTeacher(group: string) {
 
 /* 🔐 Ikki bosqichli kirishi yoqilmagan xodimga faqat o'z darslari va profili ochiq: dars va asosiy holat so'rovlari.
    Ro'yxat — RUXSAT berilganlar; yangi bo'lim qo'shilsa, u avtomatik himoyada bo'ladi (lib/server/auth.ts, actor). */
-const OPEN_VIEWS = new Set(['', 'legacyLesson']);
+const OPEN_VIEWS = new Set(['', 'legacyLesson', 'newsSeen']);
 const OPEN_ACTIONS = new Set([
   'profile',
   'enroll',

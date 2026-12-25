@@ -669,4 +669,78 @@ run('16.1-4/6: promokod va taklif mukofoti (PostgreSQL)', () => {
       platform_share: '0',
     });
   });
+
+  it('ulush tartibi: kurs sharti → o‘qituvchi → platforma; 0% va 100% haqiqiy qiymat, jami doim 100%', async () => {
+    const teacher = await account('Tartib Ustoz', 'teacher');
+    await owned(C, teacher.id);
+    let n = 0;
+    const share = (scope: string, ref: string, percent: number | null, extra: object = {}) =>
+      finance(admin, {
+        op: 'share',
+        scope,
+        kind: 'course',
+        ref,
+        percent,
+        by: 'shared',
+        from: '',
+        reason: 'sinov sharti',
+        ...extra,
+        ...sure(admin),
+      });
+    // keyingi sotuvda qaysi foiz ishlaydi: buyurtma ochilganda muzlatiladi
+    const sale = async () => {
+      const p = await account('Tartib Xaridor ' + ++n);
+      const r = await open(p, C);
+      expect(r.status, r.text).toBe(200);
+      const [row] = await query<{ payee_bps: number; rule_id: string | null }>(
+        'select payee_bps, rule_id from purchases where id = $1',
+        [r.json.purchase.id],
+      );
+      expect(row!.rule_id, 'qoida versiyasi buyurtmada').toBeTruthy();
+      return row!.payee_bps;
+    };
+    for (const [scope, ref, percent] of [
+      ['platform', '', 70],
+      ['person', teacher.id, 80],
+      ['course', C, 90],
+      ['course', C, 0],
+      ['course', C, 100],
+    ] as [string, string, number][]) {
+      const r = await share(scope, ref, percent);
+      expect(r.status, r.text).toBe(200);
+      expect(await sale(), scope + ' ' + percent).toBe(percent * 100);
+    }
+    // olib tashlansa — keyingi darajadagi qoida; hammasi olib tashlansa sotuv boshlanmaydi
+    expect((await share('course', C, null)).status).toBe(200);
+    expect(await sale()).toBe(8000);
+    expect((await share('person', teacher.id, null)).status).toBe(200);
+    expect(await sale()).toBe(7000);
+    // ertaga kuchga kiradigan shart bugungi sotuvga ta'sir qilmaydi; o'tgan kun va 0–100 dan tashqari son — yo'q
+    const day = (d: number) => tashDay(Date.now() + d * 86400_000);
+    expect((await share('platform', '', 55, { from: day(1) })).status).toBe(200);
+    expect(await sale()).toBe(7000);
+    expect((await share('platform', '', 60, { from: day(-1) })).status).toBe(400);
+    for (const bad of [-1, 101, 33.333])
+      expect((await share('platform', '', bad)).status, String(bad)).toBe(400);
+    // qayta tasdiqsiz ham, sababsiz ham saqlanmaydi; kim va nega — tarixda
+    expect(
+      (
+        await finance(admin, {
+          op: 'share',
+          scope: 'platform',
+          kind: 'course',
+          ref: '',
+          percent: 60,
+          by: 'shared',
+          from: '',
+          reason: 'sinov',
+        })
+      ).status,
+    ).toBeGreaterThanOrEqual(400);
+    expect((await share('platform', '', 60, { reason: '' })).status).toBe(400);
+    const [last] = await query<{ reason: string; created_by: string }>(
+      `select reason, created_by from share_rules where kind = 'course' order by id desc limit 1`,
+    );
+    expect(last).toEqual({ reason: 'sinov sharti', created_by: admin.id });
+  });
 });

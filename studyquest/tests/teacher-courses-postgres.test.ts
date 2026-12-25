@@ -22,6 +22,7 @@ import {
   requisites,
   setCourse,
   start,
+  status,
   stop,
   sure,
   type Person,
@@ -483,6 +484,66 @@ describe.skipIf(!APP_URL || !OWNER_URL)('16: o‘qituvchi kurslari (PostgreSQL)'
     expect((await l1()).trial).toBeUndefined();
     expect((await trialOf(null, A + '-l1')).status).toBe(404);
     await setCourse(A, '100 000');
+  });
+
+  it('5-holat: ikkita sinov darsi ochiq, uchinchisi yopiq; almashsa ham xaridorning huquqi qoladi', async () => {
+    const xaridor = await account('Xaridor Sinov'),
+      mehmon = await account('Sinovchi Mehmon');
+    // o'qituvchi belgilaydi → admin aynan shu darslarni tasdiqlab nashr qiladi
+    const release = async (trials: string[]) => {
+      const v = (await worksView(dilnoza, '?id=' + A)).json;
+      const now = (v.draft as WorkDraft).lessons;
+      const full = now.some((l) => l.id === 'l4') ? now : [...now, lesson('l4', 'To‘rtinchi')];
+      const lessons = full.map((l) => ({
+        ...l,
+        trial: trials.includes(l.id),
+      }));
+      const saved = await works(dilnoza, {
+        op: 'save',
+        id: A,
+        rev: v.rev,
+        draft: { ...v.draft, lessons },
+      });
+      expect(saved.status, saved.text).toBe(200);
+      const sent = await works(dilnoza, { op: 'submit', id: A, rev: saved.json.rev });
+      if (sent.status !== 200) return sent;
+      const version = sent.json.versions[0].version;
+      await works(admin, { op: 'decide', id: A, version, approve: true, note: '' });
+      return works(admin, {
+        op: 'publish',
+        id: A,
+        version,
+        trial: Object.fromEntries(trials.map((t) => [t, []])),
+      });
+    };
+    const [one, two, three] = ['l1', 'l3', 'l4'];
+    // uchta sinov darsi yoki hamma dars — mumkin emas
+    expect((await release([one, two, three])).status).toBe(400);
+    expect((await release([one, two])).status).toBe(200);
+    const codes = async (p: Person | null) =>
+      Promise.all([one, two, three].map(async (l) => (await trialOf(p, `${A}-${l}`)).status));
+    expect(await codes(mehmon)).toEqual([200, 200, 404]);
+    expect(await codes(null)).toEqual([200, 200, 404]);
+    expect((await open(mehmon, `${A}-${three}`)).status).toBeGreaterThanOrEqual(400);
+    // sinov javobi hech qayerda saqlanmaydi (oflayn nusxa ham qolmaydi) va test javobini bermaydi
+    const raw = await trialOf(mehmon, `${A}-${one}`);
+    expect(raw.text).not.toMatch(/Daromad minus xarajat|"answer"/);
+    await buy(xaridor, admin, 'course', A);
+    const rights = async () => {
+      for (const l of [one, two, three])
+        expect((await open(xaridor, `${A}-${l}`)).status, l).toBe(200);
+      expect(await status(xaridor, 'course', A)).toMatchObject({ can: false, why: 'owned' });
+      expect((await state(xaridor)).paid[A].ok).toBe(true);
+    };
+    await rights();
+    // almashdi: endi faqat uchinchi dars sinov; xaridorga hammasi avvalgidek ochiq
+    expect((await release([three])).status).toBe(200);
+    expect(await codes(mehmon)).toEqual([404, 404, 200]);
+    await rights();
+    const seen = (await state(mehmon)).lessons
+      .filter((l: any) => l.courseId === A && l.trial)
+      .map((l: any) => l.id);
+    expect(seen).toEqual([`${A}-${three}`]);
   });
 
   it('arxiv: ro‘yxatdan chiqadi, yangi yozilish yo‘q, sotib olgan davom etadi; modul o‘chiq bo‘lsa hammasi 404', async () => {

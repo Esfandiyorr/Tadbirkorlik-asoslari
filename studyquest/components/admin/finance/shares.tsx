@@ -23,7 +23,7 @@ type Rules = {
 };
 export const DISCOUNT_WHO: Record<DiscountBy, string> = {
   shared: 'Ikkalasi: chegirmadan keyingi summa bo‘linadi',
-  platform: 'UniStay: o‘qituvchi ulushi to‘liq narxdan',
+  platform: 'UniStay: o‘qituvchi ulushi to‘liq narxdan (tushgan puldan oshmaydi)',
   payee: 'O‘qituvchi yoki ijrochi: UniStay ulushi to‘liq narxdan',
 };
 const place = (r: Pick<ShareRule, 'scope' | 'kind' | 'refTitle'>) =>
