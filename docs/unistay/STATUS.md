@@ -1258,9 +1258,15 @@ Hammasi sukutda bo‘sh yoki yopiq. Bo‘sh qiymatda tegishli bo‘lim ishlamayd
 
 ### Sinov natijasi (2026-12-26, mahalliy, sun’iy hisoblar)
 
-- Unit 678 ta va PostgreSQL 220 ta sinov o‘tdi, `tsc` toza.
+- Unit 678 ta va PostgreSQL 224 ta sinov o‘tdi, `tsc` toza.
 - Server rejimidagi qabul sinovi (ishlab chiqarish yig‘masi, PostgreSQL): 14 tadan 14 tasi. Yangi uchtasi to‘liq yo‘lni bosib o‘tadi: to‘lov + promokod + taklif; ariza → kurs → sinov darsi → sotuv; buyurtma → namuna → tuzatish → to‘lov → asl fayl.
 - Oddiy (demo) rejimdagi brauzer to‘plami: 213 ta o‘tdi, yiqilgani yo‘q. To‘liq yurgizishda `services.spec.ts` dagi uchta sinov yiqildi: 16.1 da xodimga ko‘rinadigan yozuv o‘zgargan, sinov eskisini kutgan. Sinov moslandi va shu fayl qayta o‘tdi (6 tadan 6).
+- **Serverdagi versiyadan yangilanish mashqi.** Serverda turgan versiya (`ef475b3`) alohida yig‘ildi, unda sun’iy hisoblar bilan guruh, buyurtma va test yozuvlari yaratildi, keyin baza va kod yangilandi:
+  - beshta ko‘chirma 0,2 soniyada o‘tdi, hech bir jadvaldan yozuv yo‘qolmadi, kutayotgan guruh so‘rovi ko‘chdi, kirgan odamlar chiqarib yuborilmadi;
+  - 10 xil odam nomidan 25 manzil so‘raldi (250 so‘rov): hammasida javob holati avvalgidek. Farq faqat yangi qo‘shilgan maydonlar, vaqt va o‘lchovlarda;
+  - yangi modullar yopiq holda ularning 11 ta manzili `404 MODULE_DISABLED` qaytardi;
+  - ortga qaytish: yangilashdan oldingi zaxira tiklandi, eski versiya ochildi.
+  Baza qismi doimiy sinovga aylantirildi: `upgrade-postgres`.
 - Ko‘rinish: telefon (390 px) va kompyuter, asl va «Daftar», yorug‘ va tungi, uch til. Rasmlar: `screenshots-16/`.
 
 **Qabul sinovida topilib tuzatilgan kamchiliklar:**
