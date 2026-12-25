@@ -17,6 +17,7 @@ export const BO_SECTIONS = [
   'library',
   'premium',
   'payments',
+  'moliya',
   'courseAccess',
   'services',
   'exam',

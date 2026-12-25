@@ -7,6 +7,8 @@ import { useApp } from './provider';
 import { Button } from './ui/button';
 import { adminChatPath, navigate } from './nav';
 import { ReceiptPick } from './receipt';
+import { PayPanel } from './pay/panel';
+import { usePay, usePayOn } from './pay/store';
 import { dueText, tr } from '@/lib/points';
 import { isPlayApp } from '@/lib/play-app';
 import {
@@ -754,6 +756,10 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
   const showPayments = useCoursePayments(),
     showPrice = usePriceShown();
   const pay = showPayments && !!(state?.price || state?.how);
+  // 💳 15: umumiy to'lov oynasi (modul «finance»). Rekvizit kiritilmagan bo'lsa — so'rov yo'li o'z holicha qoladi
+  const payOn = usePayOn() && !state?.receiptSubmitted;
+  const { status: bill } = usePay('course', courseId, payOn);
+  const sells = payOn && !!bill && (bill.can || (!!bill.purchase && !bill.why));
   useEffect(() => setPending(state?.pending || null), [state?.pending]);
   async function act(op: 'request' | 'cancel') {
     setBusy(true);
@@ -825,15 +831,23 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
           />
         </h2>
         <p>
-          {L(
-            '«{title}» darslariga faqat administrator tasdiqlagan qatnashchilar kiradi.',
-            'Only participants approved by the administrator can open the lessons of “{title}”.',
-            'Уроки курса «{title}» открыты только участникам, которых одобрил администратор.',
-            'courses.only-participants-approved-by.text',
-            { title: course?.title || '' },
-          )}
+          {sells
+            ? L(
+                '«{title}» darslari to‘lov tasdiqlangach ochiladi. Guruh va o‘qituvchi tasdig‘i kerak emas.',
+                'The lessons of “{title}” open once the payment is confirmed. No group or teacher approval is needed.',
+                'Уроки курса «{title}» откроются после подтверждения оплаты. Группа и одобрение преподавателя не нужны.',
+                'courses.paid-opens-after-payment.text',
+                { title: course?.title || '' },
+              )
+            : L(
+                '«{title}» darslariga faqat administrator tasdiqlagan qatnashchilar kiradi.',
+                'Only participants approved by the administrator can open the lessons of “{title}”.',
+                'Уроки курса «{title}» открыты только участникам, которых одобрил администратор.',
+                'courses.only-participants-approved-by.text',
+                { title: course?.title || '' },
+              )}
         </p>
-        {showPrice && <CoursePrice shop={state} />}
+        {showPrice && !sells && <CoursePrice shop={state} />}
         {!signedIn ? (
           <div className="course-gate-actions">
             <Button onClick={() => navigate('login')}>
@@ -845,6 +859,8 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
               )}
             </Button>
           </div>
+        ) : sells ? (
+          <PayPanel kind="course" product={courseId} />
         ) : pay || state?.receiptSubmitted ? (
           <CourseCheckout key={courseId} course={courseId} entry={state} />
         ) : pending ? (

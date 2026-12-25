@@ -802,6 +802,19 @@ export type ServiceOrder = {
   /** 📥 tayyor ish fayllarini yuklab olish ochiq (to'lov qabul qilingan yoki administrator ochgan); yo'q bo'lsa —
       buyurtmachi ishni faqat havola orqali ko'radi */
   dl?: true;
+  /** shu vaqtgacha topshirilgan fayllar to'langan (keyin qo'shimcha haq kelishilgan bo'lsa ham ochiq) */
+  openTill?: number;
+  /** 💳 15: xaridi — buyurtma raqami, kelishilgan va to'langan summa (tiyin); claim — to'lov xabari tekshirilmoqda */
+  bill?: {
+    id: string;
+    no: string;
+    amount: number;
+    received: number;
+    returned: number;
+    state: 'open' | 'paid' | 'refunded' | 'cancelled';
+    claim?: 'checking' | 'question';
+    at: number;
+  };
   deliveredAt?: number;
   doneAt?: number;
   /** bekor qilish sababi */

@@ -16,11 +16,12 @@ import { daysText, hashOf, Lost, TodayStart, useMine, type Mine } from './today'
 import { PremiumSideCard } from './premium';
 import { useSkin } from './skin';
 import { skinsShown } from './skin-names';
-import { got, lost } from '@/lib/cabinet';
+import { got, lost, type CabinetPay } from '@/lib/cabinet';
 import { courseSlot } from '@/lib/cms/slots';
 import { lessonHref } from '@/lib/lesson-questions';
 import { dueText, tr } from '@/lib/points';
 import { STAGE_LABEL } from '@/lib/services';
+import { money } from '@/lib/commerce/money';
 import { bookHref, deadlines, groupState, learns } from '@/lib/today';
 import { studiedCourses } from '@/lib/home-facts';
 
@@ -53,6 +54,7 @@ export function Cabinet() {
         </div>
         <div className="cb-tiles">
           <Orders mine={mine} L={L} />
+          <Purchases mine={mine} L={L} />
           <Asks mine={mine} L={L} />
           <Saved mine={mine} L={L} />
           <Awards mine={mine} L={L} />
@@ -362,6 +364,67 @@ function Deadlines({ mine, L }: { mine: Mine; L: T }) {
         </button>
       )}
       {failed && <Lost retry={mine.retry} />}
+    </Box>
+  );
+}
+
+/** 💳 15: xaridlar va to'lov holati. Birorta xarid bo'lmasa — bo'lim chiqmaydi (bo'sh quti kerak emas). */
+function Purchases({ mine, L }: { mine: Mine; L: T }) {
+  const { lang } = useApp();
+  const { feed } = useCabinet();
+  const list = got(feed?.pays);
+  if (!feed?.pays || (list && !list.length)) return null;
+  const note = (p: CabinetPay) =>
+    p.need === 'question'
+      ? L(
+          'Savolga javob kerak',
+          'A question to answer',
+          'Нужен ваш ответ',
+          'cabinet.question-answer.text',
+        )
+      : p.need === 'rejected'
+        ? L(
+            'To‘lov tasdiqlanmadi',
+            'Payment not confirmed',
+            'Оплата не подтверждена',
+            'cabinet.payment-not-confirmed.text',
+          )
+        : p.state === 'checking'
+          ? L('Tekshirilmoqda', 'Being checked', 'Проверяется', 'cabinet.being-checked.text')
+          : p.state === 'paid'
+            ? L('To‘langan', 'Paid', 'Оплачено', 'cabinet.paid.text')
+            : p.state === 'refunded'
+              ? L('Pul qaytarilgan', 'Refunded', 'Деньги возвращены', 'cabinet.refunded.text')
+              : L('To‘lanmagan', 'Not paid', 'Не оплачено', 'cabinet.not-paid.text');
+  return (
+    <Box
+      id="purchases"
+      pic="💳"
+      title={L('Xaridlarim', 'My purchases', 'Мои покупки', 'cabinet.my-purchases.aria')}
+      count={list?.length}
+      all={{
+        href: 'xaridlar',
+        label: L('Hamma xaridlar', 'All purchases', 'Все покупки', 'cabinet.all-purchases.label'),
+      }}
+    >
+      <Source part={feed.pays} mine={mine}>
+        {(v) => (
+          <ul>
+            {[...v]
+              .sort((a, b) => Number(!!b.need) - Number(!!a.need) || b.at - a.at)
+              .slice(0, SHOWN)
+              .map((p) => (
+                <Line
+                  key={p.id}
+                  href={'xaridlar/' + p.id}
+                  title={p.title}
+                  note={note(p) + ' · ' + money(p.amount, lang)}
+                  mark={!!p.need && 'new'}
+                />
+              ))}
+          </ul>
+        )}
+      </Source>
     </Box>
   );
 }

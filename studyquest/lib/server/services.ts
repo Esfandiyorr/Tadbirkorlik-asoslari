@@ -94,6 +94,9 @@ import { grantExamAccess } from './exam';
 import { assignee, personSections, hasDuty, requireDuty, staffPeople } from './admin/duties';
 import { journal } from './admin/journal';
 import { editRecord, plain, staleMessage } from './admin/records';
+import { editPaidOrder, type Bill } from './commerce/orders';
+import { orderClosing } from './commerce/purchases';
+import { financeOn } from './commerce/on';
 import { course } from '../seed';
 
 /* 💼 Pullik xizmatlar. Sayt daraxtida (site/…; mustaqil rejimda PostgreSQL) — brauzerlar tegolmaydi, faqat server:
@@ -187,6 +190,10 @@ export type Stored = {
   days?: number;
   /** 📥 natija fayllarini yuklab olish: administrator ochgan/yopgan (yo'q bo'lsa — to'lov qabul qilinganda ochiq) */
   dlOpen?: boolean;
+  /** 💳 15: shu buyurtmaning xaridi — qisqa nusxa, faqat commerce/orders.ts pul yozuvi bilan birga yangilaydi */
+  bill?: Bill;
+  /** qo'shimcha haq chiqquncha to'liq to'langan fayllar: shu vaqtgacha topshirilganlari ochiq qoladi */
+  openTill?: number;
   deliveredAt?: number;
   doneAt?: number;
   reason?: string;
@@ -224,6 +231,14 @@ const stageOf = (s: Stored): OrderStage => {
 /** 📥 Natija fayllarini buyurtmachi yuklab ola oladimi: to'lovgacha faqat havola orqali ko'radi, to'lov qabul
     qilingach (yoki administrator «Yuklashni ochish»ni bossa) yuklab oladi. */
 const canDownload = (s: Stored) => s.dlOpen ?? !!s.payOk;
+/** Shu fayl ochiqmi: qo'shimcha haq hali to'lanmagan bo'lsa ham avval to'langan fayllar ochiq qoladi. */
+const fileOpen = (s: Stored, f: StoredFile) =>
+  canDownload(s) || (!!s.openTill && f.at <= s.openTill);
+/** 💳 15: buyurtma umumiy hisob orqali to'lanadi («finance» moduli). Chekli eski yo'l faqat mahsulot, sinov tarifi va
+    modul yoqilishidan oldin to'langan buyurtmalarda qoladi. */
+const billed = (s: Stored) =>
+  !!s.bill || (financeOn() && !isProduct(s.kind) && !s.trial && !s.paidAt && !s.payOk);
+const PAY_WINDOW = 'Bu buyurtma «To‘lash» oynasi orqali to‘lanadi. Sahifani yangilang.';
 
 /* ---------- 📖 o'qish ---------- */
 type Marks = Record<string, Record<string, number>>;
@@ -395,6 +410,8 @@ function toOrder(uk: string, id: string, s: Stored): ServiceOrder {
     ...(s.granted ? { granted: s.granted } : {}),
     ...(s.days ? { days: s.days } : {}),
     ...(canDownload(s) ? { dl: true } : {}),
+    ...(s.openTill ? { openTill: s.openTill } : {}),
+    ...(s.bill ? { bill: s.bill } : {}),
     ...(s.deliveredAt ? { deliveredAt: s.deliveredAt } : {}),
     ...(s.doneAt ? { doneAt: s.doneAt } : {}),
     ...(s.reason ? { reason: s.reason } : {}),
@@ -707,6 +724,8 @@ function toWork(uk: string, id: string, s: Stored): WorkOrder {
     paidAt: _paidAt,
     paidNote: _paidNote,
     payOk: _payOk,
+    bill: _bill,
+    openTill: _openTill,
     trial: _trial,
     trialChargedAt: _charged,
     total: _total,
@@ -1167,6 +1186,7 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     await editOrder(path, (current) => {
       const now_st = statusOf(current);
       check(now_st !== 'cancel', 409, 'Buyurtma bekor qilingan.');
+      check(!billed(current), 409, PAY_WINDOW);
       check(!current.payOk, 409, 'To‘lov allaqachon tasdiqlangan.');
       check(!current.approving, 409, 'To‘lov tasdiqlanmoqda.');
       check(
@@ -1210,6 +1230,7 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
       s.name + ' — ' + s.title + ' · ' + formatSum(v.amount) + (v.note ? ' · ' + v.note : ''),
     );
   } else if (v.op === 'cancel') {
+    if (s.bill) await orderClosing(a.id, me + '/' + v.id);
     await editOrder(path, (current) => {
       check(
         statusOf(current) === 'work' &&
@@ -1226,7 +1247,7 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     await notifyTeam('✖ Buyurtma bekor qilindi', s.name + ' — ' + s.title);
     await notifyExec(s, 'Buyurtma bekor qilindi', s.title);
   } else if (v.op === 'agree') {
-    await editOrder(path, (current) => {
+    await editDeal(a, me, v.id, (current) => {
       check(statusOf(current) === 'work' && current.total, 409, 'Tasdiqlanadigan narx yo‘q.');
       return agree(current, v, now);
     });
@@ -1255,7 +1276,7 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     await notifyTeam(head, s.name + ' — ' + s.title + ': ' + v.text);
     if (free) await notifyExec(s, head, s.title + ': ' + v.text);
   } else if (v.op === 'extra') {
-    await editOrder(path, (current) => answerExtra(current, v, now));
+    await editDeal(a, me, v.id, (current) => answerExtra(current, v, now));
     await notifyTeam(
       v.ok ? '✅ Qo‘shimcha xarajatga rozi' : '✖ Qo‘shimcha xarajat rad etildi',
       s.name + ' — ' + s.title + (s.extra ? ' · ' + formatSum(s.extra.sum) : ''),
@@ -1300,7 +1321,7 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     await sampleOwner(me + '/' + v.id, v.sid, v.ok, now);
     await notifyTeam(v.ok ? '🖼 Namunaga ruxsat berildi' : '🖼 Namunaga ruxsat berilmadi', s.title);
   } else if (v.op === 'remove') {
-    await removeOrder(me, v.id, false);
+    await removeOrder(a, me, v.id, false);
   } else {
     const r = await fileOp(a, 'me', me, v.id, s, v, now);
     return 'fid' in r ? r : done();
@@ -1325,7 +1346,19 @@ function withMsg(s: Stored, from: 'user' | 'team', body: string, now: number): S
   return { ...s, msgs: { ...s.msgs, [msgId(now)]: { from, text: body, at: now } } };
 }
 
-async function removeOrder(uk: string, id: string, admin: boolean) {
+/** Narx yoki ijrochi o'zgaradigan amal: xaridi bor buyurtmada hisob ham shu tranzaksiyada moslanadi. */
+const editDeal = (a: Actor, uk: string, id: string, change: (s: Stored) => Stored) =>
+  financeOn() ? editPaidOrder(a, uk + '/' + id, change) : editOrder(orderPath(uk, id), change);
+
+async function removeOrder(a: Actor, uk: string, id: string, admin: boolean) {
+  const cur = await load(uk, id);
+  check(
+    !cur.bill || !isActive(statusOf(cur)) || cur.bill.received <= cur.bill.returned,
+    409,
+    'Bu buyurtma bo‘yicha pul olingan. Avval ishni yakunlang yoki pulni qaytaring.',
+  );
+  // to'lanmagan xaridi ham yopiladi; to'langan xarid va uning hisobi o'chmaydi
+  if (cur.bill?.state === 'open') await orderClosing(a.id, uk + '/' + id);
   const removed = await editOrder(orderPath(uk, id), (s) => {
     check(!s.approving, 409, 'To‘lov tasdiqlanmoqda.');
     check(
@@ -1543,6 +1576,11 @@ export async function reviewServicePayment(a: Actor, v: ReviewInput, now = Date.
   const before = await editOrder(path, (s) => {
     check(statusOf(s) !== 'cancel', 409, 'Buyurtma bekor qilingan.');
     check(!s.payOk, 409, 'To‘lov allaqachon tasdiqlangan.');
+    check(
+      !billed(s),
+      409,
+      'Bu buyurtmaning to‘lovi «Moliya → To‘lovlarni tekshirish»da tasdiqlanadi.',
+    );
     if (v.expectedPaidAt !== undefined)
       check(
         (s.paidAt || s.approving?.at) === v.expectedPaidAt,
@@ -1922,6 +1960,7 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     // ⛔ «To'lov qildim» dedi, lekin to'lov topilmadi: ochilgan narsa yopiladi, buyurtma bekor, foydalanuvchi bloklanadi
     const before = await editOrder(path, (current) => {
       check(!current.payOk && !current.approving, 409, 'To‘lov tasdiqlangan yoki tasdiqlanmoqda.');
+      check(!billed(current), 409, 'To‘lov so‘rovini «Moliya» bo‘limida rad eting.');
       return { ...current, status: 'cancel', reason: 'To‘lov topilmadi', upd: now };
     });
     await revoke(before, v.id);
@@ -2002,7 +2041,7 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
   } else if (v.op === 'assign') {
     check(!isProduct(s.kind), 400, 'Bu buyurtmaga ijrochi kerak emas.');
     const to = v.to ? await execOf(v.to) : null;
-    await editOrder(path, (current) => {
+    await editDeal(a, v.uk, v.id, (current) => {
       check(isActive(statusOf(current)), 409, 'Buyurtma yakunlangan yoki bekor qilingan.');
       same(current.exec?.id || '', v.was);
       const { exec: _, ...rest } = current;
@@ -2068,6 +2107,7 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
         T('order-download.text', { order: s.title }),
       );
   } else if (v.op === 'cancel') {
+    if (s.bill) await orderClosing(a.id, v.uk + '/' + v.id);
     await editOrder(path, (current) => {
       check(statusOf(current) !== 'cancel', 409, 'Buyurtma allaqachon bekor qilingan.');
       check(!current.approving, 409, 'To‘lov tasdiqlanmoqda.');
@@ -2087,7 +2127,7 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     await siteUpdate(patch);
     await notify([s.uid], T('order-message.title'), s.title + ': ' + v.text);
   } else if (v.op === 'remove') {
-    await removeOrder(v.uk, v.id, true);
+    await removeOrder(a, v.uk, v.id, true);
   } else {
     const r = await fileOp(a, 'admin', v.uk, v.id, s, v, now);
     // 📎 natija yuborilgandan keyin qo'shilgan/almashtirilgan fayl — mijoz bilsin
@@ -2144,7 +2184,7 @@ async function fileOp(
       who !== 'me'
         ? st !== 'cancel'
         : side === 'pay'
-          ? st !== 'cancel' && !s.payOk && !s.approving
+          ? st !== 'cancel' && !s.payOk && !s.approving && !billed(s)
           : st === 'work' || !!s.fixAsk,
       409,
       side === 'pay'
@@ -2267,7 +2307,7 @@ export async function serviceChunk(a: Actor, o: string, fid: string, n: number) 
   check(f?.ready && !f.discarded && n < f.chunks, 404, 'Fayl topilmadi.');
   check(!exec || f!.side !== 'pay', 404, 'Fayl topilmadi.');
   // 🔒 tayyor ish fayli: buyurtmachiga to'lov qabul qilingach (administrator ochgach) beriladi
-  if (f!.side === 'out' && !exec && !canDownload(s!) && !(await isAdminActor(a)))
+  if (f!.side === 'out' && !exec && !fileOpen(s!, f!) && !(await isAdminActor(a)))
     throw new ApiError(
       403,
       'Yuklab olish to‘lov qabul qilingach ochiladi. Hozircha ishni havola orqali ko‘ring.',

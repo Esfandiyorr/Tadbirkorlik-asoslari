@@ -47,7 +47,7 @@ Oxirgi yangilanish: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shil
 | 12 | Shaxsiy kabinet va «Bugun» | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «12 — qismlar bo‘yicha»), modul `my-cabinet` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod 2026-12-24 da server tarmog‘iga qo‘shildi, serverga 11 bilan birga bitta buyruq bilan o‘rnatiladi. Kabinetning yangi ko‘rinishi va profil rasmi (2026-12-25) hali serverga chiqarilmagan |
 | 13 | Bitta aqlli qidiruv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «13 — qismlar bo‘yicha»), modul `smart-search` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod server tarmog‘iga qo‘shildi, serverga 12 va «Travel» bilan birga bitta buyruq bilan o‘rnatiladi |
 | 14 | Professional xizmatlar | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «14 — qismlar bo‘yicha»). Narx va muddatlarni egasi tasdiqlashi kerak: tasdiqlanmagan xizmatda «Narx kelishiladi» chiqadi. Serverga chiqarilmagan |
-| 15 | Click, Payme, daromad | yo‘q | Hozir qo‘lda chek. To‘lov uchun butun akkauntni yopish olib tashlanishi kerak |
+| 15 | To‘lov, hisobot, Click va Payme | **qisman** | Bank o‘tkazmasi bilan to‘liq yo‘l va mahalliy sinovlar tayyor (pastda, «15 — qismlar bo‘yicha»), modul `finance` sukutda yopiq. Click va Payme faqat taqlid bilan sinalgan: shartnoma va kalit yo‘q. Haqiqiy bank tushumi, haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
 | 16 | O‘qituvchi kurs yaratadi va sotadi | qisman | Muharrir bor, sotuv yo‘q |
 | 17 | Grant AI | yo‘q | |
 | 18 | Mentorlik va bron | yo‘q | |
@@ -1118,6 +1118,45 @@ Haqiqiy telefon, Safari, UZCLOUD serveri, haqiqiy ijrochi va buyurtmachilar.
 ### Ortga qaytish
 
 `UNISTAY_MODULES=-services` bo‘limni darhol yopadi. Bitta xizmatda tarif olib tashlansa, u «Narx kelishiladi» holatiga qaytadi. Buyurtmalar o‘chmaydi.
+
+## 15 — qismlar bo‘yicha
+
+Egasining 15-prompti: `docs/unistay/prompts/15-prompt.txt`. Yo‘riqnoma: `MOLIYA.md`. Yangi modullar: `finance`, `pay-click`, `pay-payme` (hammasi sukutda yopiq). Yangi baza ko‘chirmasi: `0010_payments.sql`.
+
+| Qism | Mazmuni | Holat |
+|---|---|---|
+| 15-1 | Bitta buyurtma va bitta pul hisobi. «Bank o‘tkazmasi», «Click», «Payme» alohida yoqiladi. Eski `payments` yopiq bo‘lsa ham ishlaydi, Premium obuna yoqilmaydi | **sinovdan o‘tdi** (mahalliy) |
+| 15-2 | To‘lov oynasi: narx, takrorlanmas buyurtma raqami, qabul qiluvchi rekviziti, «Nusxalash» | **sinovdan o‘tdi** (mahalliy) |
+| 15-3 | «To‘lov qildim»: to‘lovchi ismi, summa, vaqt, ixtiyoriy raqam va chek. Chek yopiq saqlanadi | **sinovdan o‘tdi** (mahalliy) |
+| 15-4 | Administrator qarori: tasdiqlash, aniqlik kiritish, rad etish | **sinovdan o‘tdi** (mahalliy) |
+| 15-5 | Bir tushum, bir tasdiq: baza cheklovi va bitta tranzaksiya | **sinovdan o‘tdi** (mahalliy) |
+| 15-6 | Hisobot, qaytarish, ortiqcha tushum, qarorlar tarixi | **sinovdan o‘tdi** (mahalliy) |
+| 15-7 | Click va Payme uchun ikki alohida ulanish | **taqlid bilan sinovdan o‘tdi**, haqiqiy xizmat ulanmagan |
+
+### Qoidalar
+
+- «To‘lov qildim» hech narsani ochmaydi. Kursni faqat administratorning bankdan tekshirgan qarori ochadi.
+- Bitta bank operatsiyasi raqami faqat bitta buyurtmaga yoziladi. Ism, sana va summa bir xil bo‘lishi takror hisoblanmaydi.
+- Qaror, tushum yozuvi, kirish huquqi va xabar birga saqlanadi. Xato bo‘lsa, hech biri qolmaydi.
+- Haq to‘lash xizmatni «Bajarildi» qilmaydi, guruh tasdig‘i va mavzu muddatlarini o‘zgartirmaydi.
+- Pul butun sonda (tiyin) hisoblanadi. Ulushlar yig‘indisi har doim summaga teng.
+- To‘liq karta raqami, muddat, PIN, CVV va SMS kod so‘ralmaydi. Karta raqamiga o‘xshash yozuv qabul qilinmaydi.
+
+### Sinov natijasi (2026-12-25, mahalliy, sun’iy hisoblar)
+
+- `commerce.test.ts` (9 ta): ulush va chegirma misollari, 3000 ta tasodifiy hisobda yig‘indi tengligi, Toshkent vaqti, grafik.
+- `finance-postgres.test.ts` (16 ta): Aziz va Anvar misoli, bir xil ism va summali ikki tushum, ikki administrator bir vaqtda, tasdiqlash o‘rtasida uzilish, kam, ortiqcha va ikkinchi tushum, qaytarish, chek maxfiyligi, guruhsiz xizmat, bepul kurs, Click va Payme taqlidi, takroriy xabar, hisobot tengligi.
+- Ekran rasmlari: `screenshots-15/` (telefon va kompyuter, asl va «Daftar», yorug‘ va tungi).
+
+### Tekshirilmagan
+
+- Haqiqiy bank tushumi va haqiqiy bank ko‘chirmasi.
+- Click va Payme’ning haqiqiy sinov muhiti.
+- Haqiqiy telefon, Safari va UZCLOUD serveri.
+
+### Ortga qaytarish
+
+`UNISTAY_MODULES` dan `+finance` olib tashlanadi. To‘lov oynasi va «Moliya» yopiladi, yozuvlar bazada qoladi, sotib olingan kurslar ochiq qoladi.
 
 ## Jurnal
 

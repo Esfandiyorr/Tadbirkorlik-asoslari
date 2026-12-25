@@ -44,7 +44,7 @@ export const SECTION_TITLE: Record<Section, string> = {
   messages: 'Adminga xabarlar',
   reports: 'Muammo xabarlari',
   orders: 'Xizmat buyurtmalari',
-  payments: 'To‘lovlar',
+  payments: 'To‘lovlarni tekshirish',
   access: 'Kursga ruxsat',
   accounts: 'Hisoblar',
   library: 'Kutubxona',

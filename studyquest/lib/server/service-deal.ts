@@ -70,7 +70,7 @@ export function propose(
 ): Stored {
   check(!s.trial, 409, 'Sinov tarifida narx belgilanmaydi.');
   check(
-    !s.paidAt && !s.payOk && !s.deliveredAt,
+    !s.paidAt && !s.payOk && !s.deliveredAt && !s.bill?.received && !s.bill?.claim,
     409,
     'To‘lovdan yoki natijadan keyin narxni o‘zgartirib bo‘lmaydi.',
   );
@@ -127,11 +127,16 @@ export function askExtra(
   check(s.total && s.agreedAt, 409, 'Avval asosiy narxni kelishing.');
   check(!s.offer, 409, 'Avval yuborilgan taklifga javobni kuting.');
   check(
-    !s.paidAt || s.payOk,
+    s.bill ? !s.bill.claim : !s.paidAt || s.payOk,
     409,
     'To‘lov tekshirilmoqda. Avval uni tasdiqlang yoki rad eting, keyin qo‘shimcha xarajat so‘rang.',
   );
-  check(!s.payOk, 409, 'Buyurtma to‘liq to‘langan. Qo‘shimcha ish uchun yangi buyurtma oching.');
+  // umumiy hisobdagi buyurtmada qo'shimcha haq o'sha xaridga qo'shiladi, avval to'langani ochiq qoladi
+  check(
+    s.bill ? s.bill.state === 'open' || s.bill.state === 'paid' : !s.payOk,
+    409,
+    'Buyurtma to‘liq to‘langan. Qo‘shimcha ish uchun yangi buyurtma oching.',
+  );
   if (v.ready) futureDay(v.ready, now);
   const extra = plain({
     id: randomUUID().slice(0, 8),
@@ -147,7 +152,11 @@ export function answerExtra(s: Stored, v: { eid: string; ok: boolean }, now: num
   check(isActive(statusOf(s)), 409, 'Buyurtma yakunlangan yoki bekor qilingan.');
   const { extra, fixAsk, ...rest } = s;
   if (!v.ok) return { ...rest, upd: now };
-  check(!s.paidAt && !s.payOk, 409, 'To‘lov yuborilgan — administratorga yozing.');
+  check(
+    s.bill ? !s.bill.claim : !s.paidAt && !s.payOk,
+    409,
+    'To‘lov yuborilgan — administratorga yozing.',
+  );
   const total = s.total! + extra!.sum;
   const ready = extra!.ready || s.ready;
   const deal = {
@@ -177,7 +186,11 @@ export function askFix(s: Stored, text: string, now: number): { next: Stored; fr
   const used = s.fixUsed || 0;
   if (s.fixes !== undefined && used >= s.fixes) {
     check(!s.fixAsk, 409, 'Tuzatish so‘rovingiz yuborilgan. Narxi aytilishini kuting.');
-    check(!s.payOk, 409, 'Bepul tuzatishlar tugagan. Qo‘shimcha ish uchun yangi buyurtma oching.');
+    check(
+      s.bill || !s.payOk,
+      409,
+      'Bepul tuzatishlar tugagan. Qo‘shimcha ish uchun yangi buyurtma oching.',
+    );
     return { next: { ...s, fixAsk: { text, at: now }, upd: now }, free: false };
   }
   return {

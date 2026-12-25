@@ -1,4 +1,11 @@
-import { got, lost, type CabinetBook, type CabinetFeed, type CabinetOrder } from './cabinet';
+import {
+  got,
+  lost,
+  type CabinetBook,
+  type CabinetFeed,
+  type CabinetOrder,
+  type CabinetPay,
+} from './cabinet';
 import { daysLeft, studiedCourses } from './home-facts';
 import type { MistakesFeed, Place } from './learn';
 import { lessonHref } from './lesson-questions';
@@ -43,6 +50,7 @@ export type TodayItem = Base &
         /** muddatgacha qolgan kun (bugun — 0, o'tgan — manfiy) */
         days?: number;
       }
+    | { kind: 'pay'; title: string; need?: CabinetPay['need'] }
     | { kind: 'ask'; title: string; reply?: true; report?: true }
     | { kind: 'chat'; reply?: true }
     | { kind: 'lesson'; place: Place }
@@ -168,6 +176,20 @@ export function todayItems(input: TodayInput): TodayItem[] {
         ...(x.need ? { need: x.need } : {}),
       });
   }
+
+  /* 2 — to'lov: savolga javob yoki tuzatish kerak; tekshirilayotgani — xotirjam qator. Xizmat to'lovi va buyurtmaning
+     o'zi bitta kalitda: «Bugun»da ikki qator bo'lib chiqmaydi. */
+  for (const p of got(feed?.pays) || [])
+    if (p.need || p.state === 'checking')
+      all.push({
+        kind: 'pay',
+        key: p.order ? 'order:' + p.order : 'pay:' + p.id,
+        rank: 2,
+        at: p.at,
+        href: 'xaridlar/' + p.id,
+        title: p.title,
+        ...(p.need ? { need: p.need } : { quiet: true as const }),
+      });
 
   /* 2 — javob kutayotgan buyurtma va savollar; 4 — bajarilayotgan buyurtma */
   for (const o of got(feed?.orders) || []) {

@@ -30,7 +30,7 @@ import { useApp } from './provider';
 import { MyNews, NewsBox, NewsInbox } from './announcements';
 import { PromoBox } from './promo';
 import { ADMIN_TAB, navigate } from './nav';
-import { tr } from '@/lib/points';
+import { agoText, tr } from '@/lib/points';
 import { Guard, part } from './part';
 import { setUsage } from './usage';
 import { Dashboard, preloadHome } from './dashboard';
@@ -83,6 +83,7 @@ const NewsPage = part(() => import('./news-page').then((m) => m.NewsPage));
 const InstallApp = part(() => import('./install-app').then((m) => m.InstallApp));
 const Profile = part(() => import('./profile-page').then((m) => m.Profile));
 const Cabinet = part(() => import('./cabinet').then((m) => m.Cabinet));
+const PurchasesPage = part(() => import('./pay/purchases').then((m) => m.PurchasesPage));
 const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
 const StandaloneLink = part(() => import('./standalone-login').then((m) => m.StandaloneLink));
 /* xodimlar bo'limlari */
@@ -583,6 +584,15 @@ export function StudyQuest() {
       id === 'sozlamalar' ? <Profile key={user.id} back /> : <Cabinet key={'kabinet-' + user.id} />;
   else if (view === 'profile')
     content = signedIn ? <Profile key={user?.id || legacy?.id} /> : <AuthPanel />;
+  // 💳 15: xaridlarim — to'lov holati, qaytarish va yordam (modul «finance»)
+  else if (mainView === 'xaridlar')
+    content = !user ? (
+      <AuthPanel />
+    ) : moduleOn('finance') && standalone && !play ? (
+      <PurchasesPage key={user.id} focus={id || ''} />
+    ) : (
+      <ModuleOff lang={lang} />
+    );
   // 🎨 Kabinet → Sozlamalar → Dizaynlar (to'g'ridan-to'g'ri havola; yopiq bo'lsa — «yoqilmagan»)
   else if (view === 'dizaynlar') content = signedIn ? <SkinsPage /> : <AuthPanel />;
   else content = <Dashboard />;
@@ -901,8 +911,20 @@ export function StudyQuest() {
 }
 /** 🔔 Bildirishnomalar tugmasi va oynasi (menyu qayerda bo'lsa — o'sha yerda). */
 function NotificationBell() {
-  const { data, lang } = useApp();
+  const { data, lang, request } = useApp();
   const [open, setOpen] = useState(false);
+  // 🔔 15: to'lov, qaytarish, kurs va ariza xabarlari (server navbati). Oyna ochilsa — o'qilgan bo'ladi
+  const [read, setRead] = useState(false);
+  const notices = data?.notices?.list || [];
+  const fresh = read ? 0 : data?.notices?.fresh || 0;
+  const newest = notices[0]?.id;
+  useEffect(() => setRead(false), [newest]);
+  const show = () => {
+    setOpen(!open);
+    if (open || !fresh) return;
+    setRead(true);
+    void request('/api/notices', { method: 'POST' }).catch(() => {});
+  };
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -926,18 +948,25 @@ function NotificationBell() {
         size="icon"
         aria-label={t(lang, 'notifications', 'menu.notifications.aria')}
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={show}
       >
         <Bell size={19} />
-        {!!data?.notifications?.length && <i className="notification-dot" />}
+        {(!!data?.notifications?.length || !!fresh) && <i className="notification-dot" />}
       </Button>
       {open && (
         <div className="notification-menu panel">
           <h3>{t(lang, 'notifications', 'menu.notifications.title')}</h3>
           <PushToggle compact />
+          {notices.map((n) => (
+            <a key={n.id} className="notification-item" href={n.url} onClick={() => setOpen(false)}>
+              <b>{n.title}</b>
+              {n.body && <span>{n.body}</span>}
+              <small>{agoText(n.at, lang)}</small>
+            </a>
+          ))}
           {data?.notifications?.length ? (
             data.notifications.map((n: any) => <p key={n.id}>{n.title || n.message}</p>)
-          ) : (
+          ) : notices.length ? null : (
             <p>{t(lang, 'empty', 'menu.no-activity-yet.text')}</p>
           )}
         </div>

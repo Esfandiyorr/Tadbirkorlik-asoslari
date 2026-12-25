@@ -19,6 +19,7 @@ import './services-deal.css';
 import './menu.css';
 import './site-footer.css';
 import './search.css';
+import './pay.css';
 export const metadata: Metadata = {
   title: 'Unistay',
   description:

@@ -1,9 +1,18 @@
 import 'server-only';
-import type { CabinetAsk, CabinetChat, CabinetFeed, CabinetOrder, Part } from '../cabinet';
+import type {
+  CabinetAsk,
+  CabinetChat,
+  CabinetFeed,
+  CabinetOrder,
+  CabinetPay,
+  Part,
+} from '../cabinet';
 import type { Actor } from '../types';
 import type { Feature } from '../student-limits';
 import { moduleOff, moduleOpened } from './admin/gate';
 import { aboutMe } from './cabinet-me';
+import { financeOn } from './commerce/on';
+import { myPurchases } from './commerce/purchases';
 import { myCerts } from './exam';
 import { myAsks, unanswered } from './lesson-questions';
 import { myBooks } from './library';
@@ -63,6 +72,27 @@ async function chat(a: Actor, now: number): Promise<CabinetChat | null> {
   return { at: last.at, ...(last.at > seen ? { reply: true as const } : {}) };
 }
 
+/** 💳 15: xaridlar — holati va odamning o'zidan kutilayotgan ish (savolga javob, rad etilganini tuzatish). */
+async function pays(a: Actor): Promise<CabinetPay[]> {
+  return (await myPurchases(a)).map((p) => {
+    const c = p.state === 'open' ? p.claim?.state : undefined;
+    return {
+      id: p.id,
+      ...(p.kind === 'service' ? { order: p.product.split('/')[1] } : {}),
+      title: p.title,
+      at: p.claim?.at || p.paidAt || p.at,
+      amount: p.amount,
+      state:
+        p.state === 'paid' || p.state === 'refunded'
+          ? p.state
+          : c === 'checking'
+            ? ('checking' as const)
+            : ('open' as const),
+      ...(c === 'question' || c === 'rejected' ? { need: c } : {}),
+    };
+  });
+}
+
 export async function cabinetFeed(a: Actor, now = Date.now()): Promise<CabinetFeed> {
   const shut = new Set<Feature>(await closedFor(a));
   const out: CabinetFeed = {};
@@ -91,6 +121,7 @@ export async function cabinetFeed(a: Actor, now = Date.now()): Promise<CabinetFe
     ...(a.role === 'admin' ? [] : [add('chat', 'support', 'chat', () => chat(a, now))]),
     add('books', 'library', 'library', () => myBooks(a)),
     add('certs', 'exam', null, () => myCerts(a)),
+    ...(financeOn() ? [add('pays', null, null, () => pays(a))] : []),
     ...(standalone() ? [add('me', null, null, () => aboutMe(a))] : []),
   ]);
   return out;

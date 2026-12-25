@@ -17,6 +17,7 @@ import { isStaffRole } from '../unistay/permissions';
 import { administrator, ApiError, check } from './auth';
 import { authAdmin, demo, repository } from './repository';
 import { imageType, siteGet, siteTransaction, siteUpdate } from './site-content';
+import { query } from './unistay/db';
 import { standalone } from './unistay/mode';
 import { allGroups, joinedEntry, joinedIds } from './unistay/course-groups';
 // Asosiy kurs: tasdiqlangan guruhli hisoblar, xodimlar va administrator ruxsat berganlar.
@@ -157,8 +158,28 @@ async function accessEntry(a: Actor, w: CourseTable): Promise<CourseEntry> {
     }),
   );
   if (records.some((r) => r.granted || r.entry.ok)) return { ok: true, via: 'grant' };
+  // 💳 15: umumiy hisobdagi to'langan xarid. Modul o'chirilsa ham sotib olingan kurs yopilmaydi
+  if (standalone() && (await boughtBy(w.course, a.id))) return { ok: true, via: 'grant' };
   return records[0].entry;
 }
+
+/** Shu kursning faol xaridlari (kirish huquqi bor): bitta odam yoki hamma egalari. */
+const boughtBy = async (course: string, uid: string) =>
+  (
+    await query(
+      `select 1 from purchases where user_id = $1 and kind = 'course' and product = $2 and access limit 1`,
+      [uid, course],
+    )
+  ).length > 0;
+const buyersOf = async (course: string) =>
+  new Set(
+    (
+      await query<{ user_id: string }>(
+        `select user_id from purchases where kind = 'course' and product = $1 and access`,
+        [course],
+      )
+    ).map((r) => r.user_id),
+  );
 
 type StoredShop = Partial<CourseShop> & { paid?: unknown; groups?: unknown };
 const shopMem = globalThis as {
@@ -280,14 +301,16 @@ export async function courseMembers(id: string) {
   if (extra && !rule.paid) return () => !extra.closed;
   const w = where(id);
   const open = !w.other && !rule.paid; // bepul asosiy fan
-  const [grants, raw, joined] = await Promise.all([
+  const [grants, raw, joined, buyers] = await Promise.all([
     siteGet<Record<string, CourseGrant>>(w.grants),
     siteGet<Record<string, StoredAdmission>>(w.requests),
     open && standalone() ? joinedIds() : null,
+    standalone() ? buyersOf(w.course) : null,
   ]);
   return (p: Member) =>
     (open ? groupedStudent(p) : freeGroup(p, rule)) ||
     !!joined?.has(p.id) ||
+    !!buyers?.has(p.id) ||
     accepted(grants?.[keyOf(p.id)], p.id) ||
     accepted(admission(raw?.[keyOf(p.id)]).grant, p.id);
 }

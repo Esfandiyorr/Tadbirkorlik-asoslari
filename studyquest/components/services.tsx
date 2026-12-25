@@ -45,6 +45,8 @@ import { visualPath } from '@/lib/site-visuals';
 import { PremiumOffer } from './parts';
 import { ReceiptPick, Receipts, uploadReceipt } from './receipt';
 import { ProductBuy } from './product-buy';
+import { PayPanel } from './pay/panel';
+import { usePayOn } from './pay/store';
 import { saveOrderFile, sendOrderFile, servicesAct } from './service-files';
 import { DealBoxes, MoveAsk } from './service-deal';
 import { MakerList, MakerSheet } from './service-maker';
@@ -1901,6 +1903,9 @@ function OrderCard({
   const delivered =
     !product &&
     (!!o.deliveredAt || !!o.trialChargedAt || o.status === 'review' || o.status === 'done');
+  // 💳 15: umumiy to'lov oynasi — hisob ochilgan yoki hali hech narsa to'lanmagan oddiy xizmat buyurtmasi
+  const payOn = usePayOn();
+  const billed = payOn && !product && (!!o.bill || (!o.trial && !o.paidAt && !o.payOk));
   // 🧪 sinov tarifida summa qat'iy, aks holda — buyurtmachi yozgani
   const pay = o.trial ? TRIAL_PRICE : Number(amount.replace(/\D/g, '')) || 0;
   return (
@@ -1977,7 +1982,8 @@ function OrderCard({
         // 🛍 yakuniy test yoki Premium: karta, summa va chek — administrator qabul qilgach o'zi ochiladi
         <ProductBuy product={o.kind as ProductId} />
       )}
-      {!product && o.status !== 'cancel' && !delivered && !o.payOk && (
+      {billed && o.status !== 'cancel' && <PayPanel kind="service" product={o.uk + '/' + o.id} />}
+      {!billed && !product && o.status !== 'cancel' && !delivered && !o.payOk && (
         <p className="svc-note">
           💳{' '}
           {o.trial
@@ -1996,7 +2002,7 @@ function OrderCard({
               )}
         </p>
       )}
-      {!product && o.status !== 'cancel' && (delivered || o.payOk) && (
+      {!billed && !product && o.status !== 'cancel' && (delivered || o.payOk) && (
         <div className={'svc-pay' + (o.payOk ? ' is-ok' : '')}>
           {o.payOk ? (
             <b>
@@ -2494,28 +2500,33 @@ function OrderCard({
         <MoveAsk ready={o.ready} act={act} busy={busy} />
       )}
       <footer className="svc-order-actions">
-        {o.status === 'work' && !o.paidAt && !o.payOk && !o.deliveredAt && !o.trialChargedAt && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!!busy}
-            onClick={() => {
-              if (
-                window.confirm(
-                  L(
-                    'Buyurtmani bekor qilasizmi?',
-                    'Cancel this order?',
-                    'Отменить заказ?',
-                    'services.cancel-this-order.message',
-                  ),
+        {o.status === 'work' &&
+          !o.paidAt &&
+          !o.payOk &&
+          !o.deliveredAt &&
+          !o.trialChargedAt &&
+          !((o.bill?.received || 0) > (o.bill?.returned || 0)) && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!!busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    L(
+                      'Buyurtmani bekor qilasizmi?',
+                      'Cancel this order?',
+                      'Отменить заказ?',
+                      'services.cancel-this-order.message',
+                    ),
+                  )
                 )
-              )
-                void act({ op: 'cancel' }, 'cancel');
-            }}
-          >
-            {L('Bekor qilish', 'Cancel order', 'Отменить', 'services.cancel-order.button')}
-          </Button>
-        )}
+                  void act({ op: 'cancel' }, 'cancel');
+              }}
+            >
+              {L('Bekor qilish', 'Cancel order', 'Отменить', 'services.cancel-order.button')}
+            </Button>
+          )}
         {!isActive(o.status) && !hasTrialDebt(o) && (
           <Button
             size="sm"

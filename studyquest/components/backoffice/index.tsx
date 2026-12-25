@@ -17,6 +17,7 @@ import { AppAdmin } from './app-admin';
 import { LibraryAdmin } from './library-admin';
 import { PremiumAdmin } from './premium-admin';
 import { PaymentsAdmin } from './payments-admin';
+import { FinanceAdmin } from '../admin/finance';
 import { CourseAccessAdmin } from './course-access-admin';
 import { ServicesAdmin } from './services-admin';
 import { ExamAdmin } from './exam-admin';
@@ -38,6 +39,7 @@ import { KEY, type BoSection } from './sections';
    bazada ishlaydigan bo'limlar: mustaqil rejimda hech qachon yoqilmaydi. */
 const CARD_MODULES: Record<string, string[]> = {
   payments: ['payments'],
+  moliya: ['finance'],
   courseAccess: ['course-access', 'payments'],
   premium: ['payments'],
   services: ['services'],
@@ -106,6 +108,16 @@ export function BackOffice({
         'Obuna, kurs, avatar va xizmat to‘lovlarini tekshiring. Chekni ko‘ring, tasdiqlang yoki rad eting.',
         'Review subscription, course, avatar and service payments. Open receipts, approve or reject.',
         'Проверяйте оплату подписок, курсов, аватаров и услуг. Просматривайте чеки, подтверждайте или отклоняйте платежи.',
+      ),
+    },
+    {
+      id: 'moliya',
+      icon: '🏦',
+      title: L('Moliya', 'Finance', 'Финансы'),
+      text: L(
+        'To‘lovlarni tekshirish, pul qaytarish, hisobot, ulushlar va pul qabul qilinadigan rekvizit. Faqat moliyaviy vakolati bor administratorga ochiladi.',
+        'Check payments, refunds, reports, shares and the receiving account. Only for administrators with financial rights.',
+        'Проверка платежей, возвраты, отчёты, доли и реквизиты для приёма денег. Только для администраторов с финансовыми правами.',
       ),
     },
     {
@@ -365,6 +377,14 @@ export function BackOffice({
         'Подтверждение чеков',
       ),
     },
+    moliya: {
+      art: 'bank',
+      short: L(
+        'To‘lov, qaytarish, hisobot va ulushlar',
+        'Payments, refunds, reports, shares',
+        'Платежи, возвраты, отчёты и доли',
+      ),
+    },
     services: {
       art: 'briefcase',
       short: L(
@@ -561,6 +581,7 @@ export function BackOffice({
     else if (section === 'premium')
       body = <PremiumAdmin openTab={openTab} openSection={setSection} />;
     else if (section === 'payments') body = <PaymentsAdmin />;
+    else if (section === 'moliya') body = <FinanceAdmin />;
     else if (section === 'courseAccess') body = <CourseAccessAdmin openTab={openTab} />;
     else if (section === 'services') body = <ServicesAdmin />;
     else if (section === 'exam') body = <ExamAdmin />;
@@ -613,7 +634,7 @@ export function BackOffice({
         'Things to check every day',
         'То, что проверяется каждый день',
       ),
-      ids: ['payments', 'services', 'courseAccess', 'premium', 'staff'],
+      ids: ['payments', 'moliya', 'services', 'courseAccess', 'premium', 'staff'],
     },
     {
       id: 'learning',

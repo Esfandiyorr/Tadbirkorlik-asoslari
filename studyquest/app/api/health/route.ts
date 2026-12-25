@@ -4,6 +4,8 @@ import { standalone } from '@/lib/server/unistay/mode';
 import { health } from '@/lib/server/unistay/health';
 import { enabledModules } from '@/lib/unistay/modules';
 import { serviceTick } from '@/lib/server/services';
+import { noticesOn } from '@/lib/server/commerce/on';
+import { pushLater } from '@/lib/server/commerce/notices';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,6 +17,8 @@ export async function GET() {
   const h = await health();
   // ⏰ Docker har 30 soniyada so'raydi: muddat xabarlari sayt bo'sh turganda ham kechikmaydi (10 daqiqada bir)
   if (h.status === 'ok' && enabledModules().some((m) => m.code === 'services')) later(serviceTick);
+  // 🔔 to'lov, qaytarish va ariza xabarlari: qaror saqlangan, lekin telefonga yetmagan bo'lsa — shu yerda yuboriladi
+  if (h.status === 'ok' && noticesOn()) pushLater();
   return NextResponse.json(h, {
     status: h.status === 'ok' ? 200 : 503,
     headers: { 'Cache-Control': 'no-store' },

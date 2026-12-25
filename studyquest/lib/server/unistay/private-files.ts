@@ -30,8 +30,8 @@ export async function uploadFile(a: Actor, body: Buffer, purpose: (typeof PURPOS
     throw e;
   }
   const count = await query<{ n: string }>(
-    'select count(*) as n from files where owner_id = $1 and deleted_at is null',
-    [a.id],
+    'select count(*) as n from files where owner_id = $1 and purpose = any($2) and deleted_at is null',
+    [a.id, PURPOSES],
   );
   check(Number(count[0]?.n || 0) < 200, 409, 'Fayllar soni chegarasiga yetdi (200).');
   const f = await fileStore().put({
@@ -54,9 +54,9 @@ export async function myFiles(a: Actor) {
     created_at: Date;
   }>(
     `select id, purpose, content_type, size, created_at from files
-      where owner_id = $1 and purpose <> 'portrait' and deleted_at is null
+      where owner_id = $1 and purpose = any($2) and deleted_at is null
       order by created_at desc limit 200`,
-    [a.id],
+    [a.id, PURPOSES],
   );
   return rows.map((r) => ({
     id: r.id,
@@ -69,10 +69,11 @@ export async function myFiles(a: Actor) {
 
 /** Faylga yetib bo'ladimi: egasi orqali qamrov tekshiriladi. Yo'q yoki ruxsat yo'q — bir xil 404. */
 async function reachFile(a: Actor, fileId: string) {
-  // profil rasmini egasidan boshqa hech kim ocholmaydi — uning o'z yo'li bor (portrait.ts)
+  // faqat shu bo'limda yuklangan fayllar: profil rasmi, to'lov cheki va ariza hujjati bu yerdan ochilmaydi —
+  // har birining o'z yo'li va o'z ruxsati bor (portrait.ts, commerce/)
   const [f] = await query<{ owner_id: string | null }>(
-    `select owner_id from files where id = $1 and purpose <> 'portrait' and deleted_at is null`,
-    [fileId],
+    `select owner_id from files where id = $1 and purpose = any($2) and deleted_at is null`,
+    [fileId, PURPOSES],
   );
   if (!f?.owner_id) throw notFound();
   if (f.owner_id !== a.id) await requireUser(a, f.owner_id, 'files', 'read');
@@ -104,8 +105,8 @@ export async function openSigned(a: Actor, fileId: string, exp: string, sig: str
 
 export async function deleteFile(a: Actor, fileId: string) {
   const [f] = await query<{ owner_id: string | null }>(
-    `select owner_id from files where id = $1 and purpose <> 'portrait' and deleted_at is null`,
-    [fileId],
+    `select owner_id from files where id = $1 and purpose = any($2) and deleted_at is null`,
+    [fileId, PURPOSES],
   );
   const scope = permit(a, 'files', 'delete');
   if (!f || (scope !== 'all' && f.owner_id !== a.id)) throw notFound();

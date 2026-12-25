@@ -101,6 +101,15 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - `POST /api/usage` — kirgan foydalanuvchining brauzeri bosqich nomini yuboradi. Kim yuborgani yozilmaydi. Administrator, o‘qituvchi va boshqa xodim rollaridan kelgan hodisa sanalmaydi.
 - Modul yopiq bo‘lsa ikkalasi ham `404`, brauzer hech narsa yubormaydi.
 
+## To‘lov va moliya (15-topshiriq)
+
+- `GET`, `POST /api/pay` — kirgan odamning faqat o‘z buyurtmasi. Xaridor kimligi seansdan, narx serverdan olinadi, so‘rovdagi summa narxni o‘zgartirmaydi. Chekni buyurtma egasi va moliyaviy vakolatli administrator ochadi; boshqaga `404`, umumiy keshga tushmaydi.
+- `GET`, `POST /api/finance` — faqat moliyaviy vakolati bor administrator, ikki bosqichli kirish bilan. O‘qituvchi, ijrochi, vakolatsiz administrator va foydalanuvchiga `403`.
+- Vakolatni bosh administrator beradi va oladi, parol va kod bilan qayta tasdiqlaydi. Rekvizit, usullar, ulush va qoidalar ham shunday tasdiqlanadi.
+- Ijrochi buyurtmasida pul ma’lumotini, chekni va to‘lovchi ismini ko‘rmaydi.
+- `POST /api/provider/click`, `/api/provider/payme` — faqat provayder imzosi bilan. Modul yopiq yoki kalit yo‘q bo‘lsa `404`.
+- Qarorlar va pul yozuvlari o‘zgartirilmaydi va o‘chirilmaydi: ilova roli bazada faqat qo‘sha oladi.
+
 ## Hali yo‘q yoki keyingi topshiriqlarda
 
 - **Mentor qamrovi (`assigned`).** Mentor–shogird bog‘lanishi 18-topshiriqda yaratiladi. Hozir mentor faqat o‘z hisobini ko‘radi.

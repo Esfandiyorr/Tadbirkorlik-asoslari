@@ -134,6 +134,9 @@ import {
 } from '@/lib/server/premium';
 import { cabinetOn } from '@/lib/server/cabinet';
 import { searchOn } from '@/lib/server/search';
+import { financeRight } from '@/lib/server/commerce/core';
+import { myNotices } from '@/lib/server/commerce/notices';
+import { financeOn, noticesOn } from '@/lib/server/commerce/on';
 import { servicesReady, servicesShown } from '@/lib/server/services';
 import { contactsAdmin, manageContacts, socialLinks, travelLook } from '@/lib/server/site-contacts';
 import { dbSecurityView, manageDbSecurity } from '@/lib/server/db-security';
@@ -769,6 +772,11 @@ export async function GET(req: NextRequest) {
         // 🗂 12: shaxsiy kabinet va «Bugun»dagi eng muhim ish (modul yopiq bo'lsa — hech narsa o'zgarmaydi)
         ...(cabinetOn() ? { cabinet: true } : {}),
         ...(searchOn() ? { search: true } : {}),
+        // 🔔 to'lov, qaytarish, kurs va ariza xabarlari (15–16.1 bo'limlari yoqilganda)
+        ...(noticesOn() ? { notices: await myNotices(a).catch(() => null) } : {}),
+        ...(financeOn() && a.role === 'admin' && (await financeRight(a).catch(() => false))
+          ? { finance: true }
+          : {}),
         courseShop: await courseShop(MAIN_COURSE),
         ...(a.role === 'admin' && !standalone()
           ? { legacyMigration: await (await repository()).get('migrations', 'legacy-v1') }

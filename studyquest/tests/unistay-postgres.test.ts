@@ -26,7 +26,7 @@ import { enqueue } from '@/lib/server/unistay/jobs';
 import { conflict } from '@/lib/server/unistay/mode';
 import { lessons } from '@/lib/seed';
 import type { Actor } from '@/lib/types';
-import { migrate, migrationStatus } from '../scripts/unistay-migrate.mjs';
+import { listMigrations, migrate, migrationStatus } from '../scripts/unistay-migrate.mjs';
 import { runOnce, scheduleDaily } from '../scripts/unistay-worker.mjs';
 
 /* 🐘 02-topshiriq qabul sinovi (baza darajasi): BO'SH bazadan migratsiya → talaba → dars → test → «server qayta
@@ -122,10 +122,10 @@ describe.skipIf(!APP_URL || !OWNER_URL)('mustaqil rejim: PostgreSQL', () => {
 
   it('bo‘sh bazaga migratsiya qo‘llanadi, ikkinchi marta — o‘zgarishsiz', async () => {
     await owner(async (c) => {
-      expect(await migrate(c)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      expect(await migrate(c)).toEqual(listMigrations().map((m) => m.version));
       expect(await migrate(c)).toEqual([]);
       expect(await migrationStatus(c)).toMatchObject({
-        applied: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        applied: listMigrations().map((m) => m.version),
         pending: [],
       });
     });

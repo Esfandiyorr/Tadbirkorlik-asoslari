@@ -39,6 +39,18 @@ export type CabinetBook = {
   pages?: number;
   done?: true;
 };
+/** 💳 15: xarid (kurs yoki xizmat). need — odamning o'zidan kutilayotgan ish. */
+export type CabinetPay = {
+  id: string;
+  /** xizmat buyurtmasi bo'lsa — uning belgisi */
+  order?: string;
+  title: string;
+  at: number;
+  /** tiyin */
+  amount: number;
+  state: 'open' | 'checking' | 'paid' | 'refunded';
+  need?: 'question' | 'rejected';
+};
 export type CabinetCert = { id: string; at: number; pct: number };
 /** O'zi haqida: ro'yxatdan o'tgan vaqti, logini, tasdiqlangan e-pochtasi, profil rasmi (fayl belgisi). */
 export type CabinetMe = { since: number; login?: string; email?: string; photo?: string };
@@ -51,6 +63,7 @@ export type CabinetFeed = {
   chat?: Part<CabinetChat | null>;
   books?: Part<CabinetBook[]>;
   certs?: Part<CabinetCert[]>;
+  pays?: Part<CabinetPay[]>;
   /** faqat mustaqil rejimda */
   me?: Part<CabinetMe>;
 };

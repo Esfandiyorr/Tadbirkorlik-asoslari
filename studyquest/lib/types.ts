@@ -203,6 +203,13 @@ export type Data = {
   earned?: string[];
   activity?: { day: string; xp: number }[];
   notifications?: Record<string, unknown>[];
+  /** 🔔 15: to'lov, qaytarish, kurs va ariza xabarlari (mustaqil rejim, /api/notices) */
+  notices?: {
+    list: { id: string; title: string; body: string; url: string; at: number }[];
+    fresh: number;
+  } | null;
+  /** 💳 15: shu administratorda moliyaviy vakolat bor */
+  finance?: boolean;
   subjects?: { id: string; title: string }[];
   classes?: { id: string; title: string; teacherId?: string }[];
   users?: User[];

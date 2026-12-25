@@ -291,7 +291,8 @@
 .cabinet :is([data-box='deadlines'], [data-stat='time']) {
   --tint: var(--cb-orange);
 }
-.cabinet :is([data-box='orders'], [data-stat='orders'], [data-kind='order']) {
+.cabinet
+  :is([data-box='orders'], [data-box='purchases'], [data-stat='orders'], [data-kind='order']) {
   --tint: var(--cb-green);
 }
 .cabinet :is([data-box='asks'], [data-stat='asks'], [data-kind='ask'], [data-kind='chat']) {

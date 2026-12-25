@@ -320,6 +320,37 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/search'],
   },
   {
+    // 15: xarid, «To'lov qildim» xabari, administrator tasdig'i, umumiy hisob va hisobot. «payments» (eski chek)
+    // moduliga bog'liq emas. Avval yopiq: UNISTAY_MODULES=+finance. -finance — to'lov oynasi va «Moliya» yo'qoladi,
+    // berilgan kirish huquqlari va yozuvlar bazada qoladi.
+    code: 'finance',
+    title: 'To‘lov va moliya: yagona hisob',
+    roles: ['student', 'independent', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '15',
+    api: ['/api/pay', '/api/finance', '/api/notices'],
+  },
+  {
+    // Shartnomagacha yopiq: yoqilsa ham maxfiy kalit va «Moliya → To'lov usullari»dagi tugma kerak
+    code: 'pay-click',
+    title: 'Click orqali to‘lov (shartnomadan keyin)',
+    roles: ['admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '15',
+    api: ['/api/provider/click'],
+  },
+  {
+    code: 'pay-payme',
+    title: 'Payme orqali to‘lov (shartnomadan keyin)',
+    roles: ['admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '15',
+    api: ['/api/provider/payme'],
+  },
+  {
     code: 'legacy-accounts',
     title: 'Eski hisoblar (Firebase)',
     roles: ['student', 'admin'],

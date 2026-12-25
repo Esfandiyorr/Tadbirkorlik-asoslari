@@ -523,5 +523,12 @@ export async function anonymize(userId: string) {
     await c.query('delete from external_identities where user_id = $1', [userId]);
     await c.query('delete from group_staff where user_id = $1', [userId]);
     await c.query('delete from course_members where user_id = $1', [userId]);
+    // 💳 pul yozuvlari hisob uchun qoladi, lekin ichida ism, izoh va operatsiya raqami qolmaydi
+    await c.query('delete from finance_admins where user_id = $1', [userId]);
+    await c.query('delete from notices where user_id = $1', [userId]);
+    await c.query(
+      `update pay_claims set payer = '', op_no = '', thread = '[]'::jsonb, receipt = null where user_id = $1`,
+      [userId],
+    );
   });
 }

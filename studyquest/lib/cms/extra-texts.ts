@@ -106,6 +106,31 @@ const NOTIFY: [string, string, string][] = [
   ['premium-on.text', 'Premium', 'Premium obunangiz faollashtirildi.'],
   ['premium-off.title', 'Premium', '💎 To‘lov tasdiqlanmadi'],
   ['premium-off.text', 'Premium', 'Savol bo‘lsa, «Adminga xabar» orqali yozing.'],
+  ['pay-team.title', 'To‘lov (administratorga)', '💳 To‘lov tekshirish kutmoqda'],
+  [
+    'pay-team.text',
+    'To‘lov (administratorga)',
+    '«Bugungi ishlar → To‘lovlarni tekshirish»ni oching.',
+  ],
+  ['pay-ok.title', 'To‘lov', '✅ To‘lov tasdiqlandi'],
+  ['pay-ok-course.text', 'To‘lov', '{title} — kurs ochildi.'],
+  ['pay-ok-order.text', 'To‘lov', '{title} — buyurtma to‘langan deb belgilandi.'],
+  ['pay-part.title', 'To‘lov', 'To‘lovning bir qismi qabul qilindi'],
+  ['pay-part.text', 'To‘lov', '{title} — yana {rest} to‘lash kerak.'],
+  ['pay-second.title', 'To‘lov', 'Ikkinchi to‘lov ham tushdi'],
+  [
+    'pay-second.text',
+    'To‘lov',
+    '{title} — ortiqcha pulni administrator ko‘rib chiqadi. Qayta to‘lamang.',
+  ],
+  ['pay-ask.title', 'To‘lov', '❓ To‘lov bo‘yicha savol bor'],
+  ['pay-ask.text', 'To‘lov', '{title} — savolga javob bering. Qayta pul o‘tkazmang.'],
+  ['pay-no.title', 'To‘lov', 'To‘lov tasdiqlanmadi'],
+  ['pay-no.text', 'To‘lov', '{title} — sababini ko‘ring va ma’lumotni tuzatib, qayta yuboring.'],
+  ['refund-ok.title', 'Pul qaytarish', 'Qaytarish tasdiqlandi: {sum}'],
+  ['refund-ok.text', 'Pul qaytarish', '{title} — pul bankda o‘tkazilgach yana xabar beramiz.'],
+  ['refund-done.title', 'Pul qaytarish', 'Pul qaytarildi: {sum}'],
+  ['refund-done.text', 'Pul qaytarish', '{title}'],
 ];
 
 export const EXTRA_TEXTS: TextDef[] = [

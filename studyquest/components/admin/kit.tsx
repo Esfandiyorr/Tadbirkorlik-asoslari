@@ -103,11 +103,14 @@ export function Sheet({
   onClose,
   children,
   wide,
+  closeLabel = 'Yopish',
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
+  /** foydalanuvchi oynalarida — tanlangan tilda */
+  closeLabel?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -136,7 +139,7 @@ export function Sheet({
       <div className="ad-sheet-in">
         <header>
           <h3 id={id}>{title}</h3>
-          <button type="button" className="ad-icon" aria-label="Yopish" onClick={onClose}>
+          <button type="button" className="ad-icon" aria-label={closeLabel} onClick={onClose}>
             <X size={19} />
           </button>
         </header>

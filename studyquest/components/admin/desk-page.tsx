@@ -8,6 +8,7 @@ import { isStaffLike, sectionsFor, type Section } from '@/lib/admin/duties';
 import { LibraryAdmin } from '../backoffice/library-admin';
 import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
+import { ClaimsDesk } from './finance/claims';
 import { SystemStatus } from './system-status';
 import { UsageStats } from './usage-stats';
 import { WorkOrders } from './work-orders';
@@ -43,6 +44,14 @@ const PLACES: Place[] = [
     need: 'library',
     title: 'Kutubxona materiallari',
     body: (id) => <LibraryAdmin initial={id} />,
+  },
+  {
+    // 💳 15: bildirishnoma va «Bugungi ishlar»dan ochiladi; vakolatni server tekshiradi
+    id: 'tolov',
+    need: 'payments',
+    module: 'finance',
+    title: 'To‘lovlarni tekshirish',
+    body: (id) => <ClaimsDesk key={id} initial={id} />,
   },
   { id: 'tizim', need: 'system', title: 'Tizim holati', body: () => <SystemStatus /> },
   {

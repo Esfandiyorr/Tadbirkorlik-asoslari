@@ -30,6 +30,12 @@ x-app-env: &app-env
   UNISTAY_MAIL_FROM: ${UNISTAY_MAIL_FROM:-}
   UNISTAY_MODULES: ${UNISTAY_MODULES:-}
   UNISTAY_CLAMAV: ${UNISTAY_CLAMAV:-}
+  # ixtiyoriy (bo'sh — o'chiq): Click va Payme kalitlari, faqat shartnomadan keyin — docs/unistay/MOLIYA.md
+  UNISTAY_CLICK_SERVICE_ID: ${UNISTAY_CLICK_SERVICE_ID:-}
+  UNISTAY_CLICK_MERCHANT_ID: ${UNISTAY_CLICK_MERCHANT_ID:-}
+  UNISTAY_CLICK_SECRET: ${UNISTAY_CLICK_SECRET:-}
+  UNISTAY_PAYME_MERCHANT_ID: ${UNISTAY_PAYME_MERCHANT_ID:-}
+  UNISTAY_PAYME_KEY: ${UNISTAY_PAYME_KEY:-}
   # telefonga bildirishnoma: ilova internetga chiqmaydi, xabar Caddy orqali faqat push xizmatlariga boradi (Caddyfile)
   UNISTAY_PUSH_RELAY: http://caddy:8081
   # kunlik zaxira (worker yozadi, app faqat o'qiydi — «Zaxiralar» sahifasi): docs/unistay/UZCLOUD.md

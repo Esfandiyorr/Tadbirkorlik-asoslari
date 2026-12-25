@@ -6,6 +6,7 @@ import {
   BookOpen,
   Briefcase,
   ClipboardCheck,
+  CreditCard,
   GraduationCap,
   LibraryBig,
   MessageCircle,
@@ -292,6 +293,49 @@ export function rowOf(x: TodayItem, lang: Lang, now: number): Row {
         ...(x.days !== undefined && x.days <= 0 ? { urgent: true as const } : {}),
       };
     }
+    case 'pay':
+      return {
+        icon: CreditCard,
+        kicker: L('To‘lov', 'Payment', 'Оплата', 'home.payment.text'),
+        title: x.title,
+        note:
+          x.need === 'question'
+            ? L(
+                'Administrator savol berdi',
+                'The administrator asked a question',
+                'Администратор задал вопрос',
+                'home.administrator-asked-question.text',
+              )
+            : x.need === 'rejected'
+              ? L(
+                  'To‘lov tasdiqlanmadi',
+                  'Payment not confirmed',
+                  'Оплата не подтверждена',
+                  'home.payment-not-confirmed.text',
+                )
+              : L(
+                  'Tekshirilmoqda. Qayta pul o‘tkazmang',
+                  'Being checked. Do not pay again',
+                  'Проверяется. Не платите повторно',
+                  'home.being-checked-do-not.text',
+                ),
+        go:
+          x.need === 'question'
+            ? L('Javob berish', 'Answer', 'Ответить', 'home.answer.text')
+            : x.need === 'rejected'
+              ? L(
+                  'Sababini ko‘rish',
+                  'See the reason',
+                  'Посмотреть причину',
+                  'home.see-reason.text',
+                )
+              : L(
+                  'Holatini ko‘rish',
+                  'See the status',
+                  'Посмотреть статус',
+                  'home.see-status.text',
+                ),
+      };
     case 'ask':
       return {
         icon: MessageCircleQuestion,

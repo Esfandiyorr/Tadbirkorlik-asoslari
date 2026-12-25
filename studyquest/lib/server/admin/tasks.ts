@@ -31,6 +31,8 @@ import {
 import { STATE_TITLE } from '../../admin/system';
 import { personSections, staffPeople, staffScope } from './duties';
 import { moduleOff } from './gate';
+import { financeOn } from '../commerce/on';
+import { financeWork } from '../commerce/work';
 import { systemWork } from './system';
 import { journal } from './journal';
 import { editRecord } from './records';
@@ -328,11 +330,19 @@ export const SOURCES: {
   /** shu modul o'chirilgan bo'lsa bo'lim ko'rsatilmaydi (yiqilgan deb ham hisoblanmaydi) */
   module: string;
   load: (c: Ctx) => Promise<Draft[]>;
+  /** modul holatining o'z qoidasi (15–16.1: faqat mustaqil rejimda) */
+  on?: () => boolean;
 }[] = [
   { sections: ['questions', 'reports'], module: 'lesson-questions', load: questions },
   { sections: ['messages'], module: 'support', load: messages },
   { sections: ['accounts'], module: 'support', load: accounts },
   { sections: ['payments'], module: 'payments', load: payments },
+  {
+    sections: ['payments'],
+    module: 'finance',
+    on: financeOn,
+    load: ({ a, now }) => financeWork(a, now),
+  },
   { sections: ['access'], module: 'courses', load: access },
   { sections: ['orders'], module: 'services', load: orders },
   { sections: ['library', 'files'], module: 'library', load: library },
@@ -369,10 +379,12 @@ const seesManual = (a: Actor, r: Row) => a.role === 'admin' || r.who === a.id ||
 
 async function gather(a: Actor, now: number) {
   const { duties, sections: all } = await staffScope(a);
-  const closed = new Set(SOURCES.filter((s) => moduleOff(s.module)).flatMap((s) => s.sections));
+  const live = SOURCES.filter((s) => (s.on ? s.on() : !moduleOff(s.module)));
+  const opened = new Set(live.flatMap((s) => s.sections));
+  const closed = new Set(SOURCES.flatMap((s) => s.sections).filter((s) => !opened.has(s)));
   const sections = all.filter((s) => !closed.has(s));
   const ctx: Ctx = { a, duties, sections, now };
-  const own = SOURCES.filter((s) => s.sections.some((x) => sections.includes(x)));
+  const own = live.filter((s) => s.sections.some((x) => sections.includes(x)));
   const [saved, ...found] = await Promise.allSettled([rows(), ...own.map((s) => s.load(ctx))]);
   const failed = new Set<Section>();
   const drafts = new Map<string, Draft>();
