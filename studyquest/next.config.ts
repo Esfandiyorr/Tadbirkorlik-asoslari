@@ -13,6 +13,19 @@ const config: NextConfig = {
   // 📎 kurs videosi va fayli 20 MB gacha: proxy.ts o'tkazadigan tana chegarasi (standart — 10 MB, ortig'ini kesib
   // tashlaydi). Undan kattasini Caddy (25 MB) va har yo'lning o'zi qaytaradi.
   experimental: { proxyClientMaxBodySize: '22mb' },
+  // 🖼 16.1: tayyor ish namunasi PDF'dan serverda yasaladi. Kutubxona alohida oqimda (worker) ish papkasidagi
+  // node_modules'dan ochiladi — kuzatuvchi buni ko'rmaydi, shuning uchun fayllari shu yerda aytiladi.
+  outputFileTracingIncludes: Object.fromEntries(
+    ['/api/services', '/api/order-care'].map((r) => [
+      r,
+      [
+        'node_modules/@hyzyla/pdfium/package.json',
+        'node_modules/@hyzyla/pdfium/dist/index.cjs',
+        'node_modules/@hyzyla/pdfium/dist/pdfium.wasm',
+        'node_modules/@hyzyla/pdfium/dist/vendor/**/*',
+      ],
+    ]),
+  ),
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   turbopack: {
     root: process.cwd(),

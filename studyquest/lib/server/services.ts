@@ -31,7 +31,9 @@ import {
   serviceKind,
   type ProductId,
   type AdminOrder,
+  type CaseBrief,
   type FileExt,
+  type FixMark,
   type OrderFile,
   type OrderMsg,
   type ReadyOrder,
@@ -53,6 +55,7 @@ import {
 import {
   TARIFF_MAX,
   UNIT_IDS,
+  readyDay,
   WORKDAYS,
   tashkentDay,
   type Deal,
@@ -87,6 +90,7 @@ import { ApiError, administrator, check } from './auth';
 import { demo, legacyDb, repository } from './repository';
 import { siteGet, siteTransaction, siteUpdate } from './site-content';
 import { sendPush } from './push';
+import { later } from './background';
 import { notifyTexts } from './cms/notify';
 import { supportAct } from './support';
 import { grantPremium, premiumInfo, premiumKey } from './premium';
@@ -97,6 +101,25 @@ import { editRecord, plain, staleMessage } from './admin/records';
 import { editPaidOrder, type Bill } from './commerce/orders';
 import { orderClosing } from './commerce/purchases';
 import { financeOn } from './commerce/on';
+import {
+  canDownload,
+  careOn,
+  delivered,
+  dropPages,
+  fileOpen,
+  freshCount,
+  inWork,
+  makeSample,
+  openFiles,
+  prepareWork,
+  sampleFor,
+  seenWork,
+  showWork,
+  worksFor,
+  type SampleRow,
+  type WorkRow,
+} from './commerce/works';
+import { caseBriefs } from './commerce/cases';
 import { course } from '../seed';
 
 /* 💼 Pullik xizmatlar. Sayt daraxtida (site/…; mustaqil rejimda PostgreSQL) — brauzerlar tegolmaydi, faqat server:
@@ -140,6 +163,8 @@ type StoredFile = {
   got?: Record<string, number>;
   /** nechanchi tuzatish davrida biriktirilgan (yo'q — buyurtma berilganda) */
   round?: number;
+  /** 📦 16.1: oldingi versiyaniki — dalil sifatida turadi, keyingi versiyaga kirmaydi */
+  old?: true;
 };
 export type Stored = {
   uid: string;
@@ -201,6 +226,10 @@ export type Stored = {
   expired?: boolean;
   rating?: number;
   review?: string;
+  /** 📦 16.1 («order-care»): topshirilgan versiyalar, yuborilmagan namuna va tuzatish so'ralgan joylar (works.ts) */
+  works?: WorkRow[];
+  pre?: SampleRow;
+  marks?: FixMark[];
   files?: Record<string, StoredFile>;
   msgs?: Record<string, { from: 'user' | 'worker' | 'team'; text: string; at: number }>;
 };
@@ -228,12 +257,6 @@ const stageOf = (s: Stored): OrderStage => {
   if (st !== 'work') return st;
   return !isProduct(s.kind) && s.stage && WORK_STAGES.includes(s.stage) ? s.stage : 'work';
 };
-/** 📥 Natija fayllarini buyurtmachi yuklab ola oladimi: to'lovgacha faqat havola orqali ko'radi, to'lov qabul
-    qilingach (yoki administrator «Yuklashni ochish»ni bossa) yuklab oladi. */
-const canDownload = (s: Stored) => s.dlOpen ?? !!s.payOk;
-/** Shu fayl ochiqmi: qo'shimcha haq hali to'lanmagan bo'lsa ham avval to'langan fayllar ochiq qoladi. */
-const fileOpen = (s: Stored, f: StoredFile) =>
-  canDownload(s) || (!!s.openTill && f.at <= s.openTill);
 /** 💳 15: buyurtma umumiy hisob orqali to'lanadi («finance» moduli). Chekli eski yo'l faqat mahsulot, sinov tarifi va
     modul yoqilishidan oldin to'langan buyurtmalarda qoladi. */
 const billed = (s: Stored) =>
@@ -280,6 +303,7 @@ async function readCatalog(all: boolean) {
   });
   return { catalog, people: used.total, fans: wants.total };
 }
+const FIX_DAYS = 3;
 async function readInfo() {
   const v = await siteGet<{
     how?: string;
@@ -287,10 +311,13 @@ async function readInfo() {
     shown?: boolean;
     trial?: boolean;
     workdays?: number[];
+    fixDays?: number;
   }>('serviceInfo');
   return {
     how: v?.how || '',
     workdays: v?.workdays?.length ? Object.values(v.workdays) : WORKDAYS,
+    // 🔁 16.1: bepul tuzatishga beriladigan ish kuni
+    fixDays: v?.fixDays || FIX_DAYS,
     open: v?.open === true,
     // Eski ochiq sozlama sinovda boshlaydi. To‘liq rejim aniq tanlanadi.
     trial: v?.open === true && v.trial !== false,
@@ -351,7 +378,7 @@ async function readBans() {
 
 function files(s: Stored): OrderFile[] {
   return Object.entries(s.files || {})
-    .filter(([fid, f]) => ID.test(fid) && f?.ready && !f.discarded && f.ext in FILE_TYPES)
+    .filter(([fid, f]) => ID.test(fid) && f?.ready && !f.discarded && !f.old && f.ext in FILE_TYPES)
     .sort(([, a], [, b]) => (a.at || 0) - (b.at || 0))
     .map(([fid, f]) => ({
       id: fid,
@@ -436,13 +463,22 @@ export const flatten = (all: All) =>
     bir kundan beri tugallanmagan yuklashlar. Bazaga yozadigan o'zgarishlarni qaytaradi (va yozuvni yangilaydi). */
 function sweep(all: All, now: number) {
   const patch: Record<string, unknown> = {};
+  const pages: { id: string }[] = [];
   for (const [uk, orders] of Object.entries(all)) {
     if (!UK.test(uk) || !orders) continue;
     for (const [id, s] of Object.entries(orders)) {
-      if (!s?.files) continue;
+      if (!s?.files && !s?.works && !s?.pre) continue;
       const st = statusOf(s);
       const old =
         st === 'cancel' || (st === 'done' && (s.doneAt || s.upd || 0) + KEEP_DAYS * DAY < now);
+      if (old && pagesOf(s).length) {
+        pages.push(...pagesOf(s));
+        s.works = s.works?.map((w) => ({ ...w, pages: [] }));
+        delete s.pre;
+        patch[orderPath(uk, id) + '/works'] = s.works || null;
+        patch[orderPath(uk, id) + '/pre'] = null;
+      }
+      s.files ||= {};
       for (const [fid, f] of Object.entries(s.files))
         if (old || f?.discarded || (!f?.ready && now - (f?.at || 0) > STALE_MS)) {
           patch[orderPath(uk, id) + '/files/' + fid] = null;
@@ -455,8 +491,14 @@ function sweep(all: All, now: number) {
       }
     }
   }
+  if (pages.length) later(() => dropPages(pages));
   return patch;
 }
+/** Namuna rasmlari (yopiq omborda): yozuvdan chiqqanda ular ham o'chiriladi. */
+const pagesOf = (s: Stored) => [
+  ...(s.works || []).flatMap((w) => w.pages || []),
+  ...(s.pre?.pages || []),
+];
 
 /** 🎉 Shu foydalanuvchining tayyor ishlari: natija yuborilgan («Tayyor — tekshiring»), hali yakunlanmagan va
     o'chirilmagan buyurtmalar. Asosiy sahifa ma'lumoti bilan keladi — faqat o'z buyurtmalari o'qiladi. */
@@ -580,11 +622,14 @@ export async function servicesView(a: Actor | null, now = Date.now()): Promise<S
   };
   if (!a) return { ...head, signedIn: false };
   const me = keyOf(a.id);
-  const pages = await makers();
+  const care = careOn();
+  const [pages, helps] = await Promise.all([makers(), care ? caseBriefs(a) : undefined]);
   const orders = flat
     .filter((x) => x.uk === me && x.s.uid === a.id)
     .map((x): ServiceOrder => {
-      const o = toOrder(x.uk, x.id, x.s);
+      const o = care
+        ? careOrder(toOrder(x.uk, x.id, x.s), x.s, info, helps, now)
+        : toOrder(x.uk, x.id, x.s);
       const maker = x.s.exec && pages.list.find((m) => m.id === keyOf(x.s.exec!.id));
       const sample = sampleForOwner(pages.rows, x.uk + '/' + x.id);
       return {
@@ -609,8 +654,39 @@ export async function servicesView(a: Actor | null, now = Date.now()): Promise<S
   };
 }
 
+/** 📦 16.1: buyurtmachiga — to'lovgacha faqat namuna. Asl fayl, uning id si va natija havolasi olib tashlanadi. */
+function careOrder(
+  o: ServiceOrder,
+  s: Stored,
+  info: { workdays: number[]; fixDays: number },
+  helps: Map<string, CaseBrief> | undefined,
+  now: number,
+): ServiceOrder {
+  const { link, files: list, ...rest } = o;
+  const work = seenWork(s);
+  const help = helps?.get(o.uk + '/' + o.id);
+  const day = readyDay(now, info.fixDays, info.workdays);
+  return {
+    ...rest,
+    care: true,
+    files: openFiles(s, list),
+    ...(link && work && canDownload(s) ? { link } : {}),
+    ...(work ? { work } : {}),
+    ...(s.marks?.length ? { marks: s.marks } : {}),
+    ...(statusOf(s) === 'review' ? { fixDay: s.ready && s.ready > day ? s.ready : day } : {}),
+    ...(help ? { help } : {}),
+  };
+}
 const toAdmin = (uk: string, id: string, s: Stored): AdminOrder => ({
   ...toOrder(uk, id, s),
+  ...(careOn()
+    ? {
+        care: true as const,
+        works: worksFor(s),
+        ...(s.pre ? { sampleNow: sampleFor(s) } : {}),
+        ...(s.marks?.length ? { marks: s.marks } : {}),
+      }
+    : {}),
   name: s.name,
   ...(s.group ? { group: s.group } : {}),
   ...(s.email ? { email: s.email } : {}),
@@ -675,9 +751,8 @@ export async function listServicePayments(a: Actor) {
 /** Administrator: hamma buyurtmalar (buyurtmachi ma'lumotlari bilan, oxirgi o'zgarish bo'yicha) va sozlamalar. */
 export async function servicesAdmin(a: Actor, now = Date.now()): Promise<ServicesAdminView> {
   administrator(a);
-  const [all, { catalog, people, fans }, { how, open, shown, trial, workdays }] = await Promise.all(
-    [readAll(), readCatalog(true), readInfo()],
-  );
+  const [all, { catalog, people, fans }, { how, open, shown, trial, workdays, fixDays }] =
+    await Promise.all([readAll(), readCatalog(true), readInfo()]);
   const patch = sweep(all, now);
   if (Object.keys(patch).length) await siteUpdate(patch);
   let used = 0;
@@ -702,6 +777,7 @@ export async function servicesAdmin(a: Actor, now = Date.now()): Promise<Service
     shown,
     trial,
     workdays,
+    ...(careOn() ? { fixDays } : {}),
     catalog,
     people,
     fans,
@@ -940,7 +1016,24 @@ const userInput = z.discriminatedUnion('op', [
     .object({ op: z.literal('sample'), id: z.string(), sid: z.string().max(40), ok: z.boolean() })
     .strict(),
   z.object({ op: z.literal('msg'), id: z.string(), text: text(1, 1000) }).strict(),
-  z.object({ op: z.literal('revise'), id: z.string(), text: text(3, 1000) }).strict(),
+  z
+    .object({
+      op: z.literal('revise'),
+      id: z.string(),
+      text: text(3, 1000),
+      /** 16.1: tuzatiladigan joy — namuna sahifasidagi nuqta (foizda) va so'z bilan */
+      mark: z
+        .object({
+          n: z.number().int().min(0).max(99),
+          page: z.number().int().min(0).max(20).optional(),
+          x: z.number().min(0).max(100).optional(),
+          y: z.number().min(0).max(100).optional(),
+          where: z.string().trim().max(160).optional(),
+        })
+        .strict()
+        .optional(),
+    })
+    .strict(),
   z
     .object({
       op: z.literal('accept'),
@@ -1262,13 +1355,33 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
   } else if (v.op === 'revise') {
     // 🔁 bepul tuzatish qolgan bo'lsa ish qayta ochiladi; tugagan bo'lsa avval narxi kelishiladi
     let free = true;
+    const care = careOn();
+    const info = await readInfo();
+    const m = care ? v.mark : undefined;
+    const where = m
+      ? [m.page !== undefined ? `${m.page + 1}-sahifa` : '', m.where || '']
+          .filter(Boolean)
+          .join(', ')
+      : '';
     await editOrder(path, (current) => {
+      if (m && seenWork(current)?.n !== m.n)
+        throw new ApiError(409, 'Yangi versiya keldi. Avval uni ko‘ring.', 'STALE');
       const r = askFix(current, v.text, now);
       free = r.free;
+      let next = r.next;
+      if (care) {
+        next = {
+          ...next,
+          marks: [...(next.marks || []), { ...(m || { n: 0 }), text: v.text, at: now }].slice(-30),
+        };
+        if (free) next = fixDue(next, info, now);
+      }
       return withMsg(
-        r.next,
+        next,
         'user',
-        (free ? '🔁 Tuzatish: ' : '➕ Qo‘shimcha tuzatish: ') + v.text,
+        (free ? '🔁 Tuzatish: ' : '➕ Qo‘shimcha tuzatish: ') +
+          (where ? `(${where}) ` : '') +
+          v.text,
         now,
       );
     });
@@ -1329,6 +1442,17 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
   return done();
 }
 
+/** 🔁 Bepul tuzatish uchun yangi muddat: hozirgisi uzoqroq bo'lsa — o'zgarmaydi. */
+export function fixDue(
+  s: Stored,
+  info: { workdays: number[]; fixDays: number },
+  now: number,
+): Stored {
+  const day = readyDay(now, info.fixDays, info.workdays);
+  if (s.ready && s.ready >= day) return s;
+  return { ...s, ready: day, ...(s.deal ? { deal: { ...s.deal, ready: day } } : {}) };
+}
+export const orderInfo = readInfo;
 /** Shu xizmatga hozir buyurtma berish mumkinmi (yopiq va to'xtatilgani — xato). */
 async function openKind(id: string): Promise<ServiceCard> {
   const kind = (await readCatalog(true)).catalog.find((k) => k.id === id);
@@ -1369,6 +1493,7 @@ async function removeOrder(a: Actor, uk: string, id: string, admin: boolean) {
     check(!hasTrialDebt(s), 409, 'Avval sinov buyurtmasi qarzini to‘lang.');
     return null;
   });
+  if (pagesOf(removed).length) later(() => dropPages(pagesOf(removed)));
   if (removed.files && Object.keys(removed.files).length)
     await siteUpdate(
       Object.fromEntries(Object.keys(removed.files).map((fid) => [dataPath(uk, fid), null])),
@@ -1544,6 +1669,7 @@ const adminInput = z.discriminatedUnion('op', [
     .object({
       op: z.literal('workdays'),
       days: z.array(z.number().int().min(1).max(7)).min(1).max(7),
+      fix: z.number().int().min(1).max(30).optional(),
     })
     .strict(),
   z.object({ op: z.literal('launch'), open: z.boolean(), trial: z.boolean().optional() }).strict(),
@@ -1782,7 +1908,24 @@ async function saveService(a: Actor, v: ServiceInput, now: number) {
 
 const workInput = z.discriminatedUnion('op', [
   z.object({ op: z.literal('start'), uk: ukField, id: z.string() }).strict(),
-  z.object({ op: z.literal('submit'), uk: ukField, id: z.string() }).strict(),
+  z
+    .object({
+      op: z.literal('submit'),
+      uk: ukField,
+      id: z.string(),
+      // 📦 16.1: versiya izohi (nima o'zgardi)
+      note: z.string().trim().max(300).optional(),
+    })
+    .strict(),
+  // 🖼 16.1: namunani oldindan tayyorlab ko'rish (PDF'dan tanlangan sahifalar)
+  z
+    .object({
+      op: z.literal('sample'),
+      uk: ukField,
+      id: z.string(),
+      pages: z.array(z.number().int().min(1).max(999)).max(5),
+    })
+    .strict(),
   z.object({ op: z.literal('link'), uk: ukField, id: z.string(), link: linkField }).strict(),
   z.object({ op: z.literal('msg'), uk: ukField, id: z.string(), text: text(1, 1000) }).strict(),
   z.object({ op: z.literal('note'), uk: ukField, id: z.string(), text: text(1, 500) }).strict(),
@@ -1808,7 +1951,23 @@ export async function workServices(a: Actor, raw: unknown, now = Date.now()) {
   const done = async () => ({ work: await workView(a, now) });
   const mine = (current: Stored) =>
     check(current.exec?.id === a.id, 409, 'Buyurtma boshqa ijrochiga berilgan.');
+  const product = v.uk + '/' + v.id;
+  if (v.op === 'sample') {
+    check(careOn(), 404, 'Topilmadi.');
+    check(['accepted', 'work'].includes(stageOf(s)), 409, 'Buyurtma hozir ishda emas.');
+    const pre = await makeSample(product, s, { pages: v.pages }, now);
+    await keepSample(path, pre, mine);
+    return done();
+  }
   if (v.op === 'start' || v.op === 'submit') {
+    // 📦 yangi versiya va uning namunasi: yasalmasa hech narsa yuborilmaydi (asl fayl ham)
+    const ready = v.op === 'submit' && careOn() && ['accepted', 'work'].includes(stageOf(s));
+    const work = ready ? await prepareWork(a, product, s, v.note || '', now) : null;
+    check(
+      !ready || work || !s.works?.length,
+      409,
+      'Yangi fayl yuklang: bu versiya avval yuborilgan.',
+    );
     await editOrder(path, (current) => {
       mine(current);
       const stage = stageOf(current);
@@ -1823,7 +1982,11 @@ export async function workServices(a: Actor, raw: unknown, now = Date.now()) {
         );
       }
       agreed(current);
-      return { ...current, stage: v.op === 'start' ? 'work' : 'check', upd: now };
+      const next = work ? work.apply(current) : current;
+      return { ...next, stage: v.op === 'start' ? 'work' : 'check', upd: now };
+    }).catch(async (e) => {
+      await work?.undo();
+      throw e;
     });
     await journal(a, 'services', v.op === 'start' ? 'order:work' : 'order:check', v.id, [], now);
     if (v.op === 'submit')
@@ -1857,6 +2020,48 @@ export async function workServices(a: Actor, raw: unknown, now = Date.now()) {
   }
   const r = await fileOp(a, 'exec', v.uk, v.id, s, v, now);
   return 'fid' in r ? r : done();
+}
+
+/** Tayyorlangan namunani buyurtmaga yozish; oldingisining rasmlari o'chiriladi. */
+async function keepSample(path: string, pre: SampleRow, guard: (s: Stored) => void = () => {}) {
+  let old: { id: string }[] = [];
+  await editOrder(path, (current) => {
+    guard(current);
+    check(isActive(statusOf(current)), 409, 'Buyurtma yakunlangan yoki bekor qilingan.');
+    old = current.pre?.pages || [];
+    return { ...current, pre };
+  }).catch(async (e) => {
+    await dropPages(pre.pages);
+    throw e;
+  });
+  await dropPages(old);
+}
+/** 🖼 16.1: fayl formati mos kelmasa — alohida namuna (PDF yoki rasm). Undan ham faqat belgili rasmlar saqlanadi. */
+export async function ownSample(
+  a: Actor,
+  who: 'admin' | 'exec',
+  o: string,
+  file: { name: string; bytes: Buffer },
+  now = Date.now(),
+) {
+  check(careOn(), 404, 'Topilmadi.');
+  if (who === 'admin') administrator(a);
+  const [uk, id] = o.split('/');
+  const s = who === 'exec' ? await loadMine(a, uk || '', id || '') : await load(uk || '', id || '');
+  const ext = fileExt(file.name);
+  check(
+    ext && ['pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(ext) && magicOk(ext, file.bytes),
+    400,
+    'Namuna uchun PDF yoki rasm (JPG, PNG, WEBP) tanlang.',
+  );
+  check(isActive(statusOf(s)), 409, 'Buyurtma yakunlangan yoki bekor qilingan.');
+  const pre = await makeSample(uk + '/' + id, s, { own: [{ ...file, ext: ext! }] }, now);
+  await keepSample(orderPath(uk!, id!), pre, (cur) =>
+    check(who === 'admin' || cur.exec?.id === a.id, 409, 'Buyurtma boshqa ijrochiga berilgan.'),
+  );
+  return who === 'admin'
+    ? { admin: await servicesAdmin(a, now) }
+    : { work: await workView(a, now) };
 }
 
 /** 📅 Muddatni jamoa tomonidan (administrator yoki biriktirilgan ijrochi) so'rash yoki buyurtmachi so'roviga javob. */
@@ -1937,7 +2142,10 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     return done();
   }
   if (v.op === 'workdays') {
-    await siteUpdate({ 'serviceInfo/workdays': [...new Set(v.days)].sort() });
+    await siteUpdate({
+      'serviceInfo/workdays': [...new Set(v.days)].sort(),
+      ...(v.fix ? { 'serviceInfo/fixDays': v.fix } : {}),
+    });
     await journal(a, 'services', 'service:workdays', '', ['workdays'], now);
     return done();
   }
@@ -2053,7 +2261,24 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
   } else if (v.op === 'note') {
     await siteUpdate(notePatch(path, s, a, v.text, now));
   } else if (v.op === 'status') {
-    await editOrder(path, (current) => {
+    // 📦 16.1: mijozga topshirish = oxirgi versiya va uning namunasi; asl fayl to'lovgacha yopiq
+    const care = careOn() && !isProduct(s.kind);
+    const deliver = care && (v.status === 'review' || (v.status === 'done' && !s.deliveredAt));
+    if (deliver)
+      check(
+        canDownload(s) || s.trial || (s.total && s.agreedAt),
+        409,
+        'Narx hali kelishilmagan. Avval narxni kelishing yoki «Kelishuv bo‘yicha bepul» deb belgilang.',
+      );
+    const work = deliver ? await prepareWork(a, v.uk + '/' + v.id, s, '', now) : null;
+    let dropped: { id: string }[] = [];
+    await editOrder(path, (base) => {
+      let current = work ? work.apply(base) : base;
+      if (deliver) {
+        const shown = showWork(current, now);
+        current = shown.next;
+        dropped = shown.dropped;
+      }
       check(statusOf(current) !== 'cancel', 409, 'Buyurtma bekor qilingan.');
       if (v.was) same(stageOf(current), v.was);
       if (!isProduct(current.kind) && statusOf(current) === 'work') agreed(current);
@@ -2081,14 +2306,19 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
           ? { trialChargedAt: current.trialChargedAt || now }
           : {}),
       });
+    }).catch(async (e) => {
+      await work?.undo();
+      throw e;
     });
+    if (dropped.length) await dropPages(dropped);
     if (v.status === 'review')
       await notify(
         [s.uid],
         T('order-ready.title'),
         canDownload(s)
           ? T('order-ready.text', { order: s.title })
-          : T('order-ready-link.text', { order: s.title }),
+          : T(care ? 'order-ready-sample.text' : 'order-ready-link.text', { order: s.title }),
+        '/#services/mine/' + v.id,
       );
     if (v.status === 'done') await notify([s.uid], T('order-done.title'), s.title);
     if (v.status === 'work') await notifyExec(s, 'Buyurtma ishga qaytarildi', s.title);
@@ -2100,6 +2330,8 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     check(!isProduct(s.kind), 400, 'Bu buyurtmada yuklanadigan natija yo‘q.');
     Object.assign(patch, { [path + '/dlOpen']: v.open, [path + '/upd']: now });
     await siteUpdate(patch);
+    if (careOn())
+      await journal(a, 'services', v.open ? 'order:free' : 'order:lock', v.id, ['dlOpen'], now);
     if (v.open)
       await notify(
         [s.uid],
@@ -2132,7 +2364,7 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     const r = await fileOp(a, 'admin', v.uk, v.id, s, v, now);
     // 📎 natija yuborilgandan keyin qo'shilgan/almashtirilgan fayl — mijoz bilsin
     const added = v.op === 'finish' ? s.files?.[v.fid] : undefined;
-    if (added?.side === 'out' && (s.deliveredAt || statusOf(s) !== 'work')) {
+    if (added?.side === 'out' && !careOn() && (s.deliveredAt || statusOf(s) !== 'work')) {
       const patch: Record<string, unknown> = { [path + '/upd']: now };
       addMsg(patch, v.uk, v.id, s, 'team', '📎 Yangi fayl qo‘shildi: ' + added.name, now);
       await siteUpdate(patch);
@@ -2210,7 +2442,7 @@ async function fileOp(
         f?.side === side && f.ready && !f.discarded && (side !== 'in' || (f.round || 0) === round),
     );
     check(
-      list.length < FILES_PER_ORDER[side],
+      (side === 'out' ? freshCount(s) : list.length) < FILES_PER_ORDER[side],
       409,
       `Bitta buyurtmaga ${FILES_PER_ORDER[side]} tagacha fayl qo‘shiladi.`,
     );
@@ -2242,7 +2474,9 @@ async function fileOp(
       403,
       'Bu faylni o‘chirib bo‘lmaydi.',
     );
-    await siteUpdate({ [path + '/files/' + v.fid]: null, [dataPath(uk, v.fid)]: null });
+    // 📦 yuborilgan versiyadagi fayl o'chmaydi: nizoda dalil bo'ladi, faqat keyingi versiyaga kirmaydi
+    if (inWork(s, v.fid)) await siteUpdate({ [path + '/files/' + v.fid + '/old']: true });
+    else await siteUpdate({ [path + '/files/' + v.fid]: null, [dataPath(uk, v.fid)]: null });
   } else {
     check(sides.includes(f!.side), 403, 'Bu faylni yuklab bo‘lmaydi.');
     check(!f!.ready, 409, 'Fayl allaqachon yuklangan.');
@@ -2306,11 +2540,15 @@ export async function serviceChunk(a: Actor, o: string, fid: string, n: number) 
   const f = s!.files?.[fid];
   check(f?.ready && !f.discarded && n < f.chunks, 404, 'Fayl topilmadi.');
   check(!exec || f!.side !== 'pay', 404, 'Fayl topilmadi.');
+  if (careOn() && f!.side === 'out' && uk === me && !delivered(s!, fid, f!))
+    throw new ApiError(404, 'Fayl topilmadi.');
   // 🔒 tayyor ish fayli: buyurtmachiga to'lov qabul qilingach (administrator ochgach) beriladi
   if (f!.side === 'out' && !exec && !fileOpen(s!, f!) && !(await isAdminActor(a)))
     throw new ApiError(
       403,
-      'Yuklab olish to‘lov qabul qilingach ochiladi. Hozircha ishni havola orqali ko‘ring.',
+      careOn()
+        ? 'Asl fayl to‘lov to‘liq tasdiqlangach ochiladi. Hozircha namunani ko‘ring.'
+        : 'Yuklab olish to‘lov qabul qilingach ochiladi. Hozircha ishni havola orqali ko‘ring.',
     );
   const data = await siteGet<string>(dataPath(uk!, fid) + '/' + n);
   check(typeof data === 'string', 404, 'Fayl topilmadi.');

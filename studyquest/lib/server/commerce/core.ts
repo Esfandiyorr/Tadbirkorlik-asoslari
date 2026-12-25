@@ -40,6 +40,8 @@ export type Purchase = {
   received: number;
   returned: number;
   held: number;
+  /** ochiq murojaatlarda bahsli turgan summa (order_cases) */
+  asked: number;
   payee_booked: number;
   surplus_booked: number;
   access: boolean;
@@ -57,6 +59,7 @@ const NUMBERS = [
   'received',
   'returned',
   'held',
+  'asked',
   'payee_booked',
   'surplus_booked',
   'rule_id',

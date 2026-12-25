@@ -21,6 +21,7 @@
     "cms:keys": "node scripts/cms-keys.mjs --write && prettier --write components lib/points.ts --log-level warn && node scripts/cms-keys.mjs --registry"
   },
   "dependencies": {
+    "@hyzyla/pdfium": "3.0.1",
     "@node-rs/argon2": "^2.2.2",
     "@radix-ui/react-slot": "^1.2.0",
     "@tailwindcss/postcss": "^4.1.0",

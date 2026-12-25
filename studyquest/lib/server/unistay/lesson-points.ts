@@ -225,11 +225,13 @@ export async function boardFilter(a: Actor) {
 
 /** «Talabalar bilan ishlash» ro'yxati: faqat xodimga ruxsat berilgan o'quvchilar, ballari bilan. */
 export async function staffRoster(a: Actor): Promise<User[]> {
+  // ruxsat — so'rovlardan oldin: rad etilsa yarim yo'lda qolgan so'rov ham bo'lmaydi
+  const scope = permit(a, 'students', 'read');
   const [all, points, journal] = await Promise.all([
     reachableLearners(a),
     allPoints(),
     // o'qituvchi: guruhidagi, lekin shu kursda guruhsiz o'qiyotgan (yoki kursga yozilmagan) odam jurnalda yo'q
-    permit(a, 'students', 'read') === 'all' ? null : groupedIn(MAIN),
+    scope === 'all' ? null : groupedIn(MAIN),
   ]);
   const list = journal ? all.filter((u) => journal.has(u.id)) : all;
   await audit('grades.roster', a.id);

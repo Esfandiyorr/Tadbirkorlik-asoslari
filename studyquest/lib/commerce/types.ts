@@ -196,6 +196,8 @@ export type FoundPurchase = {
   received: number;
   returned: number;
   held: number;
+  /** ochiq murojaatda bahsli turgan qism */
+  asked: number;
   rest: number;
   /** qaytarish mumkin bo'lgan qism */
   free: number;
@@ -227,3 +229,193 @@ export type FinanceDesk = {
   surplus: FoundPurchase[];
   admins: { id: string; name: string; on: boolean }[];
 };
+
+/* ---------- 🛟 16.1-2: buyurtma bo'yicha yordam ---------- */
+export const HELP_TOPICS = ['quality', 'late', 'terms', 'access', 'other'] as const;
+export type HelpTopic = (typeof HELP_TOPICS)[number];
+export type CaseNote = {
+  by: 'buyer' | 'exec' | 'admin';
+  to?: 'buyer' | 'exec';
+  text: string;
+  at: number;
+};
+export type CaseFile = { id: string; name: string; type: string; size: number };
+export type CaseState = 'open' | 'question' | 'closed';
+export type CaseOutcome = 'refund' | 'revise' | 'answer' | 'rejected' | 'withdrawn';
+/** Xaridorga: o'z murojaati. */
+export type CaseView = {
+  id: string;
+  type: 'help' | 'refund';
+  topic: HelpTopic;
+  text: string;
+  amount: number;
+  state: CaseState;
+  waits: '' | 'buyer' | 'exec';
+  outcome?: CaseOutcome;
+  answer: string;
+  thread: CaseNote[];
+  files: CaseFile[];
+  at: number;
+  decidedAt?: number;
+  /** tasdiqlangan qaytarish: approved — bankda o'tkazilishi kutilmoqda, done — pul qaytarilgan */
+  refund?: { amount: number; state: 'approved' | 'done' | 'cancelled'; at: number };
+};
+/** «Buyurtma bo'yicha yordam» oynasi. */
+export type HelpView = {
+  kind: ProductKind;
+  product: string;
+  title: string;
+  /** pul olingan bo'lsa: to'langan, qaytarilgan, qaytarishga band, bahsda va so'rash mumkin bo'lgan qoldiq (tiyin) */
+  money?: {
+    no: string;
+    received: number;
+    returned: number;
+    held: number;
+    asked: number;
+    free: number;
+  };
+  /** nega qaytarish so'rab bo'lmaydi */
+  stop?: 'unpaid' | 'late' | 'none';
+  /** qaytarish so'rash muddati (tasdiqlangan bo'lsa) */
+  until?: number;
+  open?: CaseView;
+  past: CaseView[];
+};
+/** Ijrochi yoki o'qituvchiga: faqat o'z ishi bo'yicha savol va qaror (xaridor yozgan matn va dalillarsiz). */
+export type PartyCase = {
+  id: string;
+  kind: ProductKind;
+  product: string;
+  title: string;
+  type: 'help' | 'refund';
+  topic: HelpTopic;
+  state: CaseState;
+  waits: '' | 'buyer' | 'exec';
+  outcome?: CaseOutcome;
+  answer: string;
+  amount: number;
+  thread: CaseNote[];
+  at: number;
+  decidedAt?: number;
+};
+/** Administratorga: navbatdagi qator. */
+export type CaseRow = {
+  id: string;
+  v: number;
+  kind: ProductKind;
+  product: string;
+  title: string;
+  buyer: string;
+  payee: string;
+  type: 'help' | 'refund';
+  topic: HelpTopic;
+  amount: number;
+  state: CaseState;
+  waits: '' | 'buyer' | 'exec';
+  outcome?: CaseOutcome;
+  at: number;
+  upd: number;
+};
+
+/* ---------- 💸 16.1-3: daromad va pul yechish ---------- */
+/** Bitta ish yoki sotuv bo'yicha hisob (tiyin). */
+export type EarnRow = {
+  /** xarid raqami (US-…) */
+  no: string;
+  kind: ProductKind;
+  /** buyurtma sahifasi uchun (faqat xizmatda) */
+  product?: string;
+  /** kurs yoki buyurtma nomi */
+  title: string;
+  at: number;
+  paidAt?: number;
+  /** kelishilgan summa, chegirma va to'lanadigan summa */
+  list: number;
+  discount: number;
+  discountBy: DiscountBy;
+  amount: number;
+  /** ulush foizi (bps) va shu shartning to'liq summasi */
+  bps: number;
+  full: number;
+  received: number;
+  returned: number;
+  /** hisoblangan ulush: hozirgi tushumdan */
+  share: number;
+  /** platforma komissiyasi */
+  fee: number;
+  /** qaytarish tasdiqlangan, pul hali ketmagan qism */
+  refunding: number;
+  /** nizo tufayli ushlab turilgan ulush */
+  dispute: number;
+  /** yechish mumkin bo'lgan kun (belgilangan bo'lsa); ready — shu kun kelgan */
+  from?: number;
+  ready: boolean;
+  /** nega hali yechib bo'lmaydi */
+  why?: 'work' | 'wait' | 'hold';
+  state: PurchaseState;
+};
+export type PayoutState = 'asked' | 'paid' | 'rejected' | 'cancelled';
+export type PayoutRow = {
+  id: string;
+  amount: number;
+  state: PayoutState;
+  hint: string;
+  reason: string;
+  at: number;
+  decidedAt?: number;
+  /** bankdagi o'tkazma raqami (o'tkazilgan bo'lsa) */
+  op?: string;
+};
+export type EarnSums = {
+  /** hali yechish vaqti kelmagan */
+  pending: number;
+  /** nizoda ushlab turilgan */
+  dispute: number;
+  /** yechish mumkin */
+  free: number;
+  /** yechishga band qilingan */
+  asked: number;
+  /** to'langan (o'tkazilgan) */
+  paid: number;
+  /** jami hisoblangan ulush */
+  total: number;
+  /** ulush yechilgandan keyin xarid qaytarilgan: shu summa keyingi ulushdan hisobga olinadi */
+  over: number;
+};
+export type EarningsView = {
+  /** o'qituvchi, ijrochi yoki ikkalasi */
+  roles: ('teacher' | 'executor')[];
+  sums: EarnSums;
+  rows: EarnRow[];
+  payouts: PayoutRow[];
+  /** eng kam summa (so'm); null — administrator hali belgilamagan */
+  min: number | null;
+  holdDays: number | null;
+  /** o'tkaziladigan hisob (oxirgi raqamlari) */
+  account?: { hint: string; at: number };
+  /** nega so'rov yuborib bo'lmaydi */
+  stop?: 'terms' | 'open' | 'account' | 'small' | 'none';
+  /** o'qituvchiga: kurslar bo'yicha sotuv va sharhlar */
+  courses?: {
+    id: string;
+    title: string;
+    sales: number;
+    income: number;
+    returned: number;
+    share: number;
+    stars?: number;
+    reviews: number;
+  }[];
+  reviews?: { course: string; stars: number; text: string; at: number }[];
+};
+/** Administratorga: pul yechish so'rovi. */
+export type PayoutTask = PayoutRow & {
+  v: number;
+  who: string;
+  role: string;
+  /** to'liq rekvizit — faqat so'rov ochilganda (payoutOne) */
+  to?: PayeeAccount;
+  sums?: EarnSums;
+};
+/** Ulush o'tkaziladigan hisob: karta raqami emas, bank hisobi yoki kartaning o'zi — o'zi kiritadi. */
+export type PayeeAccount = { holder: string; bank: string; account: string };

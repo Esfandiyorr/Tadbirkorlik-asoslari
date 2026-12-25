@@ -62,15 +62,17 @@ export async function refundPreview(a: Actor, id: string, sum: number) {
   if (!r) throw new ApiError(404, 'Buyurtma topilmadi.');
   return previewOf(purchaseRow(r), toTiyin(sum));
 }
+/** Qaytarish mumkin bo'lgan qoldiq: qaytarishga band qilingan va bahsda turgan summalar ayrilgan. */
+export const freeOf = (p: Purchase) => netOf(p) - p.held - p.asked;
 export function previewOf(p: Purchase, amount: number) {
-  const free = netOf(p) - p.held;
+  const free = freeOf(p);
   const ok = amount > 0 && amount <= free;
   const now = { payee: p.payee_booked, surplus: p.surplus_booked };
   const next = splitNet(netOf(p) - p.held - (ok ? amount : 0), {
     amount: p.amount,
     payeeFull: p.payee_full,
   });
-  const full = ok && amount === free;
+  const full = ok && amount === netOf(p) - p.held;
   return {
     max: free,
     ok,
@@ -88,13 +90,14 @@ export async function approveRefund(
   c: Db,
   by: string,
   p: Purchase,
-  v: { amount: number; reason: string; keep: boolean; caseId?: string },
+  v: { amount: number; reason: string; keep: boolean; caseId?: string; quiet?: boolean },
 ): Promise<string> {
-  const free = netOf(p) - p.held;
+  const free = freeOf(p);
   check(
     v.amount > 0 && v.amount <= free,
     409,
-    `Ko‘pi bilan ${sumText(Math.max(0, free))} qaytarish mumkin.`,
+    `Ko‘pi bilan ${sumText(Math.max(0, free))} qaytarish mumkin.` +
+      (p.asked ? ` ${sumText(p.asked)} ochiq murojaatda — avval o‘shanga qaror chiqaring.` : ''),
   );
   const id = newKey('r_');
   await c.query(
@@ -113,6 +116,7 @@ export async function approveRefund(
     reason: v.reason,
     data: { refund: id, amount: v.amount, keep: v.keep },
   });
+  if (v.quiet) return id;
   const T = await notifyTexts();
   await notice(c, {
     key: 'refund:' + id,

@@ -10,7 +10,8 @@ import { isChief } from '../admin/duties';
 import { courseCatalog } from '../course-access';
 import { query, transaction } from '../unistay/db';
 import { decide, financeSettings, purchaseRow, reconfirm, requireFinance } from './core';
-import { netOf, restOf } from './core';
+import { restOf } from './core';
+import { freeOf } from './refunds';
 import { providersReady } from './providers';
 import { claimsView } from './review';
 
@@ -117,7 +118,8 @@ const found = (x: Record<string, unknown>): FoundPurchase => {
     returned: p.returned,
     held: p.held,
     rest: restOf(p),
-    free: netOf(p) - p.held,
+    asked: p.asked,
+    free: freeOf(p),
     surplus: p.surplus_booked,
     state: p.state,
     access: p.access,

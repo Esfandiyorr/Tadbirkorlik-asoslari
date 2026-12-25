@@ -527,5 +527,26 @@ export async function anonymize(userId: string) {
       `update pay_claims set payer = '', op_no = '', thread = '[]'::jsonb, receipt = null where user_id = $1`,
       [userId],
     );
+    // 🛟 ochiq murojaati yopiladi (bahsdagi summa bo'shaydi), matni va dalillari o'chadi
+    await c.query(
+      `update purchases p set asked = p.asked - k.amount from order_cases k
+        where k.purchase_id = p.id and k.user_id = $1 and k.state <> 'closed'`,
+      [userId],
+    );
+    await c.query(
+      `update order_cases set body = 'o‘chirilgan', thread = '[]'::jsonb, files = '[]'::jsonb, state = 'closed',
+              waits = '', outcome = coalesce(outcome, 'withdrawn'), decided_at = coalesce(decided_at, now()),
+              decided_by = coalesce(decided_by, user_id), v = v + 1 where user_id = $1`,
+      [userId],
+    );
+    // 💸 pul o'tkaziladigan hisob o'chadi, ochiq yechish so'rovi bekor bo'ladi
+    await c.query('delete from payee_accounts where user_id = $1', [userId]);
+    await c.query(
+      `update payouts set hint = '', sealed = '',
+              state = case when state = 'asked' then 'cancelled' else state end,
+              decided_at = coalesce(decided_at, now()), decided_by = coalesce(decided_by, user_id), v = v + 1
+        where user_id = $1`,
+      [userId],
+    );
   });
 }

@@ -33,6 +33,9 @@ import { personSections, staffPeople, staffScope } from './duties';
 import { moduleOff } from './gate';
 import { financeOn } from '../commerce/on';
 import { financeWork } from '../commerce/work';
+import { caseWork } from '../commerce/cases';
+import { careOn } from '../commerce/works';
+import { earningsOn, payoutWork } from '../commerce/earnings';
 import { madeOn } from '../unistay/course-made';
 import { courseWork } from '../unistay/teacher-courses';
 import { systemWork } from './system';
@@ -361,6 +364,18 @@ export const SOURCES: {
     module: 'finance',
     on: financeOn,
     load: ({ a, now }) => financeWork(a, now),
+  },
+  {
+    sections: ['disputes'],
+    module: 'order-care',
+    on: careOn,
+    load: ({ a, now }) => caseWork(a, now),
+  },
+  {
+    sections: ['payouts'],
+    module: 'earnings',
+    on: earningsOn,
+    load: ({ a, now }) => payoutWork(a, now),
   },
   { sections: ['access'], module: 'courses', load: access },
   { sections: ['orders'], module: 'services', load: orders },

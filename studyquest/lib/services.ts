@@ -737,6 +737,42 @@ export type OrderFile = {
   size: number;
   chunks: number;
   at: number;
+  /** 16.1: nechanchi versiyaniki */
+  ver?: number;
+};
+/** 📦 16.1: tayyor ish versiyasi — xodimga (fayllari bilan). */
+export type WorkVersion = {
+  n: number;
+  at: number;
+  by: string;
+  note?: string;
+  link?: string;
+  /** mijozga topshirilgan vaqt */
+  shown?: number;
+  from: 'auto' | 'own' | 'none';
+  total: number;
+  pages: { w: number; h: number; from: string }[];
+  files: { id: string; name: string; ext: FileExt; size: number; chunks: number }[];
+};
+/** Tuzatish kerak bo'lgan joy: namuna sahifasi (0 dan) va undagi nuqta (foizda). */
+export type FixMark = {
+  n: number;
+  page?: number;
+  x?: number;
+  y?: number;
+  where?: string;
+  text: string;
+  at: number;
+};
+/** Buyurtmachi ko'radigan oxirgi versiya: fayl id si va havolasiz (n = 0 — namunasi yasalmagan eski ish). */
+export type WorkSeen = {
+  n: number;
+  at: number;
+  note?: string;
+  pages: { w: number; h: number }[];
+  total: number;
+  files: { name: string; ext: FileExt; size: number }[];
+  link?: true;
 };
 export type OrderMsg = {
   id: string;
@@ -828,6 +864,23 @@ export type ServiceOrder = {
   review?: string;
   files: OrderFile[];
   msgs: OrderMsg[];
+  /** 📦 16.1 («order-care» yoqilgan): himoyalangan namuna; fixDay — tuzatish so'ralsa yangi muddat */
+  care?: true;
+  work?: WorkSeen;
+  marks?: FixMark[];
+  fixDay?: string;
+  /** 🛟 shu buyurtmaning oxirgi murojaati (qisqa) */
+  help?: CaseBrief;
+};
+/** 🛟 16.1-2: murojaat yoki pul qaytarish so'rovi — kartada ko'rinadigan qismi. */
+export type CaseBrief = {
+  id: string;
+  type: 'help' | 'refund';
+  state: 'open' | 'question' | 'closed';
+  waits: '' | 'buyer' | 'exec';
+  outcome?: 'refund' | 'revise' | 'answer' | 'rejected' | 'withdrawn';
+  amount: number;
+  at: number;
 };
 /** Administrator ko'radigan vazifa: buyurtmachi ma'lumotlari bilan. */
 export type AdminOrder = ServiceOrder & {
@@ -836,6 +889,9 @@ export type AdminOrder = ServiceOrder & {
   email?: string;
   role?: string;
   exec?: { id: string; name: string };
+  /** 📦 16.1: hamma versiyalar va ijrochi tayyorlagan, hali yuborilmagan namuna */
+  works?: WorkVersion[];
+  sampleNow?: Pick<WorkVersion, 'at' | 'from' | 'total' | 'pages'>;
   /** 🔒 ichki izohlar: faqat administrator va biriktirilgan ijrochi ko'radi */
   notes: { id: string; by: string; text: string; at: number }[];
 };
@@ -925,6 +981,8 @@ export type ServicesAdminView = {
   /** buyurtma biriktirsa bo'ladigan xodimlar */
   execs: { id: string; name: string }[];
   workdays: number[];
+  /** 🔁 16.1: bepul tuzatishga necha ish kuni beriladi */
+  fixDays?: number;
   /** 🧑‍🔧 ijrochilar sahifalari (tasdiq kutayotganlari oldinda) */
   makers: AdminMaker[];
   /** ⛔ to'lovi topilmagani uchun bloklanganlar */
