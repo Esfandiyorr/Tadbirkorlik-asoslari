@@ -18,6 +18,7 @@
 4. **Xodimga ikki bosqichli kirish shart.**
    - Xodim rollari: o‘qituvchi, mentor, ijrochi, moderator, admin.
    - Ikkinchi bosqichni yoqmaguncha o‘z hisobidan tashqari hech narsaga kira olmaydi: `403 MFA_REQUIRED`.
+   - O‘ziga tegishli narsa ochiq qoladi: kabineti, dizayni, o‘z buyurtma va xaridlari. Boshqa odamning yozuvi va xodim amali — yo‘q.
 5. **Har tuzatish jurnalga yoziladi.**
    - Rol, guruh, holat va baho o‘zgarishi sabab va mas’ul bilan `corrections` jadvaliga tushadi.
    - Ilova bu jadvalni o‘zgartira ham, o‘chira ham olmaydi.
@@ -110,9 +111,35 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - `POST /api/provider/click`, `/api/provider/payme` — faqat provayder imzosi bilan. Modul yopiq yoki kalit yo‘q bo‘lsa `404`.
 - Qarorlar va pul yozuvlari o‘zgartirilmaydi va o‘chirilmaydi: ilova roli bazada faqat qo‘sha oladi.
 
+## O‘qituvchi kurslari (16-topshiriq)
+
+- `GET`, `POST /api/teacher-courses` — o‘qituvchi faqat o‘z kurslari: yaratish, tahrirlash, ko‘rikka yuborish. Begona kursga `404`. Tasdiqlash, qaytarish, nashr va arxiv — faqat administrator.
+- `GET /api/course-file` — har so‘rovda kursga kirish huquqi tekshiriladi, pullik kursda xarid yoki ruxsat ham.
+- Kurs jurnali: o‘qituvchi faqat o‘ziga biriktirilgan guruhni ko‘radi. Kurs muallifligi begona guruhni ochmaydi.
+- `GET /api/trial-lesson` — mehmonga ham ochiq, lekin faqat administrator nashrda tasdiqlagan dars va ilova. Test, qolgan darslar va fayllarga `404`.
+
+## Buyurtma yordami, daromad, promokod, taklif va ariza (16.1-topshiriq)
+
+| Manzil | Kim | Nima qila oladi |
+| --- | --- | --- |
+| `/api/order-care` | Buyurtma egasi | O‘z buyurtmasining namunasi, tuzatish, murojaat va qaytarish so‘rovi |
+| | Ijrochi | Faqat o‘ziga biriktirilgan ish bo‘yicha javob |
+| | Administrator | Shu buyurtma shartlari, versiyalari va nizoga oid yozishma, qaror. Pulni qaytarishni faqat moliyaviy administrator ma’qullaydi. O‘z murojaati bo‘yicha qaror chiqara olmaydi |
+| `/api/earnings` | Ijrochi, o‘qituvchi | Faqat o‘z ishlari, sotuvlari, ulushi va yechish so‘rovlari. Xaridorning ismi ko‘rinmaydi |
+| | Moliyaviy administrator | Yechish so‘rovlari bo‘yicha qaror, o‘zinikidan tashqari |
+| `/api/promo-codes` | Moliyaviy administrator | Kod yaratish, tahrirlash, to‘xtatish. Boshqaga `403` |
+| `/api/referral` | Kirgan odam | O‘z havolasi va mukofoti. Do‘stining ismi, xaridi va to‘lovi ko‘rinmaydi |
+| | Moliyaviy administrator | Shubhali mukofot bo‘yicha qaror |
+| `/api/teacher-apply` | Kirgan odam | O‘z arizasi va hujjatlari |
+| | Administrator | Yuborilgan ariza. Qoralamadagi hujjatni ko‘rmaydi, har ochishi jurnalga yoziladi. O‘z arizasi bo‘yicha qaror chiqara olmaydi |
+
+- Asl fayl to‘lov to‘liq tasdiqlanmaguncha buyurtmachiga hech bir so‘rovda qaytmaydi: na id, na manzil. Begona odamga har doim `404`.
+- Ariza yuborish hech qanday vakolat bermaydi. Vakolatni faqat administrator parol va kod bilan bir marta qo‘shadi. Kursni nashr qilish va guruh biriktirish alohida tasdiqlanadi.
+- Moliyaviy qaror va vakolat berish faqat ikki bosqichli kirish bilan. Pulga tegishli qarorda parol va kod qayta so‘raladi. Qaror `decision_log` ga yoziladi. Ilova bu jadvalni o‘zgartira olmaydi.
+- Modul yopiq bo‘lsa shu manzillarning hammasi `404 MODULE_DISABLED`.
+
 ## Hali yo‘q yoki keyingi topshiriqlarda
 
 - **Mentor qamrovi (`assigned`).** Mentor–shogird bog‘lanishi 18-topshiriqda yaratiladi. Hozir mentor faqat o‘z hisobini ko‘radi.
-- **Ijrochi va buyurtmalar.** Buyurtmalar jadvali 14-topshiriqda yaratiladi. Qoida (`canReachOrder`) hozirdan sinovdan o‘tgan.
 - **Ball tuzatish.** Eski ballar 05-topshiriqda turlarga ajratildi: akademik, o‘qituvchi bahosi, amaliyot, XP, sertifikat. Ballni qo‘lda tuzatish — 12-topshiriqda. Test natijasini tuzatish hozir bor.
 - **Hamkor va moderator.** Ularning bo‘limlari (bozor, chegirmalar) 20–21-topshiriqlarda.

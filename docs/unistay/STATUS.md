@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shildi (pastda, «Jurnal»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq (pastda, «13 — qismlar bo‘yicha»). Egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 12, «Travel» va 13 2026-12-25 da serverga o‘rnatildi. Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-26, 14, 15, 16 va 16.1-topshiriqlar: xizmatlar, to‘lov va moliya, o‘qituvchi kurslari, promokod, taklif, o‘qituvchilik arizasi (pastda, «14», «15», «16» va «16.1 — qismlar bo‘yicha»). Kod ishchi tarmoqda, server tarmog‘iga va serverga chiqarilmagan, yangi modullar sukutda yopiq. Oldingi: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shildi (pastda, «Jurnal»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq (pastda, «13 — qismlar bo‘yicha»). Egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 12, «Travel» va 13 2026-12-25 da serverga o‘rnatildi. Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
@@ -48,7 +48,8 @@ Oxirgi yangilanish: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shil
 | 13 | Bitta aqlli qidiruv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «13 — qismlar bo‘yicha»), modul `smart-search` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod server tarmog‘iga qo‘shildi, serverga 12 va «Travel» bilan birga bitta buyruq bilan o‘rnatiladi |
 | 14 | Professional xizmatlar | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «14 — qismlar bo‘yicha»). Narx va muddatlarni egasi tasdiqlashi kerak: tasdiqlanmagan xizmatda «Narx kelishiladi» chiqadi. Serverga chiqarilmagan |
 | 15 | To‘lov, hisobot, Click va Payme | **qisman** | Bank o‘tkazmasi bilan to‘liq yo‘l va mahalliy sinovlar tayyor (pastda, «15 — qismlar bo‘yicha»), modul `finance` sukutda yopiq. Click va Payme faqat taqlid bilan sinalgan: shartnoma va kalit yo‘q. Haqiqiy bank tushumi, haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
-| 16 | O‘qituvchi kurs yaratadi va sotadi | qisman | Muharrir bor, sotuv yo‘q |
+| 16 | O‘qituvchi kurslari, yagona guruh va sotuv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «16 — qismlar bo‘yicha»), modul `teacher-courses` sukutda yopiq. Kimga o‘qituvchi vakolati berilishi va ulushni egasi tasdiqlaydi. Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
+| 16.1 | Namuna, nizo, promokod, taklif, ariza, sinov darsi va ulushlar | **qisman** | To‘qqiz bandning hammasi mahalliy sinovdan o‘tdi, oltita qabul holati bajarildi (pastda, «16.1 — qismlar bo‘yicha»). Yetti yangi modul sukutda yopiq. Narx, foiz va muddatlarni egasi tasdiqlashi kerak. Haqiqiy pul, haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
 | 17 | Grant AI | yo‘q | |
 | 18 | Mentorlik va bron | yo‘q | |
 | 19 | Yutuqlar pasporti va CV | yo‘q | |
@@ -1158,7 +1159,146 @@ Egasining 15-prompti: `docs/unistay/prompts/15-prompt.txt`. Yo‘riqnoma: `MOLIY
 
 `UNISTAY_MODULES` dan `+finance` olib tashlanadi. To‘lov oynasi va «Moliya» yopiladi, yozuvlar bazada qoladi, sotib olingan kurslar ochiq qoladi.
 
+## 16 — qismlar bo‘yicha
+
+Egasining 16-prompti: `docs/unistay/prompts/16-prompt.txt`. Modul: `teacher-courses` (sukutda yopiq). Baza ko‘chirmasi: `0011_teacher_courses.sql`.
+
+| Qism | Mazmuni | Holat |
+|---|---|---|
+| 16-1 | O‘qituvchi muharrirda faqat o‘z kurslarini, jurnalda faqat biriktirilgan guruhlarini ko‘radi. Hamma hisobni yuklaydigan eski yo‘llar mustaqil rejimda yopildi | **sinovdan o‘tdi** (mahalliy) |
+| 16-2 | Kurs muharriri: nom, tavsif, til, daraja, muqova, darslar, fayllar, test. Qoralama → ko‘rik → qaytarish yoki tasdiq → nashr → arxiv | **sinovdan o‘tdi** (mahalliy) |
+| 16-3 | Guruh hamma kursda bitta ro‘yxatdan. Kursga yozilish — «odam va kurs» juftligi | **sinovdan o‘tdi** (mahalliy) |
+| 16-4 | Bepul kurs tanlovdan keyin darhol ochiladi. Jurnal, tarkib va reyting faqat guruh tasdig‘idan keyin | **sinovdan o‘tdi** (mahalliy) |
+| 16-5 | Yangi kurs o‘zi «Kurslar va narxlar»ga tushadi. Ruxsat darsda, videoda va faylda ham tekshiriladi | **sinovdan o‘tdi** (mahalliy) |
+| 16-6 | O‘qituvchining savdosi, qaytarishlari, ulushi, sharhlari va pul yechishi. `finance` yopiq bo‘lsa ham muharrir va bepul kurs ishlaydi | **sinovdan o‘tdi** (mahalliy) |
+
+### Qoidalar
+
+- Ko‘rikka yuborilgan nusxa o‘zgarmaydi. Administrator aynan ko‘rgan narsasini nashr qiladi, keyingi qoralama saytni buzmaydi.
+- O‘qituvchi o‘z kursini o‘zi nashr qila olmaydi va narxini o‘zi belgilamaydi.
+- Mualliflik guruhdagi odamlarning ma’lumotini ochmaydi: jurnal faqat biriktirilgan guruh uchun.
+- Guruhdan chiqarilgan odamning bali, davom etish joyi va sotib olgan kursi qoladi. Faqat guruhga bog‘liq bepul imtiyoz qayta hisoblanadi.
+- Kutilayotgan guruh so‘rovi pullik darsni bepul ochmaydi.
+- **Guruhi bor odam yangi kursda bitta tugma bosadi:** «… guruhi bilan o‘qiyman» yoki «Guruhsiz o‘qiyman». Takror so‘rov ketmaydi.
+- **Hozirgi o‘quvchilar:** ko‘chirma guruhi bor va kursga yozilgan hamma odamni asosiy kursga o‘zi yozadi. Ularga hech narsa bosish kerak emas (alohida sinov: eski ma’lumot nusxasida).
+
+### Sinov natijasi
+
+- `teacher-courses-postgres.test.ts` (12 ta): ikki kurs, ikki guruh, ikki o‘qituvchi; bitta odamda bitta guruh va ikkita kurs yozuvi; ball o‘chmasligi; begona o‘qituvchi; pullik dars; ko‘chirma eski ma’lumot nusxasida.
+- Brauzerda to‘liq yo‘l: ariza → o‘qituvchi → kurs → ko‘rik → nashr → sinov darsi → sotuv (`standalone.spec.ts`, «16 + 16.1»).
+
+### Ortga qaytarish
+
+- Bo‘limni yopish: `UNISTAY_MODULES` dan `+teacher-courses` olib tashlanadi. Kurslar va yozuvlar bazada qoladi.
+- Oldingi **kodga** qaytish: ko‘chirma `course_members` jadvalining kalitini o‘zgartiradi, eski kod yangi bazada ishlamaydi. Yangilashdan oldin olingan zaxira kerak, buyruq uni o‘zi oladi.
+
+## 16.1 — qismlar bo‘yicha
+
+Egasining 16.1-prompti: `docs/unistay/prompts/16.1-prompt.txt`. Ko‘chirmalar: `0012_order_care.sql`, `0013_promo_referral.sql`, `0014_teacher_apply.sql`. Yo‘riqnoma: `MOLIYA.md`.
+
+| Band | Mazmuni | Modul | Holat |
+|---|---|---|---|
+| 1 | Himoyalangan namuna: server suv belgisi tushgan kichik rasm yasaydi, asl fayl to‘lovdan keyin | `order-care` | **sinovdan o‘tdi** (mahalliy) |
+| 2 | «Buyurtma bo‘yicha yordam»: tuzatish, administratorga murojaat, pulni qaytarish so‘rovi | `order-care` | **sinovdan o‘tdi** (mahalliy) |
+| 3 | «Ish va daromad»: yangi, bugungi va bajarilgan ishlar, daromad, komissiyalar, pul yechish | `earnings` | **sinovdan o‘tdi** (mahalliy) |
+| 4 | Promokodlar: foiz, vaqt, limitlar, kurs, xizmat va guruh bo‘yicha | `promo-codes` | **sinovdan o‘tdi** (mahalliy) |
+| 5 | Moliyaviy panel: kunlik grafik, ulushlar jadvali, operatsiyalar, filtrlar | `finance` | **sinovdan o‘tdi** (mahalliy) |
+| 6 | «Do‘stni taklif qilish»: shaxsiy havola va bir martalik chegirma | `referral` | **sinovdan o‘tdi** (mahalliy) |
+| 7 | «O‘qituvchi bo‘lish» arizasi, yopiq hujjatlar, qaror | `teacher-apply` | **sinovdan o‘tdi** (mahalliy) |
+| 8 | Bepul sinov darsi: bir yoki ikki dars, ruxsat etilgan ilovalar | `trial-lessons` | **sinovdan o‘tdi** (mahalliy) |
+| 9 | Ulushlar: kurs sharti → o‘qituvchi → platforma, 0% ham haqiqiy qiymat | `finance` | **sinovdan o‘tdi** (mahalliy) |
+
+### Oltita qabul holati
+
+| № | Holat | Natija | Qayerda |
+|---|---|---|---|
+| 1 | Guruhsiz odam namuna ko‘radi, tuzatish so‘raydi, yangi versiya keladi. To‘lovgacha asl fayl qaytmaydi. Boshqa odam to‘lasa ham fayl faqat xaridorga ochiladi | **o‘tdi** | `order-care-postgres`, brauzerda «14 + 16.1» |
+| 2 | Ikki administrator bir tushumni tasdiqlaydi: bitta tushum, bitta huquq. Takror xabar chegirma va mukofotni ko‘paytirmaydi | **o‘tdi** | `finance-postgres`, `promo-referral-postgres` |
+| 3 | START oxirgi joyi, TERDU kutayotgan guruh, NAVROZ tugagan, UNISTAY20 ikkinchi xarid, o‘zini taklif qilish, bitta do‘stga ikki havola | **o‘tdi** | `promo-referral-postgres` |
+| 4 | Ijrochi begona ishni ko‘rmaydi. Nizo, qaytarish va parallel yechishda bir pul ikki marta sarflanmaydi. Takror to‘liq qaytarish hech narsani o‘zgartirmaydi | **o‘tdi** | `order-care-postgres`, `promo-referral-postgres` |
+| 5 | Ariza vakolat bermaydi, begona odam diplomni ko‘rmaydi, uchinchi dars yopiq, xarid qilgan odamga qayta to‘lov chiqmaydi | **o‘tdi** | `teacher-apply-postgres`, `teacher-courses-postgres`, brauzerda «16 + 16.1» |
+| 6 | 80/20 dan 90/10 ga o‘tish: eski sotuv va qaytarishi 80/20 da qoladi. Platforma kursi 0/100. Oylik namuna 10 000 000 so‘m | **o‘tdi** | `promo-referral-postgres`, `month-report-postgres` |
+
+### Bilib qo‘yiladigan qoidalar
+
+- **Namuna.** Rasm va PDF’dan server o‘zi namuna yasaydi: sahifalarning uchdan biri, ko‘pi bilan 3 ta (ijrochi o‘zi 5 tagacha sahifa tanlashi mumkin). Boshqa formatda ijrochi alohida namuna yuklaydi, asl fayl hech qachon namuna sifatida ketmaydi. Yangi versiya chiqsa, eski namuna havolasi yopiladi.
+- **Birinchi xarid** — tasdiqlangan tushumi bor birinchi xarid. Keyin qaytarilgan xarid ham sanaladi. Bepul ruxsat sanalmaydi.
+- **Bitta xaridga bitta chegirma.** Ikkita mos kelsa, odam o‘zi tanlaydi.
+- **Joy bandligi.** Narx saqlanadigan muddat tugasa, joy bo‘shaydi. Tekshiruvga yuborilgan to‘lovda qarorgacha saqlanadi. Muddatidan keyin kelgan to‘lovda chegirmani saqlash yoki saqlamaslikni administrator tanlaydi.
+- **Chegirmani kim qoplashi** har kodda tanlanadi: ikkalasi ulushiga qarab, faqat UniStay yoki faqat sotuvchi. UniStay qoplasa, sotuvchi ulushi to‘liq narxdan hisoblanadi, lekin haqiqatda tushgan puldan oshmaydi.
+- **Taklif.** IP manzil va qurilma solishtirilmaydi, bitta Wi-Fi sabab hech kim bloklanmaydi. Shubhali holat (bir kunda juda ko‘p yangi do‘st, taklif qilganning o‘zi to‘lagan, bir odam bir necha do‘st uchun to‘lagan, ismlar bir xil) administratorga chiqadi, mukofot bloklanmaydi. To‘liq qaytarilgan xaridning ishlatilmagan mukofoti bekor bo‘ladi, ishlatilgani administrator ko‘rigiga chiqadi, odamga qarz yozilmaydi.
+- **Ariza.** Hujjat saqlash muddati belgilanmaguncha hujjat ham, ariza ham qabul qilinmaydi: faqat matn qoralamasi saqlanadi va administratorning «Bugungi ishlar»iga «O‘qituvchilik arizasi hali ochilmagan» ishi chiqadi. Yuborilgan arizada o‘sha paytdagi muddat qoladi. Muddat tugagach hujjat bir soat ichida o‘chadi, zaxira nusxalarida ularning muddati tugaguncha turadi.
+- **Yangi o‘qituvchi.** Ikki bosqichli kirishni yoqmaguncha o‘qituvchi bo‘limlari yopiq, lekin o‘z kabineti, buyurtma va xaridlari ochiq. Guruhi, xaridlari va eski ballari qoladi, yangi ball yig‘maydi va reytingda ko‘rinmaydi.
+- **Sinov darsi** faqat o‘qituvchi muharrirda yaratgan kurslarda bor. Ball, reyting, test va sertifikat bermaydi.
+- **Pul yechish.** Bir vaqtda bitta ochiq so‘rov. So‘ralgan pul darhol band bo‘ladi. Pulni administrator bankda o‘zi o‘tkazadi, avtomatik o‘tkazma yo‘q.
+- **Eski yozuvda ulush noma’lum** bo‘lsa, hisobotda «… ta eski sotuvda ulush kelishuvi topilmadi» ogohlantirishi chiqadi. Tizim foizni o‘zi taxmin qilmaydi.
+
+### Ishga tushirishdan oldin egasi tasdiqlaydi
+
+Hammasi sukutda bo‘sh yoki yopiq. Bo‘sh qiymatda tegishli bo‘lim ishlamaydi va taxminiy raqam ko‘rsatilmaydi. Joyi: **Boshqaruv → Sayt boshqaruvi → Moliya**.
+
+| № | Nima | Qayerda | Hozir |
+|---|---|---|---|
+| 1 | Qabul qiluvchi rekviziti (ism, karta yoki hisob, bank) | Sozlamalar | kiritilmagan |
+| 2 | To‘lov usuli: bank o‘tkazmasi, Click, Payme | Sozlamalar | Click va Payme yopiq |
+| 3 | Moliyaviy vakolat kimlarga beriladi | Sozlamalar | faqat bosh administrator |
+| 4 | Narx va chegirma joyi necha soat saqlanadi | Sozlamalar | 48 soat |
+| 5 | Nizo va qaytarishni necha kun ichida so‘rash mumkin | Sozlamalar | bo‘sh |
+| 6 | Ulushni sotuvdan necha kun keyin yechish mumkin | Sozlamalar | bo‘sh |
+| 7 | Eng kam yechish summasi | Sozlamalar | bo‘sh |
+| 8 | Umumiy ulush: o‘qituvchi va UniStay, ijrochi va UniStay. Alohida o‘qituvchi yoki kurs sharti | Ulushlar | qoida yo‘q, sotuv boshlanmaydi |
+| 9 | Bank yoki to‘lov tizimi haqi qancha (haqiqiy summasi yoziladi, UniStay ulushidan ayriladi) | To‘lovlar | yozilmagan |
+| 10 | Aksiyalar: kod nomi, foiz, sana, jami va bir kishiga soni, qaysi kurs, xizmat, guruh, faqat birinchi xaridgami | Promokodlar | kod yo‘q |
+| 11 | Har aksiyada chegirmani kim qoplaydi | Promokodlar | kod bilan birga |
+| 12 | Taklif: chegirma foizi, amal qilish kuni, kutish kuni, mos mahsulotlar, eng kam xarid, kim qoplaydi | Sozlamalar | bo‘sh, taklif ishlamaydi |
+| 13 | O‘qituvchilik hujjatlari qarordan keyin necha kun saqlanadi | Sozlamalar | bo‘sh, ariza qabul qilinmaydi |
+| 14 | Har xizmatning birligi, narxi, muddati, bepul tuzatish soni | Professional xizmatlar → Katalog → Tarif | bo‘sh, «Narx kelishiladi» |
+| 15 | Har kursning narxi va kimga bepul | Kurslar va narxlar | kurslar bepul |
+| 16 | Qaytarish, maxfiylik va foydalanish shartlari matni | huquqshunos bilan ko‘rish | standart matn |
+
+### Sinov natijasi (2026-12-26, mahalliy, sun’iy hisoblar)
+
+- Unit 678 ta va PostgreSQL 220 ta sinov o‘tdi, `tsc` toza.
+- Server rejimidagi qabul sinovi (ishlab chiqarish yig‘masi, PostgreSQL): 14 tadan 14 tasi. Yangi uchtasi to‘liq yo‘lni bosib o‘tadi: to‘lov + promokod + taklif; ariza → kurs → sinov darsi → sotuv; buyurtma → namuna → tuzatish → to‘lov → asl fayl.
+- Oddiy (demo) rejimdagi brauzer to‘plami: 213 ta o‘tdi, yiqilgani yo‘q. To‘liq yurgizishda `services.spec.ts` dagi uchta sinov yiqildi: 16.1 da xodimga ko‘rinadigan yozuv o‘zgargan, sinov eskisini kutgan. Sinov moslandi va shu fayl qayta o‘tdi (6 tadan 6).
+- Ko‘rinish: telefon (390 px) va kompyuter, asl va «Daftar», yorug‘ va tungi, uch til. Rasmlar: `screenshots-16/`.
+
+**Qabul sinovida topilib tuzatilgan kamchiliklar:**
+
+- Serverdagi `unistay-user.mjs --group` buyrug‘i bilan ochilgan hisob kursga yozilmay qolardi (GitHub’dagi `standalone` tekshiruvi shu sabab yiqilgan).
+- Tuzatish so‘ralgani faqat bir lahzalik xabarda ko‘rinardi. Endi buyurtmada doim turadi.
+- «Bugungi ishlar»dagi buyurtma qatorida to‘lov kutayotgani va summasi ko‘rinmasdi.
+- Sahifa ochiq turganda nashr qilingan kurs havolasi «Kurs topilmadi» chiqarardi.
+- Yangi tasdiqlangan o‘qituvchi ikki bosqichli kirishni yoqmaguncha o‘z xaridini ko‘ra olmasdi.
+
+### Tekshirilmagan
+
+- Haqiqiy bank tushumi, haqiqiy qaytarish va ulush o‘tkazish.
+- Click va Payme’ning haqiqiy sinov muhiti (shartnoma va kalit yo‘q).
+- Haqiqiy telefon, Safari va UZCLOUD serveri.
+- Kurs ichidagi YouTube videosi: sinov muhitida tashqi internet yopiq.
+- Haqiqiy ijrochi, o‘qituvchi va xaridorlar bilan ishlash.
+
+### Ortga qaytarish
+
+- Bitta bo‘limni yopish: `UNISTAY_MODULES` dan o‘sha modul olib tashlanadi (`+order-care`, `+earnings`, `+promo-codes`, `+referral`, `+teacher-apply`, `+trial-lessons`). Yozuvlar qoladi, sotib olingan kurs va fayllar ochiq qoladi.
+- `order-care` yopilsa, buyurtmalar 14 dagi oddiy ko‘rinishga qaytadi.
+- Oldingi kodga qaytish uchun yangilashdan oldingi zaxira kerak (sababi 16 da).
+
 ## Jurnal
+
+### 2026-12-26 — 14, 15, 16 va 16.1 (egasining to‘rtta prompti)
+
+Egasi to‘rttasini bittada, har bandini batafsil bajarishni so‘radi. Matnlar: `prompts/14-prompt.txt`, `15-prompt.txt`, `16-prompt.txt`, `16.1-prompt.txt`.
+
+- **14** (`9c3d85c`): xizmat tarifi, hisoblagich, kelishuv nusxasi, ijrochi sahifasi, muddat xabarlari.
+- **15** (`a18a26a`): bank o‘tkazmasi bilan to‘liq yo‘l, bir tushum bir tasdiq, hisobot, qaytarish, Click va Payme taqlidi.
+- **16** (`e5bd1d3`): o‘qituvchi muharriri, ko‘rik va nashr, hamma kursda yagona guruh, sotuv va ulush.
+- **16.1** (`5cb73c7` … `7ef5fb5`, sinovlar `a1c58ba`, `546c275`): to‘qqiz bandning hammasi.
+- Beshta yangi baza ko‘chirmasi (`0010`–`0014`). Eski ko‘chirmalar o‘zgarmadi.
+- O‘nta yangi modul sukutda yopiq: `finance`, `pay-click`, `pay-payme`, `teacher-courses`, `trial-lessons`, `teacher-apply`, `order-care`, `earnings`, `promo-codes`, `referral`.
+- Bosh sahifadagi uchta raqamga yangi ko‘rsatkichlar qo‘shildi: o‘qituvchiga kurslaridagi o‘quvchilar soni, ijrochi va o‘qituvchiga yechish mumkin bo‘lgan ulush, foydalanuvchiga tayyor taklif chegirmasi. Tegishli bo‘lmagan odamga chiqmaydi.
+- Serverga chiqarilmagan. 17-topshiriq boshlanmagan (promptda «Keyingi bosqichga o‘tma»).
 
 ### 2026-12-25 — kabinet qayta taxlandi, profil rasmi va «So‘nggi faollik» (egasining xabari)
 

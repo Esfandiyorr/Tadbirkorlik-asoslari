@@ -452,7 +452,7 @@ Yoqilgach darhol ko‘rinadi: kutubxona, «Adminga xabar», e’lonlar, «Bugung
 - **Kurslar va narxlar** — hamma kurslar bitta ro‘yxatda: bepul yoki pullik, narxi, shartlari, qaysi guruh yoki odamga bepul, qatnashish so‘rovlari. Bu qism (`course-access`) to‘lov modulisiz ham standart yoqilgan, pul saytdan tashqarida qabul qilinadi. Yangi kurs ro‘yxatga o‘zi qo‘shiladi. Qoida: `lib/server/course-access.ts` (`courseRule`), dars, video, yakuniy test, dars fayllari va e’lon auditoriyasi shu qoidadan o‘tadi;
 - **Avatarlar, Bildirishnomalar, Mavzu testlari, Mavzu videolari, O‘yin maydoni, 2-e’lon oynasi**.
 
-Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `payments` (Click, Payme va obuna — 15-topshiriq), `teaching` (kurs muharriri va eski o‘qituvchi paneli — 16-topshiriq; guruhlar va ballar uchun «Hisoblar» va «Ballar» sahifalari ishlaydi).
+Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `payments` (Premium obuna), `teaching` (eski o‘qituvchi paneli; o‘rniga «Kurs muharriri», «Hisoblar» va «Ballar» bor) hamda 15, 16 va 16.1 modullari (pastda).
 
 **Rasm va fayllar qayerda.** Administrator yuklagan rasmlar, buyurtma fayllari va cheklar `documents` jadvalida har biri alohida qatorda (`collection = 'site_file'`), dizayn rasmlari va kitoblar — fayllar papkasida. Sozlamalar yozuviga (`site/root`) rasm tushmaydi; avval tushganlari birinchi saqlashda o‘zi ko‘chadi (`lib/server/unistay/site-store.ts`). Hammasi kunlik zaxiraga kiradi.
 
@@ -476,7 +476,16 @@ Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `paym
 - `smart-search` — bitta qidiruv (13-topshiriq), hammaga, mehmonga ham. Menyudagi qidiruv kurs va mavzudan tashqari kitob, xizmat, e’lon, yordam va sahifalarni ham topadi, kirill va xatoli yozuvni tushunadi. Yopiq modulning ma’lumoti qidiruvda ham chiqmaydi. Matnlari: «Dizayn va kontent → Matnlar → Qidiruv». Darhol qaytarish: `UNISTAY_MODULES` dan `+smart-search` ni olib tashlash — avvalgi qidiruv qaytadi, hech narsa o‘chmaydi;
 - `finance` — to‘lov va «Moliya» (15-topshiriq). Narxi bor kurs va kelishilgan xizmat yonida to‘lov oynasi, foydalanuvchida «Xaridlarim», administratorda «Moliya» ochiladi. Eski `payments` moduliga bog‘liq emas, u yopiq qolsa ham ishlaydi. Baza yangi ko‘chirma bilan kengayadi (`0010_payments.sql`), eski jadvallar o‘zgarmaydi. Rekvizit kiritilmaguncha hech kimga to‘lash taklif qilinmaydi. Yo‘riqnoma: `docs/unistay/MOLIYA.md`. Darhol yopish: `UNISTAY_MODULES` dan `+finance` ni olib tashlash — yozuvlar qoladi, sotib olingan kurslar ochiq qoladi;
 - `pay-click`, `pay-payme` — Click va Payme ulanishi (15-topshiriq). Faqat mahalliy taqlid bilan sinalgan. Modul, serverdagi kalit va administrator tugmasi birga bo‘lmaguncha yopiq;
+- `teacher-courses` — «Kurs muharriri» (16-topshiriq). O‘qituvchi kursni qoralamada yozadi, administrator ko‘rib nashr qiladi. `files` ham kerak (muqova va materiallar). `finance` yopiq bo‘lsa ham ishlaydi: kurs bepul bo‘ladi yoki ruxsat qo‘lda beriladi. Ko‘chirma: `0011_teacher_courses.sql`;
+- `trial-lessons` — pullik kursda bir yoki ikki bepul sinov darsi (16.1). `teacher-courses` bilan birga ishlaydi;
+- `teacher-apply` — kabinetdagi «O‘qituvchi bo‘lish» arizasi (16.1). `files` va `finance` ham kerak: hujjat saqlash muddati «Moliya → Sozlamalar»da belgilanadi, belgilanmaguncha ariza qabul qilinmaydi. Muddati tugagan hujjatni ilova o‘zi o‘chiradi (soatiga bir marta). Ko‘chirma: `0014_teacher_apply.sql`;
+- `order-care` — xizmat buyurtmasida himoyalangan namuna va «Buyurtma bo‘yicha yordam» (16.1). PDF’dan namuna ilova konteynerining ichida yasaladi, tashqi xizmat ishlatilmaydi. Ko‘chirma: `0012_order_care.sql`;
+- `earnings` — ijrochi va o‘qituvchi uchun «Ish va daromad», pul yechish so‘rovi (16.1);
+- `promo-codes` — «Moliya → Promokodlar» va to‘lov oynasidagi kod maydoni (16.1). Ko‘chirma: `0013_promo_referral.sql`;
+- `referral` — «Do‘stni taklif qilish» (16.1). Sharti «Moliya → Sozlamalar»da belgilanmaguncha ishlamaydi;
 - `system-status` — «Tizim holati»: baza, fayllar papkasi, zaxira, tiklash sinovi, fon ishlari, antivirus va oxirgi 7 kunlik server xatolari. Zaxira va tiklash ma’lumoti 7-bo‘limdagi zaxira jurnalidan olinadi. Tashqi kuzatuv (masalan, server o‘chib qolganini telefonga xabar qilish) bunga kirmaydi — sayt o‘chsa, bu sahifa ham ochilmaydi.
+
+14–16.1 ni birga sinash uchun qo‘shiladigan qism: `+files,+finance,+teacher-courses,+trial-lessons,+teacher-apply,+order-care,+earnings,+promo-codes,+referral`. Qabul sinovi shu to‘plam bilan o‘tgan. Beshta yangi ko‘chirma bor (`0010`–`0014`): yangilashdan oldin zaxira olish shart, chunki oldingi kod yangi bazada ishlamaydi. Ortga qaytish — o‘sha zaxirani tiklash (7-bo‘lim).
 
 10-topshiriqni sinash uchun: `UNISTAY_MODULES=+admin,+admin-tasks,+staff-duties,+announcements,+system-status,+support,+services,+library,+lesson-questions,+payments,+content`. PostgreSQL sinovi aynan shu ro‘yxat bilan o‘tgan (server qismi). Orqaga qaytarish: kerakli modul oldiga `-` qo‘ying (masalan, `-admin-tasks`). Yozilgan ma’lumot o‘chmaydi.
 

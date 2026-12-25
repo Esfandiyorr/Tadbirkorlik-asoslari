@@ -143,7 +143,7 @@ test('an order shows its stage, reaches the administrator as a chat and gets the
   await expect(chat.locator('.svc-dl-state')).toContainText('Yuklab olish yopiq');
   await send.click();
   await expect(chat.locator('.os-badge')).toHaveText('Tayyor');
-  await expect(chat.locator('.svc-pay')).toContainText('chek yuklaydi');
+  await expect(chat.locator('.svc-pay')).toContainText('mijoz to‘lashi kutilmoqda');
 
   // 🎉 natija yuborildi: buyurtmachi saytga har kirganda «Xizmatingiz tayyor bo'ldi» oynasi chiqadi
   // (yangi oyna — yangi kirish; bitta kirishda bir marta)

@@ -194,11 +194,18 @@ async function main() {
        values ($1, $2, $3, $4, $5, $6, 'active', $7, now(), $8)`,
       [id, login, name, role, data.classId || null, data.learnerType, passwordHash, data],
     );
-    if (data.classId)
+    if (data.classId) {
       await client.query(
         `insert into groups (id, title, data) values ($1, $1, $2) on conflict (id) do nothing`,
         [data.classId, { id: data.classId, title: data.classId }],
       );
+      // saytdagi «Hisoblar» kabi: guruhi belgilangan odam asosiy kursga ham yoziladi
+      await client.query(
+        `insert into course_members (user_id, course_id, with_group) values ($1, 'tad-asoslari', true)
+           on conflict (user_id, course_id) do nothing`,
+        [id],
+      );
+    }
     await client.query(
       "insert into audit_log (actor_id, action, target, meta) values (null, 'user.create', $1, $2)",
       [id, { role }],
