@@ -162,7 +162,13 @@ async function readWhere(run: Run, c: string, field: string, value: string): Pro
     );
   return rows.map((r) => out(String(r.id), r.data as Row));
 }
-async function write(client: PoolClient, c: string, id: string, value: Row | null) {
+/** Bitta hujjatni berilgan tranzaksiyada yozish (null — o'chirish). Nashr kabi bir nechta jadvalga tegadigan amallar uchun. */
+export async function write(
+  client: Pick<PoolClient, 'query'>,
+  c: string,
+  id: string,
+  value: Row | null,
+) {
   checkName(c);
   const m = MAPPERS[c];
   if (value === null) {

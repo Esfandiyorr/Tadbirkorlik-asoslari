@@ -112,9 +112,8 @@ describe.skipIf(!APP_URL || !OWNER_URL)('katta katalogda qidiruv tezligi', () =>
       );
     // o'quvchi 12 ta kursga yozilgan (120 dars matni ochiq)
     await query(
-      `insert into enrollments (id, user_id, course_id, data)
-       select 'u_student_' || k, 'u_student', k, jsonb_build_object('id', 'u_student_' || k, 'userId', 'u_student', 'courseId', k)
-       from unnest($1::text[]) k`,
+      `insert into course_members (user_id, course_id, with_group)
+       select 'u_student', k, false from unnest($1::text[]) k`,
       [Array.from({ length: 12 }, (_, i) => 'k' + (34 + i))],
     );
     const now = Date.now();

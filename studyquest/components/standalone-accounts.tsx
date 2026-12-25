@@ -38,7 +38,15 @@ type Grades = {
 };
 type Deletion = { id: number; userId: string; name: string; requestedAt: number };
 const WRONG_GROUP = 'Adashib qo‘shilgan';
-type JoinRequest = { id: string; name: string; login: string; group: string; at: number };
+type JoinRequest = {
+  id: string;
+  name: string;
+  login: string;
+  group: string;
+  /** so'rov qaysi kurs ichida yuborilgani */
+  course?: string;
+  at: number;
+};
 type CourseGroup = { id: string; selectable: boolean };
 type Link = { name: string; url: string; expiresAt: number; first: boolean };
 
@@ -244,6 +252,8 @@ export function StandaloneAccounts() {
                   <b>{r.name}</b>
                   <small>
                     {r.group} · {r.login} · {when(r.at)}
+                    {r.course &&
+                      ' · ' + (data?.courses.find((c) => c.id === r.course)?.title || r.course)}
                   </small>
                 </div>
                 <div className="row-actions">

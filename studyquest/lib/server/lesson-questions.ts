@@ -12,7 +12,7 @@ import { learnConfig, partOpenFor, learnKilled } from './learn-config';
 import { standalone } from './unistay/mode';
 import { groupTeacher } from './unistay/access';
 import { legacyAccess } from './legacy-access';
-import { coursePaid, requirePaidCourse } from './course-access';
+import { coursePaid, gatedCourse, requirePaidCourse } from './course-access';
 import { course as mainCourse, extraCourses, extraLessons, lessons } from '../seed';
 import { dutiesOf, assignee, personSections, staffPeople } from './admin/duties';
 import { journal } from './admin/journal';
@@ -184,8 +184,9 @@ async function lessonContext(a: Actor, id: string): Promise<{ lesson: Lesson; co
   if (extra) {
     const owner = extraCourses.find((c) => c.id === extra.courseId);
     check(owner && !extra.draft, 404, 'Dars topilmadi.');
-    if (await coursePaid(owner!.id)) await requirePaidCourse(a, owner!.id);
-    else check(!owner!.closed || isStaff(a), 403, 'Bu fan hali ochilmagan.');
+    if (!(await coursePaid(owner!.id)))
+      check(!owner!.closed || isStaff(a), 403, 'Bu fan hali ochilmagan.');
+    if (await gatedCourse(owner!.id)) await requirePaidCourse(a, owner!.id);
     return { lesson: extra, course: owner! };
   }
   const main = lessons.find((l) => l.id === id);

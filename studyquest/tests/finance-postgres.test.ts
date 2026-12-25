@@ -480,8 +480,8 @@ describe.skipIf(!APP_URL || !OWNER_URL)('15: to‘lov va moliya (PostgreSQL)', (
     expect(await status(grouped, 'course', COURSE)).toMatchObject({ can: false, why: 'owned' });
     // tasdiqlanmagan guruh so'rovi imtiyoz bermaydi
     await query(
-      `insert into course_members (user_id, group_request, requested_at) values ($1, 'SN-101', now())`,
-      [guest.id],
+      `insert into group_requests (user_id, group_id, course_id) values ($1, 'SN-101', $2)`,
+      [guest.id, COURSE],
     );
     expect(await status(guest, 'course', COURSE)).toMatchObject({ can: true });
     // qo'lda bepul ruxsat

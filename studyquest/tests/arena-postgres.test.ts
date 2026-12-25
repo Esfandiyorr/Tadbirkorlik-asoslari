@@ -7,6 +7,7 @@ import type { ArenaRoomView } from '@/lib/arena/types';
 import { closePool } from '@/lib/server/unistay/db';
 import type { Actor } from '@/lib/types';
 import { migrate } from '../scripts/unistay-migrate.mjs';
+import { joinActors } from './joined';
 
 /* 🏟 09: Arena mustaqil rejimda (PostgreSQL, UZCLOUD): alohida jadvallar (0005_arena.sql), bir vaqtda 40 kishi
    qo'shiladi va javob beradi, ikki qurilmadan bir vaqtda kelgan javob bitta qator, takroriy yakunlashda ball bir
@@ -96,6 +97,7 @@ describe.skipIf(!APP_URL || !OWNER_URL)('09: Arena (PostgreSQL)', () => {
     ).rejects.toMatchObject({ code: 'MODULE_DISABLED' });
 
     process.env.UNISTAY_MODULES = '+arena,+mistakes';
+    await joinActors(...students);
     await setLearnConfig(admin, { part: 'arena', mode: 'all' }, NOW);
     await setLearnConfig(admin, { part: 'mistakes', mode: 'all' }, NOW);
     resetArenaMemory();

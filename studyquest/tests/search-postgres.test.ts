@@ -17,7 +17,12 @@ import { chooseGroup } from '@/lib/server/unistay/course-groups';
 import { changeGroup } from '@/lib/server/unistay/accounts';
 import { adminServices, manageServices } from '@/lib/server/services';
 import { manageAnnouncements } from '@/lib/server/announce';
-import { courseOpen, manageCourseAccess, openCourses } from '@/lib/server/course-access';
+import {
+  courseOpen,
+  joinCourse,
+  manageCourseAccess,
+  openCourses,
+} from '@/lib/server/course-access';
 import { manageLibraryItems } from '@/lib/server/library';
 import { manageLimits } from '@/lib/server/student-limits';
 import { setLearnConfig } from '@/lib/server/learn-config';
@@ -39,6 +44,7 @@ import texts from '@/lib/lesson-text.generated.json';
 import banks from '@/lib/topic-quiz.generated.json';
 import { migrate } from '../scripts/unistay-migrate.mjs';
 import { POST as searchPost } from '@/app/api/search/route';
+import { joinCourseRow } from './joined';
 
 /* 🔎 13: bitta aqlli qidiruv mustaqil rejimda (PostgreSQL). Har odam faqat o'ziga ochiq narsani topadi: begona guruh
    e'loni, pullik dars matni, test javobi, nashr qilinmagan kurs, shaxsiy buyurtma va o'chiq modul natijada ham, sonda
@@ -109,6 +115,7 @@ async function account(name: string, role = 'student', group: string | null = nu
       JSON.stringify({ id, name, role, classId: group || '' }),
     ],
   );
+  if (role === 'student' && group) await joinCourseRow(id);
   const s = await login('sinov.' + name.toLowerCase(), PASSWORD, '198.51.100.7');
   if (role !== 'student') {
     const a = await sessionActor(request({ id, token: s.token }, '/'));
@@ -380,46 +387,53 @@ describe.skipIf(!APP_URL || !OWNER_URL)('bitta aqlli qidiruv (PostgreSQL)', () =
   });
 
   it('hides an unpublished course, and opens a new one by name first and by text after joining', async () => {
-    const owner = await actorOf(ustoz);
-    const service = new Platform(await repository());
-    const course = {
-      title: 'Zumradqoya kursi',
-      description: 'Sinov tavsifi',
-      published: false,
-      difficulty: 'Boshlang‘ich',
-      category: 'Sinov',
-    };
-    const { id } = (await service.act(owner, 'saveCourse', course)) as { id: string };
-    const { id: moduleId } = (await service.act(owner, 'saveModule', {
-      courseId: id,
-      title: 'Birinchi bo‘lim',
-      order: 0,
-    })) as { id: string };
-    const lesson = {
-      courseId: id,
-      moduleId,
-      title: 'Zumradqoya darsi',
-      order: 0,
-      minSeconds: 30,
-      published: true,
-      slides: [
-        { title: 'Kirish', body: 'Salom' },
-        { title: 'Asosiy', body: 'Bu yerda binafshatosh haqida gapiriladi.' },
-      ],
-    };
-    const made = (await service.act(owner, 'saveLesson', lesson)) as { id: string };
+    const repo = await repository();
+    const id = 'zumrad-kurs',
+      made = { id: 'zumrad-dars' };
+    const save = (course: object, lesson: object) =>
+      repo.transaction(async (tx) => {
+        tx.set('courses', id, {
+          id,
+          title: 'Zumradqoya kursi',
+          description: 'Sinov tavsifi',
+          ownerId: ustoz!.id,
+          difficulty: 'Boshlang‘ich',
+          category: 'Sinov',
+          ...course,
+        });
+        tx.set('modules', 'zumrad-bolim', {
+          id: 'zumrad-bolim',
+          courseId: id,
+          title: 'Birinchi bo‘lim',
+          order: 0,
+        });
+        tx.set('lessons', made.id, {
+          id: made.id,
+          courseId: id,
+          moduleId: 'zumrad-bolim',
+          title: 'Zumradqoya darsi',
+          order: 0,
+          minSeconds: 30,
+          slides: [
+            { title: 'Kirish', body: 'Salom' },
+            { title: 'Asosiy', body: 'Bu yerda binafshatosh haqida gapiriladi.' },
+          ],
+          ...lesson,
+        });
+      });
+    await save({ published: false }, { published: true });
     for (const who of [admin, ustoz, boshqaUstoz, bir, null])
       for (const q of ['zumradqoya', 'binafshatosh', 'zumradqoy'])
         expect(await find(who, q), q).toEqual(nothing);
-    await service.act(owner, 'saveCourse', { ...course, id, published: true });
+    await save({ published: true }, { published: true });
     expect(ids(await find(bir, 'zumradqoya')).sort()).toEqual([
       'course:' + id,
       'lesson:' + made.id,
     ]);
-    // bepul kurs: hali yozilmagan odam matnidan topolmaydi
+    // bepul kurs: hali kurs ichida tanlov qilmagan odam matnidan topolmaydi
     expect(await find(bir, 'binafshatosh')).toEqual(nothing);
     expect(await find(null, 'binafshatosh')).toEqual(nothing);
-    await service.act(await actorOf(bir), 'enroll', { courseId: id });
+    await joinCourse(await actorOf(bir), '', id);
     expect((await find(bir, 'бинафшатош')).hits[0]).toMatchObject({
       id: 'lesson:' + made.id,
       slide: 2,
@@ -429,10 +443,10 @@ describe.skipIf(!APP_URL || !OWNER_URL)('bitta aqlli qidiruv (PostgreSQL)', () =
     expect([rule.ustoz, rule.bir].every((x) => x.includes(id))).toBe(true);
     expect([rule.boshqaUstoz, rule.ikki, rule.yangi].some((x) => x.includes(id))).toBe(false);
     // dars qoralamaga qaytarildi — yozilgan odamga ham ko'rinmaydi
-    await service.act(owner, 'saveLesson', { ...lesson, id: made.id, published: false });
+    await save({ published: true }, { published: false });
     expect(await find(bir, 'binafshatosh')).toEqual(nothing);
     expect(await again(bir, 'lesson:' + made.id)).toBeNull();
-    await service.act(owner, 'saveCourse', { ...course, id, published: false });
+    await save({ published: false }, { published: false });
     expect(await find(bir, 'zumradqoya')).toEqual(nothing);
   });
 

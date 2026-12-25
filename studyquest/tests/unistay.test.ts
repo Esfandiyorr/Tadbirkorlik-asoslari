@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import {
+  enabledModules,
   MODULES,
   standaloneClosed,
   standaloneActionAllowed,
@@ -103,6 +104,10 @@ describe('modullar ro‘yxati', () => {
       expect(standaloneActionAllowed(a)).toBe(true);
     for (const a of ['role', 'settings', 'news', 'saveCourse', 'backup', 'liveAdmin', 1])
       expect(standaloneActionAllowed(a)).toBe(false);
+    // eski hisobot va muharrir sozlama bilan ham ochilmaydi
+    expect(enabledModules('+legacy-panel,+teaching').map((m) => m.code)).not.toContain(
+      'legacy-panel',
+    );
     expect(standalonePageAllowed('/poyga')).toBe(false);
     expect(standalonePageAllowed('/arena.html')).toBe(false);
     expect(standalonePageAllowed('/')).toBe(true);

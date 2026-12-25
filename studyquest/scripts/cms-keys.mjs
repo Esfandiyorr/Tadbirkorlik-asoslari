@@ -144,7 +144,11 @@ function call(n, words) {
   const args = n.arguments.slice(at, at + 3);
   if (!args.some((x) => pieces(x))) return null;
   if (args.some((x) => ts.isPropertyAccessExpression(bare(x)))) return null;
-  return { form: f, args, key: n.arguments[at + 3], vars: n.arguments[at + 4] };
+  const key = n.arguments[at + 3];
+  // L(uz, en, ru, undefined, {n}) — kaliti hali berilmagan, qiymatlari tayyor: --write kalitni shu o'ringa yozadi
+  if (key && ts.isIdentifier(key) && key.text === 'undefined')
+    return { form: f, args, hole: key, vars: n.arguments[at + 4] };
+  return { form: f, args, key, vars: n.arguments[at + 4] };
 }
 
 const attrName = (a) => (ts.isJsxAttribute(a) ? a.name.getText() : '');
@@ -368,11 +372,21 @@ function run({ write }) {
             s: x.section,
             k: x.kind,
             d: x.texts,
-            ...(x.vars.length ? { v: x.vars.map((v) => v[0]) } : {}),
+            ...(x.c.hole
+              ? { v: [...new Set([...x.texts.join(' ').matchAll(/\{(\w+)\}/g)].map((m) => m[1]))] }
+              : x.vars.length
+                ? { v: x.vars.map((v) => v[0]) }
+                : {}),
           },
           line(x.n),
         );
         made.set(x.n, () => {
+          if (x.c.hole)
+            return (
+              src.slice(x.n.getStart(), x.c.hole.getStart()) +
+              q(key) +
+              src.slice(x.c.hole.getEnd(), x.n.getEnd())
+            );
           if (x.c.form === 't') return `t(lang, ${q(x.c.word)}, ${q(key)})`;
           // o'zgaruvchisiz matnga faqat kalit qo'shiladi — matn qatorlariga tegilmaydi
           if (x.c.form !== 'ternary' && !x.vars.length) {

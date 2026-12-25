@@ -9,6 +9,7 @@ import { forbiddenMessage, permit } from './access';
 import { userRecord } from './accounts';
 import { audit } from './audit';
 import { mapError, pool, query } from './db';
+import { groupAssigned } from './course-groups';
 import { fileStore, type FileStore } from './files';
 import {
   assignmentKey,
@@ -1201,6 +1202,8 @@ async function createUser(
       JSON.stringify(rec),
     ],
   );
+  // eski tizimdagi guruhli hisob — asosiy kurs o'quvchisi
+  if (rec.classId) await groupAssigned(c, id, rec.classId);
   return id;
 }
 

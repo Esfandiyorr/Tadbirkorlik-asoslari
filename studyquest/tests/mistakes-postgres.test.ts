@@ -8,6 +8,7 @@ import banks from '@/lib/topic-quiz.generated.json';
 import { closePool } from '@/lib/server/unistay/db';
 import type { Actor } from '@/lib/types';
 import { migrate } from '../scripts/unistay-migrate.mjs';
+import { joinActors } from './joined';
 
 /* 📕 08: «Xatolarim daftari» mustaqil rejimda (PostgreSQL): modul ro'yxatda yoqilmaguncha yozilmaydi, xatolar bazada
    saqlanadi, «server qayta ishga tushgach» ham o'sha daftar va o'sha mashq, javob bir marta. Ma'lumotlar sun'iy. BAZA TOZALANADI —
@@ -77,6 +78,7 @@ describe.skipIf(!APP_URL || !OWNER_URL)('08: xatolarim daftari (PostgreSQL)', ()
     expect(await mistakesFeed(ali)).toBeNull();
 
     process.env.UNISTAY_MODULES = '+mistakes';
+    await joinActors(ali, vali);
     for (const qi of [0, 1, 2])
       await mistakesAct(ali, { op: 'answer', t: 'm1', qi, ai: wrong(qi), v: '' }, NOW - DAY);
     await closePool(); // «server qayta ishga tushdi»

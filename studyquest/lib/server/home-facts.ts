@@ -6,6 +6,7 @@ import { arenaStore } from './arena/store';
 import { learnConfig, partOpenFor } from './learn-config';
 import { currentBook, libraryCount } from './library';
 import { openOrder, openServices } from './services';
+import { myLearners } from './unistay/course-made';
 import { usageWeek } from './usage';
 
 /* 📊 Bosh sahifadagi ko'rsatkichlarning server qismi (qaysi biri chiqishini lib/home-facts.ts tanlaydi).
@@ -32,6 +33,7 @@ const SOURCES: { [K in Key]-?: Source<K> } = {
   library: { module: 'library', load: () => shared('library', libraryCount) },
   services: { module: 'services', load: () => shared('services', openServices) },
   usage: { module: 'usage-stats', load: usageWeek },
+  learners: { module: 'teacher-courses', load: myLearners },
 };
 
 /** Hamma uchun bir xil sonlar 5 daqiqa xotirada: har bosh sahifa ochilganda baza o'qilmaydi. Bo'lim yopiq bo'lsa (null)

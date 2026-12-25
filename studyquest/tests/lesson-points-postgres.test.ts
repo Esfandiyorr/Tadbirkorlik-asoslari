@@ -23,6 +23,7 @@ import { migrate } from '../scripts/unistay-migrate.mjs';
 import { GET as pointsGet, POST as pointsPost } from '@/app/api/lesson-points/route';
 import { GET as staffGet, POST as staffPost } from '@/app/api/lesson-points/staff/route';
 import { GET as platformGet, POST as platformPost } from '@/app/api/platform/route';
+import { joinCourseRow } from './joined';
 
 /* 🏅 Taqdimotli darslar bali (mustaqil rejim, PostgreSQL):
    - ball faqat mavzu ball uchun ochiq paytda qo'shiladi, umumiy ballni server hisoblaydi, hech narsa kamaymaydi;
@@ -110,6 +111,7 @@ async function account(name: string, role: string, group: string | null = null, 
       JSON.stringify({ id, name, role, classId: group || '' }),
     ],
   );
+  if (role === 'student' && group) await joinCourseRow(id);
   const s = await login('sinov.' + name.toLowerCase(), PASSWORD, '198.51.100.7');
   const who = { id, token: s.token };
   if (role !== 'student' && mfa) {

@@ -42,6 +42,7 @@ import {
   POST as photoPost,
 } from '@/app/api/cabinet/photo/route';
 import { GET as platformGet } from '@/app/api/platform/route';
+import { joinCourseRow } from './joined';
 
 /* 🗂 12: shaxsiy kabinet va «Bugun» mustaqil rejimda (PostgreSQL): yangi hisob, faqat buyurtmasi bor odam, guruhsiz
    o'quvchi, javob kutayotgan odam va ikki kursi bor odam — har biri faqat o'zinikini ko'radi. Administrator guruhni
@@ -138,6 +139,7 @@ async function account(name: string, role = 'student', group: string | null = nu
       JSON.stringify({ id, name, role, classId: group || '' }),
     ],
   );
+  if (role === 'student' && group) await joinCourseRow(id);
   const s = await login('sinov.' + name.toLowerCase(), PASSWORD, '198.51.100.7');
   if (role !== 'student') {
     const a = await sessionActor(request({ id, token: s.token }, '/'));

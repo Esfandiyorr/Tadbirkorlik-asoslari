@@ -10,6 +10,7 @@ import {
   type CourseRow,
   type CourseRule,
   type CourseShop,
+  type Joins,
   type PaidCourseState,
 } from '../course-access';
 import { course as mainCourse, extraCourses } from '../seed';
@@ -19,13 +20,19 @@ import { authAdmin, demo, repository } from './repository';
 import { imageType, siteGet, siteTransaction, siteUpdate } from './site-content';
 import { query } from './unistay/db';
 import { standalone } from './unistay/mode';
-import { allGroups, joinedEntry, joinedIds } from './unistay/course-groups';
+import { allGroups, chooseGroup, joinedIds, joinedIn, joinsOf } from './unistay/course-groups';
+import { moduleOff } from './admin/gate';
+import { courseExtras, madeOn, waitingCourses } from './unistay/course-made';
 // Asosiy kurs: tasdiqlangan guruhli hisoblar, xodimlar va administrator ruxsat berganlar.
 export const COURSE_LOCKED =
   'Kurs guruhi biriktirilgan qatnashchilar uchun ochiq. Kirish uchun administratordan ruxsat so‘rang.';
 // Mustaqil rejim: kurs ichida hali guruh yoki «Guruhim yo'q» tanlanmagan.
 export const COURSE_JOIN_FIRST =
   'Avval «Tadbirkorlik asoslari» kursida guruhingizni tanlang yoki «Guruhim yo‘q» ni bosing.';
+/** Boshqa kurslarda (mustaqil rejim): darsdan oldin shu kurs ichidagi tanlov. */
+export const COURSE_CHOICE_FIRST =
+  'Avval shu kursda guruhingizni tanlang yoki «Guruhim yo‘q» ni bosing.';
+const COURSE_ARCHIVED = 'Bu kurs arxivga olingan: yangi o‘quvchi qabul qilinmaydi.';
 const keyOf = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
 
 /** Guruh so‘rov matnidan emas, tizim tasdiqlagan talaba hisobidan olinadi. */
@@ -69,26 +76,36 @@ function where(course?: string) {
     other: true,
   };
 }
-/** Saytdagi hamma kurslar: asosiy fan, qo'shimcha fanlar va bazada yaratilganlari (yangisi o'zi qo'shiladi). */
-export async function courseCatalog(): Promise<{ id: string; title: string; closed: boolean }[]> {
+/** Saytdagi hamma kurslar: asosiy fan, qo'shimcha fanlar va bazada yaratilganlari (yangisi o'zi qo'shiladi).
+    waiting — administrator sozlamalari uchun: tasdiqlangan, hali nashr qilinmagan kurs ham (narxi va ulushi nashrdan
+    oldin qo'yilsin). Foydalanuvchi ro'yxatlariga bunday kurs qo'shilmaydi. */
+export async function courseCatalog(
+  waiting = false,
+): Promise<{ id: string; title: string; closed: boolean }[]> {
   if (!standalone()) return accessCourses.map((c) => ({ ...c, closed: false }));
   const own = (await (await repository()).list('courses')) as {
     id: string;
     title: string;
     published?: boolean;
+    archived?: boolean;
+    made?: boolean;
   }[];
   const all = [
     { id: MAIN_COURSE, title: mainCourse.title, closed: false },
     ...extraCourses.map((c) => ({ id: c.id, title: c.title, closed: !!c.closed })),
-    ...own.map((c) => ({ id: c.id, title: c.title, closed: !c.published })),
+    // o'qituvchi kurslari ham shu yerga o'zi tushadi (bo'lim o'chiq bo'lsa — ko'rinmaydi)
+    ...own
+      .filter((c) => !c.made || madeOn())
+      .map((c) => ({ id: c.id, title: c.title, closed: !c.published || !!c.archived })),
+    ...(waiting ? (await waitingCourses()).map((c) => ({ ...c, closed: true })) : []),
   ];
   return all.filter((c, i) => all.findIndex((x) => x.id === c.id) === i);
 }
-async function known(course?: string) {
+async function known(course?: string, admin = false) {
   const w = where(course);
   if (standalone())
     check(
-      (await courseCatalog()).some((c) => c.id === w.course),
+      (await courseCatalog(admin)).some((c) => c.id === w.course),
       404,
       'Kurs topilmadi',
     );
@@ -225,13 +242,77 @@ export const coursePaid = async (course: string) => (await courseRule(course)).p
 /** Brauzerga boradigan kurslar ro'yxati: «pullik» belgisi administrator qarori bo'yicha. */
 export async function withPrices<T extends { courses?: unknown }>(state: T): Promise<T> {
   if (!standalone() || !Array.isArray(state.courses)) return state;
-  const all = await shops();
+  const [all, extras] = await Promise.all([
+    shops(),
+    // muallif ismi va baho — kartadagi bezak: o'qilmasa ham kurslar ro'yxati chiqadi
+    courseExtras().catch(() => ({}) as Awaited<ReturnType<typeof courseExtras>>),
+  ]);
+  const lessons = (state as { lessons?: { courseId: string; trial?: boolean }[] }).lessons;
+  // 🎁 «Bepul» belgisi faqat pullik kursda va bo'lim yoqilganda (server ham faqat shunda ochadi)
+  const trials = !moduleOff('trial-lessons');
   return {
     ...state,
-    courses: (state.courses as { id: string; paid?: boolean }[]).map(({ paid, ...c }) => {
-      void paid;
-      return ruleOf(c.id, all[c.id]).paid ? { ...c, paid: true } : c;
-    }),
+    courses: (state.courses as { id: string; paid?: boolean; made?: boolean }[]).map(
+      ({ paid, ...raw }) => {
+        void paid;
+        const c = raw.made ? { ...raw, ...extras[raw.id] } : raw;
+        return ruleOf(c.id, all[c.id]).paid ? { ...c, paid: true } : c;
+      },
+    ),
+    ...(lessons
+      ? {
+          lessons: lessons.map((l) =>
+            l.trial && !(trials && ruleOf(l.courseId, all[l.courseId]).paid)
+              ? { ...l, trial: undefined }
+              : l,
+          ),
+        }
+      : {}),
+  };
+}
+
+type Listed = { id: string; ownerId?: string; made?: boolean; archived?: boolean };
+/** 📚 O'qituvchi kurslari ro'yxatda: bo'lim o'chiq bo'lsa — umuman yo'q; arxivdagisi — faqat o'quvchisi, xaridori,
+ *  muallifi va administratorga. Muallifning ichki id si boshqalarga yuborilmaydi. */
+export function visibleCourses<T extends Listed>(
+  list: T[],
+  a?: Pick<Actor, 'id' | 'role'> | null,
+  mine: { joins?: Joins; paid?: Record<string, PaidCourseState> } = {},
+): T[] {
+  return list.flatMap((c) => {
+    if (!c.made) return [c];
+    if (!madeOn()) return [];
+    const own = a?.role === 'admin' || (!!a && c.ownerId === a.id);
+    if (c.archived && !own) {
+      const state = mine.paid?.[c.id];
+      if (state ? !state.ok : mine.joins?.courses[c.id] === undefined) return [];
+    }
+    return [{ ...c, extra: true, ownerId: own ? c.ownerId : undefined }];
+  });
+}
+/** Holatdagi kurslar bilan birga ularning mavzu, dars va testlari ham saralanadi. */
+export function withVisible<T extends object>(
+  state: T,
+  a?: Pick<Actor, 'id' | 'role'> | null,
+  mine?: { joins?: Joins; paid?: Record<string, PaidCourseState> },
+): T {
+  if (!standalone()) return state;
+  const s = state as {
+    courses: Listed[];
+    modules?: { courseId: string }[];
+    lessons?: { id: string; courseId: string }[];
+    quizzes?: { lessonId: string }[];
+  };
+  const courses = visibleCourses(s.courses, a, mine);
+  const ids = new Set(courses.map((c) => c.id));
+  const lessons = s.lessons?.filter((l) => ids.has(l.courseId));
+  const known = new Set(lessons?.map((l) => l.id));
+  return {
+    ...state,
+    courses,
+    ...(s.modules ? { modules: s.modules.filter((m) => ids.has(m.courseId)) } : {}),
+    ...(lessons ? { lessons } : {}),
+    ...(s.quizzes ? { quizzes: s.quizzes.filter((q) => known.has(q.lessonId)) } : {}),
   };
 }
 
@@ -247,18 +328,56 @@ async function paidGate(a: Actor, w: CourseTable, rule: CourseRule): Promise<Cou
   const entry = await accessEntry(a, w);
   return standalone() ? { ...entry, paid: true } : entry;
 }
-/** Foydalanuvchi pullik kursga kira oladimi: administrator — doim; qolganlar — faqat ruxsat bilan. */
+/** Foydalanuvchi asosiy bo'lmagan kursga kira oladimi: administrator — doim; pullik kursga qolganlar — faqat
+ *  ruxsat bilan. Mustaqil rejimda bepul kurs ham kurs ichidagi tanlovdan (guruh yoki «Guruhim yo'q») keyin ochiladi,
+ *  o'qituvchi o'z kursini doim ochadi. */
 export async function paidEntry(a: Actor, course: string): Promise<CourseEntry> {
   if (a.role === 'admin') return { ok: true, via: 'staff' };
   const rule = await courseRule(course);
-  if (!rule.paid) return { ok: true, via: 'grant' };
-  return paidGate(a, where(course), rule);
+  if (!standalone())
+    return rule.paid ? paidGate(a, where(course), rule) : { ok: true, via: 'grant' };
+  const [doc, joins] = await Promise.all([courseDoc(course), joinsOf(a.id)]);
+  if (doc && doc.ownerId === a.id) return { ok: true, via: 'staff' };
+  const joined = joinedIn(joins, course);
+  if (rule.paid) {
+    const entry = await paidGate(a, where(course), rule);
+    return { ...entry, ...(joined?.group ? { group: joined.group } : {}) };
+  }
+  // katalogdagi qo'shimcha fan xodimga ochiq; boshqa o'qituvchining kursi — hammaga bo'lgani kabi, yozilgach
+  if (a.role !== 'student' && !doc) return { ok: true, via: 'grant' };
+  if (joined) return joined;
+  // administrator alohida ruxsat bergan yoki sotib olgan (kurs keyin bepul bo'lgan) odam qayta tanlamaydi
+  const granted = await accessEntry(a, where(course));
+  return granted.ok ? granted : { ok: false, pending: null, join: true };
 }
+type CourseDoc = { ownerId?: string; published?: boolean; archived?: boolean; made?: boolean };
+/** Bazada yaratilgan kurs yozuvi (katalogdagi qo'shimcha fan bazada yo'q). O'qituvchi kurslari bo'limi o'chiq
+ *  bo'lsa, ularning darslari ham ochilmaydi. */
+async function courseDoc(course: string): Promise<CourseDoc | null> {
+  if (course === MAIN_COURSE || extraCourses.some((c) => c.id === course)) return null;
+  const doc = (await (await repository()).get('courses', course)) as CourseDoc | null;
+  check(doc && (!doc.made || madeOn()), 404, 'Kurs topilmadi');
+  return doc;
+}
+/** Kurs ichidagi tanlov: guruh, '' — «Guruhim yo'q» (/api/course-group). Kurs mavjud va ochiq bo'lishi kerak;
+ *  pullik kursda tanlov darslarni ochmaydi — faqat guruh so'rovi yuboriladi. */
+export async function joinCourse(a: Actor, group: string, course = MAIN_COURSE) {
+  const w = await known(course);
+  const extra = extraCourses.find((c) => c.id === w.course);
+  check(!extra?.closed, 404, 'Kurs topilmadi');
+  const doc = await courseDoc(w.course);
+  check(!doc || doc.published, 404, 'Kurs topilmadi');
+  if (doc?.archived) check((await paidEntry(a, w.course)).ok, 409, COURSE_ARCHIVED);
+  await chooseGroup(a, group, w.course);
+  return w.course === MAIN_COURSE ? courseEntry(a) : paidEntry(a, w.course);
+}
+/** Darsdan oldin kirish tekshiriladigan kursmi: pullik kurs, mustaqil rejimda — har qanday kurs. */
+export const gatedCourse = async (course: string) => standalone() || (await coursePaid(course));
 /** Barcha pullik kurslar bo'yicha holat va narx (mehmonga — faqat narx, «kira olmaydi»). */
 export async function paidView(a?: Actor): Promise<Record<string, PaidCourseState>> {
   const all = await shops();
   const ids = standalone()
-    ? [...new Set([MAIN_COURSE, ...extraCourses.map((c) => c.id), ...Object.keys(all)])]
+    ? (await courseCatalog()).map((c) => c.id)
     : extraCourses.filter((c) => c.paid).map((c) => c.id);
   const rows = await Promise.all(
     ids
@@ -277,7 +396,9 @@ export async function paidView(a?: Actor): Promise<Record<string, PaidCourseStat
 }
 /** Server tekshiruvi: pullik kurs darsi ochilishidan oldin. */
 export async function requirePaidCourse(a: Actor, course: string) {
-  if ((await paidEntry(a, course)).ok) return;
+  const entry = await paidEntry(a, course);
+  if (entry.ok) return;
+  if (entry.join) throw new ApiError(403, COURSE_CHOICE_FIRST, 'COURSE_JOIN');
   // Tejamkor (readOnly) so'rovda Firestore'dagi administrator roli ko'rinmaydi — rad etishdan oldin bir marta tekshiriladi
   const stored = await repository()
     .then((r) => r.get('users', a.id))
@@ -289,6 +410,21 @@ export async function requirePaidCourse(a: Actor, course: string) {
 type Member = Pick<Actor, 'id'> & Partial<Pick<Actor, 'classId' | 'learnerType'>>;
 /** Kursga kira oladigan talabalar — butun ro'yxat uchun bitta o'qish bilan (e'lon auditoriyasi). */
 export async function courseMembers(id: string) {
+  if (standalone()) {
+    const [rule, w] = [await courseRule(id), where(id)];
+    const [grants, raw, joined, buyers] = await Promise.all([
+      siteGet<Record<string, CourseGrant>>(w.grants),
+      siteGet<Record<string, StoredAdmission>>(w.requests),
+      rule.paid ? null : joinedIds(id),
+      buyersOf(id),
+    ]);
+    // pullik kursda guruh tanlovining o'zi a'zolik emas — darslarga kira oladiganlar
+    return (p: Member) =>
+      (rule.paid ? freeGroup(p, rule) : !!joined?.has(p.id)) ||
+      buyers.has(p.id) ||
+      accepted(grants?.[keyOf(p.id)], p.id) ||
+      accepted(admission(raw?.[keyOf(p.id)]).grant, p.id);
+  }
   const extra = extraCourses.find((c) => c.id === id);
   if (id !== MAIN_COURSE && !extra) {
     const joined = (await (await repository()).find('enrollments', 'courseId', id)) as {
@@ -301,16 +437,12 @@ export async function courseMembers(id: string) {
   if (extra && !rule.paid) return () => !extra.closed;
   const w = where(id);
   const open = !w.other && !rule.paid; // bepul asosiy fan
-  const [grants, raw, joined, buyers] = await Promise.all([
+  const [grants, raw] = await Promise.all([
     siteGet<Record<string, CourseGrant>>(w.grants),
     siteGet<Record<string, StoredAdmission>>(w.requests),
-    open && standalone() ? joinedIds() : null,
-    standalone() ? buyersOf(w.course) : null,
   ]);
   return (p: Member) =>
     (open ? groupedStudent(p) : freeGroup(p, rule)) ||
-    !!joined?.has(p.id) ||
-    !!buyers?.has(p.id) ||
     accepted(grants?.[keyOf(p.id)], p.id) ||
     accepted(admission(raw?.[keyOf(p.id)]).grant, p.id);
 }
@@ -319,6 +451,11 @@ export async function courseOpen(a: Actor, id: string): Promise<boolean> {
   if (a.role === 'admin') return true;
   try {
     if (id === MAIN_COURSE) return !!(await requireCourse(a));
+    if (standalone()) {
+      if (extraCourses.find((c) => c.id === id)?.closed && !isStaffRole(String(a.role)))
+        return false;
+      return (await paidEntry(a, id)).ok;
+    }
     const extra = extraCourses.find((c) => c.id === id);
     if (await coursePaid(id)) return await requirePaidCourse(a, id).then(() => true);
     if (extra) return !extra.closed || isStaffRole(String(a.role));
@@ -327,7 +464,7 @@ export async function courseOpen(a: Actor, id: string): Promise<boolean> {
     const c = (await repo.get('courses', id)) as { ownerId?: string } | null;
     return !!c && c.ownerId === a.id;
   } catch (e) {
-    if (e instanceof ApiError && e.status === 403) return false;
+    if (e instanceof ApiError && (e.status === 403 || e.status === 404)) return false;
     throw e;
   }
 }
@@ -338,18 +475,25 @@ export async function openCourses(
   list: { id: string; ownerId?: string }[],
 ): Promise<Set<string>> {
   if (a.role === 'admin') return new Set(list.map((c) => c.id));
-  const [paid, main, joined] = await Promise.all([
+  const [paid, main, mine] = await Promise.all([
     paidView(a),
     list.some((c) => c.id === MAIN_COURSE) ? courseEntry(a) : null,
-    (await repository()).find('enrollments', 'userId', a.id),
+    standalone()
+      ? joinsOf(a.id).then((j) => new Set(Object.keys(j.courses)))
+      : (await repository())
+          .find('enrollments', 'userId', a.id)
+          .then((rows) => new Set(rows.map((x) => x.courseId as string))),
   ]);
-  const mine = new Set(joined.map((x) => x.courseId as string));
   return new Set(
     list
       .filter((c) => {
         if (c.id === MAIN_COURSE) return !!main?.ok;
         if (paid[c.id]) return paid[c.id].ok;
         const extra = extraCourses.find((x) => x.id === c.id);
+        if (standalone())
+          return extra
+            ? isStaffRole(String(a.role)) || (!extra.closed && mine.has(c.id))
+            : mine.has(c.id) || c.ownerId === a.id;
         if (extra) return !extra.closed || isStaffRole(String(a.role));
         return mine.has(c.id) || c.ownerId === a.id;
       })
@@ -360,28 +504,34 @@ export async function openCourses(
 export async function courseEntry(a: Actor): Promise<CourseEntry> {
   if (a.role !== 'student') return { ok: true, via: 'staff' };
   if (standalone()) {
+    const [rule, joins] = await Promise.all([courseRule(MAIN_COURSE), joinsOf(a.id)]);
+    const joined = joinedIn(joins);
     // 💳 administrator kursni pullik qilgan: ruxsat berilgan odamlar va bepul guruhlar kiradi
-    const rule = await courseRule(MAIN_COURSE);
-    if (rule.paid) {
-      const [entry, joined] = await Promise.all([paidGate(a, where(), rule), joinedEntry(a.id)]);
-      return { ...entry, ...(joined?.group ? { group: joined.group } : {}) };
-    }
-  }
-  if (groupedStudent(a)) return { ok: true, via: 'student' };
-  if (standalone()) {
-    // 🐘 mustaqil rejim: kurs ichida guruh tanlagan yoki «Guruhim yo'q» degan foydalanuvchiga darslar ochiq
-    const joined = await joinedEntry(a.id);
-    if (joined) return joined;
+    if (rule.paid)
+      return {
+        ...(await paidGate(a, where(), rule)),
+        ...(joined?.group ? { group: joined.group } : {}),
+      };
+    // 🐘 kurs ichida guruh tanlagan yoki «Guruhim yo'q» degan foydalanuvchiga darslar ochiq
+    if (joined)
+      return joins.courses[MAIN_COURSE] && groupedStudent(a)
+        ? { ok: true, via: 'student' }
+        : joined;
     const granted = await accessEntry(a, where());
     return granted.ok ? granted : { ok: false, pending: null, join: true };
   }
+  if (groupedStudent(a)) return { ok: true, via: 'student' };
   return accessEntry(a, where());
 }
+/** Brauzerga: qaysi kurslarga yozilgan va kutayotgan guruh so'rovi (faqat o'ziniki). */
+export const myJoins = async (a?: Actor) =>
+  standalone() && a?.role === 'student' ? joinsOf(a.id) : undefined;
 
 /** Read-only auth includes legacy groups. Other group assignments and staff roles are stored in Firestore. */
 export async function requireCourse(a: Actor): Promise<Actor> {
   const entry = await courseEntry(a);
   if (entry.ok) return a;
+  if (standalone()) throw new ApiError(403, entry.paid ? PAID_LOCKED : COURSE_JOIN_FIRST);
   const stored = await repository()
     .then((r) => r.get('users', a.id))
     .catch(() => null);
@@ -392,10 +542,7 @@ export async function requireCourse(a: Actor): Promise<Actor> {
     if (!a.id.startsWith('legacy_') && groupedStudent(group))
       if (!entry.paid || (await courseEntry(fresh)).ok) return fresh;
   }
-  throw new ApiError(
-    403,
-    entry.paid ? PAID_LOCKED : standalone() ? COURSE_JOIN_FIRST : COURSE_LOCKED,
-  );
+  throw new ApiError(403, entry.paid ? PAID_LOCKED : COURSE_LOCKED);
 }
 
 const MAX_REQUESTS = 1000;
@@ -546,7 +693,7 @@ export async function listCoursePayments(a: Actor) {
 /* ---------- 🛠 administrator bo'limi ---------- */
 export async function courseAccessAdmin(a: Actor, course?: string) {
   administrator(a);
-  const w = await known(course);
+  const w = await known(course, true);
   const [grants, raw, rule] = await Promise.all([
     siteGet<Record<string, CourseGrant>>(w.grants),
     siteGet<Record<string, StoredAdmission>>(w.requests),
@@ -580,7 +727,7 @@ export type CourseAccessAdminView = Awaited<ReturnType<typeof courseAccessAdmin>
 /** 🐘 «Kurslar va narxlar»: hamma kurslar bitta ro'yxatda va tanlash mumkin bo'lgan guruhlar. */
 export async function courseBoard(a: Actor): Promise<{ list: CourseRow[]; groups: string[] }> {
   administrator(a);
-  const [courses, groups] = await Promise.all([courseCatalog(), allGroups()]);
+  const [courses, groups] = await Promise.all([courseCatalog(true), allGroups()]);
   const list = await Promise.all(
     courses.map(async (c) => {
       const v = await courseAccessAdmin(a, c.id);
@@ -716,7 +863,7 @@ export async function manageCourseAccess(
 ) {
   administrator(a);
   const p = input.parse(raw);
-  const w = await known(p.course);
+  const w = await known(p.course, true);
   if (p.op === 'shop') {
     let next: StoredShop = normalizeShop(p);
     if (standalone()) {

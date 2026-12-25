@@ -7,6 +7,7 @@ import { repository } from '@/lib/server/repository';
 import { closePool } from '@/lib/server/unistay/db';
 import type { Actor } from '@/lib/types';
 import { migrate } from '../scripts/unistay-migrate.mjs';
+import { joinActors } from './joined';
 
 /* 💬 08: «Savol berish» mustaqil rejimda (PostgreSQL): modul ro'yxatda yoqilmaguncha yopiq, murojaat bazada saqlanadi,
    «server qayta ishga tushgach» ham o'sha yozishma, bir vaqtda ikki marta yuborish bitta murojaat ochadi, guruh
@@ -71,6 +72,7 @@ describe.skipIf(!APP_URL || !OWNER_URL)('08: dars savollari (PostgreSQL)', () =>
     // mustaqil rejimda modul ro'yxatda yoqilmagan — sozlama ochiq bo'lsa ham yopiq
     await expect(askView(ali)).rejects.toMatchObject({ code: 'MODULE_DISABLED' });
     process.env.UNISTAY_MODULES = '+lesson-questions';
+    await joinActors(ali, vali);
 
     const repo = await repository();
     await repo.transaction(async (tx) => {

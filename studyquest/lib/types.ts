@@ -1,4 +1,4 @@
-import type { CourseEntry, CourseShop, PaidCourseState } from './course-access';
+import type { CourseEntry, CourseShop, Joins, PaidCourseState } from './course-access';
 export type Role = 'student' | 'teacher' | 'admin';
 export type Lang = 'uz' | 'en' | 'ru';
 export type ReadingHistory = {
@@ -73,6 +73,17 @@ export type Course = {
   entry?: string;
   /** katalogdan beriladigan qo'shimcha fan (bazada yozuvi yo'q — «enroll» shart emas) */
   extra?: boolean;
+  /** 📚 16: o'qituvchi muharririda yaratilgan kurs (extra ham doim true — asosiy fan qoidalari unga tegishli emas) */
+  made?: boolean;
+  lang?: Lang;
+  level?: 'start' | 'middle' | 'high';
+  /** muqova fayli id si (/api/course-file) */
+  cover?: string;
+  author?: string;
+  /** o'quvchilar bahosi (o'rtacha va soni) */
+  stars?: { avg: number; count: number };
+  /** yangi o'quvchi va xaridor qabul qilinmaydi; o'qiyotganlar davom etadi */
+  archived?: boolean;
 };
 export type LessonPlan = { hours: string; about: string; task: string; result: string };
 export type Module = { id: string; courseId: string; title: string; order: number };
@@ -98,6 +109,13 @@ export type Lesson = {
   /** 📋 o'quv dasturidagi reja: soatlar, mazmun, amaliy mashq, natija dalili */
   plan?: LessonPlan;
   materialId?: string;
+  /** 📚 16: o'qituvchi muharriridagi dars. Matn, fayl va video faqat ruxsat tekshirilgach keladi (lib/courses/draft.ts) */
+  made?: boolean;
+  about?: string;
+  minutes?: number;
+  parts?: { files: number; video: boolean; quiz: boolean };
+  /** 🎁 bepul sinov darsi */
+  trial?: boolean;
 };
 export type Question = {
   id: string;
@@ -182,6 +200,8 @@ export type Data = {
   lessonAccess?: Record<string, LessonAccess>;
   /** 🔑 kursga kirish (talaba bo'lmaganlar uchun: administrator ruxsati) — lib/server/course-access.ts */
   course?: CourseEntry;
+  /** 🐘 16: qaysi kurslarga yozilgan (kurs → guruhi bilanmi) va kutayotgan yagona guruh so'rovi */
+  joins?: Joins;
   courseShop?: CourseShop;
   /** 🗂 12: shaxsiy kabinet va «Bugun»dagi eng muhim ish yoqilgan (modul my-cabinet) */
   cabinet?: true;

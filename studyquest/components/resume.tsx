@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, PlayCircle } from 'lucide-react';
 import { useApp } from './provider';
 import { patchResume, useLearnFeed } from './learn-feed';
 import { lessonHref } from '@/lib/lesson-questions';
+import { courseShut } from '@/lib/course-access';
 import { accessOf, tr } from '@/lib/points';
 import type { Place } from '@/lib/learn';
 import type { Course, Lesson } from '@/lib/types';
@@ -84,9 +85,7 @@ export function openCourses(
   return d.courses
     .filter((c) => !c.closed || d.user?.role === 'teacher' || admin)
     .filter((c) =>
-      c.extra
-        ? !c.paid || admin || d.paid?.[c.id]?.ok === true
-        : d.course?.ok !== false || (joinable && !!d.course.join),
+      c.extra ? !courseShut(d, c) : d.course?.ok !== false || (joinable && !!d.course.join),
     )
     .map((c) => {
       const list = d.lessons

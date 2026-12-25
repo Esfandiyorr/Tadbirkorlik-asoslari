@@ -22,6 +22,7 @@ import { migrate } from '../scripts/unistay-migrate.mjs';
 import { GET as payGet, POST as payPost } from '@/app/api/pay/route';
 import { GET as financeGet, POST as financePost } from '@/app/api/finance/route';
 import { POST as servicesPost } from '@/app/api/services/route';
+import { joinCourseRow } from './joined';
 
 /* 🧪 15–16.1 PostgreSQL sinovlari uchun umumiy tayyorlov: toza sxema, sun'iy hisoblar va API chaqiruvlari.
    BAZA TOZALANADI — faqat sinov bazasi (UNISTAY_TEST_DATABASE_URL). */
@@ -99,6 +100,7 @@ export async function account(
       JSON.stringify({ id, name, role, classId: o.group || '', createdAt: Date.now() }),
     ],
   );
+  if (role === 'student' && o.group) await joinCourseRow(id);
   const s = await login(loginName, PASSWORD, '198.51.100.7');
   let codes: string[] = [];
   if (o.mfa ?? role !== 'student') {

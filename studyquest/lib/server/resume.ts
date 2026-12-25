@@ -6,12 +6,15 @@ import { check } from './auth';
 import { siteGet, siteUpdate } from './site-content';
 import { ModuleDisabled } from './unistay/mode';
 import { learnConfig, partOpenFor } from './learn-config';
+import { requirePaidCourse } from './course-access';
+import { repository } from './repository';
+import { madeOn } from './unistay/course-made';
 import { course as mainCourse, extraCourses, extraLessons, lessons } from '../seed';
 
 /* ▶️ 08: «Davom etish» — oxirgi o'qilgan joy. site/lastPlace/<foydalanuvchi> = {last, by: {<kurs>: …}}, har biri
    {course, lesson, slide, at}. Dars ochiq turganda brauzer slayd o'zgarganidan 1,5 soniya keyin (va sahifadan
-   chiqishda) yuboradi; boshqa qurilmada ham o'sha joy ochiladi. Faqat katalogdagi darslar (asosiy fan va qo'shimcha
-   fanlar) saqlanadi; nom, mavzu raqami va slaydlar soni serverda katalogdan olinadi. Foydalanuvchi faqat o'zinikini
+   chiqishda) yuboradi; boshqa qurilmada ham o'sha joy ochiladi. Faqat katalogdagi (asosiy fan va qo'shimcha fanlar)
+   hamda o'qituvchi kurslaridagi (16, bazada) darslar saqlanadi; nom, mavzu raqami va slaydlar soni serverda katalogdan olinadi. Foydalanuvchi faqat o'zinikini
    yozadi va o'qiydi. Bo'lim yopiq bo'lsa — hech narsa yozilmaydi va ko'rsatilmaydi. */
 
 type Stored = { course: string; lesson: string; slide: number; at: number };
@@ -28,9 +31,18 @@ function catalogLesson(id: string): { lesson: Lesson; course: Course } | null {
   const owner = extra && extraCourses.find((c) => c.id === extra.courseId);
   return extra && owner ? { lesson: extra, course: owner } : null;
 }
-function view(s: Stored | undefined, a: Pick<Actor, 'role'>): Place | null {
+/** Katalogdagi yoki o'qituvchi kursidagi (saytda turgan) dars. */
+async function findLesson(id: string) {
+  const own = catalogLesson(id);
+  if (own || !madeOn()) return own;
+  const repo = await repository();
+  const l = (await repo.get('lessons', id)) as Lesson | null;
+  const c = l?.published && ((await repo.get('courses', l.courseId)) as Course | null);
+  return c && c.made && c.published ? { lesson: l!, course: c } : null;
+}
+async function view(s: Stored | undefined, a: Pick<Actor, 'role'>): Promise<Place | null> {
   if (!s || typeof s.lesson !== 'string') return null;
-  const hit = catalogLesson(s.lesson);
+  const hit = await findLesson(s.lesson);
   // dars katalogdan olib tashlangan yoki fan talabaga yopilgan bo'lsa — ko'rsatilmaydi
   if (!hit || (hit.course.closed && !isStaff(a))) return null;
   const slides = hit.lesson.slideCount || 0;
@@ -63,9 +75,10 @@ const placeInput = z
 export async function savePlace(a: Actor, raw: unknown, now = Date.now()) {
   if (!(await opened(a))) throw new ModuleDisabled('lesson-resume');
   const p = placeInput.parse(raw);
-  const hit = catalogLesson(p.lesson);
+  const hit = await findLesson(p.lesson);
   check(hit, 404, 'Dars topilmadi.');
   check(!hit!.course.closed || isStaff(a), 403, 'Bu fan hali ochilmagan.');
+  if (hit!.course.made) await requirePaidCourse(a, hit!.course.id);
   const slides = hit!.lesson.slideCount || 0;
   const rec: Stored = {
     course: hit!.course.id,
@@ -75,7 +88,7 @@ export async function savePlace(a: Actor, raw: unknown, now = Date.now()) {
   };
   const uk = keyOf(a.id);
   await siteUpdate({ [`lastPlace/${uk}/last`]: rec, [`lastPlace/${uk}/by/${rec.course}`]: rec });
-  return { place: view(rec, a) };
+  return { place: await view(rec, a) };
 }
 
 /** «Bugun» va kurs sahifasi uchun: oxirgi joy va har kurs bo'yicha oxirgi joy. */
@@ -83,11 +96,13 @@ export async function resumeFeed(a: Actor): Promise<ResumeFeed | null> {
   if (!(await opened(a).catch(() => false))) return null;
   const r = (await siteGet<Record_>('lastPlace/' + keyOf(a.id))) || {};
   const by: Record<string, Place> = {};
-  for (const [c, s] of Object.entries(r.by || {})) {
-    const v = view(s, a);
-    if (v && v.course === c) by[c] = v;
-  }
-  const last = view(r.last, a) || Object.values(by).sort((x, y) => y.at - x.at)[0];
+  await Promise.all(
+    Object.entries(r.by || {}).map(async ([c, s]) => {
+      const v = await view(s, a);
+      if (v && v.course === c) by[c] = v;
+    }),
+  );
+  const last = (await view(r.last, a)) || Object.values(by).sort((x, y) => y.at - x.at)[0];
   return { open: true, ...(last ? { last } : {}), by };
 }
 

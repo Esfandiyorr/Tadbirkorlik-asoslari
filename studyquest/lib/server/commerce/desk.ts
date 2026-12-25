@@ -237,7 +237,7 @@ export async function shareRules(a: Actor) {
         where role in ('teacher', 'executor', 'admin', 'mentor', 'moderator') and status = 'active'
         order by display_name limit 500`,
     ),
-    courseCatalog(),
+    courseCatalog(true),
   ]);
   const title = (id: string) => String(courses.find((c) => c.id === id)?.title || id);
   return {
@@ -265,7 +265,7 @@ export async function saveShare(a: Actor, v: z.infer<typeof shareInput>) {
   check(v.scope !== 'course' || v.kind === 'course', 400, 'Kurs qoidasi faqat kurslar uchun.');
   if (v.scope === 'course')
     check(
-      (await courseCatalog()).some((c) => c.id === v.ref),
+      (await courseCatalog(true)).some((c) => c.id === v.ref),
       404,
       'Kurs topilmadi.',
     );

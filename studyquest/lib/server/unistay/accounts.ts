@@ -6,6 +6,7 @@ import { ApiError, check } from '../auth';
 import { notFound, permit, reachableLearners, requireUser, staffGroups } from './access';
 import { createLink } from './account-links';
 import { audit } from './audit';
+import { groupAssigned } from './course-groups';
 import { query, transaction } from './db';
 import { fileStore } from './files';
 import { mailEnabled } from './mail';
@@ -251,6 +252,7 @@ export async function createAccount(
        values ($1, $2, $3, $4, $5, $6, $7)`,
       [id, login, rec.name, role, rec.classId || null, rec.learnerType, JSON.stringify(rec)],
     );
+    if (rec.classId) await groupAssigned(c, id, rec.classId);
   }).catch((e) => {
     if (conflict(e)) throw new ApiError(409, 'Bu login band. Boshqasini tanlang.');
     throw e;
@@ -317,14 +319,8 @@ export async function changeGroup(a: Actor, userId: string, group: string, reaso
         where id = $1`,
       [userId, next, next && u.role === 'student' ? 'university' : 'independent'],
     );
-    // xodim guruhni o'zi belgiladi — kutayotgan so'rov o'z kuchini yo'qotadi; guruhdan chiqarilgan o'quvchi kursda
-    // guruhsiz davom etadi (signup.ts, course_members)
-    await c.query(
-      next
-        ? 'update course_members set group_request = null, requested_at = null where user_id = $1'
-        : 'insert into course_members (user_id) values ($1) on conflict (user_id) do nothing',
-      [userId],
-    );
+    // guruhdan chiqarilgan o'quvchi kurslarida o'z natijasi bilan guruhsiz davom etadi (course-groups.ts)
+    if (u.role === 'student') await groupAssigned(c, userId, next, !!u.group_id);
     await correction(c, { userId, field: 'group', old: u.group_id, next, reason, actor: a.id });
   });
   await audit('account.group_changed', a.id, userId);
@@ -523,6 +519,7 @@ export async function anonymize(userId: string) {
     await c.query('delete from external_identities where user_id = $1', [userId]);
     await c.query('delete from group_staff where user_id = $1', [userId]);
     await c.query('delete from course_members where user_id = $1', [userId]);
+    await c.query('delete from group_requests where user_id = $1', [userId]);
     // 💳 pul yozuvlari hisob uchun qoladi, lekin ichida ism, izoh va operatsiya raqami qolmaydi
     await c.query('delete from finance_admins where user_id = $1', [userId]);
     await c.query('delete from notices where user_id = $1', [userId]);

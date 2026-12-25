@@ -25,6 +25,7 @@ import { GET as announceGet } from '@/app/api/announcements/route';
 import { GET as examGet, POST as examPost } from '@/app/api/exam/route';
 import { GET as staffListGet } from '@/app/api/admin/staff/route';
 import { GET as systemGet } from '@/app/api/admin/system/route';
+import { joinCourseRow } from './joined';
 
 /* 🔐 Bo'limlar yoqilganda ham xodim himoyasi (mustaqil rejim, PostgreSQL):
    - ikki bosqichli kirishi yo'q administrator va o'qituvchi foydalanuvchilar ma'lumotini ocholmaydi va xodim amalini
@@ -79,6 +80,7 @@ async function account(name: string, role: string, group: string | null, mfa: bo
       JSON.stringify({ id, name, role, classId: group || '', createdAt: 1 }),
     ],
   );
+  if (role === 'student' && group) await joinCourseRow(id);
   const s = await login(loginName, PASSWORD, '198.51.100.7');
   if (mfa) {
     const actor = await sessionActor(
@@ -253,8 +255,7 @@ describe.skipIf(!APP_URL || !OWNER_URL)('xodim himoyasi (PostgreSQL)', () => {
       `insert into groups (id, title, data) values ('AP-1', 'AP-1', '{}'), ('BX-9', 'BX-9', '{}')`,
     );
     // hammasi kursda o'qiyapti (guruhsizlari «Guruhim yo'q» ni bosgan)
-    for (const u of [free, paying])
-      await query('insert into course_members (user_id) values ($1)', [u.id]);
+    for (const u of [free, paying]) await joinCourseRow(u.id, false);
     for (const u of [free, paying, member, outside]) expect(await lesson(u.token)).toBe(200);
 
     const board = await call(platformGet, boss, '/api/platform?view=courseAccessAdmin&list=1');
@@ -355,6 +356,9 @@ describe.skipIf(!APP_URL || !OWNER_URL)('xodim himoyasi (PostgreSQL)', () => {
       how: '',
       paid: false,
     });
+    // bepul bo'ldi: kurs ichida guruh yoki «Guruhim yo'q» tanlangach ochiladi
+    expect(await lesson(outside.token, PAID_LESSON.id)).toBe(403);
+    await joinCourseRow(outside.id, null, PAID.id);
     expect(await lesson(outside.token, PAID_LESSON.id)).toBe(200);
     expect(
       (

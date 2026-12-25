@@ -195,6 +195,14 @@ export function CourseLessons({
                 'Готовится',
                 'topics.in-preparation.button',
               )
+            ) : paidLock === 'join' ? (
+              tr(
+                lang,
+                'Avval guruhni tanlang',
+                'Choose a group first',
+                'Сначала выберите группу',
+                'topics.choose-group-first.button',
+              )
             ) : paidLock ? (
               <EmoText
                 text={

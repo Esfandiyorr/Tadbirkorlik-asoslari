@@ -60,6 +60,16 @@ const NOTIFY: [string, string, string][] = [
     'Qo‘shilish {open} da ochiladi{questions}. Kechikmang — o‘yin boshlangach qo‘shilib bo‘lmaydi!',
   ],
   ['live-new.title', 'Jonli test', '📅 {day} {time} da jonli test'],
+  ['course-ok.title', 'Kurs muharriri', '✅ Kursingiz tasdiqlandi'],
+  ['course-ok.text', 'Kurs muharriri', '«{title}» — tez orada saytga chiqariladi.'],
+  ['course-back.title', 'Kurs muharriri', '✏️ Kursni tuzatish kerak'],
+  [
+    'course-back.text',
+    'Kurs muharriri',
+    '«{title}» — administrator izohini o‘qing va qayta yuboring.',
+  ],
+  ['course-live.title', 'Kurs muharriri', '🎉 Kursingiz saytda'],
+  ['course-live.text', 'Kurs muharriri', '«{title}» — endi hamma ko‘radi.'],
   ['order-price.title', 'Buyurtma', 'Buyurtma narxi: {sum}'],
   [
     'order-price.text',

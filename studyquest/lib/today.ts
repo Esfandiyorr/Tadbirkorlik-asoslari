@@ -1,3 +1,4 @@
+import { courseShut } from './course-access';
 import {
   got,
   lost,
@@ -83,7 +84,7 @@ export function placeOpen(d: Data, p: Place) {
   const c = d.courses.find((x) => x.id === p.course);
   if (!c || !d.lessons.some((l) => l.id === p.lesson)) return false;
   if (d.user?.role !== 'student') return true;
-  if (c.extra ? c.paid && d.paid?.[c.id]?.ok !== true : d.course?.ok === false) return false;
+  if (c.extra ? courseShut(d, c) : d.course?.ok === false) return false;
   return accessOf(d, p.lesson)?.state !== 'locked';
 }
 
@@ -323,7 +324,8 @@ export function joinedCourse(d: Data) {
   const u = d.user;
   const main = d.courses.find((c) => !c.extra) || d.courses[0];
   if (!main || !u || u.role !== 'student') return undefined;
-  const grouped = u.learnerType !== 'independent' && !!u.classId;
+  const grouped =
+    u.learnerType !== 'independent' && !!u.classId && (!d.joins || main.id in d.joins.courses);
   return d.course?.ok !== false && (grouped || d.course?.via === 'grant') ? main : undefined;
 }
 /** «Guruhim»: tasdiqlangan guruh, tasdiq kutayotgan so'rov, guruhsiz o'qish yoki kursga kirmagan. Guruhning o'zi,
@@ -334,12 +336,18 @@ export function groupState(d: Data) {
   if (!main || u?.role !== 'student') return null;
   if (u.learnerType !== 'independent' && u.classId)
     return { course: main.id, state: 'approved' as const, group: u.classId };
-  if (d.course?.group) return { course: main.id, state: 'pending' as const, group: d.course.group };
+  // so'rov boshqa kurs ichida yuborilgan bo'lishi ham mumkin — guruh butun sayt uchun bitta
+  const wanted = d.joins?.request?.group || d.course?.group;
+  if (wanted) return { course: main.id, state: 'pending' as const, group: wanted };
   return { course: main.id, state: joinedCourse(d) ? ('none' as const) : ('out' as const) };
 }
 /** Guruh reytingi ko'rinadimi: tasdiqlangan guruhi yo'q odamga bo'sh reyting chiqmaydi (server ham qator bermaydi). */
 export const seesRanking = (d: Data) =>
-  !d.cabinet || d.user?.role !== 'student' || groupState(d)?.state === 'approved';
+  !d.cabinet ||
+  d.user?.role !== 'student' ||
+  (groupState(d)?.state === 'approved' &&
+    // asosiy kursda «Guruhim yo'q» degan odam uning reytingida yo'q (guruhi boshqa kurs uchun tasdiqlangan bo'lsa ham)
+    (!d.joins || d.joins.courses[groupState(d)!.course] === true));
 /** Kurs o'qiyaptimi yoki kursga yozilganmi (ball, reyting va kurs kartalari faqat shunda chiqadi). */
 export const learns = (d: Data, places?: Record<string, Place>) =>
   !!joinedCourse(d) || studiedCourses({ d, places }).length > 0;

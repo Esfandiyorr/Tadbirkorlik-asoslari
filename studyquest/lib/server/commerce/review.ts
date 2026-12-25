@@ -7,6 +7,7 @@ import type { ClaimNote, ClaimRow, ClaimState, ProductKind } from '../../commerc
 import { ApiError, check } from '../auth';
 import { staleMessage } from '../admin/records';
 import { notifyTexts } from '../cms/notify';
+import { enrol } from '../unistay/course-groups';
 import { query, transaction } from '../unistay/db';
 import { bookIncome, opRef, type Booked } from './book';
 import {
@@ -193,6 +194,8 @@ export async function afterIncome(c: Db, before: Purchase, b: Booked, key: strin
   const T = await notifyTexts();
   const p = b.purchase;
   if (b.opened) {
+    // kursga yozilish — kirish huquqidan alohida yozuv; guruhni odamning o'zi keyin kurs ichida tanlaydi
+    if (p.kind === 'course') await enrol(c, p.user_id, p.product);
     await settleDiscount(c, p, honor);
     await onPaid(c, p);
   }

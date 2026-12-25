@@ -19,7 +19,11 @@ import { t } from '@/lib/i18n';
 import { courseTotals, num, tr } from '@/lib/points';
 import { seesRanking } from '@/lib/today';
 import { NoGroupRanking } from './today';
+import { CourseCover, CourseFacts } from './courses/parts';
+import { part } from './part';
 import { useOpenLesson, sortedLessons, CourseChip, ClosedCourseChip } from './course-bits';
+
+const MadeCourse = part(() => import('./courses/page').then((m) => m.MadeCourse));
 
 export function CourseList({
   courseId,
@@ -84,15 +88,22 @@ export function CourseList({
           {d.courses.map((c) => {
             const topics = sortedLessons(d, c.id),
               scoped = courseTotals(d, c.id),
-              done = topics.filter((l) => u?.readingHistory?.[l.id]?.status === 'read').length;
+              done = topics.filter((l) =>
+                c.made
+                  ? d.progress?.some((p) => p.lessonId === l.id && p.completed)
+                  : u?.readingHistory?.[l.id]?.status === 'read',
+              ).length;
             return (
               <button key={c.id} className="course-card" onClick={() => navigate('course/' + c.id)}>
-                <CourseArt id={c.id} title={c.title} kind={c.illustration} />
+                <CourseCover course={c} />
                 <div className="course-card-body">
-                  <span className="course-level">
-                    {c.closed || c.paid ? <CourseChip course={c} /> : 'TerDU · ' + c.category}
-                  </span>
+                  {(c.closed || c.paid || !c.made) && (
+                    <span className="course-level">
+                      {c.closed || c.paid ? <CourseChip course={c} /> : 'TerDU · ' + c.category}
+                    </span>
+                  )}
                   <h3>{c.title}</h3>
+                  {c.made && <CourseFacts course={c} />}
                   <p className="course-desc">{c.description}</p>
                   <p>
                     <span>
@@ -149,6 +160,8 @@ export function CourseList({
         </Button>
       </div>
     );
+  // 📚 16: o'qituvchi kursining o'z sahifasi (muqova, muallif, sinov darsi, fikrlar)
+  if (course.made && !message) return <MadeCourse course={course} />;
   return (
     <>
       <Button variant="ghost" className="back-link" onClick={() => navigate('courses')}>

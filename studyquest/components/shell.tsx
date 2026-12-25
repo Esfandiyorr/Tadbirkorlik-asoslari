@@ -25,6 +25,7 @@ import {
   FileUp,
   Palette,
   PencilRuler,
+  BookOpenText,
 } from 'lucide-react';
 import { useApp } from './provider';
 import { MyNews, NewsBox, NewsInbox } from './announcements';
@@ -94,6 +95,8 @@ const StandaloneAccounts = part(() =>
   import('./standalone-accounts').then((m) => m.StandaloneAccounts),
 );
 const StandalonePoints = part(() => import('./standalone-points').then((m) => m.StandalonePoints));
+const CourseEditor = part(() => import('./courses/editor').then((m) => m.CourseEditor));
+const TrialLesson = part(() => import('./courses/lesson').then((m) => m.TrialLesson));
 const StandaloneBackups = part(() =>
   import('./standalone-backups').then((m) => m.StandaloneBackups),
 );
@@ -126,6 +129,8 @@ const EARLY: Record<string, { preload: () => void }> = {
   savollar: QuestionsPage,
   yangiliklar: NewsPage,
   badges: Badges,
+  muharrir: CourseEditor,
+  sinov: TrialLesson,
 };
 if (typeof window !== 'undefined') {
   const first = location.hash.slice(1).split('/')[0];
@@ -146,7 +151,7 @@ function viewFeature(view: string): Feature | null {
   const parts = view.split('/'),
     main = parts[0],
     sub = parts.slice(1).join('/');
-  if (main === 'lesson' || main === 'quiz' || main === 'topshiriq') return 'lessons';
+  if (['lesson', 'quiz', 'topshiriq', 'sinov'].includes(main)) return 'lessons';
   if (view === 'ranking' || (main === 'course' && parts[2] === 'ranking')) return 'ranking';
   // ✉️ «Adminga xabar» kurs ichida; eski #chat havolalari ham shu bo'limga keladi
   if (main === 'chat' || (main === 'course' && parts[2] === ADMIN_TAB)) return 'chat';
@@ -321,6 +326,9 @@ export function StudyQuest() {
       ['teacher', 'mentor', 'executor', 'moderator', 'admin'].includes(String(role)),
     // 🏅 mustaqil rejim: o'qituvchi va administrator uchun «Ballar» (mavzular holati va natijalar)
     pointsOn = standalone && moduleOn('lesson-points') && (role === 'teacher' || role === 'admin'),
+    // 📚 16: o'qituvchi o'z kurslarini yozadi, administrator ko'rib chiqadi (modul teacher-courses)
+    editorOn =
+      standalone && moduleOn('teacher-courses') && (role === 'teacher' || role === 'admin'),
     // 💾 mustaqil rejim: administrator uchun «Zaxiralar» (modul backups)
     backupsOn = standalone && moduleOn('backups') && role === 'admin',
     // 🗂 mustaqil rejim: administrator uchun eski akkauntlar importi (modul legacy-import)
@@ -384,6 +392,22 @@ export function StudyQuest() {
             'Design and content',
             'Дизайн и контент',
             'menu.design-studio.label',
+          )}
+        </a>
+      )}
+      {editorOn && (
+        <a
+          className={mainView === 'muharrir' ? 'active' : ''}
+          aria-current={mainView === 'muharrir' ? 'page' : undefined}
+          href="#muharrir"
+        >
+          <BookOpenText size={19} />
+          {tr(
+            lang,
+            'Kurs muharriri',
+            'Course editor',
+            'Редактор курсов',
+            'menu.course-editor.label',
           )}
         </a>
       )}
@@ -462,6 +486,14 @@ export function StudyQuest() {
     ) : (
       <AuthPanel />
     );
+  // 🎁 16.1: bepul sinov darsi — kirish, guruh va to'lov talab qilinmaydi (natija yozilmaydi)
+  else if (mainView === 'sinov')
+    content =
+      standalone && moduleOn('trial-lessons') ? (
+        <TrialLesson key={id} id={id || ''} />
+      ) : (
+        <ModuleOff lang={lang} />
+      );
   else if (mainView === 'quiz')
     content = user ? <QuizView key={id + user.id} id={id} /> : <AuthPanel />;
   else if (mainView === 'course' || mainView === 'courses')
@@ -544,6 +576,14 @@ export function StudyQuest() {
       ) : (
         <AuthPanel />
       );
+  else if (mainView === 'muharrir')
+    content = editorOn ? (
+      <CourseEditor key={user?.id} id={id || ''} />
+    ) : signedIn ? (
+      <ModuleOff lang={lang} />
+    ) : (
+      <AuthPanel />
+    );
   else if (view === 'hisoblar')
     content = accountsOn ? (
       <StandaloneAccounts />
@@ -611,7 +651,7 @@ export function StudyQuest() {
         <ServicesReadyPopup />
       </>
     );
-  if (mainView === 'lesson' && user)
+  if ((mainView === 'lesson' && user) || content.type === TrialLesson)
     return (
       <main className="focus-learning">
         <ConnectionNotice />

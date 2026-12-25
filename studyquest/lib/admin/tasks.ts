@@ -107,7 +107,7 @@ export const TILE_INFO: Record<Tile, { title: string; sections: Section[] | 'all
   },
   orders: { title: 'Yangi buyurtmalar', sections: ['orders'] },
   submissions: { title: 'Tekshirilmagan topshiriqlar', sections: [] },
-  review: { title: 'Tasdiq kutayotgan materiallar', sections: ['library'] },
+  review: { title: 'Tasdiq kutayotgan materiallar', sections: ['library', 'courses'] },
   files: { title: 'Muammoli fayllar', sections: ['files'] },
   errors: { title: 'Tizimdagi muhim xatolar', sections: ['system'] },
 };

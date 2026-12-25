@@ -24,6 +24,8 @@ export type UnistayModule = {
   roles: Role[];
   /** mustaqil rejimdagi holat */
   standalone: 'on' | 'off';
+  /** faqat eski (Firebase) rejim uchun: mustaqil rejimda UNISTAY_MODULES bilan ham yoqilmaydi */
+  legacy?: true;
   /** mustaqil rejimda yoqilganda yozuv manbai */
   source: Source;
   /** qaysi topshiriqda yoqiladi yoki to'liqlanadi */
@@ -218,28 +220,16 @@ export const MODULES: UnistayModule[] = [
   },
   {
     code: 'teaching',
-    title: 'O‘qituvchi paneli va kurs muharriri',
+    title: 'O‘qituvchi paneli',
     roles: ['teacher', 'admin'],
     standalone: 'off',
     source: 'postgres',
     prompt: '10, 16',
-    api: ['/api/staff-activity', '/api/staff-summary', '/api/learning', '/api/material'],
-    views: ['staff', 'roster', 'studentsHub', 'topicAccess', 'topicQuizzes'],
-    actions: [
-      'saveCourse',
-      'saveModule',
-      'saveLesson',
-      'getQuizForEdit',
-      'saveQuiz',
-      'importCatalog',
-      'topicMode',
-      'topicQuiz',
-      'studentLimits',
-      'awardBadge',
-      'assignClass',
-      'saveClass',
-      'saveSubject',
-    ],
+    // 16: eski paneldagi hamma hisobni yuklaydigan hisobot (view=staff) va kurs muharriri (saveCourse, saveLesson …)
+    // mustaqil rejimda yo'q: kurslar — «teacher-courses», jurnal — «lesson-points», guruh — «accounts»
+    api: ['/api/staff-activity', '/api/staff-summary', '/api/learning'],
+    views: ['roster', 'studentsHub', 'topicAccess', 'topicQuizzes'],
+    actions: ['topicMode', 'topicQuiz', 'studentLimits'],
   },
   {
     code: 'admin',
@@ -349,6 +339,31 @@ export const MODULES: UnistayModule[] = [
     source: 'postgres',
     prompt: '15',
     api: ['/api/provider/payme'],
+  },
+  {
+    // 16: hamma hisobni birdan yuklaydigan eski hisobot (view=staff) va eski kurs muharriri. Mustaqil rejimda ular
+    // o'rnida «teacher-courses» (o'z kurslari), «lesson-points» (o'z guruhlari) va «accounts» («Hisoblar → Guruhi»)
+    code: 'legacy-panel',
+    title: 'Eski o‘qituvchi hisoboti va kurs muharriri (Firebase)',
+    roles: ['teacher', 'admin'],
+    standalone: 'off',
+    legacy: true,
+    source: 'none',
+    prompt: '16',
+    api: ['/api/material'],
+    views: ['staff'],
+    actions: [
+      'saveCourse',
+      'saveModule',
+      'saveLesson',
+      'getQuizForEdit',
+      'saveQuiz',
+      'importCatalog',
+      'awardBadge',
+      'assignClass',
+      'saveClass',
+      'saveSubject',
+    ],
   },
   {
     code: 'legacy-accounts',
@@ -554,12 +569,70 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/cms', '/api/site/cms', '/api/site/icon', '/api/site/manifest'],
   },
   {
+    // muharrir, administrator ko'rigi va shu yo'l bilan chiqqan kurslar; sotuv — «finance» yoqilganda
     code: 'teacher-courses',
     title: 'O‘qituvchi kurs yaratadi va sotadi',
-    roles: ['teacher', 'admin'],
+    roles: ['student', 'teacher', 'admin'],
     standalone: 'off',
     source: 'postgres',
     prompt: '16',
+    api: ['/api/teacher-courses', '/api/course-file', '/api/notices'],
+  },
+  {
+    // «teacher-courses» bilan birga: tasdiqlangan 1–2 dars mehmonga ham ochiq, natija yozilmaydi
+    code: 'trial-lessons',
+    title: 'Pullik kursning bepul sinov darslari',
+    roles: ['guest', 'student', 'teacher', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '16.1',
+    api: ['/api/trial-lesson'],
+  },
+  {
+    code: 'teacher-apply',
+    title: '«O‘qituvchi bo‘lish» arizasi',
+    roles: ['student', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '16.1',
+    api: ['/api/teacher-apply', '/api/notices'],
+  },
+  {
+    // himoyalangan namuna, tuzatish, administratorga murojaat va pul qaytarish so'rovi
+    code: 'order-care',
+    title: 'Tayyor ish namunasi va buyurtma bo‘yicha yordam',
+    roles: ['student', 'executor', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '16.1',
+    api: ['/api/order-care', '/api/notices'],
+  },
+  {
+    code: 'earnings',
+    title: 'O‘qituvchi va ijrochi daromadi, pul yechish',
+    roles: ['teacher', 'executor', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '16, 16.1',
+    api: ['/api/earnings', '/api/notices'],
+  },
+  {
+    code: 'promo-codes',
+    title: 'Promokodlar',
+    roles: ['student', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '16.1',
+    api: ['/api/promo-codes', '/api/notices'],
+  },
+  {
+    code: 'referral',
+    title: 'Do‘stni taklif qilish',
+    roles: ['student', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '16.1',
+    api: ['/api/referral', '/api/notices'],
   },
   {
     code: 'grant-ai',
@@ -641,7 +714,9 @@ export function enabledModules(override = process.env.UNISTAY_MODULES || ''): Un
     if (t.startsWith('+')) add.add(t.slice(1));
     else if (t.startsWith('-') && !CORE.has(t.slice(1))) remove.add(t.slice(1));
   }
-  return MODULES.filter((m) => !remove.has(m.code) && (m.standalone === 'on' || add.has(m.code)));
+  return MODULES.filter(
+    (m) => !m.legacy && !remove.has(m.code) && (m.standalone === 'on' || add.has(m.code)),
+  );
 }
 const off = () => {
   const on = new Set(enabledModules().map((m) => m.code));

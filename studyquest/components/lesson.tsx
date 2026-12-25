@@ -45,7 +45,9 @@ import { useMistakeRecorder } from './mistake-recorder';
 import { usePremium } from './premium';
 import { LoadFailure } from './load-failure';
 import { CourseGate, PaidCourseGate, useCourseLocked, usePaidLocked } from './course-gate';
+import { part } from './part';
 import type { Vars } from '@/lib/cms/runtime';
+const MadeLesson = part(() => import('./courses/lesson').then((m) => m.MadeLesson));
 /** 8-mavzu: 25 ball — o'qituvchi baholagan logotip topshirig'i (yakunlangan; ball talabaning yozuvida). */
 const LOGO_TOPIC = 'm8';
 /** Taqdimotning PDF nusxasi: to'liq havola yoki asl fayllar (public/legacy/fayllar). */
@@ -56,6 +58,8 @@ export function LessonView({ id, at }: { id: string; at?: number }) {
     meta = data?.lessons.find((x) => x.id === id);
   // ⏳ hali tayyorlanayotgan dars (taqdimoti yo'q) — o'quv dasturidagi rejasi ko'rsatiladi
   if (meta?.draft) return <LessonPlanView lesson={meta} />;
+  // 📚 16: o'qituvchi muharririda yozilgan dars
+  if (meta?.made) return <MadeLesson key={id} id={id} at={at} />;
   return <OriginalLessonView key={id} id={id} at={at} />;
 }
 
@@ -1054,8 +1058,22 @@ export function QuizView({ id }: { id: string }) {
         )}
       </div>
     );
+  // 📚 16: o'qituvchi kursidagi dars testi — darsga va kursga qaytish yo'li
+  const from = data!.lessons.find((l) => l.id === q.lessonId && l.made);
   return (
     <div className="quiz-layout">
+      {from && (
+        <a className="back-link" href={'#lesson/' + from.id}>
+          <ArrowLeft size={16} aria-hidden="true" />{' '}
+          {tr(
+            lang,
+            'Darsga qaytish',
+            'Back to lesson',
+            'Вернуться к уроку',
+            'lesson.back-lesson.label',
+          )}
+        </a>
+      )}
       <div className="page-heading">
         <div>
           <span className="eyebrow">
@@ -1091,7 +1109,16 @@ export function QuizView({ id }: { id: string }) {
               <p>{f.explanation}</p>
             </div>
           ))}
-          <Button onClick={start} disabled={busy}>
+          {from && result.score >= q.passingScore && (
+            <Button onClick={() => navigate('course/' + from.courseId)}>
+              {tr(lang, 'Kursga qaytish', 'Back to course', 'К курсу', 'lesson.back-course.button')}
+            </Button>
+          )}
+          <Button
+            variant={from && result.score >= q.passingScore ? 'ghost' : undefined}
+            onClick={start}
+            disabled={busy}
+          >
             {tr(lang, 'Qayta urinish', 'Try again', 'Ещё раз', 'lesson.try-again-2.button')}
           </Button>
         </div>

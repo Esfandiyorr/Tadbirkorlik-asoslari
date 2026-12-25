@@ -13,7 +13,7 @@ import type { Actor, Course, Lang, Lesson, LessonAccess, Quiz, ReadingHistory } 
 import { myAnnouncements } from './announce';
 import { moduleOff } from './admin/gate';
 import { cabinetOn } from './cabinet';
-import { groupedStudent, openCourses, paidView } from './course-access';
+import { groupedStudent, myJoins, openCourses, paidView, withVisible } from './course-access';
 import { demoAcademic, withCourse, withLimits } from './lesson-view';
 import { myReading, readLibrary, viewerOf } from './library';
 import { readNews } from './news';
@@ -86,12 +86,20 @@ function reachOf(a: Actor | null, c: Course, paid: boolean, open: Set<string>): 
   if (open.has(c.id)) return 'in';
   if (paid) return 'paid';
   // bepul kurs: asosiy fanda avval guruh tanlanadi, boshqasiga birinchi ochishda o'zi yoziladi
-  return c.id === mainCourse.id ? 'join' : c.extra ? 'closed' : 'free';
+  // (mustaqil rejimda har bir bepul kursda ham)
+  return c.id === mainCourse.id || (standalone() && !c.closed)
+    ? 'join'
+    : c.extra
+      ? 'closed'
+      : 'free';
 }
 async function study(c: SearchContext): Promise<Study> {
   const { a } = c;
   const data = standalone()
-    ? withExtraCourses(await publishedCatalog(), a?.role)
+    ? withVisible(withExtraCourses(await publishedCatalog(), a?.role), a, {
+        joins: a ? await myJoins(a) : undefined,
+        paid: a ? await paidView(a) : undefined,
+      })
     : withExtraCourses(await new Platform(await repository()).publicData(), a?.role);
   const list = data.courses as Course[];
   const [paid, open] = await Promise.all([

@@ -28,6 +28,7 @@ import { lessons } from '@/lib/seed';
 import type { Actor } from '@/lib/types';
 import { listMigrations, migrate, migrationStatus } from '../scripts/unistay-migrate.mjs';
 import { runOnce, scheduleDaily } from '../scripts/unistay-worker.mjs';
+import { joinCourseRow } from './joined';
 
 /* 🐘 02-topshiriq qabul sinovi (baza darajasi): BO'SH bazadan migratsiya → talaba → dars → test → «server qayta
    ishga tushdi» (ulanishlar hovuzi va ombor yangidan) → qayta kirib natijani o'qish. Firebase/Vercel kalitlari yo'q.
@@ -87,6 +88,7 @@ async function createUser(loginName: string, extra: { group?: string; status?: s
       JSON.stringify(data),
     ],
   );
+  if (group) await joinCourseRow(id);
   return id;
 }
 const rejectsWith = async (p: Promise<unknown>, status: number) => {

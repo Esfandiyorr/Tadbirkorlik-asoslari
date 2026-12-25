@@ -1,3 +1,4 @@
+import { courseShut } from './course-access';
 import type { OrderStage } from './services';
 import type { Place } from './learn';
 import type { Feature } from './student-limits';
@@ -27,6 +28,8 @@ export type HomeMine = {
   services?: number;
   /** administrator: 7 kunda boshlangan va oxiriga yetgan yo'llar (tashriflar soni) */
   usage?: { done: number; started: number };
+  /** o'qituvchi: saytdagi kurslari va ulardagi o'quvchilar soni (16) */
+  learners?: { n: number; courses: number };
 };
 
 export type HomeFact =
@@ -41,6 +44,7 @@ export type HomeFact =
   | { kind: 'earning'; course: string; n: number }
   | { kind: 'questions'; n: number }
   | { kind: 'usage'; done: number; started: number }
+  | { kind: 'learners'; n: number; courses: number }
   | { kind: 'order'; n: number; title: string; stage: OrderStage; days?: number }
   | { kind: 'book'; id: string; title: string; percent: number }
   | { kind: 'arena'; points: number }
@@ -100,8 +104,11 @@ export function studiedCourses({ d, places = {} }: Pick<FactsInput, 'd' | 'place
     const docs = (d.progress || []).filter((p) => p.courseId === c.id);
     const totals = c.id === main?.id && u?.readingHistory ? courseTotals(d, c.id) : null;
     // guruhga qo'shilgan odam asosiy kursga yozilgan: hali boshlamagan bo'lsa ham bu uning kursi
-    const enrolled = c.id === main?.id && u?.learnerType !== 'independent' && !!u?.classId;
-    // pullik kursga ruxsat olgan odamga u ham o'z kursi
+    // (mustaqil rejimda — kurs ichida tanlov qilgan odamning har bir kursi)
+    const enrolled = d.joins
+      ? c.id in d.joins.courses && !courseShut(d, c.extra ? c : undefined)
+      : c.id === main?.id && u?.learnerType !== 'independent' && !!u?.classId;
+    // pullik kursga ruxsat olgan yoki uni sotib olgan odamga u ham o'z kursi
     const owned = d.paid?.[c.id]?.ok === true;
     if (!list.length || !(place || docs.length || totals?.started || enrolled || owned)) continue;
     const at = Math.max(place?.at || 0, ...docs.map((p) => p.updatedAt || 0));
@@ -173,6 +180,7 @@ export function homeFacts(i: FactsInput): HomeFact[] {
   if (staff)
     return [
       ...(i.waiting ? [{ kind: 'questions' as const, n: i.waiting }] : []),
+      ...(mine?.learners ? [{ kind: 'learners' as const, ...mine.learners }] : []),
       ...(mine?.usage && u.role === 'admin' ? [{ kind: 'usage' as const, ...mine.usage }] : []),
       ...order,
       ...personal,

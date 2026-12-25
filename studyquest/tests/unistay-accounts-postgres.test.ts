@@ -51,6 +51,7 @@ import { resetMail, sendMail } from '@/lib/server/unistay/mail';
 import { migrate } from '../scripts/unistay-migrate.mjs';
 import { POST as forgotPost } from '@/app/api/auth/forgot/route';
 import { POST as linkPost } from '@/app/api/auth/link/route';
+import { joinCourseRow } from './joined';
 
 /* 🛡 03-topshiriq qabul sinovi (baza darajasi): sun'iy A va B talaba, o'qituvchi va admin.
    A boshqa talabaning bahosi, fayli va buyurtmasini ko'rmaydi; bekor qilingan seans ishlamaydi; ruxsat xatosi maxfiy
@@ -113,6 +114,7 @@ async function user(login: string, role: string, group: string | null, name: str
       JSON.stringify(data),
     ],
   );
+  if (role === 'student' && group) await joinCourseRow(id);
   return id;
 }
 async function signIn(loginName: string) {

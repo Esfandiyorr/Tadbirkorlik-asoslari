@@ -10,6 +10,9 @@ const config: NextConfig = {
   // Vercel yig'ishiga ta'sir qilmaydi.
   ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
   poweredByHeader: false,
+  // 📎 kurs videosi va fayli 20 MB gacha: proxy.ts o'tkazadigan tana chegarasi (standart — 10 MB, ortig'ini kesib
+  // tashlaydi). Undan kattasini Caddy (25 MB) va har yo'lning o'zi qaytaradi.
+  experimental: { proxyClientMaxBodySize: '22mb' },
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   turbopack: {
     root: process.cwd(),

@@ -1,3 +1,5 @@
+import type { Course, Data } from './types';
+
 /* 🔑 Kursga kirish holati (server: lib/server/course-access.ts). Brauzer va server uchun umumiy turlar. */
 
 export type CourseVia = 'staff' | 'student' | 'grant';
@@ -15,6 +17,32 @@ export type CourseEntry = {
   /** 🐘 mustaqil rejim: kursga hali yozilmagan — kurs ichida guruh yoki «Guruhim yo'q» tanlanadi */
   join?: true;
 };
+/** 🐘 Kursga yozilish: kurs → guruhi bilan o'qiydimi (null — hali tanlamagan). request — tasdiq kutayotgan yagona
+    guruh so'rovi va u qaysi kursda yuborilgani. */
+export type Joins = {
+  courses: Record<string, boolean | null>;
+  request?: { group: string; course: string };
+};
+/** Kurs ichidagi tanlovning brauzerdagi holati: first — hali tanlamagan, waiting — guruh tasdig'i kutilmoqda,
+    group — tasdiqlangan guruhi bilan, alone — guruhsiz o'qiyapti. */
+export type CourseChoice = 'first' | 'waiting' | 'group' | 'alone';
+export function courseChoice(joins: Joins, course: string, group?: string): CourseChoice {
+  const own = joins.courses[course];
+  if (own === undefined || own === null) return 'first';
+  if (!own) return 'alone';
+  return group ? 'group' : joins.request ? 'waiting' : 'alone';
+}
+/** Asosiy bo'lmagan kurs bu odamga nega yopiq: to'lov/ruxsat kerak yoki kurs ichida tanlov qilinmagan. '' — ochiq.
+    Faqat ko'rinish uchun — har dars, video va fayl so'rovida server o'zi tekshiradi. */
+export function courseShut(
+  d: Pick<Data, 'user' | 'paid' | 'joins'>,
+  c?: Pick<Course, 'id' | 'paid' | 'ownerId' | 'made'>,
+): '' | 'paid' | 'join' {
+  if (!c || d.user?.role === 'admin' || (c.made && d.user && c.ownerId === d.user.id)) return '';
+  if (c.paid) return d.paid?.[c.id]?.ok === true ? '' : 'paid';
+  const asked = d.user && (d.user.role === 'student' || c.made);
+  return d.joins && asked && d.joins.courses[c.id] === undefined ? 'join' : '';
+}
 export type CourseGrant = {
   uid: string;
   name: string;

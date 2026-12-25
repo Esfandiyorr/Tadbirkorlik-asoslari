@@ -18,6 +18,7 @@ import { migrate } from '../scripts/unistay-migrate.mjs';
 import { HANDLERS } from '../scripts/unistay-worker.mjs';
 import { POST as count } from '@/app/api/usage/route';
 import { GET as view } from '@/app/api/admin/usage/route';
+import { joinCourseRow } from './joined';
 
 /* 📈 11: «Foydalanish statistikasi» (modul usage-stats) — server va baza:
    - faqat jamlangan son saqlanadi: jadvalda odamga tegishli ustun yo'q, hech qayerda kimligi qolmaydi;
@@ -90,6 +91,7 @@ async function account(name: string, role: string, group: string | null = null, 
       JSON.stringify({ id, name, role, classId: group || '' }),
     ],
   );
+  if (role === 'student' && group) await joinCourseRow(id);
   const s = await login('sinov.' + name.toLowerCase(), PASSWORD, '198.51.100.7');
   const who = { id, token: s.token };
   if (role !== 'student' && mfa) {

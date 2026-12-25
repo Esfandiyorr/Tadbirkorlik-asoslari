@@ -9,11 +9,12 @@ import {
   type TopicData,
   type TopicMeta,
 } from '../../unistay/lesson-score';
-import { catalog } from '../../seed';
+import { catalog, course as mainCourse } from '../../seed';
 import { academicRecord, weekStart } from '../academic';
 import { ApiError, check } from '../auth';
 import { permit, reachableLearners, requireUser, staffGroups } from './access';
 import { audit } from './audit';
+import { groupedIn, joinsOf } from './course-groups';
 import { query, transaction } from './db';
 import { pgSiteGet, pgSiteUpdate } from './site-store';
 
@@ -33,6 +34,7 @@ const topicOf = (id: string) => {
   check(t, 404, 'Mavzu topilmadi.');
   return t!;
 };
+const MAIN = mainCourse.id;
 const MANUAL = Number(catalog.manualPts) || 2;
 /** Mavzu yopilgan paytda yo'lda turgan so'rov uchun muhlat. */
 const GRACE = 2 * 60_000;
@@ -191,9 +193,10 @@ export async function pointsBoard(now = Date.now()): Promise<BoardRow[]> {
        left join (select user_id, sum(points) filter (where day = $1::date) as today, sum(points) as week
                     from lesson_point_days where day >= $2::date group by user_id) d
          on d.user_id = u.id
+       join course_members m on m.user_id = u.id and m.course_id = $4 and m.with_group
       where u.status = 'active' and u.role = 'student' and u.group_id is not null
         and coalesce(u.data->>'leaderboardVisible', 'true') <> 'false'`,
-    [pointsDay(now), weekStart(now), MANUAL],
+    [pointsDay(now), weekStart(now), MANUAL, MAIN],
   );
   return rows
     .map((r) => ({
@@ -206,10 +209,11 @@ export async function pointsBoard(now = Date.now()): Promise<BoardRow[]> {
     }))
     .sort((x, y) => y.academicPoints - x.academicPoints || x.name.localeCompare(y.name));
 }
-/** Kim kimni ko'radi: administrator — hamma, o'qituvchi — o'z guruhlari, o'quvchi — o'z guruhi (guruhsiz — hech kim). */
+/** Kim kimni ko'radi: administrator — hamma, o'qituvchi — o'z guruhlari, o'quvchi — o'z guruhi (guruhsiz yoki shu
+ *  kursda «Guruhim yo'q» degan — hech kim). */
 export async function boardFilter(a: Actor) {
   if (a.role === 'student') {
-    const group = a.classId || '';
+    const group = a.classId && (await joinsOf(a.id)).courses[MAIN] ? a.classId : '';
     return (r: { classId: string }) => !!group && r.classId === group;
   }
   if (permit(a, 'students', 'read') === 'all') return () => true;
@@ -221,7 +225,13 @@ export async function boardFilter(a: Actor) {
 
 /** «Talabalar bilan ishlash» ro'yxati: faqat xodimga ruxsat berilgan o'quvchilar, ballari bilan. */
 export async function staffRoster(a: Actor): Promise<User[]> {
-  const [list, points] = await Promise.all([reachableLearners(a), allPoints()]);
+  const [all, points, journal] = await Promise.all([
+    reachableLearners(a),
+    allPoints(),
+    // o'qituvchi: guruhidagi, lekin shu kursda guruhsiz o'qiyotgan (yoki kursga yozilmagan) odam jurnalda yo'q
+    permit(a, 'students', 'read') === 'all' ? null : groupedIn(MAIN),
+  ]);
+  const list = journal ? all.filter((u) => journal.has(u.id)) : all;
   await audit('grades.roster', a.id);
   return list.map((u) => {
     const grouped = u.role === 'student' && !!u.group_id;
@@ -248,6 +258,8 @@ export async function gradeLesson(
   topicOf(lesson);
   const u = await requireUser(a, p.id, 'grades', 'update');
   check(u.role === 'student', 404, 'Topilmadi.');
+  if (permit(a, 'grades', 'update') !== 'all')
+    check((await groupedIn(MAIN)).has(u.id), 404, 'Topilmadi.');
   await transaction(async (c) => {
     await c.query(
       `insert into lesson_points (user_id, lesson_id) values ($1, $2) on conflict do nothing`,

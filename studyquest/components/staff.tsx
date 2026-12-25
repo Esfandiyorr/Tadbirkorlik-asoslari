@@ -356,10 +356,11 @@ export function Staff({
       : []),
   ];
   // 🐘 mustaqil rejimda tugma faqat o'z moduli yoqilganda ko'rinadi (lib/unistay/modules.ts)
+  // «Tahlil» va eski muharrir unda yo'q: kurslar — «Kurs muharriri» (#muharrir), natijalar — «Ballar»
   const tabModules: Record<string, string[]> = {
     academic: ['teaching'],
-    report: ['teaching'],
-    editor: ['teaching'],
+    report: [],
+    editor: [],
     access: ['lesson-points', 'teaching'],
     accountHelp: ['support'],
     platform: ['legacy-accounts'],

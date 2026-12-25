@@ -54,6 +54,8 @@ import {
   courseAccessAdmin,
   courseBoard,
   coursePaid,
+  gatedCourse,
+  myJoins,
   courseShop,
   MAIN_COURSE,
   manageCourseAccess,
@@ -61,6 +63,7 @@ import {
   requestCourseAccess,
   requirePaidCourse,
   withPrices,
+  withVisible,
 } from '@/lib/server/course-access';
 import {
   isMainLesson,
@@ -522,8 +525,9 @@ export async function GET(req: NextRequest) {
         check(owner, 404, 'Asl dars topilmadi');
         // ⏳ tayyorlanayotgan darsda taqdimot yo'q — faqat reja (sahifaning o'zi ko'rsatadi)
         check(!extra.draft, 404, 'Bu mashg‘ulot hali tayyorlanmoqda.');
-        if (await coursePaid(owner!.id)) {
-          // 💳 pullik kurs: administrator yoki u ruxsat bergan qatnashchi
+        if ((await gatedCourse(owner!.id)) && !(owner!.closed && !(await coursePaid(owner!.id)))) {
+          // 💳 pullik kurs: administrator yoki u ruxsat bergan qatnashchi; mustaqil rejimda bepul kurs — kurs
+          // ichidagi tanlovdan keyin
           await requirePaidCourse(a, owner!.id);
           return lessonResponse(extra, extra.id);
         }
@@ -616,7 +620,7 @@ export async function GET(req: NextRequest) {
     if (!hasSession)
       return NextResponse.json(
         withStandalone({
-          ...(await withPrices(await service.publicData())),
+          ...(await withPrices(withVisible(await service.publicData()))),
           mode,
           // 💳 pullik kurslar: mehmonga narx ko'rinadi, darslar — kirib, ruxsat olgach
           paid: await paidView().catch(() => ({})),
@@ -745,7 +749,11 @@ export async function GET(req: NextRequest) {
       group: (state.user as { classId?: string } | undefined)?.classId || a.classId,
     }).catch(() => []);
     // 💳 pullik kurslar (restoran kursi): kira oladimi, so'rov holati, narx
-    (state as { paid?: unknown }).paid = await paidView(a).catch(() => ({}));
+    const paid = await paidView(a).catch(() => ({}));
+    (state as { paid?: unknown }).paid = paid;
+    // 🐘 kurslarga yozilish va kutayotgan guruh so'rovi (faqat o'ziniki)
+    const joins = await myJoins(a).catch(() => undefined);
+    if (joins) (state as { joins?: unknown }).joins = joins;
     // 💼 pullik xizmatlar vaqtincha yopiq bo'lsa — menyuda ko'rinmaydi
     (state as { servicesShown?: boolean }).servicesShown = await servicesShown().catch(() => false);
     // 🔗 pastki qismdagi ijtimoiy tarmoq belgilari (administrator kiritganlari)
@@ -767,7 +775,9 @@ export async function GET(req: NextRequest) {
     if (ready.length) (state as { servicesReady?: unknown }).servicesReady = ready;
     return NextResponse.json(
       withStandalone({
-        ...(await withPrices(state as { courses?: unknown })),
+        ...(await withPrices(
+          withVisible(state, a, { joins, paid }) as typeof state & { courses?: unknown },
+        )),
         mode,
         // 🗂 12: shaxsiy kabinet va «Bugun»dagi eng muhim ish (modul yopiq bo'lsa — hech narsa o'zgarmaydi)
         ...(cabinetOn() ? { cabinet: true } : {}),

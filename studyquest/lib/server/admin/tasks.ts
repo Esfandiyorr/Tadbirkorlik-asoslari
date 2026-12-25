@@ -33,6 +33,8 @@ import { personSections, staffPeople, staffScope } from './duties';
 import { moduleOff } from './gate';
 import { financeOn } from '../commerce/on';
 import { financeWork } from '../commerce/work';
+import { madeOn } from '../unistay/course-made';
+import { courseWork } from '../unistay/teacher-courses';
 import { systemWork } from './system';
 import { journal } from './journal';
 import { editRecord } from './records';
@@ -324,6 +326,23 @@ async function system({ a, now }: Ctx): Promise<Draft[]> {
   });
 }
 
+/** 📚 16: ko'rik kutayotgan va nashrga tayyor o'qituvchi kurslari (faqat administrator). */
+async function courses({ a, now }: Ctx): Promise<Draft[]> {
+  return (await courseWork(a)).map((w) => ({
+    key: 'k:' + w.id,
+    section: 'courses',
+    title: `Kurs: ${w.title}`.slice(0, 160),
+    detail: who(w.owner || ''),
+    at: w.at.getTime(),
+    status: w.state === 'review' ? 'Ko‘rib chiqish kutmoqda' : 'Tasdiqlangan — nashr qilish kerak',
+    next: w.state === 'review' ? 'check' : 'approve',
+    href: '#muharrir/' + w.id,
+    tag: 'review',
+    assignable: true,
+    urgent: late(w.at.getTime(), now),
+  }));
+}
+
 /** Manba → u to'ldiradigan bo'limlar. Yiqilgan manba bo'limi «Ma'lumot olinmadi» bo'ladi. */
 export const SOURCES: {
   sections: Section[];
@@ -346,6 +365,7 @@ export const SOURCES: {
   { sections: ['access'], module: 'courses', load: access },
   { sections: ['orders'], module: 'services', load: orders },
   { sections: ['library', 'files'], module: 'library', load: library },
+  { sections: ['courses'], module: 'teacher-courses', on: madeOn, load: courses },
   { sections: ['system'], module: 'system-status', load: system },
 ];
 

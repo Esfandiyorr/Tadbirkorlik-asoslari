@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { RotateCcw, Trophy } from 'lucide-react';
 import { num, tr } from '@/lib/points';
 import { useApp } from './provider';
@@ -7,6 +7,7 @@ import { navigate, settingsPath } from './nav';
 import { Button } from './ui/button';
 import { TopicAccessPanel } from './topic-access';
 import { api, type ApiFailure } from './standalone-account';
+import { CourseJournalPage } from './courses/journal';
 
 /* 🏅 Mustaqil (UZCLOUD) rejim: xodim uchun «Ballar». Yuqorida — «Mavzular holati» (mavzuni ball uchun ochish, o'qish
    rejimi yoki yopish), pastda — o'quvchilar natijasi: o'qituvchi faqat o'z guruhlarini, administrator hammani ko'radi
@@ -25,7 +26,45 @@ type Student = {
   topics: Record<string, Topic>;
 };
 
+/** 📒 16: asosiy kurs jurnali yoki o'qituvchi yozgan kurslardan biriniki (kurslar ro'yxati serverdan). */
 export function StandalonePoints() {
+  const { data, lang } = useApp();
+  const made = !!data?.enabledModules?.includes('teacher-courses');
+  const [courses, setCourses] = useState<{ id: string; title: string }[]>([]),
+    [course, setCourse] = useState('');
+  useEffect(() => {
+    if (!made) return;
+    let live = true;
+    api<{ courses: { id: string; title: string }[] }>('/api/teacher-courses?journal=')
+      .then((v) => live && setCourses(v.courses))
+      // ro'yxat olinmasa ham asosiy kurs jurnali ishlayveradi
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [made]);
+  const main = data?.courses.find((c) => !c.extra);
+  const chooser = !!courses.length && (
+    <label className="cx-journal-pick">
+      {tr(lang, 'Kurs', 'Course', 'Курс')}{' '}
+      <select className="input" value={course} onChange={(e) => setCourse(e.target.value)}>
+        <option value="">{main?.title}</option>
+        {courses.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  return course ? (
+    <CourseJournalPage key={course} course={course} chooser={chooser} />
+  ) : (
+    <MainPoints chooser={chooser} />
+  );
+}
+
+function MainPoints({ chooser }: { chooser: ReactNode }) {
   const { data, lang, toast } = useApp();
   const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
   const course = data?.courses.find((c) => !c.extra);
@@ -102,6 +141,7 @@ export function StandalonePoints() {
           <span className="eyebrow">{L('XODIM', 'STAFF', 'СОТРУДНИК')}</span>
           <h1>{L('Ballar', 'Points', 'Баллы')}</h1>
         </div>
+        {chooser}
       </div>
       <TopicAccessPanel />
       {error && (

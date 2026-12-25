@@ -6,6 +6,7 @@ import type { Repository, Tx, Row } from './repository';
 import { standalone } from './unistay/mode';
 import { ApiError, check, staff, administrator } from './auth';
 import { requireChief } from './admin/duties';
+import { requirePaidCourse } from './course-access';
 import {
   settings as defaults,
   badges,
@@ -33,6 +34,25 @@ export function withCatalog<T extends Row | null | undefined>(l: T): T {
     legacyPdf: c.legacyPdf,
   } as T;
 }
+/** 📚 16: o'qituvchi darsining hammaga ko'rinadigan qismi. Matn, fayl va video ro'yxati bu yerda yo'q — ular faqat
+    kirish ruxsati tekshirilgach (getLesson) beriladi. Yangi maydon o'zi ochilib ketmasin: ruxsat berilganlari sanalgan. */
+const MADE_PUBLIC = [
+  'id',
+  'courseId',
+  'moduleId',
+  'title',
+  'order',
+  'published',
+  'made',
+  'about',
+  'minutes',
+  'slideCount',
+  'minSeconds',
+  'parts',
+  'trial',
+];
+const madeCard = (l: Row): Row =>
+  Object.fromEntries(Object.entries(l).filter(([k]) => MADE_PUBLIC.includes(k))) as Row;
 /** 📚 Katalogdagi qo'shimcha fanlar (masalan, restoran kursi): bazada bo'lmasa ham ro'yxatga qo'shiladi.
     Yopiq fan faqat o'qituvchi va administratorga beriladi — talaba va mehmon ma'lumotida umuman bo'lmaydi. */
 export function withExtraCourses<T extends { courses: Row[]; modules: Row[]; lessons: Row[] }>(
@@ -110,6 +130,8 @@ export class Platform {
   async requireCourse(a: Actor, courseId: string) {
     const c = await this.db.get('courses', courseId);
     check(c, 404, 'Kurs topilmadi');
+    // 🐘 mustaqil rejim: ruxsat, xarid va kurs ichidagi tanlov — bitta qoida (course-access.ts)
+    if (standalone() && courseId !== course.id) await requirePaidCourse(a, courseId);
     if (a.role === 'student') {
       check(c!.published, 403, 'Kurs hali ochilmagan');
       check(
@@ -128,6 +150,8 @@ export class Platform {
   }
   async manage(a: Actor, courseId: string) {
     staff(a);
+    // mustaqil rejimda kurs faqat qoralama → ko'rik → nashr yo'li bilan o'zgaradi (unistay/teacher-courses.ts)
+    check(!standalone(), 403, 'Bu kursni tahrirlashga ruxsat yo‘q');
     const c = await this.db.get('courses', courseId);
     check(
       c && (a.role === 'admin' || c.ownerId === a.id || c.ownerId === 'system'),
@@ -213,7 +237,9 @@ export class Platform {
       courses,
       subjects: await this.db.list('subjects'),
       modules: m.filter((x) => ids.has(x.courseId)),
-      lessons: publicLessons.map(({ slides, ...x }) => withCatalog({ ...x, slides: [] })),
+      lessons: publicLessons.map(({ slides, ...x }) =>
+        withCatalog({ ...(x.made ? madeCard(x) : x), slides: [] }),
+      ),
       // 7-mavzu testi taqdimotning o'zida (asl tizim) — bu ro'yxatda ko'rsatilmaydi. Mustaqil (UZCLOUD)
       // rejimda taqdimot ichidagi test asl bazaga yozolmaydi, shuning uchun serverda baholanadigan test ochiq.
       quizzes: q.filter(
@@ -247,7 +273,9 @@ export class Platform {
       ]);
     let staffData = {};
     // Class-wide reports are requested only on the teacher/admin screen.
-    if (includeStaff && a.role !== 'student') {
+    // 🐘 mustaqil rejimda bu yo'l yopiq (hamma hisobni yuklardi): o'quvchilar — «Hisoblar» va «Ballar» (faqat
+    // biriktirilgan guruhlar), kurslar — «Kurs muharriri» (faqat o'ziniki, unistay/teacher-courses.ts)
+    if (includeStaff && a.role !== 'student' && !standalone()) {
       const managed = (await this.db.list('courses')).filter(
         (c) => a.role === 'admin' || c.ownerId === a.id || c.ownerId === 'system',
       );
@@ -318,6 +346,7 @@ export class Platform {
       if (who !== a.id) await this.manage(a, p.courseId);
       const c = await this.db.get('courses', p.courseId);
       check(c && (a.role !== 'student' || c.published), 403, 'Kursga ruxsat yo‘q');
+      if (standalone() && p.courseId !== course.id) await requirePaidCourse(a, p.courseId);
       check(await this.db.get('users', who), 404, 'O‘quvchi topilmadi');
       return this.db.transaction(async (tx) => {
         const key = who + '_' + p.courseId;
@@ -333,6 +362,8 @@ export class Platform {
       check(lesson!.published || a.role !== 'student', 403, 'Dars hali ochilmagan');
       await this.requireCourse(a, lesson!.courseId);
       await this.lessonAccess(a, lesson as Lesson);
+      // sinovda ochiladigan ilovalar ro'yxati — ichki sozlama
+      if (lesson!.made) return { ...lesson, trialFiles: undefined };
       return lesson;
     }
     if (['beginLesson', 'slide', 'completeLesson'].includes(action)) {
@@ -441,7 +472,13 @@ export class Platform {
         check(q && key, 404, 'Test topilmadi');
         if (n - attempt!.startedAt > (q!.timeLimit + 5) * 1000)
           throw new ApiError(409, 'Test vaqti tugagan', 'TIME_OVER');
-        const questions = key!.questions as Question[];
+        // 16: urinish davomida kursning yangi nusxasi chiqqan bo'lsa — odam o'zi ko'rgan savollar bilan baholanadi
+        const shown = new Set((attempt!.questionIds as string[] | undefined) || []),
+          seen = ([...key!.questions, ...(key!.older || [])] as Question[]).filter((x) =>
+            shown.has(x.id),
+          ),
+          questions =
+            shown.size && seen.length === shown.size ? seen : (key!.questions as Question[]);
         check(
           Object.keys(p.answers).every((k) => questions.some((x) => x.id === k)),
           400,
@@ -506,6 +543,7 @@ export class Platform {
     }
     if (action === 'saveSubject' || action === 'saveClass') {
       staff(a);
+      check(!standalone(), 403, 'Tahrirlashga ruxsat yo‘q');
       const p = z.object({ id: id.optional(), title: text }).parse(input),
         collection = action === 'saveClass' ? 'classes' : 'subjects',
         key = p.id || randomUUID();
@@ -527,6 +565,8 @@ export class Platform {
     }
     if (action === 'assignClass') {
       staff(a);
+      // guruh — faqat «Hisoblar → Guruhi» orqali
+      check(!standalone(), 403, 'Guruhni boshqarish ruxsati yo‘q');
       const p = z.object({ userId: id, classId: id }).parse(input),
         c = await this.db.get('classes', p.classId);
       check(
@@ -547,6 +587,7 @@ export class Platform {
     }
     if (action === 'saveCourse') {
       staff(a);
+      check(!standalone(), 403, 'Bu kursni tahrirlashga ruxsat yo‘q');
       const p = z
         .object({
           id: id.optional(),
@@ -820,7 +861,8 @@ export class Platform {
   async leaderboard(a: Actor, period: string, subject: string) {
     // 🐘 mustaqil rejimda istalgan odam ro'yxatdan o'ta oladi: guruhsiz foydalanuvchiga guruh a'zolarining ismi
     // va bali ko'rsatilmaydi (guruhga qo'shilgan o'quvchi — faqat o'z guruhini ko'radi)
-    if (standalone() && a.role === 'student' && !a.classId) return [];
+    // va hech kimga butun sayt ro'yxati berilmaydi: guruh reytingi — unistay/lesson-points.ts (pointsBoard)
+    if (standalone()) return [];
     const [users, events] = await Promise.all([
       this.db.list('users'),
       this.db.list('xpTransactions'),
