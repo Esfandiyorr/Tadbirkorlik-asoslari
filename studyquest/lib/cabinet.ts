@@ -67,8 +67,8 @@ export type CabinetGrants = {
 /** 🪪 19: necha foiz to'ldirilgan (hech narsa yo'q bo'lsa — null), tekshiruvdagi va qaytarilgan yozuvlar, havola. */
 export type CabinetPassport = {
   percent: number | null;
-  waiting: number;
-  back: number;
+  /** «Men haqimda»: hali javob berilmagan savollar soni */
+  left: number;
   link?: { over: true } | { until: number | null };
 };
 /** off — bekor qilingan sana (19) */

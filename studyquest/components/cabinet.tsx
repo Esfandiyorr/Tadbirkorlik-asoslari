@@ -607,7 +607,7 @@ function Grants({ mine, L }: { mine: Mine; L: T }) {
   );
 }
 
-/** 🪪 19: yutuqlar pasporti — necha foiz to'ldirilgani, tekshiruvdagi yozuvlar va ochiq havola. */
+/** 🪪 19: «Men haqimda va CV» — necha foiz to'ldirilgani, javobsiz savollar va ochiq havola. */
 function Passport({ mine, L }: { mine: Mine; L: T }) {
   const { feed } = useCabinet();
   if (!feed?.passport) return null;
@@ -615,7 +615,7 @@ function Passport({ mine, L }: { mine: Mine; L: T }) {
     <Box
       id="passport"
       pic="📄"
-      title={L('Pasport va CV', 'Passport and CV', 'Паспорт и CV', 'cabinet.passport-cv.title')}
+      title={L('Men haqimda va CV', 'About me and CV', 'Обо мне и CV', 'cabinet.passport-cv.title')}
       all={{
         href: 'pasport/cv',
         label: L('CV tayyorlash', 'Make a CV', 'Создать CV', 'cabinet.make-cv.label'),
@@ -629,10 +629,10 @@ function Passport({ mine, L }: { mine: Mine; L: T }) {
               title={
                 p.percent === null
                   ? L(
-                      'Birinchi yozuvni qo‘shish',
-                      'Add your first entry',
-                      'Добавить первую запись',
-                      'cabinet.first-entry.text',
+                      'Birinchi savolga javob berish',
+                      'Answer the first question',
+                      'Ответить на первый вопрос',
+                      'cabinet.first-question.text',
                     )
                   : L(
                       'To‘ldirilgan: {n} %',
@@ -643,28 +643,15 @@ function Passport({ mine, L }: { mine: Mine; L: T }) {
                     )
               }
             />
-            {p.back > 0 && (
+            {p.percent !== null && p.left > 0 && (
               <Line
                 href="pasport"
                 title={L(
-                  'Qaytarilgan hujjat: {n}',
-                  'Returned documents: {n}',
-                  'Возвращено документов: {n}',
-                  'cabinet.documents-returned.text',
-                  { n: p.back },
-                )}
-                mark="late"
-              />
-            )}
-            {p.waiting > 0 && (
-              <Line
-                href="pasport"
-                title={L(
-                  'Tekshiruvda: {n}',
-                  'Being checked: {n}',
-                  'На проверке: {n}',
-                  'cabinet.documents-checking.text',
-                  { n: p.waiting },
+                  'Javobsiz savollar: {n}',
+                  'Unanswered questions: {n}',
+                  'Вопросы без ответа: {n}',
+                  'cabinet.questions-left.text',
+                  { n: p.left },
                 )}
               />
             )}

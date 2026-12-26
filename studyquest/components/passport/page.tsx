@@ -1,13 +1,14 @@
 'use client';
 import { useState, type ReactNode } from 'react';
-import { FileText, IdCard, Link2 } from 'lucide-react';
+import { FileText, IdCard, Link2, MessageCircleQuestion } from 'lucide-react';
 import { CvTab, type CvWork } from './cv';
 import { Entries } from './entries';
 import { Lost, usePassport, useWords, Wait } from './common';
+import { Questions } from './questions';
 import { ShareTab } from './share';
 
-/* 🪪 19: yutuqlar pasporti — #pasport (yozuvlarim), #pasport/cv (CV tayyorlash), #pasport/havola (ulashish).
-   Hammasi faqat egasiga; boshqalar faqat egasi ochgan havola orqali tanlangan yozuvlarni ko'radi (public.tsx). */
+/* 🪪 19: «Men haqimda va CV» — #pasport (savollar), #pasport/yozuvlar (tajriba, ta'lim, ko'nikma), #pasport/cv (CV
+   tayyorlash), #pasport/havola (ulashish). Hammasi faqat egasiga; boshqalar faqat egasi ochgan havola orqali tanlangan yozuvlarni ko'radi (public.tsx). */
 export function PassportPage({ sub }: { sub: string }) {
   const { L } = useWords();
   const { data, set, error, load } = usePassport();
@@ -29,17 +30,17 @@ export function PassportPage({ sub }: { sub: string }) {
         <div>
           <h1>
             {L(
-              'Yutuqlar pasporti',
-              'Achievement passport',
-              'Паспорт достижений',
-              'passport.passport.title',
+              'Men haqimda va CV',
+              'About me and CV',
+              'Обо мне и CV',
+              'passport.about-me-cv.title',
             )}
           </h1>
           <p>
             {L(
-              'Bilim, tajriba va hujjatlaringiz bitta joyda. Siz ochmaguningizcha buni faqat siz ko‘rasiz.',
-              'Your knowledge, experience and documents in one place. Only you see it until you share it.',
-              'Ваши знания, опыт и документы в одном месте. Пока вы не поделитесь, это видите только вы.',
+              'Savollarga javob bering, tajribangizni yozing va CV tuzing. Hech narsa yuklash shart emas. Buni faqat siz ko‘rasiz.',
+              'Answer the questions, add your experience and make a CV. Nothing to upload. Only you see it.',
+              'Ответьте на вопросы, добавьте опыт и создайте CV. Загружать ничего не нужно. Это видите только вы.',
               'passport.only-you-until-shared.text',
             )}
           </p>
@@ -47,14 +48,19 @@ export function PassportPage({ sub }: { sub: string }) {
         <nav
           className="pp-tabs"
           aria-label={L(
-            'Pasport bo‘limi',
-            'Passport section',
-            'Раздел паспорта',
+            'Bo‘lim qismlari',
+            'Parts of this section',
+            'Части раздела',
             'passport.section.aria',
           )}
         >
           {tab(
             '',
+            <MessageCircleQuestion size={17} aria-hidden="true" />,
+            L('Savollar', 'Questions', 'Вопросы', 'passport.questions.link'),
+          )}
+          {tab(
+            'yozuvlar',
             <IdCard size={17} aria-hidden="true" />,
             L('Yozuvlarim', 'My entries', 'Мои записи', 'passport.my-entries.link'),
           )}
@@ -80,8 +86,10 @@ export function PassportPage({ sub }: { sub: string }) {
         <CvTab mine={{ view: data, set, load }} work={work} setWork={setWork} />
       ) : sub === 'havola' ? (
         <ShareTab mine={{ view: data, set, load }} />
-      ) : (
+      ) : sub === 'yozuvlar' ? (
         <Entries mine={{ view: data, set, load }} />
+      ) : (
+        <Questions mine={{ view: data, set, load }} />
       )}
     </div>
   );

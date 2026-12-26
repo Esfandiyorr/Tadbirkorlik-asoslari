@@ -533,7 +533,7 @@ export async function anonymize(userId: string) {
     await c.query('delete from notices where user_id = $1', [userId]);
     // 🌍 grantlar: moslashtirish ma'lumoti, saqlanganlari va ariza qoralamalari
     await forgetGrantUser(c, userId);
-    // 🪪 pasport: o'zi yozganlari, CV qoralamalari va havolasi (hujjatlari yuqorida o'chdi)
+    // 🪪 pasport: savollarga javoblari, o'zi yozganlari, CV qoralamalari va havolasi
     await forgetPassportUser(c, userId);
     await c.query(
       `update pay_claims set payer = '', op_no = '', thread = '[]'::jsonb, receipt = null where user_id = $1`,

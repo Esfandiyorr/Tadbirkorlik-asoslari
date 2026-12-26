@@ -36,7 +36,7 @@ export type HomeMine = {
   bonus?: { percent: number; until: number };
   /** saqlagan imkoniyatlari ichida eng yaqin muddat (17) */
   grant?: { id: string; title: string; days: number };
-  /** yutuqlar pasporti necha foiz to'ldirilgan (19); bo'sh bo'lsa — yo'q */
+  /** «Men haqimda va CV» necha foiz to'ldirilgan (19); bo'sh bo'lsa — yo'q */
   passport?: number;
 };
 

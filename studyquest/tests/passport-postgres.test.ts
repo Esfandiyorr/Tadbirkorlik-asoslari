@@ -17,22 +17,11 @@ import {
 } from '@/lib/passport';
 import { GET as passGet, POST as passPost } from '@/app/api/passport/route';
 import { GET as examGet, POST as examPost } from '@/app/api/exam/route';
-import { GET as tasksGet } from '@/app/api/admin/tasks/route';
-import { GET as staffGet, POST as staffPost } from '@/app/api/admin/staff/route';
+import { GET as grantsGet } from '@/app/api/grants/route';
 import { GET as noticesGet } from '@/app/api/notices/route';
 import { GET as cabinetGet } from '@/app/api/cabinet/route';
 import { POST as searchPost } from '@/app/api/search/route';
-import {
-  APP_URL,
-  BASE,
-  OWNER_URL,
-  account,
-  call,
-  picture,
-  start,
-  stop,
-  type Person,
-} from './commerce-app';
+import { APP_URL, BASE, OWNER_URL, account, call, start, stop, type Person } from './commerce-app';
 import { dense, pdfPages } from './fixtures/pdf';
 
 /* 🪪 19: yutuqlar pasporti, CV va havola — haqiqiy PostgreSQL va API, sun'iy hisoblar. */
@@ -57,18 +46,6 @@ const add = async (p: Person, kind: ItemKind, title: string, over = {}) => {
   });
   return v.items.find((i) => i.data.title === title)!;
 };
-const proof = async (p: Person, id: string, bytes?: Buffer) =>
-  call(
-    passPost,
-    p,
-    API,
-    { op: 'file', id },
-    {
-      field: 'file',
-      bytes: bytes || (await picture()),
-      name: 'guvohnoma.png',
-    },
-  );
 /** Mehmon so'rovi: kalit sarlavhada, cookie yo'q. */
 async function visit(token: string) {
   const r = await passGet(
@@ -89,24 +66,13 @@ const notices = async (p: Person) =>
   (await call(noticesGet, p, '/api/notices')).json.list as { title: string; url: string }[];
 
 run('19: yutuqlar pasporti (PostgreSQL)', () => {
-  let admin: Person, checker: Person, anvar: Person, malika: Person;
+  let admin: Person, staff: Person, anvar: Person, malika: Person;
   beforeAll(async () => {
-    await start('+passport,+exam,+admin-tasks,+staff-duties,+my-cabinet,+smart-search');
+    await start('+passport,+exam,+grant-ai,+admin-tasks,+staff-duties,+my-cabinet,+smart-search');
     admin = await account('Sinov Administrator', 'admin');
-    checker = await account('Sinov Tekshiruvchi', 'moderator');
+    staff = await account('Sinov Xodim', 'moderator');
     anvar = await account('Anvar Sinovov');
     malika = await account('Malika Sinovova', 'student', { group: 'SN-777' });
-    const people = (await call(staffGet, admin, '/api/admin/staff')).json.people as {
-      id: string;
-      v: number;
-    }[];
-    const r = await call(staffPost, admin, '/api/admin/staff', {
-      op: 'duties',
-      uid: checker.id,
-      duties: ['passport-checker'],
-      v: people.find((x) => x.id === checker.id)!.v,
-    });
-    expect(r.status, r.text).toBe(200);
   });
   afterAll(stop);
 
@@ -169,11 +135,12 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
       role: 'student',
       name: anvar.name,
     } as never);
-    expect(fact.passport).toBeGreaterThan(50);
+    // 5 ta banddan 3 tasi (o'zi haqida, aloqa, tajriba) bor, 12 ta savol javobsiz
+    expect(fact.passport).toBe(18);
     const cab = await call(cabinetGet, anvar, '/api/cabinet');
     expect(cab.json.passport).toEqual({
       ok: true,
-      v: { percent: fact.passport, waiting: 0, back: 0 },
+      v: { percent: fact.passport, left: 12 },
     });
   });
 
@@ -203,115 +170,109 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
     expect((await mine(malika)).items[0].data.title).toBe('Katta yordamchi');
   });
 
-  it('boshqa akkaunt yozuv, qoralama va hujjatni na ko‘ra, na o‘zgartira oladi', async () => {
+  it('savollar: har javob alohida saqlanadi, o‘zgaradi va o‘chadi; faqat egasiga ko‘rinadi', async () => {
+    const answer = (p: Person | null, key: string, value: unknown) =>
+      act(p, { op: 'answer', key, value });
+    expect((await mine(malika)).answers).toEqual({});
+    await done(malika, { op: 'answer', key: 'goals', value: ['grant', 'business'] });
+    await done(malika, { op: 'answer', key: 'level', value: 'bachelor' });
+    await done(malika, { op: 'answer', key: 'gpa', value: { value: 4.6, scale: '5' } });
+    await done(malika, {
+      op: 'answer',
+      key: 'langs',
+      value: [{ lang: 'en', level: 'B2', test: 'ielts', score: 6.5 }],
+    });
+    // ikki oynadan bir vaqtda berilgan javoblar bir-birini o'chirmaydi
+    const both = await Promise.all([
+      answer(malika, 'time', '5'),
+      answer(malika, 'idea', '  Maktab uchun\u0000kutubxona ilovasi  '),
+    ]);
+    expect(both.map((r) => r.status)).toEqual([200, 200]);
+    const v = await mine(malika);
+    expect(v.answers).toEqual({
+      goals: ['grant', 'business'],
+      level: 'bachelor',
+      gpa: { value: 4.6, scale: '5' },
+      langs: [{ lang: 'en', level: 'B2', test: 'ielts', score: 6.5 }],
+      time: '5',
+      idea: 'Maktab uchun kutubxona ilovasi',
+    });
+    // noto'g'ri javob saqlanmaydi, eskisi joyida qoladi
+    for (const [k, x] of [
+      ['goals', ['begona']],
+      ['goals', ['grant', 'abroad', 'job', 'skill']],
+      ['gpa', { value: 9, scale: '5' }],
+      ['idea', 'x'.repeat(1001)],
+      ['idea', '   '],
+      ['jins', 'x'],
+      ['level', undefined],
+    ] as const)
+      expect((await answer(malika, k, x)).status, k).toBe(400);
+    expect((await mine(malika)).answers).toEqual(v.answers);
+    expect((await answer(null, 'time', '5')).status).toBe(401);
+    // boshqalar: na odam, na xodim, na administrator, na CV
+    for (const p of [anvar, staff, admin]) {
+      const r = await get(p);
+      expect(r.json.answers).toEqual({});
+      expect(r.text).not.toContain('kutubxona ilovasi');
+    }
+    const cv = await act(malika, { op: 'pdf', setup: newSetup(v, 'grant', 'uz') });
+    expect(dense((await pdfPages(cv.body)).join(''))).not.toMatch(/kutubxona|IELTS|4[.,]6/);
+    // kabinet: qolgan savollar soni
+    const cab = await call(cabinetGet, malika, '/api/cabinet');
+    expect(cab.json.passport.v.left).toBe(7);
+    // grantlar: moslik oynasi javoblar bilan ochiladi, lekin rozilik berilmaguncha hech narsa saqlanmaydi
+    const list = await call(grantsGet, malika, '/api/grants');
+    expect(list.json.profile).toBeNull();
+    expect(list.json.hint).toMatchObject({ level: 'bachelor', gpa: { value: 4.6, scale: '5' } });
+    expect(await query('select 1 from grant_profiles')).toHaveLength(0);
+    expect((await call(grantsGet, anvar, '/api/grants')).json.hint).toBeUndefined();
+    // bosqichi «ishlaydigan» bo'lsa GPA so'ralmaydi — ko'rinmaydigan eski baho bazada ham qolmaydi
+    await done(malika, { op: 'answer', key: 'level', value: 'work' });
+    const [row] = await query<{ data: object }>('select data from passport_answers');
+    expect(row.data).toMatchObject({ level: 'work' });
+    expect(row.data).not.toHaveProperty('gpa');
+    // bittasini, keyin hammasini o'chirish
+    await done(malika, { op: 'answer', key: 'idea', value: null });
+    expect((await mine(malika)).answers).not.toHaveProperty('idea');
+    expect((await done(malika, { op: 'answers-drop' })).answers).toEqual({});
+    expect(await query('select 1 from passport_answers')).toHaveLength(0);
+    await done(malika, { op: 'answer', key: 'time', value: '10' });
+  });
+
+  it('boshqa akkaunt yozuv va qoralamani na ko‘ra, na o‘zgartira oladi; fayl yuklash yo‘li yo‘q', async () => {
     const v = await mine(anvar);
     const setup = newSetup(v, 'grant', 'ru');
     const saved = await done(anvar, { op: 'cv', id: null, v: 0, title: 'Grant uchun', setup });
     const cv = saved.cvs[0];
     expect(cv).toMatchObject({ title: 'Grant uchun', setup: { purpose: 'grant', lang: 'ru' } });
     const doc = v.items.find((i) => i.kind === 'document')!;
-    const up = await proof(anvar, doc.id);
-    expect(up.status, up.text).toBe(200);
-    const file = (await mine(anvar)).items.find((i) => i.id === doc.id)!.file!;
-    expect((await get(anvar, '?file=' + file.id)).status).toBe(200);
-    for (const p of [malika, checker, admin]) {
+    for (const p of [malika, staff, admin]) {
       expect(JSON.stringify((await get(p)).json)).not.toContain('Grant uchun');
       expect(
         (await act(p, { op: 'cv', id: cv.id, v: cv.v, title: 'O‘g‘irlangan', setup })).status,
       ).toBe(404);
       expect((await act(p, { op: 'cv-drop', id: cv.id })).status).toBe(404);
       expect((await act(p, { op: 'drop', id: doc.id })).status).toBe(404);
-      expect((await act(p, { op: 'unfile', id: doc.id })).status).toBe(404);
-      expect((await proof(p, doc.id)).status).toBe(404);
-      // tekshiruvga yuborilmagan hujjat xodimga ham ochilmaydi
-      expect((await get(p, '?file=' + file.id)).status).toBe(404);
+      for (const op of ['send', 'approve', 'return', 'file'])
+        expect((await act(p, { op, id: doc.id, v: doc.v })).status).toBe(400);
       // begona yozuv belgisi bilan PDF so'ralsa, u chiqmaydi
       const pdf = await act(p, { op: 'pdf', setup });
       expect(pdf.status).toBe(200);
       const text = dense((await pdfPages(pdf.body)).join(''));
       for (const x of ['Ғайратов', 'Sotuvchi', 'guvohnoma']) expect(text).not.toContain(x);
     }
-    expect((await get(null, '?file=' + file.id)).status).toBe(401);
+    // egasi ham hech narsa yuklay olmaydi
+    const up = await call(
+      passPost,
+      anvar,
+      API,
+      { op: 'file', id: doc.id },
+      { field: 'file', bytes: Buffer.from('%PDF-1.4'), name: 'hujjat.pdf' },
+    );
+    expect(up.status).toBe(400);
+    expect(await query(`select 1 from files where owner_id = $1`, [anvar.id])).toHaveLength(0);
     expect((await mine(anvar)).cvs[0].title).toBe('Grant uchun');
-  });
-
-  it('fayl: faqat PDF va rasm, 5 MB gacha; tekshiruv yo‘li — yuborish, qaytarish, tasdiq, tahrirda bekor bo‘lish', async () => {
-    const find = async () => (await mine(anvar)).items.find((i) => i.kind === 'document')!;
-    let doc = await find();
-    expect((await proof(anvar, doc.id, Buffer.from('<html>salom</html>'))).status).toBe(415);
-    expect((await proof(anvar, doc.id, Buffer.alloc(5 * 1024 * 1024 + 10, 1))).status).toBe(413);
-    // hujjatsiz yozuv yuborilmaydi
-    const job = (await mine(anvar)).items.find((i) => i.kind === 'job')!;
-    expect((await act(anvar, { op: 'send', id: job.id, v: job.v })).status).toBe(409);
-    await done(anvar, { op: 'send', id: doc.id, v: doc.v });
-    doc = await find();
-    expect(doc.state).toBe('sent');
-    // tekshiruvda turganda o'zgarmaydi
-    expect((await proof(anvar, doc.id)).status).toBe(409);
-    expect((await act(anvar, { op: 'unfile', id: doc.id })).status).toBe(409);
-    expect(
-      (
-        await act(anvar, {
-          op: 'item',
-          id: doc.id,
-          v: doc.v,
-          kind: 'document',
-          data: { ...doc.data, title: 'Boshqa' },
-        })
-      ).status,
-    ).toBe(409);
-    // navbat: vakolatlilar ko'radi, boshqalar yo'q
-    expect((await get(malika, '?view=desk')).status).toBe(403);
-    expect((await get(null, '?view=desk')).status).toBe(401);
-    const desk = (await get(checker, '?view=desk')).json.list;
-    expect(desk).toHaveLength(1);
-    expect(desk[0]).toMatchObject({ id: doc.id, name: 'Anvar Sinovov' });
-    expect(JSON.stringify(desk)).not.toContain('example.uz');
-    const tasks = (await call(tasksGet, checker, '/api/admin/tasks')).json.tasks as {
-      key: string;
-    }[];
-    expect(tasks.map((t) => t.key)).toContain('pi:' + doc.id);
-    // hujjat endi tekshiruvchiga ochiq, boshqa odamga yo'q; ochilgani jurnalda
-    expect((await get(checker, '?file=' + doc.file!.id)).status).toBe(200);
-    expect((await get(malika, '?file=' + doc.file!.id)).status).toBe(404);
-    expect(
-      await query(`select 1 from audit_log where action = 'passport.file' and actor_id = $1`, [
-        checker.id,
-      ]),
-    ).toHaveLength(1);
-    // egasi o'zi tasdiqlay olmaydi, vakolatsiz odam ham
-    for (const p of [anvar, malika])
-      expect((await act(p, { op: 'approve', id: doc.id, v: doc.v })).status).toBe(403);
-    // sababsiz qaytarilmaydi
-    expect((await act(checker, { op: 'return', id: doc.id, v: doc.v, text: '' })).status).toBe(400);
-    await done(checker, { op: 'return', id: doc.id, v: doc.v, text: 'Sana o‘qilmayapti' });
-    doc = await find();
-    expect(doc).toMatchObject({ state: 'back', note: 'Sana o‘qilmayapti' });
-    // qaror chiqqach hujjat tekshiruvchiga yana yopiq
-    expect((await get(checker, '?file=' + doc.file!.id)).status).toBe(404);
-    await done(anvar, { op: 'send', id: doc.id, v: doc.v });
-    doc = await find();
-    await done(checker, { op: 'approve', id: doc.id, v: doc.v });
-    expect((await act(checker, { op: 'approve', id: doc.id, v: doc.v })).status).toBe(409);
-    doc = await find();
-    expect(doc.state).toBe('ok');
-    expect((await notices(anvar)).map((n) => n.title)).toEqual([
-      '✅ Hujjatingiz tekshirildi',
-      '✏️ Hujjat qaytarildi',
-    ]);
-    // tasdiqdan keyin faylni o'chirsa bo'ladi, tasdiq qoladi
-    await done(anvar, { op: 'unfile', id: doc.id });
-    doc = await find();
-    expect(doc).toMatchObject({ state: 'ok', file: null });
-    // matn o'zgarsa tasdiq bekor: UniStay endi buni tasdiqlamagan
-    await done(anvar, {
-      op: 'item',
-      id: doc.id,
-      v: doc.v,
-      kind: 'document',
-      data: { ...doc.data, title: 'O‘zgargan guvohnoma' },
-    });
-    expect((await find()).state).toBe('own');
   });
 
   it('havola: ko‘rib chiqmasdan ochilmaydi; faqat tanlangani ko‘rinadi; yopilgach darhol hech narsa chiqmaydi', async () => {
@@ -346,6 +307,7 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
       'pl_',
       'guvohnoma',
       'Tarjimon',
+      'answers',
       'percent',
       'points',
     ])
@@ -460,7 +422,7 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
 
     // bekor qilish faqat administratorga, sababi bilan
     const off = { op: 'cert-off', id: good.cert, why: 'Sinov: boshqa odam topshirgan' };
-    for (const p of [malika, checker]) expect((await exam(p, 'admin', off)).status).toBe(403);
+    for (const p of [malika, staff]) expect((await exam(p, 'admin', off)).status).toBe(403);
     expect((await exam(admin, 'admin', { ...off, why: '' })).status).toBe(400);
     const r = await exam(admin, 'admin', off);
     expect(r.status, r.text).toBe(200);
@@ -519,9 +481,9 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
     expect(v.awards.length).toBeLessThanOrEqual(15);
     // nusxa saqlanmaydi: pasport jadvallarida kurs va yutuq yo'q
     expect(
-      await query('select 1 from passport_items where user_id = $1 and state = $2', [
+      await query('select 1 from passport_items where user_id = $1 and data::text like $2', [
         malika.id,
-        'ok',
+        `%${course.title}%`,
       ]),
     ).toHaveLength(0);
     // havolada kurs va yutuq ko'rinadi, ball va guruh — hech qachon
@@ -543,17 +505,16 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
     expect(await find(null)).not.toContain('#pasport');
     const v = await mine(anvar);
     const token = ((await share(anvar, onlyOf(v, 'job'))).json as PassportView).share!.token;
-    const doc = v.items.find((i) => i.kind === 'document')!;
-    await proof(anvar, doc.id);
+    await done(anvar, { op: 'answer', key: 'money', value: 'free' });
     await anonymize(anvar.id);
     expect((await visit(token)).status).toBe(404);
-    for (const t of ['passports', 'passport_items', 'passport_cvs', 'passport_links'])
+    for (const t of [
+      'passports',
+      'passport_items',
+      'passport_answers',
+      'passport_cvs',
+      'passport_links',
+    ])
       expect(await query(`select 1 from ${t} where user_id = $1`, [anvar.id]), t).toHaveLength(0);
-    expect(
-      await query(
-        `select 1 from files where owner_id = $1 and purpose = 'passport' and deleted_at is null`,
-        [anvar.id],
-      ),
-    ).toHaveLength(0);
   });
 });

@@ -2,7 +2,7 @@ import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { achievementsOf } from '../achievements';
-import type { Task } from '../admin/tasks';
+import { answeredOf, askedOf } from '../answers';
 import {
   CV_LANGS,
   CV_TITLE,
@@ -18,7 +18,6 @@ import {
   LANG_LEVELS,
   LIMITS,
   portfolioOf,
-  PROOF_TYPES,
   PURPOSES,
   SECTION_KEYS,
   SHARE_DAYS,
@@ -28,8 +27,6 @@ import {
   type CvSetup,
   type ItemData,
   type ItemKind,
-  type ItemState,
-  type PassportCase,
   type PassportItem,
   type PassportLearning,
   type PassportProfile,
@@ -42,13 +39,12 @@ import {
 } from '../passport';
 import { courseTotals } from '../points';
 import type { Actor, Data } from '../types';
-import { dutiesOf } from './admin/duties';
 import { moduleOff } from './admin/gate';
 import { staleMessage } from './admin/records';
 import { ApiError, check } from './auth';
-import { notifyTexts } from './cms/notify';
-import { decide, newKey, rowsOf, type Db } from './commerce/core';
-import { notice, pushLater } from './commerce/notices';
+import { answersOf, answerInput, forgetAnswers, saveAnswer } from './answers';
+import { clean } from './clean-text';
+import { newKey, rowsOf, type Db } from './commerce/core';
 import { commerceOn } from './commerce/on';
 import { renderCv, type CvPdf } from './cv-pdf';
 import { cvDocument } from './cv-document';
@@ -56,52 +52,36 @@ import { myCerts } from './exam';
 import { repository } from './repository';
 import { studyOf } from './search-sources';
 import { closedFor } from './student-limits';
-import { mfaReady, mfaRequiredMessage } from './unistay/access';
-import { audit } from './unistay/audit';
 import { query, transaction } from './unistay/db';
-import { FileRejected, antivirusScan, inspectFile } from './unistay/file-check';
-import { fileStore } from './unistay/files';
 import { ownPoints } from './unistay/lesson-points';
 import { open, seal } from './unistay/secret-box';
 
 /* 🪪 19 (modul «passport»): yutuqlar pasporti, CV va ulashish havolasi.
    - Ball, sertifikat, yakunlangan kurs va yutuq o'z manbasidan o'qiladi (exam.ts, lesson-points.ts, search-sources.ts,
      lib/achievements.ts) — bu yerda nusxasi ham, yangi sertifikat ham yaratilmaydi. Ball, foiz va guruh faqat egasiga.
-   - O'zi kiritgan yozuv «UniStay tasdiqlagan» bo'lmaydi: buning uchun egasi hujjat bilan yuboradi, vakolatli xodim
-     (2FA bilan) hujjatni ochib solishtiradi. O'z yozuvini hech kim tasdiqlamaydi. Tahrir tasdiqni bekor qiladi.
+   - O'zi kiritgan yozuv «UniStay tasdiqlagan» bo'lmaydi. Hujjat yuklanmaydi va tekshirilmaydi (egasining qarori).
+   - «Men haqimda» savollariga javoblar (answers.ts) faqat egasiga: CV va havolaga chiqmaydi.
    - CV PDF har safar shu yerda yasaladi va saqlanmaydi. CV qoralamasi faqat egasiniki (user_id har so'rovda).
    - Havola: boshida yo'q. Ro'yxatga kirmagan yozuv chiqmaydi, egasi avval ommaviy nusxani ko'radi (sign — serverda
      tekshiriladi). Kalit 256 bitli, bazada xeshi va shifrlangani; yopilgach shu zahoti hech narsa ochilmaydi.
    - Sertifikat QR'i boshqa narsa (exam.ts examCert): u portfolioni ochmaydi, havola yopilsa ham ishlayveradi. */
 export const passportOn = () => commerceOn('passport');
-export const PROOF_FILE = 'passport';
-export type Upload = { name: string; body: Buffer };
 const DAY = 86400_000;
 const ms = (d: Date | null) => (d ? d.getTime() : null);
 const stale = () => new ApiError(409, staleMessage, 'STALE');
 const gone = (what = 'Yozuv topilmadi.') => new ApiError(404, what);
 
-type StoredProof = { id: string; name: string; type: string; size: number };
 type ItemRow = {
   id: string;
   user_id: string;
   kind: ItemKind;
   data: ItemData;
-  file: StoredProof | null;
-  state: ItemState;
-  note: string;
-  sent_at: Date | null;
-  checked_at: Date | null;
   v: number;
 };
 const itemOf = (r: ItemRow): PassportItem => ({
   id: r.id,
   kind: r.kind,
   data: { ...EMPTY_ITEM, ...r.data },
-  state: r.state,
-  note: r.note,
-  checkedAt: ms(r.checked_at),
-  file: r.file && { id: r.file.id, name: r.file.name, size: r.file.size },
   v: r.v,
 });
 
@@ -229,13 +209,15 @@ function shareOf(r: LinkRow, g: Gathered, now: number): ShareState {
   };
 }
 export async function passportView(a: Actor, now = Date.now()): Promise<PassportView> {
-  const [g, cvs, [link]] = await Promise.all([
+  const [g, answers, cvs, [link]] = await Promise.all([
     gather(a),
+    answersOf(a.id),
     query<CvRow>('select * from passport_cvs where user_id = $1 order by created_at', [a.id]),
     query<LinkRow>('select * from passport_links where user_id = $1 and closed_at is null', [a.id]),
   ]);
   return {
     ...g.s,
+    answers,
     v: g.v,
     learning: g.learning,
     lost: g.lost,
@@ -252,24 +234,22 @@ export async function passportView(a: Actor, now = Date.now()): Promise<Passport
 }
 /** Bosh sahifa: necha foiz to'ldirilgan. Hech narsa yo'q bo'lsa — null. */
 export async function passportFill(a: Actor) {
-  const { s, lost } = await gather(a);
-  return lost.length ? null : fillOf(s).percent;
+  const [{ s }, answers] = await Promise.all([gather(a, new Set()), answersOf(a.id)]);
+  return fillOf(s, answers).percent;
 }
-/** Shaxsiy kabinet: foiz, tekshiruvdagi va qaytarilgan yozuvlar, havola holati. */
+/** Shaxsiy kabinet: foiz, javobsiz savollar va havola holati. */
 export async function passportMine(a: Actor, now = Date.now()) {
-  const [{ s, lost }, [link]] = await Promise.all([
-    gather(a),
+  const [{ s }, answers, [link]] = await Promise.all([
+    gather(a, new Set()),
+    answersOf(a.id),
     query<Omit<LinkRow, 'data'>>(
       'select id, expires_at from passport_links where user_id = $1 and closed_at is null',
       [a.id],
     ),
   ]);
-  if (lost.length) throw new Error('passport');
-  const n = (k: ItemState) => s.items.filter((i) => i.state === k).length;
   return {
-    percent: fillOf(s).percent,
-    waiting: n('sent'),
-    back: n('back'),
+    percent: fillOf(s, answers).percent,
+    left: askedOf(answers).length - answeredOf(answers).length,
     ...(link
       ? {
           link:
@@ -282,21 +262,6 @@ export async function passportMine(a: Actor, now = Date.now()) {
 }
 
 /* ---------- ✍️ egasi ---------- */
-const clean = (max: number) =>
-  z
-    .string()
-    .max(max, `Matn juda uzun (ko‘pi bilan ${max} belgi).`)
-    .transform((v) =>
-      v
-        .normalize('NFC')
-        .replace(/\r\n?/g, '\n')
-        // ko'rinmas boshqaruv va yo'nalish belgilari: ism va matnni boshqacha ko'rsatib qo'yishi mumkin
-        .replace(
-          /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,
-          ' ',
-        )
-        .trim(),
-    );
 const oneLine = (max: number) => clean(max).transform((v) => v.replace(/\s+/g, ' '));
 const link = oneLine(LIMITS.link).transform((v, ctx) => {
   const good = goodLink(v);
@@ -406,9 +371,9 @@ export const mineInput = z.discriminatedUnion('op', [
     })
     .strict(),
   z.object({ op: z.literal('drop'), id: ID('pi') }).strict(),
-  z.object({ op: z.literal('unfile'), id: ID('pi') }).strict(),
-  z.object({ op: z.literal('send'), id: ID('pi'), v: V }).strict(),
-  z.object({ op: z.literal('unsend'), id: ID('pi') }).strict(),
+  answerInput,
+  /** hamma javobni o'chirish */
+  z.object({ op: z.literal('answers-drop') }).strict(),
   z
     .object({
       op: z.literal('cv'),
@@ -440,13 +405,6 @@ const lockItem = async (c: Db, a: Actor, id: string) => {
 };
 const turn = (c: Db, a: Actor) =>
   c.query('select pg_advisory_xact_lock(hashtext($1))', ['passport:' + a.id]);
-const CLEAR = `state = 'own', note = '', sent_at = null, checked_by = null, checked_at = null`;
-const removeProof = (f: StoredProof | null) =>
-  f
-    ? fileStore()
-        .remove(f.id)
-        .catch(() => console.error('Passport file was not removed'))
-    : undefined;
 const same = (x: ItemData, y: ItemData) =>
   (Object.keys(EMPTY_ITEM) as (keyof ItemData)[]).every((k) => x[k] === y[k]);
 
@@ -481,57 +439,19 @@ export async function passportAct(a: Actor, x: z.infer<typeof mineInput>, now = 
       await saveItem(a, x);
       break;
     case 'drop': {
-      const file = await transaction(async (c) => {
-        const r = await lockItem(c, a, x.id);
-        await c.query('delete from passport_items where id = $1', [x.id]);
-        return r.file;
-      });
-      await removeProof(file);
+      const r = await query<{ id: string }>(
+        'delete from passport_items where id = $1 and user_id = $2 returning id',
+        [x.id, a.id],
+      );
+      // begona yozuv borligi ham aytilmaydi
+      if (!r.length) throw gone();
       break;
     }
-    case 'unfile': {
-      const file = await transaction(async (c) => {
-        const r = await lockItem(c, a, x.id);
-        check(r.state !== 'sent', 409, SENT);
-        await c.query(
-          'update passport_items set file = null, updated_at = now(), v = v + 1 where id = $1',
-          [x.id],
-        );
-        return r.file;
-      });
-      await removeProof(file);
+    case 'answer':
+      await saveAnswer(a, x);
       break;
-    }
-    case 'send':
-      await transaction(async (c) => {
-        await turn(c, a);
-        const r = await lockItem(c, a, x.id);
-        if (r.v !== x.v) throw stale();
-        check(r.state !== 'sent', 409, 'Bu yozuv allaqachon tekshiruvda.');
-        check(r.state !== 'ok', 409, 'Bu yozuv tasdiqlangan.');
-        check(r.file, 409, 'Avval tasdiqlovchi hujjatni qo‘shing: PDF yoki rasm.');
-        const [n] = await rowsOf<{ n: string }>(
-          c,
-          `select count(*) as n from passport_items where user_id = $1 and state = 'sent'`,
-          [a.id],
-        );
-        check(Number(n.n) < 10, 409, 'Bir vaqtda ko‘pi bilan 10 ta yozuv tekshiruvda turadi.');
-        await c.query(
-          `update passport_items set state = 'sent', note = '', sent_at = now(), checked_by = null, checked_at = null,
-                  updated_at = now(), v = v + 1 where id = $1`,
-          [x.id],
-        );
-      });
-      break;
-    case 'unsend':
-      await transaction(async (c) => {
-        const r = await lockItem(c, a, x.id);
-        check(r.state === 'sent', 409, 'Bu yozuv tekshiruvda emas.');
-        await c.query(
-          `update passport_items set ${CLEAR}, updated_at = now(), v = v + 1 where id = $1`,
-          [x.id],
-        );
-      });
+    case 'answers-drop':
+      await forgetAnswers(a.id);
       break;
     case 'cv':
       await saveCv(a, x);
@@ -547,7 +467,6 @@ export async function passportAct(a: Actor, x: z.infer<typeof mineInput>, now = 
   }
   return passportView(a, now);
 }
-const SENT = 'Yozuv tekshiruvda. O‘zgartirish uchun avval uni qaytarib oling.';
 async function saveItem(a: Actor, x: Extract<z.infer<typeof mineInput>, { op: 'item' }>) {
   const data = fitItem(x.kind, x.data);
   await transaction(async (c) => {
@@ -568,11 +487,9 @@ async function saveItem(a: Actor, x: Extract<z.infer<typeof mineInput>, { op: 'i
     const r = await lockItem(c, a, x.id);
     if (r.v !== x.v) throw stale();
     check(r.kind === x.kind, 409, 'Yozuv turi o‘zgarmaydi: yangisini qo‘shing.');
-    check(r.state !== 'sent', 409, SENT);
     if (same({ ...EMPTY_ITEM, ...r.data }, data)) return;
-    // tasdiq aynan o'sha matnga berilgan edi: o'zgargan yozuv yana «o'zi kiritgan» bo'ladi
     await c.query(
-      `update passport_items set data = $2, ${CLEAR}, updated_at = now(), v = v + 1 where id = $1`,
+      'update passport_items set data = $2, updated_at = now(), v = v + 1 where id = $1',
       [x.id, JSON.stringify(data)],
     );
   });
@@ -610,79 +527,6 @@ async function saveCv(a: Actor, x: Extract<z.infer<typeof mineInput>, { op: 'cv'
       [x.id, x.title, data],
     );
   });
-}
-
-/* ---------- 📎 tasdiqlovchi hujjat ---------- */
-export const fileInput = z.object({ op: z.literal('file'), id: ID('pi') }).strict();
-export async function addProof(a: Actor, id: string, f: Upload) {
-  check(f.body.length <= LIMITS.file, 413, 'Fayl 5 MB dan oshmasin.');
-  const type = (() => {
-    try {
-      return inspectFile(f.body, LIMITS.file).type;
-    } catch (e) {
-      if (e instanceof FileRejected) throw new ApiError(415, e.message, 'FILE_REJECTED');
-      throw e;
-    }
-  })();
-  if (!(PROOF_TYPES as readonly string[]).includes(type))
-    throw new ApiError(415, 'PDF yoki rasm (JPG, PNG, WEBP) yuklang.', 'FILE_REJECTED');
-  if ((await antivirusScan(f.body)) === 'infected')
-    throw new ApiError(415, 'Faylda zararli kod topildi.', 'FILE_REJECTED');
-  const room = async (c: Db) => {
-    const r = await lockItem(c, a, id);
-    check(hasField(r.kind, 'file'), 409, 'Bu turdagi yozuvga hujjat kerak emas.');
-    check(r.state !== 'sent', 409, SENT);
-    const [n] = await rowsOf<{ n: string }>(
-      c,
-      'select count(*) as n from passport_items where user_id = $1 and file is not null and id <> $2',
-      [a.id, id],
-    );
-    check(Number(n.n) < LIMITS.files, 409, `Ko‘pi bilan ${LIMITS.files} ta hujjat yuklanadi.`);
-    return r;
-  };
-  // joy avval tekshiriladi (ombor bekorga to'lmasin), keyin qulf ichida yana bir marta
-  await transaction(room);
-  const s = await fileStore().put({
-    body: f.body,
-    contentType: type,
-    purpose: PROOF_FILE,
-    ownerId: a.id,
-  });
-  const name = f.name.replace(/[\u0000-\u001f\u007f"\\/]/g, '_').slice(-120) || 'hujjat';
-  let old: StoredProof | null;
-  try {
-    old = await transaction(async (c) => {
-      await turn(c, a);
-      const r = await room(c);
-      // yangi hujjat hali solishtirilmagan
-      await c.query(
-        `update passport_items set file = $2, ${CLEAR}, updated_at = now(), v = v + 1 where id = $1`,
-        [id, JSON.stringify({ id: s.id, name, type, size: s.size } satisfies StoredProof)],
-      );
-      return r.file;
-    });
-  } catch (e) {
-    await fileStore()
-      .remove(s.id)
-      .catch(() => {});
-    throw e;
-  }
-  await removeProof(old);
-  return passportView(a);
-}
-/** Egasi — istalgan payt; tekshiruvchi — faqat tekshiruvda turganda (har ochilish auditda). */
-export async function openProof(a: Actor, file: string) {
-  const none = gone('Fayl topilmadi.');
-  const [r] = await query<ItemRow>(`select * from passport_items where file->>'id' = $1`, [file]);
-  if (!r?.file) throw none;
-  if (r.user_id !== a.id) {
-    if (r.state !== 'sent' || !(await isChecker(a))) throw none;
-    requireMfa(a);
-    await audit('passport.file', a.id, r.id);
-  }
-  const s = await fileStore().get(file);
-  if (!s || s.meta.purpose !== PROOF_FILE) throw none;
-  return { body: s.body, name: r.file.name, type: r.file.type };
 }
 
 /* ---------- 📄 PDF ---------- */
@@ -825,99 +669,9 @@ export async function publicPortfolio(token: string, now = Date.now()): Promise<
   );
 }
 
-/* ---------- 👩‍💼 hujjatlarni tekshirish ---------- */
-const isChecker = async (a: Actor) =>
-  a.role === 'admin' || (await dutiesOf(a)).includes('passport-checker');
-function requireMfa(a: Actor) {
-  if (!mfaReady(a)) throw new ApiError(403, mfaRequiredMessage, 'MFA_REQUIRED');
-}
-async function checker(a: Actor) {
-  check(await isChecker(a), 403, 'Bu bo‘limga ruxsat yo‘q.');
-  requireMfa(a);
-}
-const QUEUE = `select i.*, u.display_name as name from passport_items i join users u on u.id = i.user_id
-  where i.state = 'sent' and i.user_id <> $1 and u.status = 'active'`;
-export async function passportDesk(a: Actor): Promise<{ list: PassportCase[] }> {
-  await checker(a);
-  const rows = await query<ItemRow & { name: string }>(QUEUE + ' order by i.sent_at limit 200', [
-    a.id,
-  ]);
-  return {
-    list: rows.map((r) => {
-      const { id, kind, data, file, v } = itemOf(r);
-      return { id, kind, data, file, v, name: r.name, at: ms(r.sent_at) || 0 };
-    }),
-  };
-}
-export const judgeInput = z.discriminatedUnion('op', [
-  z.object({ op: z.literal('approve'), id: ID('pi'), v: V }).strict(),
-  z
-    .object({
-      op: z.literal('return'),
-      id: ID('pi'),
-      v: V,
-      text: clean(500).pipe(z.string().min(5, 'Sababini yozing — egasi uni ko‘radi.')),
-    })
-    .strict(),
-]);
-export async function passportJudge(a: Actor, x: z.infer<typeof judgeInput>) {
-  await checker(a);
-  const N = await notifyTexts();
-  await transaction(async (c) => {
-    const [r] = await rowsOf<ItemRow>(c, 'select * from passport_items where id = $1 for update', [
-      x.id,
-    ]);
-    if (!r || r.state !== 'sent')
-      throw new ApiError(409, 'Bu yozuv endi tekshiruvda emas.', 'STALE');
-    check(r.user_id !== a.id, 403, 'O‘z yozuvingizni tasdiqlay olmaysiz.');
-    if (r.v !== x.v) throw stale();
-    const ok = x.op === 'approve';
-    await c.query(
-      `update passport_items set state = $2, note = $3, checked_by = $4, checked_at = now(), updated_at = now(),
-              v = v + 1 where id = $1`,
-      [x.id, ok ? 'ok' : 'back', ok ? '' : x.text, a.id],
-    );
-    await decide(c, {
-      by: a.id,
-      action: ok ? 'passport.approved' : 'passport.returned',
-      target: 'pi:' + x.id,
-      // sababda shaxsiy gap bo'lishi mumkin — tarixga matni emas, borligi yoziladi
-      data: { kind: r.kind },
-    });
-    await notice(c, {
-      key: `passport:${x.id}:${r.v}`,
-      to: r.user_id,
-      title: N(ok ? 'passport-ok.title' : 'passport-back.title'),
-      body: N(ok ? 'passport-ok.text' : 'passport-back.text', {
-        name: (r.data.title || '').slice(0, 90),
-      }),
-      url: '/#pasport',
-    });
-  });
-  pushLater();
-  return passportDesk(a);
-}
-/** «Bugungi ishlar»: tekshiruv kutayotgan yozuvlar. */
-export async function passportWork(a: Actor): Promise<Omit<Task, 'v'>[]> {
-  if (!mfaReady(a) || !(await isChecker(a))) return [];
-  const rows = await query<ItemRow & { name: string }>(QUEUE + ' order by i.sent_at limit 100', [
-    a.id,
-  ]);
-  return rows.map((r) => ({
-    key: 'pi:' + r.id,
-    section: 'passport' as const,
-    title: `Yutuq hujjati: ${r.data.title}`.slice(0, 160),
-    detail: r.name,
-    at: ms(r.sent_at) || 0,
-    href: '#ishlar/pasport/' + r.id,
-    assignable: true,
-    status: 'Hujjat bilan solishtirish kerak',
-    next: 'check' as const,
-  }));
-}
-
-/** Hisob o'chirilganda (fayllar accounts.ts da egasi bo'yicha o'chadi). */
+/** Hisob o'chirilganda. */
 export async function forgetPassportUser(c: Db, uid: string) {
+  await forgetAnswers(uid, c);
   for (const t of ['passport_links', 'passport_cvs', 'passport_items', 'passports'])
     await c.query(`delete from ${t} where user_id = $1`, [uid]);
 }

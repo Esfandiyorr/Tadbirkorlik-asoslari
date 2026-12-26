@@ -41,7 +41,6 @@ import { madeOn } from '../unistay/course-made';
 import { courseWork } from '../unistay/teacher-courses';
 import { applyOn, applyWork } from '../teacher-apply';
 import { grantWork, grantsOn } from '../grants';
-import { passportOn, passportWork } from '../passport';
 import { systemWork } from './system';
 import { journal } from './journal';
 import { editRecord } from './records';
@@ -403,7 +402,6 @@ export const SOURCES: {
     on: grantsOn,
     load: ({ a, now }) => grantWork(a, now),
   },
-  { sections: ['passport'], module: 'passport', on: passportOn, load: ({ a }) => passportWork(a) },
   { sections: ['system'], module: 'system-status', load: system },
 ];
 

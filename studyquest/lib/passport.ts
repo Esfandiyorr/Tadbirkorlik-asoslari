@@ -1,10 +1,10 @@
 /* 🪪 19: yutuqlar pasporti, CV va ulashish — brauzer va server uchun umumiy turlar va qoidalar.
-   Uch xil yozuv hech qachon aralashmaydi:
-     - UniStay tasdiqlagan (ok): sertifikat, yakunlangan kurs, yutuq (o'z manbasidan o'qiladi, nusxasi saqlanmaydi) va
-       xodim hujjati bilan solishtirgan yozuv;
-     - tekshirilmoqda (sent): egasi hujjat bilan yuborgan, qaror hali yo'q;
-     - o'zi kiritgan (own): hech kim tekshirmagan. Qaytarilgan (back) yozuv boshqalarga oddiy «o'zi kiritgan».
-   Server: lib/server/passport.ts. */
+   Ikki xil yozuv hech qachon aralashmaydi:
+     - UniStay tasdiqlagan (ok): sertifikat, yakunlangan kurs va yutuq — o'z manbasidan o'qiladi, nusxasi saqlanmaydi;
+     - o'zi kiritgan (own): hech kim tekshirmagan. Hujjat yuklanmaydi, shuning uchun u «tasdiqlangan» bo'la olmaydi.
+   «Men haqimda» savollari alohida: lib/answers.ts. Server: lib/server/passport.ts. */
+import { answeredOf, askedOf, type Answers } from './answers';
+
 export const ITEM_KINDS = [
   'study',
   'job',
@@ -15,10 +15,7 @@ export const ITEM_KINDS = [
   'document',
 ] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
-export type ItemState = 'own' | 'sent' | 'ok' | 'back';
-/** Boshqalar ko'radigan holat. */
-export type ShownState = 'own' | 'sent' | 'ok';
-export const shown = (s: ItemState): ShownState => (s === 'back' ? 'own' : s);
+export type ShownState = 'own' | 'ok';
 
 export const SKILL_LEVELS = ['basic', 'good', 'strong'] as const;
 export const LANG_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'] as const;
@@ -45,16 +42,16 @@ export const EMPTY_ITEM: ItemData = {
   link: '',
   level: '',
 };
-type Field = 'org' | 'dates' | 'date' | 'text' | 'link' | 'level' | 'file';
+type Field = 'org' | 'dates' | 'date' | 'text' | 'link' | 'level';
 /** Har turda faqat o'ziga keragi so'raladi. */
 export const KIND_FIELDS: Record<ItemKind, readonly Field[]> = {
-  study: ['org', 'dates', 'text', 'file'],
-  job: ['org', 'dates', 'text', 'link', 'file'],
-  project: ['org', 'dates', 'text', 'link', 'file'],
-  volunteer: ['org', 'dates', 'text', 'link', 'file'],
+  study: ['org', 'dates', 'text'],
+  job: ['org', 'dates', 'text', 'link'],
+  project: ['org', 'dates', 'text', 'link'],
+  volunteer: ['org', 'dates', 'text', 'link'],
   skill: ['level'],
-  language: ['level', 'file'],
-  document: ['org', 'date', 'text', 'link', 'file'],
+  language: ['level'],
+  document: ['org', 'date', 'text', 'link'],
 };
 export const hasField = (k: ItemKind, f: Field) => KIND_FIELDS[k].includes(f);
 export const LIMITS = {
@@ -67,10 +64,7 @@ export const LIMITS = {
   name: 120,
   headline: 160,
   about: 1500,
-  file: 5 * 1024 * 1024,
-  files: 20,
 } as const;
-export const PROOF_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'] as const;
 
 /* ---------- 👤 bosh qism ---------- */
 export const CONTACTS = ['phone', 'email', 'place', 'link'] as const;
@@ -146,11 +140,6 @@ export type PassportItem = {
   id: string;
   kind: ItemKind;
   data: ItemData;
-  state: ItemState;
-  /** tekshiruvchi izohi (qaytarilganda — sababi) */
-  note: string;
-  checkedAt: number | null;
-  file: { id: string; name: string; size: number } | null;
   v: number;
 };
 export type PassportCert = {
@@ -184,6 +173,8 @@ export type ShareState = {
   v: number;
 };
 export type PassportView = PassportSources & {
+  /** «Men haqimda» savollariga javoblar: CV va havolaga chiqmaydi */
+  answers: Answers;
   v: number;
   learning: PassportLearning | null;
   /** o'qib bo'lmagan manbalar: «0» o'rniga «Ma'lumot olinmadi» chiqadi */
@@ -271,7 +262,7 @@ export function portfolioOf(s: PassportSources, p: Pick): Portfolio {
       ...(d.text ? { text: d.text } : {}),
       ...(d.link ? { link: d.link } : {}),
       ...(d.level ? { level: d.level } : {}),
-      state: shown(i.state),
+      state: 'own',
     };
   };
   const pick = (key: SectionKey, id: string): ShownEntry[] => {
@@ -308,19 +299,14 @@ export function portfolioOf(s: PassportSources, p: Pick): Portfolio {
 }
 
 /* ---------- 📊 necha foiz to'ldirilgan ---------- */
-export const FILL_STEPS = [
-  'about',
-  'contact',
-  'study',
-  'practice',
-  'skills',
-  'language',
-  'proof',
-] as const;
+export const FILL_STEPS = ['about', 'contact', 'study', 'practice', 'skills'] as const;
 export type FillStep = (typeof FILL_STEPS)[number];
 export const SKILLS_ENOUGH = 3;
-/** Hech narsa kiritilmagan bo'lsa — null (bosh sahifada «0 %» ko'rsatilmaydi). */
-export function fillOf(s: PassportSources): { percent: number | null; done: FillStep[] } {
+/** Har javob va har band bittadan (til bandi yo'q: u savollarda bor). Hech narsa kiritilmagan bo'lsa — null (bosh sahifada «0 %» ko'rsatilmaydi). */
+export function fillOf(
+  s: PassportSources,
+  a: Answers,
+): { percent: number | null; done: FillStep[] } {
   const n = (...k: ItemKind[]) => s.items.filter((i) => k.includes(i.kind)).length;
   const has: Record<FillStep, boolean> = {
     about: !!s.profile.about && !!s.profile.headline,
@@ -328,12 +314,11 @@ export function fillOf(s: PassportSources): { percent: number | null; done: Fill
     study: n('study') > 0,
     practice: n('job', 'project', 'volunteer') > 0,
     skills: n('skill') >= SKILLS_ENOUGH,
-    language: n('language') > 0,
-    proof: n('document') > 0 || s.certs.some((c) => !c.off) || s.courses.length > 0,
   };
   const done = FILL_STEPS.filter((k) => has[k]);
+  const have = done.length + answeredOf(a).length;
   return {
-    percent: done.length ? Math.round((done.length / FILL_STEPS.length) * 100) : null,
+    percent: have ? Math.round((have / (FILL_STEPS.length + askedOf(a).length)) * 100) : null,
     done,
   };
 }
@@ -387,14 +372,3 @@ export function goodLink(v: string): string {
     return '';
   }
 }
-
-/* ---------- 👩‍💼 tekshiruvchi ---------- */
-export type PassportCase = {
-  id: string;
-  name: string;
-  kind: ItemKind;
-  data: ItemData;
-  file: { id: string; name: string; size: number } | null;
-  at: number;
-  v: number;
-};

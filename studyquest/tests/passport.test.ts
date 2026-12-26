@@ -18,6 +18,18 @@ import {
   type PassportSources,
   type Pick,
 } from '@/lib/passport';
+import {
+  answeredOf,
+  askedOf,
+  CHOICES,
+  grantHint,
+  openOf,
+  QUESTIONS,
+  type Answers,
+} from '@/lib/answers';
+import { choiceWords, questionWords } from '@/lib/answers-text';
+import { grantProfile } from '@/lib/grants';
+import { ANSWER, readAnswers } from '@/lib/server/answers';
 import { cvDocument } from '@/lib/server/cv-document';
 import { renderCv, type CvDoc } from '@/lib/server/cv-pdf';
 import { dense, pdfPages } from './fixtures/pdf';
@@ -28,10 +40,6 @@ let n = 0;
 const item = (kind: ItemKind, title: string, over: Partial<PassportItem> = {}): PassportItem => ({
   id: 'pi_' + String(++n).padStart(12, '0'),
   kind,
-  state: 'own',
-  note: '',
-  checkedAt: null,
-  file: null,
   v: 0,
   ...over,
   data: { ...EMPTY_ITEM, title, ...over.data },
@@ -45,6 +53,21 @@ const sources = (over: Partial<PassportSources> = {}): PassportSources => ({
   awards: [],
   ...over,
 });
+const ALL: Answers = {
+  goals: ['grant', 'abroad'],
+  level: 'bachelor',
+  busy: ['study'],
+  fields: ['business'],
+  gpa: { value: 4.5, scale: '5' },
+  langs: [{ lang: 'en', level: 'B2', test: '', score: null }],
+  wants: ['grant', 'contest'],
+  where: ['uz', 'online'],
+  past: ['none'],
+  time: '5',
+  money: 'free',
+  block: ['info'],
+  idea: 'Qishloq maktabi uchun kutubxona',
+};
 const all = (s: PassportSources, p: Pick): Pick => ({
   ...p,
   sections: p.sections.map((x) => ({ ...x, on: true })),
@@ -61,12 +84,9 @@ describe('boshqalar ko‘radigan nusxa', () => {
       place: 'Sinov ko‘chasi 1',
     },
     items: [
-      item('job', 'Sotuvchi', { state: 'back', note: 'maxfiy izoh', v: 7 }),
-      item('project', 'Do‘kon loyihasi', {
-        state: 'sent',
-        file: { id: 'maxfiy-fayl', name: 'maxfiy.pdf', size: 5 },
-      }),
-      item('document', 'IELTS', { state: 'ok', checkedAt: 5 }),
+      item('job', 'Sotuvchi', { v: 7 }),
+      item('project', 'Do‘kon loyihasi'),
+      item('document', 'IELTS'),
     ],
     certs: [
       { id: 'TA-AAA-1111', course: 'Tadbirkorlik asoslari', at: Date.UTC(2026, 10, 24, 20) },
@@ -82,18 +102,18 @@ describe('boshqalar ko‘radigan nusxa', () => {
     const cv = portfolioOf(s, newSetup(s, 'job', 'uz'));
     expect(cv.contacts).toEqual([]);
   });
-  it('ichki belgi, fayl, izoh va bekor qilingan sertifikat tushmaydi; uch xil holat ajraladi', () => {
+  it('ichki belgi va bekor qilingan sertifikat tushmaydi; o‘zi yozgani hech qachon «tasdiqlangan» emas', () => {
     const view = portfolioOf(s, all(s, newPick(s)));
     const text = JSON.stringify(view);
-    for (const secret of ['pi_', 'maxfiy', '+998', 'example.uz', 'ko‘chasi', 'TA-BBB'])
+    for (const secret of ['pi_', '+998', 'example.uz', 'ko‘chasi', 'TA-BBB'])
       expect(text).not.toContain(secret);
     const states = Object.fromEntries(
       view.sections.flatMap((x) => (x.entries || []).map((e) => [String(e.title), e.state])),
     );
     expect(states).toEqual({
       Sotuvchi: 'own',
-      'Do‘kon loyihasi': 'sent',
-      IELTS: 'ok',
+      'Do‘kon loyihasi': 'own',
+      IELTS: 'own',
       'Tadbirkorlik asoslari': 'ok',
     });
   });
@@ -120,9 +140,74 @@ describe('boshqalar ko‘radigan nusxa', () => {
   });
 });
 
+describe('«Men haqimda» savollari', () => {
+  it('GPA faqat o‘qiydigan odamdan so‘raladi; tartib bilan, takrorsiz beriladi', () => {
+    expect(askedOf({})).toHaveLength(12);
+    expect(askedOf({})).not.toContain('gpa');
+    expect(askedOf({ level: 'work' })).not.toContain('gpa');
+    expect(askedOf({ level: 'bachelor' })).toHaveLength(13);
+    // bosqichi o'zgarsa, eski GPA hisobga ham, grant moslik oynasiga ham kirmaydi
+    const now: Answers = { ...ALL, level: 'work' };
+    expect(answeredOf(now)).toHaveLength(12);
+    expect(grantHint(now)?.gpa).toBeNull();
+    expect(openOf({})).toBe('goals');
+    expect(openOf({}, 'goals')).toBe('level');
+    expect(openOf({ level: 'work' }, 'goals')).toBe('busy');
+    // o'tkazib yuborilgani shu zahoti qayta chiqmaydi
+    expect(openOf({ ...ALL, goals: undefined }, 'idea')).toBeNull();
+    expect(openOf({ ...ALL, goals: undefined })).toBe('goals');
+    expect(openOf(ALL)).toBeNull();
+  });
+  it('faqat ro‘yxatdagi variant qabul qilinadi, ko‘pi bilan belgilangan sondagi', () => {
+    const ok = (k: (typeof QUESTIONS)[number], v: unknown) => ANSWER[k].safeParse(v).success;
+    for (const k of QUESTIONS) {
+      expect(ok(k, ALL[k]), k).toBe(true);
+      for (const bad of [null, '', [], {}, ['begona'], 'begona' + ' '.repeat(2000), 5])
+        expect(ok(k, bad), k + ' ' + JSON.stringify(bad).slice(0, 20)).toBe(false);
+    }
+    expect(ok('goals', ['grant', 'grant'])).toBe(false);
+    expect(ok('goals', ['grant', 'abroad', 'job', 'skill'])).toBe(false);
+    expect(ok('past', ['none', 'grant'])).toBe(false);
+    expect(ok('gpa', { value: 6, scale: '5' })).toBe(false);
+    expect(ok('langs', [{ lang: 'en', level: '', test: 'ielts', score: 12 }])).toBe(false);
+  });
+  it('eskirgan yoki buzilgan javob tushib qoladi, qolgani o‘qiladi', () => {
+    expect(readAnswers({ ...ALL, goals: ['olib-tashlangan'], begona: 1 })).toEqual({
+      ...ALL,
+      goals: undefined,
+    });
+    for (const bad of [null, undefined, 'x', []]) expect(readAnswers(bad)).toEqual({});
+  });
+  it('javoblar grantlar bo‘limining moslik oynasiga mos keladi', () => {
+    expect(grantHint({ goals: ['grant'] })).toBeNull();
+    expect(grantProfile.parse(grantHint(ALL))).toEqual({
+      level: 'bachelor',
+      fields: ['business'],
+      gpa: { value: 4.5, scale: '5' },
+      langs: ALL.langs,
+    });
+  });
+  it('har savol va variantning uch tilda nomi bor; jins, tug‘ilgan sana va hujjat so‘ralmaydi', () => {
+    for (const at of [0, 1, 2]) {
+      const say = (...t: string[]) => t[at];
+      const q = questionWords(say as never);
+      const c = choiceWords(say as never);
+      for (const k of QUESTIONS) expect(q[k].title && q[k].short, k).toBeTruthy();
+      for (const [k, list] of Object.entries(CHOICES)) {
+        const names = list.map((x) => c[k as keyof typeof CHOICES][x]);
+        expect(names.every(Boolean), k).toBe(true);
+        expect(new Set(names).size, k).toBe(list.length);
+      }
+      expect(JSON.stringify([q, c])).not.toMatch(
+        /jins|tug‘ilgan|pasport|yuklang|gender|birth|passport|upload|пол\b|рожден|паспорт|загрузите/i,
+      );
+    }
+  });
+});
+
 describe('qoidalar', () => {
   it('foiz: hech narsa yo‘q bo‘lsa — yo‘q; kurssiz odam ham 100 % ga yetadi', () => {
-    expect(fillOf(sources()).percent).toBeNull();
+    expect(fillOf(sources(), {}).percent).toBeNull();
     const full = sources({
       profile: { ...EMPTY_PASSPORT, about: 'a', headline: 'b', email: 'n@example.uz' },
       items: [
@@ -131,15 +216,16 @@ describe('qoidalar', () => {
         item('skill', 'Excel'),
         item('skill', 'Canva'),
         item('skill', 'Savdo'),
-        item('language', 'Ingliz tili'),
-        item('document', 'Guvohnoma'),
       ],
     });
-    expect(fillOf(full).percent).toBe(100);
-    expect(fillOf(sources({ items: [item('study', 'x')] })).percent).toBe(14);
+    // 5 ta band va 12 ta savol
+    expect(fillOf(full, {}).percent).toBe(29);
+    expect(fillOf(full, ALL).percent).toBe(100);
+    expect(fillOf(sources({ items: [item('study', 'x')] }), {}).percent).toBe(6);
+    expect(fillOf(sources(), { goals: ['grant'] }).percent).toBe(6);
     // bekor qilingan sertifikat hisobga kirmaydi
     expect(
-      fillOf(sources({ certs: [{ id: 'x', course: 'y', at: 1, off: 2 }] })).percent,
+      fillOf(sources({ certs: [{ id: 'x', course: 'y', at: 1, off: 2 }] }), {}).percent,
     ).toBeNull();
   });
   it('sana va havola', () => {

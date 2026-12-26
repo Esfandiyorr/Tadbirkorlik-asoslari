@@ -33,9 +33,11 @@ import {
 } from '../grants';
 import type { Duty } from '../admin/duties';
 import type { Task } from '../admin/tasks';
+import { grantHint } from '../answers';
 import type { Actor } from '../types';
 import { dutiesOf } from './admin/duties';
 import { editRecord, staleMessage } from './admin/records';
+import { answersOf } from './answers';
 import { ApiError, check } from './auth';
 import { notifyTexts } from './cms/notify';
 import { decide, newKey, rowsOf, type Db } from './commerce/core';
@@ -145,7 +147,7 @@ async function profileOf(a: Actor) {
 /** a — null: kirmagan mehmon ham katalogni ko'radi va filtrlaydi; moslik va saqlash — faqat hisob bilan. */
 export async function grantList(a: Actor | null, now = Date.now()): Promise<GrantListView> {
   const days = await recheckDays();
-  const [rows, profile, saves] = await Promise.all([
+  const [rows, profile, saves, answers] = await Promise.all([
     query<Row>(
       `select g.* from grants g where ${OPEN} order by g.deadline_at nulls last, g.pub_at desc limit 500`,
       [now, days],
@@ -157,7 +159,9 @@ export async function grantList(a: Actor | null, now = Date.now()): Promise<Gran
           [a.id],
         )
       : [],
+    a && commerceOn('passport') ? answersOf(a.id) : null,
   ]);
+  const hint = !profile && answers && grantHint(answers);
   const mine = new Map(saves.map((s) => [s.grant_id, s]));
   return {
     list: rows.map((r) => {
@@ -178,6 +182,7 @@ export async function grantList(a: Actor | null, now = Date.now()): Promise<Gran
             : null,
         }
       : {}),
+    ...(hint ? { hint } : {}),
   };
 }
 const saveOf = (s: SaveRow): GrantSave => ({

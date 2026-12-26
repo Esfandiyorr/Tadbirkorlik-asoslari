@@ -353,7 +353,7 @@ export function StudyQuest() {
       (role === 'teacher' || !!user?.duties?.includes('executor')),
     // 🌍 17: grantlar katalogi — mehmonga ham ochiq (modul grant-ai, faqat mustaqil rejim)
     grantsOn = standalone && !!data.enabledModules?.includes('grant-ai'),
-    // 🪪 19: yutuqlar pasporti va CV (modul passport, faqat mustaqil rejim)
+    // 🪪 19: «Men haqimda» savollari, yozuvlar va CV (modul passport, faqat mustaqil rejim)
     passportOn = standalone && !!data.enabledModules?.includes('passport'),
     // 💾 mustaqil rejim: administrator uchun «Zaxiralar» (modul backups)
     backupsOn = standalone && moduleOn('backups') && role === 'admin',
@@ -387,13 +387,7 @@ export function StudyQuest() {
       ? [
           {
             id: 'pasport',
-            label: tr(
-              lang,
-              'Pasport va CV',
-              'Passport and CV',
-              'Паспорт и CV',
-              'menu.passport.label',
-            ),
+            label: tr(lang, 'Men haqimda', 'About me', 'Обо мне', 'menu.passport.label'),
             icon: IdCard,
           },
         ]
@@ -726,7 +720,7 @@ export function StudyQuest() {
     ) : (
       <GrantsPage key={user?.id || 'guest'} sub={id || ''} />
     );
-  // 🪪 19: o'z pasportim — faqat egasiga; ulashilgan portfolio — havolasi bor har kimga (egasi yopmaguncha)
+  // 🪪 19: o'z ma'lumotim — faqat egasiga; ulashilgan portfolio — havolasi bor har kimga (egasi yopmaguncha)
   else if (mainView === 'pasport')
     content = !passportOn ? (
       <ModuleOff lang={lang} />

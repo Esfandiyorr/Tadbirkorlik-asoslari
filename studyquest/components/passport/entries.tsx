@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   BadgeCheck,
   Circle,
@@ -7,36 +7,31 @@ import {
   ExternalLink,
   FileText,
   Lock,
-  Paperclip,
   Pencil,
   Plus,
-  Send,
   Trash2,
-  Undo2,
 } from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { Confirm } from '../admin/kit';
 import { ItemForm, ProfileForm } from './forms';
-import { Oops, PASSPORT_API, StateMark, useAct, useWords, type Mine } from './common';
+import { Oops, useAct, useWords, type Mine } from './common';
+import { answeredOf, askedOf } from '@/lib/answers';
 import { fillWords } from '@/lib/passport-text';
 import {
   dayDot,
   FILL_STEPS,
   fillOf,
-  hasField,
   ITEM_KINDS,
   LIMITS,
   periodText,
-  PROOF_TYPES,
-  shown,
   usedContacts,
   type ItemKind,
   type PassportItem,
 } from '@/lib/passport';
 
 /* 🗂 19: «Yozuvlarim» — ikkita alohida ro'yxat: UniStay'ning o'z manbasidan kelgani (sertifikat, kurs, yutuq) va odam
-   o'zi kiritgani. Har yozuvda kim tasdiqlagani yozilgan. */
+   o'zi kiritgani. Fayl yuklanmaydi: o'zi kiritgani hech qachon «tasdiqlangan» bo'lib ko'rinmaydi. */
 export function Entries({ mine }: { mine: Mine }) {
   const [edit, setEdit] = useState<{ kind: ItemKind; item?: PassportItem } | null>(null);
   const [profile, setProfile] = useState(false);
@@ -130,10 +125,10 @@ function Own({
       </h2>
       <p className="muted">
         {L(
-          'Bu yozuvlar «O‘zi kiritgan» deb ko‘rinadi. Hujjat qo‘shib, tekshiruvga yuborsangiz va xodim tasdiqlasa — «UniStay tasdiqlagan» bo‘ladi.',
-          'These entries show as “Self-reported”. Add a document and send it for checking: once a staff member confirms it, it shows as “Confirmed by UniStay”.',
-          'Эти записи показываются как «Указано владельцем». Добавьте документ и отправьте на проверку: после подтверждения сотрудником появится «Подтверждено UniStay».',
-          'passport.how-entries-confirmed.text',
+          'CV shu yozuvlardan tuziladi. Hech narsa yuklash shart emas. Boshqalarga ular «O‘zi kiritgan» deb ko‘rinadi.',
+          'Your CV is built from these entries. Nothing to upload. Others see them as “Self-reported”.',
+          'Из этих записей собирается CV. Загружать ничего не нужно. Другим они видны как «Указано владельцем».',
+          'passport.how-entries-used.text',
         )}
       </p>
       {full ? (
@@ -181,45 +176,16 @@ function Own({
   );
 }
 function Item({ i, mine, onEdit }: { i: PassportItem; mine: Mine; onEdit: () => void }) {
-  const { toast } = useApp();
   const { L, W } = useWords();
   const act = useAct(mine);
-  const [ask, setAsk] = useState<'' | 'drop' | 'send'>('');
-  const input = useRef<HTMLInputElement>(null);
+  const [ask, setAsk] = useState(false);
   const d = i.data;
   const when = periodText(d, W.now);
-  const locked = i.state === 'sent';
-  const canFile = hasField(i.kind, 'file');
-  const upload = async (f: File | undefined) => {
-    if (!f) return;
-    if (f.size > LIMITS.file)
-      return act.setError(
-        L(
-          'Fayl 5 MB dan oshmasin.',
-          'The file must be under 5 MB.',
-          'Файл должен быть не больше 5 МБ.',
-          'passport.file-too-big.text',
-        ),
-      );
-    const form = new FormData();
-    form.set('input', JSON.stringify({ op: 'file', id: i.id }));
-    form.set('file', f);
-    if (await act.run(form))
-      toast(
-        L(
-          'Hujjat qo‘shildi',
-          'Document added',
-          'Документ добавлен',
-          'passport.document-added.message',
-        ),
-      );
-  };
   return (
-    <li className="pp-item" data-state={i.state}>
+    <li className="pp-item">
       <div className="pp-item-top">
         <b>{d.title}</b>
         {d.level && <span>{W.levelText(d.level)}</span>}
-        <StateMark state={shown(i.state)} />
       </div>
       {(d.org || when) && <span>{[d.org, when].filter(Boolean).join(' · ')}</span>}
       {d.text && <p className="pf-text">{d.text}</p>}
@@ -229,136 +195,18 @@ function Item({ i, mine, onEdit }: { i: PassportItem; mine: Mine; onEdit: () => 
           <ExternalLink size={14} aria-hidden="true" />
         </a>
       )}
-      {i.state === 'back' && (
-        <p className="pp-back" role="status">
-          {L('Qaytarilgan', 'Returned', 'Возвращено', 'passport.returned.text')}: {i.note}
-        </p>
-      )}
-      {i.file && (
-        <span className="pp-file">
-          <a
-            href={PASSPORT_API + '?file=' + encodeURIComponent(i.file.id)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Paperclip size={15} aria-hidden="true" />
-            {i.file.name}
-          </a>
-          {!locked && (
-            <button
-              type="button"
-              disabled={act.busy}
-              onClick={() => void act.run({ op: 'unfile', id: i.id })}
-            >
-              {L('Olib tashlash', 'Remove', 'Убрать', 'passport.remove-document.button')}
-            </button>
-          )}
-        </span>
-      )}
       <div className="pp-item-acts">
-        {locked ? (
-          <button
-            type="button"
-            disabled={act.busy}
-            onClick={() => void act.run({ op: 'unsend', id: i.id })}
-          >
-            <Undo2 size={15} aria-hidden="true" />
-            {L(
-              'Tekshiruvdan qaytarib olish',
-              'Take back',
-              'Отозвать с проверки',
-              'passport.take-back.button',
-            )}
-          </button>
-        ) : (
-          <>
-            <button type="button" onClick={onEdit}>
-              <Pencil size={15} aria-hidden="true" />
-              {L('Tahrirlash', 'Edit', 'Изменить', 'passport.edit-entry.button')}
-            </button>
-            {canFile && !i.file && (
-              <button type="button" disabled={act.busy} onClick={() => input.current?.click()}>
-                <Paperclip size={15} aria-hidden="true" />
-                {L(
-                  'Hujjat qo‘shish',
-                  'Add a document',
-                  'Добавить документ',
-                  'passport.add-document.button',
-                )}
-              </button>
-            )}
-            {i.file && i.state !== 'ok' && (
-              <button type="button" className="is-main" onClick={() => setAsk('send')}>
-                <Send size={15} aria-hidden="true" />
-                {L(
-                  'Tekshiruvga yuborish',
-                  'Send for checking',
-                  'Отправить на проверку',
-                  'passport.send-check.button',
-                )}
-              </button>
-            )}
-            <button type="button" className="is-drop" onClick={() => setAsk('drop')}>
-              <Trash2 size={15} aria-hidden="true" />
-              {L('O‘chirish', 'Delete', 'Удалить', 'passport.delete-entry.button')}
-            </button>
-          </>
-        )}
+        <button type="button" onClick={onEdit}>
+          <Pencil size={15} aria-hidden="true" />
+          {L('Tahrirlash', 'Edit', 'Изменить', 'passport.edit-entry.button')}
+        </button>
+        <button type="button" className="is-drop" onClick={() => setAsk(true)}>
+          <Trash2 size={15} aria-hidden="true" />
+          {L('O‘chirish', 'Delete', 'Удалить', 'passport.delete-entry.button')}
+        </button>
       </div>
-      {canFile && (
-        <input
-          ref={input}
-          hidden
-          type="file"
-          accept={PROOF_TYPES.join(',')}
-          aria-label={L(
-            '{title}: hujjat fayli',
-            '{title}: document file',
-            '{title}: файл документа',
-            'passport.document-file.aria',
-            { title: d.title },
-          )}
-          onChange={(e) => {
-            void upload(e.target.files?.[0]);
-            e.target.value = '';
-          }}
-        />
-      )}
       <Oops text={act.error} />
-      {ask === 'send' && (
-        <Confirm
-          title={L(
-            'Tekshiruvga yuborilsinmi?',
-            'Send for checking?',
-            'Отправить на проверку?',
-            'passport.send-check.title',
-          )}
-          text={L(
-            'UniStay xodimi hujjatni ochib, yozuv bilan solishtiradi. Qaror chiqqach, hujjat unga yana yopiladi. Tekshiruv paytida yozuv o‘zgarmaydi, keyin matnni o‘zgartirsangiz — tasdiq bekor bo‘ladi.',
-            'A UniStay staff member opens the document and compares it with the entry. After the decision the document is closed to them again. The entry cannot change during the check, and editing it later removes the confirmation.',
-            'Сотрудник UniStay откроет документ и сравнит с записью. После решения документ снова закроется для него. Во время проверки запись не меняется, а если изменить её позже — подтверждение снимется.',
-            'passport.send-check-explained.text',
-          )}
-          yes={L('Yuborish', 'Send', 'Отправить', 'passport.send.button')}
-          no={L('Bekor qilish', 'Cancel', 'Отмена', 'passport.cancel.button')}
-          busy={act.busy}
-          onClose={() => setAsk('')}
-          onYes={async () => {
-            const ok = await act.run({ op: 'send', id: i.id, v: i.v });
-            setAsk('');
-            if (ok)
-              toast(
-                L(
-                  'Tekshiruvga yuborildi',
-                  'Sent for checking',
-                  'Отправлено на проверку',
-                  'passport.sent-check.message',
-                ),
-              );
-          }}
-        />
-      )}
-      {ask === 'drop' && (
+      {ask && (
         <Confirm
           danger
           title={L(
@@ -368,18 +216,18 @@ function Item({ i, mine, onEdit }: { i: PassportItem; mine: Mine; onEdit: () => 
             'passport.delete-entry.title',
           )}
           text={L(
-            '«{title}» o‘chadi, hujjati bo‘lsa — u ham. CV va havoladan ham tushadi. Qaytarib bo‘lmaydi.',
-            '“{title}” will be deleted, along with its document if it has one, and will disappear from your CVs and link. This cannot be undone.',
-            'Запись «{title}» и её документ, если он есть, будут удалены, в том числе из CV и по ссылке. Вернуть нельзя.',
+            '«{title}» o‘chadi, CV va havoladan ham tushadi. Qaytarib bo‘lmaydi.',
+            '“{title}” will be deleted and will disappear from your CVs and link. This cannot be undone.',
+            'Запись «{title}» будет удалена, в том числе из CV и по ссылке. Вернуть нельзя.',
             'passport.delete-entry.text',
             { title: d.title },
           )}
           yes={L('O‘chirish', 'Delete', 'Удалить', 'passport.delete.button')}
           no={L('Bekor qilish', 'Cancel', 'Отмена', 'passport.cancel.button')}
           busy={act.busy}
-          onClose={() => setAsk('')}
+          onClose={() => setAsk(false)}
           onYes={async () => {
-            if (!(await act.run({ op: 'drop', id: i.id }))) setAsk('');
+            if (!(await act.run({ op: 'drop', id: i.id }))) setAsk(false);
           }}
         />
       )}
@@ -481,18 +329,20 @@ function Platform({ mine }: { mine: Mine }) {
 }
 
 /* ---------- 📊 yon ustun ---------- */
-function Fill({ mine }: { mine: Mine }) {
+export function Fill({ mine }: { mine: Mine }) {
   const { L } = useWords();
-  const { percent, done } = fillOf(mine.view);
+  const { answers } = mine.view;
+  const { percent, done } = fillOf(mine.view, answers);
+  const open = askedOf(answers).length - answeredOf(answers).length;
   const words = fillWords(L);
   const left = FILL_STEPS.filter((k) => !done.includes(k));
   return (
     <section className="panel pp-fill">
       <h2>
         {L(
-          'Pasport to‘ldirilishi',
-          'Passport progress',
-          'Заполнение паспорта',
+          'Ma’lumotlar to‘ldirilishi',
+          'How complete it is',
+          'Насколько заполнено',
           'passport.progress.title',
         )}
       </h2>
@@ -511,8 +361,22 @@ function Fill({ mine }: { mine: Mine }) {
           <progress max={100} value={percent} aria-hidden="true" />
         </>
       )}
-      {left.length ? (
+      {left.length || open ? (
         <ul>
+          {open > 0 && (
+            <li>
+              <Circle size={18} aria-hidden="true" />
+              <a href="#pasport">
+                {L(
+                  'Savollarga javob bering: {n} ta qoldi',
+                  'Answer the questions: {n} left',
+                  'Ответьте на вопросы: осталось {n}',
+                  'passport.fill-questions.link',
+                  { n: open },
+                )}
+              </a>
+            </li>
+          )}
           {left.map((k) => (
             <li key={k}>
               <Circle size={18} aria-hidden="true" />
@@ -540,7 +404,7 @@ function Fill({ mine }: { mine: Mine }) {
     </section>
   );
 }
-function Learning({ mine }: { mine: Mine }) {
+export function Learning({ mine }: { mine: Mine }) {
   const { L } = useWords();
   const x = mine.view.learning;
   if (!x) return null;

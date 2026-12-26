@@ -28,9 +28,9 @@ export function passportWords(L: Say) {
     skill: L('Ko‘nikmalar', 'Skills', 'Навыки', 'passport.section-skill.title'),
     language: L('Tillar', 'Languages', 'Языки', 'passport.section-language.title'),
     document: L(
-      'Boshqa hujjatlar',
-      'Other documents',
-      'Другие документы',
+      'Boshqa sertifikatlar',
+      'Other certificates',
+      'Другие сертификаты',
       'passport.section-document.title',
     ),
     cert: L('Sertifikatlar', 'Certificates', 'Сертификаты', 'passport.section-cert.title'),
@@ -50,9 +50,9 @@ export function passportWords(L: Say) {
     skill: L('Ko‘nikma', 'Skill', 'Навык', 'passport.kind-skill.label'),
     language: L('Til', 'Language', 'Язык', 'passport.kind-language.label'),
     document: L(
-      'Tashqi hujjat',
-      'Outside document',
-      'Внешний документ',
+      'Boshqa sertifikat',
+      'Other certificate',
+      'Другой сертификат',
       'passport.kind-document.label',
     ),
   };
@@ -78,7 +78,7 @@ export function passportWords(L: Say) {
       'passport.contact-link.label',
     ),
   };
-  /** uch xil yozuv: hech qachon aralashmaydi */
+  /** ikki xil yozuv: hech qachon aralashmaydi */
   const state: Record<ShownState, string> = {
     ok: L(
       'UniStay tasdiqlagan',
@@ -86,7 +86,6 @@ export function passportWords(L: Say) {
       'Подтверждено UniStay',
       'passport.state-ok.text',
     ),
-    sent: L('Tekshirilmoqda', 'Being checked', 'На проверке', 'passport.state-sent.text'),
     own: L('O‘zi kiritgan', 'Self-reported', 'Указано владельцем', 'passport.state-own.text'),
   };
   return {
@@ -203,18 +202,6 @@ export const fillWords = (L: Say): Record<FillStep, string> => ({
     'Укажите хотя бы 3 навыка',
     'passport.fill-skills.text',
   ),
-  language: L(
-    'Biladigan tillaringizni yozing',
-    'Add the languages you know',
-    'Укажите языки',
-    'passport.fill-language.text',
-  ),
-  proof: L(
-    'Sertifikat yoki hujjat qo‘shing',
-    'Add a certificate or document',
-    'Добавьте сертификат или документ',
-    'passport.fill-proof.text',
-  ),
 });
 
 /** Yozuv turiga qarab maydon nomlari va misollar. */
@@ -314,16 +301,16 @@ export function fieldWords(L: Say, k: ItemKind): { title: string; org: string; h
     default:
       return {
         title: L(
-          'Hujjat nomi',
-          'Document name',
-          'Название документа',
+          'Sertifikat nomi',
+          'Certificate name',
+          'Название сертификата',
           'passport.document-title.label',
         ),
         org: L('Kim bergan', 'Issued by', 'Кем выдан', 'passport.document-org.label'),
         hint: L(
-          'Masalan: IELTS sertifikati',
-          'For example: IELTS certificate',
-          'Например: сертификат IELTS',
+          'Masalan: IELTS 6.5',
+          'For example: IELTS 6.5',
+          'Например: IELTS 6.5',
           'passport.document-title.hint',
         ),
       };

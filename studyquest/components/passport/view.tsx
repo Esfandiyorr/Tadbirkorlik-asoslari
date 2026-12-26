@@ -62,7 +62,6 @@ function Section({ s }: { s: ShownSection }) {
               <li key={i}>
                 {name(e.title)}
                 {e.level && <small> — {W.levelText(e.level)}</small>}
-                {s.key !== 'award' && e.state !== 'own' && <StateMark state={e.state} />}
               </li>
             ))}
           </ul>

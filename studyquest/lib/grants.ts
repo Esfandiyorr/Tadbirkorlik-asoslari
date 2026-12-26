@@ -635,6 +635,8 @@ export type GrantListView = {
   list: GrantCard[];
   /** null — ma'lumot berilmagan (rozilik yo'q) */
   profile?: { data: GrantProfile; at: number; v: number } | null;
+  /** «Men haqimda» savollaridagi javoblari: moslik oynasi shu bilan ochiladi (hali saqlanmagan, rozilik so'raladi) */
+  hint?: GrantProfile;
   me: boolean;
 };
 export type SavedGrant = {

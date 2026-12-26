@@ -261,17 +261,12 @@ function view(f: HomeFact, lang: Lang, card: boolean): View {
       return {
         value: f.percent + '%',
         label: L(
-          'Pasportingiz to‘ldirilgan',
-          'Your passport is filled in',
-          'Паспорт достижений заполнен',
+          'Ma’lumotlaringiz to‘ldirilgan',
+          'Your details are filled in',
+          'Ваши данные заполнены',
           'home.fact-passport.label',
         ),
-        of: L(
-          'Yutuqlar pasporti va CV',
-          'Achievement passport and CV',
-          'Паспорт достижений и CV',
-          'home.fact-passport.text',
-        ),
+        of: L('Men haqimda va CV', 'About me and CV', 'Обо мне и CV', 'home.fact-passport.text'),
         href: 'pasport',
         icon: ['passport', '🪪'],
       };

@@ -606,8 +606,9 @@ const PAGES: Page[] = [
     id: 'passport',
     href: '#pasport',
     key: 'menu.passport.label',
-    def: ['Pasport va CV', 'Passport and CV', 'Паспорт и CV'],
-    words: 'yutuqlar pasporti rezyume portfolio resume tajriba ko‘nikma резюме портфолио',
+    def: ['Men haqimda', 'About me', 'Обо мне'],
+    words:
+      'cv savollar tavsiya yutuqlar rezyume portfolio resume tajriba ko‘nikma резюме портфолио',
     on: (c) => signed(c) && passportOn(),
   },
   {

@@ -11,7 +11,6 @@ import { qrMatrix } from '../qr';
    Sahifalash: har qator o'lchab chiqiladi va o'zi qo'yiladi. Sig'magan qator keyingi betga o'tadi, uzun so'z va havola
    qator ichida bo'linadi — matn kesilmaydi. Bo'sh maydon uchun joy qoldirilmaydi: berilmagan narsa chizilmaydi.
    Shriftda yo'q belgi (masalan, emoji) o'rniga katakcha chiqarilmaydi: u tushiriladi va missing ro'yxatida aytiladi. */
-export type CvMark = { kind: 'ok' | 'wait'; text: string };
 export type CvEntry = {
   title: string;
   sub?: string;
@@ -19,7 +18,8 @@ export type CvEntry = {
   text?: string;
   /** ko'rinadigan yozuv va u ochadigan manzil */
   link?: { text: string; url: string };
-  mark?: CvMark;
+  /** kim tasdiqlagani: yashil belgi bilan */
+  mark?: string;
   /** sertifikat tekshiruvi manzili — yonida QR-kod chiziladi */
   qr?: string;
 };
@@ -239,26 +239,16 @@ export async function renderCv(cv: CvDoc): Promise<CvPdf> {
     }
   }
   const MARK: Style = { size: 8.2 };
-  function mark(m: CvMark, x: number) {
+  function mark(text: string, x: number) {
     need(high(MARK));
-    const color = m.kind === 'ok' ? GOOD : SOFT;
-    doc.lineWidth(1.1).strokeColor(color).lineJoin('round').lineCap('round');
-    if (m.kind === 'ok')
-      doc
-        .moveTo(x + 0.6, y + 6.2)
-        .lineTo(x + 2.8, y + 8.4)
-        .lineTo(x + 7, y + 3.4)
-        .stroke();
-    else {
-      doc.circle(x + 3.6, y + 5.9, 3.1).stroke();
-      doc
-        .moveTo(x + 3.6, y + 4.2)
-        .lineTo(x + 3.6, y + 6)
-        .lineTo(x + 4.9, y + 6.7)
-        .stroke();
-    }
-    const list = wrap(m.text, MARK, W - 11);
-    lines(list, x + 11, { ...MARK, color });
+    doc.lineWidth(1.1).strokeColor(GOOD).lineJoin('round').lineCap('round');
+    doc
+      .moveTo(x + 0.6, y + 6.2)
+      .lineTo(x + 2.8, y + 8.4)
+      .lineTo(x + 7, y + 3.4)
+      .stroke();
+    const list = wrap(text, MARK, W - 11);
+    lines(list, x + 11, { ...MARK, color: GOOD });
   }
   const QR = 50;
   function qr(url: string, x: number, top: number) {

@@ -13,7 +13,7 @@ import {
 import { passportWords, type PassportWords, type Say } from '../passport-text';
 import type { Lang } from '../types';
 import { currentLive } from './cms/live';
-import type { CvDoc, CvEntry, CvMark, CvSection } from './cv-pdf';
+import type { CvDoc, CvEntry, CvSection } from './cv-pdf';
 
 /* 📄 19: tanlangan nusxa (Portfolio) → CV hujjati. Nomlar va izohlar «Dizayn va kontent»dan, to'rt ko'rinishda:
    o'zbek lotin, o'zbek kirill (lotin matnidan o'giriladi), rus, ingliz. Foydalanuvchining o'z yozgani o'zgartirilmaydi. */
@@ -81,10 +81,8 @@ export async function cvDocument(p: Portfolio, cv: CvLang, site: string): Promis
     ...(all.length ? { foot: all.some((e) => e.state === 'ok') ? w.footMixed : w.footOwn } : {}),
   };
 }
-const markOf = (e: ShownEntry, w: PassportWords): CvMark | undefined =>
-  e.state === 'own'
-    ? undefined
-    : { kind: e.state === 'ok' ? 'ok' : 'wait', text: w.state[e.state] };
+const markOf = (e: ShownEntry, w: PassportWords): string | undefined =>
+  e.state === 'ok' ? w.state.ok : undefined;
 function sectionOf(
   s: ShownSection,
   w: PassportWords,
@@ -98,15 +96,11 @@ function sectionOf(
       return { title, text: s.text };
     case 'skill':
     case 'language':
-      // qisqa yozuvlar bitta satrda; tekshirilgani shu yerning o'zida so'z bilan aytiladi
+      // qisqa yozuvlar bitta satrda
       return {
         title,
         tags: list.map((e) =>
-          [
-            String(e.title),
-            ...(e.level ? [' — ', w.levelText(e.level)] : []),
-            ...(e.state === 'own' ? [] : [` (${w.state[e.state]})`]),
-          ].join(''),
+          [String(e.title), ...(e.level ? [' — ', w.levelText(e.level)] : [])].join(''),
         ),
       };
     case 'award':

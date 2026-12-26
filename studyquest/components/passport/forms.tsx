@@ -188,17 +188,6 @@ export function ItemForm({
       onClose={onClose}
     >
       <form className="pp-form" onSubmit={(e) => void save(e)}>
-        {item?.state === 'ok' && (
-          <p className="pp-note">
-            <Lock size={16} aria-hidden="true" />
-            {L(
-              'Bu yozuv tasdiqlangan. Uni o‘zgartirsangiz, tasdiq bekor bo‘ladi va qayta yuborish kerak bo‘ladi.',
-              'This entry is confirmed. Changing it removes the confirmation, and you would need to send it again.',
-              'Эта запись подтверждена. Если изменить её, подтверждение снимется и нужно будет отправить снова.',
-              'passport.editing-removes-confirmation.text',
-            )}
-          </p>
-        )}
         <label className="ad-field">
           {words.title}
           <input
