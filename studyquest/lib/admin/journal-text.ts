@@ -61,6 +61,8 @@ const ACTION: Record<string, string> = {
   'task:assign': 'Vazifa biriktirildi',
   'task:later': 'Vazifa keyinga rejalashtirildi',
   'task:done': 'Vazifa bajarildi',
+  'cert:off': 'Sertifikat bekor qilindi',
+  'cert:on': 'Sertifikat qayta amalga kiritildi',
   'task:reopen': 'Vazifa qayta ochildi',
   duties: 'Vakolat o‘zgardi',
   role: 'Rol o‘zgardi',

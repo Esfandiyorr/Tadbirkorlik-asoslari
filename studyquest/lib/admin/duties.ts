@@ -10,6 +10,7 @@ export const DUTIES = [
   'grant-editor',
   'grant-checker',
   'grant-publisher',
+  'passport-checker',
 ] as const;
 export type Duty = (typeof DUTIES)[number];
 /** Faqat shu modul yoqilganda beriladigan vakolatlar: o'chiq bo'lsa ro'yxatda ko'rinmaydi. */
@@ -17,6 +18,7 @@ export const DUTY_MODULE: Partial<Record<Duty, string>> = {
   'grant-editor': 'grant-ai',
   'grant-checker': 'grant-ai',
   'grant-publisher': 'grant-ai',
+  'passport-checker': 'passport',
 };
 
 export const DUTY_INFO: Record<Duty, { title: string; text: string }> = {
@@ -48,6 +50,10 @@ export const DUTY_INFO: Record<Duty, { title: string; text: string }> = {
     title: 'Grantlar: nashr qiluvchi',
     text: 'Tekshirilgan imkoniyatni saytga chiqaradi va saytdan oladi.',
   },
+  'passport-checker': {
+    title: 'Pasport hujjatlari: tekshiruvchi',
+    text: 'Foydalanuvchi tekshiruvga yuborgan hujjatni ochib solishtiradi, tasdiqlaydi yoki sababi bilan qaytaradi. O‘zinikini tekshira olmaydi.',
+  },
 };
 
 /** Vazifalar bo'limlari — «Bugungi ishlar»dagi har bir ish aynan bittasiga tegishli. */
@@ -66,6 +72,7 @@ export const SECTIONS = [
   'library',
   'files',
   'grants',
+  'passport',
   'system',
   'manual',
 ] as const;
@@ -85,6 +92,7 @@ export const SECTION_TITLE: Record<Section, string> = {
   library: 'Kutubxona',
   files: 'Muammoli fayllar',
   grants: 'Grantlar katalogi',
+  passport: 'Pasport hujjatlari',
   system: 'Tizim',
   manual: 'Qo‘lda qo‘shilgan',
 };
@@ -98,6 +106,7 @@ export const DUTY_SECTIONS: Record<Duty, Section[]> = {
   'grant-editor': ['grants', 'manual'],
   'grant-checker': ['grants', 'manual'],
   'grant-publisher': ['grants', 'manual'],
+  'passport-checker': ['passport', 'manual'],
 };
 export const TEACHER_SECTIONS: Section[] = [
   'questions',

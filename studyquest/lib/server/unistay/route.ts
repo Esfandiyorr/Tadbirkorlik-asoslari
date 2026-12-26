@@ -28,7 +28,10 @@ export function route(fn: (req: NextRequest) => Promise<NextResponse | Response>
       if (req.method !== 'GET' && req.method !== 'HEAD') sameOrigin(req);
       return await fn(req);
     } catch (e) {
-      return failure(e);
+      // xato javob ham keshlanmaydi: yopilgan havola yoki tugagan ruxsat eski nusxadan ochilib qolmasin
+      const r = failure(e);
+      if (!r.headers.has('Cache-Control')) r.headers.set('Cache-Control', noStore['Cache-Control']);
+      return r;
     }
   };
 }

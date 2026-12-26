@@ -305,7 +305,14 @@
   ) {
   --tint: var(--cb-pink);
 }
-.cabinet :is([data-box='saved'], [data-stat='books'], [data-box='start'], [data-box='grants']) {
+.cabinet
+  :is(
+    [data-box='saved'],
+    [data-stat='books'],
+    [data-box='start'],
+    [data-box='grants'],
+    [data-box='passport']
+  ) {
   --tint: var(--cb-teal);
 }
 .cabinet

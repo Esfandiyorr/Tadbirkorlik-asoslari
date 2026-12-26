@@ -50,7 +50,7 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
   page,
   browser,
 }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   await as(page, 'demo-admin');
   await reset(page);
   const student = await (
@@ -89,17 +89,18 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
   await page.locator('.exa-list > li').first().getByLabel('Faqat imtihon uchun').click();
   await expect(page.locator('.exa-list > li.is-exam')).toHaveCount(1);
   await expect(box.locator('h3')).toContainText('faqat imtihon: 1');
-  for (const t of [2, 3])
+  const upload = async (t: number, n: number) =>
     expect(
       (
         await exam(page, 'admin', {
           op: 'import',
           topic: 'm' + t,
-          text: block(t, 3),
+          text: block(t, n),
           replace: true,
         })
       ).ok(),
     ).toBe(true);
+  for (const t of [2, 3]) await upload(t, 3);
 
   // mehmon: nimalar borligi va «bepul — kiring»
   const guest = await (
@@ -113,6 +114,8 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
   // talaba: to'lovsiz ochiq — 1-mavzu bo'yicha mashq (faqat imtihon savolisiz: 2 ta)
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(student.locator('.ex-tiles')).toContainText('0/8');
+  // 19: savollar to'liq emas — sertifikat haqida oldindan aytiladi
+  await expect(student.locator('.ex-partial')).toContainText('savollar to‘liq bo‘lgach');
   const topics = student.locator('.ex-topics li');
   await expect(topics).toHaveCount(15);
   await expect(topics.first()).toContainText('2 ta savol');
@@ -132,16 +135,24 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
     '1 ta savol',
   );
 
-  // yakuniy sinov: 9 savol (faqat imtihon savoli ham), javoblar serverda ham saqlanadi
+  // hamma mavzuga savol yuklandi: endi sertifikat beriladi
+  for (let t = 4; t <= 15; t++) await upload(t, 3);
+  await student.reload({ waitUntil: 'domcontentloaded' });
+  await expect(student.locator('.ex-actions')).toBeVisible();
+  await expect(student.locator('.ex-partial')).toHaveCount(0);
+
+  // yakuniy sinov: 45 savol (faqat imtihon savoli ham), javoblar serverda ham saqlanadi
   student.once('dialog', (d) => void d.accept());
   await student.getByRole('button', { name: /Yakuniy sinov/ }).click();
   const final = student.locator('.ex-run.is-final');
   await expect(final.locator('.ex-timer')).toContainText(/(59|60):\d\d/);
-  await expect(final.locator('fieldset')).toHaveCount(9);
-  await expect(final.locator('legend').filter({ hasText: '1-mavzu, 1-savol' })).toHaveCount(1);
+  await expect(final.locator('fieldset')).toHaveCount(45);
+  await expect(final.locator('legend').filter({ hasText: /(^|\D)1-mavzu, 1-savol/ })).toHaveCount(
+    1,
+  );
   const qs = await final.locator('fieldset').all();
   for (const q of qs.slice(0, 4)) await q.getByRole('button', { name: /Ha, to‘g‘ri/ }).click();
-  await expect(final.locator('.ex-run-head')).toContainText('4/9');
+  await expect(final.locator('.ex-run-head')).toContainText('4/45');
   await expect(final.locator('[data-server]')).toContainText('serverda ham');
   // qurilma xotirasi tozalanib sahifa yangilansa ham — o'sha sinov, vaqt qaytadan boshlanmaydi, 4 javob serverdan
   await student.evaluate(() => {
@@ -149,11 +160,11 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
       if (k.startsWith('sq-exam-')) localStorage.removeItem(k);
   });
   await student.reload({ waitUntil: 'domcontentloaded' });
-  await expect(final.locator('.ex-run-head')).toContainText('4/9');
+  await expect(final.locator('.ex-run-head')).toContainText('4/45');
   await expect(final.locator('.ex-timer')).toContainText(/(59|60):\d\d/);
   for (const q of await final.locator('fieldset').all())
     await q.getByRole('button', { name: /Ha, to‘g‘ri/ }).click();
-  await expect(final.locator('.ex-run-head')).toContainText('9/9');
+  await expect(final.locator('.ex-run-head')).toContainText('45/45');
   const finishing = student.waitForRequest(
     (r) =>
       r.url().endsWith('/api/exam') &&
@@ -162,7 +173,7 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
   );
   await final.getByRole('button', { name: /Topshirish/ }).click();
   const done = student.locator('.ex-done');
-  await expect(done).toContainText('9/9 · 100 %');
+  await expect(done).toContainText('45/45 · 100 %');
   await expect(done).toContainText('sertifikat oldingiz');
   // 08: o'sha topshirish qayta yuborilsa (javob kelmay qolib yana bosilgan) — natija va sertifikat bitta
   const runsNow = async () =>
@@ -173,7 +184,7 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
   });
   expect(resent.ok()).toBe(true);
   const repeat = (await resent.json()) as { again?: boolean; cert?: string; score: number };
-  expect(repeat).toMatchObject({ again: true, score: 9, passed: true });
+  expect(repeat).toMatchObject({ again: true, score: 45, passed: true });
   expect(await runsNow()).toBe(before);
   await done.getByRole('button', { name: /Sertifikatni ko‘rish/ }).click();
   await expect.poll(() => new URL(student.url()).hash).toBe('#sertifikat/' + repeat.cert);
@@ -182,12 +193,47 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
   await expect(cert).toContainText(
     '«Tadbirkorlik asoslari» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.',
   );
-  await expect(cert).toContainText('9 / 9');
+  // 19: ball va guruh chop etiladigan nusxaga faqat egasi tanlasa tushadi
+  await expect(cert).not.toContainText('45 / 45');
+  await student.getByLabel('Ball va guruhni ham yozish').check();
+  await expect(cert).toContainText('45 / 45');
   await expect(cert.locator('.cert-qr svg')).toBeVisible();
   // QR-kod olib keladigan sahifa mehmonga ham ochiladi
   const url = student.url();
   await guest.goto(url, { waitUntil: 'domcontentloaded' });
   await expect(guest.locator('.cert-valid')).toContainText('Sertifikat haqiqiy');
+  // mehmon faqat ism, kurs, sana va holatni ko'radi
+  const facts = guest.locator('.cert-facts');
+  await expect(facts.locator('dt')).toHaveText(['Ism', 'Kurs', 'Berilgan sana', 'Holati']);
+  await expect(facts).toContainText('Amalda');
+  await expect(guest.locator('.cert')).toHaveCount(0);
+  await expect(guest.getByRole('button', { name: /Chop etish/ })).toHaveCount(0);
+
+  // administrator sababi bilan bekor qiladi: QR endi «haqiqiy» demaydi, egasi sababini ko'radi
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('.exa-certs summary').click();
+  await page
+    .locator('.exa-certs')
+    .getByLabel(/Sertifikat raqami/)
+    .fill(repeat.cert!);
+  await page.locator('.exa-certs').getByRole('button', { name: 'Bekor qilish…' }).click();
+  await page
+    .locator('.exa-certs')
+    .getByLabel(/Sababi/)
+    .fill('Sinov uchun bekor qilindi');
+  await page
+    .locator('.exa-certs')
+    .getByRole('button', { name: 'Bekor qilish', exact: true })
+    .click();
+  await expect(page.locator('.exa-certs')).toContainText('bekor qilingan');
+  await guest.reload({ waitUntil: 'domcontentloaded' });
+  await expect(guest.locator('.cert-valid')).toContainText('Sertifikat bekor qilingan');
+  await expect(facts).toContainText('Bekor qilingan:');
+  await expect(guest.getByText('Sertifikat haqiqiy')).toHaveCount(0);
+  await expect(guest.getByText('Sinov uchun bekor qilindi')).toHaveCount(0);
+  await student.reload({ waitUntil: 'domcontentloaded' });
+  await expect(student.locator('.cert-facts')).toContainText('Sinov uchun bekor qilindi');
+  await expect(student.getByRole('button', { name: /Chop etish/ })).toHaveCount(0);
   await guest.goto('/#sertifikat/TA-NOPE-0000', { waitUntil: 'domcontentloaded' });
   await expect(guest.getByText('Sertifikat topilmadi')).toBeVisible();
   await guest.context().close();

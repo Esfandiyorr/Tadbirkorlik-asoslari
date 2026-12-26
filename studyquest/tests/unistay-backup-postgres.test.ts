@@ -273,7 +273,8 @@ describe.skipIf(!APP_URL || !OWNER_URL || !RESTORE_URL)(
         bad.replace('.usb2', '.manifest.json'),
       );
       expect((await checkArchive(bad)).ok).toBe(false);
-    });
+      // to'rt marta tiklashga urinadi: sekin mashinada (CI) 5 soniyaga sig'masligi mumkin
+    }, 30_000);
 
     it('bo‘sh bazaga tiklash: fayllar, hisoblar, ballar va bog‘lanishlar mos; vaqt o‘lchanadi', async () => {
       const report = await restoreBackup({

@@ -36,6 +36,8 @@ export type HomeMine = {
   bonus?: { percent: number; until: number };
   /** saqlagan imkoniyatlari ichida eng yaqin muddat (17) */
   grant?: { id: string; title: string; days: number };
+  /** yutuqlar pasporti necha foiz to'ldirilgan (19); bo'sh bo'lsa — yo'q */
+  passport?: number;
 };
 
 export type HomeFact =
@@ -54,6 +56,7 @@ export type HomeFact =
   | { kind: 'share'; sum: number }
   | { kind: 'bonus'; percent: number; until: number }
   | { kind: 'grant'; id: string; title: string; days: number }
+  | { kind: 'passport'; percent: number }
   | { kind: 'order'; n: number; title: string; stage: OrderStage; days?: number }
   | { kind: 'book'; id: string; title: string; percent: number }
   | { kind: 'arena'; points: number }
@@ -177,6 +180,7 @@ export function homeFacts(i: FactsInput): HomeFact[] {
     ...(mine?.arena && !shut.includes('arena')
       ? [{ kind: 'arena' as const, points: mine.arena }]
       : []),
+    ...(mine?.passport ? [{ kind: 'passport' as const, percent: mine.passport }] : []),
   ];
   /* saytda hozir ochiq narsalar */
   const site = (skip: string[] = []): HomeFact[] => {

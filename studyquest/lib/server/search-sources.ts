@@ -17,6 +17,7 @@ import { cabinetOn } from './cabinet';
 import { groupedStudent, myJoins, openCourses, paidView, withVisible } from './course-access';
 import { demoAcademic, withCourse, withLimits } from './lesson-view';
 import { grantDocs, grantsOn } from './grants';
+import { passportOn } from './passport';
 import { myReading, readLibrary, viewerOf } from './library';
 import { readNews } from './news';
 import { Platform, withExtraCourses } from './platform';
@@ -79,6 +80,8 @@ type Study = {
     at: number;
     reach: Reach;
     state: SearchState;
+    /** o'qib bo'lingan — hozir qulflangan bo'lsa ham */
+    done: boolean;
     why?: SearchWhy;
   }[];
   quizzes: Quiz[];
@@ -95,8 +98,8 @@ function reachOf(a: Actor | null, c: Course, paid: boolean, open: Set<string>): 
       ? 'closed'
       : 'free';
 }
-async function study(c: SearchContext): Promise<Study> {
-  const { a } = c;
+/** 19 (yutuqlar pasporti) ham shundan oladi: darslar va o'qilgani — sayt ko'rsatadigan qoidaning o'zi bilan. */
+export async function studyOf(a: SearchContext['a']): Promise<Study> {
   const data = standalone()
     ? withVisible(withExtraCourses(await publishedCatalog(), a?.role), a, {
         joins: a ? await myJoins(a) : undefined,
@@ -145,18 +148,19 @@ async function study(c: SearchContext): Promise<Study> {
           ? 'closed'
           : undefined;
     const h = history[lesson.id]?.status;
+    const done = finished.has(lesson.id) || h === 'read';
     const state: SearchState = why
       ? 'locked'
-      : finished.has(lesson.id) || h === 'read'
+      : done
         ? 'done'
         : h === 'started'
           ? 'started'
           : 'open';
-    return [{ lesson, course, at, reach, state, ...(why ? { why } : {}) }];
+    return [{ lesson, course, at, reach, state, done, ...(why ? { why } : {}) }];
   });
   return { courses, lessons, quizzes: data.quizzes as Quiz[] };
 }
-const studied = (c: SearchContext) => c.once('study', () => study(c));
+const studied = (c: SearchContext) => c.once('study', () => studyOf(c.a));
 /** Yopiq dars: kurs sahifasi (kirish yo'li, narx yoki guruh tanlash o'sha yerda). */
 const lessonHref = (x: Study['lessons'][number], slide?: number) =>
   x.state === 'locked' && x.why !== 'soon'
@@ -597,6 +601,14 @@ const PAGES: Page[] = [
     def: ['Grantlar', 'Grants', 'Гранты'],
     words: 'stipendiya yozgi maktab almashinuv stajirovka scholarship стипендия стажировка',
     on: () => grantsOn(),
+  },
+  {
+    id: 'passport',
+    href: '#pasport',
+    key: 'menu.passport.label',
+    def: ['Pasport va CV', 'Passport and CV', 'Паспорт и CV'],
+    words: 'yutuqlar pasporti rezyume portfolio resume tajriba ko‘nikma резюме портфолио',
+    on: (c) => signed(c) && passportOn(),
   },
   {
     id: 'badges',

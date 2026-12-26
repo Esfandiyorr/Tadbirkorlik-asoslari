@@ -15,17 +15,23 @@ const config: NextConfig = {
   experimental: { proxyClientMaxBodySize: '22mb' },
   // 🖼 16.1: tayyor ish namunasi PDF'dan serverda yasaladi. Kutubxona alohida oqimda (worker) ish papkasidagi
   // node_modules'dan ochiladi — kuzatuvchi buni ko'rmaydi, shuning uchun fayllari shu yerda aytiladi.
-  outputFileTracingIncludes: Object.fromEntries(
-    ['/api/services', '/api/order-care'].map((r) => [
-      r,
-      [
-        'node_modules/@hyzyla/pdfium/package.json',
-        'node_modules/@hyzyla/pdfium/dist/index.cjs',
-        'node_modules/@hyzyla/pdfium/dist/pdfium.wasm',
-        'node_modules/@hyzyla/pdfium/dist/vendor/**/*',
-      ],
-    ]),
-  ),
+  // 📄 19: CV shu yerda yasaladi — PDF kutubxonasi yig'ilmaga qo'shilmasdan node_modules'dan, shriftlari assets/fonts dan
+  // o'qiladi.
+  serverExternalPackages: ['pdfkit'],
+  outputFileTracingIncludes: {
+    '/api/passport': ['assets/fonts/*', 'node_modules/pdfkit/js/data/*'],
+    ...Object.fromEntries(
+      ['/api/services', '/api/order-care'].map((r) => [
+        r,
+        [
+          'node_modules/@hyzyla/pdfium/package.json',
+          'node_modules/@hyzyla/pdfium/dist/index.cjs',
+          'node_modules/@hyzyla/pdfium/dist/pdfium.wasm',
+          'node_modules/@hyzyla/pdfium/dist/vendor/**/*',
+        ],
+      ]),
+    ),
+  },
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   turbopack: {
     root: process.cwd(),

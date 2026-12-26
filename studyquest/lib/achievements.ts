@@ -1,6 +1,5 @@
-'use client';
-import { courseTotals } from '@/lib/points';
-import type { Data } from '@/lib/types';
+import { courseTotals } from './points';
+import type { Data } from './types';
 
 /* ============================== YUTUQLAR ============================== */
 type Achievement = {

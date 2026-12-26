@@ -2,7 +2,8 @@
    kirgan hamma uchun bepul (08 dan; eski xaridlar tarixda qoladi); savollarni administrator mavzu bo'yicha yuklaydi
    (Sayt boshqaruvi → 🎯 Yakuniy test savollari). Talaba mavzu bo'yicha, aralash va xatolari ustida mashq qiladi;
    yakuniy sinovdan (har mavzudan FINAL.perTopic savol, FINAL.minutes daqiqa) FINAL.pass % va undan ko'p olsa —
-   QR-kodli sertifikat oladi. Server — lib/server/exam.ts. Brauzer va server uchun umumiy turlar va savol o'qish shu yerda. */
+   QR-kodli sertifikat oladi. 19: savollar to'plami to'liq bo'lmasa sertifikat berilmaydi; QR tekshiruvida faqat ism,
+   kurs, sana va holat ko'rinadi. Server — lib/server/exam.ts. Brauzer va server uchun umumiy turlar va savol o'qish shu yerda. */
 
 export type Tri = [string, string, string];
 
@@ -36,17 +37,25 @@ export type ExamRun = {
   pct: number;
   passed: boolean;
   cert?: string;
+  /** sertifikati bekor qilingan sana */
+  off?: number;
 };
 export type ExamCert = {
   id: string;
   name: string;
-  group?: string;
-  score: number;
-  total: number;
-  pct: number;
   at: number;
   course: string;
-  teacher: string;
+  /** bekor qilingan sana; yo'q bo'lsa — sertifikat amalda */
+  off?: number;
+  /** faqat egasi va administratorga: natija, guruh, o'qituvchi, bekor qilish sababi */
+  own?: {
+    group?: string;
+    score: number;
+    total: number;
+    pct: number;
+    teacher: string;
+    why?: string;
+  };
 };
 export type ExamView = {
   /** bo'lim ochiqmi (tizimga kirgan har kim uchun) */
@@ -57,7 +66,8 @@ export type ExamView = {
   total: number;
   /** oxirgi urinishda xato qilingan savollar */
   mistakes: number;
-  final: { count: number; minutes: number; pass: number };
+  /** ready — hamma mavzuda yetarli savol bor: shundagina sertifikat beriladi */
+  final: { count: number; minutes: number; pass: number; ready: boolean };
   runs: ExamRun[];
   /** tugallanmagan yakuniy sinov (sahifa yangilansa davom etadi; ans — serverda saqlangan javoblar) */
   open?: { id: string; end: number; items: ExamItem[]; ans?: Record<string, number> } | null;
@@ -72,6 +82,8 @@ export type ExamAdminView = {
   /** avval sotib olganlar (eski xaridlar tarixi, yangilari oldin) va berilgan sertifikatlar soni */
   buyers: { uid: string; name: string; at: number }[];
   certs: number;
+  /** berilgan sertifikatlar (yangisi oldin) */
+  certList: { id: string; name: string; at: number; off?: number; why?: string }[];
 };
 
 /* ---------- 📥 savollarni matndan o'qish ---------- */

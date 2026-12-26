@@ -18,5 +18,6 @@ export const COMMERCE = [
   'teacher-courses',
   'teacher-apply',
   'grant-ai',
+  'passport',
 ] as const;
 export const noticesOn = () => COMMERCE.some(commerceOn);

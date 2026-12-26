@@ -9,14 +9,18 @@ export const dynamic = 'force-dynamic';
 /* 🎯 Yakuniy testga tayyorgarlik (lib/server/exam.ts).
    GET              — mavzular, savollar soni va o'z natijalari (mehmonga — faqat sonlar)
    GET ?admin=1     — administrator: hamma savollar
-   GET ?cert=<id>   — sertifikatni tekshirish (hamma uchun ochiq)
+   GET ?cert=<id>   — sertifikatni tekshirish (hamma uchun ochiq: ism, kurs, sana, holat; natija — faqat egasiga)
    POST JSON        — {scope: 'me' | 'admin', input: {op, …}} */
 const headers = { 'Cache-Control': 'private, no-store' };
 
 export async function GET(req: NextRequest) {
   try {
     const q = req.nextUrl.searchParams;
-    if (q.get('cert')) return NextResponse.json(await examCert(q.get('cert')!), { headers });
+    if (q.get('cert')) {
+      // tekshiruv hammaga ochiq: kim so'raganini bilib bo'lmasa ham ommaviy javob beriladi
+      const me = await actor(req, true).catch(() => null);
+      return NextResponse.json(await examCert(q.get('cert')!, me), { headers });
+    }
     if (q.get('admin')) return NextResponse.json(await examAdmin(await actor(req)), { headers });
     let a = null;
     try {

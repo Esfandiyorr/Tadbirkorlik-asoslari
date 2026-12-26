@@ -138,7 +138,10 @@ describe('shifrlash va imzo', () => {
     expect(box).not.toContain('JBSWY3DP');
     expect(open('mfa-secret', box)).toBe('JBSWY3DPEHPK3PXP');
     expect(() => open('boshqa', box)).toThrow();
-    expect(() => open('mfa-secret', box.slice(0, -2) + 'AA')).toThrow();
+    // bitta bayt o'zgartiriladi: «oxirini AA qilish» ~1000 tadan birida shifrni o'zgartirmay qolardi
+    const raw = Buffer.from(box.slice(3), 'base64url');
+    raw[raw.length - 1] ^= 1;
+    expect(() => open('mfa-secret', 'v1.' + raw.toString('base64url'))).toThrow();
     const s = sign('file', 'id.1.u');
     expect(verifySignature('file', 'id.1.u', s)).toBe(true);
     expect(verifySignature('file', 'id.1.v', s)).toBe(false);

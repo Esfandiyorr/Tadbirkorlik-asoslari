@@ -4,6 +4,7 @@ import { Upload } from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { useL } from './common';
+import { dayDot } from '@/lib/passport';
 import { EXAM_PER_TOPIC, FINAL, parseQuestions, type ExamAdminView } from '@/lib/exam';
 
 /* 🎯 Sayt boshqaruvi → Yakuniy test savollari: mavzuni tanlab savollarni matn sifatida qo'yish (Word'dan nusxa) yoki
@@ -108,8 +109,10 @@ export function ExamAdmin() {
     try {
       const r = await post<{ admin: ExamAdminView }>(request, input);
       setView(r.admin);
+      return true;
     } catch (e) {
       toast((e as Error).message);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -184,6 +187,7 @@ export function ExamAdmin() {
           </ul>
         </details>
       )}
+      {!!view.certList.length && <Certs list={view.certList} busy={busy} act={act} />}
       <div className="exa-topics" role="tablist" aria-label={L('Mavzular', 'Topics', 'Темы')}>
         {view.topics.map((t) => (
           <button
@@ -395,5 +399,135 @@ export function ExamAdmin() {
         </section>
       )}
     </div>
+  );
+}
+
+/** 🎓 19: berilgan sertifikatlar. Bekor qilingani o'chmaydi — QR uni «bekor qilingan» deb ko'rsatadi. */
+function Certs({
+  list,
+  busy,
+  act,
+}: {
+  list: ExamAdminView['certList'];
+  busy: boolean;
+  act: (input: Record<string, unknown>) => Promise<boolean>;
+}) {
+  const L = useL();
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState('');
+  const [why, setWhy] = useState('');
+  const need = q.trim().toLowerCase();
+  const found = need
+    ? list.filter((c) => c.id.toLowerCase().includes(need) || c.name.toLowerCase().includes(need))
+    : list;
+  return (
+    <details className="exa-buyers exa-certs">
+      <summary>
+        🎓 {L('Berilgan sertifikatlar', 'Issued certificates', 'Выданные сертификаты')} (
+        {list.length})
+      </summary>
+      <label className="exa-text">
+        {L(
+          'Sertifikat raqami yoki ism bo‘yicha qidirish',
+          'Search by certificate number or name',
+          'Поиск по номеру сертификата или имени',
+        )}
+        <input className="input" value={q} onChange={(e) => setQ(e.target.value)} />
+      </label>
+      <ul>
+        {found.slice(0, 30).map((c) => (
+          <li key={c.id} className={c.off ? 'is-off' : ''}>
+            <span>
+              <b>{c.name}</b>
+              <small>
+                № {c.id} · {dayDot(c.at)}
+                {c.off
+                  ? ' · ' +
+                    L(
+                      `bekor qilingan ${dayDot(c.off)}`,
+                      `revoked ${dayDot(c.off)}`,
+                      `аннулирован ${dayDot(c.off)}`,
+                    )
+                  : ''}
+              </small>
+              {c.why && <small>{c.why}</small>}
+            </span>
+            {c.off ? (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      L(
+                        `№ ${c.id} yana amalda bo‘lsinmi?`,
+                        `Make № ${c.id} valid again?`,
+                        `Снова сделать № ${c.id} действующим?`,
+                      ),
+                    )
+                  )
+                    void act({ op: 'cert-on', id: c.id });
+                }}
+              >
+                {L('Qayta amalga kiritish', 'Restore', 'Восстановить')}
+              </Button>
+            ) : open === c.id ? (
+              <form
+                className="exa-row"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (await act({ op: 'cert-off', id: c.id, why })) {
+                    setOpen('');
+                    setWhy('');
+                  }
+                }}
+              >
+                <label className="exa-text">
+                  {L(
+                    'Sababi (egasi ko‘radi)',
+                    'Reason (the owner sees it)',
+                    'Причина (видит владелец)',
+                  )}
+                  <input
+                    className="input"
+                    value={why}
+                    maxLength={300}
+                    onChange={(e) => setWhy(e.target.value)}
+                  />
+                </label>
+                <Button size="sm" disabled={busy || why.trim().length < 5}>
+                  {L('Bekor qilish', 'Revoke', 'Аннулировать')}
+                </Button>
+                <Button size="sm" type="button" variant="outline" onClick={() => setOpen('')}>
+                  {L('Yopish', 'Close', 'Закрыть')}
+                </Button>
+              </form>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => {
+                  setOpen(c.id);
+                  setWhy('');
+                }}
+              >
+                {L('Bekor qilish…', 'Revoke…', 'Аннулировать…')}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {found.length > 30 && (
+        <p className="muted">
+          {L(
+            `Yana ${found.length - 30} ta: raqam yoki ism bilan qidiring.`,
+            `${found.length - 30} more: search by number or name.`,
+            `Ещё ${found.length - 30}: ищите по номеру или имени.`,
+          )}
+        </p>
+      )}
+    </details>
   );
 }

@@ -48,7 +48,8 @@ export function LoadFailure({
         '. Xato: ' +
         (message || 'noma’lum') +
         '. Sahifa: ' +
-        location.hash.slice(0, 80)
+        // ulashilgan portfolioning kaliti xabarga tushmaydi (19)
+        location.hash.replace(/^#portfolio\/.*/, '#portfolio').slice(0, 80)
       ).slice(0, 1400);
       const r = await request('/api/support', {
         method: 'POST',

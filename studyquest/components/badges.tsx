@@ -4,7 +4,7 @@ import { useApp } from './provider';
 import { ProgressBar } from './nav';
 import { t } from '@/lib/i18n';
 import { num, tr } from '@/lib/points';
-import { achievementsOf } from './achievements';
+import { achievementsOf } from '@/lib/achievements';
 
 export function Badges() {
   const { data, lang } = useApp(),

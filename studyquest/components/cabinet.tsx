@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useApp } from './provider';
-import { achievementsOf } from './achievements';
+import { achievementsOf } from '@/lib/achievements';
 import { Activity } from './cabinet-activity';
 import { useCabinet } from './cabinet-feed';
 import { Head } from './cabinet-head';
@@ -24,6 +24,7 @@ import type { ApplyState } from '@/lib/teacher-apply';
 import { dueText, tr } from '@/lib/points';
 import { STAGE_LABEL } from '@/lib/services';
 import { money } from '@/lib/commerce/money';
+import { dayDot } from '@/lib/passport';
 import { bookHref, deadlines, groupState, learns } from '@/lib/today';
 import { studiedCourses } from '@/lib/home-facts';
 
@@ -60,6 +61,7 @@ export function Cabinet() {
           <Asks mine={mine} L={L} />
           <Saved mine={mine} L={L} />
           <Grants mine={mine} L={L} />
+          <Passport mine={mine} L={L} />
           <Awards mine={mine} L={L} />
           <Teach mine={mine} L={L} />
           <Invite L={L} />
@@ -605,6 +607,101 @@ function Grants({ mine, L }: { mine: Mine; L: T }) {
   );
 }
 
+/** 🪪 19: yutuqlar pasporti — necha foiz to'ldirilgani, tekshiruvdagi yozuvlar va ochiq havola. */
+function Passport({ mine, L }: { mine: Mine; L: T }) {
+  const { feed } = useCabinet();
+  if (!feed?.passport) return null;
+  return (
+    <Box
+      id="passport"
+      pic="📄"
+      title={L('Pasport va CV', 'Passport and CV', 'Паспорт и CV', 'cabinet.passport-cv.title')}
+      all={{
+        href: 'pasport/cv',
+        label: L('CV tayyorlash', 'Make a CV', 'Создать CV', 'cabinet.make-cv.label'),
+      }}
+    >
+      <Source part={feed.passport} mine={mine}>
+        {(p) => (
+          <ul>
+            <Line
+              href="pasport"
+              title={
+                p.percent === null
+                  ? L(
+                      'Birinchi yozuvni qo‘shish',
+                      'Add your first entry',
+                      'Добавить первую запись',
+                      'cabinet.first-entry.text',
+                    )
+                  : L(
+                      'To‘ldirilgan: {n} %',
+                      'Completed: {n} %',
+                      'Заполнено: {n} %',
+                      'cabinet.passport-percent.text',
+                      { n: p.percent },
+                    )
+              }
+            />
+            {p.back > 0 && (
+              <Line
+                href="pasport"
+                title={L(
+                  'Qaytarilgan hujjat: {n}',
+                  'Returned documents: {n}',
+                  'Возвращено документов: {n}',
+                  'cabinet.documents-returned.text',
+                  { n: p.back },
+                )}
+                mark="late"
+              />
+            )}
+            {p.waiting > 0 && (
+              <Line
+                href="pasport"
+                title={L(
+                  'Tekshiruvda: {n}',
+                  'Being checked: {n}',
+                  'На проверке: {n}',
+                  'cabinet.documents-checking.text',
+                  { n: p.waiting },
+                )}
+              />
+            )}
+            {p.link && (
+              <Line
+                href="pasport/havola"
+                title={
+                  'over' in p.link
+                    ? L(
+                        'Havola muddati tugagan',
+                        'The link has expired',
+                        'Срок ссылки истёк',
+                        'cabinet.link-expired.text',
+                      )
+                    : L(
+                        'Portfolio havolasi ochiq',
+                        'Your portfolio link is open',
+                        'Ссылка на портфолио открыта',
+                        'cabinet.link-open.text',
+                      )
+                }
+                note={
+                  'until' in p.link && p.link.until
+                    ? L('{date} gacha', 'until {date}', 'до {date}', 'cabinet.link-until.text', {
+                        date: dayDot(p.link.until),
+                      })
+                    : undefined
+                }
+              />
+            )}
+          </ul>
+        )}
+      </Source>
+    </Box>
+  );
+}
+
 /** 🎁 16.1: do'stni taklif qilish — faqat modul yoqilganda va to'lov mumkin bo'lgan joyda. */
 function Invite({ L }: { L: T }) {
   const { data } = useApp();
@@ -930,15 +1027,24 @@ function Awards({ mine, L }: { mine: Mine; L: T }) {
                 'Сертификат итогового теста',
                 'cabinet.final-test-certificate.aria',
               )}
-              note={L(
-                'Natija: {pct}%',
-                'Result: {pct}%',
-                'Результат: {pct}%',
-                'cabinet.result.text',
-                {
-                  pct: c.pct,
-                },
-              )}
+              note={
+                c.off
+                  ? L(
+                      'Bekor qilingan. Sababini oching',
+                      'Revoked. Open to see why',
+                      'Аннулирован. Откройте причину',
+                      'cabinet.certificate-revoked.text',
+                    )
+                  : L(
+                      'Natija: {pct}%',
+                      'Result: {pct}%',
+                      'Результат: {pct}%',
+                      'cabinet.result.text',
+                      {
+                        pct: c.pct,
+                      },
+                    )
+              }
             />
           ))}
         </ul>

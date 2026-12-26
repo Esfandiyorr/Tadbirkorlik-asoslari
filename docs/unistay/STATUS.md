@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-26, 17-topshiriq: grantlar katalogi, moslik, hujjatlar rejasi va eslatma (pastda, «17 — qismlar bo‘yicha»), faqat ishchi tarmoqda. Oldingi: 2026-12-26, Arena yangilandi: o‘yin kartalari, profil paneli, «Savollar blankasi» kutubxonasi, rasmli savollar (pastda, «Arena — savollar blankasi»), server tarmog‘ida (`d589ee4`). Oldingi: 2026-12-26, 14, 15, 16 va 16.1-topshiriqlar: xizmatlar, to‘lov va moliya, o‘qituvchi kurslari, promokod, taklif, o‘qituvchilik arizasi (pastda, «14», «15», «16» va «16.1 — qismlar bo‘yicha»). Egasining «Ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi (`8ad1077`, 2026-12-26). Serverdagi yangilash buyrug‘ini egasi bajaradi, yangi modullar sukutda yopiq. Oldingi: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shildi (pastda, «Jurnal»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq (pastda, «13 — qismlar bo‘yicha»). Egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 12, «Travel» va 13 2026-12-25 da serverga o‘rnatildi. Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-26, 19-topshiriq: yutuqlar pasporti, CV (PDF) va ulashish havolasi (pastda, «19 — qismlar bo‘yicha»), faqat ishchi tarmoqda. Oldingi: 2026-12-26, 17-topshiriq: grantlar katalogi, moslik, hujjatlar rejasi va eslatma (pastda, «17 — qismlar bo‘yicha»), faqat ishchi tarmoqda. Oldingi: 2026-12-26, Arena yangilandi: o‘yin kartalari, profil paneli, «Savollar blankasi» kutubxonasi, rasmli savollar (pastda, «Arena — savollar blankasi»), server tarmog‘ida (`d589ee4`). Oldingi: 2026-12-26, 14, 15, 16 va 16.1-topshiriqlar: xizmatlar, to‘lov va moliya, o‘qituvchi kurslari, promokod, taklif, o‘qituvchilik arizasi (pastda, «14», «15», «16» va «16.1 — qismlar bo‘yicha»). Egasining «Ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi (`8ad1077`, 2026-12-26). Serverdagi yangilash buyrug‘ini egasi bajaradi, yangi modullar sukutda yopiq. Oldingi: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shildi (pastda, «Jurnal»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq (pastda, «13 — qismlar bo‘yicha»). Egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 12, «Travel» va 13 2026-12-25 da serverga o‘rnatildi. Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
@@ -53,7 +53,7 @@ Oxirgi yangilanish: 2026-12-26, 17-topshiriq: grantlar katalogi, moslik, hujjatl
 | — | Arena: savollar blankasi (egasining xabari, 17 dan oldin) | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «Arena — savollar blankasi»), modul `question-bank` sukutda yopiq. Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy odamlar bilan tekshirilmagan. Server tarmog‘ida (`d589ee4`), egasi yangilash buyrug‘ini berishi kerak |
 | 17 | Grantlar katalogi va Grant AI | **qisman** | Katalog, moslik, reja va eslatma mahalliy sinovdan o‘tdi (pastda, «17 — qismlar bo‘yicha»), modul `grant-ai` sukutda yopiq. AI ulanmagan. Katalog bo‘sh: kim yuritishini egasi belgilaydi. Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
 | 18 | Mentorlik va bron | yo‘q | |
-| 19 | Yutuqlar pasporti va CV | yo‘q | |
+| 19 | Yutuqlar pasporti va CV | **qisman** | Pasport, CV (PDF), yopiq havola va sertifikat tekshiruvi mahalliy sinovdan o‘tdi (pastda, «19 — qismlar bo‘yicha»), modul `passport` sukutda yopiq. Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
 | 20 | Talabalar bozori | yo‘q | |
 | 21 | Termiz chegirmalari | yo‘q | |
 | 22 | O‘zbekcha AI va ovoz | yo‘q | |
@@ -1376,7 +1376,57 @@ Egasining prompti: `prompts/17-prompt.txt`. Maqsad: odam ishonchli imkoniyatni t
 
 Ekran rasmlari: `screenshots-17/`.
 
+## 19 — qismlar bo‘yicha
+
+Egasining prompti: `prompts/19-prompt.txt`. Maqsad: odam qaysi yutug‘ini ko‘rsatishni o‘zi tanlasin va ochiq profil yaratmasdan CV yuklab olsin. Modul `passport` sukutda yopiq, faqat mustaqil (PostgreSQL) rejimda ishlaydi. Yangi ko‘chirma: `0017_passport.sql`.
+
+| Band | Holat | Nima bor |
+|---|---|---|
+| 1. O‘z manbasidan o‘qish, kurssiz odam | **sinovdan o‘tdi** | Ball, 15 ta yutuq, yakunlangan kurs va sertifikat har safar o‘z joyidan o‘qiladi, nusxasi yaratilmaydi. Kurssiz odam ta’lim, ish, loyiha, volontyorlik, ko‘nikma, til va tashqi hujjat qo‘shadi |
+| 2. Uch xil holat, maxfiylik, sertifikat sharti | **sinovdan o‘tdi** | «UniStay tasdiqlagan», «Tekshirilmoqda», «O‘zi kiritgan» — belgi va so‘z bilan. Ball, guruh va baho CV’ga ham, havolaga ham chiqmaydi. Yakuniy test 15 mavzuning hammasidan savol to‘liq bo‘lsa va o‘tish bali yig‘ilsa sertifikat beradi, aks holda faqat natija |
+| 3. «CV tayyorlash» | **sinovdan o‘tdi** | Ish, grant yoki umumiy portfolio uchun bo‘lim va yozuv tanlash, tartiblash, oldindan ko‘rish (yuklanadigan faylning aynan o‘zi), PDF. Sarlavhalar o‘zbek lotini, o‘zbek kirilli, rus yoki ingliz tilida. Noto Sans shrifti faylga joylanadi. Yozuvi yo‘q bo‘lim chiqmaydi |
+| 4. Yopiq profil va havola | **sinovdan o‘tdi** | Avval ommaviy nusxa ko‘riladi, keyin havola yaratiladi: 7, 30, 90 kun yoki muddatsiz. Yangi manzil olish va yopish darhol ishlaydi. Telefon, manzil, e-pochta faqat belgilansa chiqadi. Login, ichki raqam, guruh va fayllar hech qachon chiqmaydi |
+| 5. Sertifikat QR’i | **sinovdan o‘tdi** | Begona odam faqat ism, kurs, sana va holatni ko‘radi. Administrator bekor qilsa «Sertifikat bekor qilingan» chiqadi. QR portfolioni ochmaydi |
+
+### Qanday ishlaydi
+
+- **Tekshiruv:** odam yozuviga hujjat (PDF yoki rasm, 5 MB gacha) qo‘shib yuboradi. «Pasport hujjatlari» vakolatidagi xodim faylni ochmaguncha tasdiqlay olmaydi, qaytarsa sababini yozadi. Hech kim o‘zinikini tasdiqlamaydi (baza ham rad etadi). Tasdiqlangan yozuv tahrirlansa, tasdiq bekor bo‘ladi.
+- **Havola manzili** `#portfolio/…` ko‘rinishida: kalit server jurnaliga tushmaydi, bazada xeshi va shifrlangani turadi, yopilganda shifrlangani ham o‘chadi. Yopilgan, muddati tugagan va noto‘g‘ri havola bir xil javob beradi. Javob keshlanmaydi, sahifaga qaytilganda server yana so‘raladi.
+- **Yozuv tahrirlansa** havolada ham yangilanadi. Yangi yozuv esa o‘zi qo‘shilib qolmaydi: egasi belgilaydi.
+- **Oldin yuklab olingan PDF** qaytarib olinmaydi. Bu CV sahifasida, havola sahifasida va yopish oynasida yozilgan.
+- **Shriftda yo‘q belgi** (masalan, emoji) tushib qolsa, sahifa qaysi belgi ekanini aytadi.
+- **Sertifikat sahifasi:** egasi ham sukutda faqat ism, kurs, sana va raqamni chop etadi. Ball va guruh faqat o‘zi belgilasa qo‘shiladi. Oldin berilgan sertifikatlar o‘z kuchida qoladi.
+- **Bosh sahifadagi raqam:** pasport necha foiz to‘ldirilgani. Hali hech narsa to‘ldirilmagan bo‘lsa, raqam chiqmaydi.
+- **Kabinet, qidiruv va «Bugungi ishlar»:** «Pasport va CV» bo‘limi, sahifaga qidiruv havolasi, xodimga navbatdagi hujjatlar.
+- **Maxfiylik siyosati:** uch tilda band qo‘shildi (matnni egasi ko‘rib chiqishi kerak). Hisob o‘chirilsa, yozuvlar, hujjatlar, CV tanlovlari va havola ham o‘chadi.
+
+### Sinovlar
+
+- PDF va qoidalar: `tests/passport.test.ts` (11 ta). Maxsus belgili uzun ism, lotin va kirill, bir va ko‘p bet, matn bet chetidan chiqmasligi, bo‘sh bo‘lim chiqmasligi.
+- PostgreSQL va API: `tests/passport-postgres.test.ts` (9 ta). Begona hisob qoralama, yozuv va faylni ololmasligi, havola yopilgach 404 va keshsiz javob, tekshiruv, bekor qilingan sertifikat, hisob o‘chirish.
+- Imtihon: `tests/exam.test.ts` (14 ta). Savollar to‘liq bo‘lmasa sertifikat berilmasligi, bekor qilish va qaytarish.
+- Server yig‘ilmasidagi qabul sinovi (haqiqiy brauzer): kurssiz odam telefonda yozuv qo‘shadi → xodim hujjatini tasdiqlaydi → PDF yuklanadi va matni o‘qiladi → begona hisob ololmaydi → havola ochiladi, yangilanadi, yopiladi → sertifikat bekor qilinadi → server qayta ishga tushadi → modul yopiladi.
+- Butun loyiha: birlik va PostgreSQL sinovlari 970 ta o‘tdi, 11 tasi o‘tkazib yuborildi (Firebase emulyatorini talab qiladi), xato yo‘q.
+- Eski bo‘limlar buzilmagani: brauzer sinovlarining to‘liq to‘plamida 218 tasi o‘tdi, 28 tasi bu muhitda o‘tkazib yuboriladi, 1 tasi yiqildi (yakuniy test: sinovning o‘zi yangi 45 savolli holatga moslanmagan edi). Sinov tuzatilib, shu fayl qayta ishga tushirildi — 4 tadan 4 tasi o‘tdi. Server yig‘ilmasidagi 17 ta qabul sinovining hammasi o‘tdi.
+- Ko‘z bilan: asl va «Daftar», yorug‘ va tungi, kompyuter va telefon, uch til. Yon tomonga siljish yo‘q.
+- Yo‘lda topilib tuzatildi: yopilgan havolaning xato javobida keshlamaslik belgisi yo‘q edi; ko‘nikmalar grant CV’sida sukutda o‘chiq turardi; yozuvlar yangisidan eskisiga tartiblanmasdi. GitHub’dagi 17 sinovida zaxira sinovi sekin mashinada 5 soniyaga sig‘may yiqilgan, unga vaqt qo‘shildi, tekshiruvlari o‘zgarmadi. Shifrlash sinovi ~1100 martadan birida tasodifan yiqilar edi (sinov buzgan matn aslida o‘zgarmay qolardi) — endi har doim bitta bayt buziladi. Shifrlash kodining o‘zi to‘g‘ri, u o‘zgartirilmadi.
+
+### Tekshirilmagan
+
+- Haqiqiy telefon, Safari va UZCLOUD serveri. PDF faqat Chromium’da va sinov kutubxonasida ochib ko‘rildi, qog‘ozga chop etilmadi.
+- Haqiqiy odamlarning hujjatlari: sinovda faqat sun’iy fayllar ishlatildi.
+
+### Ortga qaytarish
+
+`.env` da `UNISTAY_MODULES` ichidagi `+passport` ni olib tashlang va `docker compose up -d app worker`. Menyu, manzil, API va ochilgan havolalar darhol yopiladi, ma’lumot bazada qoladi.
+
+Ekran rasmlari: `screenshots-19/`.
+
 ## Jurnal
+
+### 2026-12-26 — 19: yutuqlar pasporti, CV va havola (egasining prompti)
+
+Tafsiloti «19 — qismlar bo‘yicha» bo‘limida. Yangi modul `passport` sukutda yopiq, yangi ko‘chirma `0017`, yangi kutubxona `pdfkit` (PDF serverning o‘zida tayyorlanadi, tashqi xizmat yo‘q). Yakuniy test sertifikati endi savollar to‘liq bo‘lgandagina beriladi, ball va guruh sertifikatda sukutda yozilmaydi: bu hamma rejimga tegishli. Faqat ishchi tarmoqda, serverga chiqarilmagan. 18 va 20 boshlanmadi.
 
 ### 2026-12-26 — 17: grantlar katalogi (egasining prompti)
 

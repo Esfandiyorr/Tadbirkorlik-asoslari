@@ -3,9 +3,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
-import { expect, request, test, type Browser, type Page } from '@playwright/test';
+import { expect, request, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { STANDALONE_PORT } from '../../playwright.standalone.config';
 import { base32Decode, totp } from '../../lib/server/unistay/totp';
+import { dense, pdfPages } from '../fixtures/pdf';
 
 /* 🐘 02-topshiriq qabul sinovi (brauzer): BO'SH bazadan ishga tushirish, Firebase/Vercel kalitlarisiz.
    Talaba kiradi → darsni ochadi → testga javob beradi → server TO'XTATILIB qayta ishga tushiriladi → talaba
@@ -3020,4 +3021,248 @@ test('17: grantlar — kirituvchi yozadi → admin manbani tekshirib chiqaradi �
   await c.reload();
   await expect(c.locator('a[href="#ishlar/grantlar"]')).toHaveCount(0);
   for (const x of [chief, desk, guest, ali.ctx]) await x.close();
+});
+
+test('19: yutuqlar pasporti — kurssiz odam CV tuzadi; hujjatni xodim tasdiqlaydi; havola yopilgach ochilmaydi; bekor qilingan sertifikat haqiqiy emas', async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const on = '+passport,+exam,+admin-tasks,+staff-duties,+my-cabinet';
+  const modules = async (list: string, admin = '') => {
+    extraEnv = { UNISTAY_MODULES: list, STUDYQUEST_ADMIN_UIDS: admin };
+    await stopServer();
+    await startServer();
+  };
+  const NAME = 'Oʻgʻiloy Shahlo-Gʻunchaoy Toʻlqinjonovna Abduqahhorxoʻjayeva-Mirzoulugʻbekova';
+  const PHONE = '+998 00 123 45 67';
+
+  // ── 1) kursga yozilmagan odam (telefon) bo'sh pasportni ochadi va o'zi to'ldiradi ──
+  await modules(on);
+  const chief = await browser.newContext();
+  const c = await chief.newPage();
+  const adminId = await staffIn(c, 'pasport.admin.' + hex(), 'Pasport Admini', 'admin');
+  await modules(on, adminId);
+  const own = await newcomer(browser, 'Egasi');
+  const a = own.page;
+  await a.goto('/#pasport');
+  await expect(a.getByRole('heading', { level: 1, name: 'Yutuqlar pasporti' })).toBeVisible();
+  await expect(a.locator('.pp-item')).toHaveCount(0);
+  await a.locator('.pp-about').getByRole('button', { name: 'Tahrirlash' }).click();
+  let sheet = a.getByRole('dialog');
+  await sheet.getByLabel(/^CV’dagi ism/).fill(NAME);
+  await sheet.getByLabel('Kasb yoki maqsad').fill('Savdo bo‘yicha mutaxassis');
+  await sheet.getByLabel('Telefon').fill(PHONE);
+  await sheet.getByRole('button', { name: 'Saqlash' }).click();
+  await expect(sheet).toHaveCount(0);
+  const add = async (kind: string, fill: (d: Locator) => Promise<void>) => {
+    await a
+      .getByRole('group', { name: 'Yozuv qo‘shish' })
+      .getByRole('button', { name: kind, exact: true })
+      .click();
+    sheet = a.getByRole('dialog');
+    await fill(sheet);
+    await sheet.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(sheet).toHaveCount(0);
+  };
+  await add('Ko‘nikma', (d) => d.getByRole('textbox').first().fill('Сотувчилик ва ҳисоб-китоб'));
+  await add('Loyiha', (d) => d.getByRole('textbox').first().fill('Maktab uchun onlayn do‘kon'));
+  await add('Tashqi hujjat', (d) => d.getByRole('textbox').first().fill('Excel guvohnomasi'));
+  await expect(a.locator('.pp-item')).toHaveCount(3);
+  await expect(a.locator('.pp-item .is-own')).toHaveCount(3);
+
+  // ── 2) hujjat: fayl qo'shib yuboradi → xodim faylni ochmasdan tasdiqlay olmaydi → tasdiqlaydi ──
+  const doc = a.locator('.pp-item').filter({ hasText: 'Excel guvohnomasi' });
+  await doc.locator('input[type="file"]').setInputFiles({
+    name: 'guvohnoma.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await doc.getByRole('button', { name: 'Tekshiruvga yuborish' }).click();
+  await a.getByRole('dialog').getByRole('button', { name: 'Yuborish', exact: true }).click();
+  await expect(doc.locator('.is-sent')).toBeVisible();
+  await c.goto('/#ishlar');
+  await c.reload();
+  const row = c.locator('.dk-row').filter({ hasText: 'Excel guvohnomasi' });
+  await expect(row).toHaveCount(1);
+  await row.getByRole('link').first().click();
+  const yes = c.getByRole('button', { name: 'Tasdiqlash', exact: true });
+  await expect(yes).toBeDisabled();
+  const [seen] = await Promise.all([
+    chief.waitForEvent('page'),
+    c.getByRole('link', { name: /guvohnoma\.png/ }).click(),
+  ]);
+  await seen.close();
+  await yes.click();
+  await expect(yes).toHaveCount(0);
+  await a.reload();
+  await expect(doc.locator('.is-ok')).toHaveText('UniStay tasdiqlagan');
+
+  // ── 3) CV: telefon o'zi belgilamaguncha yo'q; ism va kirill matn PDFda butun; bo'sh bo'lim chiqmaydi ──
+  await a.goto('/#pasport/cv');
+  await a.getByRole('radio', { name: /^Grant uchun/ }).check();
+  await a.getByRole('button', { name: 'Oldindan ko‘rish' }).click();
+  await expect(a.locator('canvas[data-drawn]').first()).toBeVisible();
+  const cvText = async () => {
+    const [file] = await Promise.all([
+      a.waitForEvent('download'),
+      a.getByRole('button', { name: 'PDF yuklab olish' }).click(),
+    ]);
+    return (await pdfPages(fs.readFileSync(await file.path()))).map(dense);
+  };
+  const pages = await cvText();
+  expect(pages).toHaveLength(1);
+  // bir xil ko'rinadigan apostroflar bitta belgiga keltiriladi — harflar esa aynan
+  const plain = (s: string) => dense(s).replace(/[ʻʼ‘’']/g, '’');
+  expect(plain(pages[0])).toContain(plain(NAME));
+  expect(pages[0]).toContain(dense('Сотувчилик ва ҳисоб-китоб'));
+  expect(pages[0]).not.toContain(dense(PHONE));
+  for (const empty of ['Ish tajribasi', 'Volontyorlik', 'Sertifikatlar', own.login])
+    expect(plain(pages[0])).not.toContain(plain(empty));
+  await a.getByRole('checkbox', { name: /^Telefon/ }).check();
+  expect((await cvText())[0]).toContain(dense(PHONE));
+  await a.getByRole('button', { name: 'Tanlovni saqlash' }).click();
+  await expect(a.locator('.pp-drafts li')).toHaveCount(1);
+
+  // ── 4) boshqa hisob qoralama, yozuv va faylni ololmaydi ──
+  const mine = (await call(a, '/api/passport')).json as unknown as {
+    cvs: { id: string }[];
+    items: { id: string; v: number; file: { id: string } | null }[];
+  };
+  const other = await newcomer(browser, 'Begona');
+  const b = other.page;
+  const theirs = await call(b, '/api/passport');
+  for (const id of [mine.cvs[0].id, ...mine.items.map((i) => i.id)])
+    expect(theirs.text).not.toContain(id);
+  const file = mine.items.find((i) => i.file)!;
+  expect((await call(b, '/api/files/' + file.file!.id)).status).toBeGreaterThanOrEqual(403);
+  expect((await call(b, '/api/passport', 'POST', { op: 'drop', id: file.id })).status).toBe(404);
+  expect((await call(b, '/api/passport?view=desk')).status).toBe(403);
+
+  // ── 5) havola: avval ommaviy nusxa, keyin manzil; mehmon faqat tanlanganini ko'radi ──
+  await a.goto('/#pasport/havola');
+  await expect(a.getByRole('button', { name: 'To‘g‘ri, havola yaratish' })).toHaveCount(0);
+  await a.locator('[data-section="project"] .pp-check input').first().check();
+  await a.locator('[data-section="document"] .pp-check input').first().check();
+  await a.getByRole('button', { name: 'Ommaviy nusxani ko‘rish' }).click();
+  await expect(a.getByRole('region', { name: 'Ommaviy nusxa' })).toContainText('Maktab uchun');
+  await a.getByRole('button', { name: 'To‘g‘ri, havola yaratish' }).click();
+  const address = await a.getByRole('textbox', { name: 'Havola manzili' }).inputValue();
+  const guest = await browser.newContext();
+  const g = await guest.newPage();
+  await g.goto(address);
+  const shown = g.locator('article.pf');
+  await expect(shown).toContainText('Maktab uchun onlayn do‘kon');
+  await expect(shown).toContainText('UniStay tasdiqlagan');
+  for (const secret of [PHONE, own.login, own.id, 'Сотувчилик', 'guvohnoma.png'])
+    expect(await g.locator('body').innerText()).not.toContain(secret);
+  // begona sahifa manzilni bilmasa ham, bilsa ham — boshqa yozuvlarni so'rab ololmaydi
+  const token = address.split('#portfolio/')[1];
+  const open = (p: Page, key: string) =>
+    p.evaluate(async (t) => {
+      const r = await fetch('/api/passport?view=public', { headers: { 'X-Share': t } });
+      return { status: r.status, cache: r.headers.get('cache-control'), text: await r.text() };
+    }, key);
+  const raw = await open(g, token);
+  expect([raw.status, raw.cache]).toEqual([200, 'private, no-store']);
+  for (const id of [own.id, own.login, ...mine.items.map((i) => i.id)])
+    expect(raw.text).not.toContain(id);
+
+  // ── 6) yangi manzil → eskisi yopiq; keyin yopiladi: ochiq turgan oyna, orqaga qaytish va yangi so'rov ham yopiq ──
+  await a.getByRole('button', { name: 'Yangi manzil olish' }).click();
+  await a.getByRole('dialog').getByRole('button', { name: 'Yangi manzil', exact: true }).click();
+  const box = a.getByRole('textbox', { name: 'Havola manzili' });
+  await expect(box).not.toHaveValue(address);
+  const next = await box.inputValue();
+  expect((await open(g, token)).status).toBe(404);
+  await g.reload();
+  await expect(g.getByText('Bu havola ishlamaydi')).toBeVisible();
+  await g.goto(next);
+  await expect(shown).toContainText('Maktab uchun onlayn do‘kon');
+  await g.goto('/#kutubxona');
+  await a.getByRole('button', { name: 'Havolani yopish' }).click();
+  await a.getByRole('dialog').getByRole('button', { name: 'Yopish', exact: true }).last().click();
+  await expect(a.getByText('Profilingiz yopiq')).toBeVisible();
+  await g.goBack();
+  await expect(g.getByText('Bu havola ishlamaydi')).toBeVisible();
+  await expect(shown).toHaveCount(0);
+  const shut = await open(g, next.split('#portfolio/')[1]);
+  expect([shut.status, shut.cache]).toEqual([404, 'private, no-store']);
+
+  // ── 7) sertifikat: savollar to'liq bo'lmasa berilmaydi; to'liq bo'lsa bitta va pasportda o'zi chiqadi ──
+  const load = async (topic: number) => {
+    const text = [1, 2, 3].map((n) => `${n}. ${topic}-mavzu ${n}-savol?\nA) yo‘q\n*B) ha`);
+    const r = await call(c, '/api/exam', 'POST', {
+      scope: 'admin',
+      input: { op: 'import', topic: 'm' + topic, text: text.join('\n\n'), replace: true },
+    });
+    expect(r.status, r.text).toBe(200);
+  };
+  const final = async () => {
+    const start = await call(a, '/api/exam', 'POST', {
+      scope: 'me',
+      input: { op: 'start', mode: 'final' },
+    });
+    expect(start.status, start.text).toBe(200);
+    const run = start.json as { run: string; items: { id: string }[] };
+    const end = await call(a, '/api/exam', 'POST', {
+      scope: 'me',
+      input: {
+        op: 'finish',
+        run: run.run,
+        answers: Object.fromEntries(run.items.map((i) => [i.id, 1])),
+      },
+    });
+    expect(end.status, end.text).toBe(200);
+    return end.json as { pct: number; cert?: string };
+  };
+  for (let t = 1; t <= 14; t++) await load(t);
+  expect((await final()).cert).toBeFalsy();
+  await load(15);
+  const cert = (await final()).cert!;
+  expect(cert).toMatch(/^TA-/);
+  await a.goto('/#pasport');
+  await a.reload();
+  const platform = a.locator('.pp-platform');
+  await expect(platform.getByText(cert)).toHaveCount(1);
+  await expect(platform.locator('.pp-item')).toHaveCount(1);
+  await g.goto('/#sertifikat/' + cert);
+  await expect(g.locator('.cert-valid')).not.toHaveClass(/is-off/);
+  const known = await call(g, '/api/exam?cert=' + cert);
+  for (const secret of ['"pct"', '"group"', '"uid"', own.id, own.login, 'portfolio'])
+    expect(known.text).not.toContain(secret);
+
+  // ── 8) bekor qilindi: QR haqiqiy demaydi, CV va havolaga chiqmaydi ──
+  const off = await call(c, '/api/exam', 'POST', {
+    scope: 'admin',
+    input: { op: 'cert-off', id: cert, why: 'Sinov uchun' },
+  });
+  expect(off.status, off.text).toBe(200);
+  await g.reload();
+  await expect(g.locator('.cert-valid.is-off')).toContainText('bekor qilingan');
+  expect((await call(g, '/api/exam?cert=' + cert)).text).not.toContain('Sinov uchun');
+  await a.reload();
+  await expect(platform).toContainText('Bekor qilingan');
+  await a.goto('/#pasport/cv');
+  await expect(a.locator('[data-section="project"]').first()).toBeVisible();
+  await expect(a.locator('[data-section="cert"]')).toHaveCount(0);
+
+  // ── 9) server qayta ishga tushdi: hammasi joyida; modul yopilsa — menyu, manzil, API va havola yopiq ──
+  await modules(on, adminId);
+  await a.goto('/#pasport');
+  await a.reload();
+  await expect(doc.locator('.is-ok')).toBeVisible();
+  await modules('+exam,+admin-tasks,+staff-duties,+my-cabinet', adminId);
+  await a.reload();
+  await expect(a.locator('.feature-closed')).toBeVisible();
+  await expect(a.locator('a[href^="#pasport"]')).toHaveCount(0);
+  for (const p of [a, g, c]) {
+    const r = await call(p, '/api/passport');
+    expect([r.status, r.json.code]).toEqual([404, 'MODULE_DISABLED']);
+  }
+  expect((await open(g, token)).status).toBe(404);
+  expect((await call(a, '/api/passport', 'POST', { op: 'close' })).status).toBe(404);
+  for (const x of [chief, guest, own.ctx, other.ctx]) await x.close();
 });

@@ -6,6 +6,7 @@ import {
   BookOpen,
   Gamepad2,
   Globe2,
+  IdCard,
   Trophy,
   Medal,
   User,
@@ -92,6 +93,8 @@ const EarningsPage = part(() => import('./earnings').then((m) => m.EarningsPage)
 const InvitePage = part(() => import('./invite').then((m) => m.InvitePage));
 const TeacherApplyPage = part(() => import('./teacher-apply').then((m) => m.TeacherApplyPage));
 const GrantsPage = part(() => import('./grants/page').then((m) => m.GrantsPage));
+const PassportPage = part(() => import('./passport/page').then((m) => m.PassportPage));
+const PortfolioPage = part(() => import('./passport/public').then((m) => m.PortfolioPage));
 const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
 const StandaloneLink = part(() => import('./standalone-login').then((m) => m.StandaloneLink));
 /* xodimlar bo'limlari */
@@ -138,6 +141,8 @@ const EARLY: Record<string, { preload: () => void }> = {
   badges: Badges,
   muharrir: CourseEditor,
   grantlar: GrantsPage,
+  pasport: PassportPage,
+  portfolio: PortfolioPage,
   sinov: TrialLesson,
 };
 if (typeof window !== 'undefined') {
@@ -208,6 +213,7 @@ const LIVELY = [
   'library',
   'services',
   'grantlar',
+  'pasport',
   'badges',
   'profile',
   'dizaynlar',
@@ -347,6 +353,8 @@ export function StudyQuest() {
       (role === 'teacher' || !!user?.duties?.includes('executor')),
     // 🌍 17: grantlar katalogi — mehmonga ham ochiq (modul grant-ai, faqat mustaqil rejim)
     grantsOn = standalone && !!data.enabledModules?.includes('grant-ai'),
+    // 🪪 19: yutuqlar pasporti va CV (modul passport, faqat mustaqil rejim)
+    passportOn = standalone && !!data.enabledModules?.includes('passport'),
     // 💾 mustaqil rejim: administrator uchun «Zaxiralar» (modul backups)
     backupsOn = standalone && moduleOn('backups') && role === 'admin',
     // 🗂 mustaqil rejim: administrator uchun eski akkauntlar importi (modul legacy-import)
@@ -375,6 +383,21 @@ export function StudyQuest() {
         ]
       : []),
     { id: 'badges', label: t(lang, 'badges', 'menu.achievements.label'), icon: Medal },
+    ...(passportOn && user
+      ? [
+          {
+            id: 'pasport',
+            label: tr(
+              lang,
+              'Pasport va CV',
+              'Passport and CV',
+              'Паспорт и CV',
+              'menu.passport.label',
+            ),
+            icon: IdCard,
+          },
+        ]
+      : []),
   ].filter((n) => open(n.id));
   const signedIn = !!user || !!legacy;
   // 🧰 savollar va xodim bo'limlari: yon menyuda, «Daftar» dizaynida esa yuqoridagi «Yana» ichida
@@ -703,6 +726,17 @@ export function StudyQuest() {
     ) : (
       <GrantsPage key={user?.id || 'guest'} sub={id || ''} />
     );
+  // 🪪 19: o'z pasportim — faqat egasiga; ulashilgan portfolio — havolasi bor har kimga (egasi yopmaguncha)
+  else if (mainView === 'pasport')
+    content = !passportOn ? (
+      <ModuleOff lang={lang} />
+    ) : user ? (
+      <PassportPage key={user.id} sub={id || ''} />
+    ) : (
+      <AuthPanel />
+    );
+  else if (mainView === 'portfolio')
+    content = passportOn ? <PortfolioPage key={id} token={id || ''} /> : <ModuleOff lang={lang} />;
   // 🎓 16.1: «O'qituvchi bo'lish» arizasi — har qanday ro'yxatdan o'tgan foydalanuvchi (modul «teacher-apply»)
   else if (mainView === 'ariza')
     content = !user ? (

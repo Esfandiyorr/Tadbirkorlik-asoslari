@@ -15,6 +15,7 @@ import { revokeUserSessions } from './sessions';
 import { conflict } from './mode';
 import { requireChief } from '../admin/duties';
 import { forgetGrantUser } from '../grants';
+import { forgetPassportUser } from '../passport';
 
 /* 👤 Hisoblar: foydalanuvchining o'z hisobi (ko'rinish, e-pochta, o'chirish so'rovi) va xodim amallari
    (talaba yaratish, kirish havolasi, guruh, rol, holat, baho tuzatish, o'chirish so'rovini hal qilish).
@@ -532,6 +533,8 @@ export async function anonymize(userId: string) {
     await c.query('delete from notices where user_id = $1', [userId]);
     // 🌍 grantlar: moslashtirish ma'lumoti, saqlanganlari va ariza qoralamalari
     await forgetGrantUser(c, userId);
+    // 🪪 pasport: o'zi yozganlari, CV qoralamalari va havolasi (hujjatlari yuqorida o'chdi)
+    await forgetPassportUser(c, userId);
     await c.query(
       `update pay_claims set payer = '', op_no = '', thread = '[]'::jsonb, receipt = null where user_id = $1`,
       [userId],

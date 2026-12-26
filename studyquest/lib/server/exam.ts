@@ -17,10 +17,12 @@ import {
 } from '../exam';
 import { course, lessons } from '../seed';
 import catalog from '../catalog.generated.json';
+import { journal } from './admin/journal';
 import { ApiError, administrator, check } from './auth';
 import { courseEntry, PAID_LOCKED } from './course-access';
 import { repository } from './repository';
 import { siteGet, siteTransaction, siteUpdate } from './site-content';
+import { standalone } from './unistay/mode';
 
 /* 🎯 Yakuniy testga tayyorgarlik (lib/exam.ts). Sayt ma'lumotlarining site/ bo'limida (faqat server; demo xotira,
    Firebase yoki PostgreSQL — lib/server/site-content.ts):
@@ -29,7 +31,8 @@ import { siteGet, siteTransaction, siteUpdate } from './site-content';
      examAccess/<foydalanuvchi> = {uid, name, at, by, via}             — eski xaridlar tarixi (08 dan bo'lim bepul)
      examStats/<foydalanuvchi>/<savol> = {r, w, l, at}                  — to'g'ri/xato soni, oxirgisi to'g'rimi
      examRuns/<foydalanuvchi>/<sinov>  = {at, end, qs, ans?, done?}     — yakuniy sinov, saqlangan javoblar, natija
-     examCerts/<sertifikat>   = {uid, uk, name, group, score, total, pct, at} — ochiq tekshiriladi (QR)
+     examCerts/<sertifikat>   = {uid, uk, name, group, score, total, pct, at, off?} — ochiq tekshiriladi (QR);
+                                off={at, by, why} — administrator bekor qilgan (19)
    To'g'ri javoblar brauzerga oldindan berilmaydi: mashqda har javobdan keyin, yakuniy sinovda — oxirida tekshiriladi.
    Yakuniy sinov server nazoratida: bir vaqtda bitta ochiq sinov (qayta kirilsa — o'sha sinov, vaqt qaytadan
    boshlanmaydi), javoblar serverda ham saqlanadi, topshirish bir marta hisoblanadi (tranzaksiya). */
@@ -62,7 +65,11 @@ type StoredCert = {
   total: number;
   pct: number;
   at: number;
+  off?: { at: number; by: string; why: string } | null;
 };
+const CERT = /^[A-Z0-9-]{6,24}$/;
+/** Sertifikat uchun kerakli savollar soni: har mavzudan FINAL.perTopic tadan, hammasi. */
+const fullRun = () => topics().length * FINAL.perTopic;
 
 const QID = /^m\d{1,2}-[a-z0-9]{1,10}$/;
 const RID = /^[a-z0-9]{8,40}$/;
@@ -152,7 +159,17 @@ export async function grantExamAccess(
     },
   });
 }
-function runView(id: string, r: StoredRun): ExamRun | null {
+/** Shu odam sinovlaridagi sertifikatlardan bekor qilinganlari: {sertifikat → sana}. */
+async function offOf(runs: Record<string, StoredRun>) {
+  const ids = Object.values(runs).flatMap((r) =>
+    r?.done?.cert && CERT.test(r.done.cert) ? [r.done.cert] : [],
+  );
+  const offs = await Promise.all(
+    ids.map((id) => siteGet<StoredCert['off']>('examCerts/' + id + '/off')),
+  );
+  return new Map(ids.flatMap((id, i) => (offs[i]?.at ? [[id, offs[i]!.at] as const] : [])));
+}
+function runView(id: string, r: StoredRun, off?: Map<string, number>): ExamRun | null {
   if (!r?.done) return null;
   return {
     id,
@@ -162,6 +179,7 @@ function runView(id: string, r: StoredRun): ExamRun | null {
     pct: r.done.pct,
     passed: !!r.done.passed,
     ...(r.done.cert ? { cert: r.done.cert } : {}),
+    ...(r.done.cert && off?.has(r.done.cert) ? { off: off.get(r.done.cert) } : {}),
   };
 }
 
@@ -189,6 +207,7 @@ export async function examView(a: Actor | null, now = Date.now()): Promise<ExamV
     };
   });
   const total = list.reduce((n, t) => n + t.count, 0);
+  const off = await offOf(runs);
   const known = new Set(Object.values(bank).flatMap((list) => list.map(([id]) => id)));
   const open = openRun(runs, now, (id) => known.has(id));
   const byId = new Map(
@@ -207,9 +226,10 @@ export async function examView(a: Actor | null, now = Date.now()): Promise<ExamV
       count: list.reduce((n, t) => n + Math.min(FINAL.perTopic, t.all), 0),
       minutes: FINAL.minutes,
       pass: FINAL.pass,
+      ready: list.every((t) => t.all >= FINAL.perTopic),
     },
     runs: Object.entries(runs)
-      .map(([id, r]) => runView(id, r))
+      .map(([id, r]) => runView(id, r, off))
       .filter((r): r is ExamRun => !!r)
       .sort((x, y) => y.at - x.at)
       .slice(0, 10),
@@ -232,11 +252,18 @@ export async function examView(a: Actor | null, now = Date.now()): Promise<ExamV
 /** 🗂 12: shaxsiy kabinet uchun — odamning o'z sertifikatlari (yangisi oldin). */
 export async function myCerts(a: Actor) {
   const runs = (await siteGet<Record<string, StoredRun>>('examRuns/' + keyOf(a.id))) || {};
+  const off = await offOf(runs);
   return Object.entries(runs)
-    .map(([id, r]) => runView(id, r))
+    .map(([id, r]) => runView(id, r, off))
     .filter((r): r is ExamRun & { cert: string } => !!r?.cert)
     .sort((x, y) => y.at - x.at)
-    .map((r) => ({ id: r.cert, at: r.at, pct: r.pct }));
+    .map((r) => ({
+      id: r.cert,
+      at: r.at,
+      pct: r.pct,
+      course: course.title,
+      ...(r.off ? { off: r.off } : {}),
+    }));
 }
 
 /** Administrator: hamma savollar (to'g'ri javobi bilan) va ko'rsatkichlar. */
@@ -245,7 +272,7 @@ export async function examAdmin(a: Actor): Promise<ExamAdminView> {
   const [bank, access, certs] = await Promise.all([
     readBank(),
     siteGet<Record<string, { uid?: string; name?: string; at?: number }>>('examAccess'),
-    siteGet<Record<string, unknown>>('examCerts'),
+    siteGet<Record<string, StoredCert>>('examCerts'),
   ]);
   const list = topics().map((t) => ({
     ...t,
@@ -267,24 +294,44 @@ export async function examAdmin(a: Actor): Promise<ExamAdminView> {
       .map((x) => ({ uid: x.uid!, name: x.name || x.uid!, at: x.at! }))
       .sort((x, y) => y.at - x.at),
     certs: Object.keys(certs || {}).length,
+    certList: Object.entries(certs || {})
+      .filter(([id, c]) => CERT.test(id) && c?.name)
+      .sort(([, x], [, y]) => y.at - x.at)
+      .slice(0, 3000)
+      .map(([id, c]) => ({
+        id,
+        name: c.name,
+        at: c.at,
+        ...(c.off?.at ? { off: c.off.at, why: c.off.why } : {}),
+      })),
   };
 }
 
-/** Sertifikatni tekshirish (QR-kod shu yerga olib keladi) — hamma uchun ochiq, faqat ism va natija. */
-export async function examCert(id: string): Promise<ExamCert> {
-  check(/^[A-Z0-9-]{6,24}$/.test(id), 404, 'Sertifikat topilmadi.');
+/** Sertifikatni tekshirish (QR-kod shu yerga olib keladi) — hamma uchun ochiq: ism, kurs, sana va amaldagi holat.
+    Natija, guruh va bekor qilish sababi faqat egasi va administratorga beriladi. */
+export async function examCert(id: string, a: Actor | null = null): Promise<ExamCert> {
+  check(CERT.test(id), 404, 'Sertifikat topilmadi.');
   const c = await siteGet<StoredCert>('examCerts/' + id);
   check(c?.name, 404, 'Sertifikat topilmadi.');
+  const mine = !!a && (a.role === 'admin' || keyOf(a.id) === c!.uk);
   return {
     id,
     name: c!.name,
-    ...(c!.group ? { group: c!.group } : {}),
-    score: c!.score,
-    total: c!.total,
-    pct: c!.pct,
     at: c!.at,
     course: course.title,
-    teacher: (catalog as { teacherName?: string }).teacherName || '',
+    ...(c!.off?.at ? { off: c!.off.at } : {}),
+    ...(mine
+      ? {
+          own: {
+            ...(c!.group ? { group: c!.group } : {}),
+            score: c!.score,
+            total: c!.total,
+            pct: c!.pct,
+            teacher: (catalog as { teacherName?: string }).teacherName || '',
+            ...(c!.off?.why ? { why: c!.off.why } : {}),
+          },
+        }
+      : {}),
   };
 }
 
@@ -381,10 +428,11 @@ export async function examAct(a: Actor, raw: unknown, now = Date.now()) {
           return mine;
         }
         rid = fresh;
-        // eski sinovlar ko'payib ketmasin: oxirgi RUNS_KEPT tasi qoladi (sertifikatlar alohida saqlanadi)
+        // eski sinovlar ko'payib ketmasin: oxirgi RUNS_KEPT tasi qoladi; sertifikat olingani o'chmaydi —
+        // egasi o'z sertifikatini shu yozuvdan topadi
         const kept = Object.entries(mine)
           .sort(([, x], [, y]) => (y?.at || 0) - (x?.at || 0))
-          .slice(0, RUNS_KEPT - 1);
+          .filter(([, r], i) => i < RUNS_KEPT - 1 || r?.done?.cert);
         return {
           ...Object.fromEntries(kept),
           [fresh]: { at: now, end: now + FINAL.minutes * 60000, qs },
@@ -498,6 +546,8 @@ export async function examAct(a: Actor, raw: unknown, now = Date.now()) {
     const graded = (got.graded = grade(cur.qs, ans, find));
     const { score, total } = graded;
     const passed = passes(score, total);
+    // 📜 savollar to'plami to'liq bo'lmasa (har mavzudan 3 tadan) natija bor, sertifikat yo'q
+    const full = total >= fullRun();
     return {
       ...cur,
       ans,
@@ -507,7 +557,7 @@ export async function examAct(a: Actor, raw: unknown, now = Date.now()) {
         total,
         pct: percent(score, total),
         passed,
-        ...(passed ? { cert } : {}),
+        ...(passed && full ? { cert } : {}),
         ...(late ? { late: true } : {}),
       },
     };
@@ -520,6 +570,8 @@ export async function examAct(a: Actor, raw: unknown, now = Date.now()) {
     pct: d.pct,
     passed: d.passed,
     ...(d.cert ? { cert: d.cert } : {}),
+    // o'tdi, lekin savollar to'liq emasligi uchun sertifikat berilmadi
+    ...(d.passed && !d.cert ? { partial: true } : {}),
     ...(d.late ? { late: true } : {}),
   };
   if (got.state === 'done' || !got.graded)
@@ -577,7 +629,68 @@ const adminInput = z.discriminatedUnion('op', [
     .strict(),
   z.object({ op: z.literal('clear'), topic: z.string().max(8) }).strict(),
   z.object({ op: z.literal('revoke'), uid: z.string().min(1).max(140) }).strict(),
+  z
+    .object({
+      op: z.literal('cert-off'),
+      id: z.string().max(24),
+      why: z
+        .string()
+        .trim()
+        .min(5, 'Sababini yozing — egasi uni ko‘radi.')
+        .max(300, 'Sabab juda uzun.'),
+    })
+    .strict(),
+  z.object({ op: z.literal('cert-on'), id: z.string().max(24) }).strict(),
 ]);
+/** 19: sertifikatni bekor qilish yoki qayta amalga kiritish. Yozuv o'chmaydi: QR «bekor qilingan» deb ko'rsatadi. */
+async function certState(
+  a: Actor,
+  v: { op: 'cert-off'; id: string; why: string } | { op: 'cert-on'; id: string },
+  now: number,
+) {
+  check(CERT.test(v.id), 404, 'Sertifikat topilmadi.');
+  const off = v.op === 'cert-off';
+  const got = { owner: '', changed: false };
+  await siteTransaction<StoredCert>('examCerts/' + v.id, (cur) => {
+    got.owner = cur?.name ? cur.uid : '';
+    got.changed = !!cur?.name && !!cur.off?.at !== off;
+    if (!got.changed || !cur) return cur;
+    const { off: _, ...rest } = cur;
+    return off ? { ...rest, off: { at: now, by: a.id, why: v.why } } : rest;
+  });
+  check(got.owner, 404, 'Sertifikat topilmadi.');
+  check(
+    got.changed,
+    409,
+    off ? 'Bu sertifikat allaqachon bekor qilingan.' : 'Bu sertifikat amalda.',
+  );
+  await journal(a, 'exam', off ? 'cert:off' : 'cert:on', v.id, [], now);
+  if (standalone()) await certNotice(got.owner, v.id, off, now);
+}
+/** Egasiga xabar. Sababi matnda yozilmaydi — uni sertifikat sahifasida faqat egasi ko'radi. */
+async function certNotice(to: string, id: string, off: boolean, now: number) {
+  try {
+    const [{ transaction }, { notice, pushLater }, { notifyTexts }] = await Promise.all([
+      import('./unistay/db'),
+      import('./commerce/notices'),
+      import('./cms/notify'),
+    ]);
+    const N = await notifyTexts();
+    const k = off ? 'cert-off' : 'cert-on';
+    await transaction((c) =>
+      notice(c, {
+        key: `cert:${id}:${now}`,
+        to,
+        title: N(`${k}.title`),
+        body: N(`${k}.text`, { number: id }),
+        url: '/#sertifikat/' + id,
+      }),
+    );
+    pushLater();
+  } catch {
+    console.error('Certificate notice was not saved');
+  }
+}
 
 /** Administrator: savollarni matndan yuklash (qo'shish yoki almashtirish), bitta savolni yoki mavzuni tozalash,
     savolni «faqat imtihon uchun» belgilash (mashqqa chiqmaydi, javobi ko'rsatilmaydi) yoki belgini olish. */
@@ -587,6 +700,10 @@ export async function examAdminAct(a: Actor, raw: unknown, now = Date.now()) {
   if (v.op === 'revoke') {
     // bo'lim huquqini olib tashlash (masalan, pul qaytarilganda); natijalar va sertifikatlar qoladi
     await siteUpdate({ ['examAccess/' + keyOf(v.uid)]: null });
+    return { admin: await examAdmin(a) };
+  }
+  if (v.op === 'cert-off' || v.op === 'cert-on') {
+    await certState(a, v, now);
     return { admin: await examAdmin(a) };
   }
   check(
@@ -645,7 +762,6 @@ export async function forgetExamUser(key: string) {
     ['examRuns/' + key]: null,
   };
   for (const r of Object.values(runs))
-    if (r?.done?.cert && /^[A-Z0-9-]{6,24}$/.test(r.done.cert))
-      patch['examCerts/' + r.done.cert] = null;
+    if (r?.done?.cert && CERT.test(r.done.cert)) patch['examCerts/' + r.done.cert] = null;
   return patch;
 }

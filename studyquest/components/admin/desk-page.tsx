@@ -10,6 +10,7 @@ import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
 import { ApplicationsDesk } from './applications';
 import { GrantsDesk } from './grants';
+import { PassportDesk } from './passport';
 import { CasesDesk } from './cases';
 import { ClaimsDesk } from './finance/claims';
 import { PayoutsDesk } from './payouts';
@@ -87,6 +88,14 @@ const PLACES: Place[] = [
     module: 'grant-ai',
     title: 'Grantlar katalogi',
     body: (id) => <GrantsDesk key={id} initial={id} />,
+  },
+  {
+    // 🪪 19: pasport yozuvlarini hujjati bilan solishtirish
+    id: 'pasport',
+    need: 'passport',
+    module: 'passport',
+    title: 'Pasport hujjatlari',
+    body: (id) => <PassportDesk key={id} initial={id} />,
   },
   { id: 'tizim', need: 'system', title: 'Tizim holati', body: () => <SystemStatus /> },
   {

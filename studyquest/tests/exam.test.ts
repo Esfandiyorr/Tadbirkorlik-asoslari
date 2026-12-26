@@ -10,6 +10,7 @@ import {
   examCert,
   examView,
   keyOf,
+  myCerts,
   passes,
 } from '../lib/server/exam';
 import {
@@ -250,7 +251,7 @@ it('the administrator may not accept a receipt: the order closes, nothing opens,
   ).rejects.toThrow('tasdiqlangan');
 });
 
-it('practice records mistakes; the final exam is graded at the end and a pass gives a verifiable certificate', async () => {
+it('practice records mistakes; the final exam is graded at the end; an incomplete question set gives no certificate', async () => {
   for (let t = 1; t <= 3; t++)
     await examAdminAct(admin, { op: 'import', topic: 'm' + t, text: block(t, 5), replace: false });
   await examAdminAct(admin, { op: 'import', topic: 'm1', text: block(1, 1), replace: false });
@@ -305,7 +306,7 @@ it('practice records mistakes; the final exam is graded at the end and a pass gi
   expect(
     await examAct(ali, { op: 'finish', run: run.run, answers: answers(9) }, NOW + 60000),
   ).toMatchObject({ score: 5, pct: 55, passed: false, again: true });
-  // keyingisida 6/9 — 66 % → sertifikat
+  // keyingisida 6/9 — 66 %: o'tdi, lekin 15 mavzudan 3 tasining savoli bor — sertifikat berilmaydi (19)
   const run2 = (await examAct(ali, { op: 'start', mode: 'final' }, NOW + 120000)) as {
     run: string;
     items: { id: string }[];
@@ -318,16 +319,14 @@ it('practice records mistakes; the final exam is graded at the end and a pass gi
       answers: Object.fromEntries(run2.items.map((x, i) => [x.id, i < 6 ? 1 : 0])),
     },
     NOW + 180000,
-  )) as { pct: number; passed: boolean; cert: string };
-  expect(pass).toMatchObject({ score: 6, total: 9, pct: 66, passed: true });
-  expect(pass.cert).toMatch(/^TA-[A-Z0-9]+-[A-Z0-9]{4}$/);
-  const cert = await examCert(pass.cert);
-  expect(cert).toMatchObject({ name: 'Ali Valiyev', group: 'AP-223', score: 6, total: 9, pct: 66 });
-  expect(cert.course).toBe('Tadbirkorlik asoslari');
-  await expect(examCert('TA-NOPE-0000')).rejects.toThrow('topilmadi');
+  )) as { pct: number; passed: boolean; cert?: string };
+  expect(pass).toMatchObject({ score: 6, total: 9, pct: 66, passed: true, partial: true });
+  expect(pass.cert).toBeUndefined();
+  expect(await siteGet('examCerts')).toBeFalsy();
   v = await examView(ali, NOW);
+  expect(v.final.ready).toBe(false);
   expect(v.runs.map((r) => [r.pct, r.passed, !!r.cert])).toEqual([
-    [66, true, true],
+    [66, true, false],
     [55, false, false],
   ]);
   // vaqt tugagach yuborilgan javoblar olinmaydi (serverda saqlanmagan bo'lsa — 0 ball)
@@ -346,8 +345,74 @@ it('practice records mistakes; the final exam is graded at the end and a pass gi
       NOW + 200000 + (FINAL.minutes + 5) * 60000,
     ),
   ).toMatchObject({ score: 0, total: 9, passed: false, late: true });
-  // sertifikat yozuvi bazada, natijalar foydalanuvchi bo'yicha
-  expect(await siteGet('examCerts/' + pass.cert)).toBeTruthy();
+});
+
+it('certificate: issued only from a complete question set, public check shows only name, course, date and status; revoked is never valid', async () => {
+  await fullBank();
+  expect((await examView(ali, NOW)).final.ready).toBe(true);
+  const run = (await examAct(ali, { op: 'start', mode: 'final' }, NOW)) as Run;
+  const pass = (await examAct(
+    ali,
+    { op: 'finish', run: run.run, answers: answersOf(run, 30) },
+    NOW + 60000,
+  )) as Done;
+  expect(pass).toMatchObject({ score: 30, total: 45, passed: true });
+  const id = pass.cert!;
+  expect(id).toMatch(/^TA-[A-Z0-9]+-[A-Z0-9]{4}$/);
+  const base = { id, name: 'Ali Valiyev', at: NOW + 60000, course: 'Tadbirkorlik asoslari' };
+  // mehmon va boshqa foydalanuvchi: ball, guruh va o'qituvchi yo'q
+  expect(await examCert(id)).toEqual(base);
+  expect(await examCert(id, vali)).toEqual(base);
+  expect((await examCert(id, ali)).own).toMatchObject({ group: 'AP-223', score: 30, pct: 66 });
+  await expect(examCert('TA-NOPE-0000')).rejects.toThrow('topilmadi');
+
+  // bekor qilish: faqat administrator, sababi bilan; yozuv o'chmaydi, holati o'zgaradi
+  const off = { op: 'cert-off', id, why: 'Sinov uchun bekor qilindi' };
+  await expect(examAdminAct(ali, off)).rejects.toThrow('Administrator');
+  await expect(examAdminAct(admin, { ...off, why: 'x' })).rejects.toThrow();
+  await expect(examAdminAct(admin, { ...off, id: 'TA-NOPE-0000' })).rejects.toThrow('topilmadi');
+  await examAdminAct(admin, off, NOW + 90000);
+  await expect(examAdminAct(admin, off)).rejects.toThrow('allaqachon');
+  expect(await examCert(id, vali)).toEqual({ ...base, off: NOW + 90000 });
+  expect((await examCert(id, ali)).own?.why).toBe(off.why);
+  expect((await examView(ali, NOW)).runs[0]).toMatchObject({ cert: id, off: NOW + 90000 });
+  expect(await myCerts(ali)).toMatchObject([{ id, off: NOW + 90000 }]);
+  expect((await examAdmin(admin)).certList).toMatchObject([
+    { id, name: 'Ali Valiyev', off: NOW + 90000 },
+  ]);
+  await examAdminAct(admin, { op: 'cert-on', id });
+  expect(await examCert(id)).toEqual(base);
+  await expect(examAdminAct(admin, { op: 'cert-on', id })).rejects.toThrow('amalda');
+
+  // sinov paytida savol o'chirilsa — to'plam to'liq emas, sertifikat avtomatik berilmaydi
+  const second = (await examAct(ali, { op: 'start', mode: 'final' }, NOW + 100000)) as Run;
+  await examAdminAct(admin, {
+    op: 'remove',
+    topic: 'm1',
+    id: second.items.find((x) => x.id.startsWith('m1-'))!.id,
+  });
+  const short = (await examAct(
+    ali,
+    { op: 'finish', run: second.run, answers: answersOf(second, 45) },
+    NOW + 110000,
+  )) as Done;
+  expect(short).toMatchObject({ total: 44, passed: true, partial: true });
+  expect(short.cert).toBeUndefined();
+});
+
+it('old runs are trimmed, but the run that earned a certificate is kept so the owner can still find it', async () => {
+  await fullBank();
+  const take = async (right: number, at: number) => {
+    const run = (await examAct(ali, { op: 'start', mode: 'final' }, at)) as Run;
+    return (await examAct(
+      ali,
+      { op: 'finish', run: run.run, answers: answersOf(run, right) },
+      at + 1000,
+    )) as Done;
+  };
+  const { cert } = await take(45, NOW);
+  for (let i = 1; i <= 22; i++) await take(0, NOW + i * 10000);
+  expect((await myCerts(ali)).map((c) => c.id)).toEqual([cert]);
 });
 
 it('a fake receipt: the administrator rejects and blocks — nothing opens and paid services are refused', async () => {

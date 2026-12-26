@@ -13220,6 +13220,54 @@ html {
   color: #166534;
   font-weight: 700;
 }
+.cert-valid.is-off {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.cert-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+/* QR orqali kelgan odam uchun: faqat ism, kurs, sana va holat */
+.cert-facts {
+  display: grid;
+  gap: 14px;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 22px 24px;
+}
+.cert-facts dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.cert-facts dd {
+  margin: 2px 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.cert-facts.is-off div:nth-child(4) dd {
+  color: #b91c1c;
+}
+.dark .cert-facts.is-off div:nth-child(4) dd {
+  color: #fca5a5;
+}
+.exa-certs li {
+  align-items: center;
+}
+.exa-certs li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.exa-certs small {
+  display: block;
+  color: var(--muted);
+}
+.exa-certs .is-off b {
+  text-decoration: line-through;
+}
 .cert-print-root {
   display: grid;
   place-items: center;

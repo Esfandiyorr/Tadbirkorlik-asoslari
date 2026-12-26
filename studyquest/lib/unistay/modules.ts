@@ -664,10 +664,12 @@ export const MODULES: UnistayModule[] = [
     prompt: '18',
   },
   {
+    // 19: shaxsiy yozuvlar, CV va yopiq havola. Mehmon faqat egasi bergan havola orqali tanlangan nusxani ko'radi
     code: 'passport',
     title: 'Yutuqlar pasporti va CV',
-    roles: ['student', 'admin'],
+    roles: ['guest', 'student', 'teacher', 'mentor', 'executor', 'moderator', 'admin'],
     standalone: 'off',
+    api: ['/api/passport', '/api/notices'],
     source: 'postgres',
     prompt: '19',
   },

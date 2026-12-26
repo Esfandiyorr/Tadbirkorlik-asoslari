@@ -9,6 +9,7 @@ import {
   ChartNoAxesColumn,
   Gamepad2,
   Globe2,
+  IdCard,
   GraduationCap,
   LibraryBig,
   MessageCircleQuestion,
@@ -53,6 +54,7 @@ const ICONS: Record<HomeFact['kind'], LucideIcon> = {
   share: Banknote,
   bonus: TicketPercent,
   grant: Globe2,
+  passport: IdCard,
   order: PackageCheck,
   book: BookMarked,
   arena: Gamepad2,
@@ -254,6 +256,24 @@ function view(f: HomeFact, lang: Lang, card: boolean): View {
         of: f.title,
         href: 'grantlar/' + f.id,
         icon: ['grants', '🌍'],
+      };
+    case 'passport':
+      return {
+        value: f.percent + '%',
+        label: L(
+          'Pasportingiz to‘ldirilgan',
+          'Your passport is filled in',
+          'Паспорт достижений заполнен',
+          'home.fact-passport.label',
+        ),
+        of: L(
+          'Yutuqlar pasporti va CV',
+          'Achievement passport and CV',
+          'Паспорт достижений и CV',
+          'home.fact-passport.text',
+        ),
+        href: 'pasport',
+        icon: ['passport', '🪪'],
       };
     case 'usage':
       return {

@@ -17,6 +17,7 @@ import { myCerts } from './exam';
 import { myAsks, unanswered } from './lesson-questions';
 import { myBooks } from './library';
 import { grantsMine, grantsOn } from './grants';
+import { passportMine, passportOn } from './passport';
 import { myOrders } from './services';
 import { siteGet, siteUpdate } from './site-content';
 import { closedFor } from './student-limits';
@@ -127,6 +128,7 @@ export async function cabinetFeed(a: Actor, now = Date.now()): Promise<CabinetFe
     ...(financeOn() ? [add('pays', null, null, () => pays(a))] : []),
     ...(applyOn() ? [add('teach', null, null, () => myApplyState(a, now))] : []),
     ...(grantsOn() ? [add('grants', null, null, () => grantsMine(a, now))] : []),
+    ...(passportOn() ? [add('passport', null, null, () => passportMine(a, now))] : []),
     ...(standalone() ? [add('me', null, null, () => aboutMe(a))] : []),
   ]);
   return out;

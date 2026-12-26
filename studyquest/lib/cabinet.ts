@@ -64,7 +64,15 @@ export type CabinetGrants = {
     /** hali tayyor bo'lmagan hujjatlar */ left: number;
   };
 };
-export type CabinetCert = { id: string; at: number; pct: number };
+/** 🪪 19: necha foiz to'ldirilgan (hech narsa yo'q bo'lsa — null), tekshiruvdagi va qaytarilgan yozuvlar, havola. */
+export type CabinetPassport = {
+  percent: number | null;
+  waiting: number;
+  back: number;
+  link?: { over: true } | { until: number | null };
+};
+/** off — bekor qilingan sana (19) */
+export type CabinetCert = { id: string; at: number; pct: number; off?: number };
 /** O'zi haqida: ro'yxatdan o'tgan vaqti, logini, tasdiqlangan e-pochtasi, profil rasmi (fayl belgisi). */
 export type CabinetMe = { since: number; login?: string; email?: string; photo?: string };
 /** Bitta manba: kelgan bo'lsa — v, serverda o'qib bo'lmagan bo'lsa — ok: false. Bo'lim yopiq bo'lsa maydon yo'q. */
@@ -80,6 +88,7 @@ export type CabinetFeed = {
   /** 🎓 o'qituvchilik arizasi (null — hali yozilmagan); o'qituvchi va administratorda bo'lim yo'q */
   teach?: Part<{ state: ApplyState; at: number } | null>;
   grants?: Part<CabinetGrants>;
+  passport?: Part<CabinetPassport>;
   /** faqat mustaqil rejimda */
   me?: Part<CabinetMe>;
 };

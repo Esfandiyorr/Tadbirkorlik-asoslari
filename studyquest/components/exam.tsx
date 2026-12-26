@@ -4,6 +4,7 @@ import qrcode from 'qrcode-generator';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { dueText, tr } from '@/lib/points';
+import { dayDot } from '@/lib/passport';
 import type { ExamCert, ExamItem, ExamView } from '@/lib/exam';
 import { outage, responseError, type RequestError } from '@/lib/outcome';
 import { SaveStatus } from './save-status';
@@ -31,6 +32,8 @@ type Result = {
   pct: number;
   passed: boolean;
   cert?: string;
+  /** o'tdi, lekin savollar to'plami to'liq emas — sertifikat berilmadi */
+  partial?: boolean;
   /** vaqt tugagach yuborildi — serverda vaqtida saqlangan javoblar hisoblandi */
   late?: boolean;
   /** faqat imtihon uchun savollarda to'g'ri javob (correct) berilmaydi */
@@ -138,7 +141,7 @@ export function ExamPrep({ courseId }: { courseId: string }) {
   const seen = view.topics.reduce((n, t) => n + t.seen, 0);
   const right = view.topics.reduce((n, t) => n + t.right, 0);
   const best = view.runs.reduce((m, r) => Math.max(m, r.pct), 0);
-  const cert = view.runs.find((r) => r.cert);
+  const cert = view.runs.find((r) => r.cert && !r.off);
   const head = (
     <header className="ex-hero">
       <div>
@@ -422,6 +425,16 @@ export function ExamPrep({ courseId }: { courseId: string }) {
               </small>
             </button>
           </div>
+          {!view.final.ready && view.final.count > 0 && (
+            <p className="muted ex-partial">
+              {L(
+                'Yakuniy sinov savollari hali to‘liq yuklanmagan. Sinovni ishlab ko‘rish mumkin, sertifikat esa savollar to‘liq bo‘lgach beriladi.',
+                'The final exam questions are not complete yet. You can take the exam, but certificates are issued only once the set is complete.',
+                'Вопросы итогового теста загружены не полностью. Тест можно пройти, но сертификат выдаётся, когда набор будет полным.',
+                'exam.final-not-ready.text',
+              )}
+            </p>
+          )}
           {cert?.cert && (
             <a className="ex-cert-link" href={'#sertifikat/' + cert.cert}>
               🎓{' '}
@@ -456,7 +469,15 @@ export function ExamPrep({ courseId }: { courseId: string }) {
                 </b>
                 {r.cert ? (
                   <a href={'#sertifikat/' + r.cert}>
-                    🎓 {L('Sertifikat', 'Certificate', 'Сертификат', 'exam.certificate-2.label')}
+                    {r.off
+                      ? L(
+                          'Sertifikat bekor qilingan',
+                          'Certificate revoked',
+                          'Сертификат аннулирован',
+                          'exam.run-certificate-revoked.label',
+                        )
+                      : '🎓 ' +
+                        L('Sertifikat', 'Certificate', 'Сертификат', 'exam.certificate-2.label')}
                   </a>
                 ) : (
                   <small>
@@ -875,19 +896,26 @@ function Final({
           {result.score}/{result.total} · {result.pct} %
         </h2>
         <p>
-          {result.passed
+          {result.partial
             ? L(
-                'Tabriklaymiz! Siz yakuniy sinovdan o‘tdingiz va sertifikat oldingiz.',
-                'Congratulations! You passed the final exam and earned a certificate.',
-                'Поздравляем! Вы сдали итоговый тест и получили сертификат.',
-                'exam.congratulations-passed-final-exam.text',
+                'Yakuniy sinovdan o‘tdingiz. Savollar to‘plami hali to‘liq emas, shuning uchun sertifikat berilmadi.',
+                'You passed the final exam. The question set is not complete yet, so no certificate was issued.',
+                'Вы сдали итоговый тест. Набор вопросов ещё не полный, поэтому сертификат не выдан.',
+                'exam.passed-without-certificate.text',
               )
-            : L(
-                'Bu safar yetmadi — xatolaringiz ustida ishlab, yana urinib ko‘ring.',
-                'Not this time — work on your mistakes and try again.',
-                'В этот раз не хватило — поработайте над ошибками и попробуйте снова.',
-                'exam.not-this-time-work.text',
-              )}
+            : result.passed
+              ? L(
+                  'Tabriklaymiz! Siz yakuniy sinovdan o‘tdingiz va sertifikat oldingiz.',
+                  'Congratulations! You passed the final exam and earned a certificate.',
+                  'Поздравляем! Вы сдали итоговый тест и получили сертификат.',
+                  'exam.congratulations-passed-final-exam.text',
+                )
+              : L(
+                  'Bu safar yetmadi — xatolaringiz ustida ishlab, yana urinib ko‘ring.',
+                  'Not this time — work on your mistakes and try again.',
+                  'В этот раз не хватило — поработайте над ошибками и попробуйте снова.',
+                  'exam.not-this-time-work.text',
+                )}
         </p>
         {result.late && (
           <p className="muted ex-late">
@@ -1030,7 +1058,6 @@ function Final({
 }
 
 /* ---------- 🎓 sertifikat (#sertifikat/<id>) — hamma uchun ochiq, QR-kod shu sahifaga olib keladi ---------- */
-const SITE = 'https://www.tadbirkorlik-asoslari.uz/';
 function QR({ text, size = 120 }: { text: string; size?: number }) {
   const svg = useMemo(() => {
     const q = qrcode(0, 'M');
@@ -1049,30 +1076,40 @@ function QR({ text, size = 120 }: { text: string; size?: number }) {
   );
 }
 
+/** 🎓 Sertifikat sahifasi. QR shu yerga olib keladi: begona odam faqat ism, kurs, sana va amaldagi holatni ko'radi.
+    Bezakli nusxa va chop etish — egasi va administratorga; ball va guruh chop etilganiga faqat egasi tanlasa tushadi. */
 export function CertificatePage({ id }: { id: string }) {
-  const { lang, request } = useApp();
+  const { lang, request, data } = useApp();
+  const me = data?.user?.id;
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
   const [cert, setCert] = useState<ExamCert | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    (async () => {
-      try {
-        const r = await request('/api/exam?cert=' + encodeURIComponent(id)),
-          v = await r.json();
-        if (!r.ok) throw new Error(v.error);
-        setCert(v);
-      } catch (e) {
-        setError((e as Error).message);
-      }
-    })();
+  const [error, setError] = useState<RequestError | null>(null);
+  const [full, setFull] = useState(false);
+  const load = useCallback(async () => {
+    try {
+      setError(null);
+      const r = await request('/api/exam?cert=' + encodeURIComponent(id));
+      if (!r.ok) throw await responseError(r);
+      setCert((await r.json()) as ExamCert);
+    } catch (e) {
+      setCert(null);
+      setError(e as RequestError);
+    }
   }, [id, request]);
+  // hisobdan chiqilsa ham, egasiga berilgan batafsil javob ekranda qolmaydi
   useEffect(() => {
+    setCert(null);
+    void load();
+  }, [load, me]);
+  const printable = !!cert?.own && !cert.off;
+  useEffect(() => {
+    if (!printable) return;
     document.body.classList.add('cert-printing');
     return () => document.body.classList.remove('cert-printing');
-  }, []);
+  }, [printable]);
   if (error)
-    return (
+    return error.status === 404 ? (
       <div className="panel soft-empty">
         <span>🔎</span>
         <p>
@@ -1084,93 +1121,190 @@ export function CertificatePage({ id }: { id: string }) {
           )}
         </p>
       </div>
+    ) : (
+      // aloqa uzilgani «sertifikat yo'q» degani emas
+      <div className="panel soft-empty" role="alert">
+        <span>📡</span>
+        <p>
+          {L(
+            'Ma’lumot olinmadi. Sertifikat holati tekshirilmadi.',
+            'Could not load. The certificate was not checked.',
+            'Не удалось загрузить. Сертификат не проверен.',
+            'exam.certificate-not-loaded.text',
+          )}
+        </p>
+        <Button variant="outline" onClick={() => void load()}>
+          {L('Qayta urinish', 'Try again', 'Повторить', 'exam.certificate-retry.button')}
+        </Button>
+      </div>
     );
   if (!cert) return <div className="skeleton" style={{ height: 420 }} />;
-  const url = SITE + '#sertifikat/' + cert.id;
-  // 24.11.2026 (Toshkent vaqti)
-  const date = new Date(cert.at + 5 * 3600000)
-    .toISOString()
-    .slice(0, 10)
-    .split('-')
-    .reverse()
-    .join('.');
+  const site = location.host;
+  const url = location.origin + '/#sertifikat/' + cert.id;
+  const date = dayDot(cert.at);
   return (
     <>
       <div className="cert-toolbar">
-        <span className="cert-valid" role="status">
-          ✅{' '}
-          {L(
-            'Sertifikat haqiqiy',
-            'Certificate is valid',
-            'Сертификат действителен',
-            'exam.certificate-valid.text',
-          )}{' '}
-          · № {cert.id}
-        </span>
-        <Button onClick={() => window.print()}>
-          🖨 {L('Chop etish / PDF', 'Print / PDF', 'Печать / PDF', 'exam.print-pdf.button')}
-        </Button>
-      </div>
-      <div className="cert-print-root">
-        <article
-          className="cert"
-          aria-label={L('Sertifikat', 'Certificate', 'Сертификат', 'exam.certificate.aria')}
-        >
-          <div className="cert-frame">
-            <p className="cert-site">www.tadbirkorlik-asoslari.uz</p>
-            <h1>{L('SERTIFIKAT', 'SERTIFIKAT', 'SERTIFIKAT', 'exam.cert-heading.title')}</h1>
-            <p className="cert-lead">
-              {L('Ushbu sertifikat', 'Ushbu sertifikat', 'Ushbu sertifikat', 'exam.cert-lead.text')}
-            </p>
-            <p className="cert-name">{cert.name}</p>
-            {cert.group && <p className="cert-group">{cert.group}</p>}
-            <p className="cert-text">
-              {L(
-                '«{course}» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.',
-                '«{course}» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.',
-                '«{course}» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.',
-                'exam.cert-reason.text',
-                { course: cert.course },
-              )}
-            </p>
-            <p className="cert-score">
-              {L('Natija:', 'Natija:', 'Natija:', 'exam.cert-result.label')} <b>{cert.score}</b> /{' '}
-              {cert.total} · <b>{cert.pct} %</b>
-            </p>
-            <footer className="cert-foot">
-              <div>
-                <small>{L('Sana', 'Sana', 'Sana', 'exam.cert-date.label')}</small>
-                <b>{date}</b>
-              </div>
-              <div>
-                <small>
-                  {L(
-                    'Fan o‘qituvchisi',
-                    'Fan o‘qituvchisi',
-                    'Fan o‘qituvchisi',
-                    'exam.cert-teacher.label',
-                  )}
-                </small>
-                <b>{cert.teacher || '—'}</b>
-              </div>
-              <div className="cert-check">
-                <QR text={url} size={104} />
-                <small>№ {cert.id}</small>
-              </div>
-            </footer>
-            <span className="cert-seal" aria-hidden="true">
-              🎓
-            </span>
-          </div>
-        </article>
-      </div>
-      <p className="muted cert-note">
-        {L(
-          'QR-kodni skanerlab, sertifikat haqiqiyligini shu sahifada tekshirish mumkin.',
-          'Scan the QR code to verify the certificate on this page.',
-          'Отсканируйте QR-код, чтобы проверить сертификат на этой странице.',
-          'exam.scan-qr-code-verify.text',
+        {cert.off ? (
+          <span className="cert-valid is-off" role="status">
+            ⛔{' '}
+            {L(
+              'Sertifikat bekor qilingan',
+              'Certificate has been revoked',
+              'Сертификат аннулирован',
+              'exam.certificate-revoked.text',
+            )}{' '}
+            · № {cert.id}
+          </span>
+        ) : (
+          <span className="cert-valid" role="status">
+            ✅{' '}
+            {L(
+              'Sertifikat haqiqiy',
+              'Certificate is valid',
+              'Сертификат действителен',
+              'exam.certificate-valid.text',
+            )}{' '}
+            · № {cert.id}
+          </span>
         )}
+        {printable && (
+          <span className="cert-tools">
+            <label className="exa-check">
+              <input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} />
+              {L(
+                'Ball va guruhni ham yozish',
+                'Include the score and group',
+                'Указать балл и группу',
+                'exam.certificate-full.label',
+              )}
+            </label>
+            <Button onClick={() => window.print()}>
+              🖨 {L('Chop etish / PDF', 'Print / PDF', 'Печать / PDF', 'exam.print-pdf.button')}
+            </Button>
+          </span>
+        )}
+      </div>
+      {printable && cert.own ? (
+        <div className="cert-print-root">
+          <article
+            className="cert"
+            aria-label={L('Sertifikat', 'Certificate', 'Сертификат', 'exam.certificate.aria')}
+          >
+            <div className="cert-frame">
+              <p className="cert-site">{site}</p>
+              <h1>{L('SERTIFIKAT', 'SERTIFIKAT', 'SERTIFIKAT', 'exam.cert-heading.title')}</h1>
+              <p className="cert-lead">
+                {L(
+                  'Ushbu sertifikat',
+                  'Ushbu sertifikat',
+                  'Ushbu sertifikat',
+                  'exam.cert-lead.text',
+                )}
+              </p>
+              <p className="cert-name">{cert.name}</p>
+              {full && cert.own.group && <p className="cert-group">{cert.own.group}</p>}
+              <p className="cert-text">
+                {L(
+                  '«{course}» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.',
+                  '«{course}» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.',
+                  '«{course}» fanidan yakuniy testni muvaffaqiyatli topshirgani uchun berildi.',
+                  'exam.cert-reason.text',
+                  { course: cert.course },
+                )}
+              </p>
+              {full && (
+                <p className="cert-score">
+                  {L('Natija:', 'Natija:', 'Natija:', 'exam.cert-result.label')}{' '}
+                  <b>{cert.own.score}</b> / {cert.own.total} · <b>{cert.own.pct} %</b>
+                </p>
+              )}
+              <footer className="cert-foot">
+                <div>
+                  <small>{L('Sana', 'Sana', 'Sana', 'exam.cert-date.label')}</small>
+                  <b>{date}</b>
+                </div>
+                <div>
+                  <small>
+                    {L(
+                      'Fan o‘qituvchisi',
+                      'Fan o‘qituvchisi',
+                      'Fan o‘qituvchisi',
+                      'exam.cert-teacher.label',
+                    )}
+                  </small>
+                  <b>{cert.own.teacher || '—'}</b>
+                </div>
+                <div className="cert-check">
+                  <QR text={url} size={104} />
+                  <small>№ {cert.id}</small>
+                </div>
+              </footer>
+              <span className="cert-seal" aria-hidden="true">
+                🎓
+              </span>
+            </div>
+          </article>
+        </div>
+      ) : (
+        <dl className={'panel cert-facts' + (cert.off ? ' is-off' : '')}>
+          <div>
+            <dt>{L('Ism', 'Name', 'Имя', 'exam.certificate-name.label')}</dt>
+            <dd>{cert.name}</dd>
+          </div>
+          <div>
+            <dt>{L('Kurs', 'Course', 'Курс', 'exam.certificate-course.label')}</dt>
+            <dd>{cert.course}</dd>
+          </div>
+          <div>
+            <dt>
+              {L('Berilgan sana', 'Issued on', 'Дата выдачи', 'exam.certificate-issued.label')}
+            </dt>
+            <dd>{date}</dd>
+          </div>
+          <div>
+            <dt>{L('Holati', 'Status', 'Состояние', 'exam.certificate-state.label')}</dt>
+            <dd>
+              {cert.off
+                ? L(
+                    'Bekor qilingan: {date}',
+                    'Revoked on {date}',
+                    'Аннулирован: {date}',
+                    'exam.certificate-off-since.text',
+                    { date: dayDot(cert.off) },
+                  )
+                : L('Amalda', 'Valid', 'Действует', 'exam.certificate-active.text')}
+            </dd>
+          </div>
+          {cert.own?.why && (
+            <div>
+              <dt>
+                {L(
+                  'Sababi (faqat siz ko‘rasiz)',
+                  'Reason (only you can see it)',
+                  'Причина (видите только вы)',
+                  'exam.certificate-why.label',
+                )}
+              </dt>
+              <dd>{cert.own.why}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      <p className="muted cert-note">
+        {printable
+          ? L(
+              'QR-kodni skanerlagan odam ism, kurs, sana va sertifikat holatini ko‘radi. Ball va guruh ko‘rinmaydi.',
+              'Anyone who scans the QR code sees the name, course, date and status. The score and group are not shown.',
+              'По QR-коду видны имя, курс, дата и состояние. Балл и группа не показываются.',
+              'exam.certificate-qr-shows.text',
+            )
+          : L(
+              'Bu sahifa sertifikatning hozirgi holatini ko‘rsatadi.',
+              'This page shows the current status of the certificate.',
+              'Эта страница показывает текущее состояние сертификата.',
+              'exam.certificate-check.text',
+            )}
       </p>
     </>
   );

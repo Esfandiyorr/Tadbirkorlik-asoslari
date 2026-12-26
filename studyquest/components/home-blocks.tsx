@@ -22,7 +22,7 @@ import { courseTotals, num, tr } from '@/lib/points';
 import type { Feature } from '@/lib/student-limits';
 import type { Vars } from '@/lib/cms/runtime';
 import { sortedLessons, CourseChip } from './course-bits';
-import { achievementsOf } from './achievements';
+import { achievementsOf } from '@/lib/achievements';
 
 /** Mening kurslarim: karta, mavzular soni va natija. */
 export function HomeCourses() {

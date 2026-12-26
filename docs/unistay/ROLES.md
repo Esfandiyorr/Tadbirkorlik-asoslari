@@ -76,6 +76,7 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 | Grant kirituvchi | Grant yozuvini kiritadi, tahrirlaydi, tekshiruvga yuboradi (17) | Tekshirish, saytga chiqarish, foydalanuvchilarning moslik ma’lumoti va qoralamasi |
 | Grant tekshiruvchi | Rasmiy manbani solishtiradi, tasdiqlaydi, tuzatishga qaytaradi, 30 kunda qayta tekshiradi | O‘zi oxirgi tahrir qilgan yozuvni tekshirish, saytga chiqarish |
 | Grant nashrchi | Tekshirilgan yozuvni saytga chiqaradi va saytdan oladi | Kiritish, tekshirish |
+| Pasport hujjatlari tekshiruvchisi | Odam o‘zi tekshiruvga yuborgan bitta yozuv va uning hujjatini ochadi, tasdiqlaydi yoki sababi bilan qaytaradi (19) | O‘z yozuvini tasdiqlash, yuborilmagan yozuvlar, aloqa ma’lumoti, CV, havola, ball va baho |
 
 - **Bosh administrator** — sayt egasi. Firebase rejimida tasdiqlangan kirish bo‘yicha aniqlanadi. Mustaqil rejimda `STUDYQUEST_ADMIN_UIDS` dagi hisob, u bo‘sh bo‘lsa — birinchi yaratilgan administrator.
 - Administrator rolini berish yoki olish ham faqat bosh administratorda. Oddiy administrator qolgan boshqaruv ishlarini bajaradi.
@@ -164,6 +165,19 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 
 - Xodim ishi: `#ishlar/grantlar`, ikki bosqichli kirish shart. Har amal versiya bilan tekshiriladi va jurnalga yoziladi.
 - Xodimlar kim nimani saqlaganini, moslik ma’lumotini va qoralamani ko‘rmaydi, faqat saqlaganlar sonini ko‘radi.
+
+## Yutuqlar pasporti, CV va havola (19-topshiriq)
+
+| Kim | Nima qila oladi |
+| --- | --- |
+| Mehmon | Faqat egasi bergan havola orqali egasi tanlagan nusxani ko‘radi. Sertifikat raqami yoki QR bilan faqat sertifikatning o‘zini tekshiradi |
+| Kirgan odam (kurssiz ham) | O‘z yozuvlarini kiritadi, hujjatini tekshiruvga yuboradi, CV tayyorlaydi, bitta havola ochadi, yangilaydi va yopadi |
+| Pasport hujjatlari tekshiruvchisi | Yuqoridagi jadvalda. Faqat navbatdagi yozuvni ko‘radi, qaror chiqqach fayl unga ham yopiladi |
+| Administrator | Hujjat tekshiruvi (o‘zinikidan tashqari), sertifikatni bekor qilish va qayta amalga kiritish |
+
+- Xodim ishi: `#ishlar/pasport`, ikki bosqichli kirish shart. Hujjat ochilmaguncha «Tasdiqlash» tugmasi ishlamaydi.
+- Havola ruxsati va sertifikat QR’i alohida: QR portfolioni ochmaydi, havola esa ball va guruhni ko‘rsatmaydi.
+- Administrator va o‘qituvchi ham boshqa odamning yopiq pasporti, CV’si yoki havola manzilini saytdan ocholmaydi.
 
 ## Hali yo‘q yoki keyingi topshiriqlarda
 

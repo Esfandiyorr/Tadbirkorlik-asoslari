@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, LogOut } from 'lucide-react';
 import { useApp } from './provider';
-import { achievementsOf } from './achievements';
+import { achievementsOf } from '@/lib/achievements';
 import { navigate } from './nav';
 import { courseTotals, durationText, num, tr } from '@/lib/points';
 import { NativeSurface } from './native-surface';

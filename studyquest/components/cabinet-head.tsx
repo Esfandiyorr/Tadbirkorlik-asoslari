@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './provider';
-import { achievementsOf } from './achievements';
+import { achievementsOf } from '@/lib/achievements';
 import { useCabinet } from './cabinet-feed';
 import { Pic, type T } from './cabinet-parts';
 import { Portrait } from './portrait';
@@ -138,6 +138,8 @@ type Stat = {
 function Stats({ mine, L }: { mine: Mine; L: T }) {
   const { data, lang } = useApp();
   const { feed } = useCabinet();
+  // bekor qilingan sertifikat sanalmaydi
+  const certs = got(feed?.certs)?.filter((c) => !c.off);
   const d = data!,
     u = d.user!;
   const list: Stat[] = [];
@@ -209,9 +211,9 @@ function Stats({ mine, L }: { mine: Mine; L: T }) {
     add(
       'certs',
       '🏆',
-      got(feed?.certs)?.length,
+      certs?.length,
       L('sertifikat', 'certificates', 'сертификатов', 'cabinet.certificates.text'),
-      'sertifikat/' + got(feed?.certs)?.[0]?.id,
+      'sertifikat/' + certs?.[0]?.id,
     );
   }
   if (!list.length) return null;
