@@ -42,7 +42,7 @@ import type { Actor, Data } from '../types';
 import { moduleOff } from './admin/gate';
 import { staleMessage } from './admin/records';
 import { ApiError, check } from './auth';
-import { answersOf, answerInput, forgetAnswers, saveAnswer } from './answers';
+import { agree, answersOf, answerInput, forgetAnswers, saveAnswer } from './answers';
 import { clean } from './clean-text';
 import { newKey, rowsOf, type Db } from './commerce/core';
 import { commerceOn } from './commerce/on';
@@ -52,6 +52,7 @@ import { myCerts } from './exam';
 import { repository } from './repository';
 import { studyOf } from './search-sources';
 import { closedFor } from './student-limits';
+import { audit } from './unistay/audit';
 import { query, transaction } from './unistay/db';
 import { ownPoints } from './unistay/lesson-points';
 import { open, seal } from './unistay/secret-box';
@@ -60,7 +61,7 @@ import { open, seal } from './unistay/secret-box';
    - Ball, sertifikat, yakunlangan kurs va yutuq o'z manbasidan o'qiladi (exam.ts, lesson-points.ts, search-sources.ts,
      lib/achievements.ts) — bu yerda nusxasi ham, yangi sertifikat ham yaratilmaydi. Ball, foiz va guruh faqat egasiga.
    - O'zi kiritgan yozuv «UniStay tasdiqlagan» bo'lmaydi. Hujjat yuklanmaydi va tekshirilmaydi (egasining qarori).
-   - «Men haqimda» savollariga javoblar (answers.ts) faqat egasiga: CV va havolaga chiqmaydi.
+   - «Men haqimda» savollariga javoblar (answers.ts) egasiga va roziligi bilan administratorga: CV va havolaga chiqmaydi.
    - CV PDF har safar shu yerda yasaladi va saqlanmaydi. CV qoralamasi faqat egasiniki (user_id har so'rovda).
    - Havola: boshida yo'q. Ro'yxatga kirmagan yozuv chiqmaydi, egasi avval ommaviy nusxani ko'radi (sign — serverda
      tekshiriladi). Kalit 256 bitli, bazada xeshi va shifrlangani; yopilgach shu zahoti hech narsa ochilmaydi.
@@ -209,7 +210,7 @@ function shareOf(r: LinkRow, g: Gathered, now: number): ShareState {
   };
 }
 export async function passportView(a: Actor, now = Date.now()): Promise<PassportView> {
-  const [g, answers, cvs, [link]] = await Promise.all([
+  const [g, mine, cvs, [link]] = await Promise.all([
     gather(a),
     answersOf(a.id),
     query<CvRow>('select * from passport_cvs where user_id = $1 order by created_at', [a.id]),
@@ -217,7 +218,10 @@ export async function passportView(a: Actor, now = Date.now()): Promise<Passport
   ]);
   return {
     ...g.s,
-    answers,
+    questions: mine.questions.map(({ id, shown, own }) => ({ id, shown, own })),
+    answers: mine.answers,
+    texts: mine.texts,
+    agreed: mine.agreed,
     v: g.v,
     learning: g.learning,
     lost: g.lost,
@@ -234,12 +238,12 @@ export async function passportView(a: Actor, now = Date.now()): Promise<Passport
 }
 /** Bosh sahifa: necha foiz to'ldirilgan. Hech narsa yo'q bo'lsa — null. */
 export async function passportFill(a: Actor) {
-  const [{ s }, answers] = await Promise.all([gather(a, new Set()), answersOf(a.id)]);
-  return fillOf(s, answers).percent;
+  const [{ s }, m] = await Promise.all([gather(a, new Set()), answersOf(a.id)]);
+  return fillOf(s, m.questions, m.answers).percent;
 }
 /** Shaxsiy kabinet: foiz, javobsiz savollar va havola holati. */
 export async function passportMine(a: Actor, now = Date.now()) {
-  const [{ s }, answers, [link]] = await Promise.all([
+  const [{ s }, m, [link]] = await Promise.all([
     gather(a, new Set()),
     answersOf(a.id),
     query<Omit<LinkRow, 'data'>>(
@@ -248,8 +252,8 @@ export async function passportMine(a: Actor, now = Date.now()) {
     ),
   ]);
   return {
-    percent: fillOf(s, answers).percent,
-    left: askedOf(answers).length - answeredOf(answers).length,
+    percent: fillOf(s, m.questions, m.answers).percent,
+    left: askedOf(m.questions, m.answers).length - answeredOf(m.questions, m.answers).length,
     ...(link
       ? {
           link:
@@ -372,7 +376,9 @@ export const mineInput = z.discriminatedUnion('op', [
     .strict(),
   z.object({ op: z.literal('drop'), id: ID('pi') }).strict(),
   answerInput,
-  /** hamma javobni o'chirish */
+  /** javoblarni kim o'qishiga rozilik */
+  z.object({ op: z.literal('agree') }).strict(),
+  /** hamma javobni o'chirish — rozilik ham bekor bo'ladi */
   z.object({ op: z.literal('answers-drop') }).strict(),
   z
     .object({
@@ -450,8 +456,11 @@ export async function passportAct(a: Actor, x: z.infer<typeof mineInput>, now = 
     case 'answer':
       await saveAnswer(a, x);
       break;
+    case 'agree':
+      await agree(a);
+      break;
     case 'answers-drop':
-      await forgetAnswers(a.id);
+      if (await forgetAnswers(a.id)) await audit('passport.withdrawn', a.id, a.id);
       break;
     case 'cv':
       await saveCv(a, x);

@@ -8,7 +8,9 @@ import { Questions } from './questions';
 import { ShareTab } from './share';
 
 /* 🪪 19: «Men haqimda va CV» — #pasport (savollar), #pasport/yozuvlar (tajriba, ta'lim, ko'nikma), #pasport/cv (CV
-   tayyorlash), #pasport/havola (ulashish). Hammasi faqat egasiga; boshqalar faqat egasi ochgan havola orqali tanlangan yozuvlarni ko'radi (public.tsx). */
+   tayyorlash), #pasport/havola (ulashish). Yozuv, CV va havola faqat egasiga;
+   savollarga javoblarni egasi roziligi bilan administrator ham o'qiydi (components/admin/about.tsx). Boshqalar faqat egasi
+   ochgan havola orqali tanlangan yozuvlarni ko'radi (public.tsx). */
 export function PassportPage({ sub }: { sub: string }) {
   const { L } = useWords();
   const { data, set, error, load } = usePassport();
@@ -38,10 +40,10 @@ export function PassportPage({ sub }: { sub: string }) {
           </h1>
           <p>
             {L(
-              'Savollarga javob bering, tajribangizni yozing va CV tuzing. Hech narsa yuklash shart emas. Buni faqat siz ko‘rasiz.',
-              'Answer the questions, add your experience and make a CV. Nothing to upload. Only you see it.',
-              'Ответьте на вопросы, добавьте опыт и создайте CV. Загружать ничего не нужно. Это видите только вы.',
-              'passport.only-you-until-shared.text',
+              'Savollarga javob bering, tajribangizni yozing va CV tuzing. Hech narsa yuklash shart emas.',
+              'Answer the questions, add your experience and make a CV. Nothing to upload.',
+              'Ответьте на вопросы, добавьте опыт и создайте CV. Загружать ничего не нужно.',
+              'passport.about-me-cv.text',
             )}
           </p>
         </div>

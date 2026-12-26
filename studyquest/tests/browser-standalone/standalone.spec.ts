@@ -3023,10 +3023,10 @@ test('17: grantlar — kirituvchi yozadi → admin manbani tekshirib chiqaradi �
   for (const x of [chief, desk, guest, ali.ctx]) await x.close();
 });
 
-test('19: yutuqlar pasporti — kurssiz odam savollarga javob beradi va CV tuzadi; havola yopilgach ochilmaydi; bekor qilingan sertifikat haqiqiy emas', async ({
+test('19: yutuqlar pasporti — odam rozilik berib savollarga javob beradi, administrator o‘qiydi; CV tuzadi; havola yopilgach ochilmaydi; bekor qilingan sertifikat haqiqiy emas', async ({
   browser,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(270_000);
   const on = '+passport,+grant-ai,+exam,+admin-tasks,+staff-duties,+my-cabinet';
   const modules = async (list: string, admin = '') => {
     extraEnv = { UNISTAY_MODULES: list, STUDYQUEST_ADMIN_UIDS: admin };
@@ -3036,16 +3036,61 @@ test('19: yutuqlar pasporti — kurssiz odam savollarga javob beradi va CV tuzad
   const NAME = 'Oʻgʻiloy Shahlo-Gʻunchaoy Toʻlqinjonovna Abduqahhorxoʻjayeva-Mirzoulugʻbekova';
   const PHONE = '+998 00 123 45 67';
 
-  // ── 1) kursga yozilmagan odam savollarga javob beradi: hech narsa yuklamaydi, javob darhol saqlanadi ──
+  // ── 1) administrator savol qo'shadi; kursga yozilmagan odam rozilik berib javob beradi: hech narsa yuklamaydi ──
   await modules(on);
   const chief = await browser.newContext();
   const c = await chief.newPage();
   const adminId = await staffIn(c, 'pasport.admin.' + hex(), 'Pasport Admini', 'admin');
   await modules(on, adminId);
+  await c.goto('/#ishlar');
+  await c.getByRole('link', { name: 'Men haqimda: savol va javoblar' }).click();
+  await c.getByRole('button', { name: 'Yangi savol' }).click();
+  let form = c.getByRole('dialog');
+  const three = async (legend: string, uz: string) => {
+    const set = form.getByRole('group', { name: legend, exact: true });
+    await set.getByLabel('O‘zbekcha').fill(uz);
+    await set.getByLabel('Inglizcha').fill(uz + ' (en)');
+    await set.getByLabel('Ruscha').fill(uz + ' (ru)');
+  };
+  await three('Savol', 'Qaysi vaqt qulay?');
+  await three('1-variant', 'Ertalab');
+  // uch tilda to'ldirilmaguncha saqlanmaydi
+  await form.getByRole('button', { name: 'Savolni qo‘shish' }).click();
+  await expect(form.getByRole('alert')).toContainText('uch tilda');
+  await three('2-variant', 'Kechqurun');
+  await form.getByRole('button', { name: 'Savolni qo‘shish' }).click();
+  await expect(form).toHaveCount(0);
+  const asks = c.locator('.aq-list > li');
+  const askRow = (name: string) => asks.filter({ hasText: name });
+  // «Yana nima qo'shmoqchisiz?» oxirida qoladi; yangi savol birinchiga ko'tariladi, bittasi yashiriladi
+  await expect(asks).toHaveCount(15);
+  await expect(asks.last()).toContainText('Yana nima qo‘shmoqchisiz?');
+  for (let n = 13; n > 0; n--) {
+    await c.getByRole('button', { name: 'Yuqoriga: Qaysi vaqt qulay?' }).click();
+    await expect(asks.nth(n - 1)).toContainText('Qaysi vaqt qulay?');
+  }
+  await c.getByRole('button', { name: 'Yashirish: Qatnashish uchun pul to‘lay olasizmi?' }).click();
+  await expect(askRow('pul to‘lay')).toContainText('Yashirilgan');
+
   const own = await newcomer(browser, 'Egasi');
   const a = own.page;
   await a.goto('/#pasport');
   await expect(a.getByRole('heading', { level: 1, name: 'Men haqimda va CV' })).toBeVisible();
+  // kim o'qishini ko'rib, rozi bo'lmaguncha savol chiqmaydi va javob saqlanmaydi
+  const start = a.getByRole('button', { name: 'Savollarni boshlash' });
+  await expect(a.getByRole('heading', { name: 'Javoblaringizni kim o‘qiydi?' })).toBeVisible();
+  await expect(start).toBeDisabled();
+  const early = await call(a, '/api/passport', 'POST', { op: 'answer', key: 'time', value: '5' });
+  expect([early.status, early.json.code]).toEqual([409, 'CONSENT']);
+  await a.getByRole('checkbox', { name: /^Roziman/ }).check();
+  await start.click();
+  const HOURS = 'Faqat dam olish kuni';
+  await expect(a.getByRole('heading', { level: 2, name: 'Qaysi vaqt qulay?' })).toBeFocused();
+  await a.getByRole('radio', { name: 'Boshqa, o‘zim yozaman' }).check();
+  await a.getByRole('button', { name: 'Saqlash va davom etish' }).click();
+  await expect(a.locator('.pq').getByRole('alert')).toContainText('o‘z javobingizni yozing');
+  await a.getByLabel('O‘z javobingiz').fill(HOURS);
+  await a.getByRole('button', { name: 'Saqlash va davom etish' }).click();
   const IDEA = 'Qishloq maktabi uchun kutubxona ilovasi';
   const question = (name: string) => a.getByRole('heading', { level: 2, name });
   const forward = () => a.getByRole('button', { name: 'Saqlash va davom etish' }).click();
@@ -3060,8 +3105,9 @@ test('19: yutuqlar pasporti — kurssiz odam savollarga javob beradi va CV tuzad
   await expect(question('Ta’lim bosqichingiz qaysi?')).toBeFocused();
   await a.getByRole('radio', { name: 'Bakalavriatda o‘qiydigan' }).check();
   await forward();
-  // qolganini o'tkazib yuboradi, faqat g'oyasini yozadi
-  for (let i = 0; i < 10; i++) {
+  // qolganini o'tkazib yuboradi, faqat g'oyasini yozadi (yashirilgan savol chiqmaydi)
+  for (let i = 0; i < 9; i++) {
+    await expect(question('Qatnashish uchun pul to‘lay olasizmi?')).toHaveCount(0);
     const title = await a.locator('.pq h2').innerText();
     await a.getByRole('button', { name: 'O‘tkazib yuborish' }).click();
     await expect(a.locator('.pq h2')).not.toHaveText(title);
@@ -3069,6 +3115,8 @@ test('19: yutuqlar pasporti — kurssiz odam savollarga javob beradi va CV tuzad
   await expect(question('Amalga oshirmoqchi bo‘lgan g‘oyangiz bormi?')).toBeVisible();
   await a.locator('.pq textarea').fill(IDEA);
   await forward();
+  await expect(question('Yana nima qo‘shmoqchisiz?')).toBeVisible();
+  await a.getByRole('button', { name: 'O‘tkazib yuborish' }).click();
   await expect(question('Yana 10 ta savol qoldi')).toBeVisible();
   // o'zgartiradi, bittasini o'chiradi; sahifa yangilansa ham joyida
   await a.getByRole('button', { name: 'O‘zgartirish: Maqsadim' }).click();
@@ -3076,7 +3124,8 @@ test('19: yutuqlar pasporti — kurssiz odam savollarga javob beradi va CV tuzad
   await forward();
   await expect(a.locator('.pq-given')).not.toContainText('Ish topish');
   await a.reload();
-  await expect(a.locator('.pq-given li')).toHaveCount(3);
+  await expect(a.locator('.pq-given li')).toHaveCount(4);
+  await expect(a.locator('.pq-given')).toContainText(HOURS);
   await expect(a.locator('.pq-given')).toContainText(
     'Grant yoki stipendiya yutish, O‘z biznesimni',
   );
@@ -3130,7 +3179,7 @@ test('19: yutuqlar pasporti — kurssiz odam savollarga javob beradi va CV tuzad
   expect(pages[0]).toContain(dense('Сотувчилик ва ҳисоб-китоб'));
   expect(pages[0]).not.toContain(dense(PHONE));
   // savollarga javoblar CV'ga chiqmaydi
-  for (const x of [IDEA, 'stipendiya', 'Bakalavriatda'])
+  for (const x of [IDEA, HOURS, 'stipendiya', 'Bakalavriatda'])
     expect(plain(pages[0])).not.toContain(plain(x));
   for (const empty of ['Ish tajribasi', 'Volontyorlik', own.login])
     expect(plain(pages[0])).not.toContain(plain(empty));
@@ -3139,7 +3188,7 @@ test('19: yutuqlar pasporti — kurssiz odam savollarga javob beradi va CV tuzad
   await a.getByRole('button', { name: 'Tanlovni saqlash' }).click();
   await expect(a.locator('.pp-drafts li')).toHaveCount(1);
 
-  // ── 4) boshqa hisob javob, qoralama va yozuvni ololmaydi; administrator ham ──
+  // ── 4) boshqa hisob javob, qoralama va yozuvni ololmaydi; administrator faqat javobni o'z bo'limida o'qiydi ──
   const mine = (await call(a, '/api/passport')).json as unknown as {
     cvs: { id: string }[];
     items: { id: string; v: number }[];
@@ -3154,6 +3203,37 @@ test('19: yutuqlar pasporti — kurssiz odam savollarga javob beradi va CV tuzad
     expect(r.json).toMatchObject({ answers: {} });
     expect(r.text).not.toContain(IDEA);
   }
+  for (const q of ['', '?view=people', '?view=texts&id=idea', '?view=person&id=' + own.id]) {
+    const r = await call(b, '/api/passport/desk' + q);
+    expect(r.status).toBe(403);
+    expect(r.text).not.toContain(IDEA);
+  }
+  await b.goto('/#ishlar/men-haqimda');
+  await expect(b.locator('.aq')).toHaveCount(0);
+  await c.goto('/#ishlar/men-haqimda/natijalar');
+  const result = (name: string) => c.locator('.aq-result').filter({ hasText: name });
+  await expect(result('Yaqin 1–2 yilda')).toContainText('O‘z biznesimni boshlash1 · 100 %');
+  await expect(result('Ta’lim bosqichingiz qaysi?')).toContainText('1 kishi javob bergan');
+  await expect(c.locator('.aq')).not.toContainText(IDEA);
+  await result('Amalga oshirmoqchi')
+    .getByRole('link', { name: /^Yozilgan javoblar/ })
+    .click();
+  await expect(c.locator('.aq-texts')).toContainText(IDEA);
+  await c.goto('/#ishlar/men-haqimda/odamlar');
+  await c.getByRole('searchbox', { name: 'Ism yoki login' }).fill(own.login);
+  await c.locator('.fn-rows a').filter({ hasText: own.login }).click();
+  const person = c.locator('.aq-person');
+  for (const x of [IDEA, HOURS, 'Bakalavriatda o‘qiydigan']) await expect(person).toContainText(x);
+  // CV va yozuvlar administratorga ko'rinmaydi
+  for (const x of [NAME, PHONE, 'Excel kursi']) await expect(person).not.toContainText(x);
+  // javob berilgan savolning turi o'zgarmaydi va o'chirilmaydi
+  await c.goto('/#ishlar/men-haqimda');
+  await expect(askRow('Qaysi vaqt qulay?')).toContainText('1 kishi javob bergan');
+  await expect(c.getByRole('button', { name: 'O‘chirish: Qaysi vaqt qulay?' })).toHaveCount(0);
+  await c.getByRole('button', { name: 'Tahrirlash: Qaysi vaqt qulay?' }).click();
+  form = c.getByRole('dialog');
+  await expect(form.getByRole('radio', { name: 'O‘zi yozadi' })).toBeDisabled();
+  await form.getByRole('button', { name: 'Bekor qilish' }).click();
   expect(
     (await call(b, '/api/passport', 'POST', { op: 'drop', id: mine.items[0].id })).status,
   ).toBe(404);
@@ -3278,10 +3358,15 @@ test('19: yutuqlar pasporti — kurssiz odam savollarga javob beradi va CV tuzad
   await a.reload();
   await expect(a.locator('.feature-closed')).toBeVisible();
   await expect(a.locator('a[href^="#pasport"]')).toHaveCount(0);
-  for (const p of [a, g, c]) {
-    const r = await call(p, '/api/passport');
-    expect([r.status, r.json.code]).toEqual([404, 'MODULE_DISABLED']);
-  }
+  for (const p of [a, g, c])
+    for (const url of ['/api/passport', '/api/passport/desk']) {
+      const r = await call(p, url);
+      expect([r.status, r.json.code]).toEqual([404, 'MODULE_DISABLED']);
+    }
+  await c.goto('/#ishlar');
+  await c.reload();
+  await expect(c.getByRole('button', { name: 'Vazifa qo‘shish' })).toBeVisible();
+  await expect(c.locator('a[href="#ishlar/men-haqimda"]')).toHaveCount(0);
   expect((await open(g, token)).status).toBe(404);
   expect((await call(a, '/api/passport', 'POST', { op: 'close' })).status).toBe(404);
   for (const x of [chief, guest, own.ctx, other.ctx]) await x.close();

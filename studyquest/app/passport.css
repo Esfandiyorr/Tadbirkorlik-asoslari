@@ -939,3 +939,283 @@
     flex: 1 1 100%;
   }
 }
+
+/* 🤝 kim o'qiydi va rozilik */
+.pq-points {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pq-points li {
+  display: flex;
+  gap: 12px;
+  line-height: 1.5;
+}
+.pq-points svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--violet);
+}
+label.pq-agree.fn-check.fn-check {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  line-height: 1.45;
+}
+label.pq-agree.fn-check:has(input:checked) {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+
+/* 🧭 administrator: «Men haqimda: savol va javoblar» */
+.aq h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+.aq small {
+  color: var(--muted);
+}
+.aq .gd-top small a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.aq-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aq-list > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.aq-list > li.is-off :is(b, small) {
+  color: var(--muted);
+}
+.aq-main {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.aq-main b {
+  font-weight: 600;
+  line-height: 1.35;
+}
+:is(.aq-move, .aq-acts) {
+  display: flex;
+  flex: none;
+}
+:is(.aq-move, .aq-acts) button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+:is(.aq-move, .aq-acts) button:not(:disabled):hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+:is(.aq-move, .aq-acts) button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* yozuvli tugma: ko'zcha belgisining o'zi tushunarsiz */
+.aq-acts button.is-word {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14.5px;
+}
+.aq-acts .is-drop:not(:disabled):hover {
+  color: var(--ad-red);
+}
+.aq-three {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.aq-three legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 700;
+}
+.aq-form .ad-field textarea {
+  min-height: 72px;
+}
+.aq-form .ad-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.aq-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.aq-line .aq-three {
+  flex: 1;
+}
+.aq-off {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.aq-off button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+}
+.aq-max {
+  max-width: 260px;
+}
+.aq .aq-note,
+.aq-form .aq-note {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.aq-note svg {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: -3px;
+  color: var(--violet);
+}
+.aq-head {
+  display: grid;
+  gap: 4px;
+}
+.aq-result {
+  display: grid;
+  gap: 8px;
+  max-width: 860px;
+  padding: 18px;
+}
+.aq-result > a {
+  justify-self: start;
+  padding: 8px 0;
+}
+.aq-result ul {
+  display: grid;
+  gap: 2px;
+  margin: 4px -10px 0;
+  padding: 0;
+  list-style: none;
+}
+.aq-result li > a {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+.aq-result li > a:hover {
+  background: var(--surface-soft);
+}
+.aq-result li > a:hover .us-bar {
+  background: var(--border);
+}
+.aq-result li span {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.aq-result li span b {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.aq-result li span b small {
+  font-weight: 400;
+}
+.aq-result .us-bar {
+  display: block;
+}
+.aq-texts {
+  display: grid;
+  gap: 10px;
+  max-width: 860px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aq-texts li {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+}
+.aq-texts p {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.aq-person {
+  display: grid;
+  gap: 16px;
+  max-width: 860px;
+  padding: 20px;
+}
+.aq-person dl {
+  display: grid;
+  margin: 0;
+}
+.aq-person dl > div {
+  display: grid;
+  gap: 3px;
+  padding: 11px 0;
+  border-top: 1px solid var(--border);
+}
+.aq-person dt {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.aq-person dd {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+@media (max-width: 640px) {
+  .aq-form .ad-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aq-list > li {
+    flex-wrap: wrap;
+  }
+  .aq-main {
+    order: -1;
+    flex: 1 0 100%;
+    padding: 4px 4px 0;
+  }
+  .aq-acts {
+    margin-left: auto;
+  }
+}

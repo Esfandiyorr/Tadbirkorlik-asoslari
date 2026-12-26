@@ -1,7 +1,8 @@
 import type { ChoiceKey, Question } from './answers';
 import type { Say } from './passport-text';
 
-/* 🧭 19: «Men haqimda» savollari matni. Savol, izoh va variantlarni administrator «Dizayn va kontent»da o'zgartiradi.
+/* 🧭 19: tayyor «Men haqimda» savollari matni: administrator uni «Dizayn va kontent»da o'zgartiradi (o'zi qo'shgan savol
+   matni esa savolning o'zida saqlanadi).
    Bosqich, yo'nalish va til nomlari grantlar bo'limidan (components/grants/names.tsx). */
 export const questionWords = (
   L: Say,
@@ -199,8 +200,29 @@ export const questionWords = (
     ),
     short: L('G‘oyam', 'My idea', 'Моя идея', 'passport.q-idea.label'),
   },
+  more: {
+    title: L(
+      'Yana nima qo‘shmoqchisiz?',
+      'Anything else you would like to add?',
+      'Что ещё вы хотите добавить?',
+      'passport.q-more.title',
+    ),
+    hint: L(
+      'Savollarda bo‘lmagan, lekin siz haqingizda muhim narsani yozing.',
+      'Write anything important about you that the questions missed.',
+      'Напишите важное о себе, о чём мы не спросили.',
+      'passport.q-more.hint',
+    ),
+    short: L('Qo‘shimcha', 'Anything else', 'Дополнительно', 'passport.q-more.label'),
+  },
 });
-export const choiceWords = (L: Say): Record<ChoiceKey, Record<string, string>> => ({
+/** «Boshqa» varianti — hamma savolda bitta matn. */
+export const otherWord = (L: Say) =>
+  L('Boshqa, o‘zim yozaman', 'Other, I will write it', 'Другое, напишу', 'passport.a-other.option');
+/** Yo'nalish va bosqich nomlari — grantlar bo'limidan, «Boshqa» — otherWord. */
+export const choiceWords = (
+  L: Say,
+): Record<Exclude<ChoiceKey, 'fields'>, Record<string, string>> => ({
   goals: {
     grant: L(
       'Grant yoki stipendiya yutish',
@@ -261,7 +283,6 @@ export const choiceWords = (L: Say): Record<ChoiceKey, Record<string, string>> =
       'Ищу работу',
       'passport.a-busy-search.option',
     ),
-    other: L('Boshqa', 'Other', 'Другое', 'passport.a-busy-other.option'),
   },
   wants: {
     grant: L(

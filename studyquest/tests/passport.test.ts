@@ -21,15 +21,23 @@ import {
 import {
   answeredOf,
   askedOf,
+  BUILT_IN,
   CHOICES,
   grantHint,
+  kindOf,
+  maxOf,
   openOf,
+  OTHER,
   QUESTIONS,
+  retiredOf,
   type Answers,
+  type Ask,
+  type OwnQuestion,
 } from '@/lib/answers';
-import { choiceWords, questionWords } from '@/lib/answers-text';
+import { choiceWords, otherWord, questionWords } from '@/lib/answers-text';
 import { grantProfile } from '@/lib/grants';
-import { ANSWER, readAnswers } from '@/lib/server/answers';
+import { ANSWER, readAnswers, shapeOf } from '@/lib/server/answers';
+import { arrange, questionInput } from '@/lib/server/questions';
 import { cvDocument } from '@/lib/server/cv-document';
 import { renderCv, type CvDoc } from '@/lib/server/cv-pdf';
 import { dense, pdfPages } from './fixtures/pdf';
@@ -67,6 +75,7 @@ const ALL: Answers = {
   money: 'free',
   block: ['info'],
   idea: 'Qishloq maktabi uchun kutubxona',
+  more: 'Kechki kurslar qulay',
 };
 const all = (s: PassportSources, p: Pick): Pick => ({
   ...p,
@@ -140,23 +149,37 @@ describe('boshqalar ko‘radigan nusxa', () => {
   });
 });
 
+const ids = (list: Ask[]) => list.map((q) => q.id as string);
+const three = (t: string) => ({ uz: t, en: t + ' (en)', ru: t + ' (ru)' });
+const own = (over: Partial<OwnQuestion>): OwnQuestion => ({
+  kind: 'one',
+  max: 0,
+  other: false,
+  title: three('Qaysi vaqt qulay?'),
+  hint: null,
+  options: [
+    { id: 'o_bir00001', ...three('Ertalab') },
+    { id: 'o_ikki0001', ...three('Kechqurun') },
+  ],
+  ...over,
+});
 describe('«Men haqimda» savollari', () => {
   it('GPA faqat o‘qiydigan odamdan so‘raladi; tartib bilan, takrorsiz beriladi', () => {
-    expect(askedOf({})).toHaveLength(12);
-    expect(askedOf({})).not.toContain('gpa');
-    expect(askedOf({ level: 'work' })).not.toContain('gpa');
-    expect(askedOf({ level: 'bachelor' })).toHaveLength(13);
+    expect(ids(askedOf(BUILT_IN, {}))).toHaveLength(13);
+    expect(ids(askedOf(BUILT_IN, {}))).not.toContain('gpa');
+    expect(ids(askedOf(BUILT_IN, { level: 'work' }))).not.toContain('gpa');
+    expect(askedOf(BUILT_IN, { level: 'bachelor' })).toHaveLength(14);
     // bosqichi o'zgarsa, eski GPA hisobga ham, grant moslik oynasiga ham kirmaydi
     const now: Answers = { ...ALL, level: 'work' };
-    expect(answeredOf(now)).toHaveLength(12);
+    expect(answeredOf(BUILT_IN, now)).toHaveLength(13);
     expect(grantHint(now)?.gpa).toBeNull();
-    expect(openOf({})).toBe('goals');
-    expect(openOf({}, 'goals')).toBe('level');
-    expect(openOf({ level: 'work' }, 'goals')).toBe('busy');
+    expect(openOf(BUILT_IN, {})).toBe('goals');
+    expect(openOf(BUILT_IN, {}, 'goals')).toBe('level');
+    expect(openOf(BUILT_IN, { level: 'work' }, 'goals')).toBe('busy');
     // o'tkazib yuborilgani shu zahoti qayta chiqmaydi
-    expect(openOf({ ...ALL, goals: undefined }, 'idea')).toBeNull();
-    expect(openOf({ ...ALL, goals: undefined })).toBe('goals');
-    expect(openOf(ALL)).toBeNull();
+    expect(openOf(BUILT_IN, { ...ALL, goals: undefined }, 'more')).toBeNull();
+    expect(openOf(BUILT_IN, { ...ALL, goals: undefined })).toBe('goals');
+    expect(openOf(BUILT_IN, ALL)).toBeNull();
   });
   it('faqat ro‘yxatdagi variant qabul qilinadi, ko‘pi bilan belgilangan sondagi', () => {
     const ok = (k: (typeof QUESTIONS)[number], v: unknown) => ANSWER[k].safeParse(v).success;
@@ -172,14 +195,91 @@ describe('«Men haqimda» savollari', () => {
     expect(ok('langs', [{ lang: 'en', level: '', test: 'ielts', score: 12 }])).toBe(false);
   });
   it('eskirgan yoki buzilgan javob tushib qoladi, qolgani o‘qiladi', () => {
-    expect(readAnswers({ ...ALL, goals: ['olib-tashlangan'], begona: 1 })).toEqual({
-      ...ALL,
-      goals: undefined,
+    expect(
+      readAnswers(BUILT_IN, { ...ALL, goals: ['olib-tashlangan'], begona: 1 }).answers,
+    ).toEqual({ ...ALL, goals: undefined });
+    for (const bad of [null, undefined, 'x', []])
+      expect(readAnswers(BUILT_IN, bad, bad)).toEqual({ answers: {}, texts: {} });
+    // «Boshqa» matni faqat u tanlangan bo'lsa o'qiladi
+    const other = { goals: ['grant', OTHER], block: ['time'] };
+    expect(readAnswers(BUILT_IN, other, { goals: 'O‘zimniki', block: 'eski', x: 1 })).toEqual({
+      answers: other,
+      texts: { goals: 'O‘zimniki' },
     });
-    for (const bad of [null, undefined, 'x', []]) expect(readAnswers(bad)).toEqual({});
+  });
+  it('administrator savoli: turiga qarab tekshiriladi; olib tashlangan variant eski javobda o‘qiladi, yangisida o‘tmaydi', () => {
+    const q = (over: Partial<OwnQuestion>): Ask => ({
+      id: 'q_sinov0001',
+      shown: true,
+      own: own(over),
+    });
+    const ok = (over: Partial<OwnQuestion>, v: unknown, fresh = true) =>
+      shapeOf(q(over), fresh).safeParse(v).success;
+    expect(ok({}, 'o_bir00001')).toBe(true);
+    expect(ok({}, OTHER)).toBe(false);
+    expect(ok({ other: true }, OTHER)).toBe(true);
+    expect(ok({}, ['o_bir00001'])).toBe(false);
+    const gone = own({}).options.map((o, i) => (i ? o : { ...o, off: true }));
+    expect(ok({ options: gone }, 'o_bir00001')).toBe(false);
+    expect(ok({ options: gone }, 'o_bir00001', false)).toBe(true);
+    const both = ['o_bir00001', 'o_ikki0001'];
+    expect(ok({ kind: 'many' }, both)).toBe(true);
+    expect(ok({ kind: 'many' }, [...both, both[0]])).toBe(false);
+    expect(ok({ kind: 'many' }, [])).toBe(false);
+    expect(ok({ kind: 'many', max: 2, other: true }, [...both, OTHER])).toBe(false);
+    expect(ok({ kind: 'text' }, 'matn')).toBe(true);
+    expect(ok({ kind: 'text' }, 'x'.repeat(1001))).toBe(false);
+    expect([kindOf(q({})), maxOf(q({})), maxOf(q({ kind: 'many', max: 2 }))]).toEqual([
+      'one',
+      1,
+      2,
+    ]);
+    // yozma javobdagi «other» so'zi «Boshqa» varianti emas
+    expect(
+      readAnswers([q({ kind: 'text' })], { q_sinov0001: OTHER }, { q_sinov0001: 'x' }).texts,
+    ).toEqual({});
+  });
+  it('savol qo‘shish: uch til shart, variant kamida ikkita va takrorsiz, begona maydon o‘tmaydi', () => {
+    const { options, ...rest } = own({});
+    const write = (over: object) =>
+      questionInput.safeParse({
+        op: 'write',
+        id: null,
+        v: 0,
+        shown: true,
+        own: { ...rest, options: options.map((o) => ({ ...o, id: '' })), ...over },
+      }).success;
+    const line = (t: string) => ({ id: '', uz: t, en: t, ru: t });
+    expect(write({})).toBe(true);
+    expect(write({ title: { uz: 'Savol?', en: ' ', ru: 'x' } })).toBe(false);
+    expect(write({ title: { uz: 'x'.repeat(161), en: 'x', ru: 'x' } })).toBe(false);
+    expect(write({ options: [line('a')] })).toBe(false);
+    expect(write({ options: [line('a')], other: true })).toBe(true);
+    expect(write({ options: [line('a'), line('A')] })).toBe(false);
+    expect(write({ options: Array.from({ length: 21 }, (_, i) => line('v' + i)) })).toBe(false);
+    expect(write({ kind: 'text', options: [] })).toBe(true);
+    expect(write({ kind: 'file' })).toBe(false);
+    expect(write({ script: 'x' })).toBe(false);
+  });
+  it('tartib: bazada yo‘q tayyor savol o‘z joyiga tushadi; yashirilgani so‘ralmaydi, javobi qoladi', () => {
+    expect(arrange([]).map((q) => q.id)).toEqual([...QUESTIONS]);
+    const list = arrange([
+      { id: 'more', shown: true, own: null, v: 1 },
+      { id: 'goals', shown: false, own: null, v: 2 },
+      { id: 'q_sinov0001', shown: true, own: own({}), v: 1 },
+      { id: 'eskisavol', shown: true, own: null, v: 1 },
+    ]);
+    expect(list).toHaveLength(QUESTIONS.length + 1);
+    expect(ids(list).slice(0, 4)).toEqual(['more', 'goals', 'level', 'busy']);
+    expect(ids(askedOf(list, ALL))).not.toContain('goals');
+    expect(ids(retiredOf(list, ALL))).toEqual(['goals']);
+    expect(ids(answeredOf(list, ALL))).not.toContain('goals');
   });
   it('javoblar grantlar bo‘limining moslik oynasiga mos keladi', () => {
     expect(grantHint({ goals: ['grant'] })).toBeNull();
+    // yo'nalishi faqat «Boshqa» bo'lsa, grant bo'limiga hech narsa o'tmaydi
+    expect(grantHint({ fields: [OTHER] })).toBeNull();
+    expect(grantHint({ fields: ['it', OTHER] })?.fields).toEqual(['it']);
     expect(grantProfile.parse(grantHint(ALL))).toEqual({
       level: 'bachelor',
       fields: ['business'],
@@ -194,7 +294,10 @@ describe('«Men haqimda» savollari', () => {
       const c = choiceWords(say as never);
       for (const k of QUESTIONS) expect(q[k].title && q[k].short, k).toBeTruthy();
       for (const [k, list] of Object.entries(CHOICES)) {
-        const names = list.map((x) => c[k as keyof typeof CHOICES][x]);
+        // yo'nalish nomlari grantlar bo'limida, «Boshqa» — bitta umumiy matn
+        if (k === 'fields') continue;
+        const words = c[k as keyof typeof c];
+        const names = list.map((x) => (x === OTHER ? otherWord(say as never) : words[x]));
         expect(names.every(Boolean), k).toBe(true);
         expect(new Set(names).size, k).toBe(list.length);
       }
@@ -207,7 +310,7 @@ describe('«Men haqimda» savollari', () => {
 
 describe('qoidalar', () => {
   it('foiz: hech narsa yo‘q bo‘lsa — yo‘q; kurssiz odam ham 100 % ga yetadi', () => {
-    expect(fillOf(sources(), {}).percent).toBeNull();
+    expect(fillOf(sources(), BUILT_IN, {}).percent).toBeNull();
     const full = sources({
       profile: { ...EMPTY_PASSPORT, about: 'a', headline: 'b', email: 'n@example.uz' },
       items: [
@@ -218,14 +321,14 @@ describe('qoidalar', () => {
         item('skill', 'Savdo'),
       ],
     });
-    // 5 ta band va 12 ta savol
-    expect(fillOf(full, {}).percent).toBe(29);
-    expect(fillOf(full, ALL).percent).toBe(100);
-    expect(fillOf(sources({ items: [item('study', 'x')] }), {}).percent).toBe(6);
-    expect(fillOf(sources(), { goals: ['grant'] }).percent).toBe(6);
+    // 5 ta band va 13 ta savol
+    expect(fillOf(full, BUILT_IN, {}).percent).toBe(28);
+    expect(fillOf(full, BUILT_IN, ALL).percent).toBe(100);
+    expect(fillOf(sources({ items: [item('study', 'x')] }), BUILT_IN, {}).percent).toBe(6);
+    expect(fillOf(sources(), BUILT_IN, { goals: ['grant'] }).percent).toBe(6);
     // bekor qilingan sertifikat hisobga kirmaydi
     expect(
-      fillOf(sources({ certs: [{ id: 'x', course: 'y', at: 1, off: 2 }] }), {}).percent,
+      fillOf(sources({ certs: [{ id: 'x', course: 'y', at: 1, off: 2 }] }), BUILT_IN, {}).percent,
     ).toBeNull();
   });
   it('sana va havola', () => {

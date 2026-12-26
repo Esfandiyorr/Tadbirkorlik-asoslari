@@ -8,6 +8,7 @@ import { isStaffLike, sectionsFor, type Section } from '@/lib/admin/duties';
 import { LibraryAdmin } from '../backoffice/library-admin';
 import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
+import { AboutDesk } from './about';
 import { ApplicationsDesk } from './applications';
 import { GrantsDesk } from './grants';
 import { CasesDesk } from './cases';
@@ -87,6 +88,14 @@ const PLACES: Place[] = [
     module: 'grant-ai',
     title: 'Grantlar katalogi',
     body: (id) => <GrantsDesk key={id} initial={id} />,
+  },
+  {
+    // 🧭 19: «Men haqimda» savollarini boshqarish va javoblarni o'qish — faqat administrator
+    id: 'men-haqimda',
+    need: 'about',
+    module: 'passport',
+    title: 'Men haqimda: savol va javoblar',
+    body: (id) => <AboutDesk sub={id} />,
   },
   { id: 'tizim', need: 'system', title: 'Tizim holati', body: () => <SystemStatus /> },
   {

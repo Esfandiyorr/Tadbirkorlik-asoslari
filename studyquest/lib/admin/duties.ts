@@ -66,6 +66,7 @@ export const SECTIONS = [
   'library',
   'files',
   'grants',
+  'about',
   'system',
   'manual',
 ] as const;
@@ -85,6 +86,7 @@ export const SECTION_TITLE: Record<Section, string> = {
   library: 'Kutubxona',
   files: 'Muammoli fayllar',
   grants: 'Grantlar katalogi',
+  about: 'Men haqimda: savol va javoblar',
   system: 'Tizim',
   manual: 'Qo‘lda qo‘shilgan',
 };

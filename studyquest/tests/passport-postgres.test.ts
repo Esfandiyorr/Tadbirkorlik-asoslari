@@ -15,7 +15,9 @@ import {
   type PassportView,
   type Pick,
 } from '@/lib/passport';
+import { QUESTIONS } from '@/lib/answers';
 import { GET as passGet, POST as passPost } from '@/app/api/passport/route';
+import { GET as deskGet, POST as deskPost } from '@/app/api/passport/desk/route';
 import { GET as examGet, POST as examPost } from '@/app/api/exam/route';
 import { GET as grantsGet } from '@/app/api/grants/route';
 import { GET as noticesGet } from '@/app/api/notices/route';
@@ -84,6 +86,8 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
         const r = await get(p);
         expect([r.status, r.json.code]).toEqual([404, 'MODULE_DISABLED']);
         expect((await act(p, { op: 'close' })).status).toBe(404);
+        expect((await call(deskGet, p, API + '/desk')).json.code).toBe('MODULE_DISABLED');
+        expect((await call(deskPost, p, API + '/desk', {})).status).toBe(404);
       }
       expect((await visit('A'.repeat(43))).status).toBe(404);
     } finally {
@@ -135,12 +139,12 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
       role: 'student',
       name: anvar.name,
     } as never);
-    // 5 ta banddan 3 tasi (o'zi haqida, aloqa, tajriba) bor, 12 ta savol javobsiz
-    expect(fact.passport).toBe(18);
+    // 5 ta banddan 3 tasi (o'zi haqida, aloqa, tajriba) bor, 13 ta savol javobsiz
+    expect(fact.passport).toBe(17);
     const cab = await call(cabinetGet, anvar, '/api/cabinet');
     expect(cab.json.passport).toEqual({
       ok: true,
-      v: { percent: fact.passport, left: 12 },
+      v: { percent: fact.passport, left: 13 },
     });
   });
 
@@ -170,10 +174,37 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
     expect((await mine(malika)).items[0].data.title).toBe('Katta yordamchi');
   });
 
-  it('savollar: har javob alohida saqlanadi, o‘zgaradi va o‘chadi; faqat egasiga ko‘rinadi', async () => {
-    const answer = (p: Person | null, key: string, value: unknown) =>
-      act(p, { op: 'answer', key, value });
-    expect((await mine(malika)).answers).toEqual({});
+  const answer = (p: Person | null, key: string, value: unknown, text?: string) =>
+    act(p, { op: 'answer', key, value, ...(text === undefined ? {} : { text }) });
+  const read = (p: Person | null, q = '') => call(deskGet, p, API + '/desk' + q);
+  const desk = async (q = '') => {
+    const r = await read(admin, q);
+    expect(r.status, r.text).toBe(200);
+    return r.json;
+  };
+  const manage = (p: Person | null, body: unknown) => call(deskPost, p, API + '/desk', body);
+  const logged = (action: string) =>
+    query<{ actor_id: string; target: string; meta: object }>(
+      'select actor_id, target, meta from audit_log where action = $1 order by id',
+      [action],
+    );
+  const IDEA = 'Maktab uchun kutubxona ilovasi';
+
+  it('savollar: rozilik bo‘lmasa javob saqlanmaydi; har javob alohida saqlanadi, o‘zgaradi va o‘chadi', async () => {
+    const first = await mine(malika);
+    expect(first).toMatchObject({ answers: {}, texts: {}, agreed: null });
+    expect(first.questions.map((q) => q.id)).toEqual([...QUESTIONS]);
+    const early = await answer(malika, 'time', '5');
+    expect([early.status, early.json.code]).toEqual([409, 'CONSENT']);
+    expect(await query('select 1 from passport_answers')).toHaveLength(0);
+    const at = (await done(malika, { op: 'agree' })).agreed;
+    expect(at).toBeGreaterThan(Date.now() - 60_000);
+    // qayta bosilsa rozilik vaqti o'zgarmaydi
+    expect((await done(malika, { op: 'agree' })).agreed).toBe(at);
+    expect(await logged('passport.agreed')).toEqual([
+      { actor_id: malika.id, target: malika.id, meta: {} },
+    ]);
+
     await done(malika, { op: 'answer', key: 'goals', value: ['grant', 'business'] });
     await done(malika, { op: 'answer', key: 'level', value: 'bachelor' });
     await done(malika, { op: 'answer', key: 'gpa', value: { value: 4.6, scale: '5' } });
@@ -188,6 +219,13 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
       answer(malika, 'idea', '  Maktab uchun\u0000kutubxona ilovasi  '),
     ]);
     expect(both.map((r) => r.status)).toEqual([200, 200]);
+    // «Boshqa, o'zim yozaman»: matnsiz o'tmaydi
+    expect((await answer(malika, 'block', ['time', 'other'])).status).toBe(400);
+    expect((await answer(malika, 'block', ['time', 'other'], '   ')).status).toBe(400);
+    expect((await answer(malika, 'block', ['time', 'other'], 'x'.repeat(201))).status).toBe(400);
+    expect((await answer(malika, 'block', ['time', 'other'], ' Uyda internet yo‘q ')).status).toBe(
+      200,
+    );
     const v = await mine(malika);
     expect(v.answers).toEqual({
       goals: ['grant', 'business'],
@@ -195,8 +233,10 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
       gpa: { value: 4.6, scale: '5' },
       langs: [{ lang: 'en', level: 'B2', test: 'ielts', score: 6.5 }],
       time: '5',
-      idea: 'Maktab uchun kutubxona ilovasi',
+      idea: IDEA,
+      block: ['time', 'other'],
     });
+    expect(v.texts).toEqual({ block: 'Uyda internet yo‘q' });
     // noto'g'ri javob saqlanmaydi, eskisi joyida qoladi
     for (const [k, x] of [
       ['goals', ['begona']],
@@ -204,20 +244,22 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
       ['gpa', { value: 9, scale: '5' }],
       ['idea', 'x'.repeat(1001)],
       ['idea', '   '],
-      ['jins', 'x'],
       ['level', undefined],
     ] as const)
       expect((await answer(malika, k, x)).status, k).toBe(400);
+    expect((await answer(malika, 'jins', 'x')).status).toBe(409);
     expect((await mine(malika)).answers).toEqual(v.answers);
     expect((await answer(null, 'time', '5')).status).toBe(401);
-    // boshqalar: na odam, na xodim, na administrator, na CV
+    // o'z sahifasi API'sida hech kim boshqaning javobini olmaydi — administrator ham
     for (const p of [anvar, staff, admin]) {
       const r = await get(p);
       expect(r.json.answers).toEqual({});
-      expect(r.text).not.toContain('kutubxona ilovasi');
+      expect(r.text).not.toContain(IDEA);
     }
     const cv = await act(malika, { op: 'pdf', setup: newSetup(v, 'grant', 'uz') });
-    expect(dense((await pdfPages(cv.body)).join(''))).not.toMatch(/kutubxona|IELTS|4[.,]6/);
+    expect(dense((await pdfPages(cv.body)).join(''))).not.toMatch(
+      /kutubxona|internet|IELTS|4[.,]6/,
+    );
     // kabinet: qolgan savollar soni
     const cab = await call(cabinetGet, malika, '/api/cabinet');
     expect(cab.json.passport.v.left).toBe(7);
@@ -227,16 +269,243 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
     expect(list.json.hint).toMatchObject({ level: 'bachelor', gpa: { value: 4.6, scale: '5' } });
     expect(await query('select 1 from grant_profiles')).toHaveLength(0);
     expect((await call(grantsGet, anvar, '/api/grants')).json.hint).toBeUndefined();
-    // bosqichi «ishlaydigan» bo'lsa GPA so'ralmaydi — ko'rinmaydigan eski baho bazada ham qolmaydi
+  });
+
+  it('administrator javoblarni o‘qiydi: faqat rozilik berilgani, faqat admin va 2FA bilan, har ochish jurnalda', async () => {
+    const half = await account('Sinov Kodsiz Admin', 'admin', { mfa: false });
+    const urls = ['', '?view=people', '?view=texts&id=idea', '?view=person&id=' + malika.id];
+    for (const [p, want] of [
+      [null, 401],
+      [anvar, 403],
+      [malika, 403],
+      [staff, 403],
+      [half, 403],
+    ] as const)
+      for (const u of urls) {
+        const r = await read(p, u);
+        expect([r.status, r.text.includes(IDEA), r.text.includes('Malika')]).toEqual([
+          want,
+          false,
+          false,
+        ]);
+      }
+    expect((await read(half)).json.code).toBe('MFA_REQUIRED');
+    expect(await logged('passport.answers_read')).toEqual([]);
+
+    // sonlar: ism ko'rinmaydi, jurnalga ham yozilmaydi
+    const view = await desk();
+    const row = (id: string) => view.list.find((q: { id: string }) => q.id === id);
+    expect(view.people).toBe(1);
+    expect(row('goals')).toMatchObject({ n: 1, picks: { grant: 1, business: 1 } });
+    expect(row('langs')).toMatchObject({ n: 1, picks: { en: 1 } });
+    expect(row('block')).toMatchObject({ n: 1, picks: { time: 1, other: 1 } });
+    expect(row('gpa')).toMatchObject({ n: 1, picks: {} });
+    expect(row('idea')).toMatchObject({ n: 1, picks: {} });
+    expect(row('money')).toMatchObject({ n: 0, picks: {} });
+    expect(JSON.stringify(view)).not.toMatch(/Malika|kutubxona|internet/);
+
+    // odamlar: qidiruv, bitta variantni tanlaganlar
+    expect((await desk('?view=people')).list).toMatchObject([
+      { id: malika.id, name: 'Malika Sinovova', n: 7 },
+    ]);
+    const find = async (q: string) =>
+      (await desk('?view=people&q=' + encodeURIComponent(q))).total as number;
+    expect([
+      await find('MALIKA'),
+      await find('anvar'),
+      await find('%'),
+      await find("' or 1=1"),
+    ]).toEqual([1, 0, 0, 0]);
+    const by = async (k: string, x: string) => (await desk(`?view=people&by=${k}&pick=${x}`)).total;
+    expect([
+      await by('goals', 'grant'),
+      await by('goals', 'job'),
+      await by('time', '5'),
+      await by('langs', 'en'),
+      await by('langs', 'ru'),
+    ]).toEqual([1, 0, 1, 1, 0]);
+
+    // o'zi yozgan javoblar va bitta odamning hamma javobi
+    expect((await desk('?view=texts&id=idea')).list).toMatchObject([
+      { id: malika.id, name: 'Malika Sinovova', text: IDEA },
+    ]);
+    expect((await desk('?view=texts&id=block')).list[0].text).toBe('Uyda internet yo‘q');
+    expect((await desk('?view=texts&id=money')).list).toEqual([]);
+    expect((await read(admin, '?view=texts&id=begona')).status).toBe(404);
+    const one = await desk('?view=person&id=' + malika.id);
+    expect(one).toMatchObject({ name: 'Malika Sinovova', texts: { block: 'Uyda internet yo‘q' } });
+    expect(one.answers).toEqual((await mine(malika)).answers);
+    expect(one.agreed).toBeGreaterThan(0);
+    // CV, yozuv va aloqa ma'lumoti bu yerda yo'q
+    expect(Object.keys(one).sort()).toEqual(
+      ['agreed', 'answers', 'at', 'id', 'login', 'name', 'questions', 'texts'].sort(),
+    );
+    expect((await read(admin, '?view=person&id=' + anvar.id)).status).toBe(404);
+
+    // jurnal: kim va kimniki — mazmunsiz
+    expect(await logged('passport.answers_read')).toEqual([
+      { actor_id: admin.id, target: malika.id, meta: {} },
+    ]);
+    expect((await logged('passport.texts_read')).map((r) => r.target)).toEqual(['idea', 'block']);
+    expect((await logged('passport.picks_read')).map((r) => r.target)).toContain('goals:grant');
+    const all = await query('select * from audit_log');
+    expect(JSON.stringify(all)).not.toMatch(/kutubxona|internet yo/);
+
+    // rozilik so'ralmasdan oldingi yozuv administratorga ko'rinmaydi, egasiga ko'rinadi
+    await query(`insert into passport_answers (user_id, data) values ($1, '{"time": "2"}')`, [
+      anvar.id,
+    ]);
+    expect((await mine(anvar)).answers).toEqual({ time: '2' });
+    expect((await desk()).people).toBe(1);
+    expect((await desk('?view=people&by=time&pick=2')).total).toBe(0);
+    expect((await read(admin, '?view=person&id=' + anvar.id)).status).toBe(404);
+    expect((await answer(anvar, 'time', '10')).json.code).toBe('CONSENT');
+    await done(anvar, { op: 'agree' });
+    expect((await desk('?view=person&id=' + anvar.id)).answers).toEqual({ time: '2' });
+
+    // roziligini qaytarib oladi: javob ham, administratordagi ko'rinish ham yo'qoladi
+    await done(anvar, { op: 'answers-drop' });
+    expect((await read(admin, '?view=person&id=' + anvar.id)).status).toBe(404);
+    expect((await desk()).people).toBe(1);
+    expect((await mine(anvar)).agreed).toBeNull();
+    expect((await logged('passport.withdrawn')).map((r) => r.target)).toEqual([anvar.id]);
+  });
+
+  it('administrator savol qo‘shadi, tartiblaydi, yashiradi; javob berilgan savol va variant yo‘qolmaydi', async () => {
+    const three = (t: string) => ({ uz: t, en: t + ' EN', ru: t + ' RU' });
+    const body = (over: object = {}) => ({
+      kind: 'one',
+      max: 0,
+      other: true,
+      title: three('Qaysi vaqt qulay?'),
+      hint: null,
+      options: [
+        { id: '', ...three('Ertalab') },
+        { id: '', ...three('Kechqurun') },
+      ],
+      ...over,
+    });
+    const write = (p: Person | null, own: object, id: string | null = null, v = 0) =>
+      manage(p, { op: 'write', id, v, shown: true, own });
+    for (const [p, want] of [
+      [null, 401],
+      [malika, 403],
+      [staff, 403],
+    ] as const)
+      expect((await write(p, body())).status).toBe(want);
+    expect(
+      (await write(admin, body({ title: { uz: 'Faqat o‘zbekcha', en: '', ru: '' } }))).status,
+    ).toBe(400);
+    expect(await query('select 1 from passport_questions')).toHaveLength(0);
+
+    type Q = { id: string; v: number; shown: boolean; n: number; own: any };
+    const made = await write(admin, body());
+    expect(made.status, made.text).toBe(200);
+    const list = made.json.list as Q[];
+    const id = made.json.done.id as string;
+    // «Yana nima qo'shmoqchisiz?» oxirida qoladi
+    expect(list.map((q) => q.id).slice(-2)).toEqual([id, 'more']);
+    const q = list.find((x) => x.id === id)!;
+    const [am, pm] = q.own.options.map((o: { id: string }) => o.id);
+    expect((await mine(malika)).questions.map((x) => x.id)).toContain(id);
+
+    // javob: variant, begona variant, «Boshqa»
+    expect((await answer(malika, id, 'o_begona0')).status).toBe(400);
+    expect((await answer(malika, id, 'other')).status).toBe(400);
+    expect((await answer(malika, id, 'other', 'Dam olish kuni')).status).toBe(200);
+    expect((await mine(malika)).texts[id as 'more']).toBe('Dam olish kuni');
+    expect((await answer(malika, id, am)).status).toBe(200);
+    // variant tanlangach eski «Boshqa» matni bazada ham qolmaydi
+    expect((await mine(malika)).texts).toEqual({ block: 'Uyda internet yo‘q' });
+    expect((await desk()).list.find((x: Q) => x.id === id)).toMatchObject({
+      n: 1,
+      picks: { [am]: 1 },
+    });
+
+    // javob berilgan: turi o'zgarmaydi, o'chmaydi; olib tashlangan variantning nomi eski javobda qoladi
+    expect((await write(admin, body({ kind: 'text', options: [] }), id, q.v)).status).toBe(409);
+    expect((await manage(admin, { op: 'remove', id })).status).toBe(409);
+    const next = await write(
+      admin,
+      body({
+        options: [
+          { id: pm, ...three('Kechqurun') },
+          { id: '', ...three('Tushda') },
+        ],
+      }),
+      id,
+      q.v,
+    );
+    expect(next.status, next.text).toBe(200);
+    const after = (next.json.list as Q[]).find((x) => x.id === id)!;
+    expect(after.own.options.map((o: any) => [o.uz, !!o.off])).toEqual([
+      ['Kechqurun', false],
+      ['Tushda', false],
+      ['Ertalab', true],
+    ]);
+    expect((await mine(malika)).answers[id as 'more']).toBe(am);
+    const old = await answer(malika, id, am);
+    expect([old.status, old.json.code]).toEqual([409, 'STALE']);
+    // eski oynadagi saqlash yangisini bosib ketmaydi; begona variant belgisi o'tmaydi
+    const late = await write(admin, body(), id, q.v);
+    expect([late.status, late.json.code]).toEqual([409, 'STALE']);
+    expect(
+      (await write(admin, body({ options: [{ id: 'o_begona0', ...three('x') }] }), id, after.v))
+        .status,
+    ).toBe(409);
+
+    // tartib: to'liq ro'yxat kerak; bir vaqtda ikki amal bir-birini buzmaydi
+    const now = (await desk()).list.map((x: Q) => x.id) as string[];
+    expect((await manage(admin, { op: 'order', ids: now.slice(1) })).json.code).toBe('STALE');
+    const moved = [id, ...now.filter((x) => x !== id)];
+    const pair = await Promise.all([
+      manage(admin, { op: 'order', ids: moved }),
+      manage(admin, { op: 'show', id: 'money', shown: false }),
+    ]);
+    expect(pair.map((r) => r.status)).toEqual([200, 200]);
+    const seen = await mine(malika);
+    expect(seen.questions[0].id).toBe(id);
+    expect(seen.questions.find((x) => x.id === 'money')!.shown).toBe(false);
+    // yashirilgan savolga javob qabul qilinmaydi, oldingi javob esa egasida qoladi va o'chadi
+    expect((await answer(malika, 'money', 'free')).json.code).toBe('STALE');
+    expect((await manage(admin, { op: 'show', id: 'time', shown: false })).status).toBe(200);
+    expect((await mine(malika)).answers.time).toBe('5');
+    expect((await answer(malika, 'time', '10')).status).toBe(409);
+    expect((await answer(malika, 'time', null)).status).toBe(200);
+    expect((await mine(malika)).answers).not.toHaveProperty('time');
+    for (const k of ['money', 'time'])
+      expect((await manage(admin, { op: 'show', id: k, shown: true })).status).toBe(200);
+    // tayyor savol o'chmaydi va shu yerda tahrirlanmaydi
+    expect((await manage(admin, { op: 'remove', id: 'goals' })).status).toBe(400);
+    expect((await write(admin, body(), 'goals', 1)).status).toBe(400);
+
+    // javob yo'q bo'lsa o'chadi
+    expect((await answer(malika, id, null)).status).toBe(200);
+    const gone = await manage(admin, { op: 'remove', id });
+    expect(gone.status, gone.text).toBe(200);
+    expect((await mine(malika)).questions.map((x) => x.id)).toEqual([...QUESTIONS]);
+    const kept = await query<{ action: string }>(
+      `select distinct action, target from audit_log where action like 'about.%'`,
+    );
+    expect(kept.map((x) => x.action.split(':')[1])).toEqual(
+      expect.arrayContaining(['add', 'edit', 'order', 'hide', 'show', 'remove']),
+    );
+    expect(JSON.stringify(kept)).not.toMatch(/Qaysi vaqt|kutubxona/);
+  });
+
+  it('savollar: bosqich o‘zgarsa eski baho qolmaydi; bitta javob va hammasi o‘chadi', async () => {
     await done(malika, { op: 'answer', key: 'level', value: 'work' });
     const [row] = await query<{ data: object }>('select data from passport_answers');
     expect(row.data).toMatchObject({ level: 'work' });
     expect(row.data).not.toHaveProperty('gpa');
-    // bittasini, keyin hammasini o'chirish
     await done(malika, { op: 'answer', key: 'idea', value: null });
-    expect((await mine(malika)).answers).not.toHaveProperty('idea');
+    await done(malika, { op: 'answer', key: 'block', value: null });
+    const v = await mine(malika);
+    expect(v.answers).not.toHaveProperty('idea');
+    expect(v.texts).toEqual({});
     expect((await done(malika, { op: 'answers-drop' })).answers).toEqual({});
     expect(await query('select 1 from passport_answers')).toHaveLength(0);
+    await done(malika, { op: 'agree' });
     await done(malika, { op: 'answer', key: 'time', value: '10' });
   });
 
@@ -505,6 +774,7 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
     expect(await find(null)).not.toContain('#pasport');
     const v = await mine(anvar);
     const token = ((await share(anvar, onlyOf(v, 'job'))).json as PassportView).share!.token;
+    await done(anvar, { op: 'agree' });
     await done(anvar, { op: 'answer', key: 'money', value: 'free' });
     await anonymize(anvar.id);
     expect((await visit(token)).status).toBe(404);

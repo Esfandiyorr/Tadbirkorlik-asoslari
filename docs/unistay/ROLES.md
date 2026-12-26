@@ -170,12 +170,13 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 | Kim | Nima qila oladi |
 | --- | --- |
 | Mehmon | Faqat egasi bergan havola orqali egasi tanlagan nusxani ko‘radi. Sertifikat raqami yoki QR bilan faqat sertifikatning o‘zini tekshiradi |
-| Kirgan odam (kurssiz ham) | «Men haqimda» savollariga javob beradi, o‘z yozuvlarini kiritadi, CV tayyorlaydi, bitta havola ochadi, yangilaydi va yopadi |
-| Administrator | Sertifikatni bekor qilish va qayta amalga kiritish, savol matnlarini «Dizayn va kontent»da o‘zgartirish |
+| Kirgan odam (kurssiz ham) | Rozilik berib, «Men haqimda» savollariga javob beradi, o‘z yozuvlarini kiritadi, CV tayyorlaydi, bitta havola ochadi, yangilaydi va yopadi |
+| Administrator | Savollarni qo‘shadi, tartiblaydi, yashiradi. Rozilik berganlarning javobini o‘qiydi (ikki bosqichli kirish shart, har ochish jurnalda). Sertifikatni bekor qiladi va qayta amalga kiritadi |
 
 - Fayl yuklanmaydi, xodim tekshiruvi yo‘q.
 - Havola ruxsati va sertifikat QR’i alohida: QR portfolioni ochmaydi, havola esa ball va guruhni ko‘rsatmaydi.
-- Administrator va o‘qituvchi ham boshqa odamning javoblari, yozuvlari, CV’si yoki havola manzilini saytdan ocholmaydi.
+- Xodim ishi: `#ishlar/men-haqimda`. Bu bo‘lim vakolat bilan berilmaydi: o‘qituvchi, moderator va boshqa xodimlar javoblarni ko‘rmaydi.
+- Boshqa odamning yozuvlari, CV’si va havola manzilini administrator ham saytdan ocholmaydi.
 
 ## Hali yo‘q yoki keyingi topshiriqlarda
 

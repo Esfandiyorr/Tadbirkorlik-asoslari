@@ -16,6 +16,7 @@ export const JOURNAL_SECTION: Record<string, string> = {
   tasks: 'Bugungi ishlar',
   accounts: 'Hisoblar',
   courses: 'Kurs muharriri',
+  about: 'Men haqimda savollari',
   system: 'Tizim',
 };
 const ACTION: Record<string, string> = {
@@ -76,6 +77,12 @@ const ACTION: Record<string, string> = {
   'announce:draft': 'E’lon qoralamaga qaytdi',
   'announce:off': 'E’lon arxivlandi',
   'announce:remove': 'E’lon o‘chirildi',
+  'about:add': 'Savol qo‘shildi',
+  'about:edit': 'Savol o‘zgardi',
+  'about:order': 'Savollar tartibi o‘zgardi',
+  'about:show': 'Savol ko‘rsatildi',
+  'about:hide': 'Savol yashirildi',
+  'about:remove': 'Savol o‘chirildi',
   'arena:hide-set': 'Savollar blankasi yashirildi',
   'arena:show-set': 'Savollar blankasi kutubxonaga qaytarildi',
   'library:add': 'Material qo‘shildi',

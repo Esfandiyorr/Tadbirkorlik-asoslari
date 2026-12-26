@@ -331,9 +331,9 @@ function Platform({ mine }: { mine: Mine }) {
 /* ---------- 📊 yon ustun ---------- */
 export function Fill({ mine }: { mine: Mine }) {
   const { L } = useWords();
-  const { answers } = mine.view;
-  const { percent, done } = fillOf(mine.view, answers);
-  const open = askedOf(answers).length - answeredOf(answers).length;
+  const { questions, answers } = mine.view;
+  const { percent, done } = fillOf(mine.view, questions, answers);
+  const open = askedOf(questions, answers).length - answeredOf(questions, answers).length;
   const words = fillWords(L);
   const left = FILL_STEPS.filter((k) => !done.includes(k));
   return (

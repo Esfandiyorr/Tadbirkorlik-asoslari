@@ -161,7 +161,7 @@ export async function grantList(a: Actor | null, now = Date.now()): Promise<Gran
       : [],
     a && commerceOn('passport') ? answersOf(a.id) : null,
   ]);
-  const hint = !profile && answers && grantHint(answers);
+  const hint = !profile && answers && grantHint(answers.answers);
   const mine = new Map(saves.map((s) => [s.grant_id, s]));
   return {
     list: rows.map((r) => {

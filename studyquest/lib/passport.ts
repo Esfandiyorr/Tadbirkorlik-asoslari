@@ -3,7 +3,7 @@
      - UniStay tasdiqlagan (ok): sertifikat, yakunlangan kurs va yutuq — o'z manbasidan o'qiladi, nusxasi saqlanmaydi;
      - o'zi kiritgan (own): hech kim tekshirmagan. Hujjat yuklanmaydi, shuning uchun u «tasdiqlangan» bo'la olmaydi.
    «Men haqimda» savollari alohida: lib/answers.ts. Server: lib/server/passport.ts. */
-import { answeredOf, askedOf, type Answers } from './answers';
+import { answeredOf, askedOf, type Answers, type Ask, type OtherTexts } from './answers';
 
 export const ITEM_KINDS = [
   'study',
@@ -173,8 +173,13 @@ export type ShareState = {
   v: number;
 };
 export type PassportView = PassportSources & {
-  /** «Men haqimda» savollariga javoblar: CV va havolaga chiqmaydi */
+  /** «Men haqimda» savollari va javoblar: CV va havolaga chiqmaydi */
+  questions: Ask[];
   answers: Answers;
+  /** «Boshqa, o'zim yozaman» matnlari */
+  texts: OtherTexts;
+  /** javoblarni kim o'qishiga rozilik bergan vaqti */
+  agreed: number | null;
   v: number;
   learning: PassportLearning | null;
   /** o'qib bo'lmagan manbalar: «0» o'rniga «Ma'lumot olinmadi» chiqadi */
@@ -305,6 +310,7 @@ export const SKILLS_ENOUGH = 3;
 /** Har javob va har band bittadan (til bandi yo'q: u savollarda bor). Hech narsa kiritilmagan bo'lsa — null (bosh sahifada «0 %» ko'rsatilmaydi). */
 export function fillOf(
   s: PassportSources,
+  list: Ask[],
   a: Answers,
 ): { percent: number | null; done: FillStep[] } {
   const n = (...k: ItemKind[]) => s.items.filter((i) => k.includes(i.kind)).length;
@@ -316,9 +322,9 @@ export function fillOf(
     skills: n('skill') >= SKILLS_ENOUGH,
   };
   const done = FILL_STEPS.filter((k) => has[k]);
-  const have = done.length + answeredOf(a).length;
+  const have = done.length + answeredOf(list, a).length;
   return {
-    percent: have ? Math.round((have / (FILL_STEPS.length + askedOf(a).length)) * 100) : null,
+    percent: have ? Math.round((have / (FILL_STEPS.length + askedOf(list, a).length)) * 100) : null,
     done,
   };
 }

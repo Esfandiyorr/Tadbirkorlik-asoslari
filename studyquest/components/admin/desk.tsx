@@ -1035,6 +1035,7 @@ const DESKS: { need: Section; href: string; module?: string }[] = [
   { need: 'payouts', href: '#ishlar/yechish' },
   { need: 'applications', href: '#ishlar/ariza' },
   { need: 'grants', href: '#ishlar/grantlar', module: 'grant-ai' },
+  { need: 'about', href: '#ishlar/men-haqimda', module: 'passport' },
 ];
 function Desks({ sections }: { sections: Section[] }) {
   const { data } = useApp();

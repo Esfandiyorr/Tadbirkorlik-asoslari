@@ -10,19 +10,24 @@ import { query } from './db';
 export const auditAction = (action: string) =>
   action.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()).slice(0, 64);
 
-export async function audit(
+type Entry = [
   action: string,
-  actorId: string | null = null,
-  target: string | null = null,
-  meta: Record<string, string | number | boolean> = {},
-) {
+  actorId?: string | null,
+  target?: string | null,
+  meta?: Record<string, string | number | boolean>,
+];
+/** Yozilmasa xato beradi: iz qoldirmasdan ochilmasligi kerak bo'lgan ma'lumot uchun (answers.ts). */
+export const auditMust = (...[action, actorId = null, target = null, meta = {}]: Entry) =>
+  query('insert into audit_log (actor_id, action, target, meta) values ($1, $2, $3, $4)', [
+    actorId,
+    auditAction(action),
+    target,
+    JSON.stringify(meta),
+  ]);
+export async function audit(...entry: Entry) {
+  const [action] = entry;
   try {
-    await query('insert into audit_log (actor_id, action, target, meta) values ($1, $2, $3, $4)', [
-      actorId,
-      auditAction(action),
-      target,
-      JSON.stringify(meta),
-    ]);
+    await auditMust(...entry);
   } catch {
     console.error('Unistay audit write failed:', action);
   }

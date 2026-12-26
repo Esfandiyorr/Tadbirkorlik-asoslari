@@ -58,7 +58,7 @@ export function useAct({ set, load }: Pick<Mine, 'set' | 'load'>) {
         return v;
       } catch (e) {
         setError((e as Error).message);
-        if (['STALE', 'PREVIEW'].includes((e as RequestError).code || '')) await load();
+        if (['STALE', 'PREVIEW', 'CONSENT'].includes((e as RequestError).code || '')) await load();
         return null;
       } finally {
         setBusy(false);

@@ -19,10 +19,10 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /* 🪪 19: yutuqlar pasporti (modul «passport», faqat mustaqil rejim).
-     GET                    — o'z yozuvlarim, savollarga javoblarim, CV qoralamalarim va havolam
+     GET                    — o'z yozuvlarim, savollar va javoblarim, CV qoralamalarim va havolam
      GET ?view=public       — ulashilgan portfolio (mehmonga ham). Kalit manzilda emas, X-Share sarlavhasida keladi:
                               server jurnali va brauzer tarixiga tushmaydi
-     POST {op: profile | item | drop | answer | answers-drop | cv | cv-drop | preview | share | renew | close}
+     POST {op: profile | item | drop | agree | answer | answers-drop | cv | cv-drop | preview | share | renew | close}
      POST {op: pdf, setup}  — CV'ni PDF qilib qaytaradi (hech qayerda saqlanmaydi)
    Kimligi faqat seansdan. Hech bir javob keshlanmaydi: havola yopilsa keyingi so'rov hech narsa olmaydi. */
 const open = () => {
