@@ -48,7 +48,7 @@ export const ARENA_SECTIONS: ArenaSection[] = [
       {
         id: 'logo',
         to: 'arena/yangi/brand',
-        cover: '/arena/brendni-top.webp',
+        cover: '/arena/logoni-top.webp',
         name: ['Logoni top', 'Guess the logo', 'Угадай логотип', 'arena.game-logo.title'],
         text: [
           'Belgisiga qarab brendni toping',

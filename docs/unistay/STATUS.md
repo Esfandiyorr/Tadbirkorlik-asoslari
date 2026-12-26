@@ -1299,7 +1299,7 @@ Egasining xabari: `prompts/arena-2.txt` (to‘rtta rasm bilan). Yangi o‘yin qo
 ### Nima qilindi
 
 - **Bosh sahifa** (`components/arena/home.tsx`, `cards.tsx`, `profile.tsx`, `app/arena-hub.css`): katta rasmli o‘yin kartalari, savollar blankasi, o‘ngda profil paneli (daraja, o‘yinlar soni, to‘g‘ri javoblar foizi, nishonlar, havolalar). Telefonda panel pastga tushadi. Ranglar faqat dizayn o‘zgaruvchilaridan olinadi, shuning uchun asl, «Daftar», tungi rejim va studiyada yaratilgan dizaynga o‘zi moslashadi.
-- **Muqovalar** (`public/arena/`): «Jonli test», «Jamoaviy poyga» va «Logoni top» (avval «Brendni top») egasi yuborgan rasmlar bilan. Administrator ularni «Dizayn va kontent → Logotip va brend → Arena o‘yinlari muqovasi»da almashtiradi.
+- **Muqovalar** (`public/arena/`): «Jonli test» va «Jamoaviy poyga» egasi yuborgan rasmlar bilan, «Logoni top» (avval «Brendni top») esa namunaga qarab noldan yasalgan 3D rasm bilan (1200×750, belgilari o‘ylab topilgan, hech bir kompaniyaniki emas). Administrator ularni «Dizayn va kontent → Logotip va brend → Arena o‘yinlari muqovasi»da almashtiradi.
 - **Bo‘limlar** (`lib/arena/games.ts`): keyingi o‘yin shu ro‘yxatga bitta qator bo‘lib qo‘shiladi, karta va bo‘lim o‘zi chiqadi.
 - **«Jonli test» → «Savollar blankasi»**: kurs mavzulari o‘rniga nomi, muqovasi va yo‘nalishi bor blankalar, qidiruv va o‘nta yo‘nalish. Mavzu bo‘yicha o‘yin pastdagi kichik havolada qoldi.
 - **Blanka tuzish**: nom, yo‘nalish, muqova, 50 tagacha savol, har savolga rasm, izoh, kutubxonaga qo‘yish. Yozilgani sahifa yangilansa ham yo‘qolmaydi.
@@ -1327,7 +1327,7 @@ Egasining xabari: `prompts/arena-2.txt` (to‘rtta rasm bilan). Yangi o‘yin qo
 ### Tekshirilmagan
 
 - Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy sinf.
-- «Logoni top» muqovasi egasi yuborgan kichik rasmdan olingan, katta ekranda biroz xira. Muqovalardagi kompaniya va poyga belgilari o‘z egalariga tegishli.
+- «Jonli test» va «Jamoaviy poyga» muqovalari 800×500: katta ekranda zichroq rasm kerak bo‘lsa almashtiriladi. «Jamoaviy poyga» muqovasidagi kompaniya va poyga belgilari o‘z egalariga tegishli.
 
 Ekran rasmlari: `screenshots-arena/`.
 
