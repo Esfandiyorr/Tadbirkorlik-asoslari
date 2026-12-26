@@ -349,14 +349,29 @@ test('an untouched copy looks like its original: text sizes, spacing and colours
   const read = async (p: Page, skin: string): Promise<Box> => {
     expect((await p.request.put('/api/skin', { data: { skin } })).ok()).toBe(true);
     await p.goto('about:blank');
+    // obuna kartasi alohida so'rov bilan keyin chiqadi — javobini kutmasdan o'lchansa, qatorlar soni farq qiladi
+    const premium = p.waitForResponse((r) => r.url().includes('view=premium'));
     await p.goto('/#home', { waitUntil: 'domcontentloaded' });
+    await premium;
     await expect(p.locator('.app-main h1').first()).toBeVisible();
     await expect(p.locator('.app-main h2').first()).toBeVisible();
     await expect
       .poll(async () => (await look(p)).design || (await look(p)).skin || 'asl')
       .toBe(skin);
     await p.evaluate(() => document.fonts.ready);
-    return p.evaluate(() => {
+    // sahifa to'liq yig'ilgan: ketma-ket ikki o'lchov bir xil
+    let last: Box = {};
+    await expect
+      .poll(async () => {
+        const before = JSON.stringify(last);
+        last = await measure(p);
+        return JSON.stringify(last) === before;
+      })
+      .toBe(true);
+    return last;
+  };
+  const measure = (p: Page): Promise<Box> =>
+    p.evaluate(() => {
       const out: Box = {};
       type Box = Record<string, { size: number; color: string; own: string }>;
       for (const q of ['.app-main h1', '.app-main h2', '.sidebar nav a', '.app-main p', 'dd', 'li'])
@@ -371,7 +386,6 @@ test('an untouched copy looks like its original: text sizes, spacing and colours
         });
       return out;
     });
-  };
   try {
     for (const base of ['asl', 'daftar']) {
       const made = await cms<{ theme: { id: string; v: number; spec: unknown } }>(page.request, {
