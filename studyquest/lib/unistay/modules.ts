@@ -646,12 +646,14 @@ export const MODULES: UnistayModule[] = [
     api: ['/api/referral', '/api/notices'],
   },
   {
+    // 17: tekshirilgan imkoniyatlar katalogi, moslik va shaxsiy reja. AI qismi yo'q (22-topshiriqdan keyin)
     code: 'grant-ai',
-    title: 'Grant AI va ariza rejalari',
-    roles: ['student', 'mentor', 'admin'],
+    title: 'Grantlar katalogi va ariza rejalari',
+    roles: ['guest', 'student', 'teacher', 'mentor', 'executor', 'moderator', 'admin'],
     standalone: 'off',
     source: 'postgres',
     prompt: '17',
+    api: ['/api/grants', '/api/notices'],
   },
   {
     code: 'mentorship',

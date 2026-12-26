@@ -8,6 +8,7 @@ import {
   Briefcase,
   ChartNoAxesColumn,
   Gamepad2,
+  Globe2,
   GraduationCap,
   LibraryBig,
   MessageCircleQuestion,
@@ -51,6 +52,7 @@ const ICONS: Record<HomeFact['kind'], LucideIcon> = {
   learners: UsersRound,
   share: Banknote,
   bonus: TicketPercent,
+  grant: Globe2,
   order: PackageCheck,
   book: BookMarked,
   arena: Gamepad2,
@@ -236,6 +238,22 @@ function view(f: HomeFact, lang: Lang, card: boolean): View {
         }),
         href: 'taklif',
         icon: ['discount', '🏷️'],
+      };
+    case 'grant':
+      return {
+        value: f.days
+          ? L('{n} kun', '{n} days', '{n} дн.', 'home.fact-days.text', { n: f.days })
+          : L('Bugun', 'Today', 'Сегодня', 'home.fact-today.text'),
+        word: !f.days,
+        label: L(
+          'Grant muddatigacha',
+          'Until the grant deadline',
+          'До срока гранта',
+          'home.fact-grant.label',
+        ),
+        of: f.title,
+        href: 'grantlar/' + f.id,
+        icon: ['grants', '🌍'],
       };
     case 'usage':
       return {

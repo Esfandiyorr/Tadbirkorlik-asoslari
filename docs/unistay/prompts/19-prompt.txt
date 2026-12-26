@@ -1,0 +1,67 @@
+19-PROMPT — Yutuqlar pasporti, portfolio va PDF CV
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Foydalanuvchi qaysi yutuqlarini ko‘rsatishni o‘zi tanlasin va hammaga
+ochiq profil yaratmasdan CV yuklab olsin.
+
+Vazifa
+1. passport modulida mavjud ball, 15 ta yutuq, yakunlangan kurs va
+QR-kodli sertifikatlarni o‘z manbasidan o‘qi. Bir sertifikatni ikkinchi
+marta yaratma. Kursi yo‘q odam ham ko‘nikma, loyiha, tajriba,
+volontyorlik, til va tashqi hujjatini qo‘sha olsin.
+2. Platforma tasdiqlagan, foydalanuvchi kiritgan va tekshirish
+kutilayotgan yozuvlarni aniq ajrat. Ball, guruh va batafsil baholar
+shaxsiy qolsin. Yakuniy test savollari tayyor bo‘lmasa yoki o‘tish
+shartlari bajarilmagan bo‘lsa avtomatik sertifikat berma.
+3. «CV tayyorlash»da ish, grant yoki umumiy portfolio uchun bo‘limlarni
+tanlash, tartiblash, oldindan ko‘rish va PDFga chiqarishni qo‘sh. O‘zbek
+lotini va kirill yozuvini to‘g‘ri chiqaradigan shrift ishlat. Bir va ko‘p
+betda matn kesilmasin. Ma’lumot bo‘lmagan joyda soxta tajriba yoki bo‘sh
+qator yaratma.
+4. Profil boshida yopiq. Egasi nimalar ko‘rinishini tanlab, ixtiyoriy
+muddati bor havola yaratsin. Ko‘rishdan oldin ommaviy nusxani tekshirsin.
+Telefon, manzil, login, ichki ID, guruh va shaxsiy fayllar standart
+holatda yashirin bo‘lsin. Havolani darhol bekor qilish va yangilash
+mumkin bo‘lsin. Oldin yuklangan PDF qaytarib olinmasligini tushuntir.
+5. Sertifikat QR tekshiruvi faqat zarur nom, kurs, sana va amaldagi
+holatni ko‘rsatsin. Bekor qilingan sertifikat haqiqiy deb chiqmasin.
+Portfolio havolasi bilan QR huquqini aralashtirma.
+
+Sinov
+Kursi yo‘q foydalanuvchi CV tuzsin. Maxsus belgili uzun ism PDFda to‘g‘ri
+ko‘rinsin. Boshqa akkaunt qoralamani ololmasin. Havola yopilgach yangi
+so‘rov va keshdan shaxsiy portfolio ochilmasin. QR tekshiruvi bekor
+qilingan holatni ko‘rsatsin.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat. Keyingi bosqichga o‘tma.

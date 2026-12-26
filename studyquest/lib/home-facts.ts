@@ -34,6 +34,8 @@ export type HomeMine = {
   share?: number;
   /** ishlatishga tayyor taklif chegirmasi (16.1-6) */
   bonus?: { percent: number; until: number };
+  /** saqlagan imkoniyatlari ichida eng yaqin muddat (17) */
+  grant?: { id: string; title: string; days: number };
 };
 
 export type HomeFact =
@@ -51,6 +53,7 @@ export type HomeFact =
   | { kind: 'learners'; n: number; courses: number }
   | { kind: 'share'; sum: number }
   | { kind: 'bonus'; percent: number; until: number }
+  | { kind: 'grant'; id: string; title: string; days: number }
   | { kind: 'order'; n: number; title: string; stage: OrderStage; days?: number }
   | { kind: 'book'; id: string; title: string; percent: number }
   | { kind: 'arena'; points: number }
@@ -169,6 +172,7 @@ export function homeFacts(i: FactsInput): HomeFact[] {
   const bonus: HomeFact[] =
     mine?.bonus && mine.bonus.until > i.now ? [{ kind: 'bonus', ...mine.bonus }] : [];
   const personal: HomeFact[] = [
+    ...(mine?.grant ? [{ kind: 'grant' as const, ...mine.grant }] : []),
     ...(mine?.book && !shut.includes('library') ? [{ kind: 'book' as const, ...mine.book }] : []),
     ...(mine?.arena && !shut.includes('arena')
       ? [{ kind: 'arena' as const, points: mine.arena }]

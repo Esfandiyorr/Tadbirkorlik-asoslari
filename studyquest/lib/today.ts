@@ -59,6 +59,8 @@ export type TodayItem = Base &
     | { kind: 'practice'; due: number; active: boolean }
     | { kind: 'book'; title: string; page: number; pages: number }
     | { kind: 'saved'; title: string }
+    /** 🌍 saqlangan imkoniyat muddati (17); left — hali tayyor bo'lmagan hujjatlar */
+    | { kind: 'grant'; title: string; days: number; left: number }
   );
 export type TodayInput = {
   d: Data;
@@ -92,7 +94,10 @@ export type Due = { key: string; href: string; due: number; days: number } & (
   | { kind: 'topic'; topic: number; title: string; place?: Place }
   | { kind: 'order'; title: string; stage: OrderStage; need?: CabinetOrder['need'] }
   | { kind: 'live'; title: string }
+  | { kind: 'grant'; title: string; left: number }
 );
+/** Shuncha kun qolganda saqlangan imkoniyat «Bugun»ga chiqadi. */
+const GRANT_SOON = 14;
 /** «Muddatlar»: hali tugamagan hamma muddatlar, yaqini oldin (bugun tugaydigani ham, keyingi kunlarniki ham). */
 export function deadlines(i: TodayInput): Due[] {
   const { d, now } = i;
@@ -141,6 +146,17 @@ export function deadlines(i: TodayInput): Due[] {
       days: 0,
       href: i.live.href,
     });
+  const g = got(i.feed?.grants)?.next;
+  if (g)
+    out.push({
+      kind: 'grant',
+      key: 'grant:' + g.id,
+      title: g.title,
+      left: g.left,
+      due: endOf(dayOf(now + g.days * 86400000)),
+      days: g.days,
+      href: 'grantlar/' + g.id,
+    });
   return out.sort((x, y) => x.due - y.due);
 }
 
@@ -154,6 +170,21 @@ export function todayItems(input: TodayInput): TodayItem[] {
 
   /* 1 — muddati o'tgan yoki bugun tugaydigan */
   for (const x of deadlines(i)) {
+    if (x.kind === 'grant') {
+      // muddati yaqin imkoniyat: hujjatni odam o'zi tayyorlaydi va o'zi yuboradi
+      if (x.days <= GRANT_SOON)
+        all.push({
+          kind: 'grant',
+          key: x.key,
+          rank: x.days > 0 ? 2 : 1,
+          at: x.days > 0 ? now : x.due,
+          href: x.href,
+          title: x.title,
+          days: x.days,
+          left: x.left,
+        });
+      continue;
+    }
     if (x.days > 0) continue;
     const base = { key: x.key, rank: 1 as const, at: x.due, href: x.href };
     if (x.kind === 'topic')

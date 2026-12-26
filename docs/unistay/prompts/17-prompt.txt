@@ -1,0 +1,68 @@
+17-PROMPT — Grantlar katalogi va Grant AI
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Foydalanuvchi ishonchli imkoniyatni topib, nima yetishmayotganini va
+qachon ariza topshirishini bilsin.
+
+Vazifa
+1. grant-ai modulida birinchi ishlaydigan qism qo‘lda tekshirilgan
+katalog bo‘lsin. Grant, yozgi maktab, almashinuv va stajirovka uchun
+tashkilot, davlat, mos yo‘nalish va bosqich, til, GPA talabi va shkalasi,
+mablag‘ qamrovi, hujjatlar, muddat, vaqt mintaqasi, rasmiy havola hamda
+oxirgi tekshiruv sanasini saqla. Kirituvchi, tekshiruvchi va nashr
+huquqini ajrat.
+2. Rasmiy manbasi tekshirilmagan imkoniyatni qoralamada qoldir.
+Eskirganini qayta tekshirishga, muddati tugaganini arxivga o‘tkaz.
+«Bugungi ishlar»da yangilanishi kerak bo‘lgan manbalar chiqsin. Sana
+noma’lum bo‘lsa uni taxmin qilma.
+3. Har kim katalogni ixtiyoriy filtrlay olsin. Moslashtirish uchun
+rozilik bilan faqat zarur profil ma’lumotlarini ol. «Mos», «Talab
+bajarilmagan» va «Ma’lumot yetishmaydi» sababini bandma-band ko‘rsat.
+Majburiy shart bajarilmasa buni yashirma. Foiz ishlatsang hisobini ochiq
+ko‘rsat va uni grant yutish ehtimoli sifatida berma.
+4. «Saqlash», shaxsiy hujjatlar ro‘yxati va muddatdan oldin ixtiyoriy
+eslatma qo‘sh. Foydalanuvchi qoralamani o‘zi tekshirib, rasmiy manbaga
+o‘zi yuboradi. Konsultatsiya ochilgan bo‘lsa 14 yoki 18 ga yo‘naltir.
+Arizani yuborma, ma’lumot yoki yutuq to‘qima.
+5. AI ulanmaguncha katalog va qoidalar yetarli. 22 dan keyin AI faqat
+tasdiqlangan yozuvlarni izohlashi va manbaga havola berishi mumkin. U
+katalogdan tashqaridagi grantni yarata olmasin.
+
+Sinov va qaror
+To‘liq profil, noma’lum GPA shkalasi, majburiy til talabi bajarilmagan
+holat va muddati tugagan imkoniyatni tekshir. Manba o‘zgarsa eski
+tavsiyalar yangilansin. Bitta eslatma ikki marta kelmasin. Katalogni kim
+yuritishini men belgilayman. Namunaviy e’lonlar ommaga chiqmasin.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat. Keyingi bosqichga o‘tma.

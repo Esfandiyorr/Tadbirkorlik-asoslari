@@ -40,6 +40,7 @@ import { earningsOn, payoutWork } from '../commerce/earnings';
 import { madeOn } from '../unistay/course-made';
 import { courseWork } from '../unistay/teacher-courses';
 import { applyOn, applyWork } from '../teacher-apply';
+import { grantWork, grantsOn } from '../grants';
 import { systemWork } from './system';
 import { journal } from './journal';
 import { editRecord } from './records';
@@ -394,6 +395,12 @@ export const SOURCES: {
     module: 'teacher-apply',
     on: applyOn,
     load: ({ a, now }) => applyWork(a, now),
+  },
+  {
+    sections: ['grants'],
+    module: 'grant-ai',
+    on: grantsOn,
+    load: ({ a, now }) => grantWork(a, now),
   },
   { sections: ['system'], module: 'system-status', load: system },
 ];

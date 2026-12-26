@@ -52,6 +52,18 @@ export type CabinetPay = {
   state: 'open' | 'checking' | 'paid' | 'refunded';
   need?: 'question' | 'rejected';
 };
+/** 🌍 17: saqlangan imkoniyatlar soni va eng yaqin muddat (muddati noma'lum bo'lsa — next yo'q). */
+export type CabinetGrants = {
+  n: number;
+  /** saqlanganidan beri o'zgargan e'lonlar */
+  changed: number;
+  next?: {
+    id: string;
+    title: string;
+    days: number;
+    /** hali tayyor bo'lmagan hujjatlar */ left: number;
+  };
+};
 export type CabinetCert = { id: string; at: number; pct: number };
 /** O'zi haqida: ro'yxatdan o'tgan vaqti, logini, tasdiqlangan e-pochtasi, profil rasmi (fayl belgisi). */
 export type CabinetMe = { since: number; login?: string; email?: string; photo?: string };
@@ -67,6 +79,7 @@ export type CabinetFeed = {
   pays?: Part<CabinetPay[]>;
   /** 🎓 o'qituvchilik arizasi (null — hali yozilmagan); o'qituvchi va administratorda bo'lim yo'q */
   teach?: Part<{ state: ApplyState; at: number } | null>;
+  grants?: Part<CabinetGrants>;
   /** faqat mustaqil rejimda */
   me?: Part<CabinetMe>;
 };

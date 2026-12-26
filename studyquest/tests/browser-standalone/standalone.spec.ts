@@ -2826,3 +2826,198 @@ test('Arena: savollar blankasi — modul yopiq: faqat o‘ziniki; ochiq: rasmli 
   await ali.ctx.close();
   await bek.ctx.close();
 });
+
+/** Xodim kiradi va ikki bosqichli kirishni yoqadi (vakolatlar shundan keyin ishlaydi). */
+async function staffIn(page: Page, login: string, name: string, role: string) {
+  const who = { login, name, password: 'xodim-parol-' + hex() };
+  cli(['--login', who.login, '--name', who.name, '--role', role], who.password);
+  await signInAs(page, who);
+  await expect(page.locator('aside.sidebar')).toBeVisible();
+  const setup = await call(page, '/api/auth/mfa', 'PUT');
+  const on = await call(page, '/api/auth/mfa', 'PATCH', {
+    code: totp(base32Decode(setup.json.secret as string)),
+  });
+  expect(on.status, on.text).toBe(200);
+  return userId(who.login);
+}
+
+test('17: grantlar — kirituvchi yozadi → admin manbani tekshirib chiqaradi → mehmon topadi → odam moslik, hujjat va eslatmani ko‘radi → modul yopilsa yopiq', async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const grants = '+grant-ai,+admin-tasks,+staff-duties,+my-cabinet,+smart-search';
+  const modules = async (list: string, admin = '') => {
+    extraEnv = { UNISTAY_MODULES: list, STUDYQUEST_ADMIN_UIDS: admin };
+    await stopServer();
+    await startServer();
+  };
+  const day = (n: number) =>
+    new Date(Date.now() + 5 * 3600_000 + n * 86400_000).toISOString().slice(0, 10);
+  const title = 'Sinov stipendiyasi ' + hex();
+
+  // ── 1) xodimlar: vakolatni administrator beradi ──
+  await modules(grants);
+  const chief = await browser.newContext(),
+    desk = await browser.newContext();
+  const c = await chief.newPage(),
+    e = await desk.newPage();
+  const adminId = await staffIn(c, 'grant.admin.' + hex(), 'Grant Admini', 'admin');
+  const editorId = await staffIn(e, 'grant.kirit.' + hex(), 'Grant Kirituvchi', 'moderator');
+  await modules(grants, adminId);
+  expect((await call(e, '/api/grants?view=desk')).status).toBe(403);
+  const people = (await call(c, '/api/admin/staff')).json.people as { id: string; v: number }[];
+  const given = await call(c, '/api/admin/staff', 'POST', {
+    op: 'duties',
+    uid: editorId,
+    duties: ['grant-editor'],
+    v: people.find((x) => x.id === editorId)!.v,
+  });
+  expect(given.status, given.text).toBe(200);
+
+  // ── 2) kirituvchi shaklni to'ldiradi va tekshiruvga yuboradi ──
+  await e.goto('/#ishlar/grantlar/yangi');
+  await e.reload();
+  const form = e.locator('form').filter({ hasText: 'Rasmiy nomi' });
+  await form.getByLabel('Tashkilot', { exact: true }).fill('Sinov jamg‘armasi');
+  await form.getByLabel(/^Rasmiy nomi/).fill(title);
+  await form.getByLabel(/^Rasmiy havola/).fill('https://www.example.org/stipendiya');
+  await form.getByLabel('Davlat qo‘shish').selectOption({ label: 'Germaniya' });
+  await form.getByLabel('Qisqa tavsif (o‘zbekcha)').fill('Sun’iy sinov yozuvi.');
+  await form.getByLabel('Bakalavriatda o‘qiydigan').check();
+  await form.getByLabel('Hamma yo‘nalish').check();
+  await form.getByLabel(/^Manbada qanday yozilgan/).selectOption({ label: 'Aniq sana bor' });
+  await form.getByLabel('Sana', { exact: true }).fill(day(10));
+  await form.getByLabel('Til talabi').selectOption({ label: 'Talab bor' });
+  await form.getByLabel('Til qo‘shish').selectOption({ label: 'Ingliz tili' });
+  await form.getByLabel(/^Daraja/).selectOption('B2');
+  await form.getByRole('button', { name: 'Hujjat qo‘shish' }).click();
+  await form.getByRole('button', { name: 'Qoralamani saqlash' }).click();
+  await expect(e).toHaveURL(/#ishlar\/grantlar\/g_/);
+  const id = e.url().split('/').pop()!;
+  await e.getByRole('button', { name: 'Tekshiruvga yuborish' }).click();
+  await expect(e.getByRole('button', { name: 'Tekshiruvga yuborish' })).toHaveCount(0);
+  await expect(e.getByRole('button', { name: 'Manbani tekshirish' })).toHaveCount(0);
+
+  // ── 3) nashr qilinmagan yozuvni mehmon ko'rmaydi (ro'yxatda ham, to'g'ridan-to'g'ri ham) ──
+  const guest = await browser.newContext();
+  const g = await guest.newPage();
+  await g.goto('/#grantlar');
+  await expect(g.getByRole('heading', { name: 'Grantlar va stajirovkalar' })).toBeVisible();
+  await expect(g.locator('.gr-card')).toHaveCount(0);
+  expect((await call(g, '/api/grants?id=' + id)).status).toBe(404);
+  expect((await call(g, '/api/grants?view=one&id=' + id)).status).toBe(401);
+
+  // ── 4) administrator «Bugungi ishlar»dan ochadi, manbani belgilab tasdiqlaydi va chiqaradi ──
+  await c.goto('/#ishlar');
+  await c.reload();
+  const row = c.locator('.dk-row').filter({ hasText: title });
+  await expect(row).toHaveCount(1);
+  await row.getByRole('link').first().click();
+  await c.getByRole('button', { name: 'Manbani tekshirish' }).click();
+  const sheet = c.getByRole('dialog');
+  const confirm = sheet.getByRole('button', { name: 'Tasdiqlash' });
+  await expect(confirm).toBeDisabled();
+  for (const box of await sheet.getByRole('checkbox').all()) await box.check();
+  await confirm.click();
+  await c.getByRole('button', { name: 'Saytga chiqarish' }).click();
+  await c.getByRole('dialog').getByRole('button', { name: 'Saytga chiqarish' }).click();
+  await expect(c.getByRole('button', { name: 'Manbani qayta tekshirish' })).toBeVisible();
+
+  // ── 5) mehmon topadi va filtrlaydi; saqlash uchun kirish kerak ──
+  await g.reload();
+  await expect(g.locator('.gr-card')).toHaveCount(1);
+  await g.getByRole('button', { name: 'Stajirovka' }).click();
+  await expect(g.locator('.gr-card')).toHaveCount(0);
+  await g.getByRole('button', { name: 'Grant', exact: true }).click();
+  await g.locator('.gr-card').click();
+  await expect(g.getByRole('heading', { level: 1 })).toHaveText(title);
+  await expect(g.getByRole('link', { name: 'Rasmiy sahifani ochish' })).toHaveAttribute(
+    'href',
+    'https://www.example.org/stipendiya',
+  );
+  await expect(g.getByRole('button', { name: 'Saqlash' })).toHaveCount(0);
+  expect((await call(g, '/api/grants', 'POST', { op: 'save', id })).status).toBe(401);
+
+  // ── 6) kurssiz odam (telefon): saqlaydi, moslik uchun rozilik bilan ma'lumot beradi ──
+  const ali = await newcomer(browser, 'Izlovchi');
+  const a = ali.page;
+  await a.goto('/#grantlar/' + id);
+  await a.getByRole('button', { name: 'Saqlash' }).click();
+  const plan = a.getByTestId('grant-plan').first();
+  await expect(plan).toContainText('0/1');
+  await plan.getByRole('checkbox').first().check();
+  await expect(plan).toContainText('1/1');
+  await a.goto('/#grantlar/moslik');
+  await a.getByLabel('Hozirgi bosqichingiz').selectOption({ label: 'Bakalavriatda o‘qiydigan' });
+  await a.getByLabel('Til qo‘shish').selectOption({ label: 'Ingliz tili' });
+  await a.getByLabel(/^Daraja/).selectOption('B1');
+  const save = a.getByRole('button', { name: 'Saqlash', exact: true });
+  await expect(save).toBeDisabled();
+  await a.getByLabel(/saqlanishiga roziman/).check();
+  await save.click();
+  // saqlagach katalogga qaytadi: kartada moslik belgisi bor
+  await expect(a.locator('.gr-card')).toContainText('Talab bajarilmagan');
+  await a.goto('/#grantlar/' + id);
+  const match = a.getByTestId('grant-match');
+  await expect(match).toContainText('Talab bajarilmagan');
+  await expect(match).toContainText('Bu grant yutish ehtimoli emas');
+  expect(await match.innerText()).not.toMatch(/\d\s*%/);
+  const remind = a.getByTestId('grant-remind');
+  await remind.getByLabel(/^7 kun oldin/).check();
+  await expect(remind.getByLabel(/^7 kun oldin/)).toBeChecked();
+  // boshqa odam uning ro'yxatini ko'rmaydi
+  const own = await call(c, '/api/grants?view=saved');
+  expect(own.text).not.toContain(ali.id);
+  expect(own.text).not.toContain(id);
+  // bosh sahifa («Bugun»: 14 kun qolganda chiqadi) va kabinet
+  await a.goto('/#home');
+  await expect(a.locator('.td')).toContainText(title);
+  await a.goto('/#profile');
+  await expect(a.locator('[data-box="grants"]')).toContainText(title);
+
+  // ── 7) manba o'zgardi: yangi sana tekshirilib chiqqach, saqlagan odam nima o'zgarganini ko'radi ──
+  const now = (await call(e, '/api/grants?view=one&id=' + id)).json as {
+    v: number;
+    data: { deadline: { day: string } };
+  };
+  let v = now.v;
+  const step = async (page: Page, body: object) => {
+    const r = await call(page, '/api/grants', 'POST', { id, v, ...body });
+    expect(r.status, r.text).toBe(200);
+    v = r.json.v as number;
+  };
+  await step(e, {
+    op: 'write',
+    sample: false,
+    data: { ...now.data, deadline: { ...now.data.deadline, day: day(30) } },
+  });
+  await step(e, { op: 'submit' });
+  await step(c, { op: 'check', seen: ['official', 'deadline', 'needs', 'money'], self: false });
+  await step(c, { op: 'publish' });
+  await a.goto('/#grantlar/' + id);
+  await a.reload();
+  await expect(a.locator('.gr-changed')).toContainText('muddat');
+  await a.getByRole('button', { name: 'Ko‘rdim' }).click();
+  await expect(a.locator('.gr-changed')).toHaveCount(0);
+
+  // ── 8) server qayta ishga tushdi: belgi, eslatma va moslik joyida ──
+  await modules(grants, adminId);
+  await a.reload();
+  await expect(a.getByTestId('grant-plan').first()).toContainText('1/1');
+  await expect(a.getByTestId('grant-remind').getByLabel(/^7 kun oldin/)).toBeChecked();
+
+  // ── 9) modul yopiq: menyu, manzil, API va xodim bo'limi ham yopiq; ma'lumot o'chmaydi ──
+  await modules('+admin-tasks,+staff-duties,+my-cabinet', adminId);
+  await a.reload();
+  await expect(a.locator('.feature-closed')).toBeVisible();
+  await expect(a.locator('a[href="#grantlar"]')).toHaveCount(0);
+  for (const p of [a, g, c]) {
+    const shut = await call(p, '/api/grants');
+    expect([shut.status, shut.json.code]).toEqual([404, 'MODULE_DISABLED']);
+  }
+  expect((await call(a, '/api/grants', 'POST', { op: 'unsave', id })).status).toBe(404);
+  await c.goto('/#ishlar');
+  await c.reload();
+  await expect(c.locator('a[href="#ishlar/grantlar"]')).toHaveCount(0);
+  for (const x of [chief, desk, guest, ali.ctx]) await x.close();
+});

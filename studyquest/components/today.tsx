@@ -7,6 +7,7 @@ import {
   Briefcase,
   ClipboardCheck,
   CreditCard,
+  Globe2,
   GraduationCap,
   LibraryBig,
   MessageCircle,
@@ -468,6 +469,38 @@ export function rowOf(x: TodayItem, lang: Lang, now: number): Row {
           },
         ),
         go: L('O‘qishda davom etish', 'Keep reading', 'Читать дальше', 'home.keep-reading.text'),
+      };
+    case 'grant':
+      return {
+        icon: Globe2,
+        kicker: L(
+          'Saqlagan imkoniyatingiz',
+          'Your saved opportunity',
+          'Сохранённая возможность',
+          'home.saved-opportunity.text',
+        ),
+        title: x.title,
+        note: [
+          daysText(x.days, lang),
+          x.left
+            ? L(
+                '{n} ta hujjat tayyor emas',
+                '{n} documents not ready',
+                'Не готово документов: {n}',
+                'home.documents-not-ready.text',
+                { n: x.left },
+              )
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        go: L(
+          'Hujjatlarni ko‘rish',
+          'See the documents',
+          'Посмотреть документы',
+          'home.see-documents.text',
+        ),
+        ...(x.days <= 0 ? { urgent: true as const } : {}),
       };
     case 'saved':
       return {

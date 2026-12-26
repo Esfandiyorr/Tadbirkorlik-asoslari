@@ -1030,13 +1030,17 @@ function TaskForm({
 }
 
 /** 📂 16.1: navbat bo'sh bo'lsa ham ochiladigan bo'limlar — yopilgan yozuvlar va sozlamasi shu yerda. */
-const DESKS: { need: Section; href: string }[] = [
+const DESKS: { need: Section; href: string; module?: string }[] = [
   { need: 'disputes', href: '#ishlar/murojaat' },
   { need: 'payouts', href: '#ishlar/yechish' },
   { need: 'applications', href: '#ishlar/ariza' },
+  { need: 'grants', href: '#ishlar/grantlar', module: 'grant-ai' },
 ];
 function Desks({ sections }: { sections: Section[] }) {
-  const list = DESKS.filter((d) => sections.includes(d.need));
+  const { data } = useApp();
+  const list = DESKS.filter(
+    (d) => sections.includes(d.need) && (!d.module || !!data?.enabledModules?.includes(d.module)),
+  );
   if (!list.length) return null;
   return (
     <nav className="dk-desks" aria-label="Bo‘limlar">

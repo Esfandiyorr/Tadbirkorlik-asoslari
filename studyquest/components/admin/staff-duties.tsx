@@ -6,6 +6,7 @@ import { Button } from '../ui/button';
 import {
   DUTIES,
   DUTY_INFO,
+  DUTY_MODULE,
   roleTitle,
   type Duty,
   type StaffPerson,
@@ -133,6 +134,7 @@ function Person({
   busy: boolean;
   onSave: (d: Duty[]) => void;
 }) {
+  const { data } = useApp();
   const [duties, setDuties] = useState<Duty[]>(p.duties);
   const changed = duties.length !== p.duties.length || duties.some((d) => !p.duties.includes(d));
   return (
@@ -152,7 +154,13 @@ function Person({
       </div>
       {p.role !== 'admin' && (
         <div className="ad-duties" role="group" aria-label={p.name + ' vakolatlari'}>
-          {DUTIES.map((d) => (
+          {/* o'chiq modulning vakolati berilmaydi, lekin oldin berilgani ko'rinib turadi va olib qo'yiladi */}
+          {DUTIES.filter(
+            (d) =>
+              !DUTY_MODULE[d] ||
+              !!data?.enabledModules?.includes(DUTY_MODULE[d]) ||
+              p.duties.includes(d),
+          ).map((d) => (
             <label key={d} title={DUTY_INFO[d].text}>
               <input
                 type="checkbox"

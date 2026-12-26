@@ -7,6 +7,7 @@ import { serviceTick } from '@/lib/server/services';
 import { noticesOn } from '@/lib/server/commerce/on';
 import { pushLater } from '@/lib/server/commerce/notices';
 import { applyOn, sweepDocs } from '@/lib/server/teacher-apply';
+import { grantsOn, sweepGrants } from '@/lib/server/grants';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,6 +23,8 @@ export async function GET() {
   if (h.status === 'ok' && noticesOn()) pushLater();
   // 🎓 ariza hujjatlari: saqlash muddati tugagani o'chiriladi (soatiga bir marta)
   if (h.status === 'ok' && applyOn()) later(() => sweepDocs());
+  // 🌍 grantlar: muddati tugagani arxivga, eskirgani qayta tekshirishga, so'ralgan eslatmalar egasiga (10 daqiqada bir)
+  if (h.status === 'ok' && grantsOn()) later(() => sweepGrants());
   return NextResponse.json(h, {
     status: h.status === 'ok' ? 200 : 503,
     headers: { 'Cache-Control': 'no-store' },

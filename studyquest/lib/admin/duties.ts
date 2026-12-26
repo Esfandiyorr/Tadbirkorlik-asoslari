@@ -2,8 +2,22 @@
    Yangi rol majburan yoqilmaydi: bosh administrator kerak bo'lgan odamga kerakli vakolatni beradi, xolos.
    Tekshiruv doim serverda — lib/server/admin/duties.ts; brauzer faqat nima ko'rsatishni shu yerdan biladi. */
 
-export const DUTIES = ['library', 'executor', 'support', 'moderator'] as const;
+export const DUTIES = [
+  'library',
+  'executor',
+  'support',
+  'moderator',
+  'grant-editor',
+  'grant-checker',
+  'grant-publisher',
+] as const;
 export type Duty = (typeof DUTIES)[number];
+/** Faqat shu modul yoqilganda beriladigan vakolatlar: o'chiq bo'lsa ro'yxatda ko'rinmaydi. */
+export const DUTY_MODULE: Partial<Record<Duty, string>> = {
+  'grant-editor': 'grant-ai',
+  'grant-checker': 'grant-ai',
+  'grant-publisher': 'grant-ai',
+};
 
 export const DUTY_INFO: Record<Duty, { title: string; text: string }> = {
   library: {
@@ -22,6 +36,18 @@ export const DUTY_INFO: Record<Duty, { title: string; text: string }> = {
     title: 'Moderator',
     text: 'Tekshiruvga yuborilgan materiallarni tasdiqlash va muammo xabarlarini ko‘rib chiqish.',
   },
+  'grant-editor': {
+    title: 'Grantlar: kirituvchi',
+    text: 'Imkoniyatni qoralamaga yozadi va tekshiruvga yuboradi. Tekshira va nashr qila olmaydi.',
+  },
+  'grant-checker': {
+    title: 'Grantlar: tekshiruvchi',
+    text: 'Rasmiy manbani ochib solishtiradi, tasdiqlaydi yoki qaytaradi. O‘zi kiritganini tekshira olmaydi.',
+  },
+  'grant-publisher': {
+    title: 'Grantlar: nashr qiluvchi',
+    text: 'Tekshirilgan imkoniyatni saytga chiqaradi va saytdan oladi.',
+  },
 };
 
 /** Vazifalar bo'limlari — «Bugungi ishlar»dagi har bir ish aynan bittasiga tegishli. */
@@ -39,6 +65,7 @@ export const SECTIONS = [
   'accounts',
   'library',
   'files',
+  'grants',
   'system',
   'manual',
 ] as const;
@@ -57,6 +84,7 @@ export const SECTION_TITLE: Record<Section, string> = {
   accounts: 'Hisoblar',
   library: 'Kutubxona',
   files: 'Muammoli fayllar',
+  grants: 'Grantlar katalogi',
   system: 'Tizim',
   manual: 'Qo‘lda qo‘shilgan',
 };
@@ -67,6 +95,9 @@ export const DUTY_SECTIONS: Record<Duty, Section[]> = {
   executor: ['orders', 'manual'],
   support: ['questions', 'messages', 'reports', 'accounts', 'manual'],
   moderator: ['library', 'reports', 'manual'],
+  'grant-editor': ['grants', 'manual'],
+  'grant-checker': ['grants', 'manual'],
+  'grant-publisher': ['grants', 'manual'],
 };
 export const TEACHER_SECTIONS: Section[] = [
   'questions',

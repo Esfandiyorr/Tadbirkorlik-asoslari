@@ -1,0 +1,958 @@
+/* 🌍 17: grantlar — katalog, bitta imkoniyat va saqlanganlar. Ranglar mavzu o'zgaruvchilaridan: ikkala dizayn va
+   qorong'i rejimda bir xil ishlaydi. Har turning o'z rangi (--tint) faqat belgi va chiziqda, yozuvda emas. */
+.gr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+  --tint: var(--cb-violet, #7c5cf0);
+}
+.gr :is(p, h1, h2, h3, dl, ul) {
+  margin: 0;
+}
+.gr ul {
+  padding: 0;
+  list-style: none;
+}
+.gr [data-kind='grant'] {
+  --tint: #7c5cf0;
+}
+.gr [data-kind='summer'] {
+  --tint: #d97a06;
+}
+.gr [data-kind='exchange'] {
+  --tint: #0f8f80;
+}
+.gr [data-kind='internship'] {
+  --tint: #2f7fd6;
+}
+.gr-head {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 0;
+}
+.gr-head p {
+  max-width: 44em;
+}
+.gr-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border);
+}
+.gr-tabs a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+.gr-tabs a.on {
+  border-color: var(--violet);
+  color: var(--text);
+}
+.gr
+  :is(
+    .gr-tabs a,
+    .gr-card,
+    .gr-saved a,
+    .gr-link,
+    .gr-x,
+    .gr-yes button,
+    .gr-found button
+  ):focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.gr-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--soft-violet);
+  line-height: 1.5;
+}
+.gr-invite > svg {
+  flex: none;
+  color: var(--violet);
+}
+.gr-invite > span {
+  flex: 1 1 260px;
+}
+.gr-invite a,
+.gr-link {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--violet);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.dark .gr :is(.gr-invite a, .gr-link) {
+  color: #b9a2ff;
+}
+.gr-link.is-off {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* 🔎 filtr */
+.gr-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.gr-find {
+  display: flex;
+  gap: 8px;
+}
+.gr-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.gr-search:focus-within {
+  outline: 2px solid var(--violet);
+}
+.gr-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font-size: 16px;
+}
+.gr-count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--violet);
+  color: #fff;
+  font-size: 13px;
+}
+.gr-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.gr-checks {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0 22px;
+}
+.gr-found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 32px;
+  color: var(--muted);
+}
+.gr-found button {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* 📇 ro'yxat */
+.gr-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+.gr-list > li {
+  display: grid;
+  min-width: 0;
+}
+.gr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.gr-card:hover {
+  border-color: var(--tint);
+}
+.gr-card > b {
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+.gr-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.gr-kind svg {
+  flex: none;
+  color: var(--tint);
+}
+.gr-kind svg[aria-label] {
+  margin-left: auto;
+  color: var(--violet);
+}
+.gr-org,
+.gr-fund {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.gr-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: 14.5px;
+}
+.gr-card .gr-when {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.gr-when small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.gr-when.is-soon small,
+.gr-due em.is-soon {
+  color: var(--ad-red);
+  font-weight: 700;
+}
+.gr-next {
+  justify-self: center;
+}
+.gr-state {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 700;
+}
+.gr-state small {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.gr-state.is-ok,
+.gr-items .is-ok > svg {
+  color: var(--ad-green);
+}
+.gr-state.is-no,
+.gr-items .is-no > svg {
+  color: var(--ad-red);
+}
+.gr-state.is-missing,
+.gr-items .is-missing > svg {
+  color: var(--ad-amber);
+}
+.gr-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 34px 20px;
+  text-align: center;
+}
+.gr-empty > svg {
+  color: var(--violet);
+}
+.gr-empty h2 {
+  font-size: 1.2rem;
+}
+.gr-empty p {
+  max-width: 34em;
+  color: var(--muted);
+}
+
+/* 📄 bitta imkoniyat */
+.gr .panel {
+  min-width: 0;
+  padding: 20px;
+}
+.gr .ad-field {
+  font-size: 14px;
+}
+.gr .ad-field small {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.gr h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.15rem;
+}
+.gr h3 {
+  margin-top: 6px;
+  font-size: 1rem;
+}
+.gr-top {
+  display: grid;
+  gap: 14px;
+}
+.gr-top h1 {
+  font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.gr-about {
+  max-width: 46em;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.gr-due {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--tint);
+  border-radius: 4px 14px 14px 4px;
+  background: var(--surface-soft);
+}
+.gr-due > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tint);
+}
+.gr-due > div {
+  display: grid;
+  gap: 2px;
+}
+.gr-due b {
+  font-size: 1.15rem;
+}
+.gr-due em {
+  font-style: normal;
+  font-weight: 600;
+}
+.gr-due :is(small, span) {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.gr-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.gr-kept,
+.gr-sent {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-weight: 600;
+}
+.gr-kept svg,
+.gr-sent svg {
+  color: var(--ad-green);
+}
+.gr-source,
+.gr-note {
+  display: flex;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.gr-source svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ad-green);
+}
+.gr-changed,
+.gr-closed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--ad-amber-soft);
+  color: var(--text);
+  line-height: 1.5;
+}
+.gr :is(.gr-changed, .gr-closed) > svg {
+  flex: none;
+  color: var(--ad-amber);
+}
+.gr-changed > span {
+  flex: 1;
+}
+.gr-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.gr-main,
+.gr-side,
+.gr-cols .panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.gr-side,
+.gr-main {
+  gap: 18px;
+}
+.gr-facts {
+  display: grid;
+}
+.gr-facts > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.42fr) 1fr;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.gr-facts > div:first-child {
+  border-top: 0;
+}
+.gr-facts dt {
+  color: var(--muted);
+}
+.gr-facts dd {
+  margin: 0;
+  line-height: 1.5;
+}
+.gr-main ul.gr-plain {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+  list-style: disc;
+  line-height: 1.5;
+}
+.gr-fit > header,
+.gr-plan > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+.gr-items {
+  display: grid;
+}
+.gr-items > li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.gr-items > li > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.gr-items > li > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gr-items b small {
+  font-weight: 400;
+}
+.gr-items span,
+.gr-items small {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.gr-yes {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+}
+.gr-yes button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gr-yes button.on {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+.gr-sum {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.gr-sum b {
+  color: var(--text);
+}
+.gr-n {
+  font-variant-numeric: tabular-nums;
+}
+.gr-docs {
+  display: grid;
+}
+.gr-docs > li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+}
+.gr-docs > li:first-child {
+  border-top: 0;
+}
+.gr-docs label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 0;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.gr-docs label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gr-docs small {
+  color: var(--muted);
+}
+.gr-docs input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--violet);
+}
+.gr-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.gr-x:hover {
+  background: var(--surface-soft);
+  color: var(--ad-red);
+}
+.gr-add {
+  display: flex;
+  gap: 8px;
+}
+.gr-add input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 16px;
+}
+.gr .ad-actions[hidden] {
+  display: none;
+}
+.gr-other p {
+  padding: 10px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.gr-other summary {
+  min-height: 40px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.gr-advice {
+  padding: 0 4px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.gr-advice a {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* 🔖 saqlanganlar */
+.gr-saved {
+  display: grid;
+  gap: 10px;
+}
+.gr-saved a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.gr-saved a:hover {
+  border-color: var(--tint);
+}
+.gr-saved a[data-off] {
+  background: var(--surface-soft);
+}
+.gr-dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--tint) 15%, var(--surface));
+  color: var(--tint);
+}
+.dark .gr-dot {
+  color: color-mix(in srgb, var(--tint) 60%, #fff);
+}
+.gr-row {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gr-row > small {
+  color: var(--muted);
+}
+.gr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.gr-meta > span:not(.gr-state) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gr-meta .is-new {
+  color: var(--ad-amber);
+  font-weight: 600;
+}
+.gr-saved .gr-when {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  max-width: 34%;
+  text-align: right;
+}
+
+/* 🧭 ma'lumotlarim */
+.gr-form {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+}
+.gr-set {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.gr-set legend {
+  padding: 0 0 8px;
+  font-weight: 700;
+}
+.gr-set > small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.gr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gr-chips label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.gr-chips label.on {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+.gr-chips label:focus-within {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.gr-chips label:has(input:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+.gr-chips input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--violet);
+}
+.gr-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.gr-lang {
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) repeat(3, minmax(0, 1fr)) 44px;
+  align-items: end;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.gr-lang > b {
+  align-self: center;
+}
+.gr-lang > .gr-x {
+  grid-column: -2;
+}
+.gr-addlang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding-left: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+.gr-addlang select {
+  min-height: 44px;
+  padding: 0 10px 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.gr-addlang option {
+  background: var(--surface);
+}
+
+@media (max-width: 900px) {
+  .gr-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .gr .panel {
+    padding: 16px;
+  }
+  /* telefonda uchala bo'lim ham ko'rinib tursin */
+  .gr-tabs {
+    justify-content: space-between;
+  }
+  .gr-tabs a {
+    padding: 0 8px;
+  }
+  .gr-tabs svg {
+    display: none;
+  }
+  .gr-acts > :is(a, button) {
+    flex: 1 1 100%;
+  }
+  .gr-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .gr-saved a {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+  .gr-row {
+    flex-basis: calc(100% - 60px);
+  }
+  .gr-saved .gr-when {
+    display: flex;
+    flex-basis: 100%;
+    justify-content: space-between;
+    max-width: none;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    text-align: left;
+  }
+  .gr-lang {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gr-lang > b {
+    grid-column: 1;
+  }
+  .gr-lang > .gr-x {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+/* 👩‍💼 boshqaruv: «Grantlar katalogi» */
+.gd {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.gd p {
+  margin: 0;
+}
+.gd-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.gd-top small {
+  color: var(--muted);
+}
+.gd-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.gd-form {
+  display: grid;
+  gap: 16px;
+  max-width: 900px;
+}
+.gd-form > .panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+}
+.gd-form h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.gd-form .is-bad > :is(input, select, textarea),
+.gd-form fieldset.is-bad {
+  border-color: var(--ad-red);
+}
+.gd-form em.gd-bad {
+  color: var(--ad-red);
+  font-size: 13.5px;
+  font-style: normal;
+  font-weight: 600;
+}
+.gd-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 44px;
+  align-items: end;
+  gap: 8px;
+}
+.gd-line.is-lang {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.gd-seen {
+  display: grid;
+  gap: 2px;
+}
+.gd-mini {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.gd-mini > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.34fr) 1fr;
+  gap: 4px 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.gd-mini > div.is-new {
+  box-shadow: inset 3px 0 0 var(--ad-amber);
+  padding-left: 12px;
+}
+.gd-mini dt {
+  color: var(--muted);
+}
+.gd-mini dd {
+  margin: 0;
+  white-space: pre-line;
+}
+.gd-mini dd a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gd-mini dd del {
+  display: block;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .gd-mini > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

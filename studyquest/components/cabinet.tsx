@@ -59,6 +59,7 @@ export function Cabinet() {
           <Purchases mine={mine} L={L} />
           <Asks mine={mine} L={L} />
           <Saved mine={mine} L={L} />
+          <Grants mine={mine} L={L} />
           <Awards mine={mine} L={L} />
           <Teach mine={mine} L={L} />
           <Invite L={L} />
@@ -306,7 +307,7 @@ function Deadlines({ mine, L }: { mine: Mine; L: T }) {
   const [all, setAll] = useState(false);
   const { feed } = useCabinet();
   const list = deadlines(mine.input);
-  const failed = lost(feed?.orders) || (!feed && !mine.waiting);
+  const failed = lost(feed?.orders) || lost(feed?.grants) || (!feed && !mine.waiting);
   if (!list.length && !mine.learning && !failed) return null;
   return (
     <Box
@@ -318,7 +319,8 @@ function Deadlines({ mine, L }: { mine: Mine; L: T }) {
       {list.length > 0 ? (
         <ul>
           {list.slice(0, all ? 50 : DUE).map((x) => {
-            const when = x.kind === 'order' ? null : dueText(x.due, lang);
+            const byDay = x.kind === 'order' || x.kind === 'grant';
+            const when = byDay ? null : dueText(x.due, lang);
             return (
               <Line
                 key={x.key}
@@ -338,7 +340,7 @@ function Deadlines({ mine, L }: { mine: Mine; L: T }) {
                     : x.title
                 }
                 note={
-                  x.kind === 'order'
+                  byDay
                     ? daysText(x.days, lang)
                     : x.kind === 'live'
                       ? when!.date
@@ -515,6 +517,89 @@ function Teach({ mine, L }: { mine: Mine; L: T }) {
             )}
           </p>
         )}
+      </Source>
+    </Box>
+  );
+}
+
+/** 🌍 17: saqlangan imkoniyatlar — eng yaqin muddat va o'zgargan e'lonlar. */
+function Grants({ mine, L }: { mine: Mine; L: T }) {
+  const { lang } = useApp();
+  const { feed } = useCabinet();
+  if (!feed?.grants) return null;
+  const v = got(feed.grants);
+  return (
+    <Box
+      id="grants"
+      pic="🌍"
+      title={L('Grantlarim', 'My grants', 'Мои гранты', 'cabinet.my-grants.aria')}
+      count={v?.n}
+      all={
+        v?.n
+          ? {
+              href: 'grantlar/saqlangan',
+              label: L(
+                'Hamma saqlanganlar',
+                'All saved',
+                'Все сохранённые',
+                'cabinet.all-saved-grants.label',
+              ),
+            }
+          : {
+              href: 'grantlar',
+              label: L(
+                'Imkoniyat tanlash',
+                'Find an opportunity',
+                'Найти возможность',
+                'cabinet.find-opportunity.label',
+              ),
+            }
+      }
+    >
+      <Source part={feed.grants} mine={mine}>
+        {(g) =>
+          g.next || g.changed ? (
+            <ul>
+              {g.next && (
+                <Line
+                  href={'grantlar/' + g.next.id}
+                  title={g.next.title}
+                  note={daysText(g.next.days, lang)}
+                  mark={g.next.days <= 0 && 'late'}
+                />
+              )}
+              {g.changed > 0 && (
+                <Line
+                  href="grantlar/saqlangan"
+                  title={L(
+                    'Yangilangan e’lonlar: {n}',
+                    'Updated listings: {n}',
+                    'Обновлено объявлений: {n}',
+                    'cabinet.updated-listings.text',
+                    { n: g.changed },
+                  )}
+                  mark="new"
+                />
+              )}
+            </ul>
+          ) : (
+            <p className="cb-empty">
+              {g.n
+                ? L(
+                    'Yaqin muddat yo‘q yoki u noma’lum.',
+                    'No upcoming deadline, or it is unknown.',
+                    'Ближайшего срока нет или он неизвестен.',
+                    'cabinet.no-grant-deadline.empty',
+                  )
+                : L(
+                    'Grant, yozgi maktab va stajirovkalarni saqlab, muddatini kuzating.',
+                    'Save grants, summer schools and internships to follow their deadlines.',
+                    'Сохраняйте гранты, летние школы и стажировки, чтобы следить за сроками.',
+                    'cabinet.save-grants-follow.empty',
+                  )}
+            </p>
+          )
+        }
       </Source>
     </Box>
   );

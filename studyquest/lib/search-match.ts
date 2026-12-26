@@ -293,11 +293,12 @@ const KIND_ORDER: Record<SearchKind, number> = {
   course: 1,
   lesson: 2,
   service: 3,
-  book: 4,
-  guide: 5,
-  test: 6,
-  news: 7,
-  help: 8,
+  grant: 4,
+  book: 5,
+  guide: 6,
+  test: 7,
+  news: 8,
+  help: 9,
 };
 /* Darajalar: 0 — nomi aynan shu; 1 — nomi shundan boshlanadi; 2 — hamma so'zi nomida; 3 — nomida, so'z ichida yoki
    imlo xatosi bilan; 4 — nomi, muallifi va turi birgalikda; 5 — matnida; 6 — uzun so'rovning ko'p qismi mos. */

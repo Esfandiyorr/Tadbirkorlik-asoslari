@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   BookOpen,
   Gamepad2,
+  Globe2,
   Trophy,
   Medal,
   User,
@@ -90,6 +91,7 @@ const PurchasesPage = part(() => import('./pay/purchases').then((m) => m.Purchas
 const EarningsPage = part(() => import('./earnings').then((m) => m.EarningsPage));
 const InvitePage = part(() => import('./invite').then((m) => m.InvitePage));
 const TeacherApplyPage = part(() => import('./teacher-apply').then((m) => m.TeacherApplyPage));
+const GrantsPage = part(() => import('./grants/page').then((m) => m.GrantsPage));
 const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
 const StandaloneLink = part(() => import('./standalone-login').then((m) => m.StandaloneLink));
 /* xodimlar bo'limlari */
@@ -135,6 +137,7 @@ const EARLY: Record<string, { preload: () => void }> = {
   yangiliklar: NewsPage,
   badges: Badges,
   muharrir: CourseEditor,
+  grantlar: GrantsPage,
   sinov: TrialLesson,
 };
 if (typeof window !== 'undefined') {
@@ -204,6 +207,7 @@ const LIVELY = [
   'courses',
   'library',
   'services',
+  'grantlar',
   'badges',
   'profile',
   'dizaynlar',
@@ -341,6 +345,8 @@ export function StudyQuest() {
       standalone &&
       !!data.enabledModules?.includes('earnings') &&
       (role === 'teacher' || !!user?.duties?.includes('executor')),
+    // 🌍 17: grantlar katalogi — mehmonga ham ochiq (modul grant-ai, faqat mustaqil rejim)
+    grantsOn = standalone && !!data.enabledModules?.includes('grant-ai'),
     // 💾 mustaqil rejim: administrator uchun «Zaxiralar» (modul backups)
     backupsOn = standalone && moduleOn('backups') && role === 'admin',
     // 🗂 mustaqil rejim: administrator uchun eski akkauntlar importi (modul legacy-import)
@@ -356,6 +362,15 @@ export function StudyQuest() {
             id: 'services',
             label: t(lang, 'services', 'menu.paid-services.label'),
             icon: BriefcaseBusiness,
+          },
+        ]
+      : []),
+    ...(grantsOn
+      ? [
+          {
+            id: 'grantlar',
+            label: tr(lang, 'Grantlar', 'Grants', 'Гранты', 'menu.grants.label'),
+            icon: Globe2,
           },
         ]
       : []),
@@ -678,6 +693,15 @@ export function StudyQuest() {
       <InvitePage key={user.id} />
     ) : (
       <ModuleOff lang={lang} />
+    );
+  // 🌍 17: grantlar — katalogni hamma ko'radi; saqlash va moslik uchun hisob kerak
+  else if (mainView === 'grantlar')
+    content = !grantsOn ? (
+      <ModuleOff lang={lang} />
+    ) : !user && ['saqlangan', 'moslik'].includes(id || '') ? (
+      <AuthPanel />
+    ) : (
+      <GrantsPage key={user?.id || 'guest'} sub={id || ''} />
     );
   // 🎓 16.1: «O'qituvchi bo'lish» arizasi — har qanday ro'yxatdan o'tgan foydalanuvchi (modul «teacher-apply»)
   else if (mainView === 'ariza')

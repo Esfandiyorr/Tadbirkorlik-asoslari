@@ -10,6 +10,7 @@ export const SEARCH_KINDS = [
   'book',
   'guide',
   'service',
+  'grant',
   'news',
   'help',
   'page',

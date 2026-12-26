@@ -14,6 +14,7 @@ import { mfaStatus } from './mfa';
 import { revokeUserSessions } from './sessions';
 import { conflict } from './mode';
 import { requireChief } from '../admin/duties';
+import { forgetGrantUser } from '../grants';
 
 /* 👤 Hisoblar: foydalanuvchining o'z hisobi (ko'rinish, e-pochta, o'chirish so'rovi) va xodim amallari
    (talaba yaratish, kirish havolasi, guruh, rol, holat, baho tuzatish, o'chirish so'rovini hal qilish).
@@ -529,6 +530,8 @@ export async function anonymize(userId: string) {
     // 💳 pul yozuvlari hisob uchun qoladi, lekin ichida ism, izoh va operatsiya raqami qolmaydi
     await c.query('delete from finance_admins where user_id = $1', [userId]);
     await c.query('delete from notices where user_id = $1', [userId]);
+    // 🌍 grantlar: moslashtirish ma'lumoti, saqlanganlari va ariza qoralamalari
+    await forgetGrantUser(c, userId);
     await c.query(
       `update pay_claims set payer = '', op_no = '', thread = '[]'::jsonb, receipt = null where user_id = $1`,
       [userId],

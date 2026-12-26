@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-26, Arena yangilandi: o‘yin kartalari, profil paneli, «Savollar blankasi» kutubxonasi, rasmli savollar (pastda, «Arena — savollar blankasi»), server tarmog‘ida (`d589ee4`). Oldingi: 2026-12-26, 14, 15, 16 va 16.1-topshiriqlar: xizmatlar, to‘lov va moliya, o‘qituvchi kurslari, promokod, taklif, o‘qituvchilik arizasi (pastda, «14», «15», «16» va «16.1 — qismlar bo‘yicha»). Egasining «Ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi (`8ad1077`, 2026-12-26). Serverdagi yangilash buyrug‘ini egasi bajaradi, yangi modullar sukutda yopiq. Oldingi: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shildi (pastda, «Jurnal»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq (pastda, «13 — qismlar bo‘yicha»). Egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 12, «Travel» va 13 2026-12-25 da serverga o‘rnatildi. Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-26, 17-topshiriq: grantlar katalogi, moslik, hujjatlar rejasi va eslatma (pastda, «17 — qismlar bo‘yicha»), faqat ishchi tarmoqda. Oldingi: 2026-12-26, Arena yangilandi: o‘yin kartalari, profil paneli, «Savollar blankasi» kutubxonasi, rasmli savollar (pastda, «Arena — savollar blankasi»), server tarmog‘ida (`d589ee4`). Oldingi: 2026-12-26, 14, 15, 16 va 16.1-topshiriqlar: xizmatlar, to‘lov va moliya, o‘qituvchi kurslari, promokod, taklif, o‘qituvchilik arizasi (pastda, «14», «15», «16» va «16.1 — qismlar bo‘yicha»). Egasining «Ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi (`8ad1077`, 2026-12-26). Serverdagi yangilash buyrug‘ini egasi bajaradi, yangi modullar sukutda yopiq. Oldingi: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shildi (pastda, «Jurnal»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq (pastda, «13 — qismlar bo‘yicha»). Egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 12, «Travel» va 13 2026-12-25 da serverga o‘rnatildi. Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
@@ -51,7 +51,7 @@ Oxirgi yangilanish: 2026-12-26, Arena yangilandi: o‘yin kartalari, profil pane
 | 16 | O‘qituvchi kurslari, yagona guruh va sotuv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «16 — qismlar bo‘yicha»), modul `teacher-courses` sukutda yopiq. Kimga o‘qituvchi vakolati berilishi va ulushni egasi tasdiqlaydi. Haqiqiy telefon va UZCLOUD serverida qo‘lda tekshirilmagan. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
 | 16.1 | Namuna, nizo, promokod, taklif, ariza, sinov darsi va ulushlar | **qisman** | To‘qqiz bandning hammasi mahalliy sinovdan o‘tdi, oltita qabul holati bajarildi (pastda, «16.1 — qismlar bo‘yicha»). Yetti yangi modul sukutda yopiq. Narx, foiz va muddatlarni egasi tasdiqlashi kerak. Haqiqiy pul, haqiqiy telefon va UZCLOUD serverida qo‘lda tekshirilmagan. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
 | — | Arena: savollar blankasi (egasining xabari, 17 dan oldin) | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «Arena — savollar blankasi»), modul `question-bank` sukutda yopiq. Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy odamlar bilan tekshirilmagan. Server tarmog‘ida (`d589ee4`), egasi yangilash buyrug‘ini berishi kerak |
-| 17 | Grant AI | yo‘q | |
+| 17 | Grantlar katalogi va Grant AI | **qisman** | Katalog, moslik, reja va eslatma mahalliy sinovdan o‘tdi (pastda, «17 — qismlar bo‘yicha»), modul `grant-ai` sukutda yopiq. AI ulanmagan. Katalog bo‘sh: kim yuritishini egasi belgilaydi. Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
 | 18 | Mentorlik va bron | yo‘q | |
 | 19 | Yutuqlar pasporti va CV | yo‘q | |
 | 20 | Talabalar bozori | yo‘q | |
@@ -1331,7 +1331,56 @@ Egasining xabari: `prompts/arena-2.txt` (to‘rtta rasm bilan). Yangi o‘yin qo
 
 Ekran rasmlari: `screenshots-arena/`.
 
+## 17 — qismlar bo‘yicha
+
+Egasining prompti: `prompts/17-prompt.txt`. Maqsad: odam ishonchli imkoniyatni topsin, nima yetishmayotganini va qachon ariza topshirishini bilsin. Modul `grant-ai` sukutda yopiq, faqat mustaqil (PostgreSQL) rejimda ishlaydi. Yangi ko‘chirma: `0016_grants.sql`.
+
+| Band | Holat | Nima bor |
+|---|---|---|
+| 1. Qo‘lda tekshirilgan katalog, uchta alohida huquq | **sinovdan o‘tdi** | Grant, yozgi maktab, almashinuv, stajirovka. Tashkilot, davlat, yo‘nalish, bosqich, til, GPA va shkalasi, mablag‘, hujjatlar, muddat, vaqt mintaqasi, rasmiy havola, oxirgi tekshiruv. Vakolatlar: «Grant kirituvchi», «Grant tekshiruvchi», «Grant nashrchi» |
+| 2. Manba, eskirish, arxiv, «Bugungi ishlar» | **sinovdan o‘tdi** | Manbasi tekshirilmagan yozuv qoralamada qoladi, baza ham uni chiqarmaydi. 30 kunda qayta tekshirilmagani ro‘yxatdan tushadi, muddati tugagani arxivga o‘tadi. Noma’lum sana «Muddati noma’lum» bo‘lib qoladi |
+| 3. Filtr va moslik | **sinovdan o‘tdi** | Filtr hammaga, mehmonga ham. Moslik faqat rozilik bilan: «Mos», «Talab bajarilmagan», «Ma’lumot yetishmaydi» band-band. Foiz ishlatilmadi, o‘rniga ochiq son: «Majburiy 6 ta talabdan 3 tasi mos» |
+| 4. Saqlash, hujjatlar, qoralama, eslatma | **sinovdan o‘tdi** | Hujjatlar ro‘yxati belgilanadi, o‘z hujjatini qo‘shadi, qoralama yozadi, 14, 7, 3 yoki 1 kun oldin eslatma oladi. Arizani odam rasmiy saytda o‘zi yuboradi. Xizmatlar ochiq bo‘lsa «Maslahat olish» 14 dagi xizmatlarga olib boradi |
+| 5. AI | **ulanmagan** | Katalog va qoidalar AI’siz ishlaydi. AI ulanganda faqat shu katalogdan tanlaydi: yozuvni faqat uchta vakolat orqali odam yaratadi |
+
+### Qanday ishlaydi
+
+- **Yo‘l:** qoralama → tekshiruvda → nashrga tayyor → saytda → (qayta tekshirish yoki arxiv). Tekshiruvchi rasmiy sahifani ochib, to‘rtta bandni belgilaydi. O‘zi oxirgi tahrir qilgan yozuvni tekshira olmaydi. Administrator tekshira oladi, lekin «o‘zim kiritganman va o‘zim tekshiryapman» deb belgilashi shart, bu tarixda qoladi.
+- **Saytdagi yozuv tahrirlansa** eski nusxa ko‘rinib turadi. Yangisi qayta tekshirilib chiqarilgach almashadi va saqlaganlarga nima o‘zgargani haqida bitta xabar boradi. Moslik har ochilishda yangi shartlar bilan hisoblanadi.
+- **Namuna yozuv** saytga chiqmaydi: tugmasi yo‘q, server va baza ham rad etadi.
+- **Noma’lum GPA shkalasi** taxminan aylantirilmaydi, «Ma’lumot yetishmaydi» bo‘ladi. Majburiy til talabi bajarilmasa qizil belgi bilan birinchi aytiladi.
+- **Eslatma** bazada bir marta band qilinadi, shuning uchun ikki server jarayoni ham bitta xabarni ikki marta yubormaydi. Vaqt: Toshkent bo‘yicha soat 09:00.
+- **Bosh sahifadagi raqam:** eng yaqin saqlangan grant muddatigacha necha kun. Saqlangan grant bo‘lmasa raqam chiqmaydi.
+- **Kabinet, «Bugun» va qidiruv:** «Grantlarim» bo‘limi, muddatga 14 kun qolganda «Bugun»da birinchi ish, qidiruvda faqat chiqarilgan yozuvlar.
+- **Maxfiylik siyosati:** uch tilda band qo‘shildi (matnni egasi ko‘rib chiqishi kerak). Hisob o‘chirilsa, moslik ma’lumotlari, saqlanganlar va qoralamalar ham o‘chadi.
+
+### Sinovlar
+
+- Qoidalar: `tests/grants.test.ts` (15 ta). To‘liq profil, noma’lum GPA shkalasi, bajarilmagan majburiy til talabi, tugagan muddat, vaqt mintaqasi.
+- PostgreSQL va API: `tests/grants-postgres.test.ts` (11 ta). Uch vakolat, o‘z tahririni tekshira olmaslik, namuna chiqmasligi, manba o‘zgarganda bitta xabar, bitta eslatma ikki marta kelmasligi, arxiv, begona odam, yopiq modul, hisob o‘chirish.
+- Server yig‘ilmasidagi qabul sinovi (haqiqiy brauzer): kirituvchi yozadi → administrator tekshirib chiqaradi → mehmon topadi va filtrlaydi → kurssiz odam telefonda saqlaydi, moslikni va eslatmani ko‘radi → sana o‘zgaradi → server qayta ishga tushadi → modul yopiladi.
+- Butun loyiha: birlik va PostgreSQL sinovlari 948 ta o‘tdi, 11 tasi o‘tkazib yuborildi (Firebase emulyatorini talab qiladi), xato yo‘q.
+- Eski bo‘limlar buzilmagani: brauzer sinovlari 219 ta o‘tdi (28 tasi bu muhitda o‘tkazib yuboriladi), server yig‘ilmasidagi 16 ta qabul sinovining hammasi o‘tdi.
+- Ko‘z bilan: asl va «Daftar», yorug‘ va tungi, kompyuter va telefon, uch til. Yon tomonga siljish yo‘q.
+- Yo‘lda topilib tuzatildi: o‘zgarmagan yozuv qayta saqlansa «o‘zgargan» deb hisoblanardi; hujjat belgisi server javobigacha o‘zgarmay turardi; telefonda «Filtr» tugmasi chetdan chiqib qolardi.
+
+### Tekshirilmagan
+
+- Haqiqiy telefon, Safari va UZCLOUD serveri.
+- Haqiqiy grantlar: katalog bo‘sh, birinchi yozuvlarni egasi tayinlagan odamlar kiritadi.
+- Telefonga (push) eslatma: hozir saytdagi qo‘ng‘iroqchaga keladi, telefonga faqat bildirishnomani yoqqan odamga.
+
+### Ortga qaytarish
+
+`.env` da `UNISTAY_MODULES` ichidagi `+grant-ai` ni olib tashlang (yoki `-grant-ai`) va `docker compose up -d app worker`. Menyu, manzil va API darhol yopiladi, ma’lumot bazada qoladi.
+
+Ekran rasmlari: `screenshots-17/`.
+
 ## Jurnal
+
+### 2026-12-26 — 17: grantlar katalogi (egasining prompti)
+
+Egasi 17 va 19 promptlarini birga yubordi. 17 ning tafsiloti «17 — qismlar bo‘yicha» bo‘limida. Yangi modul `grant-ai` sukutda yopiq, yangi ko‘chirma `0016`. Faqat ishchi tarmoqda, serverga chiqarilmagan. Tashqi xizmat, AI va to‘lov ulanmadi.
 
 ### 2026-12-26 — Arena: o‘yin kartalari va savollar blankasi (egasining xabari)
 

@@ -9,6 +9,7 @@ import { LibraryAdmin } from '../backoffice/library-admin';
 import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
 import { ApplicationsDesk } from './applications';
+import { GrantsDesk } from './grants';
 import { CasesDesk } from './cases';
 import { ClaimsDesk } from './finance/claims';
 import { PayoutsDesk } from './payouts';
@@ -78,6 +79,14 @@ const PLACES: Place[] = [
     module: 'teacher-apply',
     title: 'O‘qituvchilik arizalari',
     body: (id) => <ApplicationsDesk key={id} initial={id} />,
+  },
+  {
+    // 🌍 17: grantlar katalogini yuritish — kiritish, manbani tekshirish, nashr
+    id: 'grantlar',
+    need: 'grants',
+    module: 'grant-ai',
+    title: 'Grantlar katalogi',
+    body: (id) => <GrantsDesk key={id} initial={id} />,
   },
   { id: 'tizim', need: 'system', title: 'Tizim holati', body: () => <SystemStatus /> },
   {

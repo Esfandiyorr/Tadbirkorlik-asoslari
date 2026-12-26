@@ -17,5 +17,6 @@ export const COMMERCE = [
   'referral',
   'teacher-courses',
   'teacher-apply',
+  'grant-ai',
 ] as const;
 export const noticesOn = () => COMMERCE.some(commerceOn);

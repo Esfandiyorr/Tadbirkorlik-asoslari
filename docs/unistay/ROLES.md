@@ -73,6 +73,9 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 | Xizmat ijrochisi | Faqat o‘ziga biriktirilgan buyurtma: yozishma, fayl, holat | Boshqa buyurtmalar, to‘lov cheki, mijoz telefoni va e-pochtasi |
 | Yordam xodimi | Administratorlarga kelgan yoki o‘ziga biriktirilgan savol va xabarlar | Baholar, to‘lovlar, buyurtmalar |
 | Moderator | Tekshiruvga yuborilgan material va muammo xabarlari | Baholar, to‘lovlar, buyurtmalar, yozishmalar |
+| Grant kirituvchi | Grant yozuvini kiritadi, tahrirlaydi, tekshiruvga yuboradi (17) | Tekshirish, saytga chiqarish, foydalanuvchilarning moslik ma’lumoti va qoralamasi |
+| Grant tekshiruvchi | Rasmiy manbani solishtiradi, tasdiqlaydi, tuzatishga qaytaradi, 30 kunda qayta tekshiradi | O‘zi oxirgi tahrir qilgan yozuvni tekshirish, saytga chiqarish |
+| Grant nashrchi | Tekshirilgan yozuvni saytga chiqaradi va saytdan oladi | Kiritish, tekshirish |
 
 - **Bosh administrator** — sayt egasi. Firebase rejimida tasdiqlangan kirish bo‘yicha aniqlanadi. Mustaqil rejimda `STUDYQUEST_ADMIN_UIDS` dagi hisob, u bo‘sh bo‘lsa — birinchi yaratilgan administrator.
 - Administrator rolini berish yoki olish ham faqat bosh administratorda. Oddiy administrator qolgan boshqaruv ishlarini bajaradi.
@@ -149,6 +152,18 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - `POST /api/arena/rasm` — kirgan odam, faqat `question-bank` ochiq bo‘lsa. Blankaga faqat o‘zi yuklagan rasm qo‘yiladi. `GET /api/arena/rasm/<kalit>` — faqat kirgan va Arena ochiq odamga, mehmonga `401`.
 - «Bir o‘zim» va «Men ham o‘ynayman» o‘yinlari har doim ballsiz: tashkilotchi savollarni oldindan bilishi mumkin.
 - Administrator birovning xonasini kuzata oladi va to‘xtata oladi. Kod bilan qo‘shilsa, oddiy ishtirokchi bo‘ladi va javobni oldindan ko‘rmaydi.
+
+## Grantlar katalogi (17-topshiriq)
+
+| Kim | Nima qila oladi |
+| --- | --- |
+| Mehmon | Chiqarilgan imkoniyatlarni ko‘radi va filtrlaydi |
+| Kirgan odam | Saqlaydi, o‘z hujjatlar ro‘yxati, qoralamasi va eslatmasini yuritadi. Rozilik bersa, moslikni ko‘radi. Bularni faqat o‘zi ko‘radi |
+| Grant vakolatlari | Yuqoridagi jadvalda. Uchalasi bitta odamga ham berilishi mumkin, lekin o‘z tahririni baribir o‘zi tekshira olmaydi |
+| Administrator | Uchala ishni ham qiladi. O‘zi kiritganini tekshirsa, buni alohida belgilaydi va u tarixda qoladi. Qayta tekshirish muddatini (7–180 kun) faqat administrator o‘zgartiradi |
+
+- Xodim ishi: `#ishlar/grantlar`, ikki bosqichli kirish shart. Har amal versiya bilan tekshiriladi va jurnalga yoziladi.
+- Xodimlar kim nimani saqlaganini, moslik ma’lumotini va qoralamani ko‘rmaydi, faqat saqlaganlar sonini ko‘radi.
 
 ## Hali yo‘q yoki keyingi topshiriqlarda
 

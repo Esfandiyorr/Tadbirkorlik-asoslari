@@ -11,13 +11,14 @@ import { currentBook, libraryCount } from './library';
 import { openOrder, openServices } from './services';
 import { myLearners } from './unistay/course-made';
 import { usageWeek } from './usage';
+import { grantsOn, nextGrant } from './grants';
 
 /* 📊 Bosh sahifadagi ko'rsatkichlarning server qismi (qaysi biri chiqishini lib/home-facts.ts tanlaydi).
    Har bo'lim bitta manba beradi; bo'lim moduli o'chiq bo'lsa manba umuman o'qilmaydi. Bitta manbadagi xato
    boshqasini to'xtatmaydi: o'sha maydon kelmaydi, xolos. Faqat so'ragan odamning o'z ma'lumoti va umumiy sonlar.
 
    Keyingi promtlar shu ro'yxatga bittadan qator qo'shadi:
-     14 — buyurtma bosqichi (order allaqachon bor), 17 — eng yaqin grant muddati ('grant-ai'),
+     14 — buyurtma bosqichi (order allaqachon bor), 17 — eng yaqin grant muddati (grant),
      18 — mentor bilan uchrashuv ('mentorship'), 19 — pasport to'ldirilgani ('passport'),
      20 — o'z e'lonlari ('marketplace'), 21 — chegirmalar ('discounts'), 23 — haftalik maqsad ('life-ai'). */
 type Key = keyof HomeMine;
@@ -51,6 +52,7 @@ const SOURCES: { [K in Key]-?: Source<K> } = {
       return b ? { percent: b.percent, until: b.until } : null;
     },
   },
+  grant: { module: 'grant-ai', load: async (a) => (grantsOn() ? nextGrant(a) : null) },
 };
 
 /** Hamma uchun bir xil sonlar 5 daqiqa xotirada: har bosh sahifa ochilganda baza o'qilmaydi. Bo'lim yopiq bo'lsa (null)

@@ -1,6 +1,7 @@
 import 'server-only';
 import texts from '../lesson-text.generated.json';
 import outlines from '../topic-outline.generated.json';
+import { COUNTRIES } from '../countries';
 import { ABOUT, BRAND, CONTACT, PARTNERS, TEAM, termsDoc } from '../info-pages';
 import { t } from '../i18n';
 import { APP_NAME, deleteDoc, LEGAL_LANGS, privacyDoc, type LegalDoc } from '../legal';
@@ -15,6 +16,7 @@ import { moduleOff } from './admin/gate';
 import { cabinetOn } from './cabinet';
 import { groupedStudent, myJoins, openCourses, paidView, withVisible } from './course-access';
 import { demoAcademic, withCourse, withLimits } from './lesson-view';
+import { grantDocs, grantsOn } from './grants';
 import { myReading, readLibrary, viewerOf } from './library';
 import { readNews } from './news';
 import { Platform, withExtraCourses } from './platform';
@@ -390,6 +392,30 @@ const serviceSource: SearchSource = {
   },
 };
 
+/* ---------- grant ---------- */
+/** Faqat saytda ochiq (tekshirilgan, muddati o'tmagan) imkoniyatlar — katalogdagi shartning o'zi. */
+const grantSource: SearchSource = {
+  kind: 'grant',
+  module: 'grant-ai',
+  docs: async (c) =>
+    grantsOn()
+      ? (await grantDocs(c.now)).map(({ id, g }, i): SearchDoc => ({
+          id: 'grant:' + id,
+          kind: 'grant',
+          title: g.title,
+          state: 'open',
+          href: '#grantlar/' + id,
+          words: [
+            'grant stipendiya yozgi maktab almashinuv stajirovka scholarship internship грант стипендия стажировка',
+            g.org,
+            ...g.countries.flatMap((x) => COUNTRIES[x] || []),
+          ].join(' '),
+          parts: [g.about[c.ui], g.about.uz].filter(Boolean).map((text) => ({ text })),
+          order: i,
+        }))
+      : [],
+};
+
 /* ---------- e'lon ---------- */
 /** E'lon matnining tili belgilanmaydi — yozuvidan aniqlanadi (ўқғҳ — o'zbekcha kirill). */
 const langOf = (s: string): Lang => (/[ўқғҳ]/i.test(s) || !/[а-яё]/i.test(s) ? 'uz' : 'ru');
@@ -565,6 +591,14 @@ const PAGES: Page[] = [
       (await listedServices()) !== null,
   },
   {
+    id: 'grants',
+    href: '#grantlar',
+    key: 'menu.grants.label',
+    def: ['Grantlar', 'Grants', 'Гранты'],
+    words: 'stipendiya yozgi maktab almashinuv stajirovka scholarship стипендия стажировка',
+    on: () => grantsOn(),
+  },
+  {
     id: 'badges',
     href: '#badges',
     key: 'menu.achievements.label',
@@ -679,6 +713,7 @@ export const SOURCES: SearchSource[] = [
   library('book'),
   library('guide'),
   serviceSource,
+  grantSource,
   newsSource,
   helpSource,
   pageSource,
