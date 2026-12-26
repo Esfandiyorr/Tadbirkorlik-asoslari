@@ -51,7 +51,7 @@ Oxirgi yangilanish: 2026-12-26, 19-topshiriq: yutuqlar pasporti, CV (PDF) va ula
 | 16 | O‘qituvchi kurslari, yagona guruh va sotuv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «16 — qismlar bo‘yicha»), modul `teacher-courses` sukutda yopiq. Kimga o‘qituvchi vakolati berilishi va ulushni egasi tasdiqlaydi. Haqiqiy telefon va UZCLOUD serverida qo‘lda tekshirilmagan. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
 | 16.1 | Namuna, nizo, promokod, taklif, ariza, sinov darsi va ulushlar | **qisman** | To‘qqiz bandning hammasi mahalliy sinovdan o‘tdi, oltita qabul holati bajarildi (pastda, «16.1 — qismlar bo‘yicha»). Yetti yangi modul sukutda yopiq. Narx, foiz va muddatlarni egasi tasdiqlashi kerak. Haqiqiy pul, haqiqiy telefon va UZCLOUD serverida qo‘lda tekshirilmagan. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
 | — | Arena: savollar blankasi (egasining xabari, 17 dan oldin) | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «Arena — savollar blankasi»), modul `question-bank` sukutda yopiq. Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy odamlar bilan tekshirilmagan. Server tarmog‘ida (`d589ee4`), egasi yangilash buyrug‘ini berishi kerak |
-| 17 | Grantlar katalogi va Grant AI | **qisman** | Katalog, moslik, reja va eslatma mahalliy sinovdan o‘tdi (pastda, «17 — qismlar bo‘yicha»), modul `grant-ai` sukutda yopiq. AI ulanmagan. Katalog bo‘sh: kim yuritishini egasi belgilaydi. Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
+| 17 | Grantlar katalogi va Grant AI | **qisman** | Katalog, moslik, reja va eslatma mahalliy sinovdan o‘tdi (pastda, «17 — qismlar bo‘yicha»), modul `grant-ai` sukutda yopiq. AI ulanmagan. Katalog bo‘sh: uni administrator yuritadi (egasining qarori, 2026-12-26). Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
 | 18 | Mentorlik va bron | yo‘q | |
 | 19 | Yutuqlar pasporti va CV | **qisman** | Pasport, CV (PDF), yopiq havola va sertifikat tekshiruvi mahalliy sinovdan o‘tdi (pastda, «19 — qismlar bo‘yicha»), modul `passport` sukutda yopiq. Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
 | 20 | Talabalar bozori | yo‘q | |
@@ -1367,7 +1367,7 @@ Egasining prompti: `prompts/17-prompt.txt`. Maqsad: odam ishonchli imkoniyatni t
 ### Tekshirilmagan
 
 - Haqiqiy telefon, Safari va UZCLOUD serveri.
-- Haqiqiy grantlar: katalog bo‘sh, birinchi yozuvlarni egasi tayinlagan odamlar kiritadi.
+- Haqiqiy grantlar: katalog bo‘sh. Egasining qarori (2026-12-26): grantni administrator kiritadi, tekshiradi va chiqaradi. Uchta alohida vakolat kodda qoladi, hozircha hech kimga berilmaydi.
 - Telefonga (push) eslatma: hozir saytdagi qo‘ng‘iroqchaga keladi, telefonga faqat bildirishnomani yoqqan odamga.
 
 ### Ortga qaytarish
