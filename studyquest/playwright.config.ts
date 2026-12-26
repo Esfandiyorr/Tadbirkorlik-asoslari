@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/browser',
@@ -18,7 +19,10 @@ export default defineConfig({
   },
   webServer: {
     command: 'STUDYQUEST_DEMO=true npm run dev -- --port 3200',
-    env: { PLATFORM_MAINTENANCE: 'false' },
+    env: {
+      PLATFORM_MAINTENANCE: 'false',
+      NODE_OPTIONS: `--require "${resolve('tests/keep-alive.cjs')}"`,
+    },
     url: 'http://127.0.0.1:3200',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

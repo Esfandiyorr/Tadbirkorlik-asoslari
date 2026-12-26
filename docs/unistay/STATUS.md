@@ -1432,6 +1432,10 @@ Ekran rasmlari: `screenshots-19/`.
 
 ## Jurnal
 
+### 2026-12-26 — GitHub sinovidagi tasodifiy uzilish tuzatildi
+
+`d257c8c` tekshiruvida kutubxona sinovi `ECONNRESET` bilan yiqildi (qolgan 218 tasi o‘tdi). Sabab sayt kodida emas: Node bo‘sh ulanishni bir necha soniyada yopadi, sinov so‘rovi server band lahzaga to‘g‘ri kelsa uziladi. Alohida takrorlandi: odatdagi sozlamada 60 tadan 37 tasi uzildi, ulanish 120 soniya ochiq tursa bittasi ham uzilmadi. Sinov serveriga shu sozlama qo‘yildi (`tests/keep-alive.cjs`), sinovlar o‘zgarmadi.
+
 ### 2026-12-26 — 19 qayta ishlandi: hujjat emas, savollar (egasining xabari)
 
 Egasi: foydalanuvchi hech narsa yuklamasin, uni yaxshiroq bilish uchun savollar berilsin, javoblar keyin AI tavsiyalariga asos bo‘lsin (`prompts/19-savollar.txt`). Fayl yuklash, xodim tekshiruvi, «Pasport hujjatlari» vakolati va ikkita bildirishnoma olib tashlandi, «Men haqimda» savollari qo‘shildi. Yangi ko‘chirma `0018`: hujjat ustunlarini olib tashlaydi (0017 hali hech bir serverga qo‘yilmagan, ma’lumot yo‘qolmaydi) va javoblar jadvalini yaratadi. AI ulanmadi. Faqat ishchi tarmoqda.
