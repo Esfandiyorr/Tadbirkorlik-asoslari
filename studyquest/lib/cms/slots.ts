@@ -1,6 +1,7 @@
 /* 🖼 10.1: rasm joylari. Har joyning o'z kaliti bor: bitta rasm besh joyda tursa ham, bittasini almashtirish
    qolganlariga ta'sir qilmaydi. Doimiy joylar shu ro'yxatda; kurs/mavzu muqovalari, bo'lim belgilari va dizayn
    qahramonlari kaliti qoidadan hosil bo'ladi (slotOf). */
+import { ARENA_SECTIONS } from '../arena/games';
 import type { MediaCat } from './types';
 
 export type ImageSlot = {
@@ -114,6 +115,18 @@ export const BRAND_SLOTS: ImageSlot[] = [
     ratio: '16:9',
     note: 'Yengil naqsh tanlang: ustida matn o‘qiladi. Dars va testda ko‘rinmaydi.',
   },
+  // 🎮 Arena o'yinlari: ro'yxatga (lib/arena/games.ts) qo'shilgan har o'yinning muqova joyi o'zi paydo bo'ladi
+  ...ARENA_SECTIONS.flatMap((s) => s.games).map((g): ImageSlot => ({
+    key: 'arena.cover.' + g.id,
+    p: 'arena',
+    s: 'Arena muqovalari',
+    name: g.name[0] + ' muqovasi',
+    cat: 'arena',
+    src: g.cover,
+    size: '1200 × 750 px',
+    ratio: '8:5',
+    crop: 1.6,
+  })),
 ];
 const FIXED = new Map(BRAND_SLOTS.map((x) => [x.key, x]));
 

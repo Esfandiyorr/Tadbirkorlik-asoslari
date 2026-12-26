@@ -2,6 +2,8 @@
    (masalan, 'status.feature.' + bo'lim), shuning uchun scripts/cms-keys.mjs ularni o'zi topa olmaydi.
    Bildirishnomalar faqat o'zbekcha yuboriladi: en va ru — null (muharrirda faqat bitta til ko'rinadi).
    Standart matn shu yerda bir marta yoziladi, bildirishnoma kodi uni kalit bo'yicha oladi. */
+import { BANK_CAT } from '../arena/bank';
+import { ARENA_SECTIONS } from '../arena/games';
 import { CLOSED_TEXT, FEATURES, FEATURE_INFO } from '../student-limits';
 import { BADGE_NAMES, LEVEL_NAMES, ROLE_NAMES } from '../i18n';
 
@@ -207,6 +209,29 @@ export const EXTRA_TEXTS: TextDef[] = [
     CLOSED_TEXT.en,
     CLOSED_TEXT.ru,
   ]),
+  // 🎮 Arena bo'limlari, o'yinlari va blanka yo'nalishlari (matni ro'yxatning o'zida: lib/arena/games.ts, bank.ts)
+  ...ARENA_SECTIONS.flatMap((x) => [
+    three(x.name[3], 'arena', 'Bo‘lim va o‘yin nomlari', 'title', [
+      x.name[0],
+      x.name[1],
+      x.name[2],
+    ]),
+    ...x.games.flatMap((g) => [
+      three(g.name[3], 'arena', 'Bo‘lim va o‘yin nomlari', 'title', [
+        g.name[0],
+        g.name[1],
+        g.name[2],
+      ]),
+      three(g.text[3], 'arena', 'Bo‘lim va o‘yin nomlari', 'text', [
+        g.text[0],
+        g.text[1],
+        g.text[2],
+      ]),
+    ]),
+  ]),
+  ...Object.values(BANK_CAT).map(({ name: n }) =>
+    three(n[3], 'arena', 'Blanka yo‘nalishlari', 'label', [n[0], n[1], n[2]]),
+  ),
   ...Object.entries(LEVEL_NAMES).map(([id, d]) =>
     three('points.level-' + id.toLowerCase() + '.label', 'points', 'Daraja nomlari', 'label', d),
   ),

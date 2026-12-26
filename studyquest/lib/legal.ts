@@ -5,7 +5,7 @@
 export type LegalLang = 'uz' | 'ru' | 'en';
 export const LEGAL_LANGS: LegalLang[] = ['uz', 'ru', 'en'];
 export const legalLang = (v: unknown): LegalLang => (v === 'ru' || v === 'en' ? v : 'uz');
-export const LEGAL_UPDATED = '2026-12-24';
+export const LEGAL_UPDATED = '2026-12-26';
 export const APP_NAME = 'Unistay';
 
 /** p — ro'yxatdan oldingi matn, ul — ro'yxat, note — ro'yxatdan keyingi izoh */
@@ -62,6 +62,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             ...(w.own
               ? [
                   'Фото профиля (по желанию): на сайте его видите только вы в личном кабинете. Данные съёмки и место из файла удаляются. Фото можно заменить или удалить в любой момент; при удалении аккаунта оно удаляется тоже.',
+                  'Бланки вопросов в Арене: вопросы, картинки и название, которые вы добавили. Личный бланк видите только вы. Если вы добавите его в библиотеку, вопросы, картинки и указанное вами имя автора (или имя и первая буква фамилии) увидят все пользователи, вошедшие на сайт. Данные съёмки из картинок удаляются. Бланк можно убрать из библиотеки или удалить в любое время; при удалении аккаунта удаляется и он.',
                 ]
               : []),
             'Личные заметки и закладки: сохраняются в вашем аккаунте; локальные черновики и настройки чтения — в браузере. Категории уведомлений сохраняются для аккаунта. Запрос помощи со входом содержит указанные вами имя, группу, контакт и сообщение; их видят преподаватели и администратор.',
@@ -150,6 +151,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             ...(w.own
               ? [
                   'Profile photo (optional): on the site only you see it, in your own account page. Camera details and location are removed from the file. You can change or delete the photo at any time; it is also deleted together with the account.',
+                  'Arena question sets: the questions, pictures and title you add. A private set is visible only to you. If you add it to the library, every signed-in user can see the questions, the pictures and the author name you gave (or your first name and initial). Camera details are removed from the pictures. You can take the set out of the library or delete it at any time; it is also deleted together with the account.',
                 ]
               : []),
             'Private notes and bookmarks are saved to your account; local drafts and reading preferences stay in your browser. Notification category choices are stored for your account. Sign-in help requests include the name, group, contact and message you submit; teachers and administrators can see these requests.',
@@ -237,6 +239,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
           ...(w.own
             ? [
                 'Profil rasmi (ixtiyoriy): saytda uni faqat o‘zingiz, kabinetingizda ko‘rasiz. Fayl ichidagi suratga olish ma’lumotlari va joylashuv olib tashlanadi. Rasmni istalgan payt almashtirasiz yoki o‘chirasiz; hisob o‘chirilsa, u ham o‘chadi.',
+                'Arena savollar blankasi: siz kiritgan savollar, rasmlar va blanka nomi. Shaxsiy blankani faqat o‘zingiz ko‘rasiz. Kutubxonaga qo‘ysangiz, savollar, rasmlar va siz yozgan muallif nomi (yozmasangiz — ismingiz va familiyangizning bosh harfi) saytga kirgan hamma odamga ko‘rinadi. Rasm ichidagi suratga olish ma’lumotlari olib tashlanadi. Blankani istalgan payt kutubxonadan olasiz yoki o‘chirasiz; hisob o‘chirilsa, u ham o‘chadi.',
               ]
             : []),
           'Shaxsiy qaydlar va belgilangan slaydlar hisobingizga saqlanadi; mahalliy qoralama va o‘qish sozlamalari brauzerda qoladi. Bildirishnoma bo‘yicha tanlovlar hisobga saqlanadi. Kirish bo‘yicha yordam so‘rovida siz yozgan ism, guruh, aloqa va xabar bo‘ladi; ularni o‘qituvchi va administrator ko‘radi.',

@@ -435,6 +435,17 @@ export const MODULES: UnistayModule[] = [
     features: ['arena', 'live'],
   },
   {
+    // «Savollar blankasi»: umumiy kutubxona, muqova va savol rasmlari. O'chiq bo'lsa Arena ishlayveradi — har kim
+    // faqat o'z blankalari va UniStay tayyorlaganlari bilan o'ynaydi. «arena» moduli ham yoqilgan bo'lishi kerak
+    code: 'question-bank',
+    title: 'Arena: Savollar blankasi kutubxonasi va rasmli savollar',
+    roles: ['student', 'teacher', 'moderator', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: 'arena-2',
+    api: ['/api/arena/rasm'],
+  },
+  {
     // 10: kimga atalgani, muddati va muhimligi bor e'lonlar. UNISTAY_MODULES=-announcements — eski e'lonlar oynasi
     code: 'announcements',
     title: 'E’lonlar',

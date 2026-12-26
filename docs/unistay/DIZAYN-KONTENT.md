@@ -69,6 +69,8 @@ Bilib qo‘ying:
 
 Faqat asosiy logotipni almashtirsangiz, qolgan joylarda ham shu chiqadi. Telefonga o‘rnatilgan ilovaning belgisi darhol emas, telefon tizimi yangilaganda almashadi.
 
+**Arena o‘yinlari muqovasi ham shu yerda.** «Logotip va brend» → «Arena o‘yinlari muqovasi»: «Jonli test», «Jamoaviy poyga» va «Logoni top» rasmini alohida almashtirasiz yoki aslini qaytarasiz. Eni kamida 800 piksel bo‘lgan yotiq rasm yaxshi chiqadi. Savollar blankasining rasmini esa blankani tuzgan odam o‘zi qo‘yadi.
+
 ## 4. Yangi dizayn qanday yarataman?
 
 1. «Yangi dizayn yaratish» → «Qaysi dizayndan boshlaymiz?» (Standart, Daftar yoki o‘zingizniki) → nom yozing.

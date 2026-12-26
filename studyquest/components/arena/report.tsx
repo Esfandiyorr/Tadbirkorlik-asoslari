@@ -8,6 +8,7 @@ import { downloadCsv, escHtml, printHtml } from '../edu/ui';
 import { TeamTable } from './room';
 import { teamName } from './art';
 import { MODE_INFO } from './home';
+import { arenaImg } from '@/lib/arena/bank';
 import { tri, useArenaApi } from './api';
 import type { ArenaReport } from '@/lib/arena/types';
 
@@ -285,6 +286,15 @@ export function ArenaReportPage({ id }: { id: string }) {
                 <tr key={q.i} className={rep.hardest.includes(q.i) ? 'is-hard' : ''}>
                   <td>{q.i + 1}</td>
                   <td>
+                    {q.img && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className="ar-q-img is-small"
+                        src={arenaImg(q.img)}
+                        alt=""
+                        loading="lazy"
+                      />
+                    )}
                     {q.q}
                     {q.topic && (
                       <small className="ar-muted">

@@ -520,6 +520,12 @@ export async function anonymize(userId: string) {
     await c.query('delete from group_staff where user_id = $1', [userId]);
     await c.query('delete from course_members where user_id = $1', [userId]);
     await c.query('delete from group_requests where user_id = $1', [userId]);
+    // 🏟 Arena: o'z blankalari (kutubxonadagisi ham) va o'yinlaridagi ismi; rasmlari yuqorida o'chirildi
+    await c.query('delete from arena_sets where owner_id = $1', [userId]);
+    await c.query(
+      `update arena_rooms set data = jsonb_set(data, '{ownerName}', '""') where owner_id = $1`,
+      [userId],
+    );
     // 💳 pul yozuvlari hisob uchun qoladi, lekin ichida ism, izoh va operatsiya raqami qolmaydi
     await c.query('delete from finance_admins where user_id = $1', [userId]);
     await c.query('delete from notices where user_id = $1', [userId]);

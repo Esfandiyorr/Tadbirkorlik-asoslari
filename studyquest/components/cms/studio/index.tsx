@@ -47,7 +47,12 @@ const PARTS = [
     note: 'Yuklash, kesish, almashtirish',
     icon: Images,
   },
-  { id: 'brend', name: 'Logotip va brend', note: 'Logotip, belgilar, sayt nomi', icon: BadgeCheck },
+  {
+    id: 'brend',
+    name: 'Logotip va brend',
+    note: 'Logotip, sayt nomi, Arena muqovalari',
+    icon: BadgeCheck,
+  },
   { id: 'muqovalar', name: 'Kurs muqovalari', note: 'Kurs va mavzu rasmlari', icon: BookImage },
   {
     id: 'sahifalar',

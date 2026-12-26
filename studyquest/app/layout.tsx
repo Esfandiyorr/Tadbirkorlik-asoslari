@@ -7,6 +7,7 @@ import './unistay-ui.css';
 import './auth-login.css';
 import './edu.css';
 import './arena.css';
+import './arena-hub.css';
 import './motion.css';
 import './refresh.css';
 import './cabinet.css';

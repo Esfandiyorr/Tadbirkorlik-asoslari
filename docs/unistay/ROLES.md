@@ -138,6 +138,18 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - Moliyaviy qaror va vakolat berish faqat ikki bosqichli kirish bilan. Pulga tegishli qarorda parol va kod qayta so‘raladi. Qaror `decision_log` ga yoziladi. Ilova bu jadvalni o‘zgartira olmaydi.
 - Modul yopiq bo‘lsa shu manzillarning hammasi `404 MODULE_DISABLED`.
 
+## Arena: savollar blankasi
+
+| Kim | Nima qila oladi |
+| --- | --- |
+| Kirgan odam | O‘z blankasini tuzadi, tahrirlaydi, o‘chiradi, kutubxonaga qo‘yadi va qaytarib oladi (40 tagacha blanka, har birida 50 tagacha savol). Kutubxonadagi blanka bilan o‘ynaydi yoki o‘yin tashkil etadi |
+| Boshqa odam | Shaxsiy blankani ko‘rmaydi: ro‘yxatda ham, havolada ham, o‘yin ochishda ham `404`. Kutubxonadagi blankada savollar namunasi bor, to‘g‘ri javob va egasining logini yo‘q |
+| Moderator vakolati bor xodim, administrator | Blankani sababini yozib kutubxonadan yashiradi va qaytaradi, savollarini javobi bilan tekshiradi. Ikki bosqichli kirish shart, amal xodimlar jurnaliga yoziladi. Birovning blankasini tahrirlay olmaydi. Shaxsiy blankani ko‘rmaydi |
+
+- `POST /api/arena/rasm` — kirgan odam, faqat `question-bank` ochiq bo‘lsa. Blankaga faqat o‘zi yuklagan rasm qo‘yiladi. `GET /api/arena/rasm/<kalit>` — faqat kirgan va Arena ochiq odamga, mehmonga `401`.
+- «Bir o‘zim» va «Men ham o‘ynayman» o‘yinlari har doim ballsiz: tashkilotchi savollarni oldindan bilishi mumkin.
+- Administrator birovning xonasini kuzata oladi va to‘xtata oladi. Kod bilan qo‘shilsa, oddiy ishtirokchi bo‘ladi va javobni oldindan ko‘rmaydi.
+
 ## Hali yo‘q yoki keyingi topshiriqlarda
 
 - **Mentor qamrovi (`assigned`).** Mentor–shogird bog‘lanishi 18-topshiriqda yaratiladi. Hozir mentor faqat o‘z hisobini ko‘radi.

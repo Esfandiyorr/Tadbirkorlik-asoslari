@@ -1,0 +1,8 @@
+Arena bo‘limini rivojlantirish — egasining topshirig‘i (2026-12-26)
+
+Arena bo'limini rivojlantiramiz. Senga 4 ta rasm tashladim. jonli saytga, jamoaviy poygaga va logoni top o'yniga 3 ta rasm yubordim qo'yib qo'y ustiga. 4-rasmda arenaning namunaviy dizaynini yubordim. faqat saytni rangiga mosla 2 xil thema bo'lsa ikkalasiga mosla keyinchalik boshqa theme lar uchunam moslashib ketaversin. arenaga kirgan odam xizamtlardan foydalansin o'zi qatnashsin, o'zi tashkil etib boshqalarni ham chaqirsin. bo'limlar qo'shib ichiga joylab boramiz keyinchalik yangi o'yinlarni. Jonli testni yaxshila kirganda Savollar blankasi chiqsin kurs mavzulari emas. Savollar blankasi savollar mavzusiga qarab nomlanadi. U yerda har xil mavzudagi savollar bo'lishi mumkin. Foydalanuvchilar o'zlarini savollarini tuzib kutbxonaga qo'sha olsin va unga nom bera olsin. Masalan Ingliz tili bo'yicha savollar, mantiqiy savollar , zakovat savollari vahkz. Savollar blankasi tuzilganda uni ustiga rasm ham qo'ya olishsin savollar mavzusiga qarab. Savol tuzayotganda savol yoniga rasm ham yuklash mumkin bo'lsin.
+
+O'zing yaxshilab o'ylab tayyorla
+
+Rasmlar: 1 — Jonli test muqovasi, 2 — Jamoaviy poyga muqovasi, 3 — «Logoni top» (Brendni top) muqovasi,
+4 — faqat joylashuv namunasi: o‘yin kartalari to‘ri va o‘ngda profil paneli.

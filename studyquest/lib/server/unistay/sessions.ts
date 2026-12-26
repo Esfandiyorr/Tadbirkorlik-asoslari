@@ -44,6 +44,8 @@ const LIMITS = {
   usage: { max: 60, windowMs: 10 * 60_000 },
   // kabinetdagi profil rasmi: rasmni qayta ishlash qimmat
   portrait: { max: 20, windowMs: 60 * 60_000 },
+  // Arena: blanka muqovasi va savol rasmlari (bitta blankada 51 tagacha)
+  arenaImage: { max: 120, windowMs: 60 * 60_000 },
   // 16.1: noto'g'ri promokodni ko'p marta sinash va taklif havolasini qayta-qayta bog'lash
   promo: { max: 20, windowMs: 10 * 60_000 },
   invite: { max: 20, windowMs: 60 * 60_000 },

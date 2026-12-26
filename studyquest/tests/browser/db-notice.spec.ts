@@ -14,7 +14,7 @@ test('no site-wide maintenance notice is shown while the database is down', asyn
     expect((await page.locator('.app-workspace').boundingBox())!.y).toBe(0);
     // 09: mehmon kartasida yopilgan o'yinlar emas, hozirgi Arena yoziladi
     const cards = page.locator('.guest-features');
-    await expect(cards).toContainText('Jonli test, jamoaviy poyga va «Brendni top»');
+    await expect(cards).toContainText('Jonli test, jamoaviy poyga va «Logoni top»');
     await expect(cards).not.toContainText(/shashka|shaxmat|sudoku|puzzle/i);
     await page.setViewportSize({ width: 360, height: 760 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

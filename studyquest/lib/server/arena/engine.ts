@@ -16,8 +16,10 @@ import {
   splitEven,
   type RaceRound,
 } from '../../arena/core';
+import { SET_ID } from '../../arena/bank';
 import type {
   ArenaHome,
+  ArenaQuestionInput,
   ArenaReport,
   ArenaResult,
   ArenaReview,
@@ -36,6 +38,20 @@ import { bankOf, isChoice, noteArenaAnswers, plain, qid } from '../mistakes';
 import { quizTopics } from '../site-content';
 import { lessons } from '../../seed';
 import { ModuleDisabled } from '../unistay/mode';
+import {
+  dropSet,
+  dropSetInput,
+  hideSet,
+  hideSetInput,
+  mySets,
+  openSets,
+  saveSet,
+  setForReport,
+  setForRoom,
+  setInput,
+  shareSet,
+  shareSetInput,
+} from './bank';
 import brandsJson from '../../../public/brands/brands.json';
 import {
   arenaStore,
@@ -43,7 +59,6 @@ import {
   type AnswerRec,
   type ArenaStore,
   type PlayerRec,
-  type QSetRec,
   type RoomQ,
   type RoomRec,
 } from './store';
@@ -57,7 +72,9 @@ import {
    • xonani faqat uning egasi boshqaradi (administrator ko'radi va bekor qila oladi);
    • yopiq xonaga faqat ko'rsatilgan guruh talabalari kiradi; kod terish urinishlari cheklangan;
    • katta ekranda va ro'yxatlarda faqat taxallus (telefon, e-pochta, ichki id yo'q);
-   • rasmiy xona (o'qituvchi) — Arena bali bir marta yoziladi; talaba xonasi — ballsiz; rasmiy bahoga qo'shilmaydi.
+   • rasmiy xona (o'qituvchi) — Arena bali bir marta yoziladi; talaba xonasi — ballsiz; rasmiy bahoga qo'shilmaydi;
+   • tashkilotchi o'zi ham o'ynasa (play) yoki bir o'zi ishlasa (solo) — xona doim ballsiz: o'z savollari bilan
+     Arena bali yig'ib bo'lmaydi. Javobi qabul qilinmaguncha unga ham to'g'ri javob ko'rsatilmaydi.
    Bo'lim learnConfig.arena bilan boshqariladi: off (standart) | pilot | all; UNISTAY_MODULES=-arena — o'chirish. */
 
 type Brand = {
@@ -118,6 +135,8 @@ async function opened(a: Actor, now: number) {
 async function gate(a: Actor, now: number) {
   if (!(await opened(a, now))) throw new ModuleDisabled('arena');
 }
+/** Arena shu odamga ochiqmi (rasm va blanka so'rovlari uchun ham). */
+export const requireArena = (a: Actor, now = Date.now()) => gate(a, now);
 
 /** Kod terish: shuncha noto'g'ri urinishdan keyin 5 daqiqa kutish (foydalanuvchi va manzil bo'yicha). */
 function triesLeft(keys: string[], now: number) {
@@ -155,6 +174,9 @@ async function load(store: ArenaStore, id: string, now: number) {
 
 /** 🐞 Muammo xabari uchun: xona nomi va (egasi o'qituvchi bo'lsa) mas'uli. Faqat xona egasi yoki ishtirokchisiga. */
 export async function roomForReport(a: Actor, id: string) {
+  // blanka haqidagi shikoyat — har doim administratorlarga
+  if (SET_ID.test(id))
+    return { title: ('Blanka: ' + (await setForReport(a, id)).title).slice(0, 200), teacher: null };
   const store = await arenaStore();
   const r = /^r[a-f0-9]{16}$/.test(id) ? await store.room(id) : null;
   if (!r) return null;
@@ -220,7 +242,7 @@ async function topicQuestions(topics: string[], count: number) {
   return out;
 }
 
-/** «Brendni top»: belgi (SVG) va to'rtta nom; nomi yozilgan yoki rastr belgilar ishlatilmaydi. */
+/** «Logoni top»: belgi (SVG) va to'rtta nom; nomi yozilgan yoki rastr belgilar ishlatilmaydi. */
 function brandQuestions(count: number): RoomQ[] {
   const pick = shuffle([...BRANDS]).slice(0, count);
   return pick.map((b) => {
@@ -252,7 +274,7 @@ const customQ = z
   .refine((x) => x.c < x.a.length, { message: 'To‘g‘ri javob variantlar orasida bo‘lsin' });
 
 const roomId = z.string().regex(/^r[a-f0-9]{16}$/);
-const setId = z.string().regex(/^s[a-f0-9]{12}$/);
+const setId = z.string().regex(SET_ID);
 const createInput = z
   .object({
     op: z.literal('create'),
@@ -273,6 +295,11 @@ const createInput = z
     groups: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
     show: z.enum(['each', 'end', 'self']).default('each'),
     teams: z.number().int().min(0).max(ARENA.teamsMax).default(0),
+    /** men ham o'ynayman (xona ballsiz bo'ladi) */
+    play: z.boolean().default(false),
+    /** bir o'zim: kutish xonasisiz darhol boshlanadi, kodi hech kimga ko'rinmaydi */
+    solo: z.boolean().default(false),
+    nick: z.string().max(60).optional(),
   })
   .strict();
 const joinInput = z
@@ -291,40 +318,40 @@ const answerInput = z
     choice: z.number().int().min(0).max(9),
   })
   .strict();
-const setInput = z
-  .object({
-    op: z.literal('saveSet'),
-    id: setId.optional(),
-    title: z.string().trim().min(1).max(120),
-    qs: z.array(customQ).min(1).max(ARENA.maxQ),
-  })
-  .strict();
-const dropSetInput = z.object({ op: z.literal('dropSet'), id: setId }).strict();
 
 /* ---------------------------------- 🏗 xona ---------------------------------- */
 
 async function create(a: Actor, p: z.infer<typeof createInput>, now: number) {
   const store = await arenaStore();
-  const official = isStaff(a);
+  const staff = isStaff(a);
+  const play = p.play || p.solo;
+  // tashkilotchi o'zi o'ynasa — ballsiz: savollarni o'zi tuzgan bo'lishi mumkin
+  const official = staff && !play;
+  check(!p.solo || p.mode !== 'race', 400, 'Jamoaviy poyga bir kishi bilan o‘ynalmaydi.');
   check(
     (p.mode === 'brand') === (p.source === 'brand'),
     400,
-    '«Brendni top» faqat brend belgilari bilan o‘ynaladi.',
+    '«Logoni top» faqat brend belgilari bilan o‘ynaladi.',
   );
   // talaba: bir vaqtda bitta ochiq xona; yopiq xona — faqat o'z guruhi uchun
   let groups = Array.from(new Set(p.groups.map(groupLimitKey).filter(Boolean)));
-  if (!official) {
+  const mine = play || !staff ? await store.ownedRooms(a.id, 10) : [];
+  if (!staff) {
     const own = groupLimitKey(a.classId);
     check(
       groups.every((x) => x === own),
       403,
       'Foydalanuvchi xonani faqat o‘z guruhi uchun yopa oladi.',
     );
-    const mine = await store.ownedRooms(a.id, 10);
-    check(!mine.some((r) => alive(r, now)), 409, 'Sizda ochiq xona bor — avval uni yakunlang.');
+    check(
+      !mine.some((r) => alive(r, now) && !r.solo),
+      409,
+      'Sizda ochiq xona bor — avval uni yakunlang.',
+    );
   }
   let qs: RoomQ[] = [];
   let topics: string[] = [];
+  let setTitle = '';
   if (p.source === 'topics') {
     const known = new Set(
       quizTopics()
@@ -333,7 +360,7 @@ async function create(a: Actor, p: z.infer<typeof createInput>, now: number) {
     );
     topics = Array.from(new Set(p.topics)).filter((t) => known.has(t));
     check(topics.length, 400, 'Kamida bitta mavzu tanlang.');
-    if (!official) {
+    if (!staff) {
       // talaba faqat o'ziga ochiq mavzulardan xona tuzadi
       await requireCourse(a);
       for (const t of topics) {
@@ -345,13 +372,21 @@ async function create(a: Actor, p: z.infer<typeof createInput>, now: number) {
     qs = await topicQuestions(topics, p.count);
   } else if (p.source === 'brand') qs = brandQuestions(p.count);
   else {
-    let list = p.custom || [];
+    let list: ArenaQuestionInput[] = p.custom || [];
     if (p.source === 'set') {
-      const s = (await store.sets(a.id)).find((x) => x.id === p.set);
-      check(s, 404, 'Savollar to‘plami topilmadi.');
-      list = s!.qs;
+      const s = await setForRoom(a, p.set || '');
+      list = s.qs;
+      setTitle = s.title;
     }
-    qs = shuffle(list.map((x) => ({ q: x.q, a: x.a, c: x.c, ...(x.e ? { e: x.e } : {}) })))
+    qs = shuffle(
+      list.map((x): RoomQ => ({
+        q: x.q,
+        a: x.a,
+        c: x.c,
+        ...(x.e ? { e: x.e } : {}),
+        ...(x.img ? { img: x.img } : {}),
+      })),
+    )
       .slice(0, p.count)
       .map(mixOptions);
   }
@@ -359,18 +394,30 @@ async function create(a: Actor, p: z.infer<typeof createInput>, now: number) {
   check(p.mode !== 'race' || p.teams !== 1, 400, 'Poygada kamida 2 ta jamoa bo‘ladi.');
   const title =
     p.title ||
+    setTitle ||
     (p.mode === 'brand'
-      ? 'Brendni top'
+      ? 'Logoni top'
       : p.mode === 'race'
         ? 'Jamoaviy poyga'
         : topics.length === 1
           ? topicInfo(topics[0])?.title || 'Jonli test'
           : 'Jonli test');
+  const pics = qs.map((q) => q.img).filter((x): x is string => !!x);
+  // tashlab ketilgan bir kishilik o'yin yangisiga xalaqit bermaydi
+  for (const r of mine.filter((x) => x.solo && alive(x, now))) {
+    const shut = await store.mutateRoom(r.id, (x) =>
+      roomLive(x) ? { ...x, status: 'closed', endedAt: now } : x,
+    );
+    if (shut) await store.releaseCode(shut);
+  }
   const base: Omit<RoomRec, 'code'> = {
     id: 'r' + hex(8),
     owner: a.id,
     ownerName: (a.name || '').slice(0, 60),
     official,
+    ...(play ? { play: true } : {}),
+    ...(p.solo ? { solo: true } : {}),
+    ...(pics.length ? { pics } : {}),
     mode: p.mode,
     show: p.show,
     title,
@@ -390,8 +437,20 @@ async function create(a: Actor, p: z.infer<typeof createInput>, now: number) {
   for (let i = 0; i < 6; i++) {
     const r: RoomRec = { ...base, code: newCode(() => crypto.randomInt(1_000_000) / 1_000_000) };
     if (await store.insertRoom(r)) {
-      await store.log(r.id, 'create', a.id, { mode: r.mode, official, q: qs.length });
-      return { room: r.id, code: r.code };
+      if (!p.solo) await store.log(r.id, 'create', a.id, { mode: r.mode, official, q: qs.length });
+      if (p.source === 'set' && p.set) await store.usedSet(p.set);
+      if (play)
+        await store.join(r.id, {
+          uid: a.id,
+          nick: cleanNick(p.nick) || shortName(a.name),
+          classId: groupLimitKey(a.classId),
+          role: a.role,
+          at: now,
+          seen: now,
+        });
+      if (!p.solo) return { room: r.id, code: r.code };
+      await start(a, r.id, now);
+      return { room: r.id };
     }
   }
   throw new ApiError(503, 'Kod band — birozdan keyin qayta urinib ko‘ring.');
@@ -407,7 +466,7 @@ async function join(a: Actor, p: z.infer<typeof joinInput>, ip: string, now: num
   const code = p.code.replace(/\s+/g, '');
   const id = CODE_RE.test(code) ? await store.roomIdByCode(code, now) : null;
   const r = id ? await load(store, id, now) : null;
-  if (!r || !alive(r, now) || r.code !== code) {
+  if (!r || !alive(r, now) || r.code !== code || (r.solo && r.owner !== a.id)) {
     noteMiss(keys, now);
     throw new ApiError(404, 'Kod topilmadi yoki muddati tugagan.');
   }
@@ -508,7 +567,7 @@ async function start(a: Actor, id: string, now: number) {
     if (y.mode === 'race') y.rounds = { '0': rosterOf(y, players, [], now, true) };
     return y;
   });
-  await store.log(id, 'start', a.id, { players: players.length });
+  if (!r.solo) await store.log(id, 'start', a.id, { players: players.length });
   return next;
 }
 
@@ -573,7 +632,8 @@ async function finish(a: Actor, id: string, now: number) {
         ).catch(() => false),
       ),
   );
-  await store.log(id, 'finish', a.id, { players: players.length, answers: answers.length });
+  if (!r.solo)
+    await store.log(id, 'finish', a.id, { players: players.length, answers: answers.length });
   dataCache.delete(id);
   return store.room(id);
 }
@@ -584,7 +644,7 @@ async function cancel(a: Actor, id: string, now: number) {
     roomLive(x) ? { ...x, status: 'closed', endedAt: now } : x,
   );
   if (r) await store.releaseCode(r);
-  await store.log(id, 'cancel', a.id);
+  if (!r?.solo) await store.log(id, 'cancel', a.id);
   return r;
 }
 
@@ -616,6 +676,15 @@ async function answer(a: Actor, p: z.infer<typeof answerInput>, now: number) {
   });
   const c = dataCache.get(r.id);
   if (c && got.fresh) c.answers.push(got.answer);
+  // tashkilotchi o'ynayotgan xonada hamma javob bersa, vaqt tugashini kutish shart emas
+  if (r.play && got.fresh) {
+    const all = await roomData(store, r.id, now, true);
+    const done = new Set(all.answers.filter((x) => x.qi === r.qi).map((x) => x.uid));
+    if (all.players.every((x) => done.has(x.uid)))
+      await store.mutateRoom(r.id, (x) =>
+        x.status === 'question' && x.qi === r.qi && now < x.qEnd ? { ...x, qEnd: now } : x,
+      );
+  }
   // to'g'ri yoki noto'g'ri — savol yopilmaguncha aytilmaydi
   return { accepted: true, qi: r.qi, choice: got.answer.choice, again: !got.fresh };
 }
@@ -640,10 +709,10 @@ function reviewOf(q: RoomQ, list: AnswerRec[]): ArenaReview {
   };
 }
 
-function totals(players: PlayerRec[], answers: AnswerRec[], owner: string) {
+function totals(players: PlayerRec[], answers: AnswerRec[], r: RoomRec) {
   const by = new Map<string, { points: number; correct: number; answered: number }>();
   for (const p of players)
-    if (p.uid !== owner) by.set(p.uid, { points: 0, correct: 0, answered: 0 });
+    if (r.play || p.uid !== r.owner) by.set(p.uid, { points: 0, correct: 0, answered: 0 });
   for (const x of answers) {
     const t = by.get(x.uid);
     if (!t) continue;
@@ -701,6 +770,7 @@ function resultOf(r: RoomRec, mine: AnswerRec[], place: number | null): ArenaRes
       choice: x ? x.choice : null,
       ok: !!x?.ok,
       ...(q.logo ? { logo: q.logo } : {}),
+      ...(q.img ? { img: q.img } : {}),
       ...(q.t ? { topic: topicInfo(q.t) } : {}),
     };
   });
@@ -729,18 +799,20 @@ export async function arenaView(a: Actor, id: string, ver = '', now = Date.now()
   const store = await arenaStore();
   const r = await load(store, id, now);
   const host = r.owner === a.id;
-  const role: ArenaRoomView['role'] = host ? 'host' : a.role === 'admin' ? 'viewer' : 'player';
+  const isIn = (d: { players: PlayerRec[] }) => d.players.some((p) => p.uid === a.id);
+  const joined =
+    !host && (isIn(await roomData(store, id, now)) || isIn(await roomData(store, id, now, true)));
+  // administrator kod bilan qo'shilgan bo'lsa — oddiy ishtirokchi, qo'shilmagan bo'lsa — kuzatuvchi
+  const role: ArenaRoomView['role'] = host
+    ? 'host'
+    : a.role === 'admin' && !joined
+      ? 'viewer'
+      : 'player';
   const running = r.status === 'question';
   const endsIn = running ? Math.max(0, r.qEnd - now) : 0;
   if (role === 'player') {
     // o'qituvchi yo'q bo'lsa ham xona holati serverda; o'yinchi faqat o'z xonasini ko'radi
-    let { players } = await roomData(store, id, now);
-    if (!players.some((p) => p.uid === a.id)) ({ players } = await roomData(store, id, now, true));
-    check(
-      players.some((p) => p.uid === a.id),
-      403,
-      'Avval xonaga kod bilan qo‘shiling.',
-    );
+    check(joined, 403, 'Avval xonaga kod bilan qo‘shiling.');
     // faollik belgisi (poyga raundi uchun): bir server nusxasida 15 soniyada bir marta yoziladi
     const sk = id + ':' + a.id;
     if (roomLive(r) && now - (seen.get(sk) || 0) > 15_000) {
@@ -756,18 +828,22 @@ export async function arenaView(a: Actor, id: string, ver = '', now = Date.now()
   const q = running ? r.qs[r.qi] : null;
   const nowList = q ? answers.filter((x) => x.qi === r.qi) : [];
   const done = r.status === 'done';
-  const reveal = role !== 'player' || r.show === 'each';
-  const board = totals(players, answers, r.owner);
-  const meP = role === 'player' ? players.find((p) => p.uid === a.id) : undefined;
+  // o'ynayotgan tashkilotchi ham oddiy ishtirokchi kabi: natija sozlamasi unga ham tegishli
+  const playing = role === 'player' || (host && !!r.play);
+  const reveal = !playing || r.show === 'each';
+  const board = totals(players, answers, r);
+  const meP = playing ? players.find((p) => p.uid === a.id) : undefined;
   const mine = meP ? answers.filter((x) => x.uid === a.id) : [];
   const myRow = board.find((x) => x.uid === a.id);
   const showScore = reveal || done;
   const cur = q ? mine.find((x) => x.qi === r.qi) : undefined;
   const view: ArenaRoomView = {
     id: r.id,
-    code: roomLive(r) ? r.code : '',
+    code: roomLive(r) && !r.solo ? r.code : '',
     title: r.title,
     mode: r.mode,
+    ...(r.play ? { play: true } : {}),
+    ...(r.solo ? { solo: true } : {}),
     show: r.show,
     status: r.status,
     official: r.official,
@@ -783,6 +859,7 @@ export async function arenaView(a: Actor, id: string, ver = '', now = Date.now()
           q: q.q,
           a: q.a,
           ...(q.logo ? { logo: q.logo } : {}),
+          ...(q.img ? { img: q.img } : {}),
           ...(q.t ? { topic: topicInfo(q.t) } : {}),
         }
       : null,
@@ -810,7 +887,8 @@ export async function arenaView(a: Actor, id: string, ver = '', now = Date.now()
     view.teams = teams.map((t) => ({ ...t, avg: 0, place: 0, last: null }));
   if (
     r.mode !== 'race' &&
-    (role !== 'player' || (r.show === 'each' && (closedQ || done)) || (done && r.show === 'end'))
+    !r.solo &&
+    (!playing || (r.show === 'each' && (closedQ || done)) || (done && r.show === 'end'))
   )
     view.top = board.slice(0, 10).map((x): ArenaTop => ({
       nick: x.nick,
@@ -827,11 +905,12 @@ export async function arenaView(a: Actor, id: string, ver = '', now = Date.now()
 
 const cardOf = (r: RoomRec, extra: Partial<ArenaRoomCard> = {}): ArenaRoomCard => ({
   id: r.id,
-  code: roomLive(r) ? r.code : '',
+  code: roomLive(r) && !r.solo ? r.code : '',
   title: r.title,
   mode: r.mode,
   status: r.status,
   at: r.createdAt,
+  ...(r.solo ? { solo: true } : {}),
   ...extra,
 });
 
@@ -847,15 +926,21 @@ export async function arenaHome(a: Actor, now = Date.now()): Promise<ArenaHome> 
     review: [],
     topics: [],
     sets: [],
+    bank: [],
+    stats: null,
   };
   if (!(await opened(a, now))) return empty;
   const store = await arenaStore();
-  const [points, hostedRooms, joinedRooms, sets] = await Promise.all([
+  const [points, ownRooms, joinedRooms, sets, bank, stats] = await Promise.all([
     store.points(a.id),
-    store.ownedRooms(a.id, 12),
+    store.ownedRooms(a.id, 24),
     store.joinedRooms(a.id, 12),
-    store.sets(a.id),
+    mySets(a),
+    openSets(a),
+    store.stats(a.id),
   ]);
+  // bir kishilik o'yin tashkilotchi ro'yxatida emas, natijalar orasida turadi
+  const hostedRooms = ownRooms.filter((r) => !r.solo || alive(r, now)).slice(0, 12);
   const recentDone = joinedRooms.filter((r) => r.status === 'done').slice(0, 6);
   const mineBy = new Map<string, AnswerRec[]>();
   await Promise.all(
@@ -878,7 +963,7 @@ export async function arenaHome(a: Actor, now = Date.now()): Promise<ArenaHome> 
     official: isStaff(a),
     points,
     active: [
-      ...hostedRooms.filter((r) => alive(r, now)).map((r) => cardOf(r)),
+      ...hostedRooms.filter((r) => alive(r, now)).map((r) => cardOf(r, { own: true })),
       ...joinedRooms.filter((r) => alive(r, now) && r.owner !== a.id).map((r) => cardOf(r)),
     ],
     hosted: hostedRooms.filter((r) => !alive(r, now)).map((r) => cardOf(r)),
@@ -901,7 +986,9 @@ export async function arenaHome(a: Actor, now = Date.now()): Promise<ArenaHome> 
       .filter((t) => t.count > 0)
       .map((t) => ({ t: t.id, n: topicInfo(t.id)?.n || 0, title: t.title, count: t.count }))
       .filter((t) => t.n),
-    sets: sets.map((s) => ({ id: s.id, title: s.title, n: s.qs.length, at: s.at })),
+    sets,
+    bank: bank.slice(0, 8),
+    stats: { ...stats, shared: sets.filter((s) => s.shared && !s.hidden).length },
   };
 }
 
@@ -911,7 +998,7 @@ export async function arenaReport(a: Actor, id: string, now = Date.now()): Promi
   await gate(a, now);
   const { store, r } = await own(a, id, now, true);
   const { players, answers } = await roomData(store, id, now, true);
-  const board = totals(players, answers, r.owner);
+  const board = totals(players, answers, r);
   const asked =
     r.status === 'done' || r.status === 'closed'
       ? r.qi + 1
@@ -925,6 +1012,7 @@ export async function arenaReport(a: Actor, id: string, now = Date.now()): Promi
       i,
       q: q.q,
       c: q.a[q.c],
+      ...(q.img ? { img: q.img } : {}),
       ...(q.t ? { topic: topicInfo(q.t) } : {}),
       answered: rv.answered,
       pct: rv.pct,
@@ -1009,32 +1097,16 @@ export async function arenaAct(a: Actor, raw: unknown, ip = '', now = Date.now()
     case 'cancel':
       await cancel(a, roomOp('cancel').parse(raw).room, now);
       break;
-    case 'saveSet': {
-      const p = setInput.parse(raw);
-      const store = await arenaStore();
-      const list = await store.sets(a.id);
-      check(
-        p.id ? list.some((s) => s.id === p.id) : list.length < 20,
-        409,
-        'To‘plamlar soni chegarasi — 20 ta.',
-      );
-      const s: QSetRec = { id: p.id || 's' + hex(6), title: p.title, qs: p.qs, at: now };
-      await store.saveSet(a.id, s);
-      return { set: s.id };
-    }
+    case 'saveSet':
+      return saveSet(a, setInput.parse(raw), now);
+    case 'shareSet':
+      return shareSet(a, shareSetInput.parse(raw), now);
+    case 'hideSet':
+      return hideSet(a, hideSetInput.parse(raw), now);
     case 'dropSet':
-      await (await arenaStore()).dropSet(a.id, dropSetInput.parse(raw).id);
-      return { ok: true };
+      return dropSet(a, dropSetInput.parse(raw));
     default:
       throw new ApiError(400, 'Noma’lum amal.');
   }
   return arenaView(a, (raw as { room: string }).room, '', now);
-}
-
-/** To'plamdagi savollar (tahrirlash uchun) — faqat egasiga. */
-export async function arenaSet(a: Actor, id: string, now = Date.now()) {
-  await gate(a, now);
-  const s = (await (await arenaStore()).sets(a.id)).find((x) => x.id === id);
-  check(s, 404, 'To‘plam topilmadi.');
-  return s!;
 }

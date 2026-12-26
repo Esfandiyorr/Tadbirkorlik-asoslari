@@ -484,6 +484,7 @@ Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `paym
 - `promo-codes` — «Moliya → Promokodlar» va to‘lov oynasidagi kod maydoni (16.1). Ko‘chirma: `0013_promo_referral.sql`;
 - `referral` — «Do‘stni taklif qilish» (16.1). Sharti «Moliya → Sozlamalar»da belgilanmaguncha ishlamaydi;
 - `system-status` — «Tizim holati»: baza, fayllar papkasi, zaxira, tiklash sinovi, fon ishlari, antivirus va oxirgi 7 kunlik server xatolari. Zaxira va tiklash ma’lumoti 7-bo‘limdagi zaxira jurnalidan olinadi. Tashqi kuzatuv (masalan, server o‘chib qolganini telefonga xabar qilish) bunga kirmaydi — sayt o‘chsa, bu sahifa ham ochilmaydi.
+- `question-bank` — Arena «Savollar blankasi» kutubxonasi (`prompts/arena-2.txt`), hammaga. `arena` va `files` ham kerak. Odam o‘z blankasini kutubxonaga qo‘yadi, muqova va savol rasmini yuklaydi, boshqalarning blankasi bilan o‘ynaydi. Yopiq bo‘lsa Arena ishlayveradi: har kim faqat o‘z blankalari va UniStay tayyorlagan beshta blanka bilan o‘ynaydi. Rasmlar fayllar papkasida (`files`, `purpose = 'arena'`), zaxiraga kiradi. Ko‘chirma: `0015_arena_bank.sql`. Arena o‘zi **Boshqaruv → Sayt boshqaruvi → Dars bo‘limlari**da ochiladi.
 
 14–16.1 ni birga sinash uchun qo‘shiladigan qism: `+files,+finance,+teacher-courses,+trial-lessons,+teacher-apply,+order-care,+earnings,+promo-codes,+referral`. Qabul sinovi shu to‘plam bilan o‘tgan. Beshta yangi ko‘chirma bor (`0010`–`0014`): yangilashdan oldin zaxira olish shart, chunki oldingi kod yangi bazada ishlamaydi. Ortga qaytish — o‘sha zaxirani tiklash (7-bo‘lim).
 

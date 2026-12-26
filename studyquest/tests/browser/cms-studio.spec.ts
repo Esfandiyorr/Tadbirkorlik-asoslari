@@ -218,3 +218,46 @@ test('closed trial: published changes stay with the staff until the chief admini
   await expect(student.locator('.sidebar a[href="#library"]')).toHaveText('Sinov javoni');
   await student.context().close();
 });
+
+test('Arena o‘yini muqovasi: almashtirilsa Arenada darhol ko‘rinadi, asl rasm qaytadi', async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await cms(page.request, { op: 'mode', mode: 'all' });
+  const arena = (mode: string) =>
+    page.request.post('/api/learn', { data: { part: 'arena', mode } });
+  expect((await arena('all')).ok()).toBe(true);
+  const student = await person(page, 'demo-student');
+  try {
+    const cover = student.locator('.ar-game.g-race .ar-cover-img');
+    const open = async (src: RegExp) => {
+      await expect(async () => {
+        await student.goto('/?t=' + Date.now() + '#arena', { waitUntil: 'domcontentloaded' });
+        await expect(cover).toHaveAttribute('src', src, { timeout: 4000 });
+      }).toPass({ timeout: 30000 });
+      await expect
+        .poll(() => cover.evaluate((x) => (x as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(0);
+    };
+    await open(/\/arena\/jamoaviy-poyga\.webp/);
+    const studio = await openStudio(page, 'Logotip va brend');
+    const cell = studio.locator('.st-grid button').filter({ hasText: 'Jamoaviy poyga' });
+    await cell.click();
+    const image = page.getByRole('dialog').last();
+    await image.locator('input[type=file]').setInputFiles('public/skins/daftar/cover-team.webp');
+    await image.getByRole('button', { name: 'Nashr qilish' }).click();
+    await expect(cell).toContainText('Almashtirilgan');
+    await open(/\/api\/site\/img\//);
+    await cell.click();
+    await image.getByRole('button', { name: 'Asl rasmni tiklash' }).click();
+    await page
+      .getByRole('dialog', { name: 'Standartga qaytarish' })
+      .getByRole('button', { name: 'Standartga qaytarish' })
+      .click();
+    await expect(cell).not.toContainText('Almashtirilgan');
+    await open(/\/arena\/jamoaviy-poyga\.webp/);
+  } finally {
+    await arena('off');
+    await student.context().close();
+  }
+});

@@ -1,5 +1,7 @@
 /* 🏟 09: Arena — brauzer va server uchun umumiy turlar (server: lib/server/arena/engine.ts). */
+import type { BankCat } from './bank';
 import type { ArenaMode, ArenaShow, ArenaStatus } from './core';
+import type { ArenaStats } from './level';
 
 /** Brend belgisi (SVG yo'li). Rastr rasm yoki nom yozilgan belgi ishlatilmaydi — javobni oshkor qiladi. */
 export type ArenaLogo = { d: string; hex: string; vb?: string };
@@ -9,6 +11,8 @@ export type ArenaQuestionView = {
   q: string;
   a: string[];
   logo?: ArenaLogo;
+  /** savol yonidagi rasm kaliti (lib/arena/bank.ts: arenaImg) */
+  img?: string;
   /** kurs mavzusi (savol mavzu testidan olingan bo'lsa) */
   topic?: { t: string; n: number; title: string };
 };
@@ -50,6 +54,7 @@ export type ArenaResultItem = {
   choice: number | null;
   ok: boolean;
   logo?: ArenaLogo;
+  img?: string;
   topic?: { t: string; n: number; title: string };
 };
 /** Shaxsiy yakuniy natija va qaytarish kerak bo'lgan mavzular. */
@@ -73,6 +78,10 @@ export type ArenaRoomView = {
   status: ArenaStatus;
   official: boolean;
   role: 'host' | 'player' | 'viewer';
+  /** tashkilotchi o'zi ham o'ynaydi (ballsiz xona) */
+  play?: boolean;
+  /** bir kishilik o'yin: kod yo'q, boshqa odam qo'shilmaydi */
+  solo?: boolean;
   total: number;
   qi: number;
   perQ: number;
@@ -111,9 +120,34 @@ export type ArenaRoomCard = {
   status: ArenaStatus;
   at: number;
   players?: number;
+  solo?: boolean;
+  /** Faol xonani shu odam ochgan. */
+  own?: boolean;
   mine?: { points: number; correct: number; total: number };
 };
-export type ArenaSetCard = { id: string; title: string; n: number; at: number };
+/** Blanka kartasi: to'g'ri javob ham, egasining ichki id si ham yo'q. */
+export type ArenaSetCard = {
+  id: string;
+  title: string;
+  cat: BankCat;
+  n: number;
+  at: number;
+  cover?: string;
+  /** muallif ko'rsatgan nom (taxallus) */
+  by: string;
+  /** o'qituvchi yoki administrator tuzgan */
+  staff?: boolean;
+  /** UniStay tayyorlagan */
+  ready?: boolean;
+  mine?: boolean;
+  shared: boolean;
+  /** yashirilgan: sababi (faqat egasi va moderator ko'radi) */
+  hidden?: string;
+  /** shu blanka bilan necha marta o'yin ochilgan */
+  uses?: number;
+};
+/** Blankadagi savol (tahrirlashda va saqlashda). */
+export type ArenaQuestionInput = { q: string; a: string[]; c: number; e?: string; img?: string };
 export type ArenaTopicChoice = { t: string; n: number; title: string; count: number };
 
 /** GET /api/arena */
@@ -129,7 +163,11 @@ export type ArenaHome = {
   recent: ArenaRoomCard[];
   review: { t: string; n: number; title: string; wrong: number }[];
   topics: ArenaTopicChoice[];
+  /** o'z blankalarim */
   sets: ArenaSetCard[];
+  /** kutubxonadan bir nechtasi (bosh sahifadagi qator) */
+  bank: ArenaSetCard[];
+  stats: ArenaStats | null;
 };
 
 export type ArenaReport = {
@@ -148,6 +186,7 @@ export type ArenaReport = {
     i: number;
     q: string;
     c: string;
+    img?: string;
     topic?: { t: string; n: number; title: string };
     answered: number;
     pct: number;

@@ -62,7 +62,11 @@ test('a teacher runs a live quiz: QR-code join, server-confirmed answers, review
   await closeOpenRooms(t);
   await t.goto('/#arena', { waitUntil: 'domcontentloaded' });
   await expect(t.locator('.ar-hero h1')).toBeVisible();
-  await t.locator('.ar-mode.m-classic').click();
+  // «Jonli test» — Savollar blankasi (kurs mavzulari emas); mavzu bo'yicha o'yin pastdagi havolada qoldi
+  await t.locator('.ar-game.g-live').click();
+  await expect(t.locator('.ar-sets .ar-set').first()).toBeVisible();
+  await expect(t.locator('.ar-topic-pick')).toHaveCount(0);
+  await t.goto('/#arena/yangi/classic/mavzular', { waitUntil: 'domcontentloaded' });
   await expect(t.locator('.ar-form')).toBeVisible();
   const topics = t.locator('.ar-topic-pick input[type=checkbox]');
   await topics.nth(0).check();
@@ -301,7 +305,14 @@ test('Arena works in the Daftar design and on a phone without sideways scrolling
   const s = await user(browser, 'demo-student', true);
   expect((await s.request.put('/api/skin', { data: { skin: 'daftar' } })).ok()).toBe(true);
   try {
-    for (const r of ['arena', 'arena/yangi/race', 'arena/kod/123456', 'arena/vositalar']) {
+    for (const r of [
+      'arena',
+      'arena/blanka',
+      'arena/blanka/yangi',
+      'arena/yangi/race',
+      'arena/kod/123456',
+      'arena/vositalar',
+    ]) {
       await s.goto('/#' + r, { waitUntil: 'domcontentloaded' });
       await s.waitForTimeout(700);
       await expect(s.locator('html')).toHaveAttribute('data-skin', 'daftar');

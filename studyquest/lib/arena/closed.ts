@@ -1,4 +1,4 @@
-/* 🔒 09: eski o'yinlar yopildi. Arena'da faqat «Jonli test» (klassik, Jamoaviy poyga, Brendni top — lib/arena/core.ts)
+/* 🔒 09: eski o'yinlar yopildi. Arena'da faqat «Jonli test» (klassik, Jamoaviy poyga, Logoni top — lib/arena/core.ts)
    va o'yin bo'lmagan «Vositalar» (metodlar, jonli auditoriya vositalari, talaba xizmatlari, foydali saytlar) qoladi.
    Yopilganlar menyu, qidiruv, bosh sahifa va eski havolalardan ko'rinmaydi; server yangi o'yin boshlamaydi va yangi
    ball yozmaydi (proxy.ts, lib/server/news.ts, lib/server/live-admin.ts). Eski natijalar va ballar o'chirilmaydi,
@@ -77,4 +77,4 @@ export const closedGameApi = (path: string, method: string) =>
   (path === '/api/race' || path === '/api/live') && method !== 'GET' && method !== 'HEAD';
 
 export const GAME_CLOSED =
-  'Bu o‘yin yopilgan. Arena’da endi «Jonli test» (klassik, Jamoaviy poyga, Brendni top) ishlaydi. Eski natijalar saqlangan.';
+  'Bu o‘yin yopilgan. Arena’da endi «Jonli test» (klassik, Jamoaviy poyga, Logoni top) ishlaydi. Eski natijalar saqlangan.';

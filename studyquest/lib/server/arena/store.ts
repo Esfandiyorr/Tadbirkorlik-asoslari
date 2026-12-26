@@ -1,7 +1,9 @@
 import 'server-only';
 import crypto from 'node:crypto';
 import type { ArenaMode, ArenaShow, ArenaStatus } from '../../arena/core';
-import type { ArenaLogo } from '../../arena/types';
+import { isBankCat, type BankCat } from '../../arena/bank';
+import type { ArenaStats } from '../../arena/level';
+import type { ArenaLogo, ArenaQuestionInput } from '../../arena/types';
 import { siteGet, siteTransaction, siteUpdate } from '../site-content';
 import { standalone } from '../unistay/mode';
 
@@ -23,6 +25,8 @@ export type RoomQ = {
   /** «Xatolarim daftari» kaliti (mavzu testidagi savol bo'lsa) */
   k?: string;
   logo?: ArenaLogo;
+  /** savol yonidagi rasm (lib/server/arena/images.ts) */
+  img?: string;
 };
 export type RoomRec = {
   id: string;
@@ -30,6 +34,12 @@ export type RoomRec = {
   owner: string;
   ownerName: string;
   official: boolean;
+  /** tashkilotchi o'zi ham o'ynaydi — xona doim ballsiz */
+  play?: boolean;
+  /** bir kishilik o'yin: kod bilan hech kim qo'shila olmaydi */
+  solo?: boolean;
+  /** savollardagi rasmlar kaliti (blanka o'zgarsa ham xona natijasidagi rasm o'chmasin) */
+  pics?: string[];
   mode: ArenaMode;
   show: ArenaShow;
   title: string;
@@ -76,9 +86,20 @@ export type AnswerRec = {
 export type QSetRec = {
   id: string;
   title: string;
-  qs: { q: string; a: string[]; c: number; e?: string }[];
+  qs: ArenaQuestionInput[];
   at: number;
+  cat: BankCat;
+  cover?: string;
+  shared: boolean;
+  by: string;
+  staff?: boolean;
+  uses: number;
+  /** moderator yashirgan: sababi */
+  hidden?: string;
 };
+/** Egasi kim ekani tashqariga chiqmaydi — faqat «meniki» belgisi. */
+export type FoundSet = QSetRec & { mine: boolean };
+export type SetCard = Omit<FoundSet, 'qs'> & { n: number };
 
 export interface ArenaStore {
   kind: 'site' | 'pg';
@@ -109,10 +130,31 @@ export interface ArenaStore {
     actor: string | null,
     meta?: Record<string, string | number | boolean>,
   ): Promise<void>;
+  /** o'ynalgan va o'tkazilgan o'yinlar (yakunlanganlari) */
+  stats(uid: string): Promise<Omit<ArenaStats, 'shared'>>;
   sets(owner: string): Promise<QSetRec[]>;
-  saveSet(owner: string, s: QSetRec): Promise<void>;
+  /** nom, savollar, yo'nalish, muqova, ulashish; `uses` va `hidden` bu yerda o'zgarmaydi */
+  saveSet(owner: string, s: Omit<QSetRec, 'uses' | 'hidden'>): Promise<void>;
   dropSet(owner: string, id: string): Promise<void>;
+  /** id bo'yicha (kim ko'rishi mumkinligini bank.ts tekshiradi) */
+  set(id: string, uid: string): Promise<FoundSet | null>;
+  /** kutubxonaga qo'yilgan blankalar, yangilari oldin */
+  library(uid: string): Promise<SetCard[]>;
+  usedSet(id: string): Promise<void>;
+  hideSet(id: string, why: string | null): Promise<void>;
+  /** shu rasmlardan qaysilari biror xonada ishlatilgan */
+  picsInRooms(keys: string[]): Promise<string[]>;
 }
+
+/** Eski blankada (0015 dan oldin) yo'nalish, muallif va ulashish belgisi yo'q. */
+const whole = (s: QSetRec): QSetRec => ({
+  ...s,
+  cat: isBankCat(s.cat) ? s.cat : 'other',
+  shared: !!s.shared,
+  by: s.by || '',
+  uses: s.uses || 0,
+});
+const cardOf = ({ qs, ...s }: FoundSet): SetCard => ({ ...s, n: qs.length });
 
 /** Foydalanuvchi id si yo'l kaliti sifatida: xesh (id ichidagi belgilar yo'lni buzmaydi, to'qnashmaydi). */
 export const keyOf = (uid: string) =>
@@ -242,17 +284,77 @@ export const siteStore: ArenaStore = {
       },
     }).catch(() => {});
   },
+  async stats(uid) {
+    const [rooms, hosted] = await Promise.all([
+      this.joinedRooms(uid, 500),
+      this.ownedRooms(uid, 500),
+    ]);
+    const out = { games: 0, answered: 0, correct: 0, perfect: 0, hosted: 0 };
+    for (const r of rooms.filter((x) => x.status === 'done')) {
+      const mine = (await this.answers(r.id)).filter((x) => x.uid === uid);
+      const ok = mine.filter((x) => x.ok).length;
+      out.games++;
+      out.answered += mine.length;
+      out.correct += ok;
+      if (ok === r.qs.length) out.perfect++;
+    }
+    out.hosted = hosted.filter((r) => r.status === 'done' && !r.solo).length;
+    return out;
+  },
   async sets(owner) {
     const all = (await siteGet<Record<string, QSetRec>>(P + 'sets/' + keyOf(owner))) || {};
-    return Object.values(all).sort((x, y) => y.at - x.at);
+    return Object.values(all)
+      .map(whole)
+      .sort((x, y) => y.at - x.at);
   },
   async saveSet(owner, s) {
-    await siteUpdate({ [P + 'sets/' + keyOf(owner) + '/' + s.id]: s });
+    await siteTransaction<QSetRec>(P + 'sets/' + keyOf(owner) + '/' + s.id, (cur) => ({
+      ...s,
+      uses: cur?.uses || 0,
+      ...(cur?.hidden ? { hidden: cur.hidden } : {}),
+    }));
   },
   async dropSet(owner, id) {
     await siteUpdate({ [P + 'sets/' + keyOf(owner) + '/' + id]: null });
   },
+  async set(id, uid) {
+    const at = await placeOfSet(id);
+    return at ? { ...whole(at.set), mine: at.owner === keyOf(uid) } : null;
+  },
+  async library(uid) {
+    const all = (await siteGet<Record<string, Record<string, QSetRec>>>(P + 'sets')) || {};
+    return Object.entries(all)
+      .flatMap(([owner, sets]) =>
+        Object.values(sets || {}).map((s) => ({ ...whole(s), mine: owner === keyOf(uid) })),
+      )
+      .filter((s) => s.shared)
+      .sort((x, y) => y.at - x.at)
+      .map(cardOf);
+  },
+  async usedSet(id) {
+    const at = await placeOfSet(id);
+    if (at)
+      await siteTransaction<QSetRec>(P + 'sets/' + at.owner + '/' + id, (cur) =>
+        cur ? { ...cur, uses: (cur.uses || 0) + 1 } : cur,
+      );
+  },
+  async hideSet(id, why) {
+    const at = await placeOfSet(id);
+    if (at) await siteUpdate({ [P + 'sets/' + at.owner + '/' + id + '/hidden']: why });
+  },
+  async picsInRooms(keys) {
+    const rooms = Object.values((await siteGet<Record<string, RoomRec>>(P + 'rooms')) || {});
+    const used = new Set(rooms.flatMap((r) => r.pics || []));
+    return keys.filter((k) => used.has(k));
+  },
 };
+
+/** Blanka qaysi egada: sinov va demo rejimida ma'lumot oz — ro'yxatdan topiladi. */
+async function placeOfSet(id: string) {
+  const all = (await siteGet<Record<string, Record<string, QSetRec>>>(P + 'sets')) || {};
+  for (const [owner, sets] of Object.entries(all)) if (sets?.[id]) return { owner, set: sets[id] };
+  return null;
+}
 
 /** Joriy rejim uchun ombor. Sinovlarda globalThis.__arenaStore bilan almashtiriladi. */
 export async function arenaStore(): Promise<ArenaStore> {

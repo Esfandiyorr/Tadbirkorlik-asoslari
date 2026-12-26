@@ -1,58 +1,93 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { ArrowLeft, Download, Pencil, Plus, Save, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  EyeOff,
+  Flag,
+  Library,
+  Lock,
+  Pencil,
+  Play,
+  Plus,
+  Search,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { useApp } from '../provider';
 import { navigate } from '../nav';
 import { Button } from '../ui/button';
-import { localQuizzes, tri, useArenaApi } from './api';
+import { ReportProblem } from '../report-problem';
+import { tri, useArenaApi } from './api';
+import { NewSetTile, SetAuthor, SetCover, SetTile, useCatName } from './cards';
 import { ARENA } from '@/lib/arena/core';
-import type { ArenaHome, ArenaSetCard } from '@/lib/arena/types';
+import {
+  BANK,
+  BANK_CATS,
+  type BankCat,
+  type BankList,
+  type BankSet,
+  type BankWho,
+} from '@/lib/arena/bank';
+import type { ArenaSetCard } from '@/lib/arena/types';
 
-/* 📚 09: savollar to'plami — o'qituvchi (yoki talaba) o'z savollarini saqlaydi va xona ochishda tanlaydi.
-   Serverda saqlanadi (20 ta to'plamgacha, har birida 30 savolgacha); egasidan boshqa hech kim ko'rmaydi. */
+/* 📚 «Savollar blankasi»: kutubxona (qidiruv, yo'nalish, meniki) va bitta blanka sahifasi — bir o'zi ishlash yoki
+   boshqalarni chaqirib o'yin tashkil etish. Bu yerga to'g'ri javob kelmaydi (lib/server/arena/bank.ts). */
 
-type Q = { q: string; a: string[]; c: number; e?: string };
-const blank = (): Q => ({ q: '', a: ['', '', '', ''], c: 0, e: '' });
-
-export function ArenaBank({ id }: { id?: string }) {
-  if (id) return <SetEditor id={id === 'yangi' ? '' : id} />;
-  return <SetList />;
-}
-
-function SetList() {
-  const { lang, toast } = useApp();
+export function ArenaBank({ race, mine }: { race?: boolean; mine?: boolean }) {
+  const { lang } = useApp();
   const L = tri(lang);
-  const { get, post } = useArenaApi();
-  const [sets, setSets] = useState<ArenaSetCard[] | null>(null);
+  const { get } = useArenaApi();
+  const cat = useCatName();
+  const [who, setWho] = useState<BankWho>(mine ? 'mine' : 'all');
+  const [pick, setPick] = useState<BankCat | ''>('');
+  const [text, setText] = useState('');
+  const [q, setQ] = useState('');
+  const [list, setList] = useState<BankList | null>(null);
+  const [items, setItems] = useState<ArenaSetCard[]>([]);
   const [err, setErr] = useState('');
-  const load = () =>
-    get<ArenaHome>()
-      .then((h) => setSets(h.sets))
-      .catch((e: Error) => setErr(e.message));
+  const [busy, setBusy] = useState(false);
+  // eski so'rovning javobi yangi filtr ustiga yozilmasin
+  const turn = useRef(0);
+  const load = useCallback(
+    async (from: number) => {
+      const my = ++turn.current;
+      setBusy(true);
+      try {
+        const r = await get<BankList>(
+          '?' + new URLSearchParams({ bank: who, q, cat: pick, from: String(from) }),
+        );
+        if (my !== turn.current) return;
+        setList(r);
+        setItems((x) => (from ? [...x, ...r.items] : r.items));
+        setErr('');
+      } catch (e) {
+        if (my === turn.current) setErr((e as Error).message);
+      } finally {
+        if (my === turn.current) setBusy(false);
+      }
+    },
+    [get, who, q, pick],
+  );
+  useEffect(() => void load(0), [load]);
   useEffect(() => {
-    void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const drop = async (s: ArenaSetCard) => {
-    if (
-      !confirm(
-        L(
-          '«{title}» o‘chirilsinmi?',
-          'Delete “{title}”?',
-          'Удалить «{title}»?',
-          'arena.delete.message',
-          { title: s.title },
-        ),
-      )
-    )
-      return;
-    try {
-      await post({ op: 'dropSet', id: s.id });
-      void load();
-    } catch (e) {
-      toast((e as Error).message);
-    }
-  };
+    const t = setTimeout(() => setQ(text.trim()), 300);
+    return () => clearTimeout(t);
+  }, [text]);
+  const tabs: [BankWho, string][] = [
+    ['all', L('Kutubxona', 'Library', 'Библиотека', 'arena.library.text')],
+    [
+      'mine',
+      L('Meniki', 'Mine', 'Мои', 'arena.mine.text') +
+        (list && list.mine ? ' (' + list.mine + ')' : ''),
+    ],
+    ...(list?.mod
+      ? ([['hidden', L('Yashirilgan', 'Hidden', 'Скрытые', 'arena.hidden.text')]] as [
+          BankWho,
+          string,
+        ][])
+      : []),
+  ];
+  const playable = race ? items.filter((s) => s.n >= ARENA.minQ) : items;
   return (
     <div className="ar-bank">
       <header className="ar-room-head">
@@ -61,297 +96,458 @@ function SetList() {
         </Button>
         <div className="ar-room-title">
           <h1>
-            {L('Savollar to‘plami', 'Question bank', 'Банк вопросов', 'arena.question-bank.title')}
+            {race
+              ? L(
+                  'Jamoaviy poyga: blanka tanlang',
+                  'Team race: pick a set',
+                  'Гонка: выберите бланк',
+                  'arena.team-race-pick-set.title',
+                )
+              : L(
+                  'Savollar blankasi',
+                  'Question sets',
+                  'Бланки вопросов',
+                  'arena.question-sets-2.title',
+                )}
           </h1>
           <small>
-            {L(
-              'O‘z savollaringiz — faqat sizga ko‘rinadi. Xona ochishda «Savollar to‘plamim» manbasini tanlang.',
-              'Your own questions — visible only to you. Pick “My question sets” when opening a room.',
-              'Ваши вопросы — видны только вам. Выберите «Мои наборы» при открытии комнаты.',
-              'arena.own-questions-visible-only.text',
-            )}
+            {race
+              ? L(
+                  'Jamoalar shu blankadagi savollar bo‘yicha bellashadi.',
+                  'Teams will compete on the questions of this set.',
+                  'Команды сразятся по вопросам этого бланка.',
+                  'arena.teams-will-compete-on.text',
+                )
+              : L(
+                  'Blankani tanlang: o‘zingiz ishlang yoki do‘stlaringizni o‘yinga chaqiring.',
+                  'Pick a set: play it yourself or invite friends to a game.',
+                  'Выберите бланк: пройдите сами или позовите друзей.',
+                  'arena.pick-set-play-it.text',
+                )}
           </small>
         </div>
-        <Button
-          onClick={() => navigate('arena/toplam/yangi')}
-          disabled={!!sets && sets.length >= 20}
-        >
-          <Plus size={16} />{' '}
-          {L('Yangi to‘plam', 'New set', 'Новый набор', 'arena.new-set-2.button')}
+        <Button onClick={() => navigate('arena/blanka/yangi')}>
+          <Plus size={16} /> {L('Yangi blanka', 'New set', 'Новый бланк', 'arena.new-set.button')}
         </Button>
       </header>
-      {err && (
-        <p className="panel ar-panel" role="alert">
-          {err}
-        </p>
-      )}
-      {!sets && !err && <div className="skeleton h-40" />}
-      {sets && (
-        <ul className="ar-rooms">
-          {sets.map((s) => (
-            <li key={s.id} className="ar-room-card">
-              <span className="ar-room-main">
-                <b>{s.title}</b>
-                <small>
-                  {s.n} {L('ta savol', 'questions', 'вопросов', 'arena.questions.text')}
-                </small>
-              </span>
-              <Button variant="outline" size="sm" onClick={() => navigate('arena/toplam/' + s.id)}>
-                <Pencil size={14} /> {L('Tahrirlash', 'Edit', 'Изменить', 'arena.edit.button')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => drop(s)}
-                aria-label={L('O‘chirish', 'Delete', 'Удалить', 'arena.delete.aria')}
-              >
-                <Trash2 size={14} />
-              </Button>
-            </li>
+
+      <div className="ar-bank-bar">
+        <label className="ar-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            type="search"
+            value={text}
+            maxLength={80}
+            placeholder={L(
+              'Blanka nomi yoki muallifi',
+              'Set title or author',
+              'Название или автор',
+              'arena.set-title-author.placeholder',
+            )}
+            aria-label={L(
+              'Blanka qidirish',
+              'Search sets',
+              'Поиск бланков',
+              'arena.search-sets.aria',
+            )}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </label>
+        <div
+          className="ar-tabs"
+          role="group"
+          aria-label={L('Ko‘rsatish', 'Show', 'Показать', 'arena.show.aria')}
+        >
+          {tabs.map(([v, t]) => (
+            <button key={v} type="button" aria-pressed={who === v} onClick={() => setWho(v)}>
+              {t}
+            </button>
           ))}
-          {!sets.length && (
-            <li className="ar-empty">
-              {L(
-                'Hali to‘plam yo‘q.',
-                'No sets yet.',
-                'Наборов пока нет.',
-                'arena.no-sets-yet.empty',
-              )}
-            </li>
+        </div>
+      </div>
+      <div
+        className="ar-cats"
+        role="group"
+        aria-label={L('Yo‘nalish', 'Category', 'Направление', 'arena.category.aria')}
+      >
+        <button type="button" aria-pressed={!pick} onClick={() => setPick('')}>
+          {L(
+            'Barcha yo‘nalishlar',
+            'All categories',
+            'Все направления',
+            'arena.all-categories.button',
           )}
-        </ul>
+        </button>
+        {BANK_CATS.map((c) => (
+          <button key={c} type="button" aria-pressed={pick === c} onClick={() => setPick(c)}>
+            {cat(c)}
+          </button>
+        ))}
+      </div>
+
+      {err && (
+        <div className="panel ar-panel" role="alert">
+          <p>{err}</p>
+          <Button variant="outline" onClick={() => void load(0)}>
+            {L('Qayta urinish', 'Try again', 'Повторить', 'arena.try-again-3.button')}
+          </Button>
+        </div>
+      )}
+      {!list && !err && <div className="skeleton h-40" />}
+      {list && !err && (
+        <>
+          <ul className="ar-sets" aria-busy={busy}>
+            {!race && who !== 'hidden' && !q && !pick && (
+              <li>
+                <NewSetTile />
+              </li>
+            )}
+            {playable.map((s, i) => (
+              <li key={s.id}>
+                <SetTile
+                  set={s}
+                  to={race ? 'arena/yangi/race/' + s.id : 'arena/blanka/' + s.id}
+                  eager={i < 4}
+                />
+              </li>
+            ))}
+          </ul>
+          {!playable.length && (
+            <p className="ar-empty" role="status">
+              {who === 'mine' && !q && !pick
+                ? L(
+                    'Hali o‘z blankangiz yo‘q. Birinchisini tuzing — u faqat sizga ko‘rinadi, xohlasangiz kutubxonaga qo‘yasiz.',
+                    'You have no sets yet. Create the first one — it is private until you share it.',
+                    'У вас пока нет бланков. Создайте первый — он виден только вам, пока вы не поделитесь.',
+                    'arena.have-no-sets-yet.empty',
+                  )
+                : L(
+                    'Bunday blanka topilmadi.',
+                    'No sets found.',
+                    'Такой бланк не найден.',
+                    'arena.no-sets-found.empty',
+                  )}
+            </p>
+          )}
+          {list.more && (
+            <div className="ar-actions ar-center">
+              <Button variant="outline" disabled={busy} onClick={() => void load(items.length)}>
+                {L('Yana ko‘rsatish', 'Show more', 'Показать ещё', 'arena.show-more.button')}
+              </Button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
 }
 
-function SetEditor({ id }: { id: string }) {
+/** Bitta blanka: muqova, ma'lumoti, savollardan namuna va ikki yo'l — o'zim ishlayman yoki o'yin tashkil etaman. */
+export function ArenaSet({ id }: { id: string }) {
   const { lang, toast } = useApp();
   const L = tri(lang);
   const { get, post } = useArenaApi();
-  const [title, setTitle] = useState('');
-  const [qs, setQs] = useState<Q[]>(id ? [] : [blank()]);
-  const [loaded, setLoaded] = useState(!id);
-  const [busy, setBusy] = useState(false);
+  const cat = useCatName();
+  const [v, setV] = useState<BankSet | null>(null);
   const [err, setErr] = useState('');
-  const local = typeof window === 'undefined' ? [] : localQuizzes();
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (!id) return;
-    get<{ title: string; qs: Q[] }>('?set=' + id)
-      .then((s) => {
-        setTitle(s.title);
-        setQs(s.qs.map((q) => ({ ...q, a: [...q.a, '', '', ''].slice(0, 4), e: q.e || '' })));
-        setLoaded(true);
-      })
+    get<BankSet>('?blanka=' + id)
+      .then(setV)
       .catch((e: Error) => setErr(e.message));
   }, [get, id]);
-  const upd = (i: number, f: (q: Q) => Q) => setQs((xs) => xs.map((q, k) => (k === i ? f(q) : q)));
-  const clean = qs
-    .map((q) => {
-      const opts = q.a.map((x, k) => ({ x: x.trim(), k })).filter((o) => o.x);
-      const c = opts.findIndex((o) => o.k === q.c);
-      return {
-        q: q.q.trim(),
-        a: opts.map((o) => o.x),
-        c,
-        ...(q.e?.trim() ? { e: q.e.trim() } : {}),
-      };
-    })
-    .filter((q) => q.q.length >= 3 && q.a.length >= 2 && q.c >= 0);
-  const save = async () => {
+  const run = async (f: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
-    setErr('');
     try {
-      await post({ op: 'saveSet', ...(id ? { id } : {}), title: title.trim(), qs: clean });
-      toast(L('Saqlandi', 'Saved', 'Сохранено', 'arena.saved.message'));
-      navigate('arena/toplam');
+      await f();
     } catch (e) {
-      setErr((e as Error).message);
+      toast((e as Error).message);
     } finally {
       setBusy(false);
     }
   };
-  if (!loaded && !err) return <div className="skeleton h-40" />;
+  const back = (
+    <Button variant="ghost" onClick={() => navigate('arena/blanka')}>
+      <ArrowLeft size={18} /> {L('Blankalar', 'Sets', 'Бланки', 'arena.sets.button')}
+    </Button>
+  );
+  if (err)
+    return (
+      <section className="panel ar-panel" role="alert">
+        {back}
+        <h1>
+          {L(
+            'Blanka ochilmadi',
+            'Could not open the set',
+            'Бланк не открылся',
+            'arena.could-not-open-set.title',
+          )}
+        </h1>
+        <p>{err}</p>
+      </section>
+    );
+  if (!v) return <div className="skeleton h-40" />;
+  const s = v.set;
+  const short = s.n < ARENA.minQ;
+  const solo = () =>
+    run(async () => {
+      const r = await post<{ room: string }>({
+        op: 'create',
+        mode: 'classic',
+        source: 'set',
+        set: s.id,
+        count: Math.min(ARENA.maxQ, s.n),
+        perQ: 30,
+        show: 'each',
+        solo: true,
+      });
+      navigate('arena/xona/' + r.room);
+    });
+  const share = (on: boolean) =>
+    run(async () => {
+      setV(await post<BankSet>({ op: 'shareSet', id: s.id, on }));
+      toast(
+        on
+          ? L(
+              'Blanka kutubxonaga qo‘yildi',
+              'The set is in the library',
+              'Бланк в библиотеке',
+              'arena.set-in-library.message',
+            )
+          : L(
+              'Blanka endi faqat sizga ko‘rinadi',
+              'The set is private now',
+              'Бланк виден только вам',
+              'arena.set-private-now.message',
+            ),
+      );
+    });
+  const drop = () => {
+    if (
+      !confirm(
+        L(
+          '«{title}» o‘chirilsinmi?',
+          'Delete “{title}”?',
+          'Удалить «{title}»?',
+          'arena.delete.message',
+          {
+            title: s.title,
+          },
+        ),
+      )
+    )
+      return;
+    void run(async () => {
+      await post({ op: 'dropSet', id: s.id });
+      navigate('arena/blanka/meniki');
+    });
+  };
+  const hide = () => {
+    const why = s.hidden
+      ? null
+      : prompt(
+          L(
+            'Nega yashirilyapti? Sababini blanka egasi ko‘radi.',
+            'Why hide it? The owner will see the reason.',
+            'Почему скрываете? Причину увидит владелец.',
+            'arena.why-hide-it-owner.text',
+          ),
+        )?.trim();
+    if (why === undefined || why === '') return;
+    void run(async () => setV(await post<BankSet>({ op: 'hideSet', id: s.id, why })));
+  };
   return (
     <div className="ar-bank">
-      <header className="ar-room-head">
-        <Button variant="ghost" onClick={() => navigate('arena/toplam')}>
-          <ArrowLeft size={18} /> {L('To‘plamlar', 'Sets', 'Наборы', 'arena.sets.button')}
-        </Button>
-        <div className="ar-room-title">
-          <h1>
-            {id
-              ? L('To‘plamni tahrirlash', 'Edit set', 'Изменить набор', 'arena.edit-set.title')
-              : L('Yangi to‘plam', 'New set', 'Новый набор', 'arena.new-set.title')}
-          </h1>
-          <small>
-            {clean.length}/{qs.length}{' '}
-            {L(
-              'ta savol to‘liq',
-              'questions complete',
-              'вопросов заполнено',
-              'arena.questions-complete.text',
-            )}{' '}
-            ·{' '}
-            {L(
-              'to‘g‘ri javobni doira bilan belgilang',
-              'mark the right answer',
-              'отметьте верный ответ',
-              'arena.mark-right-answer.text',
-            )}
-          </small>
-        </div>
-      </header>
-      <div className="ar-form panel">
-        <label className="ar-field">
-          <span>{L('To‘plam nomi', 'Set title', 'Название набора', 'arena.set-title.label')}</span>
-          <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
-        </label>
-        {!id && local.length > 0 && (
-          <div className="ar-row">
-            <Download size={16} aria-hidden="true" />
-            <select
-              aria-label={L(
-                'Mening testlarimdan olish',
-                'Import from My quizzes',
-                'Импорт из Моих тестов',
-                'arena.import-from-my-quizzes.aria',
-              )}
-              value=""
-              onChange={(e) => {
-                const x = local.find((l) => l.id === e.target.value);
-                if (!x) return;
-                if (!title) setTitle(x.title);
-                setQs(
-                  x.qs.map((q) => ({ ...q, a: [...q.a, '', '', ''].slice(0, 4), e: q.e || '' })),
-                );
-              }}
-            >
-              <option value="">
+      <header className="ar-room-head">{back}</header>
+      <section className="ar-setpage" aria-labelledby="ar-set-h">
+        <SetCover cat={s.cat} cover={s.cover} eager />
+        <div className="ar-set-info">
+          <span className="ar-chip">{cat(s.cat)}</span>
+          <h1 id="ar-set-h">{s.title}</h1>
+          <p className="ar-set-meta">
+            <span>
+              {L('{n} savol', '{n} questions', '{n} вопр.', 'arena.questions-3.text', { n: s.n })}
+            </span>
+            <span>
+              <SetAuthor set={s} />
+            </span>
+            {!!s.uses && (
+              <span>
                 {L(
-                  '«Mening testlarim»dan olish…',
-                  'Import from “My quizzes”…',
-                  'Импорт из «Моих тестов»…',
-                  'arena.import-from-my-quizzes.label',
+                  '{n} marta o‘ynalgan',
+                  'played {n} times',
+                  'сыграно: {n}',
+                  'arena.played-times.text',
+                  {
+                    n: s.uses,
+                  },
                 )}
-              </option>
-              {local.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.title} ({x.qs.length})
-                </option>
-              ))}
-            </select>
+              </span>
+            )}
+            {s.mine && (
+              <span>
+                {s.shared ? (
+                  <Library size={14} aria-hidden="true" />
+                ) : (
+                  <Lock size={14} aria-hidden="true" />
+                )}{' '}
+                {s.shared
+                  ? L(
+                      'Kutubxonada — hammaga ochiq',
+                      'In the library — open to all',
+                      'В библиотеке — для всех',
+                      'arena.in-library-open-all.text',
+                    )
+                  : L(
+                      'Faqat sizga ko‘rinadi',
+                      'Visible only to you',
+                      'Видно только вам',
+                      'arena.visible-only.text',
+                    )}
+              </span>
+            )}
+          </p>
+          {s.hidden && (
+            <p className="ar-err" role="status">
+              <EyeOff size={15} aria-hidden="true" />{' '}
+              {L(
+                'Kutubxonadan yashirilgan. Sababi:',
+                'Hidden from the library. Reason:',
+                'Скрыт из библиотеки. Причина:',
+                'arena.hidden-from-library-reason.text',
+              )}{' '}
+              {s.hidden}
+            </p>
+          )}
+          {short && (
+            <p className="ar-err" role="status">
+              {L(
+                'O‘ynash uchun kamida {n} ta savol kerak.',
+                'At least {n} questions are needed to play.',
+                'Для игры нужно минимум {n} вопроса.',
+                'arena.at-least-questions-needed-2.text',
+                { n: ARENA.minQ },
+              )}
+            </p>
+          )}
+          <div className="ar-actions">
+            <Button
+              size="lg"
+              disabled={short}
+              onClick={() => navigate('arena/yangi/classic/' + s.id)}
+            >
+              <Users size={18} />{' '}
+              {L('O‘yin tashkil etish', 'Host a game', 'Провести игру', 'arena.host-game.button')}
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              disabled={busy || short}
+              onClick={() => void solo()}
+            >
+              <Play size={18} />{' '}
+              {L('O‘zim ishlayman', 'Play alone', 'Пройти самому', 'arena.play-alone.button')}
+            </Button>
+            <Button
+              size="lg"
+              variant="ghost"
+              disabled={short}
+              onClick={() => navigate('arena/yangi/race/' + s.id)}
+            >
+              <Flag size={17} />{' '}
+              {L('Jamoaviy poyga', 'Team race', 'Командная гонка', 'arena.team-race.button')}
+            </Button>
           </div>
-        )}
-        <ol className="ar-qedit">
-          {qs.map((q, i) => (
-            <li key={i}>
-              <div className="ar-row">
-                <b>{i + 1}.</b>
-                <textarea
-                  rows={2}
-                  maxLength={300}
-                  value={q.q}
-                  aria-label={
-                    L('Savol matni', 'Question text', 'Текст вопроса', 'arena.question-text.aria') +
-                    ' ' +
-                    (i + 1)
-                  }
-                  placeholder={L(
-                    'Savol matni',
-                    'Question text',
-                    'Текст вопроса',
-                    'arena.question-text.placeholder',
-                  )}
-                  onChange={(e) => upd(i, (x) => ({ ...x, q: e.target.value }))}
-                />
+          {(s.mine || v.mod) && (
+            <div className="ar-actions ar-set-own">
+              {(s.mine || v.mod) && (
                 <Button
-                  variant="ghost"
                   size="sm"
-                  aria-label={L(
-                    'Savolni o‘chirish',
-                    'Remove question',
-                    'Удалить вопрос',
-                    'arena.remove-question.aria',
-                  )}
-                  onClick={() => setQs((xs) => xs.filter((_, k) => k !== i))}
+                  variant="outline"
+                  onClick={() => navigate('arena/blanka/' + s.id + '/tahrir')}
                 >
-                  <Trash2 size={14} />
+                  <Pencil size={14} />{' '}
+                  {s.mine
+                    ? L('Tahrirlash', 'Edit', 'Изменить', 'arena.edit.button')
+                    : L(
+                        'Savollarni tekshirish',
+                        'Review questions',
+                        'Проверить вопросы',
+                        'arena.review-questions.button',
+                      )}
                 </Button>
-              </div>
-              <div className="ar-qopts">
-                {q.a.map((a, k) => (
-                  <label key={k} className={q.c === k ? 'is-right' : ''}>
-                    <input
-                      type="radio"
-                      name={'c' + i}
-                      checked={q.c === k}
-                      onChange={() => upd(i, (x) => ({ ...x, c: k }))}
-                      aria-label={
-                        L(
-                          'To‘g‘ri javob',
-                          'Right answer',
-                          'Верный ответ',
-                          'arena.right-answer.aria',
-                        ) +
-                        ' ' +
-                        'ABCD'[k]
-                      }
-                    />
-                    <span>{'ABCD'[k]}</span>
-                    <input
-                      value={a}
-                      maxLength={120}
-                      placeholder={
-                        L('Variant', 'Option', 'Вариант', 'arena.option.placeholder') +
-                        ' ' +
-                        'ABCD'[k]
-                      }
-                      onChange={(e) =>
-                        upd(i, (x) => ({
-                          ...x,
-                          a: x.a.map((y, j) => (j === k ? e.target.value : y)),
-                        }))
-                      }
-                    />
-                  </label>
-                ))}
-              </div>
-              <input
-                className="ar-qexp"
-                value={q.e || ''}
-                maxLength={300}
-                placeholder={L(
-                  'Qisqa izoh (ixtiyoriy)',
-                  'Short explanation (optional)',
-                  'Пояснение (необязательно)',
-                  'arena.short-explanation-optional.placeholder',
-                )}
-                onChange={(e) => upd(i, (x) => ({ ...x, e: e.target.value }))}
-              />
-            </li>
+              )}
+              {s.mine && (s.shared || v.share) && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy || (!s.shared && s.n < BANK.minShared)}
+                  onClick={() => void share(!s.shared)}
+                >
+                  {s.shared ? <Lock size={14} /> : <Library size={14} />}{' '}
+                  {s.shared
+                    ? L(
+                        'Kutubxonadan olish',
+                        'Remove from library',
+                        'Убрать из библиотеки',
+                        'arena.remove-from-library.button',
+                      )
+                    : L(
+                        'Kutubxonaga qo‘yish',
+                        'Add to library',
+                        'В библиотеку',
+                        'arena.add-library.button',
+                      )}
+                </Button>
+              )}
+              {s.mine && (
+                <Button size="sm" variant="ghost" disabled={busy} onClick={drop}>
+                  <Trash2 size={14} /> {L('O‘chirish', 'Delete', 'Удалить', 'arena.delete.button')}
+                </Button>
+              )}
+              {v.mod && s.shared && (
+                <Button size="sm" variant="ghost" disabled={busy} onClick={hide}>
+                  <EyeOff size={14} />{' '}
+                  {s.hidden
+                    ? L(
+                        'Kutubxonaga qaytarish',
+                        'Show in library',
+                        'Вернуть в библиотеку',
+                        'arena.show-in-library.button',
+                      )
+                    : L('Yashirish', 'Hide', 'Скрыть', 'arena.hide.button')}
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+      <section className="ar-sec" aria-labelledby="ar-sample-h">
+        <h2 id="ar-sample-h">
+          {L(
+            'Savollardan namuna',
+            'Sample questions',
+            'Примеры вопросов',
+            'arena.sample-questions.title',
+          )}
+        </h2>
+        <ol className="ar-sample">
+          {v.sample.map((q, i) => (
+            <li key={i}>{q}</li>
           ))}
         </ol>
-        <div className="ar-actions">
-          <Button
-            variant="outline"
-            disabled={qs.length >= ARENA.maxQ}
-            onClick={() => setQs((xs) => [...xs, blank()])}
-          >
-            <Plus size={16} />{' '}
-            {L('Savol qo‘shish', 'Add question', 'Добавить вопрос', 'arena.add-question.button')}
-          </Button>
-          <Button disabled={busy || !title.trim() || !clean.length} onClick={save}>
-            <Save size={16} /> {L('Saqlash', 'Save', 'Сохранить', 'arena.save.button')}
-          </Button>
-        </div>
-        {err && (
-          <p className="ar-err" role="alert">
-            {err}
-          </p>
-        )}
-      </div>
+      </section>
+      {!s.mine && (
+        <ReportProblem kind="arena" about={s.id} subject={s.title}>
+          {L(
+            'Blankada xato bor',
+            'Report this set',
+            'Ошибка в бланке',
+            'arena.report-this-set.text',
+          )}
+        </ReportProblem>
+      )}
     </div>
   );
 }

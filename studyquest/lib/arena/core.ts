@@ -1,4 +1,4 @@
-/* 🏟 09: Arena — «Jonli test» va uning turlari (klassik, Jamoaviy poyga, Brendni top). Brauzer va server uchun
+/* 🏟 09: Arena — «Jonli test» va uning turlari (klassik, Jamoaviy poyga, Logoni top). Brauzer va server uchun
    umumiy qoidalar: bal, jamoalar, o'rinlar, taxallus. Hammasi sof funksiyalar (sinovlarda to'g'ridan-to'g'ri
    tekshiriladi). Ball faqat serverda hisoblanadi — mijoz yuborgan ball umuman qabul qilinmaydi.
 

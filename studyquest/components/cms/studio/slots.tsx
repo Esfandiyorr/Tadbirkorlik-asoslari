@@ -142,6 +142,10 @@ export function Brand() {
         />
       </section>
       <section className="bo-card">
+        <h3>Arena o‘yinlari muqovasi</h3>
+        <SlotGrid rows={group('Arena muqovalari')} design={design} />
+      </section>
+      <section className="bo-card">
         <h3>Bosh sahifa illustratsiyasi</h3>
         <p className="bo-hint">
           Qaysi rasm ko‘rinishini foydalanuvchining o‘zi tanlaydi (rasmga ikki marta bosadi). Bu

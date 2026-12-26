@@ -10,6 +10,8 @@ import {
   Minimize2,
   Play,
   RotateCw,
+  Send,
+  Share2,
   SkipForward,
   Square,
   Users,
@@ -20,6 +22,7 @@ import { useApp } from '../provider';
 import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { ReportProblem } from '../report-problem';
+import { arenaImg } from '@/lib/arena/bank';
 import { QR, siteUrl } from '../edu/ui';
 import { BrandLogo, TeamBadge } from './art';
 import { JoinForm, MODE_INFO } from './home';
@@ -185,6 +188,25 @@ function Options({
   );
 }
 
+/** Savol yonidagi rasm. Ochilmasa (aloqa yo'q) — savol matni baribir o'qiladi. */
+function QuestionImage({ img, small }: { img: string; small?: boolean }) {
+  const { lang } = useApp();
+  const L = tri(lang);
+  const [broken, setBroken] = useState(false);
+  if (broken) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={'ar-q-img' + (small ? ' is-small' : '')}
+      src={arenaImg(img)}
+      alt={L('Savol rasmi', 'Question picture', 'Картинка вопроса', 'arena.question-picture.alt')}
+      decoding="async"
+      loading={small ? 'lazy' : 'eager'}
+      onError={() => setBroken(true)}
+    />
+  );
+}
+
 function TopList({ top, L }: { top: ArenaTop[]; L: ReturnType<typeof tri> }) {
   if (!top.length) return null;
   return (
@@ -269,7 +291,7 @@ function ResultCard({ view, L }: { view: ArenaRoomView; L: ReturnType<typeof tri
             {L('ball', 'points', 'баллов', 'arena.points.text')}
           </li>
         )}
-        {r.place && view.mode !== 'race' ? (
+        {r.place && view.mode !== 'race' && !view.solo ? (
           <li>
             <b>{r.place}</b>
             {L('o‘rin', 'place', 'место', 'arena.place.text')}
@@ -277,19 +299,26 @@ function ResultCard({ view, L }: { view: ArenaRoomView; L: ReturnType<typeof tri
         ) : null}
       </ul>
       <p className="ar-note">
-        {r.counted
+        {view.solo
           ? L(
-              'Ball Arena baliga qo‘shildi. Arena bali XP va bahodan alohida.',
-              'Points were added to your Arena points, separate from XP and grades.',
-              'Баллы добавлены к баллам Арены — отдельно от XP и оценок.',
-              'arena.points-were-added-arena.text',
+              'Bir kishilik o‘yin: natija faqat sizga ko‘rinadi.',
+              'Solo game: only you can see the result.',
+              'Одиночная игра: результат виден только вам.',
+              'arena.solo-game-only-can.text',
             )
-          : L(
-              'Bu xona ballsiz: natija Arena reytingiga qo‘shilmaydi.',
-              'This room is unranked: points are not added to the Arena ranking.',
-              'Комната без рейтинга: баллы не идут в рейтинг Арены.',
-              'arena.this-room-unranked-points.text',
-            )}
+          : r.counted
+            ? L(
+                'Ball Arena baliga qo‘shildi. Arena bali XP va bahodan alohida.',
+                'Points were added to your Arena points, separate from XP and grades.',
+                'Баллы добавлены к баллам Арены — отдельно от XP и оценок.',
+                'arena.points-were-added-arena.text',
+              )
+            : L(
+                'Bu xona ballsiz: natija Arena reytingiga qo‘shilmaydi.',
+                'This room is unranked: points are not added to the Arena ranking.',
+                'Комната без рейтинга: баллы не идут в рейтинг Арены.',
+                'arena.this-room-unranked-points.text',
+              )}
       </p>
       {r.review.length > 0 && (
         <>
@@ -337,6 +366,7 @@ function ResultCard({ view, L }: { view: ArenaRoomView; L: ReturnType<typeof tri
           {r.items.map((x) => (
             <li key={x.i} className={x.ok ? 'is-ok' : 'is-bad'}>
               {x.logo && <BrandLogo logo={x.logo} size={40} />}
+              {x.img && <QuestionImage img={x.img} small />}
               <p>{x.q}</p>
               <p>
                 <Check size={14} aria-hidden="true" /> {x.a[x.c]}
@@ -524,6 +554,8 @@ export function ArenaRoom({ id }: { id: string }) {
 
   const host = view.role === 'host';
   const staffView = view.role !== 'player';
+  // tashkilotchi o'zi ham o'ynasa (yoki bir o'zi ishlasa) — javob beradi va o'z natijasini ko'radi
+  const playing = !!view.me;
   const q = view.question;
   const serverAnswer = view.me?.answer || null;
   const chosen =
@@ -531,6 +563,13 @@ export function ArenaRoom({ id }: { id: string }) {
   const live = view.status === 'lobby' || view.status === 'question';
   const modeName = L(...MODE_INFO[view.mode][0]);
   const link = view.code ? siteUrl('arena/kod/' + view.code) : '';
+  const invite = L(
+    'Arena o‘yiniga qo‘shiling: {title}. Kod: {code}',
+    'Join my Arena game: {title}. Code: {code}',
+    'Присоединяйтесь к игре: {title}. Код: {code}',
+    'arena.join-my-arena-game.text',
+    { title: view.title || modeName, code: view.code },
+  );
 
   const head = (
     <header className="ar-room-head">
@@ -540,7 +579,9 @@ export function ArenaRoom({ id }: { id: string }) {
         <small>
           {[
             view.title && view.title !== modeName ? modeName : '',
-            view.official ? '' : L('ballsiz', 'unranked', 'без рейтинга', 'arena.unranked.text'),
+            view.official || view.solo
+              ? ''
+              : L('ballsiz', 'unranked', 'без рейтинга', 'arena.unranked.text'),
             view.me?.nick || '',
           ]
             .filter(Boolean)
@@ -548,10 +589,11 @@ export function ArenaRoom({ id }: { id: string }) {
         </small>
       </div>
       {view.me?.team && <TeamBadge team={view.me.team} lang={lang} />}
-      {staffView && (
+      {staffView && !view.solo && (
         <Button
           variant="outline"
           size="sm"
+          className="ar-stage-btn"
           onClick={() => setStage((s) => !s)}
           aria-pressed={stage}
           title={L(
@@ -635,6 +677,44 @@ export function ArenaRoom({ id }: { id: string }) {
                     'arena.copy-link.button',
                   )}
                 </Button>
+              )}
+              {!stage && link && (
+                <div className="ar-actions ar-center">
+                  <Button size="sm" variant="outline" asChild>
+                    <a
+                      href={
+                        'https://t.me/share/url?url=' +
+                        encodeURIComponent(link) +
+                        '&text=' +
+                        encodeURIComponent(invite)
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Send size={15} />{' '}
+                      {L(
+                        'Telegramda chaqirish',
+                        'Invite in Telegram',
+                        'Позвать в Telegram',
+                        'arena.invite-in-telegram.label',
+                      )}
+                    </a>
+                  </Button>
+                  {typeof navigator !== 'undefined' && !!navigator.share && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        navigator
+                          .share({ title: view.title, text: invite, url: link })
+                          .catch(() => {})
+                      }
+                    >
+                      <Share2 size={15} />{' '}
+                      {L('Ulashish', 'Share', 'Поделиться', 'arena.share.button')}
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
             <div className="ar-lobby-side">
@@ -752,10 +832,11 @@ export function ArenaRoom({ id }: { id: string }) {
               <BrandLogo logo={q.logo} size={stage ? 200 : 120} />
             </div>
           )}
+          {q.img && <QuestionImage key={q.img} img={q.img} />}
           <h2 id="ar-q-h" className="ar-q-text">
             {q.q}
           </h2>
-          {view.role === 'player' && (
+          {playing && (
             <div className="ar-ans-state" aria-live="polite">
               {chosen !== null && !view.review && (
                 <p className="ar-accepted">
@@ -821,10 +902,10 @@ export function ArenaRoom({ id }: { id: string }) {
             view={view}
             chosen={chosen}
             pending={pending}
-            onPick={view.role === 'player' && view.open ? (i) => void send(q.i, i) : undefined}
+            onPick={playing && view.open ? (i) => void send(q.i, i) : undefined}
           />
 
-          {staffView && view.open && (
+          {staffView && !view.solo && view.open && (
             <p className="ar-count">
               <Users size={18} aria-hidden="true" />
               <b>
@@ -835,12 +916,7 @@ export function ArenaRoom({ id }: { id: string }) {
           )}
 
           {view.review && (
-            <ReviewBlock
-              review={view.review}
-              options={q.a}
-              mine={view.role === 'player' ? chosen : null}
-              L={L}
-            />
+            <ReviewBlock review={view.review} options={q.a} mine={playing ? chosen : null} L={L} />
           )}
 
           {closedQ && view.teams && view.mode === 'race' && (
@@ -851,7 +927,7 @@ export function ArenaRoom({ id }: { id: string }) {
             />
           )}
           {closedQ && view.top && view.mode !== 'race' && <TopList top={view.top} L={L} />}
-          {view.role === 'player' &&
+          {playing &&
             view.me?.points !== null &&
             view.me?.points !== undefined &&
             closedQ &&
@@ -865,15 +941,17 @@ export function ArenaRoom({ id }: { id: string }) {
           {host && (
             <div className="ar-actions">
               {view.open ? (
-                <Button disabled={!!busy} onClick={() => act('close')}>
-                  <Square size={16} />{' '}
-                  {L(
-                    'Savolni yopish',
-                    'Close question',
-                    'Закрыть вопрос',
-                    'arena.close-question.button',
-                  )}
-                </Button>
+                !view.solo && (
+                  <Button disabled={!!busy} onClick={() => act('close')}>
+                    <Square size={16} />{' '}
+                    {L(
+                      'Savolni yopish',
+                      'Close question',
+                      'Закрыть вопрос',
+                      'arena.close-question.button',
+                    )}
+                  </Button>
+                )
               ) : view.qi + 1 < view.total ? (
                 <Button disabled={!!busy} onClick={() => act('next')}>
                   <SkipForward size={16} />{' '}
@@ -966,7 +1044,13 @@ export function ArenaRoom({ id }: { id: string }) {
         )}
         {view.result && <ResultCard view={view} L={L} />}
         <div className="ar-actions">
-          {staffView && (
+          {view.solo && (
+            <Button onClick={() => navigate('arena/blanka')}>
+              <Play size={16} />{' '}
+              {L('Yana o‘ynash', 'Play again', 'Сыграть ещё', 'arena.play-again.button')}
+            </Button>
+          )}
+          {staffView && !view.solo && (
             <Button onClick={() => navigate('arena/hisobot/' + view.id)}>
               <BarChart3 size={16} /> {L('Hisobot', 'Report', 'Отчёт', 'arena.report.button')}
             </Button>

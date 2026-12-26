@@ -10,7 +10,7 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-26, 14, 15, 16 va 16.1-topshiriqlar: xizmatlar, to‘lov va moliya, o‘qituvchi kurslari, promokod, taklif, o‘qituvchilik arizasi (pastda, «14», «15», «16» va «16.1 — qismlar bo‘yicha»). Egasining «Ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi (`8ad1077`, 2026-12-26). Serverdagi yangilash buyrug‘ini egasi bajaradi, yangi modullar sukutda yopiq. Oldingi: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shildi (pastda, «Jurnal»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq (pastda, «13 — qismlar bo‘yicha»). Egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 12, «Travel» va 13 2026-12-25 da serverga o‘rnatildi. Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-26, Arena yangilandi: o‘yin kartalari, profil paneli, «Savollar blankasi» kutubxonasi, rasmli savollar (pastda, «Arena — savollar blankasi»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 2026-12-26, 14, 15, 16 va 16.1-topshiriqlar: xizmatlar, to‘lov va moliya, o‘qituvchi kurslari, promokod, taklif, o‘qituvchilik arizasi (pastda, «14», «15», «16» va «16.1 — qismlar bo‘yicha»). Egasining «Ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi (`8ad1077`, 2026-12-26). Serverdagi yangilash buyrug‘ini egasi bajaradi, yangi modullar sukutda yopiq. Oldingi: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shildi (pastda, «Jurnal»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq (pastda, «13 — qismlar bo‘yicha»). Egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 12, «Travel» va 13 2026-12-25 da serverga o‘rnatildi. Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
@@ -44,12 +44,13 @@ Oxirgi yangilanish: 2026-12-26, 14, 15, 16 va 16.1-topshiriqlar: xizmatlar, to�
 | 10 | Bugungi ishlar va kutubxona | **qisman** | Barcha qismlar (10-1 … 10-9) mahalliy sinovdan o‘tdi: demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10/` (pastda, «10 — qismlar bo‘yicha»). Kod jonli saytda (2026-12-22), lekin RTDB o‘chiq ekan u yerda ishlamaydi. Haqiqiy baza, haqiqiy telefon va haqiqiy bildirishnoma bilan tekshirilmagan |
 | 10.1–10.3 | Kontent boshqaruvi, vizual muharrir, dizayn konstruktori | **qisman** | Uchala qism mahalliy sinovdan o‘tdi (pastda, 40 ta qabul sinovi): demo va PostgreSQL, to‘liq brauzer to‘plami, ekran rasmlari `screenshots-10x/`, yo‘riqnoma `DIZAYN-KONTENT.md`. Kod jonli saytda, yopiq sinov holatida; Firebase RTDB o‘chiq bo‘lgani uchun u yerda bo‘limga kirib bo‘lmaydi va sinalmagan. Haqiqiy telefon, Safari, UZCLOUD serveri va uning fayl omborida sinalmagan |
 | 11 | Tezlik va birinchi pilot | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «11 — qismlar bo‘yicha»). Sekin 4G’da sahifalar 6,7–7,4 s o‘rniga 3,2–3,7 s, dars 9,6 s o‘rniga 5,6 s; LCP ≤ 2,5 s maqsadi birinchi ochilishda bajarilmadi. Haqiqiy p75, haqiqiy telefon, Safari va server tekshirilmagan. Pilot o‘tkazilmagan: ishtirokchi va sanani egasi belgilaydi |
-| 12 | Shaxsiy kabinet va «Bugun» | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «12 — qismlar bo‘yicha»), modul `my-cabinet` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod 2026-12-24 da server tarmog‘iga qo‘shildi, serverga 11 bilan birga bitta buyruq bilan o‘rnatiladi. Kabinetning yangi ko‘rinishi va profil rasmi (2026-12-25) hali serverga chiqarilmagan |
+| 12 | Shaxsiy kabinet va «Bugun» | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «12 — qismlar bo‘yicha»), modul `my-cabinet` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod 2026-12-24 da server tarmog‘iga qo‘shildi, serverga 11 bilan birga bitta buyruq bilan o‘rnatiladi. Kabinetning yangi ko‘rinishi va profil rasmi (2026-12-25) ham serverda |
 | 13 | Bitta aqlli qidiruv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «13 — qismlar bo‘yicha»), modul `smart-search` sukutda yopiq. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod server tarmog‘iga qo‘shildi, serverga 12 va «Travel» bilan birga bitta buyruq bilan o‘rnatiladi |
-| 14 | Professional xizmatlar | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «14 — qismlar bo‘yicha»). Narx va muddatlarni egasi tasdiqlashi kerak: tasdiqlanmagan xizmatda «Narx kelishiladi» chiqadi. Serverga chiqarilmagan |
-| 15 | To‘lov, hisobot, Click va Payme | **qisman** | Bank o‘tkazmasi bilan to‘liq yo‘l va mahalliy sinovlar tayyor (pastda, «15 — qismlar bo‘yicha»), modul `finance` sukutda yopiq. Click va Payme faqat taqlid bilan sinalgan: shartnoma va kalit yo‘q. Haqiqiy bank tushumi, haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
-| 16 | O‘qituvchi kurslari, yagona guruh va sotuv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «16 — qismlar bo‘yicha»), modul `teacher-courses` sukutda yopiq. Kimga o‘qituvchi vakolati berilishi va ulushni egasi tasdiqlaydi. Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
-| 16.1 | Namuna, nizo, promokod, taklif, ariza, sinov darsi va ulushlar | **qisman** | To‘qqiz bandning hammasi mahalliy sinovdan o‘tdi, oltita qabul holati bajarildi (pastda, «16.1 — qismlar bo‘yicha»). Yetti yangi modul sukutda yopiq. Narx, foiz va muddatlarni egasi tasdiqlashi kerak. Haqiqiy pul, haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Serverga chiqarilmagan |
+| 14 | Professional xizmatlar | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «14 — qismlar bo‘yicha»). Narx va muddatlarni egasi tasdiqlashi kerak: tasdiqlanmagan xizmatda «Narx kelishiladi» chiqadi. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
+| 15 | To‘lov, hisobot, Click va Payme | **qisman** | Bank o‘tkazmasi bilan to‘liq yo‘l va mahalliy sinovlar tayyor (pastda, «15 — qismlar bo‘yicha»), modul `finance` sukutda yopiq. Click va Payme faqat taqlid bilan sinalgan: shartnoma va kalit yo‘q. Haqiqiy bank tushumi, haqiqiy telefon va UZCLOUD serverida qo‘lda tekshirilmagan. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
+| 16 | O‘qituvchi kurslari, yagona guruh va sotuv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «16 — qismlar bo‘yicha»), modul `teacher-courses` sukutda yopiq. Kimga o‘qituvchi vakolati berilishi va ulushni egasi tasdiqlaydi. Haqiqiy telefon va UZCLOUD serverida qo‘lda tekshirilmagan. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
+| 16.1 | Namuna, nizo, promokod, taklif, ariza, sinov darsi va ulushlar | **qisman** | To‘qqiz bandning hammasi mahalliy sinovdan o‘tdi, oltita qabul holati bajarildi (pastda, «16.1 — qismlar bo‘yicha»). Yetti yangi modul sukutda yopiq. Narx, foiz va muddatlarni egasi tasdiqlashi kerak. Haqiqiy pul, haqiqiy telefon va UZCLOUD serverida qo‘lda tekshirilmagan. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
+| — | Arena: savollar blankasi (egasining xabari, 17 dan oldin) | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «Arena — savollar blankasi»), modul `question-bank` sukutda yopiq. Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy odamlar bilan tekshirilmagan. Serverga chiqarilmagan |
 | 17 | Grant AI | yo‘q | |
 | 18 | Mentorlik va bron | yo‘q | |
 | 19 | Yutuqlar pasporti va CV | yo‘q | |
@@ -1291,7 +1292,50 @@ Hammasi sukutda bo‘sh yoki yopiq. Bo‘sh qiymatda tegishli bo‘lim ishlamayd
 - `order-care` yopilsa, buyurtmalar 14 dagi oddiy ko‘rinishga qaytadi.
 - Oldingi kodga qaytish uchun yangilashdan oldingi zaxira kerak (sababi 16 da).
 
+## Arena — savollar blankasi
+
+Egasining xabari: `prompts/arena-2.txt` (to‘rtta rasm bilan). Yangi o‘yin qo‘shilmadi, mavjud uchtasi yangi ko‘rinishga o‘tdi.
+
+### Nima qilindi
+
+- **Bosh sahifa** (`components/arena/home.tsx`, `cards.tsx`, `profile.tsx`, `app/arena-hub.css`): katta rasmli o‘yin kartalari, savollar blankasi, o‘ngda profil paneli (daraja, o‘yinlar soni, to‘g‘ri javoblar foizi, nishonlar, havolalar). Telefonda panel pastga tushadi. Ranglar faqat dizayn o‘zgaruvchilaridan olinadi, shuning uchun asl, «Daftar», tungi rejim va studiyada yaratilgan dizaynga o‘zi moslashadi.
+- **Muqovalar** (`public/arena/`): «Jonli test», «Jamoaviy poyga» va «Logoni top» (avval «Brendni top») egasi yuborgan rasmlar bilan. Administrator ularni «Dizayn va kontent → Logotip va brend → Arena o‘yinlari muqovasi»da almashtiradi.
+- **Bo‘limlar** (`lib/arena/games.ts`): keyingi o‘yin shu ro‘yxatga bitta qator bo‘lib qo‘shiladi, karta va bo‘lim o‘zi chiqadi.
+- **«Jonli test» → «Savollar blankasi»**: kurs mavzulari o‘rniga nomi, muqovasi va yo‘nalishi bor blankalar, qidiruv va o‘nta yo‘nalish. Mavzu bo‘yicha o‘yin pastdagi kichik havolada qoldi.
+- **Blanka tuzish**: nom, yo‘nalish, muqova, 50 tagacha savol, har savolga rasm, izoh, kutubxonaga qo‘yish. Yozilgani sahifa yangilansa ham yo‘qolmaydi.
+- **Uch xil qatnashish**: kod bilan kirish; «O‘zim ishlayman» (darhol boshlanadi); «O‘yin tashkil etish» (kod, QR, Telegram havolasi, «Men ham o‘ynayman»). Bu o‘yinlar ballsiz. Ochiq xonasi bor odamga o‘sha xonaga qaytish tugmasi chiqadi.
+- **Beshta tayyor blanka** (`lib/server/arena/starter.ts`): Ingliz tili, Mantiqiy savollar, Zakovat savollari, O‘zbekiston: tarix va geografiya, Tez hisob — har birida 10 savol.
+- **Nazorat**: kutubxonadagi blankaga shikoyat yuborish; moderator yoki administrator sababini yozib yashiradi.
+- **Maxfiylik siyosati**: uch tilda band qo‘shildi (matnni egasi ko‘rib chiqishi kerak).
+
+### Server
+
+- Ko‘chirma `0015_arena_bank.sql`: `arena_sets` ga yo‘nalish, muqova, kutubxona belgisi, muallif nomi, foydalanish soni va yashirish sababi. Eski blankalar shaxsiyligicha qoladi.
+- To‘g‘ri javob ro‘yxatda, blanka sahifasida va savol ochiq paytda brauzerga yuborilmaydi. Shaxsiy blanka boshqalarga `404`.
+- Rasm baytlaridan tekshiriladi va WebP’ga qayta yoziladi, suratga olish ma’lumotlari qolmaydi; server rejimida antivirusdan ham o‘tadi. Blankaga qo‘yilmagan rasm bir kundan keyin o‘chadi. Hisob o‘chirilsa, blankalari va rasmlari ham o‘chadi.
+- Ruxsatlar: `ROLES.md`, modul: `UZCLOUD.md`.
+- Yo‘lda tuzatildi: administrator birovning xonasiga kod bilan kirsa, o‘ynay olmay kuzatuvchi bo‘lib qolardi. Endi oddiy ishtirokchi bo‘ladi va javobni oldindan ko‘rmaydi.
+
+### Sinovlar
+
+- Birlik va PostgreSQL sinovlari: 922 ta o‘tdi, 12 tasi o‘tkazib yuborildi (Firebase emulyatorini talab qiladi yoki yopiq). Yangilari: `tests/arena-bank.test.ts` (19 ta), `tests/arena-postgres.test.ts` dagi blanka sinovi.
+- To‘liq brauzer to‘plami: 219 ta o‘tdi, 28 tasi o‘tkazib yuborildi (yopilgan eski o‘yinlar va Firebase), xato yo‘q. Yangisi: `tests/browser/arena-bank.spec.ts` (5 ta).
+- Server yig‘ilmasidagi qabul sinovi (PostgreSQL): 15 tadan 15 tasi. Yangisi: modul yopiq va ochiq holatda ikki foydalanuvchi.
+- Ko‘chirma 14 → 15 alohida vaqtinchalik bazada mashq qilindi: eski blankalar savollari bilan joyida qoldi va shaxsiyligicha turibdi.
+- Ko‘z bilan: asl va «Daftar», yorug‘ va tungi, kompyuter va telefon. Yon tomonga siljish va sahifa xatosi yo‘q.
+
+### Tekshirilmagan
+
+- Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy sinf.
+- «Logoni top» muqovasi egasi yuborgan kichik rasmdan olingan, katta ekranda biroz xira. Muqovalardagi kompaniya va poyga belgilari o‘z egalariga tegishli.
+
+Ekran rasmlari: `screenshots-arena/`.
+
 ## Jurnal
+
+### 2026-12-26 — Arena: o‘yin kartalari va savollar blankasi (egasining xabari)
+
+Egasi uchta o‘yin muqovasi va Arenaning namunaviy ko‘rinishini yubordi. Tafsiloti «Arena — savollar blankasi» bo‘limida. Yangi modul `question-bank` sukutda yopiq, yangi ko‘chirma `0015`. Serverga chiqarilmagan. Tekshirish: chiqarilgach `/api/health` da `schema` 14 dan 15 ga o‘tadi.
 
 ### 2026-12-26 — 14, 15, 16 va 16.1 (egasining to‘rtta prompti)
 
@@ -1305,7 +1349,7 @@ Egasi to‘rttasini bittada, har bandini batafsil bajarishni so‘radi. Matnlar:
 - Server tarmog‘iga qo‘shildi: `8ad1077`, egasining «Ha» javobi bilan. Jonli saytda yangilash buyrug‘i bajarilgunga qadar o‘zgarish yo‘q. Tekshirish: `/api/health` da `schema` 9 dan 14 ga o‘tadi.
 - O‘nta yangi modul sukutda yopiq: `finance`, `pay-click`, `pay-payme`, `teacher-courses`, `trial-lessons`, `teacher-apply`, `order-care`, `earnings`, `promo-codes`, `referral`.
 - Bosh sahifadagi uchta raqamga yangi ko‘rsatkichlar qo‘shildi: o‘qituvchiga kurslaridagi o‘quvchilar soni, ijrochi va o‘qituvchiga yechish mumkin bo‘lgan ulush, foydalanuvchiga tayyor taklif chegirmasi. Tegishli bo‘lmagan odamga chiqmaydi.
-- Serverga chiqarilmagan. 17-topshiriq boshlanmagan (promptda «Keyingi bosqichga o‘tma»).
+- Egasi serverni yangiladi: `/api/health` da `schema` 14, holat `ok` (2026-12-26). Modullarni yoqish buyrug‘i bajarilgani tasdiqlanmagan. 17-topshiriq boshlanmagan (promptda «Keyingi bosqichga o‘tma»).
 
 ### 2026-12-25 — kabinet qayta taxlandi, profil rasmi va «So‘nggi faollik» (egasining xabari)
 

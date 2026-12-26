@@ -4,20 +4,25 @@ import { useApp } from '../provider';
 import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { ArenaHeroArt } from './art';
-import { ArenaHomePage, JoinForm } from './home';
+import { ArenaGames, ArenaHomePage, JoinForm } from './home';
 import { ArenaRoom } from './room';
 import { ArenaCreate } from './create';
 import { ArenaReportPage } from './report';
-import { ArenaBank } from './bank';
+import { ArenaBank, ArenaSet } from './bank';
+import { SetEditor } from './editor';
 import { tri } from './api';
+import { SET_ID } from '@/lib/arena/bank';
 
 /* 🏟 09: Arena yo'llari (#arena/<…>):
      ''                → bosh sahifa
      kod/<kod>         → kod bilan kirish (QR shu havolani ochadi)
      xona/<id>         → xona (o'qituvchi yoki ishtirokchi)
      hisobot/<id>      → o'qituvchi hisoboti
-     yangi[/tur]       → xona ochish
-     toplam[/id|yangi] → savollar to'plami
+     yangi[/tur[/blanka id]] → o'yin tashkil etish (mavzular — kurs mavzularidan)
+     blanka            → «Savollar blankasi» kutubxonasi (poyga — poyga uchun tanlash, meniki — o'zimniki)
+     blanka/yangi      → yangi blanka; blanka/<id> — bitta blanka; blanka/<id>/tahrir — tahrirlash
+     oyinlarim         → o'yinlarim va hisobotlar
+     toplam[/id|yangi] → eski havola: savollar blankasi
      yopiq/<nima>      → yopilgan eski o'yin haqida xabar
    Vositalar (vositalar, c/<bo'lim>, t/<vosita>, j/, h/) — components/games.tsx'da. */
 
@@ -28,8 +33,18 @@ export function ArenaPage({ sub }: { sub: string }) {
   if (head === 'kod') return <JoinByCode code={a} />;
   if (head === 'xona' && ROOM_ID.test(a)) return <ArenaRoom key={a} id={a} />;
   if (head === 'hisobot' && ROOM_ID.test(a)) return <ArenaReportPage key={a} id={a} />;
-  if (head === 'yangi') return <ArenaCreate mode={a} />;
-  if (head === 'toplam') return <ArenaBank key={a} id={a || undefined} />;
+  if (head === 'yangi') return <ArenaCreate key={a + b} mode={a} from={b} />;
+  if (head === 'blanka' || head === 'toplam') {
+    if (a === 'yangi') return <SetEditor key="yangi" id="" />;
+    if (SET_ID.test(a))
+      return b === 'tahrir' || head === 'toplam' ? (
+        <SetEditor key={a} id={a} />
+      ) : (
+        <ArenaSet key={a} id={a} />
+      );
+    return <ArenaBank key={a} race={a === 'poyga'} mine={a === 'meniki'} />;
+  }
+  if (head === 'oyinlarim') return <ArenaGames />;
   if (head === 'yopiq') return <ArenaClosed what={a || b} />;
   return <ArenaHomePage />;
 }
@@ -85,9 +100,9 @@ export function ArenaClosed({ what = '' }: { what?: string }) {
       </h1>
       <p>
         {L(
-          'Arena endi faqat o‘qishga yordam beradigan «Jonli test» bilan ishlaydi: klassik test, Jamoaviy poyga va Brendni top. Eski natijalar va ballaringiz saqlangan.',
-          'The Arena now runs only the learning-focused Live quiz: classic quiz, Team race and Guess the brand. Your past results and points are kept.',
-          'Теперь Арена — это только учебный «Живой тест»: классический тест, командная гонка и «Угадай бренд». Ваши прошлые результаты и баллы сохранены.',
+          'Arena endi faqat o‘qishga yordam beradigan o‘yinlar bilan ishlaydi: Jonli test, Jamoaviy poyga va Logoni top. Eski natijalar va ballaringiz saqlangan.',
+          'The Arena now runs only learning games: Live quiz, Team race and Guess the logo. Your past results and points are kept.',
+          'Теперь в Арене только учебные игры: живой тест, командная гонка и «Угадай логотип». Ваши прошлые результаты и баллы сохранены.',
           'arena.arena-now-runs-only.text',
         )}
       </p>

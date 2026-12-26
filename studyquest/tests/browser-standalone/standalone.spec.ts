@@ -2714,3 +2714,115 @@ test('14 + 16.1: buyurtma → himoyalangan namuna → tuzatish → yangi versiya
   await boss.ctx.close();
   await alien.ctx.close();
 });
+
+test('Arena: savollar blankasi — modul yopiq: faqat o‘ziniki; ochiq: rasmli blanka kutubxonada, boshqa odam o‘ynaydi', async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const arena = (mode: 'all' | 'off') =>
+    owner((c) =>
+      c.query(
+        `insert into documents (collection, id, data) values ('site', 'root', $1::jsonb)
+         on conflict (collection, id) do update set data = documents.data || $1::jsonb`,
+        [JSON.stringify({ learnConfig: { arena: { mode, groups: [] } } })],
+      ),
+    );
+  const modules = async (list: string) => {
+    extraEnv = { UNISTAY_MODULES: list };
+    await stopServer();
+    await startServer();
+  };
+  const title = 'Zakovat: ' + hex();
+  const qs = [1, 2, 3].map((n) => ({
+    q: 'Sinov savoli ' + n,
+    a: ['Togri javob', 'Xato bir', 'Xato ikki'],
+    c: 0,
+  }));
+
+  // ── 1) kutubxona moduli yopiq: Arena ishlaydi, rasm va ulashish yo'q (oynada ham, serverda ham) ──
+  await arena('all');
+  await modules('+arena,+files');
+  const ali = await newcomer(browser, 'Tuzuvchi'),
+    bek = await newcomer(browser, 'Oyinchi');
+  const a = ali.page,
+    b = bek.page;
+  await a.goto('/#arena');
+  await expect(a.locator('.ar-games .ar-game')).toHaveCount(3);
+  await a.goto('/#arena/blanka/yangi');
+  await expect(a.getByLabel('Blanka nomi')).toBeVisible();
+  await expect(a.locator('.ar-setform input[type=file], .ar-qedit input[type=file]')).toHaveCount(
+    0,
+  );
+  await expect(a.getByLabel('Kutubxonaga qo‘yish')).toHaveCount(0);
+  const png = fs.readFileSync('tests/fixtures/white-bg.png');
+  const send = (p: Page) =>
+    p.request.post('/api/arena/rasm', {
+      data: png,
+      headers: { 'Content-Type': 'image/png', Origin: BASE },
+    });
+  const shut = await send(a);
+  expect([shut.status(), (await shut.json()).code]).toEqual([404, 'MODULE_DISABLED']);
+  const set = { op: 'saveSet', title, cat: 'zakovat', by: 'Lochin', qs };
+  const refused = await call(a, '/api/arena', 'POST', { ...set, shared: true });
+  expect([refused.status, refused.json.code]).toEqual([404, 'MODULE_DISABLED']);
+  const own = await call(a, '/api/arena', 'POST', { ...set, shared: false });
+  expect(own.status, own.text).toBe(200);
+  const id = own.json.set as string;
+  expect((await call(b, '/api/arena?blanka=' + id)).status).toBe(404);
+
+  // ── 2) modul ochildi: egasi muqova qo'yib kutubxonaga chiqaradi ──
+  await modules('+arena,+files,+question-bank');
+  await a.goto('/#arena/blanka/' + id + '/tahrir');
+  await a.reload();
+  await a
+    .locator('.ar-setform-cover input[type=file]')
+    .setInputFiles({ name: 'muqova.png', mimeType: 'image/png', buffer: png });
+  await expect(a.locator('.ar-setform-cover img')).toHaveAttribute('src', /\/api\/arena\/rasm\//);
+  await a.getByLabel('Kutubxonaga qo‘yish').check();
+  await a.getByRole('button', { name: 'Blankani saqlash' }).click();
+  await expect(a.locator('.ar-set-meta')).toContainText('Kutubxonada');
+  const src = (await a.locator('.ar-setpage img').first().getAttribute('src'))!;
+
+  // ── 3) boshqa odam topadi va yakka o'ynaydi; javob oldindan kelmaydi, kirmagan odam rasmni ocholmaydi ──
+  await b.goto('/#arena/blanka');
+  await b.reload();
+  await b.locator('.ar-search input').fill(title);
+  const tile = b.locator('.ar-sets a.ar-set:not(.ar-set-new)');
+  await expect(tile).toHaveCount(1);
+  await expect
+    .poll(() => tile.locator('img').evaluate((x) => (x as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  const card = await call(b, '/api/arena?blanka=' + id);
+  expect(card.status).toBe(200);
+  for (const hidden of ['Togri javob', ali.login, ali.id]) expect(card.text).not.toContain(hidden);
+  expect((await fetch(BASE + src)).status).toBe(401);
+  await tile.click();
+  await b.getByRole('button', { name: 'O‘zim ishlayman' }).click();
+  for (let i = 0; i < 3; i++) {
+    await expect(b.locator('.ar-q-n')).toContainText(`Savol ${i + 1}/3`);
+    await b.locator('.ar-opt', { hasText: 'Togri javob' }).click();
+    await expect(b.locator('.ar-review-me.is-ok')).toBeVisible();
+    await b
+      .locator('.ar-actions')
+      .getByRole('button', { name: i < 2 ? 'Keyingi savol' : /Natija|Yakunlash/ })
+      .click();
+  }
+  await expect(b.locator('.ar-result')).toContainText('3/3');
+
+  // ── 4) server qayta ishga tushdi: blanka, rasm va natija joyida ──
+  await stopServer();
+  await startServer();
+  await b.goto('/#arena');
+  await b.reload();
+  await expect(b.locator('.ar-me')).toContainText('100%');
+  expect((await b.request.get(src)).status()).toBe(200);
+
+  // ── 5) administrator Arenani yopdi — blankalar va rasmlar ham yopiladi ──
+  await arena('off');
+  await stopServer();
+  await startServer();
+  expect((await b.request.get(src)).status()).toBe(404);
+  expect((await call(b, '/api/arena?bank=all')).status).toBe(404);
+  await ali.ctx.close();
+  await bek.ctx.close();
+});

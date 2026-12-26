@@ -75,9 +75,9 @@ export function GuestHome() {
       tr(lang, 'Arena', 'Arena', 'Арена', 'guest.arena.text'),
       tr(
         lang,
-        'Jonli test, jamoaviy poyga va «Brendni top»',
-        'Live quiz, team race and “Guess the brand”',
-        'Живой тест, командная гонка и «Угадай бренд»',
+        'Jonli test, jamoaviy poyga va «Logoni top»',
+        'Live quiz, team race and “Guess the logo”',
+        'Живой тест, командная гонка и «Угадай логотип»',
         'guest.live-quiz-team-race.text',
       ),
     ],

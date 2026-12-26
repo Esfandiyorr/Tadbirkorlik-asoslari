@@ -1,5 +1,6 @@
 import 'server-only';
-import type { ArenaStore, AnswerRec, PlayerRec, QSetRec, RoomRec } from './store';
+import type { ArenaStore, AnswerRec, PlayerRec, QSetRec, RoomRec, SetCard } from './store';
+import type { BankCat } from '../../arena/bank';
 import { query, transaction } from '../unistay/db';
 import { audit } from '../unistay/audit';
 import { conflict } from '../unistay/mode';
@@ -31,6 +32,32 @@ const dataOf = (r: RoomRec) => {
   const { id: _i, code: _c, owner: _o, official: _f, status: _s, v: _v, ...data } = r;
   return data;
 };
+type SetRow = {
+  id: string;
+  owner_id: string;
+  title: string;
+  category: BankCat;
+  cover: string | null;
+  shared: boolean;
+  author: string;
+  staff: boolean;
+  uses: number;
+  hidden: string | null;
+  updated_at: Date;
+};
+const SET = 'id, owner_id, title, category, cover, shared, author, staff, uses, hidden, updated_at';
+const toSet = (r: SetRow): Omit<QSetRec, 'qs'> => ({
+  id: r.id,
+  title: r.title,
+  cat: r.category,
+  ...(r.cover ? { cover: r.cover } : {}),
+  shared: r.shared,
+  by: r.author,
+  ...(r.staff ? { staff: true } : {}),
+  uses: r.uses,
+  ...(r.hidden ? { hidden: r.hidden } : {}),
+  at: ms(r.updated_at),
+});
 const ms = (v: unknown) => (v instanceof Date ? v.getTime() : Number(new Date(String(v))));
 
 export const pgStore: ArenaStore = {
@@ -231,22 +258,91 @@ export const pgStore: ArenaStore = {
   async log(id, action, actor, meta = {}) {
     await audit('arena.' + action, actor, 'arena:' + id, meta);
   },
+  async stats(uid) {
+    const [[played], [own]] = await Promise.all([
+      query<{ games: string; answered: string; correct: string; perfect: string }>(
+        `select count(*) as games, coalesce(sum(n), 0) as answered, coalesce(sum(ok), 0) as correct,
+                count(*) filter (where ok = total) as perfect
+           from (select jsonb_array_length(r.data -> 'qs') as total, count(x.qi) as n,
+                        count(x.qi) filter (where x.ok) as ok
+                   from arena_players p
+                   join arena_rooms r on r.id = p.room_id and r.status = 'done'
+                   left join arena_answers x on x.room_id = p.room_id and x.user_id = p.user_id
+                  where p.user_id = $1 group by r.id) t`,
+        [uid],
+      ),
+      query<{ n: string }>(
+        `select count(*) as n from arena_rooms
+          where owner_id = $1 and status = 'done' and not coalesce((data ->> 'solo')::boolean, false)`,
+        [uid],
+      ),
+    ]);
+    return {
+      games: Number(played.games),
+      answered: Number(played.answered),
+      correct: Number(played.correct),
+      perfect: Number(played.perfect),
+      hosted: Number(own.n),
+    };
+  },
   async sets(owner) {
-    const rows = await query<{ id: string; title: string; data: QSetRec['qs']; updated_at: Date }>(
-      'select id, title, data, updated_at from arena_sets where owner_id = $1 order by updated_at desc',
+    const rows = await query<SetRow & { data: QSetRec['qs'] }>(
+      `select ${SET}, data from arena_sets where owner_id = $1 order by updated_at desc`,
       [owner],
     );
-    return rows.map((r) => ({ id: r.id, title: r.title, qs: r.data, at: ms(r.updated_at) }));
+    return rows.map((r) => ({ ...toSet(r), qs: r.data }));
   },
   async saveSet(owner, s) {
     await query(
-      `insert into arena_sets (owner_id, id, title, data, updated_at) values ($1, $2, $3, $4, to_timestamp($5 / 1000.0))
+      `insert into arena_sets (owner_id, id, title, data, category, cover, shared, author, staff, updated_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, to_timestamp($10 / 1000.0))
        on conflict (owner_id, id) do update set title = excluded.title, data = excluded.data,
-         updated_at = excluded.updated_at`,
-      [owner, s.id, s.title, JSON.stringify(s.qs), s.at],
+         category = excluded.category, cover = excluded.cover, shared = excluded.shared,
+         author = excluded.author, staff = excluded.staff, updated_at = excluded.updated_at`,
+      [
+        owner,
+        s.id,
+        s.title,
+        JSON.stringify(s.qs),
+        s.cat,
+        s.cover ?? null,
+        s.shared,
+        s.by,
+        !!s.staff,
+        s.at,
+      ],
     );
   },
   async dropSet(owner, id) {
     await query('delete from arena_sets where owner_id = $1 and id = $2', [owner, id]);
+  },
+  async set(id, uid) {
+    const [r] = await query<SetRow & { data: QSetRec['qs'] }>(
+      `select ${SET}, data from arena_sets where id = $1`,
+      [id],
+    );
+    return r ? { ...toSet(r), qs: r.data, mine: r.owner_id === uid } : null;
+  },
+  async library(uid) {
+    const rows = await query<SetRow & { n: number }>(
+      `select ${SET}, jsonb_array_length(data) as n from arena_sets where shared
+        order by updated_at desc limit 5000`,
+    );
+    return rows.map((r): SetCard => ({ ...toSet(r), n: r.n, mine: r.owner_id === uid }));
+  },
+  async usedSet(id) {
+    await query('update arena_sets set uses = uses + 1 where id = $1', [id]);
+  },
+  async hideSet(id, why) {
+    await query('update arena_sets set hidden = $2 where id = $1', [id, why]);
+  },
+  async picsInRooms(keys) {
+    if (!keys.length) return [];
+    const rows = await query<{ k: string }>(
+      `select distinct k from arena_rooms, jsonb_array_elements_text(data -> 'pics') k
+        where data ? 'pics' and data -> 'pics' ?| $1 and k = any($1)`,
+      [keys],
+    );
+    return rows.map((r) => r.k);
   },
 };

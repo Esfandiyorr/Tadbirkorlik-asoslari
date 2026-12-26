@@ -1,0 +1,807 @@
+/* 🏟 Arena bosh sahifasi, savollar blankasi va muharriri (components/arena/{home,cards,profile,bank,editor}.tsx).
+   Hamma rang sayt o'zgaruvchilaridan yig'iladi (--violet, --surface, --text …, color-mix): asl dizayn, «Daftar»,
+   tungi rejim va administrator keyin yaratadigan dizaynlar shu faylga tegmasdan moslashadi. Yangi rang kerak bo'lsa —
+   faqat shu o'zgaruvchilar aralashmasi. */
+.ar-hub,
+.ar-bank,
+.ar-create,
+.ar-room {
+  --ar-line: color-mix(in srgb, var(--violet) 34%, var(--border));
+  --ar-tint: color-mix(in srgb, var(--violet) 9%, var(--surface));
+  --ar-ink: color-mix(in srgb, var(--violet) 72%, var(--text));
+}
+.ar-hub {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.ar-hub-main {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+  min-width: 0;
+}
+.ar-hub .ar-hero {
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 20px;
+  border-color: var(--ar-line);
+}
+.ar-hub .ar-hero h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3.4vw, 1.9rem);
+}
+.ar-hub .ar-hero p {
+  margin: 0;
+}
+.ar-hub .ar-join {
+  max-width: none;
+}
+
+/* ---------- muqova ---------- */
+.ar-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  border-radius: 14px;
+  background: var(--ar-tint, var(--surface-soft));
+  color: var(--ar-ink, var(--violet));
+}
+.ar-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* muqovasiz blanka: yo'nalish rangi (--h) sayt sirtiga singdiriladi — yorug' va tungi dizaynda ham o'qiladi */
+.ar-cover-art {
+  background:
+    radial-gradient(
+      90% 120% at 100% 0%,
+      color-mix(in srgb, hsl(var(--h) 75% 58%) 46%, var(--surface)) 0%,
+      transparent 62%
+    ),
+    color-mix(in srgb, hsl(var(--h) 65% 55%) 20%, var(--surface));
+}
+.ar-cover-art img {
+  width: 34%;
+  max-width: 84px;
+  height: auto;
+}
+
+/* ---------- o'yin kartalari ---------- */
+.ar-games,
+.ar-sets {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ar-games > li,
+.ar-sets > li {
+  min-width: 0;
+}
+.ar-game,
+.ar-set {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  height: 100%;
+  padding: 8px 8px 12px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.ar-game {
+  border-color: var(--ar-line);
+}
+.ar-game:hover,
+.ar-game:focus-visible,
+.ar-set:hover,
+.ar-set:focus-visible {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 18%, transparent);
+}
+.ar-game b,
+.ar-set b {
+  padding: 6px 6px 0;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.ar-game b {
+  font-size: 1.05rem;
+}
+.ar-set b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.95rem;
+}
+.ar-game small,
+.ar-set small {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.ar-game-go {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ar-ink);
+  box-shadow: 0 2px 10px #0003;
+}
+.ar-game-go svg {
+  margin-left: 2px;
+  fill: currentColor;
+}
+.ar-set-n,
+.ar-set-flag {
+  position: absolute;
+  top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 750;
+  line-height: 1.5;
+}
+.ar-set-n {
+  right: 14px;
+}
+.ar-set-flag {
+  left: 14px;
+}
+.ar-set-flag.is-hidden {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.ar-badge-ok {
+  display: inline;
+  margin-left: 3px;
+  vertical-align: -2px;
+  color: var(--ar-ink, var(--violet));
+}
+.ar-set-new {
+  border-style: dashed;
+  border-color: var(--ar-line);
+  background: var(--ar-tint);
+}
+.ar-set-new .ar-cover {
+  background: color-mix(in srgb, var(--violet) 14%, var(--surface));
+}
+.ar-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--ar-ink);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+/* ---------- profil paneli ---------- */
+.ar-me {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+  padding: 20px 16px;
+  border-radius: 24px;
+  border: 1.5px solid var(--ar-line);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--violet) 14%, var(--surface)) 0%,
+    var(--surface) 46%
+  );
+  box-shadow: var(--shadow);
+}
+.ar-me-top {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
+}
+.ar-me-face {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  outline: 2.5px solid var(--violet);
+  background: var(--soft-violet);
+  color: var(--ar-ink);
+  font-size: 1.7rem;
+  font-weight: 850;
+}
+.ar-me-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ar-me-name {
+  max-width: 100%;
+  margin-top: 4px;
+  font-size: 1.1rem;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+.ar-me-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--soft-violet);
+  color: var(--ar-ink);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.ar-xp {
+  display: grid;
+  gap: 5px;
+  text-align: center;
+}
+.ar-xp-bar {
+  overflow: hidden;
+  height: 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--violet) 16%, var(--surface));
+}
+.ar-xp-bar i {
+  display: block;
+  height: 100%;
+  min-width: 6px;
+  border-radius: inherit;
+  background: var(--violet);
+}
+.ar-xp small,
+.ar-me-stats small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.ar-me-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+.ar-me-stats li {
+  display: grid;
+  padding: 8px 4px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.ar-me-stats b {
+  font-size: 1.15rem;
+  font-weight: 850;
+}
+.ar-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+/* qalqon shaklidagi nishon: olinmagani — xira, olingani — dizaynning asosiy rangida */
+.ar-badges li {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 41px;
+  padding-bottom: 4px;
+  clip-path: polygon(50% 0, 100% 14%, 100% 62%, 50% 100%, 0 62%, 0 14%);
+  background: color-mix(in srgb, var(--muted) 22%, var(--surface));
+  color: var(--muted);
+}
+.ar-badges li.is-on {
+  background: color-mix(in srgb, var(--violet) 82%, #000);
+  color: #fff;
+}
+.ar-me .ar-points {
+  background: var(--surface-soft);
+}
+.ar-me .ar-points b {
+  font-size: 1.02rem;
+}
+.ar-me-links {
+  display: grid;
+  gap: 2px;
+}
+.ar-me-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.ar-me-links a:hover {
+  background: var(--ar-tint);
+}
+.ar-me-links a > svg:first-child {
+  color: var(--ar-ink);
+}
+.ar-me-links span {
+  flex: 1;
+  min-width: 0;
+}
+.ar-me-links em {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--soft-violet);
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 800;
+}
+.ar-me-links a > svg {
+  flex: none;
+}
+.ar-me-links a > svg:last-child {
+  color: var(--muted);
+}
+.ar-me-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--violet) 82%, #000);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+.ar-me-cta:hover {
+  background: color-mix(in srgb, var(--violet) 70%, #000);
+}
+.ar-hub-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.ar-hub-foot > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.ar-hub-foot > a:hover {
+  color: var(--text);
+}
+
+/* ---------- kutubxona ---------- */
+.ar-bank-bar {
+  display: grid;
+  gap: 10px;
+}
+.ar-search {
+  position: relative;
+  display: block;
+}
+.ar-search svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.ar-search input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px 10px 42px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong, var(--border));
+  background: var(--surface);
+  color: var(--text);
+}
+.ar-tabs,
+.ar-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ar-tabs button,
+.ar-cats button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.87rem;
+  font-weight: 700;
+}
+.ar-tabs button[aria-pressed='true'],
+.ar-cats button[aria-pressed='true'] {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+  color: var(--ar-ink);
+}
+.ar-center {
+  justify-content: center;
+}
+
+/* ---------- bitta blanka ---------- */
+.ar-setpage {
+  display: grid;
+  gap: 18px;
+  padding: 16px;
+  border-radius: 24px;
+  border: 1.5px solid var(--ar-line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.ar-set-info {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+.ar-set-info h1 {
+  font-size: clamp(1.35rem, 3.6vw, 1.9rem);
+  font-weight: 850;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ar-set-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.ar-set-meta svg {
+  display: inline;
+  vertical-align: -2px;
+}
+.ar-set-own {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  width: 100%;
+}
+.ar-sample {
+  display: grid;
+  gap: 8px;
+  counter-reset: s;
+}
+.ar-sample li {
+  counter-increment: s;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.ar-sample li::before {
+  content: counter(s) '. ';
+  font-weight: 800;
+}
+
+/* ---------- blanka tuzish ---------- */
+.ar-setform-main,
+.ar-setform-cover {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.ar-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.ar-form .ar-check input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin-top: 1px;
+  accent-color: var(--violet);
+}
+.ar-check span {
+  display: grid;
+}
+.ar-check small {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.ar-pic-btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ar-pic-btn .is-busy {
+  opacity: 0.65;
+}
+.ar-qedit input:not([type]),
+.ar-qedit textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong, var(--border));
+  background: var(--surface);
+  color: var(--text);
+}
+.ar-qedit > li.is-bad {
+  border-color: #dc2626;
+}
+.ar-qedit textarea {
+  width: auto;
+}
+.ar-savebar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1.5px solid var(--ar-line);
+  background: var(--surface);
+  box-shadow: 0 8px 26px -12px #0005;
+}
+.ar-readopts {
+  display: grid;
+  gap: 4px;
+}
+.ar-readopts .is-right {
+  color: #15803d;
+  font-weight: 750;
+}
+.dark .ar-readopts .is-right {
+  color: #86efac;
+}
+.ar-readopts svg {
+  display: inline;
+  vertical-align: -2px;
+}
+
+/* ---------- savol rasmi ---------- */
+.ar-q-img {
+  justify-self: center;
+  width: auto;
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: #fff;
+  object-fit: contain;
+}
+.ar-q-img.is-small {
+  max-width: 120px;
+  max-height: 80px;
+  border-radius: 8px;
+}
+.ar-stage .ar-q-img {
+  max-height: 42vh;
+}
+.ar-qedit .ar-q-img {
+  justify-self: start;
+  max-height: 180px;
+}
+
+/* ---------- o'yin tashkil etish ---------- */
+.ar-form-in {
+  display: grid;
+  gap: 16px;
+  padding-top: 14px;
+}
+.ar-more-set > summary {
+  min-height: 40px;
+  padding: 8px 0;
+  cursor: pointer;
+  font-weight: 750;
+}
+.ar-seg-modes .ar-cover {
+  margin-bottom: 4px;
+}
+.ar-picked,
+.ar-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+}
+.ar-picked {
+  flex-wrap: wrap;
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+.ar-pick:hover,
+.ar-pick:focus-visible {
+  border-color: var(--violet);
+}
+.ar-picked .ar-cover,
+.ar-pick .ar-cover {
+  flex: none;
+  width: 92px;
+}
+.ar-picked > span:nth-child(2),
+.ar-pick > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 120px;
+}
+.ar-picked b,
+.ar-pick b {
+  overflow-wrap: anywhere;
+  font-weight: 750;
+  line-height: 1.3;
+}
+.ar-picked small,
+.ar-pick small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.ar-picks {
+  display: grid;
+  gap: 8px;
+}
+.ar-start {
+  justify-self: start;
+}
+
+@media (min-width: 620px) {
+  .ar-games,
+  .ar-sets {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+  .ar-picks {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ar-setform {
+    grid-template-columns: 240px 1fr;
+    gap: 22px;
+  }
+  .ar-bank-bar {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+@media (min-width: 820px) {
+  .ar-setpage {
+    grid-template-columns: minmax(280px, 400px) 1fr;
+    gap: 26px;
+    padding: 20px;
+  }
+}
+@media (min-width: 1040px) {
+  .ar-hub {
+    grid-template-columns: minmax(0, 1fr) 290px;
+    align-items: start;
+  }
+  .ar-hub-wide {
+    grid-column: 1 / -1;
+  }
+  .ar-me {
+    position: sticky;
+    top: 16px;
+  }
+}
+@media (max-width: 619px) {
+  /* yo'nalishlar telefonda bitta qatorda yonga suriladi — kartalar pastga tushib ketmaydi */
+  .ar-bank > .ar-cats {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -4px;
+    padding: 2px 4px 8px;
+    scrollbar-width: thin;
+  }
+  .ar-bank > .ar-cats button {
+    flex: none;
+  }
+  .ar-savebar .ui-btn {
+    flex: 1;
+    padding-inline: 10px;
+  }
+  /* toq sonli kartalarda birinchisi butun qatorni egallaydi — bo'sh joy qolmaydi */
+  .ar-games > li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .ar-set-flag > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .ar-set-flag {
+    padding: 5px;
+  }
+}
+
+/* «Daftar»: sarlavhalar daftar shriftida, kartalar daftar qog'ozida — ranglar o'zgaruvchilardan keladi */
+:root[data-skin='daftar'] .ar-set-info h1,
+:root[data-skin='daftar'] .ar-me-name,
+:root[data-skin='daftar'] .ar-game b {
+  font-family: var(--d-font-title);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ar-cover-img,
+  .ar-cover-art img {
+    transition: transform 0.25s ease;
+  }
+  .ar-game:hover .ar-cover-img,
+  .ar-set:hover .ar-cover-img,
+  .ar-set:hover .ar-cover-art img {
+    transform: scale(1.04);
+  }
+}
+
+.ar-set-info .ar-err {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+.ar-set-info .ar-err svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+@media (max-width: 619px) {
+  /* telefonda rasm ham, variantlar ham bir ekranga sig'sin */
+  .ar-q .ar-q-img {
+    max-height: 20vh;
+  }
+  .ar-games > li:not(:first-child) .ar-game-go {
+    width: 28px;
+    height: 28px;
+  }
+  .ar-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ar-stats:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* katta ekran (proyektor) rejimi telefonda kerak emas */
+  .ar-stage-btn {
+    display: none;
+  }
+}

@@ -141,16 +141,6 @@
   .ar-hero-side .ar-hero-art {
     max-width: 190px;
   }
-  .ar-mode {
-    grid-template-columns: 84px 1fr;
-    column-gap: 12px;
-    align-items: start;
-  }
-  .ar-mode .ar-mode-art {
-    width: 84px;
-    height: 50px;
-    grid-row: span 3;
-  }
 }
 .ar-points {
   display: grid;
@@ -272,51 +262,6 @@
   }
 }
 
-.ar-modes {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-.ar-mode {
-  display: grid;
-  gap: 6px;
-  width: 100%;
-  height: 100%;
-  padding: 16px;
-  text-align: left;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
-  color: var(--text);
-  transition: border-color 0.15s;
-}
-.ar-mode:hover,
-.ar-mode:focus-visible {
-  border-color: var(--violet);
-}
-.ar-mode b {
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-.ar-mode > span {
-  color: var(--muted);
-  font-size: 0.87rem;
-  line-height: 1.45;
-}
-.ar-mode .ar-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 4px;
-  color: var(--violet);
-  font-weight: 750;
-}
-.ar-mode-art {
-  width: 120px;
-  height: 72px;
-}
-
 .ar-rooms,
 .ar-topics {
   display: grid;
@@ -400,34 +345,6 @@ a.ar-room-card:hover,
   color: var(--violet);
   font-weight: 850;
 }
-.ar-links {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-.ar-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  text-align: left;
-  border-radius: 18px;
-  background: var(--surface-soft);
-  border: 1px dashed var(--line-strong, var(--border));
-  color: var(--text);
-}
-.ar-link svg {
-  color: var(--violet);
-  flex: none;
-}
-.ar-link span {
-  display: grid;
-}
-.ar-link small {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
 /* ---------- xona ---------- */
 .ar-room-head {
   display: flex;
@@ -1062,10 +979,6 @@ a.ar-room-card:hover,
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
-.ar-seg-modes .ar-mode-art {
-  width: 100%;
-  max-width: 120px;
-}
 .ar-topic-pick {
   display: grid;
   gap: 6px;
@@ -1253,9 +1166,6 @@ a.ar-room-card:hover,
 :root[data-skin='daftar'] .ar-hero {
   background: var(--d-card);
 }
-:root[data-skin='daftar'] .ar-link {
-  background: var(--d-soft);
-}
 
 /* ---------- yengil harakat ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -1269,14 +1179,6 @@ a.ar-room-card:hover,
   .ar-f3 {
     animation-duration: 4.2s;
     animation-delay: -0.8s;
-  }
-  .ar-mode {
-    transition:
-      transform 0.18s ease,
-      border-color 0.15s;
-  }
-  .ar-mode:hover {
-    transform: translateY(-2px);
   }
   .ar-wait-pulse {
     animation: ar-pulse 1.8s ease-in-out infinite;
